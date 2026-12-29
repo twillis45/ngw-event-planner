@@ -32,11 +32,11 @@ const toFoodAsk = async (page, re) => {
   for (let k = 0; k < 8; k++) {
     const hero = page.locator('.escreen.on').first();
     if (await hero.locator('.decopt').filter({ hasText: re }).count()) return hero;
-    const pick = hero.locator('.decopt.pick');
+    const pick = page.locator('[data-pick-go]:visible');
     if (await pick.count()) { await pick.first().click(); await page.waitForTimeout(600); continue; }
     const mini = hero.locator('button.mini').filter({ hasText: /^Start at /i });
     if (await mini.count()) { await mini.first().click(); await page.waitForTimeout(600); continue; }
-    const opt = hero.locator('.decopt');
+    const opt = hero.locator('button.decopt');
     if (await opt.count()) { await opt.first().click(); await page.waitForTimeout(600); continue; }
     break;
   }
@@ -110,7 +110,9 @@ for (const look of ['&neu=1', '']) for (const [w, h] of [[390, 844], [834, 1194]
     await expect(pick).toHaveAttribute('role', 'note');
     const flat = await pick.evaluate((el) => { const c = getComputedStyle(el); return { tag: el.tagName, shadow: c.boxShadow, bg: c.backgroundImage + ' ' + c.backgroundColor,
       cursor: c.cursor, border: parseFloat(c.borderTopWidth) + parseFloat(c.borderBottomWidth), stops: el.querySelectorAll('button, a, [tabindex]').length }; });
-    expect(flat).toEqual({ tag: 'DIV', shadow: 'none', bg: 'none rgba(0, 0, 0, 0)', cursor: 'default', border: 0, stops: 0 });
+    expect(flat).toMatchObject({ tag: 'DIV', shadow: 'none', cursor: 'default', stops: 0 });
+    // The depth look takes its face and edge too; the classic light page keeps it on white (lightSectionsSitOnPanels).
+    if (look) expect(flat).toMatchObject({ bg: 'none rgba(0, 0, 0, 0)', border: 0 });
     // One control takes the pick.
     await expect(page.locator('[data-pick-go]:visible')).toHaveCount(1);
     await expect(page.locator('[data-pick-go]:visible')).toContainText(/Go with fully DIY/i);

@@ -35,8 +35,8 @@ const tap = async (page, loc) => { await loc.scrollIntoViewIfNeeded(); await loc
 
 const toTheQuiet = async (page) => {
   await boot(page);
-  await tap(page, card(page).locator('.decopt').filter({ hasText: 'Drop-off catering' }).first());
-  await tap(page, card(page).locator('.decopt').filter({ hasText: 'Held separately' }).first());
+  await tap(page, page.locator('.hero article.hero-card button.decopt, [data-pick-go]:visible').filter({ hasText: 'Drop-off catering' }).first());
+  await tap(page, page.locator('.hero article.hero-card button.decopt, [data-pick-go]:visible').filter({ hasText: 'Held separately' }).first());
   // Premise: that pick emptied the queue. Changed 11/22/2026 (audit 2 P1-3):
   // this asserted "All quiet" here while Calls to make held four open calls and
   // her plan was expected over budget — the defect. The board now names what is

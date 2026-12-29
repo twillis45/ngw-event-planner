@@ -30,7 +30,8 @@ for (const [w, h] of [[390, 844], [1194, 834], [1440, 900], [1920, 1080]]) {
     const pick = card.locator('.decopt.pick');
     await expect(pick).toHaveCount(1);
     await expect(pick.locator('.decopt-badge')).toHaveText(/our pick/i);
-    expect((await pick.locator('.decopt-why').textContent()).trim().length).toBeGreaterThan(10);
+    await expect(pick.locator('.decopt-note')).toBeVisible();
+    expect((await pick.locator('.decopt-note').innerText()).trim().length).toBeGreaterThan(10);
     // The lit button names that answer; the bundle's own CTA is not lit beside it.
     const name = (await pick.locator('.decopt-name').innerText()).trim();
     // The lit button: in the hero card, or in the new shell's action slot

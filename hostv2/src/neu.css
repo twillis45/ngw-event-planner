@@ -426,7 +426,7 @@
 [data-neu][data-neu] .decopt.decopt.pick{ border:0; background:var(--neu-c-key-face); box-shadow:var(--neu-lit); }
 [data-neu][data-neu] .decopt.decopt:active{ box-shadow:var(--neu-press); }
 /* our pick where "Go with …" shows is told, not tapped (owner 12/28/2026): flat words, no raise, lit face or press */
-[data-neu][data-neu] .decopt.decopt.pick[data-told], [data-neu][data-neu] .decopt.decopt.pick[data-told]:active{ background:none; box-shadow:none; padding-inline:0; cursor:default; }
+[data-neu][data-neu] .decopt.decopt.pick[data-told], [data-neu][data-neu] .decopt.decopt.pick[data-told]:active{ background:none; border:0; box-shadow:none; padding-inline:0; cursor:default; }
 /* Every hairline takes the canvas's line, not the linen one. */
 [data-neu]{ --line: var(--neu-c-line); --line-soft: var(--neu-c-line); --line-strong: var(--neu-c-line); }
 

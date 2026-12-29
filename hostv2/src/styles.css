@@ -1083,11 +1083,11 @@ h2.ask .ask-keep{ white-space:nowrap; }
    its real tradeoff note), the rest behind a disclosure. Ask-mode = equal rows, no badge. */
 .decopt.pick{ background:var(--steel-tint); border:1px solid var(--steel); box-shadow:0 9px 20px -9px var(--shadow-60), inset 0 1px 0 var(--hair-07); }
 /* was a raw hex rgb(44,49,56); --line is rgb(49,51,56) — nearest existing atom. */
-.decopt.pick:hover{ background:var(--line); }
+.decopt.pick:not([data-told]):hover{ background:var(--line); }
 .decopt.pick:active{ transform:translateY(3px); box-shadow:0 0 0 var(--key-edge), 0 3px 9px -5px var(--shadow-50), inset 0 1px 0 var(--hair-05); }
-/* the told pick (role="note", beside its "Go with …" button) is not a control: no face, edge, lift or press in any state */
+/* the told pick (role="note", beside its "Go with …" button) is not a control: no lift, press or hover (the depth look flattens it, neu.css) */
 .stagewrap .decopt.decopt.pick[data-told], .stagewrap .decopt.decopt.pick[data-told]:hover, .stagewrap .decopt.decopt.pick[data-told]:active{
-  background:none; border:0; box-shadow:none; transform:none; padding-inline:0; cursor:default; align-items:flex-start; }
+  box-shadow:none; transform:none; cursor:default; align-items:flex-start; }
 .decopt-main{ display:flex; flex-direction:column; gap:3px; min-width:0; }
 /* decopt option name matches the Figma node (14px Semi Bold), pick included — was 15/16. */
 .decopt-name{ display:flex; align-items:center; gap:9px; font-size:14px; font-weight:650; }

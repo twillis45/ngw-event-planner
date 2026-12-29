@@ -54,7 +54,8 @@ const expectNoSettledMenu = async (page) => {
   await expect(heroCard(page).locator('.decopt-badge').filter({ hasText: 'chosen' })).toHaveCount(0);
   expect(await page.locator('.hero h2.ask').first().innerText({ timeout: 1000 }).catch(() => '')).not.toMatch(/Decide the menu/);
 };
-const option = (page, label) => heroCard(page).locator('button.decopt').filter({ hasText: label }).first();
+// Our pick is taken by its "Go with …" button (12/28/2026), which the new shell may draw outside the card.
+const option = (page, label) => page.locator(`.hero .hero-card button.decopt:has-text("${label}"), body:has(.hero .hero-card [data-told] .decopt-name:has-text("${label}")) [data-pick-go]:visible`).first();
 // "Open the menu (N items) ›" under the menu question (owner ruling 3, 11/21/2026).
 const expectSpreadLink = async (page) => {
   const link = heroCard(page).locator('button.spread-link');
@@ -259,7 +260,7 @@ for (const [type, picks, snoozed, extra] of OTHERS) {
       // Never the settled approach under the count.
       await expect(heroCard(page).locator('.decopt-badge').filter({ hasText: 'chosen' })).toHaveCount(0);
       await expectSpreadLink(page);
-      await heroCard(page).locator('button.decopt').first().click();
+      await page.locator('[data-pick-go]:visible, .hero .hero-card button.decopt').first().click();
       n -= 1;
       await expect.poll(() => menuHeading(page)).not.toBe(h);
       if (asked.length > 8) break;
