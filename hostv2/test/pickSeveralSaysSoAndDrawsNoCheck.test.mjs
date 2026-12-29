@@ -184,8 +184,8 @@ const TOGGLES = {
 const SETS = {
   'CompactOptions.jsx': [1, 0], 'PairTravelers.jsx': [0, 1], 'HostShellV2.jsx': [4, 4], 'FlightsCockpit.jsx': [5, 4],
   'LodgingCockpit.jsx': [5, 2], 'MustHaves.jsx': [2, 1], 'PartsKitV2.jsx': [2, 2], 'NeuMoneySheets.jsx': [1, 1], 'InviteV2.jsx': [1, 1],
-  // a guest's Allergies and Diet lists: marked and no check; they carry no "Pick all that apply" line yet (new wording there is the owner's)
-  'guestsKit/GuestsPage.jsx': [1, 0],
+  // a guest's Allergies and Diet lists (one component, drawn for both)
+  'guestsKit/GuestsPage.jsx': [1, 1],
 };
 
 const flat = (s) => s.replace(/\s+/g, ' ').trim();
@@ -419,7 +419,9 @@ describe('pick-several sets say so and draw no check', () => {
       if (marks || said) found[f] = [marks, said];
     }
     expect(found).toEqual(SETS);
-    expect(read('pickAll.js')).toContain("export const PICK_ALL = 'Pick all that apply';");
+    // one constant for both apps' files: the kit is in src, so it lives in src/lib and hostv2/src/pickAll.js hands it on
+    expect(fs.readFileSync(path.join(KIT, '..', 'lib', 'pickAll.js'), 'utf8')).toContain("export const PICK_ALL = 'Pick all that apply';");
+    expect(read('pickAll.js')).toContain("export { PICK_ALL } from '@app/lib/pickAll.js';");
   });
   it('no chosen control draws a check in the depth look', () => {
     expect(drawn(sites).map((x) => x.id + '  (line ' + x.line + ')  ' + x.marks[0]), 'give the mark data-sel-mark, or name the control in CHECK_STAYS with why').toEqual([]);

@@ -56,6 +56,7 @@ import { useKitHost } from './kitHost.js';
 import { guestsHeadline } from '@app/lib/sectionHeadlines';
 import { sliceExtents } from '@app/lib/sliceFloor';
 import Sheet from './Sheet.jsx';
+import { PICK_ALL } from '../lib/pickAll.js';
 // Re-exported for the page's own tests, which read them from here.
 export { guestQuestions, answersLine };
 
@@ -361,6 +362,7 @@ function Checklist({ label, items, on, onTap, onDone, back }) {
   return (<>
     <button className="link back" onClick={onDone}>‹ {back}</button>
     <h3 className="lbl">{label}</h3>
+    <p className="fine" data-pick-all>{PICK_ALL}</p>
     <div className="grp" role="group" aria-label={label}>
       {items.map((x) => <button key={x} className="row gk-go" data-pick-many="" aria-pressed={set.includes(x)} onClick={() => onTap(x)}><span className="nm">{x}</span>{set.includes(x) ? <span className="check" data-sel-mark="" aria-hidden="true">✓</span> : null}</button>)}
     </div>
