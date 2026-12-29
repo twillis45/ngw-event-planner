@@ -62,12 +62,12 @@ test('some priced: paid, planned and unpriced everywhere the list says money', a
   await expect(page.locator('.neu-cat-head').first()).toContainText('$52 paid · about $26 still estimated · 1 price to add');
 });
 
-test('a priced line ticked says what spent is now, and how many are still unpriced', async ({ page }) => {
-  const ev = mk(['p_chicken'], ['p_ribs']);
-  await boot(page, ev);
+// A priced line is already bought (PAID IS BOUGHT), so the priced tick to check is taking one back off.
+test('a priced line unticked says what spent is now, and how many are still unpriced', async ({ page }) => {
+  await boot(page, mk(['p_chicken', 'p_ice'], ['p_ribs', 'p_ice']));
   await toShop(page);
-  await tick(page, 'Ribs');
-  await expect(toast(page)).toContainText('Bought Ribs ($52) — spent is now $52, 1 price to add.');
+  await page.locator('button.fcheck-hit[aria-label^="Unmark Ice"]').first().click();
+  await expect(toast(page)).toContainText('Put back Ice — spent is now $52, 1 price to add.');
 });
 
 test('Your money: the category lines say paid and unpriced', async ({ page }) => {
