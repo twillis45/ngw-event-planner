@@ -46,6 +46,12 @@ describe('9, 10 and 8 — the counts she said', () => {
     expect(heardAllergyCounts('two kids have a peanut allergy')).toEqual({ 'Nut allergy': 2 });
     expect(heardAllergyCounts('dinner for 12')).toBeNull();
   });
+  test('fish, sesame and milk allergies are heard too (audit 12/19, G9)', () => {
+    expect(heardAllergyCounts('one guest has a fish allergy, two have a sesame allergy')).toEqual({ 'Fish allergy': 1, 'Sesame allergy': 2 });
+    expect(heardAllergyCounts('one guest has a milk allergy')).toEqual({ 'Milk allergy': 1 });
+    expect(heardAllergyCounts('one guest has a dairy allergy')).toEqual({ 'Milk allergy': 1 });
+    expect(heardAllergyCounts('one guest has a shellfish allergy')).toEqual({ Shellfish: 1 });
+  });
   test('including 8 kids', () => {
     expect(heardKidsCount('Sweet 16 for 60 guests including 8 kids')).toBe(8);
     expect(heardKidsCount('a party for 60 guests')).toBeNull();

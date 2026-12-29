@@ -262,9 +262,9 @@ export function AttendanceDecision({ event, solemn, onConfirmCount, onAdjust, ad
               to the consequence. */}
           {(s.because || s.preparingFor) ? (
             <AttMore why={why} setWhy={setWhy} label={s.standing === 'replied' ? 'Who’s counted' : 'How that’s counted'}>
-              {s.because ? <p className="grounding" style={{ margin: '0 0 6px' }}>{s.because}</p> : null}
+              {s.because ? <p className="grounding" style={{ margin: '0 0 var(--sp-2)' }}>{s.because}</p> : null}
               {s.preparingFor ? (
-                <p className="grounding" style={{ margin: '0 0 6px' }}>{s.preparingLine}</p>
+                <p className="grounding" style={{ margin: '0 0 var(--sp-2)' }}>{s.preparingLine}</p>
               ) : null}
             </AttMore>
           ) : null}

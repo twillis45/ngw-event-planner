@@ -187,6 +187,13 @@ export function seatsFor(g) {
 }
 const seatSum = (rows) => rows.reduce((s, g) => s + seatsFor(g), 0);
 
+/** A table as stored: digits that arrived as text (a list brought in from a file) are that table number; anything else as it is. */
+export const tableValue = (t) => (typeof t === 'string' && /^\s*\d+\s*$/.test(t) ? Number(t) : t);
+
+/** The one reading of "she has a seat": at a table the plan still has. A table taken away (the stepper, or a count worked out
+ *  from a smaller headcount) leaves its people waiting for a seat. A table written in words (an import) stays hers. */
+export const hasSeat = (g, tableCount) => !!(g && g.table) && !(Number(g.table) > tableCount);
+
 /**
  * Name-search filter for guest rows (legacy inline search). Empty query
  * passes everything; otherwise case-insensitive substring on name.
@@ -302,8 +309,8 @@ export function buildSeatingPlan(event) {
   const hasRoster = Array.isArray(ev.guests) && ev.guests.length > 0;
   const tableCount = tableCountOf(ev);
   const tableNames = Array.isArray(ev.tableNames) ? ev.tableNames : [];
-  const confirmed = confirmedGuests(ev.guests);
-  const unassigned = confirmed.filter(g => !g.table);
+  const confirmed = confirmedGuests(ev.guests).map(g => (tableValue(g.table) !== g.table ? { ...g, table: tableValue(g.table) } : g));
+  const unassigned = confirmed.filter(g => !hasSeat(g, tableCount)).map(g => (g.table ? { ...g, table: null } : g));
   // People, not rows: a row with a filled plusOne is two chairs (seatsFor).
   const confirmedSeats = seatSum(confirmed);
   const unassignedSeats = seatSum(unassigned);
@@ -445,7 +452,7 @@ export function autoAssignByGroup(guests, tableCount) {
   const updates = {};
   const seen = new Set();
   groups.forEach(group => {
-    const members = confirmed.filter(g => g.group === group && !g.table);
+    const members = confirmed.filter(g => g.group === group && !hasSeat(g, count));
     members.forEach(g => {
       if (seen.has(g.id)) return;
       const table = (tableIdx % count) + 1;
@@ -455,7 +462,7 @@ export function autoAssignByGroup(guests, tableCount) {
       // the round-robin's preserved quirk scatters group members, but a couple
       // is one unit: the partner lands on the same table, one index advance.
       if (g.coupleId) {
-        const partner = confirmed.find(x => x && x !== g && x.coupleId === g.coupleId && !x.table && !seen.has(x.id));
+        const partner = confirmed.find(x => x && x !== g && x.coupleId === g.coupleId && !hasSeat(x, count) && !seen.has(x.id));
         if (partner) { updates[partner.id] = table; seen.add(partner.id); }
       }
       tableIdx++;
@@ -480,7 +487,7 @@ export function spreadKeepingHouseholds(guests, tableCount, keep = true) {
   const headsOf = seatsFor; // one chair reader
   const load = Array(count).fill(0);
   all.forEach(g => { if (g && g.rsvp === 'Yes' && g.table >= 1 && g.table <= count) load[g.table - 1] += headsOf(g); });
-  const open = all.filter(g => g && g.rsvp === 'Yes' && !g.table);
+  const open = all.filter(g => g && g.rsvp === 'Yes' && !hasSeat(g, count));
   const total = load.reduce((a, b) => a + b, 0) + open.reduce((a, g) => a + headsOf(g), 0);
   const cap = Math.max(1, Math.ceil(total / count));
   const units = new Map();

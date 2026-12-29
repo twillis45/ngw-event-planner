@@ -1483,5 +1483,263 @@
     "name"
    ]
   }
+ },
+ {
+  "id": "diets-invite-allergens-fish-sesame-milk",
+  "event": {
+   "venue": "The Loft",
+   "venueKind": "venue",
+   "guests": [
+    {
+     "id": "a",
+     "name": "Guest 0",
+     "rsvp": "Yes",
+     "allergens": [
+      "Fish",
+      "Sesame",
+      "Milk"
+     ]
+    },
+    {
+     "id": "b",
+     "name": "Guest 1",
+     "rsvp": "Yes",
+     "allergens": [
+      "Dairy"
+     ]
+    },
+    {
+     "id": "c",
+     "name": "Guest 2",
+     "rsvp": "Yes",
+     "diets": [
+      "Dairy-free"
+     ]
+    }
+   ]
+  },
+  "expect": {
+   "line": "The Loft",
+   "town": "",
+   "head": "The Loft",
+   "tail": "",
+   "isHome": false,
+   "kindState": "inferred",
+   "isPublic": false,
+   "days": "",
+   "host": "",
+   "diets": {
+    "Fish allergy": 1,
+    "Sesame allergy": 1,
+    "Milk allergy": 2,
+    "Dairy-free": 1
+   },
+   "gaps": [
+    "name"
+   ]
+  }
+ },
+ {
+  "id": "diets-milk-in-words",
+  "event": {
+   "venue": "The Loft",
+   "venueKind": "venue",
+   "guests": [
+    {
+     "id": "a",
+     "name": "Guest 0",
+     "rsvp": "Yes",
+     "needs": "milk"
+    },
+    {
+     "id": "b",
+     "name": "Guest 1",
+     "rsvp": "Yes",
+     "needs": "severe dairy"
+    },
+    {
+     "id": "c",
+     "name": "Guest 2",
+     "rsvp": "Yes",
+     "needs": "dairy"
+    },
+    {
+     "id": "d",
+     "name": "Guest 3",
+     "rsvp": "Yes",
+     "needs": "eggs and milk"
+    },
+    {
+     "id": "e",
+     "name": "Guest 4",
+     "rsvp": "Yes",
+     "needs": "nuts",
+     "diets": [
+      "dairy"
+     ]
+    }
+   ]
+  },
+  "expect": {
+   "line": "The Loft",
+   "town": "",
+   "head": "The Loft",
+   "tail": "",
+   "isHome": false,
+   "kindState": "inferred",
+   "isPublic": false,
+   "days": "",
+   "host": "",
+   "diets": {
+    "Milk allergy": 4,
+    "Dairy-free": 3,
+    "Egg allergy": 1,
+    "Nut allergy": 1
+   },
+   "gaps": [
+    "name"
+   ]
+  }
+ },
+ {
+  "id": "diets-meal-word-is-not-an-allergy",
+  "event": {
+   "venue": "The Loft",
+   "venueKind": "venue",
+   "guests": [
+    {
+     "id": "a",
+     "name": "Guest 0",
+     "rsvp": "Yes",
+     "meal": "Fish"
+    },
+    {
+     "id": "b",
+     "name": "Guest 1",
+     "rsvp": "Yes",
+     "meal": "Egg"
+    },
+    {
+     "id": "c",
+     "name": "Guest 2",
+     "rsvp": "Yes",
+     "meal": "Milk"
+    },
+    {
+     "id": "d",
+     "name": "Guest 3",
+     "rsvp": "Yes",
+     "meal": "Vegan"
+    }
+   ]
+  },
+  "expect": {
+   "line": "The Loft",
+   "town": "",
+   "head": "The Loft",
+   "tail": "",
+   "isHome": false,
+   "kindState": "inferred",
+   "isPublic": false,
+   "days": "",
+   "host": "",
+   "diets": {
+    "Vegan": 1
+   },
+   "gaps": [
+    "name"
+   ]
+  }
+ },
+ {
+  "id": "diets-host-zero-cannot-erase-milk",
+  "event": {
+   "venue": "The Loft",
+   "venueKind": "venue",
+   "guests": [
+    {
+     "id": "a",
+     "name": "Guest 0",
+     "rsvp": "Yes",
+     "allergens": [
+      "Milk"
+     ]
+    }
+   ],
+   "dietCounts": {
+    "Milk allergy": 0
+   }
+  },
+  "expect": {
+   "line": "The Loft",
+   "town": "",
+   "head": "The Loft",
+   "tail": "",
+   "isHome": false,
+   "kindState": "inferred",
+   "isPublic": false,
+   "days": "",
+   "host": "",
+   "diets": {
+    "Milk allergy": 1
+   },
+   "gaps": [
+    "name"
+   ]
+  }
+ },
+ {
+  "id": "diets-words-only-a-port-can-miss",
+  "event": {
+   "venue": "The Loft",
+   "venueKind": "venue",
+   "guests": [
+    {
+     "id": "a",
+     "name": "Guest 0",
+     "rsvp": "Yes",
+     "needs": "shell fish"
+    },
+    {
+     "id": "b",
+     "name": "Guest 1",
+     "rsvp": "Yes",
+     "needs": "veggie, no alcohol please"
+    },
+    {
+     "id": "c",
+     "name": "Guest 2",
+     "rsvp": "Yes",
+     "needs": "v"
+    },
+    {
+     "id": "d",
+     "name": "Guest 3",
+     "rsvp": "Yes",
+     "needs": "nuts / sesame"
+    }
+   ]
+  },
+  "expect": {
+   "line": "The Loft",
+   "town": "",
+   "head": "The Loft",
+   "tail": "",
+   "isHome": false,
+   "kindState": "inferred",
+   "isPublic": false,
+   "days": "",
+   "host": "",
+   "diets": {
+    "Shellfish": 1,
+    "Vegetarian": 1,
+    "Alcohol-free": 1,
+    "Nut allergy": 1,
+    "Sesame allergy": 1
+   },
+   "gaps": [
+    "name"
+   ]
+  }
  }
 ]

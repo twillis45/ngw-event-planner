@@ -33,6 +33,7 @@ export async function keepReceiptPhoto(eventId, blob, { signal } = {}) {
     throw new Error('We couldn’t reach the server to keep the photo.' + rest);
   }
   if (res.status === 401) throw new Error('Sign in to keep a photo with the receipt.' + rest);
+  if (res.status === 403) throw new Error((await reason(res, 'We couldn’t keep the photo.')).replace(/\.?$/, '.'));   // the receipt is refused too
   if (!res.ok) throw new Error((await reason(res, 'We couldn’t keep the photo.')).replace(/\.?$/, '.') + rest);
   const data = await res.json().catch(() => null);
   if (!data || data.ok !== true || typeof data.path !== 'string') throw new Error('We couldn’t keep the photo.' + rest);

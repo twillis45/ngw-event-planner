@@ -1,0 +1,268 @@
+[
+ {
+  "id": "an-allergen-outside-the-list-is-counted-never-quoted",
+  "event": {
+   "guests": [
+    {
+     "id": "g0",
+     "name": "Guest 0",
+     "rsvp": "Yes",
+     "allergens": [
+      "Mustard"
+     ]
+    },
+    {
+     "id": "g1",
+     "name": "Guest 1",
+     "rsvp": "Yes",
+     "allergens": [
+      "mustard"
+     ],
+     "needs": "Mustard"
+    }
+   ]
+  },
+  "expect": {
+   "Other allergy: ?allergy": 2
+  }
+ },
+ {
+  "id": "celiac-is-its-own-need",
+  "event": {
+   "guests": [
+    {
+     "id": "g0",
+     "name": "Guest 0",
+     "rsvp": "Yes",
+     "allergens": [
+      "Wheat / gluten"
+     ]
+    },
+    {
+     "id": "g1",
+     "name": "Guest 1",
+     "rsvp": "Yes",
+     "needs": "celiac"
+    },
+    {
+     "id": "g2",
+     "name": "Guest 2",
+     "rsvp": "Yes",
+     "needs": "gluten-free"
+    },
+    {
+     "id": "g3",
+     "name": "Guest 3",
+     "rsvp": "Yes",
+     "needs": "severe wheat allergy"
+    }
+   ]
+  },
+  "expect": {
+   "Other allergy: celiac, gluten or wheat allergy": 3
+  }
+ },
+ {
+  "id": "a-note-that-says-allergy-never-leaves-as-words",
+  "event": {
+   "guests": [
+    {
+     "id": "g0",
+     "name": "Guest 0",
+     "rsvp": "Yes",
+     "needs": "allergic to strawberries"
+    },
+    {
+     "id": "g1",
+     "name": "Guest 1",
+     "rsvp": "Yes",
+     "plusOneNeeds": "carries an epipen"
+    }
+   ]
+  },
+  "expect": {
+   "Other allergy: ?allergy": 2
+  }
+ },
+ {
+  "id": "a-note-the-list-cannot-read-is-to-check",
+  "event": {
+   "guests": [
+    {
+     "id": "g0",
+     "name": "Guest 0",
+     "rsvp": "Yes",
+     "needs": "please no cilantro"
+    },
+    {
+     "id": "g1",
+     "name": "Guest 1",
+     "rsvp": "Yes",
+     "diets": [
+      "kiwi"
+     ]
+    }
+   ]
+  },
+  "expect": {
+   "Other allergy: ?note": 2
+  }
+ },
+ {
+  "id": "understood-words-add-nothing",
+  "event": {
+   "guests": [
+    {
+     "id": "g0",
+     "name": "Guest 0",
+     "rsvp": "Yes",
+     "needs": "severe nut allergy, vegetarian"
+    },
+    {
+     "id": "g1",
+     "name": "Guest 1",
+     "rsvp": "Yes",
+     "needs": "wheelchair accessible"
+    },
+    {
+     "id": "g2",
+     "name": "Guest 2",
+     "rsvp": "Yes",
+     "needs": "no allergies"
+    },
+    {
+     "id": "g3",
+     "name": "Guest 3",
+     "rsvp": "Yes",
+     "needs": "shellfish, dairy-free",
+     "allergens": [
+      "Fish"
+     ]
+    },
+    {
+     "id": "g4",
+     "name": "Guest 4",
+     "rsvp": "Yes",
+     "allergens": [
+      "No allergies"
+     ]
+    }
+   ]
+  },
+  "expect": {}
+ },
+ {
+  "id": "a-no-rsvp-counts-for-nothing",
+  "event": {
+   "guests": [
+    {
+     "id": "g0",
+     "name": "Guest 0",
+     "rsvp": "No",
+     "allergens": [
+      "Mustard"
+     ],
+     "needs": "celiac"
+    }
+   ]
+  },
+  "expect": {}
+ },
+ {
+  "id": "an-allergen-that-could-name-a-person-stays-home",
+  "event": {
+   "guests": [
+    {
+     "id": "g0",
+     "name": "Guest 0",
+     "rsvp": "Yes",
+     "allergens": [
+      "ask ana@example.com about it"
+     ]
+    }
+   ]
+  },
+  "expect": {
+   "Other allergy: ?allergy": 1
+  }
+ },
+ {
+  "id": "the-hosts-ticks-have-no-number",
+  "event": {
+   "foodChoices": {
+    "allergies": [
+     "Celiac",
+     "Nut allergy",
+     "Mustard"
+    ]
+   },
+   "guests": []
+  },
+  "expect": {
+   "Host allergy: Celiac": 1,
+   "Host allergy: Nut allergy": 1,
+   "Other allergy: ?allergy": 1
+  }
+ },
+ {
+  "id": "a-tick-a-guest-already-counts-is-said-once",
+  "event": {
+   "foodChoices": {
+    "allergies": [
+     "Nut allergy"
+    ]
+   },
+   "guests": [
+    {
+     "id": "g0",
+     "name": "Guest 0",
+     "rsvp": "Yes",
+     "allergens": [
+      "Peanut"
+     ]
+    }
+   ]
+  },
+  "expect": {}
+ },
+ {
+  "id": "a-copys-ticks-wait-for-her-word",
+  "event": {
+   "allergiesAskAgain": true,
+   "foodChoices": {
+    "allergies": [
+     "Celiac"
+    ]
+   },
+   "guests": []
+  },
+  "expect": {}
+ },
+ {
+  "id": "the-hosts-own-counted-allergy",
+  "event": {
+   "dietCounts": {
+    "Kiwi allergy": 2,
+    "Grandma no-salt": 1,
+    "Vegan": 3
+   },
+   "guests": []
+  },
+  "expect": {
+   "Other allergy: ?allergy": 2,
+   "Other allergy: ?note": 1
+  }
+ },
+ {
+  "id": "a-host-typed-count-naming-only-mustard-is-a-note",
+  "event": {
+   "dietCounts": {
+    "Mustard": 2
+   },
+   "guests": []
+  },
+  "expect": {
+   "Other allergy: ?note": 2
+  }
+ }
+]

@@ -161,8 +161,10 @@ const ALLERGENS = [
   ['Shellfish', /shellfish/],
   ['Egg allergy', /egg/],
   ['Soy allergy', /soy/],
+  ['Fish allergy', /fish/],   // after Shellfish: the first match wins
+  ['Sesame allergy', /sesame/],
   ['Gluten-free', /gluten|celiac/],
-  ['Dairy-free', /dairy|lactose/],
+  ['Milk allergy', /dairy|lactose|milk/],   // said as "… allergy", so never the diet
 ];
 /** "one guest has a nut allergy" → { 'Nut allergy': 1 }. null when none. */
 export function heardAllergyCounts(text) {
