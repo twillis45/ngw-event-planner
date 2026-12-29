@@ -37,11 +37,12 @@ describe('log a payment (MN3)', () => {
 });
 
 describe('find a way back under (MN4, MN11)', () => {
-  it('the cut rows are budgetRecovery’s own suggestions, and only a priced one adds to the total', () => {
-    expect(SHELL).toContain('<CutRows suggestions={(recovery.suggestions || []).slice(0, 4)');
+  it('the cut rows are budgetRecovery’s own suggestions, and only a skipped list line adds to the total', () => {
+    expect(SHELL).toContain('const cutWays = withPickedWays(((recovery && recovery.suggestions) || []).slice(0, 4)');
+    expect(SHELL).toContain('<CutRows suggestions={cutWays}');
     expect(SHELL).toContain('over={Number(recovery.overBudgetAmount) || 0}');
-    expect(KIT).toContain('const priced = (s) => Number(s.estimatedSavings || s.amount) > 0;');
-    expect(KIT).toContain("suggestions.filter((s) => picks.includes(s.id) && priced(s))");
+    expect(KIT).toContain('const isOn = (s) => !!(s.skipId && (skipped || {})[s.skipId]);');
+    expect(KIT).toContain('suggestions.filter(isOn)');
     expect(KIT).toContain('Savings are estimates from your plan.');
   });
   it('a picked row is pressed in with the blue light; a tradeoff has the amber one beside ink words', () => {

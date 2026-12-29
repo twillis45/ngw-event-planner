@@ -38,6 +38,7 @@ import { settleChoicePatch } from '@app/lib/choiceProvenance';
 import { allInTotal, foodTotalReading, costRowIsEstimate, paidRowWords } from '@app/lib/planCosts';
 import { foodLeadReading } from '@app/lib/tripFood';
 import { formatCurrency, formatMoney } from '@app/lib/currency';
+import { withPickedWays } from '@app/lib/budgetRecovery';
 import { confirmVenue, venueKindsFor, venueKindQuestion } from '@app/lib/venueFor';
 import { unparkVenuePatch } from '@app/lib/venuePark';
 import { sponsorsOf, SPONSOR_TYPES } from '@app/lib/sponsors';
@@ -335,14 +336,30 @@ function MoneyWell({ mf, rows, owed, a, foot = null, event = null }) {
   // The ways back under: the recovery engine's own (real savings, or a talk with no figure), three at most,
   // only while the plan is expected over its budget.
   const rec = a.recovery;
-  const ways = mf.planned > 0 && mf.expected > mf.planned && rec && rec.status === 'recovery_available' && Array.isArray(rec.suggestions)
-    ? rec.suggestions.filter((c) => c && (c.estimatedSavings > 0 || String(c.id || '').startsWith('vendor-talk-'))).slice(0, 3) : [];
-  // MN11 (canvas): a way back is a key you pick, the tally says what the picks save and what is still over; a talk with a vendor (no figure) still opens that vendor.
-  const [chosen, setChosen] = useState([]);
-  const pickWay = (c) => { if (!(c.estimatedSavings > 0)) return wayGo(c); setChosen((l) => (l.includes(c.id) ? l.filter((x) => x !== c.id) : [...l, c.id])); };
-  const savedBy = ways.filter((c) => chosen.includes(c.id)).reduce((n, c) => n + Math.round(c.estimatedSavings || 0), 0);
+  const over = mf.planned > 0 && mf.expected > mf.planned;
+  const offered = over && rec && rec.status === 'recovery_available' && Array.isArray(rec.suggestions)
+    ? rec.suggestions.filter((c) => c && (c.estimatedSavings > 0 || String(c.id || '').startsWith('vendor-talk-'))) : [];
+  // A picked way stays on screen though the plan no longer offers it (owner 12/29 "skip it with undo").
+  const ways = withPickedWays(offered, a.wayPicks, event.foodSkip, 3);
+  // MN11 (canvas): a way that is a list line is a key you pick (it skips that line; again brings it back); any other opens its own place.
+  const isOn = (c) => !!(c.skipId && (event.foodSkip || {})[c.skipId]);
+  const picks = ways.filter(isOn);
+  const savedBy = picks.reduce((n, c) => n + Math.round(c.estimatedSavings || 0), 0);
   const overBy = Math.max(0, Math.round(mf.expected - mf.planned));
-  const wayGo = (c) => { const r = c.route || {}; if (r.vendorId && a.openVendor) return a.openVendor(r.vendorId); if (a.trim) return a.trim(); return a.budget && a.budget(); };
+  const wayGo = (c) => { const r = c.route || {}; if (r.vendorId && a.openVendor) return a.openVendor(r.vendorId); return a.openWay(c); };
+  const pickWay = (c, i) => (c.skipId ? a.pickWay(c, i) : wayGo(c));
+  const anyPick = ways.some((c) => c.skipId);
+  const tally = <p className="neu-wq-tally" data-money-tally aria-live="polite">{picks.length ? 'Picked: −' + formatMoney(savedBy) + ' · ' + (over ? 'still ' + formatMoney(overBy) + ' over' : 'back under your budget') : 'Pick what to trim — the tally shows what is still over.'}</p>;
+  // Both layouts' key, the words' wrapper aside.
+  const wayKey = (c, i, words) => (
+    <li key={c.id}>
+      <button type="button" className="neu-wq-way" data-pick-many={c.skipId ? '' : undefined} onClick={() => pickWay(c, i)} data-way={c.id} title={c.label + (c.why ? ' — ' + c.why : '')} aria-pressed={c.skipId ? isOn(c) : undefined}>
+        <i className="neu-wq-wled" aria-hidden="true" />
+        <span className="neu-wq-wt">{words}<small>{c.why}</small></span>
+        <b>{c.estimatedSavings > 0 ? '−' + formatMoney(Math.round(c.estimatedSavings)) : ''}</b>
+      </button>
+    </li>
+  );
   // More step between bands (owner 12/10 6:26 AM: "slightly more variation between colors"): 88% to 14% of the muted ink.
   const tone = (i) => 88 - (bands.length > 1 ? (i * 74) / (bands.length - 1) : 0);
   const owedSub = owed > 0 ? formatMoney(owed) + ' · deposits and balances' : mf.committed > 0 ? 'Nothing owed' : 'Nothing booked yet';
@@ -371,19 +388,11 @@ function MoneyWell({ mf, rows, owed, a, foot = null, event = null }) {
     </div>);
   }
   const waysList = (<>
-        <p className="neu-wq-flex" data-pick-all>{PICK_ALL}</p>
+        {anyPick ? <p className="neu-wq-flex" data-pick-all>{PICK_ALL}</p> : null}
         <ul>
-          {ways.map((c) => (
-            <li key={c.id}>
-              <button type="button" className="neu-wq-way" data-pick-many="" onClick={() => pickWay(c)} data-way={c.id} title={c.label + (c.why ? ' — ' + c.why : '')} aria-pressed={chosen.includes(c.id)}>
-                <i className="neu-wq-wled" aria-hidden="true" />
-                <span className="neu-wq-wt"><span className="neu-wq-wn">{c.label}</span><small>{c.why}</small></span>
-                <b>{c.estimatedSavings > 0 ? '−' + formatMoney(Math.round(c.estimatedSavings)) : ''}</b>
-              </button>
-            </li>
-          ))}
+          {ways.map((c, i) => wayKey(c, i, <span className="neu-wq-wn">{c.label}</span>))}
         </ul>
-        <p className="neu-wq-tally" data-money-tally aria-live="polite">{chosen.length ? 'Picked: −' + formatMoney(savedBy) + ' · ' + (overBy > savedBy ? 'still ' + formatMoney(overBy - savedBy) + ' over' : 'back under your budget') : 'Pick what to trim — the tally shows what is still over.'}</p>
+        {anyPick ? tally : null}
   </>);
   return (<div className="neu-moneywell" data-money-well data-view="well" data-picked={picked ? '' : undefined}>
     {/* ONE CARD FOR THE PICTURE (owner 12/10 10:15 PM, "layout is not strong"): the switch, the well and the
@@ -442,25 +451,17 @@ function MoneyWell({ mf, rows, owed, a, foot = null, event = null }) {
     {ways.length > 0 && (phone
       ? <div className="neu-wq-ways neu-wq-waysfoot" data-money-waysfoot>
         <button type="button" className="neu-wq-openlist" data-money-openlist onClick={() => (a.trim ? a.trim() : a.budget && a.budget())}><i aria-hidden="true" />Open the list</button>
-        <p className="neu-wq-foot">Hatched: the part past your line.</p>
+        {over ? <p className="neu-wq-foot">Hatched: the part past your line.</p> : null}
       </div>
       : <div className="neu-wq-ways" data-money-ways>
         <span className="neu-wq-wh">Find a way back under</span>
-        <p className="neu-wq-flex" data-pick-all>{PICK_ALL}</p>
+        {anyPick ? <p className="neu-wq-flex" data-pick-all>{PICK_ALL}</p> : null}
         <ul>
-          {ways.map((c) => (
-            <li key={c.id}>
-              <button type="button" className="neu-wq-way" data-pick-many="" onClick={() => pickWay(c)} data-way={c.id} title={c.label + (c.why ? ' — ' + c.why : '')} aria-pressed={chosen.includes(c.id)}>
-                <i className="neu-wq-wled" aria-hidden="true" />
-                <span className="neu-wq-wt">{c.label}<small>{c.why}</small></span>
-                <b>{c.estimatedSavings > 0 ? '−' + formatMoney(Math.round(c.estimatedSavings)) : ''}</b>
-              </button>
-            </li>
-          ))}
+          {ways.map((c, i) => wayKey(c, i, c.label))}
         </ul>
-        <p className="neu-wq-tally" data-money-tally aria-live="polite">{chosen.length ? 'Picked: −' + formatMoney(savedBy) + ' · ' + (overBy > savedBy ? 'still ' + formatMoney(overBy - savedBy) + ' over' : 'back under your budget') : 'Pick what to trim — the tally shows what is still over.'}</p>
+        {anyPick ? tally : null}
         <button type="button" className="neu-wq-openlist" data-money-openlist onClick={() => (a.trim ? a.trim() : a.budget && a.budget())}><i aria-hidden="true" />Open the list</button>
-        <p className="neu-wq-foot">Hatched: the part past your line.</p>
+        {over ? <p className="neu-wq-foot">Hatched: the part past your line.</p> : null}
       </div>)}
     <div className="neu-wellrows" data-money-rows>
       <button className="neu-wellrow" data-row="pay" onClick={a.pay}><i className="neu-wr-dot" aria-hidden="true" /><span className="neu-wr-t">Log a payment<small>What’s spent — a receipt, a deposit</small></span>{chevron}</button>

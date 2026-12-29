@@ -26,6 +26,7 @@ import { playbookFoodPlan, playbookCapacity, guestCountResolved } from './playbo
 import { buildCrabPlan, UNIT_LABEL, SIZE_LABEL } from './crabPlan';
 import { guestCountIsConfirmed, guestCountFor } from './guestCountFor';
 import { confirmedRsvpCovers } from './confirmedCovers';
+import { countsOnList } from './shoppingPriceRule';
 
 const num = (v) => (Number.isFinite(Number(v)) ? Number(v) : 0);
 const mid = (lo, hi) => {
@@ -45,6 +46,22 @@ const money = (n) => `$${Math.round(n).toLocaleString()}`;
 const COMMITTED_VENDOR = (v) => vendorIsCommitted(v)
   || v.contractSigned === true || v.contract_signed === true
   || v.depositPaid === true || v.balancePaid === true;
+
+// ── SKIP IT WITH UNDO (owner 12/29) ──
+// `skipId` marks a way that IS a shopping-list line: picking it is the list's own
+// skip (foodSkip). Only a line that counts on the list and that the list offers to
+// skip (a line she added is removed there, not skipped). Every other way has none
+// and opens its own place.
+const skipOf = (i) => (countsOnList(i) && !i.added ? { skipId: i.id } : {});
+
+// The ways a surface shows: a pick that is still skipped keeps its place (the plan
+// no longer offers it), the plan's own fill what is left of `limit`.
+export function withPickedWays(fresh, picks, foodSkip, limit) {
+  const pinned = (picks || []).filter((p) => foodSkip && foodSkip[p.skipId]).sort((a, b) => a.at - b.at);
+  const out = fresh.filter((c) => !pinned.some((p) => p.id === c.id)).slice(0, Math.max(0, limit - pinned.length));
+  pinned.forEach((p) => out.splice(Math.min(p.at, out.length), 0, p));
+  return out;
+}
 
 export function buildBudgetRecoveryPlan(event, priceFactor) {
   const ev = event || {};
@@ -143,6 +160,7 @@ export function buildBudgetRecoveryPlan(event, priceFactor) {
     priced.filter(i => i.group === 'Supplies').slice(0, 1).forEach(i => {
       suggestions.push({
         id: `supply-${i.id}`,
+        ...skipOf(i),
         class: 'safe_cut',
         label: `Trim "${i.short || i.item || i.id}" from the supplies run`,
         why: 'Not bought yet and fully in your hands — a smaller run changes nothing already committed.',
@@ -174,6 +192,7 @@ export function buildBudgetRecoveryPlan(event, priceFactor) {
     unbought.slice(0, 1).forEach(i => {
       suggestions.push({
         id: `food-${i.id}`,
+        ...skipOf(i),
         class: 'tradeoff',
         label: `Trim or swap "${i.short || i.item || i.id}" on the menu`,
         why: boughtCount > 0
