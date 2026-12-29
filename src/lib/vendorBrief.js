@@ -24,7 +24,7 @@
 // followed on site — not host bookkeeping, so they stay.)
 import { venueFor } from './venueFor';
 import { guestCountFor } from './guestCountFor';
-import { DIET_TAGS, dietCountsFor, briefAllergyExtras, ALLERGY_WORDS, CELIAC_TAG, BRIEF_OTHER, BRIEF_HOST, BRIEF_ASK, BRIEF_NOTE } from './dietRows';
+import { DIET_TAGS, dietCountsFor, briefAllergyExtras, asAllergy, CELIAC_TAG, BRIEF_OTHER, BRIEF_HOST, BRIEF_ASK, BRIEF_NOTE } from './dietRows';
 import { hostNameFor } from './hostNameFor';
 
 // ── WHO NEEDS THE HEADCOUNT (board 2026-11-12, follow-up 1, finding 1) ──────
@@ -65,7 +65,6 @@ export function briefDietCounts(event) {
 }
 
 // One phrase per need. `asker` is who the vendor asks about a need not named.
-const asAllergy = (w) => (ALLERGY_WORDS.test(w) || /celiac/i.test(w) && /allergy/i.test(w) ? w : `${w} allergy`);
 const tagWord = (tag) => (tag === 'Shellfish' ? 'shellfish allergy' : (tag === 'Halal' || tag === 'Kosher') ? tag : tag.toLowerCase());
 export function dietParts(dietCounts, asker = 'the host') {
   const dc = dietCounts && typeof dietCounts === 'object' ? dietCounts : {};
