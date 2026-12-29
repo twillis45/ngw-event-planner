@@ -261,9 +261,10 @@ const violationsOf = ({ screens, lit }, label) => {
     const figs = Object.keys(seen);
     if (figs.length > 1) say(`${what} reads ${figs.map((f) => `$${Number(f).toLocaleString('en-US')} (${[...seen[f]].join(', ')})`).join(' and ')}`);
   };
-  // "Spoken for" is gone (budget audit, 12/5/2026): spent and booked are the
-  // words, and each prints one figure.
-  one(/(\$[\d,]+(?:\.\d\d)?) spent/g, '"spent"');
+  // "Spoken for" is gone (budget audit, 12/5/2026): paid and booked are the
+  // words, and each prints one figure. The money line and its key say "paid" (12/29/2026); a cost row's own
+  // "$52 paid · 2 prices to add" is that row's figure, not the plan's.
+  one(/(\$[\d,]+(?:\.\d\d)?) (?:spent|paid(?! ·))/g, '"paid"');
   one(/(\$[\d,]+(?:\.\d\d)?) booked/g, '"booked"');
   for (const [where, t] of every) if (/spoken for, of|\$[\d,]+ spoken for/i.test(t)) say(`${where} prints "spoken for"`);
   one(/(\$[\d,]+) expected(?! over| under)/g, '"expected"');

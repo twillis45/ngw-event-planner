@@ -175,7 +175,7 @@ describe('over budget: booked means agreed and not paid', () => {
     const mf = moneyFigures(spend);
     expect([mf.booked, mf.notBooked]).toEqual([0, 3600]);
     expect(moneyPartsLine(mf)).toContain('$3,600 not booked yet');
-    expect(moneyPartsLine(mf)).not.toMatch(/\$[\d,]+ booked/);
+    expect(moneyPartsLine(mf)).not.toMatch(/\$[\d,]+ booked(?! yet)/);
   });
   test('a stay she booked is booked but not paid', () => {
     const { p, spend } = panel({ ...ONE, ...STAY, lodging: { hotelName: 'Lake House' } });

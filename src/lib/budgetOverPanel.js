@@ -19,7 +19,7 @@
 import { unpricedText } from './shoppingSpent';
 import { expectedHeadroom } from './budgetCopy';
 import { stillEstimated } from './hostSpending';
-import { moneyFigures } from './moneyFigures';
+import { moneyFigures, MONEY_LABELS } from './moneyFigures';
 import { formatCurrency, roundCurrency } from './currency';
 import { sliceExtents } from './sliceFloor';
 
@@ -72,8 +72,8 @@ const estMark = (total, estimated) => {
 const planParts = (spend) => {
   const mf = moneyFigures(spend);
   if (!mf.spent && !mf.booked && !mf.notBooked) return ', all of it estimated';
-  return ': ' + [[mf.spent, 'paid'], [mf.booked, 'booked but not paid'], [mf.estimated, 'still estimated'], [mf.notBooked, 'not booked yet']]
-    .filter(([n]) => roundCurrency(n) > 0).map(([n, w]) => `${fmt(roundCurrency(n))} ${w}`).join(', ');
+  return ': ' + ['spent', 'booked', 'estimated', 'notBooked']
+    .filter((k) => roundCurrency(mf[k]) > 0).map((k) => `${fmt(roundCurrency(mf[k]))} ${MONEY_LABELS[k]}`).join(', ');
 };
 
 /**
@@ -112,7 +112,7 @@ export function budgetOverPanel({ planned, spend } = {}) {
     plain: `Your plan adds up to ${fmt(expected)}${planParts(spend)}.${num(spend.unpricedItems) > 0 ? ` ${unpricedText(spend.unpricedItems)}.` : ''} Your budget is ${fmt(budget)}.`,
     head: `${fmt(-left)} over, expected`,
     figures: `Expected ${fmt(expected)} / Budget ${fmt(budget)}`,
-    legend: `${fmt(spent)} paid so far`,
+    legend: `${fmt(spent)} ${MONEY_LABELS.spent} so far`,
     // The tick is the budget, said as hers (budget audit class G, 12/5/2026):
     // "budget line" also named a row she entered on Your money.
     tick: 'your budget',

@@ -82,8 +82,8 @@ export const MONEY_LABELS = Object.freeze({
   leftToSpend: 'Still to pay',
   headroomUnder: 'Room left in your budget',
   headroomOver: 'Expected over by',
-  spent: 'spent',
-  booked: 'booked',
+  spent: 'paid',
+  booked: 'booked but not paid',
   notBooked: 'not booked yet',
   estimated: 'still estimated',
   left: 'left',
@@ -112,13 +112,13 @@ export function moneyBar(mf, opts = {}) {
   const drawn = sliceExtents(keys.map((k) => mf[k]), scale, 100);
   const segments = keys.map((k, i) => ({ key: k, amount: mf[k], pct: drawn[i] }));
   const parts = over
-    ? [{ key: 'expected', text: `${moneyText(mf, 'expected')} expected${opts.estimated ? ' (est.)' : ''}` }, { key: 'spent', text: `${moneyText(mf, 'spent')} spent` }]
+    ? [{ key: 'expected', text: `${moneyText(mf, 'expected')} expected${opts.estimated ? ' (est.)' : ''}` }, { key: 'spent', text: `${moneyText(mf, 'spent')} ${MONEY_LABELS.spent}` }]
     : segments.filter((s) => s.amount > 0 || s.key === 'spent').map((s) => ({ key: s.key, text: `${moneyText(mf, s.key)} ${MONEY_LABELS[s.key]}` }));
   const cap = over ? `your budget ${moneyText(mf, 'planned')} is the line` : `${moneyText(mf, 'headroom')} ${MONEY_LABELS.left}`;
   return { over, scale, left: mf.headroom, linePct: pct(mf.planned), segments, parts, cap, key: [...parts.map((p) => p.text), cap].join(' · ') };
 }
 
-/** "$510 expected: $141.50 spent, $150 booked and $219 still estimated. $369 still to pay." (class D) */
+/** "$510 expected: $141.50 paid, $150 booked but not paid and $219 still estimated. $369 still to pay." (class D) */
 export function moneyPartsLine(mf) {
   if (!mf || !(mf.expected > 0)) return '';
   const bits = ['spent', 'booked', 'notBooked', 'estimated'].filter((k) => mf[k] > 0).map((k) => `${moneyText(mf, k)} ${MONEY_LABELS[k]}`);

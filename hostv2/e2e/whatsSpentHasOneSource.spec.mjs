@@ -178,7 +178,7 @@ for (const vp of [[1194, 834], [390, 844]]) {
       const old = page.locator('.sheet[role="dialog"]').last();
       await expect(old).not.toContainText('nothing priced yet');
       // One sentence whose parts add up, to the cent (budget audit D, E).
-      await expect(old).toContainText(usd(listed) + ' expected: ' + usd(bought) + ' spent');
+      await expect(old).toContainText(usd(listed) + ' expected: ' + usd(bought) + ' paid');
       await expect(old).not.toContainText('spoken for');
       await expect(old).toContainText('From your shopping list');
     });
@@ -291,7 +291,7 @@ for (const vp of [[1194, 834], [390, 844]]) {
       const cap = old.locator('.mbar-cap');
       const left = 300 - listed;
       await expect(cap).toHaveText(left >= 0 ? usd(left) + ' left' : 'your budget $300 is the line');
-      await expect(old.locator('.mbar-key')).toContainText(usd(spent) + ' spent');
+      await expect(old.locator('.mbar-key')).toContainText(usd(spent) + ' paid');
       await expect(old).not.toContainText('spoken for');
       await expect(old).not.toContainText('not yet spent or booked');
     });
