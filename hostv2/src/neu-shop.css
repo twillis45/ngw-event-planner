@@ -150,7 +150,7 @@ html[data-kb]{ --ni-top:0px; --ni-r:0px; }
 [data-neu] .neu-item-sheet .sheet-body{ padding-bottom:var(--sp-4); }
 /* Where the head is in the scroll (beside the rail) it stays put, over the plate's own padding: at 1440 the opening scroll to the price
    carried the name, Done and the next key off (the preview walk, 12/29/2026). A screen on its side gives the sheet its height. */
-.stagewrap[data-neu][data-neu][data-rail="1"] > .sheet.neu-item-sheet > .sheet-body > .sheet-head{ position:sticky; top:0; z-index:2; background:var(--neu-c-page); }
+.stagewrap[data-neu][data-neu][data-rail="1"] > .sheet.neu-item-sheet > .sheet-body > .sheet-head{ position:sticky; top:0; z-index:var(--neu-z-sheetHead); background:var(--neu-c-page); }
 .stagewrap[data-neu][data-neu][data-rail="1"] > .sheet.neu-item-sheet > .sheet-body > .sheet-head::before{ content:""; position:absolute; left:0; right:0; bottom:100%; height:var(--neu-sp-pad); background:var(--neu-c-page); }
 .stagewrap[data-neu][data-neu][data-shortside="1"] > .sheet.neu-item-sheet{ top:var(--sp-2); }
 /* 640-1023 (and 700+ tall) every sheet is a centered panel (top:50% with a -50% shift); the phone's top:112px above made it sit 268px off the top of the screen at 820x1180, its amount unreachable. */

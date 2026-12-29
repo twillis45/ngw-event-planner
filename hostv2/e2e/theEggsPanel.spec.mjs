@@ -242,8 +242,7 @@ test.describe('the open pane takes the row’s swipe (iPad landscape, a finger)'
     await expect(page.locator('.fopen.fo-pane')).toHaveCount(0);   // as the pane's own Skip does
   });
 
-  test('a real finger: sideways buys, up and down still scrolls the pane', async ({ page, browserName }) => {
-    test.skip(browserName !== 'chromium', 'real touch input is sent over CDP');
+  test('a real finger: sideways buys, up and down still scrolls the pane', async ({ page }) => {   // CDP touch: this spec is desktop Chromium only
     const list = await boot(page, IPAD);
     const id = await secondId(list);
     await openRow(list, id);
