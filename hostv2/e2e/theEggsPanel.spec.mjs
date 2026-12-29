@@ -67,6 +67,12 @@ test.describe('4 · the open pane covers nothing of the list', () => {
         expect(g[k].length, `${k} is drawn`).toBeGreaterThan(0);
         expect(Math.max(...g[k]), `${k} ends at or left of the pane (${g.pane})`).toBeLessThanOrEqual(g.pane);
       }
+      // the message line is part of the list too: a paid figure raises one (owner 12/29/2026)
+      await pane.locator('.fo-paid').fill('17'); await pane.locator('.fo-paid').press('Tab');
+      const toast = page.locator('.sheet .toast.on');
+      await expect(toast).toBeVisible();
+      await shot(page, `toast-${vp[0]}`);
+      expect(Math.round((await toast.boundingBox()).x + (await toast.boundingBox()).width), 'the message ends at or left of the pane').toBeLessThanOrEqual(Math.round((await pane.boundingBox()).x));
     });
   }
 });
