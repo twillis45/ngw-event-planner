@@ -304,6 +304,7 @@ describe('mergePlan: the review of #492', () => {
     const ev = plan({ foodLocked: {}, foodReal: {}, foodPaidFrom: { cake: 'receipt-1' }, paidConflicts: { cake: { amounts: [12.4, 11] }, pie: { amounts: [3, 4] } } });
     expect(resolvePaidConflict(ev, 'cake', 11)).toEqual({
       foodLocked: { cake: 11 }, foodReal: { cake: true }, foodPaidFrom: {}, foodGot: { cake: true }, paidConflicts: { pie: { amounts: [3, 4] } },
+      statusBasis: { 'shopLocked:cake': expect.objectContaining({ basis: 'host_claim' }), 'shopGot:cake': expect.objectContaining({ basis: 'host_claim' }) },
     });
   });
 });

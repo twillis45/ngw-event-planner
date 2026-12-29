@@ -97,7 +97,10 @@ test('the thank-you note names the gift', async ({ page }) => {
   await openSectionByName(page, 'Your checklist');
   await sheetSettled(page);
   await (await checklistStepAction(page, 'Log gifts and cash')).click();
-  await page.getByRole('button', { name: 'Write the thank-yous' }).click();   // the one door (owner E1)
+  // The log page first: the checklist behind it carries the same words on its rows until it has left.
+  await expect(page.locator('[data-gift-log]')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Write the thank-yous' })).toHaveCount(1);   // the one door (owner E1)
+  await page.getByRole('button', { name: 'Write the thank-yous' }).click();
   await sheetSettled(page);
   await expect(partSurface(page)).toContainText('thank you for the Spa day voucher');
 });

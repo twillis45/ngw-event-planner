@@ -89,7 +89,10 @@ test('?neu=1: the list has one price control above the title, one store tray, an
   await expect(sheet.locator('[data-price-change]')).toHaveCount(1);
   await expect(sheet.locator('[data-price-line]')).toHaveCount(0);
   await expect(sheet.locator('.store-line, .store-menu')).toHaveCount(0);
-  await expect(sheet.getByText(/I.m at |Check a store near you/)).toHaveCount(0);
+  await expect(sheet.getByText(/I.m at /)).toHaveCount(0);
+  // The one price control says what it does (owner, 12/28/2026 "Build shopping").
+  await expect(sheet.getByText('Check a store near you')).toHaveCount(1);
+  await expect(sheet.locator('[data-price-change]')).toContainText('Check a store near you');
   const order = await sheet.evaluate(() => {
     const q = (s) => document.querySelector('.sheet[role="dialog"] ' + s);
     const before = (a, b) => !!(a && b && (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING));
@@ -284,7 +287,7 @@ test('?neu=1: a line that carries a diet flag shows it in the sheet as one quiet
 // CATEGORIES, NOT ONE FLAT LIST (owner, 12/12/2026: "Food list shouldn't be flat, we
 // need categories"). Each category is a plate with its own head; inside one, bought
 // lines still sit last under one hairline.
-test('?neu=1: the list is in category plates, each with its own head; bought lines sit last in their plate, and carry no Paid field', async ({ page }) => {
+test('?neu=1: the list is in category plates, each with its own head; bought lines sit last in their plate, and every line she buys has one Paid box', async ({ page }) => {
   const sheet = await boot(page, '&neu=1', GROCERY_PLAN);
   const food = sheet.locator('[data-food-row]');
   expect(await food.count()).toBeGreaterThan(2);
@@ -302,7 +305,10 @@ test('?neu=1: the list is in category plates, each with its own head; bought lin
   expect(firstGot).toBeGreaterThanOrEqual(0);
   expect(rows.slice(firstGot).every((r) => r.got), 'every bought line is after every unbought one').toBe(true);
   expect(rows.filter((r) => r.first)).toHaveLength(firstGot > 0 ? 1 : 0);
-  await expect(sheet.locator('.f-paid-row, [data-paid-row]')).toHaveCount(0);
+  // A Paid box on every row she buys (owner, 12/28/2026), never the old second line under a bought row.
+  await expect(sheet.locator('.f-paid-row')).toHaveCount(0);
+  const buys = sheet.locator('[data-food-row]:not(.skipped)');
+  expect(await buys.evaluateAll((els) => els.filter((e) => e.querySelectorAll('[data-row-paid]').length !== 1).map((e) => e.getAttribute('data-food-row')))).toEqual([]);
   const reopened = await openRow(sheet, 'Chicken wings');
   await expect(reopened.getByText('What you paid')).toBeVisible();
 });

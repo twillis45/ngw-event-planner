@@ -63,3 +63,19 @@ test('a paid line saved without its tick is bought on load; one she unticked sta
   await settled(page);
   await expect.poll(async () => (await saved(page)).foodGot).toEqual({ [a]: true, [b]: false });
 });
+
+test('unticking a paid line takes the tick and the amount out, and Undo puts both back', async ({ page }) => {
+  await boot(page, [390, 844]);
+  const list = await openList(page);
+  const row = list.locator('.frow.food-row').first();
+  const id = await row.getAttribute('data-food-row');
+  await list.locator(`[data-row-paid="${id}"]`).fill('9');
+  await list.locator(`[data-row-paid="${id}"]`).press('Enter');
+  const pair = async () => { const e = await saved(page); return [(e.foodGot || {})[id], (e.foodLocked || {})[id]]; };
+  await expect.poll(pair).toEqual([true, 9]);
+  await list.locator(`[data-row-paid="${id}"]`).blur();
+  await list.locator(`[data-food-row="${id}"] .fcheck-hit`).click();
+  await expect.poll(pair).toEqual([false, undefined]);
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect.poll(pair).toEqual([true, 9]);
+});

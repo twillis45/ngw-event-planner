@@ -377,7 +377,7 @@ import { swipeIntent, swipeOutcome, swipeLabel } from './rowSwipe';
 import './shoppingList.css';
 import './neu-pop.css';
 import './neu-wc.css';
-import { isStorePricesConfigured, nearbyStores, parsePlace, storePrices, STORE_FAMILY, STORE_FAMILY_SHORT, STORE_FAMILY_TEACH } from '@app/lib/storePrices';
+import { isStorePricesConfigured, STORE_CHECK_LINE, nearbyStores, parsePlace, storePrices, STORE_FAMILY, STORE_FAMILY_SHORT, STORE_FAMILY_TEACH } from '@app/lib/storePrices';
 import { quickAccountabilityForVendor, inferPromisesFromVendor, promiseNeedsHost } from '@app/lib/vendorAccountability/derive';
 import { deriveVendorPromiseConflicts } from '@app/lib/vendorAccountability/conflicts';
 import { conflictsToActionItems, deriveResolution } from '@app/lib/vendorAccountability/actionItems';
@@ -1494,6 +1494,13 @@ function reserveToastLine(el) {
     sc = sc.parentElement;
   }
   if (!sc || sc === document.body || sc === document.documentElement) return;
+  // While she types in a row's Paid box (owner 12/28/2026) that row holds still: it moves only as far as the toast would cover it.
+  const typing = document.activeElement;
+  if (typing && typing.matches('[data-row-paid]') && sc.contains(typing)) {
+    const over = typing.closest('.frow').getBoundingClientRect().bottom - sc.getBoundingClientRect().bottom;
+    if (over > 0) sc.scrollTop += Math.ceil(over);
+    return;
+  }
   sc.scrollTop += r.height;
   const edge = sc.getBoundingClientRect().bottom;
   let more = 0;
@@ -3767,6 +3774,9 @@ export default function HostShellV2() {
   const paidSwipe = useRef(null);
   // A typed amount ticks its line; the list and the next-item order hold still until she leaves the item (12/28/2026).
   const paidHold = useRef(new Set());
+  const [paidTyping, setPaidTyping] = useState(false); // a row's Paid box has the focus
+  const [rowDraft, setRowDraft] = useState(null);      // { id, v }: what is being typed in it
+  const rowTimer = useRef(null);
   const openLineWithItsPrice = (id) => {
     clearTimeout(paidTimer.current);
     const nx = ((foodPlan && foodPlan.list) || []).find((x) => x && x.id === id);
@@ -26868,7 +26878,10 @@ export default function HostShellV2() {
                     ? (
                       <button type="button" className="mini neu-prices" data-price-change aria-haspopup="dialog"
                         onClick={() => setSheet((prev) => ({ kind: 'shop-prices', from: prev }))}>
-                        {priceStore ? priceStore.name : 'Typical prices'}<Glyph name="caret" className="neu-caret" />
+                        {/* SAYS WHAT IT DOES (owner, 12/28/2026 "Build shopping"; the 12/5 ruling on the depth look). Same picker. */}
+                        {priceStore ? <>{priceStore.name}<Glyph name="caret" className="neu-caret" /></> : (
+                          <><span className="neu-pc-t"><b>Check a store near you</b><small>{STORE_CHECK_LINE}</small></span><Glyph name="chevron" size={12} /></>
+                        )}
                       </button>
                     )
                     : neuMode ? null : <span>The list</span>}
@@ -27102,7 +27115,7 @@ export default function HostShellV2() {
                     }
                     return out;
                   })();
-                  if (!foodTune) paidHold.current.clear();
+                  if (!foodTune && !paidTyping) paidHold.current.clear();
                   const sunk = (x) => !!(event.foodGot || {})[x.id] && !paidHold.current.has(x.id);
                   const groupRows = groups.map(g => {
                     const gItems = g === TRIM_G ? trimOrder(items, shopStoreTotals)
@@ -27138,7 +27151,7 @@ export default function HostShellV2() {
                     // ?neu=1: a category starts open and folds when she taps its head.
                     const isOpen = (neuMode ? foodGroupsOpen[g] !== false : !!foodGroupsOpen[g]) || focusHere || !!shopStore || g === TRIM_G; // run and trim modes open the shelves
                     const gDone = gBought === gActive.length;
-                    const gFold = gDone && gActive.every(sunk); // not while the last one paid is still open under her finger
+                    const gFold = gDone && gActive.every(sunk); // not while the last one paid is still under her finger
                     // A FINISHED GROUP COLLAPSES (owner, render 8b, 11/24/2026):
                     // one green row until she reopens it. Not in a store run (it
                     // opens the shelves on purpose) and not under a deep link.
@@ -27350,7 +27363,8 @@ export default function HostShellV2() {
                           // "12 lbs · Not pescatarian", "13 servings · Essential". No pills.
                           // Only a real warning (a diet conflict) is amber; Essential is
                           // plain (owner, 12/4/2026). shoppingRowWords is the one source.
-                          const words = rowWords(it, { got, allEssential: gAllEssential, decisionOpen: undecidedAffects[it.id] });
+                          const held = got && paidHold.current.has(it.id);   // paid a moment ago, still under her finger
+                          const words = rowWords(it, { got: got && !held, allEssential: gAllEssential, decisionOpen: undecidedAffects[it.id] });
                           // The amount in bold, then the per-unit rate. The rate STAYS
                           // (restored 2026-09-24; aRateIsNotFree.spec.mjs): a rate is
                           // what makes a quantity checkable at the counter. The ice
@@ -27410,9 +27424,27 @@ export default function HostShellV2() {
                             if (real && n === Number(it.locked)) return;   // unchanged
                             patchEvent(paidEdit(event, it, n), name + ' — paid ' + fmt(n) + '.');
                           };
+                          // ── A PAID BOX ON EVERY ROW SHE BUYS (owner, 12/28/2026 "Build shopping"; restores 12/2 on the depth look) ──
+                          // The box stands where the price was, with the estimate under it. It makes the same paid edit as the opened
+                          // item, so the light, the counts and the total move together. The selected row beside the pane keeps one field.
+                          const rowPay = neuMode && !it.skipped && !it.added && !it.broughtByCommunity && !it.friendBrings && !withDish && !inPane;
+                          const rowValue = rowDraft && rowDraft.id === it.id ? rowDraft.v : real ? '$ ' + paidText(it.locked) : '';
+                          const commitBox = (v) => {
+                            const t = String(v || '').replace(/[$,\s]/g, '');
+                            if (t === '' || !(parseFloat(t) >= 0)) return;
+                            const n = Math.max(0, roundCurrency(parseFloat(t)));
+                            if (real && n === Number(it.locked)) return;
+                            if (!got) paidHold.current.add(it.id);
+                            patchEvent(paidEdit(event, it, n), name + ' — paid ' + fmt(n) + '.');
+                          };
+                          const estUnder = it.locked != null ? Number(it.locked) : Math.round(fig.count);
+                          const underBox = real ? priceSub
+                            : runLead && !storeLeads ? ['$' + shelf.exact.toFixed(2), shelf.size, shelf.onSale ? 'on sale' : null].filter(Boolean).join(' · ')
+                            : storeLeads && it.locked == null ? fmt(fig.count) + ' · ' + storeName
+                            : estUnder > 0 ? 'about ' + fmt(estUnder) : null;
                           const rowEl = (
                             <Fragment key={it.id}>
-                            <div data-light={shoppingLight(it, got, (() => { try { return daysUntil(event.date); } catch { return null; } })())} className={'frow food-row' + (got ? ' got' : '') + (it.skipped ? ' skipped' : '') + (shopStore ? ' run' : '') + (showPaid ? ' has-paid' : '') + (neuMode && got && i > 0 && !(event.foodGot || {})[gItems[i - 1].id] ? ' first-got' : '') + (swipeHere ? ' swiping' : '') + (inPane ? ' selected' : '')}
+                            <div data-light={shoppingLight(it, got, (() => { try { return daysUntil(event.date); } catch { return null; } })())} className={'frow food-row' + (got ? ' got' : '') + (it.skipped ? ' skipped' : '') + (shopStore ? ' run' : '') + (showPaid ? ' has-paid' : '') + (neuMode && got && !held && i > 0 && !sunk(gItems[i - 1]) ? ' first-got' : '') + (swipeHere ? ' swiping' : '') + (inPane ? ' selected' : '')}
                               aria-current={inPane ? 'true' : undefined}
                               data-food-row={it.id} data-swipe={swipeHere ? swipeHere.dir : undefined}
                               style={{ animation: rowEnter(i), ...(swipeHere ? { '--sx': swipeHere.dx + 'px' } : null) }}
@@ -27479,7 +27511,7 @@ export default function HostShellV2() {
                                         const second = storeLeads || neuMode ? null : amtRest;
                                         return (
                                           <>
-                                            {(() => { const buyNow = neuMode && !got && shoppingLight(it, got, (() => { try { return daysUntil(event.date); } catch { return null; } })()) === 'needs'; return (parts.length || buyNow || kindOf(it)) ? (
+                                            {(() => { const buyNow = neuMode && (!got || held) && shoppingLight(it, got && !held, (() => { try { return daysUntil(event.date); } catch { return null; } })()) === 'needs'; return (parts.length || buyNow || kindOf(it)) ? (
                                               <span className="v-meta f-amt" data-amount-line>
                                                 {parts.map((w, k) => (
                                                   <Fragment key={w.key}>
@@ -27507,7 +27539,7 @@ export default function HostShellV2() {
                                     </>
                                   )}
                                 </span>
-                                <span className="f-price">
+                                {rowPay ? null : <><span className="f-price">
                                   {(() => {
                                     const shelfLeads = runLead && !real && !storeLeads;
                                     const split = !shelfLeads && estParts && priceMain === estText;
@@ -27521,8 +27553,28 @@ export default function HostShellV2() {
                                     ? <span className="f-price-s">{[shelf.size, shelf.onSale ? 'on sale' : null].filter(Boolean).join(' · ')}</span>
                                     : priceSub ? <span className="f-price-s">{priceSub}</span> : null}
                                 </span>
-                                <Glyph name="chevron" size={12} className="f-chev" />
+                                <Glyph name="chevron" size={12} className="f-chev" /></>}
                               </button>
+                              {rowPay ? (
+                                <div className="f-row-paid" data-paid-row={it.id} onPointerDown={(e) => e.stopPropagation()}>
+                                  <input className="field" data-row-paid={it.id} type="text" inputMode="decimal" enterKeyHint="done" autoComplete="off"
+                                    placeholder="$ paid" aria-label={'What you paid for ' + name} value={rowValue}
+                                    onFocus={() => setPaidTyping(true)}
+                                    onChange={(e) => { const v = e.target.value; setRowDraft({ id: it.id, v }); clearTimeout(rowTimer.current); rowTimer.current = setTimeout(() => commitBox(v), 600); }}
+                                    onKeyDown={(e) => {
+                                      if (e.key === 'Enter') { e.preventDefault(); clearTimeout(rowTimer.current); commitBox(e.currentTarget.value); }
+                                      else if (e.key === 'Escape') setRowDraft(null);
+                                    }}
+                                    onBlur={(e) => {
+                                      clearTimeout(rowTimer.current);
+                                      if (rowDraft && rowDraft.id === it.id) commitBox(rowDraft.v);
+                                      setRowDraft(null);
+                                      // Rows move only once she has left the boxes, never between one box and the next.
+                                      if (!(e.relatedTarget && e.relatedTarget.matches('[data-row-paid]'))) setPaidTyping(false);
+                                    }} />
+                                  {underBox ? <span className="f-price-s">{underBox}</span> : null}
+                                </div>
+                              ) : null}
                             </div>
                             {showPaid ? (
                               <div className="f-paid-row" data-paid-row={it.id}>
@@ -28305,7 +28357,7 @@ export default function HostShellV2() {
                         // EVERY LINE BOUGHT: the whole list is one line, in a run too
                         // (owner, render 8; slice 4 step 13).
                         if (!reopened.isOpen('shop:all', shopTally.done) && shopTally.done
-                          && !items.some(it => it.id === sheet.focus || it.id === foodTune)) {
+                          && !items.some(it => it.id === sheet.focus || it.id === foodTune) && !paidTyping) {
                           const allFold = <DoneFold all text={`All ${shopTally.total} bought`} onOpen={() => reopened.reopen('shop:all')} />;
                           if (!shopStore) return allFold;
                           // The last run's receipt is offered here too (R1).
@@ -28324,7 +28376,7 @@ export default function HostShellV2() {
                         // reachable through Show. Then the next store with lines left.
                         const runDone = runLeft.length === 0 && items.length > 0;
                         const runKey = 'run:' + shopStore;
-                        if (runDone && !reopened.isOpen(runKey, runDone) && !items.some((it) => it.id === foodTune)) {
+                        if (runDone && !reopened.isOpen(runKey, runDone) && !items.some((it) => it.id === foodTune) && !paidTyping) {
                           const nextStore = (() => {
                             const keys = [...(priceStore ? [PRICED_RUN] : []), ...stores].filter((k) => k !== shopStore);
                             for (const k of keys) {

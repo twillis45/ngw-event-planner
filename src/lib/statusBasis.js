@@ -92,9 +92,17 @@ export const STATUS_FACTS = Object.freeze({
   shopSkip:      { fields: ['foodSkip'], bases: ALL, ...byId('foodSkip'), rule: 'a skipped item is the host\'s word' },
   // Price + "this price is real" are one unit (mergePlan PAIR). The value shape
   // belongs to mergePlan/priceLine, so the caller supplies the patch.
+  // A typed amount (lib/shoppingSpent paidEdit) is built here; null takes the amount out. Other writers (estimates, receipt
+  // shares) still pass their own patch.
   shopLocked:    {
     fields: ['foodLocked', 'foodReal', 'foodPaidFrom'], bases: ALL,
     read: (ev, id) => mapOf(ev, 'foodLocked')[id],
+    patch: (ev, id, v) => {
+      const locked = { ...mapOf(ev, 'foodLocked') }; const real = { ...mapOf(ev, 'foodReal') }; const from = { ...mapOf(ev, 'foodPaidFrom') };
+      delete from[id]; // hers now, not a receipt share
+      if (v == null) { delete locked[id]; delete real[id]; } else { locked[id] = v; real[id] = true; }
+      return { foodLocked: locked, foodReal: real, foodPaidFrom: from };
+    },
     rule: 'a locked price is the host\'s word, typed as the real one (foodReal, receipt split) or an estimate: the app reads no receipt',
   },
   checklist:     { fields: ['done'], top: ['timeline'], writes: ['(?<![.\\w])\\{\\s*\\.\\.\\.[\\w.]+\\s*,\\s*done\\s*:', '\\btask\\s*:[^{}]*\\bdone\\s*:', '\\.done\\s*=(?!=)'], bases: ALL, ...onRow('timeline', 'done'), rule: 'a ticked step is the host\'s word' },
