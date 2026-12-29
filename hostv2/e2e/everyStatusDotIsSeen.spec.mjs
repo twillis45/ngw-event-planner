@@ -6,7 +6,7 @@
 // Rule: the dot's EDGE clears 3:1 for every state (the ring is what draws the mark on a pale plate; owner ruling: amber #F0A12E keeps its #B06400 ring),
 // and its BODY clears 3:1 too except the one state the owner ruled by color: light amber, whose fill #F0A12E is 1.9:1 on the pale tile by design and is
 // held at the floor below (no worse than it was). The structure stays one recipe (everyStatusMarkIsCarved.spec.mjs runs beside this and must stay green).
-// Red-proof: put `dot.open` back to fillMix 45 / ringMix 60 (neuTokens.json) and the grey rows fail; give `next` back its '--neu-status-now' ring and the light blue rows fail.
+// Red-proof: take `open` out of neuTokens.dot.carve.ringOwn and set ringMix to 100: the grey rows fail. Late is the amber fill too, so it takes the amber floor.
 import { test, expect } from './fixtures.mjs';
 import { VPS, open, toPlan, collect } from './dotDomeFixture.mjs';
 
@@ -67,7 +67,7 @@ for (const theme of ['dark', 'light']) for (const vp of VPS) {
     await ctx.close();
     for (const d of all) {
       expect.soft(d.edge, `${d.kind} ${d.state}: edge vs its tile, ${theme} ${vp.name}`).toBeGreaterThanOrEqual(FLOOR);
-      const floor = theme === 'light' && d.state === 'needs' ? AMBER_LIGHT_BODY_FLOOR : FLOOR;
+      const floor = theme === 'light' && (d.state === 'needs' || d.state === 'late') ? AMBER_LIGHT_BODY_FLOOR : FLOOR;
       // TO DO IS AN EMPTY WELL (owner 12/29/2026): its floor is the plate's own well tone, so only its hairline reads against the tile (above)
       if (d.state === 'open') expect.soft(d.body, `${d.kind} ${d.state}: the well is empty, ${theme} ${vp.name}`).toBeLessThan(AMBER_LIGHT_BODY_FLOOR);
       else expect.soft(d.body, `${d.kind} ${d.state}: body vs its tile, ${theme} ${vp.name}`).toBeGreaterThanOrEqual(floor);

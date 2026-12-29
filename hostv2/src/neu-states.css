@@ -66,7 +66,6 @@
    step's mark is green; the day's rail bead only wears the blue ring while it is still ahead ── */
 [data-neu][data-neu] .gk .step .mark.s-done, [data-neu][data-neu] .mark.s-done{ color:var(--neu-status-done); }
 [data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row:has(.yp-st.is-done)::after{ content:''; position:absolute; top:10px; right:10px; width:var(--neu-led-size); height:var(--neu-led-size); border-radius:50%; background:var(--neu-done); box-shadow:var(--neu-glow-done); }
-[data-neu][data-neu] .neu-rail-b.is-done .neu-rail-dot::before{ background:var(--neu-done); box-shadow:var(--neu-glow-done); }
 /* the section that needs you (Your plan, "Needs you") is lifted with the amber light along its bottom edge, as on
    canvas C1, instead of a corner dot */
 [data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row:has(.yp-st.is-now){ transform:translateY(var(--neu-lift-y)); box-shadow:var(--neu-lift), var(--neu-lip-needs); }
@@ -98,10 +97,12 @@
    light before them, the same light every needs-you state wears. */
 [data-neu][data-neu][data-neu] .hero.elegant .hero-card .card-top .of,
 [data-neu][data-neu][data-neu] .hero.elegant .ef-row .ef-why[data-reason="time"],
-[data-neu][data-neu][data-neu] .tag[style*="--warn"]{ background:transparent !important; color:var(--neu-c-ink) !important; padding-inline:0 !important; display:inline-flex; align-items:center; gap:8px; font-weight:650; }
+[data-neu][data-neu][data-neu] .hero.elegant .ef-row .ef-why[data-late],
+[data-neu][data-neu][data-neu] .tag[style*="--warn"]{ background:transparent !important; color:var(--neu-c-ink) !important; padding-inline:0 !important; display:inline-flex; align-items:center; gap:var(--neu-sp-gapTight); font-weight:650; }
 [data-neu][data-neu][data-neu] .hero.elegant .hero-card .card-top .of::before,
 [data-neu][data-neu][data-neu] .hero.elegant .ef-row .ef-why[data-reason="time"]::before,
-[data-neu][data-neu][data-neu] .tag[style*="--warn"]::before{ content:''; display:inline-block; flex:none; width:var(--neu-dot-mark-size); height:var(--neu-dot-mark-size); border-radius:50%; background:var(--neu-status-needs); box-shadow:0 0 0 1px var(--neu-c-led-warn-ring, transparent), 0 0 6px 1px color-mix(in srgb, var(--neu-status-needs) 55%, transparent); }
+[data-neu][data-neu][data-neu] .hero.elegant .ef-row .ef-why[data-late]::before,
+[data-neu][data-neu][data-neu] .tag[style*="--warn"]::before{ content:''; display:inline-block; flex:none; width:var(--neu-dot-mark-size); height:var(--neu-dot-mark-size); border-radius:50%; }
 
 /* PAST DUE IS NOT GREEN (owner 12/10 8:34, "green?"): the "N things are past
    due" card was the calm card's green. It waits on her, so it is a raised card

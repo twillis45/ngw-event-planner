@@ -157,7 +157,8 @@ export function getActionReason(action, opts = {}) {
     const text = fit(raw, action.surface === 'risks');
     if (!text) return null;
     if (!addsBeyondTitle(text, title)) return null;   // never restate the title
-    return { type, text, source, confidence };
+    // `late` is the screen's "!" mark: the words say a step is past its day.
+    return { type, text, source, confidence, ...(/\bdays? late\b/.test(text) ? { late: true } : {}) };
   };
 
   // THE DATE, when the row has one: "by Tue", "by Jan 2", "due today" (the

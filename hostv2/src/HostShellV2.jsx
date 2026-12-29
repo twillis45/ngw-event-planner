@@ -7024,7 +7024,7 @@ export default function HostShellV2() {
   const shellSectionOf = sectionOfPart;
   const shellPartsOf = (k) => ((shellRibbon && shellRibbon.parts) || []).filter((p) => shellSectionOf(p.id) === k);
   const shellLooseParts = () => ((shellRibbon && shellRibbon.parts) || []).filter((p) => !shellSectionOf(p.id));
-  const SHELL_STATE = { now: 'Needs you', open: 'Open', done: 'Done' };
+  const SHELL_STATE = { now: STATUS.needs.word, open: STATUS.open.word, done: STATUS.done.word };
   // ONE STATUS RULE (owner's iPad review, 12/4/2026: the sidebar said Venue
   // "Done" over the page's "3 of 4 done"). A row whose section has a part page
   // takes its status from that page's own Start to finish (partPathFor, the
@@ -16719,7 +16719,7 @@ export default function HostShellV2() {
                               openThen(a, String(a.id || (i + 1)));
                             }}>
                             <span className="t">{t}</span>
-                            {reason && <span className="ef-why" data-reason={reason.type}>{reason.text}</span>}
+                            {reason && <span className="ef-why" data-reason={reason.type} data-late={reason.late ? '' : undefined}>{reason.text}</span>}
                             <span className="ef-r">{cnt != null && <span className="ef-cnt">{cnt}</span>}{goes && <Glyph name="chevron" size={12} className="ef-g" />}</span>
                           </button>
                         );
@@ -17032,7 +17032,7 @@ export default function HostShellV2() {
                           if (!cell && !d) return null;
                           return (
                             <>
-                              {cell && <span className="ef-why" data-reason={wr && wr.text ? wr.type : undefined}>{cell}</span>}
+                              {cell && <span className="ef-why" data-reason={wr && wr.text ? wr.type : undefined} data-late={wr && wr.late ? '' : undefined}>{cell}</span>}
                               {d && <Glyph name="chevron" size={12} className="ef-g" />}
                             </>
                           );

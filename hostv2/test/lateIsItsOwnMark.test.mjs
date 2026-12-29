@@ -3,6 +3,7 @@
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
+import { getActionReason } from '@app/lib/actionReason';
 
 const SRC = path.join(__dirname, '..', 'src');
 const files = fs.readdirSync(SRC).filter((f) => f.endsWith('.jsx'));
@@ -14,5 +15,17 @@ describe('a late mark is is-late, never is-needs', () => {
     const bad = files.flatMap((f) => fs.readFileSync(path.join(SRC, f), 'utf8').split('\n')
       .map((l, i) => (LATE_THEN_NEEDS.test(l) || LATE_WORD.test(l) ? `${f}:${i + 1}` : null)).filter(Boolean));
     expect(bad).toEqual([]);
+  });
+});
+
+describe('a reason that says a step is past its day says so as data', () => {
+  const now = new Date('2026-12-15T10:00:00');
+  it('marks "N days late" late, and a coming date not', () => {
+    const late = getActionReason({ title: 'Buy ice', dueInDays: -20 }, { now });
+    expect(late.text).toMatch(/days late/);
+    expect(late.late).toBe(true);
+    const soon = getActionReason({ title: 'Buy ice', dueInDays: 3 }, { now });
+    expect(soon.text).toMatch(/^by /);
+    expect(soon.late).toBeUndefined();
   });
 });

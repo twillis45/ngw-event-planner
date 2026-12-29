@@ -174,8 +174,6 @@
   [data-neu][data-neu] .neu-vp-wellrow { align-items:start; grid-template-columns:var(--neu-sz-wellWPhone) minmax(0, 1fr); column-gap:var(--neu-sp-gap); }
   [data-neu][data-neu] .neu-vp-wellrow .neu-wq{ width:var(--neu-sz-wellWPhone); }
   [data-neu][data-neu] .neu-vp-wellrow .neu-wq-linelbl{ display:none; }
-  /* the warning lamp stands inside the plate's small inset on whole pixels, not across its edge (its rim read 1.84:1 there; e2e/moneyGraph, the hatch and lamp check) */
-  [data-neu][data-neu] .gk .partpage[data-part="money"] .parthero .fig.warn::before{ margin-right:calc(var(--neu-sp-gapRow) / 2) !important; }
   [data-neu][data-neu] .neu-vp-wellrow:has(> .neu-wq-wayscol){ gap:var(--neu-sp-gapWays); }
   /* a long name wraps, never an ellipsis (owner 12/26/2026, "Go with all five"); no row ever scrolls out of sight */
   /* "Spent so far" starts where the names do: its dash is the swatch's width and the gap the rows' own */

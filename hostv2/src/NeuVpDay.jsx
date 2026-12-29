@@ -13,6 +13,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Glyph } from './glyphs';
 import { doneOf } from '@app/lib/cueDone';
+import { STATUS } from './statusLegend';
 
 const initials = (who) => String(who || '').trim().split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
 const isHost = (o) => !o || /^(you|host|me)$/i.test(String(o).trim());
@@ -88,7 +89,7 @@ export function NeuDayList({ ros, done, shown, nowIdx, nowMin, minsOf, fmt12h, c
             onChange={(e) => onTime(r, e.target.value)} onBlur={() => setEdit(null)} />
         ) : (
           <button type="button" className="neu-vpd-row-at" data-neu-vpd-time={r.id || i} disabled={!r.id} onClick={() => setEdit(r.id)}>
-            <span>{r.time ? fmt12h(r.time) : 'Set a time'}</span>{i === nowIdx && <span className="neu-vpd-now">On now</span>}
+            <span>{r.time ? fmt12h(r.time) : 'Set a time'}</span><span className="neu-vpd-now">{isDone ? STATUS.done.word : late ? 'Late' : i === nowIdx ? 'On now' : STATUS.open.word}</span>
           </button>
         )}
         <button type="button" className={'neu-vpd-row' + state} data-neu-vpd-row={r.id || i} aria-current={i === shown ? 'step' : undefined} onClick={() => onPick(i)}>

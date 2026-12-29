@@ -746,7 +746,7 @@ export function applyStudioMatte(override) {
   const line = (d, w, ink) => `<path d='${d}' fill='none' stroke='${ink}' stroke-width='${w}' stroke-linecap='round' stroke-linejoin='round'/>`;
   set('--neu-dot-done-face', draw(line(G.doneD, G.doneStroke, NEU.page)));
   set('--neu-dot-late-face', draw(line(G.lateD, G.lateStroke, NEU[T.lateInk]) + `<circle cx='${G.box / 2}' cy='${G.lateDotY}' r='${G.lateDotR}' fill='${NEU[T.lateInk]}'/>`));
-  set('--neu-dot-now-face', `radial-gradient(circle closest-side, transparent ${G.dot}%, var(--neu-c-page) ${G.dot}% ${G.ring}%, transparent ${G.ring}%)`);
+  { const half = G.box / (2 * G.frac); set('--neu-dot-now-face', draw(`<circle cx='${G.box / 2}' cy='${G.box / 2}' r='${half * (G.ring + G.dot) / 200}' fill='none' stroke='${NEU.page}' stroke-width='${half * (G.ring - G.dot) / 100}'/>`)); }
   set('--neu-dot-needs-face', 'none');
   set('--neu-dot-open-face', 'none');
   set('--neu-dot-said-face', 'none');
@@ -758,8 +758,10 @@ export function applyStudioMatte(override) {
     // A hairline all round in the state's ring color (to do: the steel), so every mark keeps its edge against the plate (WCAG 1.4.11); a filled
     // floor also catches the light along one side.
     const fill = st.token ? `var(${st.token})` : 'var(--neu-c-well, var(--neu-c-page))';
-    const ring = `inset 0 0 0 ${C.rim}px color-mix(in srgb, ${st.token ? fill : `var(${st.ring || '--neu-c-muted'})`} ${C.ringMix[isLight ? 'light' : 'dark']}%, var(--neu-c-ink))`;
-    const edge = st.token ? `inset ${at}px ${at}px 0 0 color-mix(in srgb, ${fill} ${T.mix}%, var(--neu-c-${T.with})), ${ring}` : ring;
+    const own = C.ringOwn[st.key] && NEU[C.ringOwn[st.key]];
+    const ring = `inset 0 0 0 ${C.rim}px ${own || `color-mix(in srgb, ${st.token ? fill : `var(${st.ring || '--neu-c-muted'})`} ${C.ringMix[isLight ? 'light' : 'dark']}%, var(--neu-c-ink))`}`;
+    // (with a rim of its own in light, the lit edge is that color too: a mix with ink would put the brown back)
+    const edge = st.token ? `inset ${at}px ${at}px 0 0 ${own && isLight ? own : `color-mix(in srgb, ${fill} ${T.mix}%, var(--neu-c-${T.with}))`}, ${ring}` : ring;
     set('--neu-dot-' + name, fill);
     set('--neu-dot-' + name + '-shadow', `${edge}, ${inner}, ${lip}`);
   }

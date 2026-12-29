@@ -8,9 +8,6 @@
    !important and the four-fold [data-neu] because the older surface rules (neu-states.css, neu-vp-shell.css) paint flat fills with their own weight.
    Not dots, left as they were: the Calendar's due dot and "+N", the late RING glyph on the month grid, and the legend's "Next" pill and "You are here" bar.
    Test: e2e/everyStatusMarkIsCarved.spec.mjs. */
-[data-neu] because the older surface rules (neu-states.css, neu-vp-shell.css) paint flat fills with their own weight.
-   Not dots, left as they were: the Calendar's due dot and "+N" (the key calls them structure, in the plate's own ink), the late RING glyph (a ring
-   on purpose: late reads by shape too), and the legend's "Next" pill and "You are here" bar (the rail's). The plan page's key (`.yp-legend`) wears four of these dots, one per STATUS word (`data-yp-legend-dot`). Test: e2e/everyStatusMarkIsCarved.spec.mjs. */
 [data-neu][data-neu][data-neu][data-neu] .yp-legend [data-yp-legend-dot="done"],
 [data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row:has(.yp-st.is-done)::after,
 [data-neu][data-neu][data-neu][data-neu] .srail .srail-g:has(.srail-prog) > .srail-row:has(.yp-st.is-done)::after,
@@ -19,7 +16,8 @@
 [data-neu][data-neu][data-neu][data-neu] .srail-lg.is-done .srail-lgdot,
 [data-neu][data-neu][data-neu][data-neu] .mark.s-done,
 [data-neu][data-neu][data-neu][data-neu] .yp-st.is-done::before,
-[data-neu][data-neu][data-neu][data-neu] [data-neu-day-preview] .then-row.is-done .dot{ background-color:var(--neu-dot-done) !important; background-image:var(--neu-dot-bead) !important; box-shadow:var(--neu-dot-done-shadow) !important; }
+[data-neu][data-neu][data-neu][data-neu] [data-neu-day-preview] .then-row.is-done .dot,
+[data-neu][data-neu][data-neu][data-neu] .neu-rail-b.is-done .neu-rail-dot::before{ background-color:var(--neu-dot-done) !important; background-image:var(--neu-dot-bead) !important; box-shadow:var(--neu-dot-done-shadow) !important; }
 [data-neu][data-neu][data-neu][data-neu] .yp-legend [data-yp-legend-dot="needs"],
 [data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row:has(.yp-st.is-now)::after,
 [data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row[data-before-day]::after,
@@ -30,7 +28,11 @@
 [data-neu][data-neu][data-neu][data-neu] .neu-light.is-late,
 [data-neu][data-neu][data-neu][data-neu] .srail-lg.is-now .srail-lgdot,
 [data-neu][data-neu][data-neu][data-neu] .row.step[data-late] .mark,
-[data-neu][data-neu][data-neu][data-neu] .yp-st.is-now::before{ background-color:var(--neu-dot-needs) !important; background-image:var(--neu-dot-bead) !important; box-shadow:var(--neu-dot-needs-shadow) !important; }
+[data-neu][data-neu][data-neu][data-neu] .yp-st.is-now::before,
+[data-neu][data-neu][data-neu][data-neu] .hero.elegant .ef-row .ef-why[data-reason="time"]::before,
+[data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] .board[data-shell-view="next"] .then-fold .ef-list .ef-row:has(.ef-why)::before,
+[data-neu][data-neu][data-neu][data-neu] .hero.elegant .ef-row .ef-why[data-late]::before,
+[data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] .board[data-shell-view="next"] .then-fold .ef-list .ef-row:has(.ef-why[data-late])::before{ background-color:var(--neu-dot-needs) !important; background-image:var(--neu-dot-bead) !important; box-shadow:var(--neu-dot-needs-shadow) !important; }
 [data-neu][data-neu][data-neu][data-neu] .yp-legend [data-yp-legend-dot="next"],
 [data-neu][data-neu][data-neu][data-neu] .neu-light.is-now,
 [data-neu][data-neu][data-neu][data-neu] .gk.gk-v2 .step .mark.s-now::before{ background-color:var(--neu-dot-now) !important; background-image:var(--neu-dot-bead) !important; box-shadow:var(--neu-dot-now-shadow) !important; }
@@ -40,7 +42,9 @@
 [data-neu][data-neu][data-neu][data-neu] .neu-light.is-open,
 [data-neu][data-neu][data-neu][data-neu] .reveal-stage .rv-snode[data-state="open"] .rv-sdot::after,
 [data-neu][data-neu][data-neu][data-neu] .nsp-state[data-state="neutral"]::before,
-[data-neu][data-neu][data-neu][data-neu] .srail-lg.is-open .srail-lgdot{ background-color:var(--neu-dot-open) !important; background-image:var(--neu-dot-bead) !important; box-shadow:var(--neu-dot-open-shadow) !important; }
+[data-neu][data-neu][data-neu][data-neu] .srail-lg.is-open .srail-lgdot,
+[data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] .board[data-shell-view="next"] .then-fold .ef-list .ef-row::before,
+[data-neu][data-neu][data-neu][data-neu] .neu-more-row:not(.is-now, .is-late, .neu-more-door) .neu-more-led{ background-color:var(--neu-dot-open) !important; background-image:var(--neu-dot-bead) !important; box-shadow:var(--neu-dot-open-shadow) !important; }
 
 /* THE DRAWN DONE CHECK (owner 12/15/2026 19:28, the carve since 12/29): where a mark is a glyph's own <svg>, the svg is the well floor and its
    path is the check, in the plate's page tone. A mark with a well around it (.neu-vp-mark, .neu-af-donemark) keeps it.
@@ -204,7 +208,8 @@ html[data-status-ink-text~="next"] [data-neu][data-neu][data-neu][data-neu] .boa
 [data-neu][data-neu][data-neu][data-neu] .neu-handoff-go:not(.soft):not(:disabled)::before,
 [data-neu][data-neu][data-neu][data-neu] .neu-live-done:not(.soft):not(:disabled)::before{ background-color:var(--neu-dot-now) !important; background-image:var(--neu-dot-bead) !important; }
 
-/* ─── THE STATUS MARKS: ONE SIZE, ONE GLYPH PER STATE (owner 12/29/2026). Every selector here shows a STATUS; its color and carve are above. ─── */
+/* ─── THE STATUS MARKS: ONE RULE PER STATE: SIZE AND GLYPH (owner 12/29/2026). Every selector here shows a STATUS; its color and carve are above. ─── */
+/* done */
 [data-neu][data-neu][data-neu][data-neu] .yp-legend [data-yp-legend-dot="done"],
 [data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row:has(.yp-st.is-done)::after,
 [data-neu][data-neu][data-neu][data-neu] .srail .srail-g:has(.srail-prog) > .srail-row:has(.yp-st.is-done)::after,
@@ -227,6 +232,9 @@ html[data-status-ink-text~="next"] [data-neu][data-neu][data-neu][data-neu] .boa
 [data-neu][data-neu][data-neu][data-neu] .day-node[data-day-before] .db-row[data-db="done"]::before,
 [data-neu][data-neu][data-neu][data-neu] .neu-hr-dot.is-done,
 [data-neu][data-neu][data-neu][data-neu] .neu-hr-light.is-ok,
+[data-neu][data-neu][data-neu][data-neu] .neu-rail-b.is-done .neu-rail-dot::before{ background-color:var(--neu-dot-done) !important; background-image:var(--neu-dot-done-face) !important; box-shadow:var(--neu-dot-done-shadow) !important;
+  width:var(--neu-dot-mark-size) !important; height:var(--neu-dot-mark-size) !important; min-width:var(--neu-dot-mark-size) !important; box-sizing:border-box; border-radius:50% !important; }
+/* needs */
 [data-neu][data-neu][data-neu][data-neu] .yp-legend [data-yp-legend-dot="needs"],
 [data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row:has(.yp-st.is-now)::after,
 [data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row[data-before-day]::after,
@@ -237,7 +245,6 @@ html[data-status-ink-text~="next"] [data-neu][data-neu][data-neu][data-neu] .boa
 [data-neu][data-neu][data-neu][data-neu] .neu-light.is-needs,
 [data-neu][data-neu][data-neu][data-neu] .srail-lg.is-now .srail-lgdot,
 [data-neu][data-neu][data-neu][data-neu] .yp-st.is-now::before,
-[data-neu][data-neu][data-neu][data-neu] .neu-more-row.is-late .neu-more-led,
 [data-neu][data-neu][data-neu][data-neu] .neu-hr-light.is-needs,
 [data-neu][data-neu][data-neu][data-neu] .vc-chip.warn::before,
 [data-neu][data-neu][data-neu][data-neu] .vcard.open .vc-chip.warn::before,
@@ -254,6 +261,10 @@ html[data-status-ink-text~="next"] [data-neu][data-neu][data-neu][data-neu] .boa
 [data-neu][data-neu][data-neu][data-neu] .card .card-top .of::before,
 [data-neu][data-neu][data-neu][data-neu] .hero.elegant .hero-card .card-top .of::before,
 [data-neu][data-neu][data-neu][data-neu] .gk .partpage[data-part="money"] .parthero .fig.warn::before,
+[data-neu][data-neu][data-neu][data-neu] .hero.elegant .ef-row .ef-why[data-reason="time"]::before,
+[data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] .board[data-shell-view="next"] .then-fold .ef-list .ef-row:has(.ef-why)::before{ background-color:var(--neu-dot-needs) !important; background-image:var(--neu-dot-needs-face) !important; box-shadow:var(--neu-dot-needs-shadow) !important;
+  width:var(--neu-dot-mark-size) !important; height:var(--neu-dot-mark-size) !important; min-width:var(--neu-dot-mark-size) !important; box-sizing:border-box; border-radius:50% !important; }
+/* late */
 [data-neu][data-neu][data-neu][data-neu] .neu-light.is-late,
 [data-neu][data-neu][data-neu][data-neu] .row.step[data-late] .mark,
 [data-neu][data-neu][data-neu][data-neu] .neu-calls-due[data-late]::before,
@@ -266,6 +277,10 @@ html[data-status-ink-text~="next"] [data-neu][data-neu][data-neu][data-neu] .boa
 [data-neu][data-neu][data-neu][data-neu] [data-today-group="late"] > .cal-group-label::before,
 [data-neu][data-neu][data-neu][data-neu] .fstat-v[data-status="overdue"]::before,
 [data-neu][data-neu][data-neu][data-neu] [data-overdue-here] > div:first-child::before,
+[data-neu][data-neu][data-neu][data-neu] .hero.elegant .ef-row .ef-why[data-late]::before,
+[data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] .board[data-shell-view="next"] .then-fold .ef-list .ef-row:has(.ef-why[data-late])::before{ background-color:var(--neu-dot-needs) !important; background-image:var(--neu-dot-late-face) !important; box-shadow:var(--neu-dot-needs-shadow) !important;
+  width:var(--neu-dot-mark-size) !important; height:var(--neu-dot-mark-size) !important; min-width:var(--neu-dot-mark-size) !important; box-sizing:border-box; border-radius:50% !important; }
+/* now */
 [data-neu][data-neu][data-neu][data-neu] .yp-legend [data-yp-legend-dot="next"],
 [data-neu][data-neu][data-neu][data-neu] .neu-light.is-now:not(:is(.neu-af-cta, .neu-key.is-lit) > *),
 [data-neu][data-neu][data-neu][data-neu] .gk.gk-v2 .step .mark.s-now::before,
@@ -273,90 +288,19 @@ html[data-status-ink-text~="next"] [data-neu][data-neu][data-neu][data-neu] .boa
 [data-neu][data-neu][data-neu][data-neu] .neu-hr-dot.is-now,
 [data-neu][data-neu][data-neu][data-neu] .neu-hr-light.is-now,
 [data-neu][data-neu][data-neu][data-neu] .neu-hr-light.is-next,
-[data-neu][data-neu][data-neu][data-neu] .gk .val.next::before,
+[data-neu][data-neu][data-neu][data-neu] .gk .val.next::before{ background-color:var(--neu-dot-now) !important; background-image:var(--neu-dot-now-face) !important; box-shadow:var(--neu-dot-now-shadow) !important;
+  width:var(--neu-dot-mark-size) !important; height:var(--neu-dot-mark-size) !important; min-width:var(--neu-dot-mark-size) !important; box-sizing:border-box; border-radius:50% !important; }
+/* open */
 [data-neu][data-neu][data-neu][data-neu] .yp-legend [data-yp-legend-dot="open"],
 [data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row:has(.yp-st.is-open):not([data-before-day])::after,
 [data-neu][data-neu][data-neu][data-neu] .srail .srail-g:has(.srail-prog) > .srail-row:has(.yp-st.is-open):not([data-before-day])::after,
 [data-neu][data-neu][data-neu][data-neu] .neu-light.is-open,
 [data-neu][data-neu][data-neu][data-neu] .reveal-stage .rv-snode[data-state="open"] .rv-sdot::after,
 [data-neu][data-neu][data-neu][data-neu] .nsp-state[data-state="neutral"]::before,
-[data-neu][data-neu][data-neu][data-neu] .srail-lg.is-open .srail-lgdot{ width:var(--neu-dot-mark-size) !important; height:var(--neu-dot-mark-size) !important; min-width:var(--neu-dot-mark-size) !important; box-sizing:border-box; border-radius:50% !important; }
-[data-neu][data-neu][data-neu][data-neu] .yp-legend [data-yp-legend-dot="done"],
-[data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row:has(.yp-st.is-done)::after,
-[data-neu][data-neu][data-neu][data-neu] .srail .srail-g:has(.srail-prog) > .srail-row:has(.yp-st.is-done)::after,
-[data-neu][data-neu][data-neu][data-neu] .reveal-stage .rv-snode[data-state="done"] .rv-sdot::after,
-[data-neu][data-neu][data-neu][data-neu] .neu-light.is-done:not(.neu-vpd-mark > *),
-[data-neu][data-neu][data-neu][data-neu] .srail-lg.is-done .srail-lgdot,
-[data-neu][data-neu][data-neu][data-neu] .mark.s-done,
-[data-neu][data-neu][data-neu][data-neu] .yp-st.is-done::before,
-[data-neu][data-neu][data-neu][data-neu] [data-neu-day-preview] .then-row.is-done .dot,
-[data-neu][data-neu][data-neu][data-neu] p.done[data-done]::before,
-[data-neu][data-neu][data-neu][data-neu] [data-neu-done]::after,
-[data-neu][data-neu][data-neu][data-neu] [data-sweep-done]::before,
-[data-neu][data-neu][data-neu][data-neu] .vcard.open .vc-paid::before,
-[data-neu][data-neu][data-neu][data-neu] .vcard.open .vc-chip.ok::before,
-[data-neu][data-neu][data-neu][data-neu] .vc-chip.ok::before,
-[data-neu][data-neu][data-neu][data-neu] button.vc-pill[data-vstate="done"]::before,
-[data-neu][data-neu][data-neu][data-neu] .wchip[data-wstate="done"] .wl::before,
-[data-neu][data-neu][data-neu][data-neu] .gk .val.ok::before,
-[data-neu][data-neu][data-neu][data-neu] .fstat-v[data-status="settled"]::before,
-[data-neu][data-neu][data-neu][data-neu] .day-node[data-day-before] .db-row[data-db="done"]::before,
-[data-neu][data-neu][data-neu][data-neu] .neu-hr-dot.is-done,
-[data-neu][data-neu][data-neu][data-neu] .neu-hr-light.is-ok{ background-color:var(--neu-dot-done) !important; background-image:var(--neu-dot-done-face) !important; box-shadow:var(--neu-dot-done-shadow) !important; }
-[data-neu][data-neu][data-neu][data-neu] .yp-legend [data-yp-legend-dot="needs"],
-[data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row:has(.yp-st.is-now)::after,
-[data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row[data-before-day]::after,
-[data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row[data-before-day]:has(.yp-st)::after,
-[data-neu][data-neu][data-neu][data-neu] .srail .srail-g:has(.srail-prog) > .srail-row:has(.yp-st.is-now)::after,
-[data-neu][data-neu][data-neu][data-neu] .srail .srail-g:has(.srail-prog) > .srail-row[data-before-day]::after,
-[data-neu][data-neu][data-neu][data-neu] .reveal-stage .rv-snode[data-state="needs"] .rv-sdot::after,
-[data-neu][data-neu][data-neu][data-neu] .neu-light.is-needs,
-[data-neu][data-neu][data-neu][data-neu] .srail-lg.is-now .srail-lgdot,
-[data-neu][data-neu][data-neu][data-neu] .yp-st.is-now::before,
-[data-neu][data-neu][data-neu][data-neu] .neu-more-row.is-late .neu-more-led,
-[data-neu][data-neu][data-neu][data-neu] .neu-hr-light.is-needs,
-[data-neu][data-neu][data-neu][data-neu] .vc-chip.warn::before,
-[data-neu][data-neu][data-neu][data-neu] .vcard.open .vc-chip.warn::before,
-[data-neu][data-neu][data-neu][data-neu] .vcard.open .vd-group-state.warn::before,
-[data-neu][data-neu][data-neu][data-neu] .vcard .vc-sub .vc-pill.mid::before,
-[data-neu][data-neu][data-neu][data-neu] button.vc-pill[data-vstate="needs"]::before,
-[data-neu][data-neu][data-neu][data-neu] button.vc-pill[data-vstate="now"]::before,
-[data-neu][data-neu][data-neu][data-neu] .wchip[data-wstate="needs"] .wl::before,
-[data-neu][data-neu][data-neu][data-neu] .gk .val.warn::before,
-[data-neu][data-neu][data-neu][data-neu] .gk .val.warnv::before,
-[data-neu][data-neu][data-neu][data-neu] .p-risk .pill-note::before,
-[data-neu][data-neu][data-neu][data-neu] .p-warn .pill-note::before,
-[data-neu][data-neu][data-neu][data-neu] .day-node[data-day-before] .db-row[data-db="needs"]::before,
-[data-neu][data-neu][data-neu][data-neu] .card .card-top .of::before,
-[data-neu][data-neu][data-neu][data-neu] .hero.elegant .hero-card .card-top .of::before,
-[data-neu][data-neu][data-neu][data-neu] .gk .partpage[data-part="money"] .parthero .fig.warn::before{ background-color:var(--neu-dot-needs) !important; background-image:var(--neu-dot-needs-face) !important; box-shadow:var(--neu-dot-needs-shadow) !important; }
-[data-neu][data-neu][data-neu][data-neu] .neu-light.is-late,
-[data-neu][data-neu][data-neu][data-neu] .row.step[data-late] .mark,
-[data-neu][data-neu][data-neu][data-neu] .neu-calls-due[data-late]::before,
-[data-neu][data-neu][data-neu][data-neu] .neu-live-behind::before,
-[data-neu][data-neu][data-neu][data-neu] .neu-live-sub.is-late::before,
-[data-neu][data-neu][data-neu][data-neu] .neu-more-row.is-late .neu-more-led,
-[data-neu][data-neu][data-neu][data-neu] .neu-calm-row.is-late .neu-calm-rt small::before,
-[data-neu][data-neu][data-neu][data-neu] .neu-rail-late::before,
-[data-neu][data-neu][data-neu][data-neu] .neu-late-fold::before,
-[data-neu][data-neu][data-neu][data-neu] [data-today-group="late"] > .cal-group-label::before,
-[data-neu][data-neu][data-neu][data-neu] .fstat-v[data-status="overdue"]::before,
-[data-neu][data-neu][data-neu][data-neu] [data-overdue-here] > div:first-child::before{ background-color:var(--neu-dot-needs) !important; background-image:var(--neu-dot-late-face) !important; box-shadow:var(--neu-dot-needs-shadow) !important; }
-[data-neu][data-neu][data-neu][data-neu] .yp-legend [data-yp-legend-dot="next"],
-[data-neu][data-neu][data-neu][data-neu] .neu-light.is-now:not(:is(.neu-af-cta, .neu-key.is-lit) > *),
-[data-neu][data-neu][data-neu][data-neu] .gk.gk-v2 .step .mark.s-now::before,
-[data-neu][data-neu][data-neu][data-neu] .neu-more-row.is-now .neu-more-led,
-[data-neu][data-neu][data-neu][data-neu] .neu-hr-dot.is-now,
-[data-neu][data-neu][data-neu][data-neu] .neu-hr-light.is-now,
-[data-neu][data-neu][data-neu][data-neu] .neu-hr-light.is-next,
-[data-neu][data-neu][data-neu][data-neu] .gk .val.next::before{ background-color:var(--neu-dot-now) !important; background-image:var(--neu-dot-now-face) !important; box-shadow:var(--neu-dot-now-shadow) !important; }
-[data-neu][data-neu][data-neu][data-neu] .yp-legend [data-yp-legend-dot="open"],
-[data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row:has(.yp-st.is-open):not([data-before-day])::after,
-[data-neu][data-neu][data-neu][data-neu] .srail .srail-g:has(.srail-prog) > .srail-row:has(.yp-st.is-open):not([data-before-day])::after,
-[data-neu][data-neu][data-neu][data-neu] .neu-light.is-open,
-[data-neu][data-neu][data-neu][data-neu] .reveal-stage .rv-snode[data-state="open"] .rv-sdot::after,
-[data-neu][data-neu][data-neu][data-neu] .nsp-state[data-state="neutral"]::before,
-[data-neu][data-neu][data-neu][data-neu] .srail-lg.is-open .srail-lgdot{ background-color:var(--neu-dot-open) !important; background-image:var(--neu-dot-open-face) !important; box-shadow:var(--neu-dot-open-shadow) !important; }
+[data-neu][data-neu][data-neu][data-neu] .srail-lg.is-open .srail-lgdot,
+[data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] .board[data-shell-view="next"] .then-fold .ef-list .ef-row::before,
+[data-neu][data-neu][data-neu][data-neu] .neu-more-row:not(.is-now, .is-late, .neu-more-door) .neu-more-led{ background-color:var(--neu-dot-open) !important; background-image:var(--neu-dot-open-face) !important; box-shadow:var(--neu-dot-open-shadow) !important;
+  width:var(--neu-dot-mark-size) !important; height:var(--neu-dot-mark-size) !important; min-width:var(--neu-dot-mark-size) !important; box-sizing:border-box; border-radius:50% !important; }
 /* A tile's mark sits in its corner, clear of the icon at the narrowest tile (360). */
 [data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row::after{ top:calc(var(--neu-sp-gapTight) / 2) !important; right:calc(var(--neu-sp-gapTight) / 2) !important; }
 /* Over budget's mark trails its figure (owner 12/26: it never pushes the figure in). Hung on the left, the 16px mark was cut off by the plate's
