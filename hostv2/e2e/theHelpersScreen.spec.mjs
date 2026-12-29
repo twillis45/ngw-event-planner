@@ -129,10 +129,9 @@ test('something else is typed, becomes a checklist step, and says so', async ({ 
 test('Gear: "A helper brings it" opens the people list right there, and a new person starts at Not confirmed', async ({ page }) => {
   const ev = { ...EV, capacityHelpers: { canopies: 'Renee Carter' }, helperConfirmed: { canopies: true, t2: true } };
   await bootSpace(page, { vp: { width: 390, height: 844 }, theme: 'light', plan: ev });
-  await openSectionByName(page, 'Space');
-  await page.locator('[data-sp-bring-door]').first().click();
-  await page.locator('[data-sp-bring-row="canopies"]').click();
-  const who = page.locator('[data-sp-who] select');
+  await openSectionByName(page, 'Gear');
+  await page.locator('[data-gear="g:canopies"]').click();
+  const who = page.locator('[data-gear-who] select');
   await expect(who).toBeVisible();
   await who.selectOption({ value: 'g:g2' });
   await expect.poll(async () => (await stored(page)).capacityHelpers.canopies).toBe('Jordan Ellis');

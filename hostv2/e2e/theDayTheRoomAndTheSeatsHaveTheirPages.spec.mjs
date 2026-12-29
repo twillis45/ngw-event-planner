@@ -52,7 +52,7 @@ const openDate = async (page) => {
   const chip = page.locator('button.chip', { hasText: /^Date & time$/ }).first();
   if (await chip.isVisible().catch(() => false)) await chip.click();
   else {
-    await openSectionByName(page, 'Space & seats', { settle: 700 });
+    await openSectionByName(page, 'Gear', { settle: 700 });
     await kitOf(page, 'space').locator('[data-row="dates"]').click();
   }
   await expect(kitOf(page, 'date')).toBeVisible();

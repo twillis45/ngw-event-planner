@@ -86,7 +86,7 @@ test('your money: the over-budget row opens something', async ({ page }) => {
 
 test('what to bring: Back from an item returns to the list, then to Space', async ({ page }) => {
   await boot(page, { ...BRUNCH, venue: 'Our place', venueKind: 'home', venueConfirmed: true });
-  await openSectionByName(page, 'Space, seats');
+  await openSectionByName(page, 'Gear');
   const kit = page.locator('[data-parts-kit="space"]');
   await tap(kit.locator('[data-sp-bring-door]'));
   await tap(kit.locator('[data-sp-bring-row]').first());

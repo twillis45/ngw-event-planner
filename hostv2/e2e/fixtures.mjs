@@ -1393,7 +1393,7 @@ export const openDateEditor = async (page, opts = {}) => {
 };
 /** Space, seats & helpers' PART PAGE. Its link rows (data-row="dates", "days", ...) are drawn here only: the whole sheet below has none. Throws without the page. */
 export const openSpacePage = async (page) => {
-  await openSectionByName(page, 'Space, seats');
+  await openSectionByName(page, 'Gear');
   await settled(page);
   const kit = page.locator('[data-parts-kit="space"]');
   await expect(kit, 'the Space part page is up').toHaveCount(1);

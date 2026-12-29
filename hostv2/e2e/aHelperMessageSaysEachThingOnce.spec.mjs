@@ -34,8 +34,10 @@ test('the helper message names the event once, with balanced parentheses', async
   await page.route('**/*', (route) => (route.request().method() === 'GET' ? route.continue() : route.abort()));
   await page.goto('?elegant=1');
   await settled(page);
-  await openSectionByName(page, /Space & seats/);
-  await openPartMore(page, 'space', 'Draft helper messages');
+  // UPDATED 12/28/2026 (HELPERS.md): the messages are on Helpers, under More.
+  await openSectionByName(page, 'Helpers');
+  await page.locator('[data-view="helpers"] .pageacts').getByRole('button', { name: 'More' }).click();
+  await page.locator('[data-helper-draft]').click();
 
   const draft = page.locator('textarea.draft-body');
   await expect(draft).toBeVisible();

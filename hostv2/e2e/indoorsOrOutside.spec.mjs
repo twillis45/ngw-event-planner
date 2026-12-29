@@ -20,11 +20,10 @@ const openSpace = async (page) => {
   });
   await page.goto('?elegant=1');
   await settled(page);
-  await openSectionByName(page, 'Space & seats');
-  // Space is a part page (the default since 12/1/2026); the indoor/outdoor
-  // answer and the place checks are on its sheet, ⋯ "Indoors or outside".
-  await openPartMore(page, 'space', 'Indoors or outside');
-  return partSurface(page);
+  // UPDATED 12/28/2026 (GEAR.md): the indoor/outdoor answer and its guess are Venue's, About the place.
+  await openSectionByName(page, 'Venue');
+  await page.getByRole('button', { name: /About the place/ }).first().click();
+  return page.locator('[data-about-place]');
 };
 const saved = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'))[0].indoorOutdoor || null);
 
@@ -64,8 +63,9 @@ test('a park venue: the app proposes "outside" with its reason, and one tap take
   });
   await page.goto('?elegant=1');
   await settled(page);
-  await openSectionByName(page, 'Space & seats');
-  await openPartMore(page, 'space', 'Indoors or outside');
+  // UPDATED 12/28/2026 (GEAR.md): the indoor/outdoor answer and its guess are Venue's, About the place.
+  await openSectionByName(page, 'Venue');
+  await page.getByRole('button', { name: /About the place/ }).first().click();
   const offer = page.locator('[data-outdoors-guess]');
   await expect(offer).toContainText('Druid Hill Park pavilion');
   expect(await saved(page)).toBe(null);                               // proposing stores nothing

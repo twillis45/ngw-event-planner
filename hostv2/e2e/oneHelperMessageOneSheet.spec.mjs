@@ -128,9 +128,11 @@ test('signed out: the draft still opens, says it can’t make the link, and offe
 
 test('"Draft helper messages" is the same sheet: the first helper opens, the next one waits its turn with its own link', async ({ page }) => {
   const calls = await boot(page);
-  await openSectionByName(page, /Space & seats/);
+  // UPDATED 12/28/2026 (HELPERS.md): the messages are on Helpers, under More.
+  await openSectionByName(page, 'Helpers');
   await sheetSettled(page);
-  await openPartMore(page, 'space', 'Draft helper messages');
+  await page.locator('[data-view="helpers"] .pageacts').getByRole('button', { name: 'More' }).click();
+  await page.locator('[data-helper-draft]').click();
   await expect(draft(page)).toBeVisible();
   const first = await draft(page).inputValue();
   expect(first).toMatch(/Hi (Jordan|Sam|Taylor) —/);

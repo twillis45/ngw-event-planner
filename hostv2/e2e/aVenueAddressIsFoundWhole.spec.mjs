@@ -63,7 +63,7 @@ const typeInVenue = async (page, text) => {
 const saveVenue = (page, box) => box.locator('xpath=../..').getByRole('button', { name: 'Save' }).click();
 const stored = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events') || '[]')[0] || {});
 const spaceVenueLine = async (page) => {
-  await openSectionByName(page, 'Space & seats');
+  await openSectionByName(page, 'Gear');
   // Space is a part page (#417); its sheet is ⋯ "Everything on one page". No-op on ?parts=old.
   await openPartMore(page, 'space', 'Everything on one page');
   const sheet = page.locator('.sheet').last();

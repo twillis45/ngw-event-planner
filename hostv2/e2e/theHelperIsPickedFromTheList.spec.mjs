@@ -130,7 +130,7 @@ test('the guest id reaches the account: the synced plan carries it on the row', 
   const sent = [];
   page.on('request', (r) => { if (/\/rest\/v1\/events/.test(r.url()) && r.method() !== 'GET') sent.push(r.postData() || ''); });
   await bootSynced(page, { plan: { ...SYNC_PLAN, guests: [...SYNC_PLAN.guests, { id: 'g-jordan2', name: 'Jordan Avery', rsvp: 'Yes' }] }, neu: true });
-  await openSectionByName(page, 'Space, seats');
+  await openSectionByName(page, 'Gear');
   await page.waitForTimeout(600);
   if (await page.locator('[data-bx-bring]').count()) await page.locator('[data-bx-bring]').first().click();
   else await openPartMore(page, 'space', 'Everything on one page');

@@ -10,7 +10,7 @@ for (const vp of [{ width: 1024, height: 1366 }, { width: 1024, height: 768 }, {
   test(`Space: the bar pill covers neither the name, the ⋯ nor the words under it, ${vp.width}x${vp.height}`, async ({ page }) => {
     // that plan's Space page asks for its chairs in a whole sentence: the long label the pane has to make room for
     await bootSpace(page, { vp, plan: { ...LONG_LABEL_PLAN, date: dateIn(20) } });
-    await openSectionByName(page, 'Space, seats');
+    await openSectionByName(page, 'Gear');
     const kit = page.locator('[data-parts-kit="space"]');
     await expect(kit.locator('.action button').first(), 'premise: the page has its bar pill').toBeVisible();
     await expect.poll(() => kit.evaluate((root) => {

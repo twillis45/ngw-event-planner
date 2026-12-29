@@ -22,7 +22,7 @@ const boot = async (page, foodChoices = { service_style: 'Sit-down — everyone 
   });
   await page.goto(query);
   await settled(page);
-  await openSectionByName(page, /Space/);
+  await openSectionByName(page, 'Gear');
   await settled(page);
 };
 const stored = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'))[0].tables);

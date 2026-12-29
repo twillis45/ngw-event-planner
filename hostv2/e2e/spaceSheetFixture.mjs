@@ -32,7 +32,7 @@ export const bootSpace = async (page, { vp = { width: 390, height: 844 }, theme 
 // quietly, without it). The sheet is then checked to have drawn (its "About the place" door) and to hold no dates row, date input, days row or
 // day editor: Space Option 2 (owner 12/18/2026, 1b1b36fc3) moved those to Date & time and Your days; the part page keeps their link rows.
 export const openSpaceSheet = async (page) => {
-  await openSectionByName(page, 'Space & seats');
+  await openSectionByName(page, 'Gear');
   await page.waitForTimeout(600);
   // Below 1100px the part page has a More with "Everything on one page"; from 1100px the two-pane board has the What to bring door,
   // which opens the same sheet (a.space).

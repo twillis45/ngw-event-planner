@@ -31,7 +31,7 @@ const VPS = [{ name: '1440', width: 1440, height: 900 }, { name: '820', width: 8
 
 const open = async (page, vp, seed, theme) => {
   await bootSpace(page, { vp, theme, plan: SEEDS[seed] });
-  await openSectionByName(page, 'Space & seats');
+  await openSectionByName(page, 'Gear');
   await page.waitForTimeout(1200);
 };
 // everything measured, read in one pass from the page the host sees
