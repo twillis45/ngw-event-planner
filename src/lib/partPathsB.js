@@ -102,15 +102,13 @@ export function datePathState(ev, { proposal = null } = {}) {
   };
 }
 
-// ── SPACE, SEATS & HELPERS (B2) ──────────────────────────────────────────────
-// The place (Venue's) → tables (Who sits where's) → what to bring → borrowed
-// back. (Who is helping left for its own screen, HELPERS_PART below, 12/19/2026.) No questions: the place questions are Venue's.
+// ── GEAR (B2) ────────────────────────────────────────────────────────────────
+// Tables (Who sits where's) → what to bring → borrowed
+// back. (The place moved to Venue, 12/28/2026; who is helping left for its own screen, HELPERS_PART below, 12/19/2026.) No questions: the place questions are Venue's.
 export const SPACE_PART = {
   key: 'space',
   questions: [],
   steps: [
-    { k: 'place', label: 'The place', done: (s) => s.place.status === 'handled',
-      value: (s) => (s.place.missing ? s.place.missing + ' to check' : 'All set') },
     { k: 'tables', label: 'Tables', when: (s) => !!s.tables, done: (s) => s.tables.host,
       value: (s) => s.tables.value },
     { k: 'bring', label: 'What to bring', when: (s) => s.bring.total > 0, done: (s) => s.bring.left === 0,
@@ -118,14 +116,13 @@ export const SPACE_PART = {
     { k: 'borrowed', label: 'Borrowed back', when: (s) => s.borrowed.total > 0, done: (s) => s.borrowed.back >= s.borrowed.total,
       value: (s) => s.borrowed.back + ' of ' + s.borrowed.total + ' back' },
   ],
-  // What to bring first: the place is Venue's and the tables are Who sits
-  // where's, so this page leads with what only it holds.
-  order: ['bring', 'borrowed', 'place', 'tables'],
+  // What to bring first: the tables are Who sits where's, so this page leads with what only it holds. The place is Venue's (GEAR.md, 12/28/2026).
+  order: ['bring', 'borrowed', 'tables'],
   action: (s, current) => {
-    if (current === 'place') return { step: 'place', kind: 'place', label: 'Check the place' };
     if (current === 'tables') return { step: 'tables', kind: 'tables', label: 'Set the tables' };
     if (current === 'bring') {
-      const it = s.bring.rows.find((r) => r.remaining > 0);
+      // The next thing nobody has (WHO-GOT-IT.md): something a helper is bringing waits on them, not on the host.
+      const it = s.bring.rows.find((r) => r.remaining > 0 && !r.helper);
       return it ? { step: 'bring', kind: 'bring', label: 'Get the ' + it.label.toLowerCase(), key: it.key } : null;
     }
     if (current === 'borrowed') return { step: 'borrowed', kind: 'borrowed', label: 'Mark what’s back' };
@@ -155,7 +152,8 @@ export function spacePathState(ev, { capacity = null, seating = null, guests = n
       host: basis === 'host',
       value: tablesWord(n) + (basis === 'host' ? ' · your number' : ' · our estimate'),
     } : null,
-    bring: { rows, total: rows.length, left: rows.filter((r) => r.remaining > 0).length },
+    // An item is covered once it is had, or once the helper bringing it is confirmed.
+    bring: { rows, total: rows.length, left: rows.filter((r) => r.remaining > 0 && !(r.helper && e.helperConfirmed && e.helperConfirmed[r.key] === true)).length },
     borrowed: b,
   };
 }
@@ -266,7 +264,6 @@ export function seatingPathState(ev, plan) {
 }
 
 // ── THE ENGINE'S STEP (spec §4: by route only, never the title) ───────────────
-const PLACE_NOTE_FOCI = ['parking', 'loadIn', 'contact', 'rules'];
 
 /**
  * Which of group B's steps an engine action is about, or null. `r` is the
@@ -284,11 +281,10 @@ export function groupBStepFor(part, { r, ff, idn }) {
   if (part === 'space') {
     if (kind === 'space') {
       if (r.focus === 'borrowed') return 'borrowed';
-      if (PLACE_NOTE_FOCI.includes(r.focus)) return 'place';
       if (/^(caprow-|cap-hero)/.test(ff)) return 'bring';
-      return null;
     }
-    return kind === 'rain' ? 'place' : null;
+    // The place checks and the rain plan are Venue's (GEAR.md, 12/28/2026): Gear has no step for them.
+    return null;
   }
   // Helpers is its own part now: a route that lands on it lights its confirm step.
   if (part === 'helpers') return kind === 'helpers' ? 'confirmed' : null;

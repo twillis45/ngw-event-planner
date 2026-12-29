@@ -107,9 +107,9 @@ describe('the engine lights a group B step by route only', () => {
     ['date', { focusField: 'event-start' }, 'time'],
     ['date', { focusField: 'date-options' }, 'poll'],
     ['space', { focusField: 'space-borrowed' }, 'borrowed'],
-    ['space', { focusField: 'parking-notes' }, 'place'],
+    ['space', { focusField: 'parking-notes' }, null],
     ['space', { focusField: 'caprow-chairs' }, 'bring'],
-    ['space', { focusField: 'rain-plan' }, 'place'],
+    ['space', { focusField: 'rain-plan' }, null],
     ['seating', { tab: 'Seating' }, 'seated'],
   ])('%s %j → %s', (part, route, step) => {
     expect(engineStepFor(part, act(route), BASE)).toBe(step);

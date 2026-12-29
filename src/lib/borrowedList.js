@@ -4,7 +4,7 @@
 // folding chair…", "Wash and return every borrowed pan…" had no button, and
 // five more return rows opened Space and found nothing there to return.
 // They open "Borrowed · N of M back" on Space & gear:
-//   · what a helper brings on What to bring (capacityHelpers) appears on its own;
+//   · what a helper brings on What to bring (capacityHelpers) appears on its own, from the event day on (owner 12/28/2026);
 //   · anything else is added by hand: What + From whom (event.borrowed[]);
 //   · "Mark returned" records it; "Still to go back: Aunt Rose (…)" says who
 //     is still owed what.
@@ -13,16 +13,20 @@
 
 // The eight return rows, by their authored words: a return verb, then
 // something borrowed or lent.
+import { localISO } from './dates';
+
 export const BORROWED_ROW = /^(?:return|get|give back|wash and return)\b[^.;]*\b(?:borrowed|lent)\b/i;
 
 const str = (v) => String(v == null ? '' : v).trim();
+// The host's own calendar day: nothing a helper brings can be "not back" before the day it is brought.
+const dayHasCome = (date, today) => !!str(date) && String(today) >= str(date).slice(0, 10);
 
 /**
  * The list: helper-supplied items first (What to bring order), then the host's
  * own entries. `names` maps a What-to-bring key to its label; without one the
  * key itself is shown.
  */
-export function borrowedList(event, names = {}) {
+export function borrowedList(event, names = {}, today = localISO(new Date())) {
   const ev = event || {};
   const helpers = (ev.capacityHelpers && typeof ev.capacityHelpers === 'object') ? ev.capacityHelpers : {};
   const skip = (ev.capacitySkip && typeof ev.capacitySkip === 'object') ? ev.capacitySkip : {};
@@ -32,6 +36,7 @@ export function borrowedList(event, names = {}) {
     const from = str(helpers[key]);
     if (!from || skip[key]) continue;
     const rec = own.find((b) => b.helperKey === key);
+    if (!rec && !dayHasCome(ev.date, today)) continue;
     rows.push({ id: 'cap:' + key, helperKey: key, what: str(names[key]) || key, from, returned: !!(rec && rec.returned) });
   }
   for (const b of own) {

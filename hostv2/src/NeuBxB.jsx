@@ -7,12 +7,10 @@
 // row is the page's own (risksModel, buildSeatingPlan, helperData, borrowedList) and every write is the shell's own (a.* actions
 // and save). Every mark is a <Glyph>; every component is module-level (a component made in a render remounts and drops focus).
 // Hiring has its own two-pane in the shell's docked card (neu-vp-bxb.css), because its detail is the vendor card itself.
-import { rowVoice } from '@app/lib/sectionDirectory';
 import { useEffect, useRef, useState } from 'react';
 import { Glyph } from './glyphs.jsx';
 import { neuIsOn } from './DoneCard.jsx';
 import NeuSeats from './NeuSeats.jsx';
-import { markReturned } from '@app/lib/borrowedList';
 
 /** A wide screen: the sidebar and two panes fit (iPad landscape 1180 and up). Below it every page keeps its own layout. */
 export const BX_QUERY = '(min-width: 1100px)';
@@ -28,8 +26,6 @@ export function useBxWide() {
   }, []);
   return on;
 }
-
-const plural = (n, one, many) => (n === 1 ? one : many);
 
 // ── the frame and its parts ──
 function BxFrame({ kind, nested = false, children }) {
@@ -251,40 +247,6 @@ export function NeuBxSeats({ event, sp, s, n, a, countWhy, basis, save, empty, d
 
 // ═════════════════════════════ SPACE & SEATS (BX-space; SS1, SS2) ═════════════════════════════
 // Helpers left this screen for their own (owner 12/19/2026, HelpersPartPage): the left plate keeps what to bring and ONE row that opens Helpers;
-// the right plate is what is borrowed and the place and the tables, each a link to the screen that owns it.
-export function NeuBxSpace({ event, s, a, hero, buffetFor, save, spDone }) {
-  const spaceName = (rowVoice(event, 'space') || {}).label || 'Space & gear';
-  const borrowed = s.borrowed;
-  return (
-    <BxFrame kind="space">
-      <BxPane id="space" label={spaceName.replace(/&/g, 'and')}>
-        <BxHead kick={spaceName} figure={buffetFor ? buffetFor + ' ' + plural(buffetFor, 'seat', 'seats') : hero ? hero.figure : 'Space'} />
-        {buffetFor ? <p className="neu-af-fine" data-seat-check>A buffet needs a seat for each guest, not a place at a table.</p> : null}
-        {s.bring.total > 0 ? <BxRow light={s.bring.left ? 'needs' : 'done'} title="What to bring" val={s.bring.left ? s.bring.left + ' still needed' : 'All covered'} onClick={a.space} data={{ 'data-bx-bring': '' }} /> : null}
-        {spDone}
-      </BxPane>
-      <BxPane id="placetables" label="Borrowed, the place and the tables">
-        <BxHead kick="The place and the tables" figure={borrowed.total > 0 ? 'Borrowed · ' + borrowed.back + ' of ' + borrowed.total + ' back' : 'Nothing borrowed'} />
-        {borrowed.total > 0 ? (
-          <div className="neu-bx-list" data-bx-borrowed>
-            {borrowed.rows.map((r) => (
-              <div key={r.id} className="neu-bx-line is-static">
-                <i className={'neu-light ' + (r.returned ? 'is-done' : 'is-open')} aria-hidden="true" />
-                <span className="neu-bx-linet">{r.what}{r.from ? <small>from {r.from}</small> : null}</span>
-                <button type="button" className="neu-af-key neu-bx-small" data-bx-returned aria-pressed={!!r.returned} onClick={() => save({ patch: { borrowed: markReturned(event, r, !r.returned) }, msg: r.returned ? null : r.what + ' marked returned.' })}>{r.returned ? 'Back' : 'Mark returned'}</button>
-              </div>
-            ))}
-          </div>
-        ) : null}
-        <div className="neu-bx-plate" data-bx-links>
-          <BxRow title="The place" sub="Checked on Venue" val={s.place.missing ? s.place.missing + ' to check' : 'All set'} onClick={a.venuePage} />
-          {s.tables ? <BxRow title="Tables" sub="Set on Who sits where" val={s.tables.value} onClick={a.seatingPage} /> : null}
-        </div>
-      </BxPane>
-    </BxFrame>
-  );
-}
-
 // ═════════════════════════════ VENUE (BX-venue; VN4 beside RK4) ═════════════════════════════
 const RAINY = /rain|forecast|weather|storm|\bwet\b/i;
 /** The risks that are about the place and the sky over it: the rain plan's own route, or the risk's own words. */

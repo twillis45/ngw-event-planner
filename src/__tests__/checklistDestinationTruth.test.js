@@ -42,7 +42,7 @@ describe('each routing family lands on its own surface', () => {
     [`Write ${THE_SCHEDULE}: arrivals, entrance, dinner, dance, cake, send-off`, 'stage:day'],
     ['List every household and a contact for each; flag out-of-town travelers', 'guests'],
     ['Prep name tags, markers, and a sign-in / contact-update sheet', 'guests'],
-    ['Check whether a reservation permit, alcohol rule, or amplified-sound rule applies', 'space'],
+    ['Check whether a reservation permit, alcohol rule, or amplified-sound rule applies', 'about-place'],
     // 12/16/2026 (a9318ff5a): Getting around (`ground`) is a destination surface; on a local event the
     // same row opens the day plan. The row is measured against a destination event, and the local
     // event's own answer is pinned in the test just below.

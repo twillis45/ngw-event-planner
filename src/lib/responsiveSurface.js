@@ -72,7 +72,7 @@ export const DATA_SHEETS = Object.freeze([
   // the rest of the rail's doors; they are sections like any other and there
   // was never a reason for them to be narrower, only an omission.
   'space', 'helpers', 'meaning', 'ask', 'pass', 'settings', 'lodging', 'air', 'ground',
-  'costshare', 'rain', 'crabs', 'thanks', 'sweep',
+  'costshare', 'rain', 'crabs', 'thanks', 'sweep', 'about-place',
 ]);
 
 /**

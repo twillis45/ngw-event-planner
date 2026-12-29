@@ -139,6 +139,8 @@ export function resolveRoute(route) {
   if (ff === 'dinner') return { kind: 'celebration' };
   // HELPERS (owner 12/19/2026): who is helping is its own screen. focus `helpers` is the whole screen, `helper-<id>` one person on it. Before /^space/.
   if (ff === 'helpers' || /^helper-/.test(ff)) return { kind: 'helpers', focus: ff === 'helpers' ? null : ff.slice('helper-'.length) };
+  // One piece of gear (a helper's job for it): the Gear screen, on that item.
+  if (/^space-item-/.test(ff)) return { kind: 'space', focus: 'item:' + ff.slice('space-item-'.length) };
   if (/^space/.test(ff)) return { kind: 'space', focus: null };
   // Set-the-date foundation MUST branch before the tab:'Event Details' venue
   // catch-all below, else the #1 onboarding foundation scrolls to Venue instead
@@ -151,13 +153,13 @@ export function resolveRoute(route) {
     return { kind: 'date', focus: null };
   }
   // Place-note fields (parking / load-in / venue contact / house rules) live on
-  // the SPACE sheet's place rows, each with its own inline note editor — not the
+  // Venue's About the place (12/28/2026); they were the SPACE sheet's place rows, each with its own inline note editor — not the
   // Venue anchor the Event-Details catch below would hit. Without this branch the
   // weather / placeIntelligence / returnNarration routes promised the parking
   // note and landed at the venue top with the field dropped (audit 2026-07-22;
   // same PLACE_TARGETS vocabulary as lib/placeIntelligence.js).
   const PLACE_NOTE_FOCUS = { 'parking-notes': 'parking', 'loadin-notes': 'loadIn', 'venue-contact': 'contact', 'house-rules': 'rules' };
-  if (PLACE_NOTE_FOCUS[ff]) return { kind: 'space', focus: PLACE_NOTE_FOCUS[ff] };
+  if (PLACE_NOTE_FOCUS[ff]) return { kind: 'about-place', focus: PLACE_NOTE_FOCUS[ff] };
   if (/^place-question-/.test(ff)) {
     return { kind: 'stage:plan', focus: ff.slice('place-question-'.length), anchor: ff };
   }

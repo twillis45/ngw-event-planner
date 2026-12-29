@@ -10,6 +10,7 @@ import { useEffect, useState } from 'react';
 import Sheet from '@app/guestsKit/Sheet.jsx';
 import { useLayout, typingIn } from '@app/guestsKit/layout.js';
 import { helperWord, helperHasJobPage } from '@app/lib/helperResponsibility';
+import { SPACE_TITLE } from './SpacePartPage.jsx';
 import { helperReach } from '@app/lib/helperJob';
 import { partPathFor } from './partPathFor.js';
 import BringerPicker from './BringerPicker';
@@ -154,7 +155,7 @@ function Detail({ p, event, a, onElse }) {
         {p.items.map((j) => (
           <div className="grp" key={j.itemType + ':' + j.itemId}>
             <button type="button" className="row gk-go" data-hp-job={j.itemId} onClick={() => a.helperGo(j.route)}>
-              <span className="nm">{j.label}</span><span className="val">{helperWord(j.status)}</span>
+              <span className="nm">{j.label}{j.itemType === 'supply' ? <small>{SPACE_TITLE}</small> : null}</span><span className="val">{helperWord(j.status)}</span>
               <Glyph name="chevron" size={12} />
             </button>
           </div>

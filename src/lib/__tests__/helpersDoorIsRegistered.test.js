@@ -23,9 +23,9 @@ describe('the door in the one directory', () => {
     expect(rows[i + 1]).toMatchObject({ k: 'helpers', label: 'Helpers' });
     expect(rows[i + 1].sub).toMatch(/helping/i);
   });
-  test('the room screen is Space & gear and says nothing about helpers', () => {
+  test('the gear screen is Gear and says nothing about helpers', () => {
     const space = planRows({ event: {} }).find((r) => r.k === 'space');
-    expect(space.label).toBe('Space & gear');
+    expect(space.label).toBe('Gear');
     expect(space.sub).not.toMatch(/helper/i);
   });
   test('a plan for two has no Helpers door, as it has no Space door', () => {

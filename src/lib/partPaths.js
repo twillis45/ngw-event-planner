@@ -475,7 +475,7 @@ export function engineStepFor(part, a, ev, plan) {
   if (part === 'venue') {
     const vf = venueFor(ev);
     if (a.blockerType === 'venue-selection' || kind === 'venue') return vf.display ? 'address' : 'where';
-    if (kind === 'space' || kind === 'rain') return 'space';
+    if (kind === 'space' || kind === 'about-place' || kind === 'rain') return 'space';
     if (kind === 'vendors' && r.focus) {
       const v = ((ev && ev.vendors) || []).find((x) => x && x.id === r.focus);
       if (v && /venue/i.test(String(v.category || '')) && !/deposit|balance|pay/i.test(String(a.title || ''))) return 'booked';

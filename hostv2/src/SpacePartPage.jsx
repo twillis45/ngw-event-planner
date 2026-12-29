@@ -1,110 +1,387 @@
-// ─── SPACE & SEATS, AS A PART PAGE (Wave 2 group B; spec frozen
-// 11/30/2026, §4 B2) ─────────────────────────────────────────────────────────
-// Behind ?parts=new. What to bring → borrowed back, with
-// the place and the tables on the path as links to their owners (spec §7: Venue
-// owns the place checks, Who sits where owns the tables; this page never
-// writes either). One button for the lit step (lib/partPathsB SPACE_PART).
-//
-// The rows hold the sheet's summary; each opens the sheet's own section one
-// tap down (`legacy`), whose Back returns here: a What to bring row opens
-// already unfolded on that item, Borrowed opens on its list. The confirm on a
-// helper moved to the Helpers screen (owner 12/19/2026): this page keeps one row that opens it.
-// test/partFeatureMap.json maps each of the sheet's features.
-import { rowVoice } from '@app/lib/sectionDirectory';
-import PartPage, { PartRows, EngineBlock } from '@app/guestsKit/PartPage.jsx';
-import { SPACE_PART, spaceHeadline } from '@app/lib/partPathsB';
+// ─── GEAR (owner 12/28/2026: HELPERS.md step 2, GEAR.md, WHO-GOT-IT.md items 6-7), built like Guests and Helpers ────────────
+// How many items are covered, what is still to get, what someone is bringing, what was borrowed. Tap an item for who's got it and the
+// other ways to cover it; a borrowed thing for who it is from and whether it is back.
+// NOTHING HERE OWNS A FACT. The rows and their groups are lib/gear (lib/bringRows' one formula); borrowed is lib/borrowedList; every
+// write is the shell's own patch (capacityHave / capacityQty / capacityOwned / capacityHelpers / borrowed / gameLineup) or its one
+// confirm writer. The place moved to Venue (About the place); tables stay with Who sits where, one row links there.
+// Layout: phone is a list, then a sheet with Done and arrows. From 601 wide, two panes (the Helpers screen's classes).
+import { useEffect, useState } from 'react';
+import Sheet from '@app/guestsKit/Sheet.jsx';
+import { useLayout, typingIn } from '@app/guestsKit/layout.js';
 import { formatCurrency } from '@app/lib/currency';
 import { moneyRange } from '@app/lib/moneyRange';
-import { engineGo } from './partsEngine.js';
+import { gearGroups } from '@app/lib/gear';
+import { borrowedList, markReturned, addBorrowed } from '@app/lib/borrowedList';
+import { helperReach } from '@app/lib/helperJob';
+import { supplyRetailLinks } from '@app/lib/playbooks';
+import { addGame, removeGame, isGameLibrary, GAME_NAME_MAX } from '@app/lib/gameLineup';
+import { venueFor } from '@app/lib/venueFor';
+import BringerPicker from './BringerPicker';
+import { whoProps } from './WhoPicker.jsx';
+import ContactLink from './ContactLink.jsx';
+import SiblingNav from './SiblingNav.jsx';
+import useSiblingNav from './useSiblingNav.js';
+import { Glyph } from './glyphs.jsx';
+import { BxPair, BxPane } from './NeuBx.jsx';
+import { ringGradient } from './NeuGuestsPair.jsx';
 import { partPathFor, pathStatus } from './partPathFor.js';
 import DoneCard, { neuIsOn } from './DoneCard.jsx';
+import { helperWord } from '@app/lib/helperResponsibility';
 import { spaceDoneCopy } from './partDone.js';
-import { useState } from 'react';
-import { BringDoor, BringList, BringItem, useBringBack } from './NeuSpaceBring.jsx';
-import { NeuBxSpace, useBxWide } from './NeuBxB.jsx';
+import './helpers.css';
 
-export const SPACE_TITLE = 'Space & gear';
+export const SPACE_TITLE = 'Gear';
 const usd = (n) => formatCurrency(Math.round(Number(n) || 0));
-export default function SpacePartPage({ event, capacity, engine, a, common, onBack = null, save = null, setInnerBack = null }) {
-  const bx = useBxWide();
-  // SS2 / SS4 (?neu=1): the list of what to bring, and one item of it. null is the page itself.
-  const [bringView, setBringView] = useState(null);
-  const neuBring = neuIsOn() && !bx;
-  const spaceTitle = (rowVoice(event, 'space') || {}).label || SPACE_TITLE;
-  useBringBack(setInnerBack, neuBring && bringView, spaceTitle, () => setBringView(bringView && bringView.item ? { list: true } : null));
-  // The page's path, from the one builder the sidebar's status reads (partPathFor).
-  const { s, path } = partPathFor('space', { event, capacity, engine, a });
-  const bringOpen = (key) => () => a.openBring(key);
-  // Each row of What to bring as the sheet's folded row says it: covered, who
-  // brings it, our price range (labelled an estimate), or how many are left.
-  const bringVal = (r) => (r.remaining === 0 ? (r.helper ? r.helper + ' brings ' + r.need : 'Covered')
-    : (r.costLow || r.costHigh) ? moneyRange(r.costLow, r.costHigh, usd) + ' est.' : 'Still need ' + r.remaining);
-  const priced = s.bring.rows.some((r) => r.remaining > 0 && (r.costLow || r.costHigh));
-  const after = (<>
-    <EngineBlock engine={engine} path={path} />
-    {s.bring.total > 0 && neuBring && <BringDoor left={s.bring.left} onOpen={() => setBringView({ list: true })} />}
-    {s.bring.total > 0 && !neuBring && <><h2 className="psh">What to bring</h2>
-      <PartRows data="bring" rows={s.bring.rows.map((r) => ({
-        key: 'bring-' + r.key, label: (r.verb ? r.verb + ' ' : '') + r.label, sub: 'Need ' + r.need + (r.have ? ' · you have ' + r.have : ''),
-        val: bringVal(r), warn: r.remaining > 0 && !(r.costLow || r.costHigh), go: bringOpen(r.key),
-      }))} />
-      <p className="fine" data-bring-source>Sized for {a.guestCount ? a.guestCount + ' guests' : 'your guest count'}{priced ? '; prices are our estimate' : ''}. <button className="link" data-how onClick={a.space}>How we got this</button></p>
-    </>}
-    {s.borrowed.total > 0 && <PartRows data="borrowed" rows={[{ key: 'borrowed', label: 'Borrowed', sub: s.borrowed.stillToGo ? 'Still to go back: ' + s.borrowed.stillToGo : 'Everything borrowed is back', val: s.borrowed.back + ' of ' + s.borrowed.total + ' back', go: a.borrowed }]} />}
-    <h2 className="psh">The place and the tables</h2>
-    <PartRows data="links" rows={[
-      { key: 'place', label: 'The place', sub: 'Checked on Venue', val: s.place.missing ? s.place.missing + ' to check' : 'All set', warn: s.place.missing > 0, go: a.venuePage },
-      { key: 'dates', label: 'Dates', sub: a.dateLine || 'Not set yet', go: a.datePage },
-      a.days ? { key: 'days', label: 'Your days', go: a.days } : null,
-      s.tables ? { key: 'tables', label: 'Tables', sub: 'Set on Who sits where', val: s.tables.value, go: a.seatingPage } : null,
-      a.rain ? { key: 'rain', label: 'If it rains', val: event.rainPlan ? 'Backup set' : 'No backup yet', warn: !event.rainPlan, go: a.rain } : null,
-      a.decor ? { key: 'decor', label: 'Decor, cleanup and rentals', sub: 'On your shopping list', go: a.decor } : null,
-    ]} />
-    {!s.bring.total && <p className="fine" data-space-empty>Nothing to set up or borrow for this one.</p>}
+const cap = (t) => { const x = String(t || ''); return x ? x[0].toUpperCase() + x.slice(1) : x; };
+const firstOf = (name) => String(name || '').trim().split(/\s+/)[0] || 'They';
+const est = (r) => ((r.costLow || r.costHigh) ? moneyRange(r.costLow, r.costHigh, usd) + ' est.' : 'No price');
+
+function Row({ id, selected, label, sub, val, onOpen }) {
+  return (
+    <button type="button" className="row gk-go hp-row" data-gear={id} aria-current={selected ? 'true' : undefined} onClick={onOpen}>
+      <span className="nm">{label}{sub ? <small>{sub}</small> : null}</span>
+      {val ? <span className="val">{val}</span> : null}
+    </button>
+  );
+}
+
+function Group({ id, label, items, selectedId, onOpen }) {
+  if (!items.length) return null;
+  return (<>
+    <h3 className="lbl" data-gear-group={id}>{label}</h3>
+    <div className="grp" data-gear-list={id}>
+      {items.map((x) => <Row key={x.id} id={x.id} selected={x.id === selectedId} label={x.label} sub={x.sub} val={x.val} onOpen={() => onOpen(x.id)} />)}
+    </div>
   </>);
-  // SPACE HANDS OVER (?neu=1; canvas HO4; partDone.spaceDoneCopy).
-  const spDone = neuIsOn() && pathStatus(path) === 'done' ? spaceDoneCopy({ borrowed: s.borrowed, lead: engine && (engine.lead || engine.planNext) }) : null;
-  const head = spaceHeadline(s);
-  const heroFig = head.text ? { figure: head.text } : null;
-  // TWO PANES (?neu=1, 1100 and wider; canvas BX-space): the space and what to bring beside what is borrowed and the place.
-  if (bx && save) return <NeuBxSpace event={event} s={s} a={a} hero={heroFig} save={save} buffetFor={a.serviceStyle === 'buffet' && a.guestCount ? a.guestCount : null} spDone={spDone ? <DoneCard copy={spDone} part="space" onBack={onBack} /> : null} />;
-  // SS2 / SS4: the page's own view in place of its hub: the list, or one item of it with the four ways to cover it.
-  const item = neuBring && bringView && bringView.item ? s.bring.rows.find((r) => r.key === bringView.item) : null;
-  const viewBody = !neuBring || !bringView ? null : item ? (
-    <BringItem key={item.key} r={item}
-      onHave={() => { const h = item.need; save && save({ patch: { capacityHave: { ...(event.capacityHave || {}), [item.key]: h }, capacityQty: { ...(event.capacityQty || {}), [item.key]: 0 }, capacityOwned: { ...(event.capacityOwned || {}), [item.key]: true } }, msg: item.label + ' fully covered — the plan stops pricing it.' }); setBringView({ list: true }); }}
-      who={a.who} onWho={(n) => { const next = { ...(event.capacityHelpers || {}) }; if (n) next[item.key] = n; else delete next[item.key];
-        save && save({ patch: { capacityHelpers: next }, msg: n ? n + ' is bringing ' + item.label + '.' : 'Cleared — nobody is named for ' + item.label + ' yet.' }); }} onRentals={() => a.openBring(item.key)} onList={a.decor || null} />
-  ) : <BringList rows={s.bring.rows} guests={a.guestCount} type={event.type} onItem={(key) => setBringView({ item: key })} />;
-  if (viewBody) {
-    return (
-      <PartPage {...common} part="space" sub={null} question={null} status={common && common.status}
-        hero={item ? { label: 'What to bring · ' + item.label, figure: item.remaining ? 'Still need ' + item.remaining : 'Covered' } : { label: 'What to bring', figure: s.bring.left ? s.bring.left + ' still needed' : 'All covered' }}
-        guide={null} hideEmptyPath actionOff heading="Your space, start to finish" path={{ steps: [], current: null, action: null }}
-        after={viewBody} moreTitle={spaceTitle} more={[]} />
-    );
+}
+
+function Tile({ n, label, light, stat }) {
+  return (
+    <div className="hp-stat neu-gp-stat" data-gear-stat={stat}>
+      <span className="neu-gp-statn"><i className={'neu-light ' + light} aria-hidden="true" /><b>{n}</b></span>
+      <span className="neu-gp-statl">{label}</span>
+    </div>
+  );
+}
+
+function Counts({ g, wide }) {
+  const tiles = (
+    <div className="hp-stats neu-gp-stats">
+      <Tile stat="toget" n={g.toGet.length} label="Still to get" light={g.toGet.length ? 'is-now' : 'is-open'} />
+      <Tile stat="brought" n={g.brought.length} label="Being brought" light="is-open" />
+    </div>
+  );
+  const n = g.covered.length;
+  if (!wide) {
+    return (<div data-gear-counts>
+      <p className="hp-cl neu-g-cl">{'Covered, of ' + g.total}</p>
+      <p className="hp-cn neu-g-cn" role="heading" aria-level={2}>{n}</p>
+      {tiles}
+    </div>);
   }
   return (
-    <PartPage {...common} part="space" sub="What to bring and what’s borrowed" question={null}
-      // No eyebrow and no guide sentence over What to bring (owner's iPad review,
-      // 12/4/2026): the page read "What to bring / 3 still to get / Still to get:
-      // … / What to bring". The figure stands alone; the list below names them.
-      hero={heroFig}
-      guide={spDone ? <DoneCard copy={spDone} part="space" onBack={onBack} /> : null}
-      heading="Your space, start to finish" path={path}
-      tap={{ place: a.venuePage, tables: a.seatingPage, bring: a.space, borrowed: a.borrowed }}
-      go={{ place: a.venuePage, tables: a.seatingPage, bring: () => path.action && a.openBring(path.action.key),
-        borrowed: a.borrowed, ...engineGo(engine) }}
-      after={after} moreTitle={spaceTitle}
-      more={[
-        [
-          // 12/18/2026: opens the sheet with About the place already open (Indoors or outside is the first thing in it).
-          { key: 'indoors', label: 'Indoors or outside', sub: 'Sets whether a rain backup is on your list', go: () => a.space('indoors') },
-          { key: 'destination', label: 'Destination event', sub: 'Guests traveling to a lodging and venue', go: a.space },
-        ],
-        [
-          { key: 'everything', label: 'Everything on one page', go: a.space },
-        ],
-      ]} />
+    <div className="hp-head neu-gp-head" data-gear-counts>
+      <div className="hp-ring neu-gp-ring" role="img" aria-label={n + ' covered of ' + g.total}>
+        <span className="neu-gp-groove" aria-hidden="true" />
+        <span className="neu-gp-arcs" aria-hidden="true" style={{ '--neu-ring': ringGradient({ yes: n, maybe: 0, pending: g.brought.length, no: 0 }, g.total) }} />
+        <span className="neu-gp-hole" aria-hidden="true" />
+        <span className="hp-core neu-gp-core"><b>{n}</b><small>{'covered of ' + g.total}</small></span>
+      </div>
+      {tiles}
+    </div>
   );
+}
+
+/** Call, Text, Email for a person who is on the guest list; else the plain line that nothing is saved. */
+function Reach({ event, name }) {
+  const guest = (event.guests || []).find((x) => x && x.name === name) || null;
+  const r = guest ? helperReach(event, guest.id) : null;
+  if (!r || !(r.phone || r.email)) return <p className="fine" data-gear-no-contact>{'No number or email saved for ' + firstOf(name) + '.'}</p>;
+  return (
+    <div className="hp-reach" data-gear-reach>
+      {r.phone ? <ContactLink kind="call" value={r.phone} name={name} /> : null}
+      {r.phone ? <ContactLink kind="text" value={r.phone} name={name} /> : null}
+      {r.email ? <ContactLink kind="email" value={r.email} name={name} /> : null}
+    </div>
+  );
+}
+
+function Act({ k, title, sub, onClick, ...rest }) {
+  return (
+    <div className="grp">
+      <button type="button" className="row gk-go" data-gear-key={k} onClick={onClick} {...rest}>
+        <span className="nm">{title}<small>{sub}</small></span><Glyph name="chevron" size={12} />
+      </button>
+    </div>
+  );
+}
+
+/** One item: who's got it, then the other ways to cover it. */
+function ItemDetail({ r, raw, event, a, save }) {
+  const [name, setName] = useState(r.helper || '');
+  const [rentals, setRentals] = useState(false);
+  useEffect(() => { setName(r.helper || ''); }, [r.helper]);
+  const first = firstOf(r.helper);
+  const verb = cap(r.verb || 'Get');
+  const line = r.confirmed ? r.helper + ' is bringing it. It’s out of your money total.'
+    : (r.costLow || r.costHigh) ? verb + ' · about ' + moneyRange(r.costLow, r.costHigh, usd) + ' · our estimate, sized from your guest count.'
+      : verb + ' · no price: the app doesn’t guess one.';
+  const coverPatch = (h) => ({
+    capacityHave: { ...(event.capacityHave || {}), [r.key]: h },
+    capacityQty: { ...(event.capacityQty || {}), [r.key]: Math.max(0, r.need - h) },
+    capacityOwned: { ...(event.capacityOwned || {}), [r.key]: h >= r.need },
+  });
+  const setHave = (n) => {
+    const h = Math.max(0, Math.min(r.need, n));
+    save({ patch: coverPatch(h), msg: h >= r.need ? cap(r.label) + ' fully covered — the plan stops pricing it.' : h > 0 ? 'Counting your ' + h + ' — the plan now prices the remaining ' + (r.need - h) + '.' : 'Back to the full count.' });
+  };
+  const bring = (v) => {
+    const n = String(v || '').trim();
+    if (n === r.helper) return;
+    const next = { ...(event.capacityHelpers || {}) };
+    if (n) next[r.key] = n; else delete next[r.key];
+    save({ patch: { capacityHelpers: next }, msg: n ? n + ' is bringing ' + r.label + '.' : 'Cleared — nobody is named for ' + r.label + ' yet.' });
+  };
+  let links = null; try { links = supplyRetailLinks(r.label, (venueFor(event) || {}).name); } catch { links = null; }
+  const linkList = links ? [...(links.kind === 'rent' && links.rentUrl ? [{ label: 'Find rentals nearby', url: links.rentUrl }] : []), ...(links.buy || []).slice(0, links.kind === 'rent' ? 1 : 3)] : [];
+  const lineup = Array.isArray(event.gameLineup) ? event.gameLineup : [];
+  const writeGames = (list, msg) => save({ patch: { gameLineup: list, ...coverPatch(Math.min(r.need, list.length)) }, msg });
+  return (
+    <div className="hp-detail" data-gear-detail={r.key}>
+      <p className="fine" data-gear-line>{line}</p>
+      <div data-gear-who><label className="lbl" htmlFor="gear-who">Who’s got it</label>
+        <BringerPicker id="gear-who" {...whoProps(a.who, name)} onChange={setName} label="Who’s got it" textLabel="Who’s got it: name" noneLabel="Nobody yet" onCommit={bring} /></div>
+      {r.helper ? (<>
+        <div className="seg neu-g-seg" role="group" aria-label={'Has ' + first + ' confirmed?'}>
+          <button type="button" data-gear-set="no" aria-pressed={!r.confirmed} onClick={() => { if (r.confirmed) a.reopenHelpers([r.key], r.helper); }}>Not confirmed</button>
+          <button type="button" data-gear-set="yes" aria-pressed={r.confirmed} onClick={() => { if (!r.confirmed) a.confirmHelpers([r.key], r.helper); }}>Confirmed</button>
+        </div>
+        <p className="fine" data-gear-mark-line>{'Mark it when ' + first + ' tells you. Nobody is messaged.'}</p>
+        <Reach event={event} name={r.helper} />
+        <h3 className="lbl">Or</h3>
+      </>) : null}
+      {r.remaining > 0 ? <Act k="have" title="You have it" sub="counts it covered" onClick={() => setHave(r.need)} /> : null}
+      {r.need > 1 || r.have ? (
+        <label><span className="lbl">{'How many you have, of ' + r.need}</span>
+          <input className="gk-field" type="number" min="0" max={r.need} inputMode="numeric" value={r.have || ''} placeholder="0" aria-label={'How many ' + r.label + ' you have'}
+            onChange={(e) => setHave(parseInt(e.target.value, 10) || 0)} /></label>
+      ) : null}
+      {raw && isGameLibrary(raw) ? (<>
+        {lineup.length ? (
+          <div className="grp" data-gear-games>
+            {lineup.map((x) => (
+              <div className="row" key={x.id}><span className="nm">{x.name}</span>
+                <button type="button" className="ic" aria-label={'Remove ' + x.name} onClick={() => writeGames(removeGame(lineup, x.id), x.name + ' off your games.')}><Glyph name="close" size={16} /></button></div>
+            ))}
+          </div>
+        ) : null}
+        <input className="gk-field" type="text" maxLength={GAME_NAME_MAX} placeholder="Add a game you have — e.g. Codenames" aria-label="Add a game you have"
+          onKeyDown={(e) => {
+            if (e.key !== 'Enter') return;
+            const added = addGame(lineup, e.currentTarget.value);
+            if (!added.added) return;
+            const left = Math.max(0, r.need - added.list.length);
+            writeGames(added.list, added.list[added.list.length - 1].name + ' is on your games' + (left ? ' — ' + left + ' more to go.' : ' — the library is covered.'));
+            e.currentTarget.value = '';
+          }} />
+      </>) : null}
+      {r.remaining > 0 && linkList.length ? <Act k="rentals" title="Find rentals nearby" sub="and buy links" aria-expanded={rentals} onClick={() => setRentals((v) => !v)} /> : null}
+      {rentals ? (
+        <div className="grp" data-gear-links>
+          {linkList.map((l) => <a key={l.label} className="row gk-go" href={l.url} target="_blank" rel="noreferrer"><span className="nm">{l.label}</span><Glyph name="chevron" size={12} /></a>)}
+        </div>
+      ) : null}
+      {a.decor ? <Act k="list" title="On your shopping list" sub="decor, cleanup and rentals" onClick={a.decor} /> : null}
+    </div>
+  );
+}
+
+function LoanDetail({ r, event, save }) {
+  return (
+    <div className="hp-detail" data-gear-loan={r.id}>
+      <p className="fine">{(r.from ? 'Borrowed from ' + r.from + '.' : 'Borrowed; not sure from whom.') + (r.returned ? ' It’s back.' : ' Not back.')}</p>
+      <Act k="back" title={r.returned ? 'Not back after all' : 'It’s back'} sub={r.returned ? 'Puts it on the not-back list' : 'Marks it returned'}
+        onClick={() => save({ patch: { borrowed: markReturned(event, r, !r.returned) }, msg: r.returned ? null : r.what + ' marked returned.' })} />
+      {r.from ? <Reach event={event} name={r.from} /> : null}
+    </div>
+  );
+}
+
+function AddBorrowedSheet({ event, a, save, onDone }) {
+  const [what, setWhat] = useState('');
+  const [from, setFrom] = useState('');
+  const add = () => {
+    const next = addBorrowed(event, what, from);
+    if (!next) return;
+    save({ patch: { borrowed: next }, msg: what.trim() + ' is on the borrowed list.' });
+    onDone();
+  };
+  return (
+    <Sheet label="Add something borrowed" onDone={onDone}>
+      <div className="grabber" aria-hidden="true" />
+      <div className="sheethead"><h2>Add something borrowed</h2><button type="button" className="link" onClick={onDone}>Done</button></div>
+      <form className="hp-form" data-borrowed-form onSubmit={(e) => { e.preventDefault(); add(); }}>
+        <label><span className="lbl">What</span><input className="gk-field" placeholder="Coffee urn" value={what} aria-label="What was borrowed" onChange={(e) => setWhat(e.target.value)} /></label>
+        <div><span className="lbl">From whom</span>
+          <BringerPicker {...whoProps(a.who, from)} onChange={setFrom} label="Borrowed from whom" textLabel="Borrowed from: name" placeholder="Aunt Rose" /></div>
+        <button type="submit" className="primary" data-borrowed-add-save>Add it</button>
+      </form>
+    </Sheet>
+  );
+}
+
+/** The open thing, stepping through the list in its own order. */
+function Stage({ ids, x, onGo, heading, children }) {
+  const nav = useSiblingNav({ ids, currentId: x.id, onGo, noun: 'item', name: x.label });
+  return (
+    <div {...nav.stageProps}>
+      <SiblingNav nav={nav} className="gk-sibnav" />
+      {heading ? <h2 className="dhead" data-sib-heading data-gear-name>{x.label}</h2> : null}
+      {children}
+    </div>
+  );
+}
+
+export default function SpacePartPage({ event, capacity, engine, a, common, onBack = null, save }) {
+  const layout = useLayout();
+  const wide = layout !== 'phone';
+  const g = gearGroups(event, capacity);
+  const rawOf = Object.fromEntries(((capacity && capacity.items) || []).filter(Boolean).map((it) => [it.key, it]));
+  const names = Object.fromEntries(Object.values(rawOf).map((it) => [it.key, it.short || it.item]));
+  const loans = borrowedList(event, names).rows;
+  const item = (r) => ({ id: 'g:' + r.key, r, label: cap(r.label),
+    sub: r.helper && (r.confirmed || r.remaining > 0) ? r.helper : r.remaining === 0 ? 'Covered' : (r.verb ? cap(r.verb) + ' · ' : '') + 'Need ' + r.remaining,
+    val: r.confirmed ? helperWord('confirmed') : r.remaining === 0 ? '' : r.helper ? helperWord('assigned') : est(r) });
+  const loan = (r) => ({ id: 'b:' + r.id, loan: r, label: cap(r.what), sub: r.from ? 'from ' + r.from : 'not sure who', val: r.returned ? 'Back' : 'Not back' });
+  const brought = g.brought.map(item); const toGet = g.toGet.map(item); const covered = g.covered.map(item);
+  const borrowed = [...loans.filter((r) => !r.returned), ...loans.filter((r) => r.returned)].map(loan);
+  const all = [...brought, ...toGet, ...covered, ...borrowed];
+  const ids = all.map((x) => x.id);
+  const [openId, setOpenId] = useState(() => {
+    const f = String(a.gearFocus || '');
+    if (f.startsWith('item:')) return 'g:' + f.slice('item:'.length);
+    if (f === 'borrowed') return (borrowed[0] || {}).id || null;
+    return null;
+  });
+  const [sheet, setSheet] = useState(() => (a.gearFocus === 'borrowed' && !borrowed.length ? 'add' : null));
+  const [how, setHow] = useState(false);
+  const picked = all.find((x) => x.id === openId) || null;
+  const shown = wide ? (picked || toGet[0] || all[0] || null) : picked;
+  // A wide screen's open item stays open when covering it moves it to another group: pin the one shown.
+  useEffect(() => { if (wide && !picked && shown) setOpenId(shown.id); });
+
+  useEffect(() => {
+    if (!wide || sheet) return undefined;
+    const onKey = (e) => {
+      if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || typingIn(e.target)) return;
+      if (e.key === 'n' || e.key === 'N') { e.preventDefault(); setSheet('add'); return; }
+      if ((e.key !== 'ArrowDown' && e.key !== 'ArrowUp') || !ids.length) return;
+      e.preventDefault();
+      const at = Math.max(0, ids.indexOf(shown && shown.id));
+      setOpenId(ids[e.key === 'ArrowDown' ? Math.min(ids.length - 1, at + 1) : Math.max(0, at - 1)]);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
+
+  const next = toGet[0] || null;
+  const keyButton = next ? <button type="button" className="primary" data-gear-next onClick={() => setOpenId(next.id)}>{'Get the ' + next.r.label.toLowerCase()}</button> : null;
+  const acts = (
+    <span className="pageacts">
+      <button type="button" className="ic" aria-label="Add something borrowed" data-borrowed-add onClick={() => setSheet('add')}>＋</button>
+      {a.decor ? <button type="button" className="ic" aria-label="More" onClick={() => setSheet('more')}>⋯</button> : null}
+    </span>
+  );
+  const buffet = a.serviceStyle === 'buffet' && a.guestCount ? a.guestCount : null;
+  const tables = a.seatingPlan && a.hasTables ? a.seatingPlan.tableCount : 0;
+  const tablesRow = buffet ? { sub: 'A buffet needs a seat for each guest, not a place at a table', val: buffet + (buffet === 1 ? ' seat' : ' seats') }
+    : tables ? { sub: 'Who sits where', val: tables + (tables === 1 ? ' table' : ' tables') } : null;
+  // GEAR HANDS OVER (?neu=1; canvas HO4; partDone.spaceDoneCopy), from the page's own path (the one the sidebar's status reads).
+  const { s, path } = partPathFor('space', { event, capacity, engine, a });
+  const spDone = neuIsOn() && pathStatus(path) === 'done' ? spaceDoneCopy({ borrowed: s.borrowed, lead: engine && (engine.lead || engine.planNext) }) : null;
+  const priced = g.toGet.some((r) => r.costLow || r.costHigh);
+  const sel = wide && shown ? shown.id : null;
+  const list = (<>
+    {spDone ? <DoneCard copy={spDone} part="space" onBack={onBack} /> : null}
+    {!all.length ? <p className="fine" data-space-empty>Nothing to set up or borrow for this one.</p> : null}
+    <Group id="brought" label="Someone is bringing it" items={brought} selectedId={sel} onOpen={setOpenId} />
+    <Group id="toget" label="Still to get" items={toGet} selectedId={sel} onOpen={setOpenId} />
+    <Group id="covered" label="Covered" items={covered} selectedId={sel} onOpen={setOpenId} />
+    <Group id="borrowed" label="Borrowed" items={borrowed} selectedId={sel} onOpen={setOpenId} />
+    {tablesRow ? (
+      <div className="grp" data-gear-tables>
+        <button type="button" className="row gk-go" onClick={a.seatingPage}>
+          <span className="nm">Tables and seats<small>{tablesRow.sub}</small></span><span className="val">{tablesRow.val}</span><Glyph name="chevron" size={12} />
+        </button>
+      </div>
+    ) : null}
+    {g.total ? (<>
+      <p className="fine" data-bring-source>{'Sized for ' + (a.guestCount ? a.guestCount + ' guests' : 'your guest count') + (priced ? '; prices are our estimate' : '') + '.'}{' '}
+        {capacity && capacity.sizingWhy ? <button type="button" className="link" data-how aria-expanded={how} onClick={() => setHow((v) => !v)}>How we got this</button> : null}</p>
+      {how ? <p className="fine" data-how-text>{cap(capacity.sizingWhy) + '.'}</p> : null}
+    </>) : null}
+  </>);
+  const detail = (x) => (x.r ? <ItemDetail key={x.id} r={x.r} raw={rawOf[x.r.key]} event={event} a={a} save={save} /> : <LoanDetail key={x.id} r={x.loan} event={event} save={save} />);
+  const sheets = (<>
+    {sheet === 'add' ? <AddBorrowedSheet event={event} a={a} save={save} onDone={() => setSheet(null)} /> : null}
+    {sheet === 'more' ? (
+      <Sheet label="More about gear" onDone={() => setSheet(null)}>
+        <div className="grabber" aria-hidden="true" />
+        <div className="sheethead"><h2>{SPACE_TITLE}</h2><button type="button" className="link" onClick={() => setSheet(null)}>Done</button></div>
+        <div className="grp" data-more="space">
+          <button type="button" className="row gk-go" data-gear-decor onClick={() => { setSheet(null); a.decor(); }}>
+            <span className="nm">Decor, cleanup and rentals<small>On your shopping list</small></span><Glyph name="chevron" size={12} />
+          </button>
+        </div>
+      </Sheet>
+    ) : null}
+    {!wide && shown ? (
+      <Sheet label={shown.label} onDone={() => setOpenId(null)}>
+        <div className="grabber" aria-hidden="true" />
+        <div className="sheethead"><h2 data-gear-name>{shown.label}</h2><button type="button" className="link" onClick={() => setOpenId(null)}>Done</button></div>
+        <Stage ids={ids} x={shown} onGo={setOpenId}>{detail(shown)}</Stage>
+      </Sheet>
+    ) : null}
+  </>);
+
+  if (!wide) {
+    return (<>
+      <main className="view" data-view="space">
+        {common.nav(acts)}
+        <section className="partpage" data-part="space">
+          {common.status}
+          {g.total ? <Counts g={g} /> : null}
+          {list}
+        </section>
+        {sheets}
+      </main>
+      {keyButton ? <div className="action">{keyButton}</div> : null}
+    </>);
+  }
+  const inPane = layout === 'split';
+  return (<>
+    <main className="view" data-view="space">
+      {common.nav(inPane ? null : acts)}
+      {common.status}
+      <div className={'neu-gp neu-hp hp-panes' + (inPane ? ' partpage' : '')} data-neu-gear-pair data-neu-panes data-part="space">
+        <BxPair>
+          <BxPane label={SPACE_TITLE} data-gear-pane="list">
+            {inPane ? <div className="hp-paneacts">{acts}</div> : null}
+            {g.total ? <Counts g={g} wide /> : null}
+            {inPane && keyButton ? <div className="hp-key">{keyButton}</div> : null}
+            {list}
+          </BxPane>
+          <BxPane label={shown ? shown.label : 'Item'} data-gear-pane="detail">
+            {shown ? <Stage ids={ids} x={shown} onGo={setOpenId} heading>{detail(shown)}</Stage> : <p className="fine">Add something borrowed and it shows here.</p>}
+            <p className="neu-gp-kbd hp-kbd" aria-label="Keyboard shortcuts">
+              {all.length > 1 ? <span className="neu-gp-kbdi"><kbd>↑</kbd><kbd>↓</kbd> next item</span> : null}
+              <span className="neu-gp-kbdi"><kbd>N</kbd> add something borrowed</span>
+            </p>
+          </BxPane>
+        </BxPair>
+      </div>
+      {sheets}
+    </main>
+    {!inPane && keyButton ? <div className="action">{keyButton}</div> : null}
+  </>);
 }

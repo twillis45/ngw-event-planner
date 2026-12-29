@@ -53,9 +53,9 @@ describe('helper status words: one table, one screen', () => {
     expect(src.includes('helperWord(')).toBe(true);
     for (const w of ['Covered', 'Confirmed', 'Not confirmed', 'Brought it']) expect(src.includes("'" + w + "'"), 'Helpers screen hard-codes ' + w).toBe(false);
   });
-  it('the Space sheet draws no helper row, so it has no helper word to restate', () => {
-    const src = code('NeuSpaceSheet.jsx');
-    expect(src.includes('helperWord(')).toBe(false);
-    expect(src.includes('data-space-helpers')).toBe(false);
+  it('the Gear screen takes a bringer\u2019s word from helperWord, with no literal of its own', () => {
+    const src = code('SpacePartPage.jsx');
+    expect(src.includes('helperWord(')).toBe(true);
+    for (const w of ['Confirmed', 'Not confirmed', 'Brought it']) expect(src.includes("'" + w + "'"), 'Gear screen hard-codes ' + w).toBe(false);
   });
 });

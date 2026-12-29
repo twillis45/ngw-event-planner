@@ -9,7 +9,7 @@ const read = (f) => fs.readFileSync(path.join(__dirname, '..', 'src', f), 'utf8'
 describe("Space's and Seats' done cards", () => {
   it('Space says what still goes back from the page’s own state, and names no helper (Helpers is its own screen)', () => {
     const c = spaceDoneCopy({ borrowed: { total: 2, stillToGo: 'Aunt Dee (canopies) · Marcus (chairs)' }, lead: { title: 'Walk the day', reason: '' } });
-    expect(c.title).toBe('That’s the space.');
+    expect(c.title).toBe('That’s the gear.');
     expect(c.line).toBe('Everything is covered. Still to go back after: Aunt Dee (canopies) · Marcus (chairs).');
     expect(c.bringers.shown).toEqual([]);
     expect(spaceDoneCopy({ borrowed: { total: 0 }, lead: null }).line).toBe('Everything is covered.');

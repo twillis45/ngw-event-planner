@@ -60,7 +60,7 @@ import { neuOn } from './neuMode.js';
 import { useBx } from './NeuBx.jsx';
 import { Glyph } from './glyphs.jsx';
 import { foodDoneCopy, venueDoneCopy, moneyDoneCopy } from './partDone.js';
-import NeuVenuePage from './NeuVenuePage.jsx';
+import NeuVenuePage, { aboutPlaceSub } from './NeuVenuePage.jsx';
 import NeuNotInTotal from './NeuNotInTotal.jsx';
 import { NeuStepCard, NeuQuestionPlate, NeuStartToFinish, NeuListWell, NeuBringing, NeuWellLegend } from './NeuVpParts.jsx';
 import { bringingRows } from '@app/lib/foodBringing';
@@ -251,7 +251,7 @@ function VenuePage({ event, save, engine, a, common, onBack = null, risks = null
   const venueMore = [[
     { key: 'change', label: vf.display ? 'Change the place' : 'Add the place', go: a.venue },
     // a plan for two has no space door (lib/sectionDirectory)
-    ...(isPairEvent(event) ? [] : [{ key: 'space-sheet', label: 'Space & gear', go: a.space }]),
+    ...(isPairEvent(event) ? [] : [{ key: 'space-sheet', label: 'Gear', go: a.gear }]),
     { key: 'everything', label: 'Everything on one page', go: a.venue },
   ]];
   // THE DEPTH LOOK (?neu=1, canvas VN1-VN7, HO1): its own page; the path, the writes and the sheets are this page's.
@@ -274,6 +274,7 @@ function VenuePage({ event, save, engine, a, common, onBack = null, risks = null
         it opens the Pass sheet and says so; open, it names the search. */}
     {a.stay && <PartRows data="stay" rows={[{ key: 'stay', label: a.stayLocked ? 'Where everyone stays — with the Pass' : 'Where everyone stays',
       sub: a.stayLocked ? undefined : a.stayDoor || undefined, val: a.stayName || 'Not picked yet', go: a.stay }]} />}
+    <PartRows data="about" rows={[{ key: 'about', label: 'About the place', sub: aboutPlaceSub(event), go: () => a.space() }]} />
   </>);
   return (
     <PartPage {...common} part="venue" sub={tripWord(event, 'placeNote', 'Invites, maps, weather and the rain note all read from it.')} question={q} questionEl={questionEl}
@@ -286,7 +287,7 @@ function VenuePage({ event, save, engine, a, common, onBack = null, risks = null
       more={[[
         { key: 'change', label: vf.display ? 'Change the place' : 'Add the place', go: a.venue },
         // a plan for two has no space door (lib/sectionDirectory)
-        ...(isPairEvent(event) ? [] : [{ key: 'space-sheet', label: 'Space & gear', go: a.space }]),
+        ...(isPairEvent(event) ? [] : [{ key: 'space-sheet', label: 'Gear', go: a.gear }]),
         { key: 'everything', label: 'Everything on one page', go: a.venue },
       ]]} />
   );
@@ -713,7 +714,7 @@ export default function PartsKitV2({ event, page, tapRef = null, backTo, onBack,
       {page === 'vendors' && neuIsOn() && isTripType(event) && <TripBookings key={event.id} event={event} a={a} common={common} save={save} />}
       {page === 'vendors' && !(neuIsOn() && isTripType(event)) && <VendorsPartPage key={event.id} event={event} engine={engine} a={a} common={common} auto={auto} onBack={onBack} setInnerBack={setInner} />}
       {page === 'date' && <DatePartPage key={event.id} event={event} engine={engine} a={a} common={common} onBack={onBack} />}
-      {page === 'space' && <SpacePartPage key={event.id} event={event} capacity={capacity} engine={engine} a={a} common={common} onBack={onBack} save={save} setInnerBack={setInner} />}
+      {page === 'space' && <SpacePartPage key={event.id} event={event} capacity={capacity} engine={engine} a={a} common={common} onBack={onBack} save={save} />}
       {page === 'helpers' && <HelpersPartPage key={event.id} event={event} engine={engine} a={a} common={common} />}
       {page === 'seating' && <SeatingPartPage key={event.id} event={event} engine={engine} a={a} common={common} onBack={onBack} save={save} />}
       {page === 'checklist' && <ChecklistPartPage key={event.id} event={event} dinnerIds={dinnerIds} a={a} common={common} auto={auto && !pair} split={!!((auto && !pair) || beside)} />}

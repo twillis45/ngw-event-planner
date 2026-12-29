@@ -55,6 +55,7 @@ import { FOOD_LABEL } from './foodWords';
 // Derived from BRAND rather than retyped, so the next rename does not have to
 // find this line again. `short` is the running-prose form, which is what a
 // button label is.
+export const RAIN_LABEL = 'If it rains';
 export const ASK_LABEL = `Ask ${BRAND.short}`;
 
 // ONE NAME FOR THE LODGING DOOR AND ITS SHEET (cohesion G3, owner 11/24/2026):
@@ -120,7 +121,7 @@ export function sectionGroups(state) {
       { k: 'food', label: FOOD_LABEL, sub: FOOD_SUB },
       { k: 'budget', label: 'Your money', sub: 'Budget, expected, and spent' },
       { k: 'vendors', label: 'People you’re hiring', sub: 'Bookings, deposits, day-of arrival' },
-      ...(pair ? [] : [{ k: 'space', label: 'Space & gear', sub: 'Tables, chairs, rentals, what to borrow' }]),
+      ...(pair ? [] : [{ k: 'space', label: 'Gear', sub: 'Tables, chairs, rentals, what to borrow' }]),
       // THE FURNITURE-LABEL DEFECT (2026-08-08 drive, fixed 2026-08-21): a
       // five-day trip's day-by-day program rendered inside "Space, seats &
       // helpers / Tables, chairs, rentals" — a full drive missed it entirely.
@@ -137,7 +138,7 @@ export function sectionGroups(state) {
     ] },
     { title: 'Keep it on track', rows: [
       { k: 'risks', label: 'What could go wrong', sub: 'The risks the plan is watching' },
-      ...(outdoor ? [{ k: 'rain', label: 'If it rains', sub: 'Your weather backup' }] : []),
+      ...(outdoor ? [{ k: 'rain', label: RAIN_LABEL, sub: 'Your weather backup' }] : []),
       // MESSAGES (owner, 11/20/2026): read-only — what went out, to whom, how,
       // and its real status. Always a door: "did that go out?" is asked of a
       // calm event as much as a busy one, and the empty sheet says so honestly.

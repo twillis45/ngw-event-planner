@@ -73,11 +73,11 @@ export function hiringDoneCopy({ hired, said, owed, lead }) {
   return { title: 'Everyone you’re hiring is set.', line, bringers: { shown, more: Math.max(0, n - shown.length) }, next: nextOf(lead) };
 }
 
-/** Space's done card (canvas HO4): borrowed things only when there are any still to go back. Who is helping is the Helpers screen's, not this card's. */
+/** Gear's done card (canvas HO4): borrowed things only when there are any still to go back. Who is helping is the Helpers screen's, not this card's. */
 export function spaceDoneCopy({ borrowed, lead }) {
   const b = borrowed || {};
   const line = 'Everything is covered.' + (b.total ? (b.stillToGo ? ' Still to go back after: ' + b.stillToGo + '.' : ' Everything borrowed is back.') : '');
-  return { title: 'That’s the space.', line, bringers: { shown: [], more: 0 }, next: nextOf(lead) };
+  return { title: 'That’s the gear.', line, bringers: { shown: [], more: 0 }, next: nextOf(lead) };
 }
 
 /** Seating's done card (canvas HO5): every confirmed guest has a seat; each

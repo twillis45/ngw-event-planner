@@ -215,7 +215,7 @@ export function deriveHelperResponsibilities(event) {
         status,
         hostBackupNeeded: status === 'assigned',
         hostNextAction: nextActionFor(status, who.name, 'supply'),
-        route: { tab: 'Planning', focusField: 'space' },
+        route: { tab: 'Planning', focusField: 'space-item-' + it.key },
         anchor: null,
         source: 'capacityHelpers',
       });
