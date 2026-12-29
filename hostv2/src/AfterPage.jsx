@@ -213,7 +213,7 @@ function blocks(p, ui) {
                 <input className="field" style={{ flex: '1 1 auto', minWidth: 0, minHeight: 'var(--tap-min)', fontSize: 'var(--t-input)' }} maxLength={80}
                   placeholder="What it was" aria-label={'What ' + g.name + ' gave'} defaultValue={g.giftWhat || ''}
                   onBlur={(e) => { const v = e.target.value.trim(); if (v !== String(g.giftWhat || '')) writeGuest(i, { giftWhat: v }, null); }} />
-                <input className="field" style={{ flex: '0 0 112px', width: 112, minHeight: 'var(--tap-min)', fontSize: 'var(--t-input)' }} type="text" inputMode="decimal" autoComplete="off"
+                <input className="field" style={{ flex: '0 0 13ch', width: '13ch', minHeight: 'var(--tap-min)', fontSize: 'var(--t-input)' }} type="text" inputMode="decimal" autoComplete="off"
                   placeholder="$ cash/card" aria-label={'Cash or card amount from ' + g.name} defaultValue={Number(g.giftCash) > 0 ? String(g.giftCash) : ''}
                   onBlur={(e) => { const read = typedMoney(e.target.value); if (read === null) { toast(MONEY_HINT); return; } const n = Number(read); if (n !== (Number(g.giftCash) || 0)) writeGuest(i, { giftCash: n }, null); }} />
               </div>

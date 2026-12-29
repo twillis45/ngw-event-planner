@@ -21507,7 +21507,7 @@ export default function HostShellV2() {
                         {dateFld('headcountDue', 'Final headcount due')}
                         <div className="line" style={{ padding: '2px 0 8px' }}>
                           <span>Fronted so far <span className="of">— what’s on your card</span></span>
-                          <input className="field" type="text" inputMode="decimal" autoComplete="off" style={{ maxWidth: 110 }}
+                          <input className="field" type="text" inputMode="decimal" autoComplete="off" style={{ maxWidth: '13ch' }}
                             key={'fronted-' + (event.frontedAmount ?? '')} defaultValue={event.frontedAmount != null ? event.frontedAmount : ''}
                             onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }}
                             onBlur={(e) => { const n = typedMoney(e.target.value); if (n === null) { toast(MONEY_HINT); return; } const next = n > 0 ? n : null; if (next !== (event.frontedAmount ?? null)) patchEvent({ frontedAmount: next }); }}
@@ -24093,7 +24093,7 @@ export default function HostShellV2() {
                   <div style={{ display: 'flex', gap: 'var(--sp-2)', marginTop: 10, alignItems: 'center' }}>
                     <input className="field" style={{ maxWidth: 70, fontSize: 'var(--t-input)', padding: 'var(--field-pad)' }} type="number" min="1" aria-label="How many"
                       value={crabAdd.qty} onChange={e => setCrabAdd(a => ({ ...a, qty: Math.max(1, parseInt(e.target.value, 10) || 1) }))} />
-                    <input className="field" style={{ maxWidth: 120, fontSize: 'var(--t-input)', padding: 'var(--field-pad)' }} type="text" inputMode="decimal" autoComplete="off" placeholder="$ each" aria-label="Price each"
+                    <input className="field" style={{ maxWidth: '14ch', fontSize: 'var(--t-input)', padding: 'var(--field-pad)' }} type="text" inputMode="decimal" autoComplete="off" placeholder="$ each" aria-label="Price each"
                       value={crabAdd.price} onChange={e => setCrabAdd(a => ({ ...a, price: e.target.value }))} />
                     <button className="cta" onClick={() => {
                       if (typedMoney(crabAdd.price) === null) { toast(MONEY_HINT); return; }
