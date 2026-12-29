@@ -158,7 +158,7 @@ export const needLabel = (t, declared) => {
   return n.replace(/^./u, (c) => c.toUpperCase()) + (isDeclared(t, declared) && !ALLERGY_WORDS.test(n) ? ' allergy' : '');
 };
 /** A host's own tick as a vendor reads it: "celiac" -> "celiac allergy", "nut allergy" unchanged. */
-export const asAllergy = (w) => (ALLERGY_WORDS.test(w) || /celiac/i.test(w) && /allergy/i.test(w) ? w : `${w} allergy`);
+export const asAllergy = (w) => (ALLERGY_WORDS.test(w) || (/celiac/i.test(w) && /allergy/i.test(w)) ? w : `${w} allergy`);
 /** A guest's Allergies entry, named by the same rule: it was given AS an allergen, so it is a declared one. */
 export const allergenLabel = (entry) => needLabel(otherAllergyTag(entry), new Set([entry]));
 export const needLabelLower = (t, declared) => needLabel(t, declared).replace(/^./u, (c) => c.toLowerCase());
