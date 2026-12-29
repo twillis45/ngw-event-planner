@@ -54,10 +54,12 @@ const countOf = (map, k) => Number((map || {})[k]) || 0;
 // names an allergen inside other words. Word boundaries, so "nutmeg", "coconut",
 // "doughnut" and "fishing trip" name nothing. Shellfish is listed before fish,
 // and `\bfish\b` cannot match inside "shellfish".
+// NO LOOKBEHIND (Safari below 16.4 cannot parse one, and the page is blank): a match that captures the group `not` is
+// no match ("shell fish" is not fish), and the group `pre` is the character before a word, put back when it is taken.
 const PHRASE_TAGS = Object.freeze([
   ['Nut allergy', /\b(peanuts?|tree ?nuts?|nuts?|almonds?|cashews?|walnuts?|pecans?|pistachios?|hazelnuts?)\b/i],
   ['Shellfish', /\b(shell[- ]?fish|shrimps?|crabs?|lobsters?|clams?|oysters?|mussels?|scallops?|prawns?)\b/i],
-  ['Fish allergy', /(?<!shell[- ])\bfish\b/i],
+  ['Fish allergy', /(?<not>shell[- ])?\bfish\b/i],
   ['Gluten-free', /\b(gluten|celiac|coeliac|wheat)\b/i],
   ['Milk allergy', /\b(milk|milk allergy|dairy allergy|allergic to (milk|dairy))\b/i],
   ['Dairy-free', /\b(dairy|lactose)\b/i],
@@ -72,7 +74,8 @@ const PHRASE_TAGS = Object.freeze([
   ['Kosher', /\bkosher\b/i],
 ]);
 /** Every DIET_TAG a phrase names, in PHRASE_TAGS order. */
-const phraseTags = (s) => PHRASE_TAGS.filter(([, re]) => re.test(String(s || ''))).map(([tag]) => tag);
+const names = (re, s) => [...s.matchAll(new RegExp(re.source, 'gi'))].some((m) => !(m.groups && m.groups.not));
+const phraseTags = (s) => PHRASE_TAGS.filter(([, re]) => names(re, String(s || ''))).map(([tag]) => tag);
 
 // A guest's free text ("gluten free please", a meal pick, an invite chip) → a
 // DIET_TAG, or null. Moved here from HostShellV2 (parity: App.js:10831, tagFor)
@@ -177,7 +180,7 @@ const esc = (x) => x.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
 const phraseRes = (pred) => [
   ...PHRASE_TAGS.filter(([t]) => pred(t)).map(([t, re]) => [new RegExp(re.source, 'gi'), t]),
   ...[...DIET_TAGS, ...Object.keys(ANSWER_TAGS)].filter((t) => pred(ANSWER_TAGS[t.toLowerCase()] || t)).sort((p, q) => q.length - p.length)
-    .map((t) => [new RegExp('(?<![\\p{L}\\p{N}])' + esc(t.toLowerCase()) + '(?![\\p{L}\\p{N}])', 'giu'), ANSWER_TAGS[t.toLowerCase()] || t]),
+    .map((t) => [new RegExp('(?<pre>^|[^\\p{L}\\p{N}])' + esc(t.toLowerCase()) + '(?![\\p{L}\\p{N}])', 'giu'), ANSWER_TAGS[t.toLowerCase()] || t]),
 ];
 let _res = null;   // built on first use: ALLERGY_TAGS is declared further down this module
 const resOf = () => _res || (_res = { allergy: phraseRes((t) => ALLERGY_TAGS.includes(t)), diet: phraseRes((t) => !ALLERGY_TAGS.includes(t)) });
@@ -192,7 +195,11 @@ const understoodPart = (part, ctx = false) => {
   const hasAllergyWord = ALLERGY_WORDS.test(s);
   let matched = false;
   let broken = false;
-  const take = (re, tag) => { s = s.replace(re, () => { matched = true; if (tag && !named.has(tag)) broken = true; return ' '; }); };
+  const take = (re, tag) => { s = s.replace(re, (...m) => {
+    const g = typeof m[m.length - 1] === 'object' ? m[m.length - 1] : {};
+    if (g.not) return m[0];
+    matched = true; if (tag && !named.has(tag)) broken = true; return (g.pre || '') + ' ';
+  }); };
   let tookAllergyTag = false;
   if (ctx && DAIRY_BARE.test(s)) { named.add('Milk allergy'); take(new RegExp(DAIRY_BARE.source, 'gi'), 'Milk allergy'); tookAllergyTag = true; }
   for (const [re, tag] of resOf().allergy) { const before = s; take(re, tag); if (s !== before) tookAllergyTag = true; }

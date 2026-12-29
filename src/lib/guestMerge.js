@@ -244,7 +244,7 @@ function oneRowWith(guests, key, want) {
 // Guest replies only: the ladder above is unchanged, so helper names and sent
 // helper links resolve as they did. A name is read here only when it is one
 // person written in Latin letters; anything else keeps the ladder's answer.
-const MANY_PEOPLE = /[&+/]|,(?!\s*[js]r\b)|(?<!\p{L})(and|plus|with|family)(?!\p{L})/iu;
+export const MANY_PEOPLE = /[&+/]|,(?!\s*[js]r\b)|(^|[^\p{L}])(and|plus|with|family)(?!\p{L})/iu; // no lookbehind: Safari below 16.4
 const NOT_LATIN = /(?!\p{Script=Latin})\p{L}/u;
 const AFTER_NAME = /^([js]r|ii|iii|iv|phd|md|dds|dmd|dvm|rn|esq)$/; // never a last name
 

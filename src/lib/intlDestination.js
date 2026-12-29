@@ -20,7 +20,7 @@ const COUNTRIES = [
 ];
 const ESC = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const COUNTRY_RX = COUNTRIES.slice().sort((a, b) => b.length - a.length).map(ESC).join('|');
-const READ = new RegExp(`\\b(?:to|in|at|near)\\s+((?:[a-z][a-z'’.\\-]*)(?:\\s+[a-z][a-z'’.\\-]*){0,2})\\s*,\\s*(?<![Nn]ew )(${COUNTRY_RX})\\b`, 'i');
+const READ = new RegExp(`\\b(?:to|in|at|near)\\s+((?:[a-z][a-z'’.\\-]*)(?:\\s+[a-z][a-z'’.\\-]*){0,2})\\s*,\\s*(${COUNTRY_RX})\\b`, 'i');
 const STOP = /^(?:the|a|an|my|our|your|his|her|their|town|city|home|house|place|vacation|trip|getaway|party|dinner|lunch|brunch|wedding|celebration)$/i;
 const title = (s) => s.split(/\s+/).map((w) => (w.length > 3 || /^[a-z]/.test(w) ? w[0].toUpperCase() + w.slice(1).toLowerCase() : w.toUpperCase())).join(' ');
 
