@@ -10108,6 +10108,9 @@ export default function HostShellV2() {
   };
   // The words on the Food page's shopping key, so the Next step key that says the same words lands the same way.
   const shopWords = () => { const r = shellPagePath('food'); return r && r.path.action && r.path.action.kind === 'shop' ? r.path.action.label : null; };
+  // "Shop the list", for every key that says it (the Food page's, the plate beside the sidebar): open the list, then the first line
+  // still to buy, landing on its store links (focusLanding, the one landing).
+  const shopFirstLine = (openList) => { openList(); const first = linesLeftToBuy(foodPlan, event)[0]; if (first && openListLine(first.id)) focusLanding(priceLinksSel()); };
   // A part of the plan's expected cost opens its own place: the list's parts
   // open the shopping list, the others the surface Your money's rows open.
   const goMoneyPart = (pt) => {
@@ -14835,9 +14838,12 @@ export default function HostShellV2() {
                   const body = row.k === 'budget'
                     ? NeuMoneyPlateBody({ event, spend, costRows: hostRowsGo(), a: { pay: payNow, vendors: () => setSheet({ kind: 'vendors', legacy: true }), budget: () => setSheet({ kind: 'budget', legacy: true }), recovery: null } })
                     : row.k === 'calendar' ? <NeuShellRail event={event} onOpen={(d) => { const day = typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : null; setSheet(day ? { kind: 'calendar', date: day } : { kind: 'calendar' }); if (day) focusLanding(['[data-calendar] [data-cal-picked] button.cal-open']); }} /> : null;
+                  // The plate's key does what its words say: "Shop the list" lands on the item; the plate's rows still open the page.
+                  const lit = litKeyFor(pp);
+                  const onLit = row.k === 'food' && lit && lit === shopWords() ? () => shopFirstLine(openShopping) : undefined;
                   return (
                     <NeuDeskPlate key={row.k} openK={row.k} title={row.label} kicker={row.state ? SHELL_STATE[row.state] : null} lede={lede}
-                      steps={steps} sections={sections} keyLabel={'Open ' + row.label} litLabel={litKeyFor(pp)} onKey={row.open}>{body}</NeuDeskPlate>
+                      steps={steps} sections={sections} keyLabel={'Open ' + row.label} litLabel={lit} onKey={row.open} onLit={onLit}>{body}</NeuDeskPlate>
                   );
                 })();
                 // ONE Pass key: the More group's last door beside the sidebar (owner 12/26/2026), its own row everywhere else.
@@ -18589,8 +18595,7 @@ export default function HostShellV2() {
             actions={{
               // Food, drinks & supplies
               list: legacy('food'),
-              // "Shop the list" opens the first line still to buy and lands on its store links (focusLanding, the one landing).
-              shop: () => { legacy('food')(); const first = linesLeftToBuy(foodPlan, event)[0]; if (first && openListLine(first.id)) focusLanding(priceLinksSel()); },
+              shop: () => shopFirstLine(legacy('food')),
               estimate: () => { setEstOpen(true); legacy('food')(); },
               // Lands ON the open calls: the sheet opens at its end otherwise, past the question.
               choices: () => { setFoodSect(m => ({ ...m, choices: true })); legacy('food')(); [150, 450, 900, 1400].forEach((ms) => setTimeout(() => { try { const el = [...document.querySelectorAll('.sheet-body .sect-h')].find((h) => /^Your choices/.test(h.textContent || '')); if (el) el.scrollIntoView({ block: 'start' }); } catch { /* the sheet is still the right landing */ } }, ms)); },
@@ -32379,7 +32384,7 @@ export default function HostShellV2() {
           (lib/weather weatherAlertWords). An outdoor event with no rain plan: the row opens the rain plan. Otherwise it
           opens the weather's details in place. An upright iPad shows it only while it needs her. */}
       {neuMode && stage === 'plan' && (() => {
-        const words = weatherAlertWords(wxImpact ? { impact: wxImpact, wx, hasPlan: rainPlanStatus(event).hasPlan } : { hazard: travelWx });
+        const words = weatherAlertWords(wxImpact ? { impact: wxImpact, wx, plan: rainPlanStatus(event).plan } : { hazard: travelWx });
         if (!words || (quietPane && !words.needs)) return null;
         return placeWx(
           <WeatherAlert words={words} glyph={wxImpact ? skyKind(wx) : travelWx.glyph} travel={wxImpact ? null : travelWx.kind}
