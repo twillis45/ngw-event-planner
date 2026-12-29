@@ -111,9 +111,9 @@ for (const size of [PHONE, IPAD]) {
     if (!(await k.locator('[data-path]').count())) await k.locator('[data-path-fold] > button').click();
     await expect(k.locator('[data-step="tables"]')).toHaveAttribute('data-state', 'done');
     // UPDATED 12/28/2026 (owner approved): Gear has no step path; it shows the kept count on its "Tables and seats" row.
-    // NO NEW HOME: a second "Tables done · your number" mark outside Who sits where.
+    // NO NEW HOME: a second "Tables done" mark outside Who sits where.
     const gear = await openGear(page);
-    await expect(gear.locator('[data-gear-tables] .val')).toContainText(n + (n === '1' ? ' table' : ' tables'));
+    await expect(gear.locator('[data-gear-tables] .val')).toContainText(n + (n === '1' ? ' table' : ' tables') + ' · your number');
   });
 }
 

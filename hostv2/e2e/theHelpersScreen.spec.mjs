@@ -58,7 +58,7 @@ for (const vp of VPS) for (const theme of ['light', 'dark']) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     // Every control on the screen is at least 44px tall.
     const small = await page.evaluate(() => [...document.querySelectorAll('[data-view="helpers"] button, [data-view="helpers"] a, [data-hp-message]')]
-      .filter((n) => n.offsetParent && !n.closest('[data-sib-live]')).map((n) => ({ t: n.textContent.trim().slice(0, 30), h: n.getBoundingClientRect().height })).filter((x) => x.h < 43.5));
+      .filter((n) => n.offsetParent && !n.closest('[data-sib-live]')).map((n) => ({ t: n.textContent.trim().slice(0, 30), h: n.getBoundingClientRect().height })).filter((x) => x.h < 44));
     expect(small).toEqual([]);
     await shot(page, 'one-' + vp[0] + '-' + theme);
     // The switch records the host's word on every open job, and takes it back; nobody is messaged.

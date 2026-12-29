@@ -27,6 +27,7 @@ import { ringGradient } from './NeuGuestsPair.jsx';
 import { partPathFor, pathStatus } from './partPathFor.js';
 import DoneCard, { neuIsOn } from './DoneCard.jsx';
 import { helperWord } from '@app/lib/helperResponsibility';
+import { tableCountBasis } from '@app/lib/seatingPlan';
 import { spaceDoneCopy } from './partDone.js';
 import './helpers.css';
 
@@ -36,11 +37,11 @@ const cap = (t) => { const x = String(t || ''); return x ? x[0].toUpperCase() + 
 const firstOf = (name) => String(name || '').trim().split(/\s+/)[0] || 'They';
 const est = (r) => ((r.costLow || r.costHigh) ? moneyRange(r.costLow, r.costHigh, usd) + ' est.' : 'No price');
 
-function Row({ id, selected, label, sub, val, onOpen }) {
+function Row({ id, selected, label, sub, val, status, onOpen }) {
   return (
     <button type="button" className="row gk-go hp-row" data-gear={id} aria-current={selected ? 'true' : undefined} onClick={onOpen}>
       <span className="nm">{label}{sub ? <small>{sub}</small> : null}</span>
-      {val ? <span className="val">{val}</span> : null}
+      {val ? <span className="val" data-status={status}>{val}</span> : null}
     </button>
   );
 }
@@ -50,7 +51,7 @@ function Group({ id, label, items, selectedId, onOpen }) {
   return (<>
     <h3 className="lbl" data-gear-group={id}>{label}</h3>
     <div className="grp" data-gear-list={id}>
-      {items.map((x) => <Row key={x.id} id={x.id} selected={x.id === selectedId} label={x.label} sub={x.sub} val={x.val} onOpen={() => onOpen(x.id)} />)}
+      {items.map((x) => <Row key={x.id} id={x.id} selected={x.id === selectedId} label={x.label} sub={x.sub} val={x.val} status={x.status} onOpen={() => onOpen(x.id)} />)}
     </div>
   </>);
 }
@@ -250,9 +251,10 @@ export default function SpacePartPage({ event, capacity, engine, a, common, onBa
   const names = Object.fromEntries(Object.values(rawOf).map((it) => [it.key, it.short || it.item]));
   const loans = borrowedList(event, names).rows;
   const item = (r) => ({ id: 'g:' + r.key, r, label: cap(r.label),
-    sub: r.helper && (r.confirmed || r.remaining > 0) ? r.helper : r.remaining === 0 ? 'Covered' : (r.verb ? cap(r.verb) + ' · ' : '') + 'Need ' + r.remaining,
-    val: r.confirmed ? helperWord('confirmed') : r.remaining === 0 ? '' : r.helper ? helperWord('assigned') : est(r) });
-  const loan = (r) => ({ id: 'b:' + r.id, loan: r, label: cap(r.what), sub: r.from ? 'from ' + r.from : 'not sure who', val: r.returned ? 'Back' : 'Not back' });
+    sub: r.helper && (r.confirmed || r.remaining > 0) ? r.helper : r.remaining === 0 ? '' : (r.verb ? cap(r.verb) + ' · ' : '') + 'Need ' + r.remaining,
+    val: r.confirmed ? helperWord('confirmed') : r.remaining === 0 ? 'Covered' : r.helper ? helperWord('assigned') : est(r),
+    status: r.confirmed || r.remaining === 0 ? 'settled' : 'open' });   // settled is green (owner 11/24)
+  const loan = (r) => ({ id: 'b:' + r.id, loan: r, label: cap(r.what), sub: r.from ? 'from ' + r.from : 'not sure who', val: r.returned ? 'Back' : 'Not back', status: r.returned ? 'settled' : 'open' });
   const brought = g.brought.map(item); const toGet = g.toGet.map(item); const covered = g.covered.map(item);
   const borrowed = [...loans.filter((r) => !r.returned), ...loans.filter((r) => r.returned)].map(loan);
   const all = [...brought, ...toGet, ...covered, ...borrowed];
@@ -295,7 +297,7 @@ export default function SpacePartPage({ event, capacity, engine, a, common, onBa
   const buffet = a.serviceStyle === 'buffet' && a.guestCount ? a.guestCount : null;
   const tables = a.seatingPlan && a.hasTables ? a.seatingPlan.tableCount : 0;
   const tablesRow = buffet ? { sub: 'A buffet needs a seat for each guest, not a place at a table', val: buffet + (buffet === 1 ? ' seat' : ' seats') }
-    : tables ? { sub: 'Who sits where', val: tables + (tables === 1 ? ' table' : ' tables') } : null;
+    : tables ? { sub: 'Who sits where', val: tables + (tables === 1 ? ' table' : ' tables') + ' · ' + (tableCountBasis(event) === 'host' ? 'your number' : 'our estimate') } : null;
   // GEAR HANDS OVER (?neu=1; canvas HO4; partDone.spaceDoneCopy), from the page's own path (the one the sidebar's status reads).
   const { s, path } = partPathFor('space', { event, capacity, engine, a });
   const spDone = neuIsOn() && pathStatus(path) === 'done' ? spaceDoneCopy({ borrowed: s.borrowed, lead: engine && (engine.lead || engine.planNext) }) : null;

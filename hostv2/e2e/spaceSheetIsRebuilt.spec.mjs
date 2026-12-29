@@ -46,7 +46,7 @@ const read = (view) => view.evaluate((root) => {
   const names = [...column.querySelectorAll('.hp-row .nm')].filter(vis).map((el) => (el.firstChild ? el.firstChild.textContent : '').trim());
   const live = (el) => vis(el) && !el.closest('[inert], [data-sib-live]');
   const keys = [...root.querySelectorAll('button, a[href], input, select, textarea')].filter(live)
-    .map((el) => ({ who: (el.getAttribute('aria-label') || el.textContent || el.tagName).trim().slice(0, 36), ...rowBox(el) })).filter((k) => k.h < 43.5 || k.w < 43.5);
+    .map((el) => ({ who: (el.getAttribute('aria-label') || el.textContent || el.tagName).trim().slice(0, 36), ...rowBox(el) })).filter((k) => k.h < 44 || k.w < 44);
   const clipped = texts.filter((el) => el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).overflowX !== 'visible').map((el) => el.textContent.trim().slice(0, 30));
   const out = [...root.querySelectorAll('*')].filter((el) => { if (!vis(el) || el.closest('.sr-only, [data-sib-live]')) return false; const r = el.getBoundingClientRect(); return r.width && (r.right > innerWidth + 1 || r.left < -1); }).map((el) => (el.className || el.tagName) + '').slice(0, 5);
   const foc = [...column.querySelectorAll('button, a[href], input, select, textarea')].filter((el) => live(el) && el.tabIndex >= 0);
@@ -76,7 +76,7 @@ for (const [vpName, vp] of VPS) for (const [lookName, look, theme] of LOOKS) {
     await test.step('every key is at least 44px', async () => { expect.soft(m.keys, 'keys under 44px').toEqual([]); });
     await test.step('the guest count and the table count are stated', async () => {
       await expect(view.locator('[data-bring-source]')).toContainText('Sized for 25 guests');
-      await expect(view.locator('[data-gear-tables] .val')).toHaveText(/^\d+ tables?$/);
+      await expect(view.locator('[data-gear-tables] .val')).toHaveText(/^\d+ tables? · (your number|our estimate)$/);
     });
     await test.step('hierarchy: the hero leads and the column uses 3 sizes and 2 weights', async () => {
       const next = Math.max(...m.sizes.map(Number));
@@ -129,7 +129,7 @@ test.describe('every existing capability', () => {
     for (const r of await rows.all()) {
       const ctl = r.locator(':scope > button.nsp-row');
       await expect(ctl, 'the whole row is the door').toHaveCount(1);
-      expect((await ctl.boundingBox()).height).toBeGreaterThanOrEqual(43.5);
+      expect((await ctl.boundingBox()).height).toBeGreaterThanOrEqual(44);
       await expect(r.locator('.nsp-state')).toHaveText(/^(Set|Open)$/);
       expect(((await r.locator('.nsp-name').innerText()) || '').length).toBeLessThanOrEqual(60);
     }
@@ -224,7 +224,7 @@ test.describe('every existing capability', () => {
     const row = view.locator('[data-hp-list="waiting"] [data-hp-person]').first();
     await expect(row).toContainText('Aunt Rose');
     await expect(row).toContainText('Runs the welcome table');
-    expect((await row.boundingBox()).height).toBeGreaterThanOrEqual(43.5);
+    expect((await row.boundingBox()).height).toBeGreaterThanOrEqual(44);
     await row.click();
     await view.locator('[data-hp-set="yes"]').click();
     await expect(view.locator('[data-hp-list="waiting"] [data-hp-person]')).toHaveCount(0);

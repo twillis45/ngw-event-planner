@@ -48,7 +48,7 @@ const read = (page) => page.evaluate(() => {
   // the counts block draws each number beside its label; every other bare number would be a number with no unit
   const bare = [...column.querySelectorAll('*')].filter((el) => vis(el) && !(counts && counts.contains(el)) && /^\d+$/.test(own(el)) && !el.children.length).map((el) => own(el));
   const lit = [...document.querySelectorAll('[data-hp-message], [data-hp-first]')].filter(vis).map((b) => b.textContent.trim());
-  const small = [...root.querySelectorAll('button, a[href]')].filter((el) => vis(el) && !el.closest('[data-sib-live]')).map((el) => { const r = el.getBoundingClientRect(); return { who: (el.getAttribute('aria-label') || el.textContent).trim().slice(0, 30), w: Math.round(r.width), h: Math.round(r.height) }; }).filter((k) => k.h < 43.5);
+  const small = [...root.querySelectorAll('button, a[href]')].filter((el) => vis(el) && !el.closest('[data-sib-live]')).map((el) => { const r = el.getBoundingClientRect(); return { who: (el.getAttribute('aria-label') || el.textContent).trim().slice(0, 30), w: Math.round(r.width), h: Math.round(r.height) }; }).filter((k) => k.h < 44);
   const rows = [...root.querySelectorAll('[data-hp-person]')];
   const list = rows.map((r) => r.querySelector('.nm').childNodes[0].textContent.trim());
   const words = rows.map((r) => (r.querySelector('.val') || {}).textContent).filter(Boolean).map((t) => t.trim());

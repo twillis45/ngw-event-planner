@@ -28,3 +28,5 @@
 .gk:not([data-neu] *) .hp-head{ display:block; }
 .gk .hp-paneacts{ display:flex; justify-content:flex-end; }
 .stagewrap[data-rail="1"] .gk .hp-paneacts{ position:absolute; top:var(--sp-2); right:var(--sp-3); }
+/* Settled is green, open stays neutral (owner 11/24/2026). */
+.gk .row.hp-row .val[data-status="settled"]{ color:var(--ok); }

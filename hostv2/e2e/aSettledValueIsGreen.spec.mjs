@@ -128,8 +128,6 @@ test('a plan with nothing settled: no row value is green', async ({ page }) => {
 });
 
 // UPDATED 12/28/2026 (owner approved: Gear). What is covered and what is still needed are Gear's two groups.
-// NO NEW HOME: the colour half of this check. Gear's rows carry no data-status and no green word, so these have nothing to read:
-//   for (const v of before) if (v.status === 'settled') expect(v.color).toBe(v.ok); else expect(v.color).not.toBe(v.ok);
 test('Gear: a covered piece of gear is under Covered and says so; one still needed is under Still to get', async ({ page }) => {
   const CHAIRS = 'extra chairs + a table leaf or folding table';
   await boot(page, seed('e2e-settled-space', {
@@ -143,4 +141,16 @@ test('Gear: a covered piece of gear is under Covered and says so; one still need
   const open = view.locator('[data-gear-list="toget"] [data-gear]');
   expect(await open.count()).toBeGreaterThan(0);
   for (const r of await open.all()) await expect(r).not.toContainText('Covered');
+  // Settled is green, open is neutral: every row value carries the answer and is painted by it.
+  const vals = await view.locator('[data-gear] .val').evaluateAll((els) => {
+    const probe = (v) => { const x = document.createElement('span'); x.style.color = v; document.body.appendChild(x); const c = getComputedStyle(x).color; x.remove(); return c; };
+    const ok = probe('var(--ok)');
+    return els.map((v) => ({ text: v.textContent.trim(), status: v.getAttribute('data-status'), green: getComputedStyle(v).color === ok }));
+  });
+  expect(vals.some((v) => /^(Covered|Confirmed)$/.test(v.text) && v.status === 'settled'), JSON.stringify(vals)).toBe(true);
+  expect(vals.some((v) => v.status === 'open')).toBe(true);
+  for (const v of vals) {
+    expect(['settled', 'open'], v.text).toContain(v.status);
+    expect(v.green, v.text + ' is ' + v.status).toBe(v.status === 'settled');
+  }
 });

@@ -42,13 +42,13 @@ const boot = async (page, q = '?elegant=1') => {
 // row below; theDayTheRoomAndTheSeatsHaveTheirPages "Who sits where owns the
 // tables" drives the ± there).
 // UPDATED 12/28/2026 (owner approved: Gear), both paths: Gear's Tables and seats row says the count and opens Who sits where; the ± is only there.
-// NO NEW HOME: "tables of 8" on the Gear side, and "· your number / · our estimate" beside the count (Who sits where says where the count came from).
+// The count says whose it is, "· your number" or "· our estimate". NO NEW HOME: "tables of 8" on the Gear side.
 test('#18, ?parts=old: once a guest has said yes, Gear routes to Who sits where for the tables', async ({ page }) => {
   await boot(page, '?elegant=1&parts=old');
   await openSectionByName(page, 'Gear');
   const view = page.locator('[data-view="space"]');
   await expect(view.locator('[data-bring-source]')).toContainText('Sized for 60 guests');
-  await expect(view.locator('[data-gear-tables] .val')).toHaveText('8 tables');
+  await expect(view.locator('[data-gear-tables] .val')).toHaveText(/^8 tables · (your number|our estimate)$/);
   await expect(view.getByRole('button', { name: /^One (table more|more table|fewer table|table fewer)$/ })).toHaveCount(0);
   await view.locator('[data-gear-tables] button').click();
   await expect(page.locator('#sheet-title')).toHaveText('Who sits where');
@@ -62,7 +62,7 @@ test('#18, part pages: Gear says the tables and routes to Who sits where; the ±
   const row = view.locator('[data-gear-tables] button');
   await expect(row).toBeVisible();
   await expect(row).toContainText('Who sits where');
-  await expect(row.locator('.val')).toHaveText(/^\d+ tables?$/);
+  await expect(row.locator('.val')).toHaveText(/^\d+ tables? · (your number|our estimate)$/);
   await expect(view.getByRole('button', { name: /^One (table more|more table|fewer table|table fewer)$/ })).toHaveCount(0);
   await row.click();
   const seating = page.locator('[data-parts-kit="seating"]:not([data-under])');

@@ -36,7 +36,7 @@ for (const vp of VPS) for (const theme of ['light', 'dark']) {
     await expect(d.locator('[data-gear-reach] a')).toHaveCount(3);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     const small = await page.evaluate(() => [...document.querySelectorAll('[data-view="space"] button, [data-view="space"] a, [data-gear-next]')]
-      .filter((n) => n.offsetParent && !n.closest('[data-sib-live]')).map((n) => ({ t: n.textContent.trim().slice(0, 30), h: n.getBoundingClientRect().height })).filter((x) => x.h < 43.5));
+      .filter((n) => n.offsetParent && !n.closest('[data-sib-live]')).map((n) => ({ t: n.textContent.trim().slice(0, 30), h: n.getBoundingClientRect().height })).filter((x) => x.h < 44));
     expect(small).toEqual([]);
     await shot(page, 'gear-one-' + vp[0] + '-' + theme);
     await d.locator('[data-gear-set="yes"]').click();
