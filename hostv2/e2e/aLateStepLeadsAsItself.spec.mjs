@@ -82,7 +82,9 @@ for (const size of SIZES) {
       const { major_event: _skip, ...rest } = FC;   // the game is still the plan’s pick
       // Spending over the budget, as on the owner’s phone: the line under the
       // hero is the assurance alone, not "Spending is past your number, but…".
-      await boot(page, base({ date: dateIn(6), foodChoices: rest, timeline: [], totalBudget: 150 }));
+      // Super Bowl is our pick only on its own Sunday (batch 2 item 13, 12/29/2026), so the party is on it, six days out.
+      await page.clock.setFixedTime(new Date('2027-02-08T12:00:00'));
+      await boot(page, base({ date: '2027-02-14', createdAt: '2027-01-09', foodChoices: rest, timeline: [], totalBudget: 150 }));
       const hero = page.locator('.hero').first();
       await expect(hero).toContainText('What are we watching?');
       const line = page.locator('[data-hero-status]');

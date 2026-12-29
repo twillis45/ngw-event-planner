@@ -102,10 +102,10 @@ function TripFlightsCard({ event, patch }) {
             onChange={(e) => { setPasted(e.target.value); setLinkSaid(null); }} aria-label="Paste a flight link" /></label>
         <button type="button" className="mini" {...whyOff('why-read-link', !pasted.trim(), 'Paste a flight link above first.')} onClick={readPasted}>Read this link</button>
         <WhyOff id="why-read-link" off={!pasted.trim()}>Paste a flight link above first.</WhyOff>
-        {linkSaid && linkSaid.r && <p className="grounding" data-flight-link-said role="status" style={{ gridColumn: '1 / -1', margin: 0 }}>
+        {linkSaid && linkSaid.r && <p className="grounding full-line" data-flight-link-said role="status">
           Read from the link: {linkSaid.r.from} → {linkSaid.r.to}, {linkSaid.r.depart}{linkSaid.r.back ? ' to ' + linkSaid.r.back : ''}. A link has no fare, so type the total below.
           {linkSaid.differs ? ' These dates are not your plan’s dates.' : ''}</p>}
-        {linkSaid && linkSaid.bad && <p className="grounding" data-flight-link-bad role="alert" style={{ gridColumn: '1 / -1', margin: 0 }}>I could not read a route from that link. Type the airports instead.</p>}
+        {linkSaid && linkSaid.bad && <p className="grounding full-line" data-flight-link-bad role="alert">I could not read a route from that link. Type the airports instead.</p>}
       </div>
       {door && <div data-flight-door style={{ margin: 'var(--sp-2) 0 var(--sp-3)' }}>
         {choices.map((c) => <a key={c.name} className="mini" data-flight-choice={c.name} href={c.href} target="_blank" rel="noopener noreferrer" style={{ display: 'inline-block', marginRight: 'var(--sp-2)', marginBottom: 'var(--sp-2)' }}>{choices.length > 1 ? 'Search on ' + c.name.replace(' Flights', '') : 'Search flights on Google'}</a>)}
@@ -134,8 +134,8 @@ function TripFlightsCard({ event, patch }) {
         <label className="lodge-f full"><span className="of">Total for the flights</span>
           <input className="field" inputMode="decimal" placeholder="Amount in dollars" value={total}
             onChange={(e) => setTotal(e.target.value)} aria-label="Total cost of the flights" /></label>
-        {typedMoney(total) === null && <p className="grounding" role="alert" style={{ gridColumn: '1 / -1', margin: 0 }}>{MONEY_HINT}</p>}
-        {insure && <p className="grounding" role="note" style={{ gridColumn: '1 / -1', margin: 0 }}>Travel insurance, if you want it, usually runs 4–10% of what is prepaid: {formatCurrency(insure.low)}–{formatCurrency(insure.high)} ({mark}). Source: Squaremouth, 2026.</p>}
+        {typedMoney(total) === null && <p className="grounding full-line" role="alert">{MONEY_HINT}</p>}
+        {insure && <p className="grounding full-line" role="note">Travel insurance, if you want it, usually runs 4–10% of what is prepaid: {formatCurrency(insure.low)}–{formatCurrency(insure.high)} ({mark}). Source: Squaremouth, 2026.</p>}
         <label className="lodge-f full"><span className="of">Airline</span>
           <select className="field" value={otherAir ? '__other' : airline} aria-label="Airline"
             onChange={(e) => { const v = e.target.value; if (v === '__other') { setOtherAir(true); if (AIRLINES.includes(airline)) setAirline(''); } else { setOtherAir(false); setAirline(v); } }}>

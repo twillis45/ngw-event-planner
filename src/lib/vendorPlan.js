@@ -21,6 +21,8 @@ import { isHeld, checkBeforeBooking } from './litPick';
 import { normalizeCategory } from './vendorAccountability/playbooks';
 import { isVendorBooked } from './workstreams';
 import { guestTally } from './guestTally';
+import { vendorUnit, unitSpan } from './vendorUnit';
+import { spanNights } from './dates';
 
 const num = (v) => (Number.isFinite(Number(v)) ? Number(v) : 0);
 const fmt = (n) => '$' + Math.round(Math.abs(n)).toLocaleString();
@@ -143,8 +145,12 @@ export function buildVendorPlan(event, opts = {}) {
     const match = booked.find(v => vendorFitsRole(v && v.category, cat.category));
     const hasRealCost = !!(match && num(match.cost) > 0);
 
-    const perGuest = String(cat.costUnit || '').trim().toLowerCase() === 'per guest';
-    const unitMultiplier = perGuest ? Math.max(guests, 1) : 1;
+    const unit = vendorUnit(cat.costUnit);
+    const perGuest = unit.guest;
+    // The event's own nights; a span nobody has given counts one, and the copy says "a night" / "a day".
+    const nights = unit.per ? (spanNights(ev) || num(ev.statedNights)) : 0;
+    const unitMultiplier = (perGuest ? Math.max(guests, 1) : 1) * unitSpan(unit.per, nights);
+    const oneOf = unit.per && !nights ? ` a ${unit.per}` : '';
 
     const factorsApplied = [];
     if (metroFactor !== 1) {
@@ -180,9 +186,9 @@ export function buildVendorPlan(event, opts = {}) {
     if (hasRealCost) {
       estimateCopy = `${fmt(match.cost)} — from your quote.`;
     } else if (estimateLow != null && estimateHigh != null) {
-      const rangeStr = estimateLow === estimateHigh ? `about ${fmt(estimateLow)}` : `about ${fmt(estimateLow)}–${fmt(estimateHigh)}`;
+      const rangeStr = (estimateLow === estimateHigh ? `about ${fmt(estimateLow)}` : `about ${fmt(estimateLow)}–${fmt(estimateHigh)}`) + oneOf;
       estimateCopy = perGuest
-        ? `${rangeStr}, before your quotes come in — ${fmt(range[0])}–${fmt(range[1])}/guest at national baseline.`
+        ? `${rangeStr}, before your quotes come in — ${fmt(range[0])}–${fmt(range[1])}/guest${unit.per ? ` a ${unit.per}` : ''} at national baseline.`
         : `${rangeStr}, before your quotes come in.`;
     }
 
@@ -195,7 +201,7 @@ export function buildVendorPlan(event, opts = {}) {
       requiredByChoice: catererChosen && normalizeCategory(cat.category) === 'catering' ? approach.pick : null,
       when: cat.when || null,
       altToDIY: resolveAnsweredCopy(cat.altToDIY, cat.copyByAnswer, ev) || null,
-      costUnit: perGuest ? 'per guest' : 'flat',
+      costUnit: perGuest ? ('per guest' + (unit.per ? ' per ' + unit.per : '')) : 'flat',
       baseRange: range,
       estimateLow,
       estimateHigh,

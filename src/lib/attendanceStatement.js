@@ -54,6 +54,7 @@ const SILENT = Object.freeze({ known: false });
  *   stillOut    replies not yet in — 0 unless she is tracking replies
  *   preparingFor  the number the plan actually buys for, when it DIFFERS from
  *                 the figure; null when they agree (usually they do)
+ *   preparingLine the sentence that says so
  */
 export function attendanceStatement(event) {
   const band = (() => {
@@ -102,6 +103,12 @@ export function attendanceStatement(event) {
     } catch (_e) { return null; }
   })();
 
+  // A number with a few extra on it is not "the number you told us" (engine review, 12/29).
+  const told = Number(prov.count) || 0;   // the one reader's number: what was typed, where one was
+  const preparingLine = !preparingFor ? null
+    : told && preparingFor > told && prov.fromHost !== false ? `The plan buys for ${preparingFor}: the ${told} you told us to expect, with a few extra.`
+      : `The plan buys for ${preparingFor} — the larger of your yeses and the number you told us to expect.`;
+
   return {
     known: true,
     figure,
@@ -115,6 +122,7 @@ export function attendanceStatement(event) {
     })(),
     stillOut,
     preparingFor,
+    preparingLine,
     // THE NUMBER SHE WOULD BE ADOPTING, and only when it is not already hers.
     // Deliberately narrow: the surface gets no general-purpose count from here,
     // because a general-purpose count is how a second derivation starts. This

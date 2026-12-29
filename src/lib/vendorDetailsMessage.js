@@ -27,8 +27,7 @@
 import { venueFor } from './venueFor';
 import { fmtLongDate } from './doItForMe';
 import { startTimeIsConfirmed, parseClock } from './startTime';
-import { briefGuestCount, briefDietCounts, briefFeedsGuests } from './vendorBrief';
-import { DIET_TAGS } from './dietRows';
+import { briefGuestCount, briefDietCounts, briefFeedsGuests, dietParts } from './vendorBrief';
 import { hostNameFor } from './hostNameFor';
 
 const HOMEISH = /^(backyard|back\s?yard|home|house|my place|host'?s home|our (place|home|backyard))$/i;
@@ -67,15 +66,7 @@ function whereClause(e) {
 
 // "3 vegetarian, 1 nut allergy" — the brief's own words, comma-joined for prose.
 export function dietPhrase(dietCounts) {
-  const dc = dietCounts && typeof dietCounts === 'object' ? dietCounts : {};
-  return DIET_TAGS
-    .filter((tag) => Math.floor(Number(dc[tag]) || 0) > 0)
-    .map((tag) => {
-      const word = tag === 'Shellfish' ? 'shellfish allergy'
-        : (tag === 'Halal' || tag === 'Kosher') ? tag : tag.toLowerCase();
-      return `${Math.floor(Number(dc[tag]))} ${word}`;
-    })
-    .join(', ');
+  return dietParts(dietCounts, 'me').join(', ');   // the text is from the host
 }
 
 // "Catering" → "catering"; "DJ" stays "DJ"; "Pitmaster / BBQ caterer" →

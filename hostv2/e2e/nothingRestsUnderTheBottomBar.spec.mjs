@@ -329,3 +329,14 @@ test.describe('a touch screen: long names and the small phone', () => {
     }
   }
 });
+
+// ─── AN INSURANCE ASK NAMES WHO TO ASK (12/29/2026) ─────────────────────────
+// With only a caterer she is considering, the board led with "You're clear on
+// insurance." and "Every vendor's proof is on file": untrue, with nothing to tap.
+test('an insurance ask nobody owes yet still names its vendor, and never says "clear on insurance"', async ({ page }) => {
+  await boot(page, OPTIONS_ASK, PHONE);
+  const hero = page.locator('.hero').first();
+  await expect(hero.locator('h2.ask').first()).toHaveText('Ask Maple Table Catering about insurance.');
+  await expect(hero).not.toContainText(/clear on insurance|proof is on file|you.re clear here/i);
+  expect(await hero.locator('.decopt').count(), 'its three answers').toBeGreaterThanOrEqual(3);
+});

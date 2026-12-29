@@ -3,8 +3,8 @@
 // host into a sample event that isn't theirs.
 //
 // Pure decision logic only (no storage reads here) so it's unit-testable;
-// HostShellV2 supplies the inputs from its existing storage reads
-// ('ngw-events', 'ngw-hostv2-custom-event', and the LS_WELCOMED flag below).
+// HostShellV2 supplies the inputs from its existing storage reads (the app's
+// events, the first created event, and the LS_WELCOMED flag below).
 
 import { isSampleEventId } from './samplePlan';
 

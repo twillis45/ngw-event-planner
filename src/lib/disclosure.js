@@ -17,6 +17,7 @@
 import { audiencePersona } from './nextActionRenderer';
 import { daysUntil } from './dates';
 import { FOOD_LABEL } from './foodWords';
+import { guestCountIsConfirmed } from './guestCountFor';
 
 // ── Visibility enum (the ONLY four states) ────────────────────────────────────
 export const VIS = {
@@ -35,7 +36,8 @@ const budgetN = (e) => arr(e && e.budget).length;
 const hasAnyData = (e) => guestsN(e) > 0 || namedVendors(e) > 0 || timelineN(e) > 0 || budgetN(e) > 0;
 // What the HOST has actually done — kit-seeded timeline/budget are scaffolding, not
 // progress, so they don't "start" the event for disclosure purposes.
-const hostStarted = (e) => guestsN(e) > 0 || namedVendors(e) > 0 || docsN(e) > 0;
+// …and a typical headcount the app supplied is not hers (audit G5).
+const hostStarted = (e) => arr(e && e.guests).length > 0 || (guestsN(e) > 0 && guestCountIsConfirmed(e)) || namedVendors(e) > 0 || docsN(e) > 0;
 
 // One reader: daysUntil() in lib/dates.js. This was a private copy — correct, but a
 // private copy is how vendorIntelligence's copy drifted into announcing "Event Day" the

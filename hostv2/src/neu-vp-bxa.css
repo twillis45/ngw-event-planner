@@ -121,6 +121,8 @@
 }
 /* The page's one action sits in the top bar, level with the plates' own edge (the kit's tablet bar centers a 680px column; the pair fills the frame). */
 [data-neu] .gk .tablet .view:has(> .neu-gp) ~ .action{ right:var(--neu-sp-pad); }
+/* The saved line shares that bar's height beside the sidebar: it keeps to the left plate's half, so a long one wraps and its Undo is never under the action. */
+[data-neu][data-rail="1"] .gk .tablet .view:has(> .neu-gp):has(~ .action) > [data-done]{ max-width:calc((100% - var(--neu-sp-gap)) / 2); }
 
 /* The pair on an iPad: neu-ip.css wraps every Guests page in ONE raised plate (768–1023). The pair is two plates of its own, so that wrapper gives way (and so does the same
    wrapper on the room and the updates page nested inside them): the page keeps its top inset under the Back key, nothing else. Four or five attributes outrank neu-ip's three plus its :not(:has()) argument. */

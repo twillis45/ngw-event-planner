@@ -29,12 +29,13 @@ import { DINNER_OWN_STEPS } from './tripMeals';
 import { isVendorBooked } from './workstreams';
 import { venueFor } from './venueFor';
 import { showsReplyTracking } from './guestMode';
+import { coiHoldsStep } from './vendorIntelligence';
 
 // The row-level vendor rule: the first vendor row still needing the host.
 export const firstUndoneVendorRoute = (event) => {
   const vs = ((event && event.vendors) || []).filter((v) => v && String(v.name || '').trim());
   const undone = vs.find((v) => !isVendorBooked(v)
-    || (Number(v.depositAmt) > 0 && !v.depositPaid) || v.coiStatus === 'required');
+    || (Number(v.depositAmt) > 0 && !v.depositPaid) || (v.coiStatus === 'required' && coiHoldsStep(v, event)));
   const target = undone || vs[0];
   return target ? { tab: 'Vendors', vendorId: target.id } : { tab: 'Vendors', focusField: 'vendor-add' };
 };

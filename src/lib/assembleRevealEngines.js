@@ -13,7 +13,7 @@ import { ceremonyName, CEREMONY_TIMING_CALL } from './knownFacts';
 // FEWER than remained, and the 30-day risk thresholds below fired a day early.
 import { daysUntil as daysToEvent, spanNights } from './dates';
 import { venueFor } from './venueFor';
-import { guestCountFor } from './guestCountFor';
+import { guestCountFor, guestCountNotice } from './guestCountFor';
 import { ASK_KINDS } from './heroAsk';
 import { budgetFor } from './budgetFor';
 import { lodgingIntel, lodgingKitchen, lodgingIsHeld } from './lodgingIntel';
@@ -436,7 +436,7 @@ function assemblePlanningDomains(event, profile, foodPP) {
     if (guestCount > 0) {
       domains.push({
         type: 'guests',
-        data: { guestCount, rosterCount: (event.guests || []).filter(g => g && String(g.name || '').trim()).length, rsvpCount: guestTally(event).coming || 0 }
+        data: { guestCount, typical: guestCountNotice(event), rosterCount: (event.guests || []).filter(g => g && String(g.name || '').trim()).length, rsvpCount: guestTally(event).coming || 0 }
       });
     }
   } catch {}
@@ -647,10 +647,10 @@ function buildDomainStage(domain) {
     guests: {
       icon: 'people',
       title: 'Guest Planning',
-      buildWhat: (data) => `${data.guestCount} guest${data.guestCount === 1 ? '' : 's'}${data.rsvpCount > 0 ? `, ${data.rsvpCount} confirmed` : ''}.`,
-      buildWhy: (data) => data.rosterCount > 0
+      buildWhat: (data) => `${data.guestCount} guest${data.guestCount === 1 ? '' : 's'}${data.typical ? ' (typical)' : ''}${data.rsvpCount > 0 ? `, ${data.rsvpCount} confirmed` : ''}.`,
+      buildWhy: (data) => data.typical || (data.rosterCount > 0
         ? `${data.rosterCount} guest name${data.rosterCount === 1 ? '' : 's'} recorded. Add names and record replies in your guest list.`
-        : 'Headcount recorded; no guest names added yet. Add names and record replies in your guest list.',
+        : 'Headcount recorded; no guest names added yet. Add names and record replies in your guest list.'),
       status: 'In progress',
       state: 'needs'
     },

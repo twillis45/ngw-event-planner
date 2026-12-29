@@ -161,7 +161,7 @@ const wedding = {
     { category: 'Band or DJ', required: true, altToDIY: 'Curated playlist + rented PA (no one to read the room or run cues)', when: 'T-240d', costRange: [1200, 12000], costUnit: 'flat' },
     { category: 'Officiant', required: true, altToDIY: 'Ordained friend (still must meet local legal requirements)', when: 'T-300d', costRange: [300, 1200], costUnit: 'flat' },
     { category: 'Baker / cake', required: false, altToDIY: 'Grocery/warehouse cake or dessert table', when: 'T-180d', costRange: [4, 12], costUnit: 'per guest' },
-    { category: 'Hair + makeup artist', required: false, altToDIY: 'DIY or salon appointment (no on-site touch-ups)', when: 'T-180d', costRange: [150, 500], costUnit: 'per person' },
+    { category: 'Hair + makeup artist', required: false, altToDIY: 'DIY or salon appointment (no on-site touch-ups)', when: 'T-180d', costRange: [150, 500], costUnit: 'per person styled' },
     { category: 'Transportation (shuttle / limo)', required: false, altToDIY: 'Guests self-drive / rideshare', when: 'T-90d', costRange: [400, 2000], costUnit: 'flat' },
     { category: 'Rentals (tables, linens, tent, lighting)', required: false, altToDIY: 'Bundled into a full-service venue', when: 'T-180d', costRange: [2000, 15000], costUnit: 'flat' },
     { category: 'Stationery (invitations + day-of paper)', required: false, altToDIY: 'DIY templates + online printing', when: 'T-180d', costRange: [500, 3000], costUnit: 'flat' },
