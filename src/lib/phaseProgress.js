@@ -20,7 +20,7 @@
 // Thin composition over existing single sources (guestCountResolved, weather
 // readers, dayBefore-style vendor gaps, playbook plans) — not a new engine.
 
-import { playbookFoodPlan, playbookCapacity, guestCountResolved, effectiveRos, openFoodChoices, menuChoicesTally, getPlaybook, isPairEvent, isAllergyDecision, foodApproach, menuCallsIn } from './playbooks';
+import { playbookFoodPlan, playbookCapacity, guestCountResolved, effectiveRos, openFoodChoices, menuChoicesTally, getPlaybook, isPairEvent, isAllergyDecision, menuCallsIn, whoCooksCallId } from './playbooks';
 import { stayWords } from './stayWords';
 import { workWords } from './partPath';
 import { rainPlanStatus } from './weather';

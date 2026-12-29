@@ -1,4 +1,3 @@
-import { confirmedCovers } from './confirmedCovers';
 import { guestCountFor, listOverTyped } from './guestCountFor';
 // ─── GUEST EDITS — built once, saved by both host shells (11/25/2026) ────────
 // hostv4's Guests page changes a plan exactly the way hostv2's does, so each
@@ -11,7 +10,7 @@ import { detectCoupleNames } from './guestSplit';
 import { repeatedGuestNames, confirmSameGuest, keepSeparateGuest, askedGuests, acceptRepliedAs, keepHostsDetails } from './guestMerge';
 import { rsvpState } from './rsvp';
 import { kidsCountAfterRoster } from './kidsCountAfterRoster';
-import { confirmedRsvpCovers } from './confirmedCovers';
+import { confirmedCovers, confirmedRsvpCovers } from './confirmedCovers';
 import { reachedPatch } from './guestTally';
 import { guestToldMap, isTold, recordTold, clearTold } from './guestTold';
 import { toCSV, COLUMNS, exportFileSlug } from './csvParsers';
