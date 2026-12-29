@@ -9,7 +9,7 @@
 // third (owner ruling Q4, lib/afterPart): this page SHOWS the canvas order and keeps the app's done rules.
 // Every step is a module-level component (not one made inside a render): an input's focus must survive the page
 // re-rendering on a save (#417, the gift amount that was never stored).
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { Glyph } from './glyphs';
 import AfterGuestLines from './AfterGuestLines.jsx';
 import { NeuVenueKick } from './NeuVenuePage.jsx';
@@ -486,13 +486,14 @@ export default function NeuAfterPage(p) {
   // TWO PANES (canvas BX-after, 1440 and 1180): the steps on the left, the one you are on on the right. All done shows the
   // last step on the right (the lesson, canvas AF5) beside the all-done plate (AF6); a tap on a row changes the right plate.
   const shown = cur === 'done' ? (steps[steps.length - 1] || {}).k : cur;
-  const stepEl = (k) => (<>
+  // keyed by the plan: a count half typed or "All thanked" belongs to the event it was made on (audit DL5)
+  const stepEl = (k) => (<Fragment key={event.id}>
     {k === 'turnout' && <TurnoutStep s={s} planned={guests || 0} record={recordTurnout} />}
     {k === 'thanks' && <ThanksStep event={event} fmt={fmt} writeGuest={writeGuest} writeGuests={writeGuests} setSheet={setSheet} />}
     {k === 'recap' && <RecapStep event={event} profile={profile} isPast={isPast} patchEvent={patchEvent}
       recapDraft={recapDraft} setRecapDraft={setRecapDraft} albumDraft={albumDraft} setAlbumDraft={setAlbumDraft} />}
     {k === 'lesson' && <LessonStep event={event} lessonDraft={lessonDraft} setLessonDraft={setLessonDraft} saveLesson={saveLesson} />}
-  </>);
+  </Fragment>);
   if (wide && cur !== 'none') {
     return (
       <section className="neu-af" role="main" data-after-page data-after-neu data-after-wide data-after-step={cur} data-after-shown={shown} data-after-all={!open ? '' : undefined} onClickCapture={guardTap} onFocusCapture={holdFocus}>

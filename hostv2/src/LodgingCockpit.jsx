@@ -21,7 +21,7 @@
 // NOTHING HERE INVENTS DATA. Every number comes from the engines the live sheet
 // uses. A stage the data has not reached says so plainly.
 import { PICK_ALL } from './pickAll.js';
-import { useMemo, useState, useCallback, useEffect, useRef, useSyncExternalStore } from 'react';
+import { Fragment, useMemo, useState, useCallback, useEffect, useRef, useSyncExternalStore } from 'react';
 import { landOn } from './focusLanding.js';
 import { occasionRequestText, REQUEST_CAVEAT, OCCASION_CHOICES } from '@app/lib/occasionRequest';
 import { copyToClipboard } from '@app/lib/clipboard';
@@ -502,6 +502,9 @@ export default function LodgingCockpit() {
         </aside>
 
         <main className="lc-main">
+          {/* One event's page. Everything on it that holds what she typed or staged (the venue field, places waiting to be
+              added) starts again when the event changes, so it can never be saved to the other one (audit DL5, 12/29/2026). */}
+          <Fragment key={event.id}>
           {!isCurrent && (
             <p className="lc-peek">
               Looking ahead — you’re actually at <strong>{STEP_LABEL[derived.stage]}</strong>.
@@ -614,6 +617,7 @@ export default function LodgingCockpit() {
           {focus === 'rooms' && stage !== 'booked' && <RoomsFirst event={event} patch={patch} onBack={goBackToPlan} />}
           {venueOpen && <VenueInPlace event={event} patch={patch} onClose={() => setVenueOpen(false)} />}
           <Body stage={stage} event={event} intel={intel} patch={patch} focus={focus} onDone={goBackToPlan} />
+          </Fragment>
           <EventPicker events={events} eventId={eventId} onPick={(id) => { setEventId(id); setViewing(null); }} />
         </main>
       </div>
