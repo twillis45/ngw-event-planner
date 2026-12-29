@@ -42,6 +42,9 @@
 // expected, the sweep is measuring less than it claims and says so.
 import { test, expect } from './fixtures.mjs';
 
+// The door these dialog tests open: Settings, in the sidebar (on a phone, its key at the top). No ☰ beside the sidebar (owner 12/28/2026, "Sidebar only").
+const DOOR = '[data-settings-key]:visible';
+
 const boot = async (page, query = '?elegant=1') => {
   await page.addInitScript(() => {
     localStorage.setItem('ngw-hostv2-last-event', 'test-day-before-vendors');
@@ -274,7 +277,7 @@ test.describe('the accessibility floor', () => {
 
   test('a sheet announces itself as a dialog, and says what it is', async ({ page }) => {
     await boot(page);
-    await page.locator('.ev-eyebrow').first().click({ timeout: 8000 });
+    await page.locator(DOOR).first().click({ timeout: 8000 });
     const sheet = page.locator('.sheet').first();
     await expect(sheet).toHaveAttribute('role', 'dialog');
     await expect(sheet).toHaveAttribute('aria-modal', 'true');
@@ -288,7 +291,7 @@ test.describe('the accessibility floor', () => {
     // closes a sheet is dropped at the top of the document and has to walk the
     // whole page again to get back to where they were.
     await boot(page);
-    const trigger = page.locator('.ev-eyebrow').first();
+    const trigger = page.locator(DOOR).first();
     await trigger.click({ timeout: 8000 });
     await expect(page.locator('.sheet').last()).toBeVisible({ timeout: 8000 });
     expect(await page.evaluate(() => {
@@ -298,8 +301,7 @@ test.describe('the accessibility floor', () => {
 
     await page.keyboard.press('Escape');
     await expect(page.locator('.sheet')).toHaveCount(0, { timeout: 8000 });
-    expect(await page.evaluate(() => document.activeElement && document.activeElement.className || ''))
-      .toContain('ev-eyebrow');
+    await expect(trigger).toBeFocused();
   });
 
   test('a keyboard cannot fall out of an open dialog', async ({ page }) => {
@@ -307,7 +309,7 @@ test.describe('the accessibility floor', () => {
     // background content the dialog has just told assistive tech to ignore —
     // the user is somewhere the screen reader says does not exist.
     await boot(page);
-    await page.locator('.ev-eyebrow').first().click({ timeout: 8000 });
+    await page.locator(DOOR).first().click({ timeout: 8000 });
     await expect(page.locator('.sheet').last()).toBeVisible({ timeout: 8000 });
 
     const escaped = [];

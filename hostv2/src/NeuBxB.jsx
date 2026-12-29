@@ -44,7 +44,7 @@ function BxPane({ id, label, children }) {
 function BxHead({ kick, figure, children }) {
   return (
     <div className="neu-bx-head">
-      <div className="neu-bx-headt"><p className="neu-bx-kick">{kick}</p><p className="neu-bx-fig" role="heading" aria-level={2}>{figure}</p></div>
+      <div className="neu-bx-headt"><p className="neu-bx-kick">{kick}</p>{figure ? <p className="neu-bx-fig" role="heading" aria-level={2}>{figure}</p> : null}</div>
       {children}
     </div>
   );
@@ -113,7 +113,7 @@ export function NeuBxRisks({ rows, a }) {
         )}
       </BxPane>
       <BxPane id="tiers" label="Start to finish">
-        <BxHead kick="Start to finish · worth a plan" figure={rows.length ? rows.length + ' open' : 'None open'}>
+        <BxHead kick="Start to finish · worth a plan" figure={rows.length ? rows.length + ' open' : null}>
           <BxMore label="Every risk on one page" onClick={a.risksAll} />
         </BxHead>
         <div className="neu-bx-tiers" data-bx-tiers>
@@ -331,7 +331,7 @@ export function NeuBxVenue({ page, rows, a, calm = true }) {
     <BxFrame kind="venue" nested>
       <BxPane id="venue" label="Venue"><div className="neu-bx-venue">{page}</div></BxPane>
       <BxPane id="risk" label="What could go wrong at the place">
-        <BxHead kick="What could go wrong · worth a plan" figure={mine.length ? mine.length + ' open' : 'None open'} />
+        <BxHead kick="What could go wrong · worth a plan" figure={mine.length ? mine.length + ' open' : null} />
         {x ? <RiskCard x={x} a={a} raised={!calm} kick={'If the forecast turns · ' + x.tierLabel} />
           : <p className="neu-af-fine" data-bx-noplace>Nothing about the place is flagged. A risk joins this list when the forecast shows rain, or when the playbook finds one for this kind of place.</p>}
         {mine.length > 1 ? (
