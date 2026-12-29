@@ -61,10 +61,10 @@
 /* ─── THE SCREEN'S NAME: ONE STYLE (src/neuScreenName.js adds it as the first line of the first plate; a sheet's #sheet-title wears the same type) ───
    The name is laid over the plate's own top padding and the plate's content is moved down by one line (--sn-h), so nothing in the plate's own
    layout (grid rows, flex columns, fixed heights) gains a child or changes. The script reads the plate's padding into --sn-pt/--sn-top/--sn-left. */
-.stagewrap[data-neu][data-shell="side"][data-rail="1"]{ --neu-sn-h:calc(24px + var(--neu-sp-gapRow)); }
+.stagewrap[data-neu][data-shell="side"][data-rail="1"]{ --neu-sn-size:20px; --neu-sn-line:24px; --neu-sn-h:calc(var(--neu-sn-line) + var(--neu-sp-gapRow)); }
 .stagewrap[data-neu][data-shell="side"][data-rail="1"] :is(.neu-screen-name, #sheet-title, .board[data-shell-view="plan"] .yp-title){
   box-sizing:border-box; margin:0; padding:0; text-align:left; text-transform:none;
-  font:600 20px/24px var(--font-display, inherit); letter-spacing:-.01em; color:var(--ink, inherit);
+  font:600 var(--neu-sn-size)/var(--neu-sn-line) var(--font-display, inherit); letter-spacing:-.01em; color:var(--ink, inherit);
 }
 .stagewrap[data-neu][data-shell="side"][data-rail="1"] .neu-screen-name{
   position:absolute; z-index:6; top:var(--sn-top, 14px); left:var(--sn-left, 16px); max-width:calc(100% - var(--sn-left, 16px) - 64px);
