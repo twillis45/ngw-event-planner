@@ -104,7 +104,7 @@ export function attendanceStatement(event) {
   })();
 
   // A number with a few extra on it is not "the number you told us" (engine review, 12/29).
-  const told = Number(event.guestCount) || Number(event.guestEstimate) || 0;
+  const told = Number(prov.count) || 0;   // the one reader's number: what was typed, where one was
   const preparingLine = !preparingFor ? null
     : told && preparingFor > told && prov.fromHost !== false ? `The plan buys for ${preparingFor}: the ${told} you told us to expect, with a few extra.`
       : `The plan buys for ${preparingFor} — the larger of your yeses and the number you told us to expect.`;
