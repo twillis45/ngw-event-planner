@@ -56,7 +56,7 @@
 /* The key says its state in a word beside its mark (owner 12/29: "a word beside every mark"). */
 .neu-yp-word{ display:none; }
 [data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row .neu-yp-word{ display:block; max-width:100%; font-size:var(--neu-ty-small); line-height:1.2; font-weight:500; color:var(--neu-c-ink2); white-space:nowrap; }
-[data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-panel:has(.neu-yp-word) .yp-row{ justify-content:center; gap:calc(var(--neu-sp-gapRow) / 4); padding-block:calc(var(--neu-sp-gapRow) / 2); }
+[data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-panel:has(.neu-yp-word) .yp-row{ justify-content:flex-start; gap:calc(var(--neu-sp-gapRow) / 4); padding-block:calc(var(--neu-sp-gapRow) / 2); }
 /* ─── RADIO LISTS, ONE RULE FOR EVERY CALL SITE (owner 12/11/2026) ─────────────
    "Innovative and minimalist." A choice row is a label with its note UNDER it, not
    a three-column row that wraps the label to three lines on a phone. The dot is a

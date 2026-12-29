@@ -68,7 +68,9 @@ for (const theme of ['dark', 'light']) for (const vp of VPS) {
     for (const d of all) {
       expect.soft(d.edge, `${d.kind} ${d.state}: edge vs its tile, ${theme} ${vp.name}`).toBeGreaterThanOrEqual(FLOOR);
       const floor = theme === 'light' && d.state === 'needs' ? AMBER_LIGHT_BODY_FLOOR : FLOOR;
-      expect.soft(d.body, `${d.kind} ${d.state}: body vs its tile, ${theme} ${vp.name}`).toBeGreaterThanOrEqual(floor);
+      // TO DO IS AN EMPTY WELL (owner 12/29/2026): its floor is the plate's own well tone, so only its hairline reads against the tile (above)
+      if (d.state === 'open') expect.soft(d.body, `${d.kind} ${d.state}: the well is empty, ${theme} ${vp.name}`).toBeLessThan(AMBER_LIGHT_BODY_FLOOR);
+      else expect.soft(d.body, `${d.kind} ${d.state}: body vs its tile, ${theme} ${vp.name}`).toBeGreaterThanOrEqual(floor);
     }
   });
 }
