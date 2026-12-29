@@ -44,7 +44,7 @@ import { buildExperienceContext } from '@app/lib/experienceContext';
 import { STATUS } from './statusLegend';
 import { openJobs, giveJobPatch } from '@app/lib/openJobs';
 import { whoFrom } from './WhoPicker.jsx';
-import { deriveHelperResponsibilities, helperStatusLine, guestHelperRoles, dropStaleConfirmations, helperNoun } from '@app/lib/helperResponsibility';
+import { deriveHelperResponsibilities, helperStatusLine, guestHelperRoles, staleConfirmations, helperNoun, helperPeople as helpersByPerson, helperCountWord } from '@app/lib/helperResponsibility';
 import { buildCrabPlan, crabSex, defaultCountPerUnit, lineCrabCount, recommendCrabOrder } from '@app/lib/crabPlan';
 import { buildVendorPlan, vendorFitsRole } from '@app/lib/vendorPlan';
 // A VISIBLE freshness tag on the food estimates (per-screen audit: "add a
@@ -11310,6 +11310,12 @@ export default function HostShellV2() {
     myCohostRoles(event.id).then((r) => { if (live && r && r.ok) setCohostRoles(r.roles || null); }).catch(() => {});
     return () => { live = false; };
   }, [eventId, event && event._cohostOf]); // eslint-disable-line react-hooks/exhaustive-deps
+  // The patch behind the one `helperConfirmed` writer: setHelpersConfirmed, and patchEvent when a job changes hands.
+  function confirmedPatch(ev, ids, on) {
+    const next = { ...((ev.helperConfirmed && typeof ev.helperConfirmed === 'object') ? ev.helperConfirmed : {}) };
+    for (const id of ids || []) { if (on) next[id] = true; else delete next[id]; }
+    return { helperConfirmed: next };
+  }
   const patchEvent = (obj, msg, opts) => {
     // The host's stored tick is never rewritten by what a surface read (withDerivedDone).
     if (obj && obj.timeline) obj = { ...obj, timeline: restoreTicks(obj.timeline) };
@@ -11326,7 +11332,7 @@ export default function HostShellV2() {
     // Any price entered on an item settles its two-price ask (lib/mergePlan).
     obj = settlePaidConflicts(event, carried.obj);
     // A new person always starts at Not confirmed, whichever screen handed the job over (WHO-GOT-IT.md §3).
-    obj = dropStaleConfirmations(event, obj);
+    { const stale = staleConfirmations(event, obj); if (stale.length) obj = { ...obj, ...confirmedPatch(event, stale, false) }; }
     // A co-host is told BEFORE an edit the host keeps for themselves; the database
     // refuses it anyway (041), and a refused write would only queue and retry.
     if (event && event._cohostOf && cohostRoles) {
@@ -11799,9 +11805,7 @@ export default function HostShellV2() {
 
   // ONE writer for `helperConfirmed` (the status ratchet counts direct writes): confirm or reopen any number of jobs in a single patch.
   const setHelpersConfirmed = (ids, on, name) => {
-    const next = { ...((event.helperConfirmed && typeof event.helperConfirmed === 'object') ? event.helperConfirmed : {}) };
-    for (const id of ids || []) { if (on) next[id] = true; else delete next[id]; }
-    patchEvent({ helperConfirmed: next },
+    patchEvent(confirmedPatch(event, ids, on),
       on ? `${name || 'They'} confirmed — ${(ids || []).length === 1 ? 'that one is' : 'those are'} spoken for.` : `Reopened — ${name || 'they'} have not confirmed.`);
   };
   const confirmHelper = (itemId, name) => setHelpersConfirmed([itemId], !((event.helperConfirmed || {})[itemId]), name);
@@ -18097,7 +18101,7 @@ export default function HostShellV2() {
                   (capacity && (capacity.items || []).length > 0)
                     ? { key: 'space', label: 'Space & gear', sub: 'sized to your count', go: () => setSheet({ kind: 'space' }) } : null,
                   helpers.length > 0
-                    ? { key: 'helpers', label: 'Helpers', sub: helperPeople.length + (helperPeople.length === 1 ? ' person helping' : ' people helping'), go: () => setSheet({ kind: 'helpers' }) } : null,
+                    ? { key: 'helpers', label: 'Helpers', sub: helperCountWord(helpersByPerson(helpers)), go: () => setSheet({ kind: 'helpers' }) } : null,
                   // Sprint 1 seating: only once a real roster has confirmed
                   // guests — headcount events never get invented names to seat.
                   seating.hasRoster && seating.totals.confirmed > 0

@@ -163,10 +163,10 @@ describe('every raiseAll route executes routeSheet and lands row-level', () => {
      'helpers', 'vendor-reconfirm', 'day-of'].forEach((id) => {
       expect(surfacesSeen.has(id)).toBe(true);
     });
-    // And the helpers 'space' route (the wave-6 bug) must actually be emitted —
+    // And the helpers route (the wave-6 bug; its own screen since 12/28) must actually be emitted —
     // otherwise the fix at ~2391 is untested by execution.
     const dbRoutes = raiseAll(FIXTURES.find((f) => f.key === 'test-day-before-vendors').ev);
-    expect(dbRoutes.some((r) => String(r.route.focusField || '') === 'space')).toBe(true);
+    expect(dbRoutes.some((r) => String(r.route.focusField || '') === 'helpers')).toBe(true);
   });
 
   test('every emitted route resolves to a real sheet/stage, never a tab-top', () => {

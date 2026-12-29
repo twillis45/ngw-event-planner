@@ -12,7 +12,8 @@ import { useLayout, typingIn } from '@app/guestsKit/layout.js';
 import { helperWord, helperHasJobPage } from '@app/lib/helperResponsibility';
 import { helperReach } from '@app/lib/helperJob';
 import { partPathFor } from './partPathFor.js';
-import WhoPicker from './WhoPicker.jsx';
+import BringerPicker from './BringerPicker';
+import { whoProps } from './WhoPicker.jsx';
 import ContactLink from './ContactLink.jsx';
 import HelpingMark from './HelpingMark.jsx';
 import SiblingNav from './SiblingNav.jsx';
@@ -187,7 +188,7 @@ function AddSheet({ form, who, jobs, onAdd, onDone }) {
       <div className="sheethead"><h2>Give someone a job</h2><button type="button" className="link" onClick={onDone}>Done</button></div>
       <form className="hp-form" data-helper-form onSubmit={(e) => { e.preventDefault(); save(); }}>
         <div><label className="lbl" htmlFor="hp-helper-who">Who</label>
-          <WhoPicker id="hp-helper-who" who={who} value={form.name} guestId={form.guestId} onChange={form.setName} onGuestId={form.setGuestId} label="Who is helping" noneLabel="Pick who’s helping"
+          <BringerPicker id="hp-helper-who" {...whoProps(who, form.name, form.guestId)} onChange={form.setName} onGuestId={form.setGuestId} label="Who is helping" textLabel="Who: helper name" noneLabel="Pick who’s helping"
             onCommit={(name, guestId) => { const j = jobOf(form.jobKey); if (j && name) save({ name, guestId, chosen: j }); }} /></div>
         <label><span className="lbl">What they’ve got</span>
           <select className="gk-field" aria-label="What this helper is covering" data-hp-jobpick value={form.jobKey || ''}

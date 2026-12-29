@@ -1,6 +1,6 @@
 // "Who's got it" (owner approved 12/28/2026, WHO-GOT-IT.md items 1 and 2): the jobs a new person can take are the real dish, item or step,
 // and changing who has a job clears the old confirmation, whichever writer changed it.
-import { dropStaleConfirmations } from '../helperResponsibility';
+import { staleConfirmations } from '../helperResponsibility';
 import { openJobs, giveJobPatch } from '../openJobs';
 import { playbookCapacity, playbookFoodPlan } from '../playbooks';
 
@@ -39,25 +39,21 @@ describe('openJobs: only things in the plan with nobody on them', () => {
   });
 });
 
-describe('dropStaleConfirmations: a new person always starts at Not confirmed', () => {
+describe('staleConfirmations: a new person always starts at Not confirmed', () => {
   const ev = { ...base, foodOwner: { p_cornbread: 'Jordan Ellis' }, capacityHelpers: {}, helperConfirmed: { p_cornbread: true, t3: true } };
   test('a dish handed to someone else loses the old yes; the other yes stays', () => {
-    const out = dropStaleConfirmations(ev, { foodOwner: { p_cornbread: 'Ben Cole' } });
-    expect(out.helperConfirmed).toEqual({ t3: true });
+    expect(staleConfirmations(ev, { foodOwner: { p_cornbread: 'Ben Cole' } })).toEqual(['p_cornbread']);
   });
   test('a step handed to someone else, and a step taken off a person', () => {
     const to = (owner) => ({ timeline: ev.timeline.map((t) => (t.id === 't3' ? { ...t, owner } : t)) });
-    expect(dropStaleConfirmations(ev, to('Ben Cole')).helperConfirmed).toEqual({ p_cornbread: true });
-    expect(dropStaleConfirmations(ev, to('')).helperConfirmed).toEqual({ p_cornbread: true });
+    expect(staleConfirmations(ev, to('Ben Cole'))).toEqual(['t3']);
+    expect(staleConfirmations(ev, to(''))).toEqual(['t3']);
   });
   test('the same person, a tick, or a write that names nobody leaves the yes alone', () => {
-    const same = { timeline: ev.timeline.map((t) => (t.id === 't3' ? { ...t, done: true } : t)) };
-    expect(dropStaleConfirmations(ev, same)).toBe(same);
-    const name = { name: 'x' };
-    expect(dropStaleConfirmations(ev, name)).toBe(name);
+    expect(staleConfirmations(ev, { timeline: ev.timeline.map((t) => (t.id === 't3' ? { ...t, done: true } : t)) })).toEqual([]);
+    expect(staleConfirmations(ev, { name: 'x' })).toEqual([]);
   });
   test('a write that sets the confirmations itself is left as written', () => {
-    const own = { foodOwner: { p_cornbread: 'Ben Cole' }, helperConfirmed: { p_cornbread: true } };
-    expect(dropStaleConfirmations(ev, own)).toBe(own);
+    expect(staleConfirmations(ev, { foodOwner: { p_cornbread: 'Ben Cole' }, helperConfirmed: { p_cornbread: true } })).toEqual([]);
   });
 });

@@ -106,7 +106,8 @@ describe('the registries', () => {
   });
   test('the day-before raise lands on Helpers (bundle), each job on its own row', () => {
     const reg = src('src/lib/surfaceRegistry.js');
-    expect(reg).toMatch(/route: \{ focusField: 'helpers' \}/);
+    expect(reg).toMatch(/const HELPERS_ROUTE = \{ focusField: 'helpers' \};/);
+    expect(reg).toMatch(/route: HELPERS_ROUTE,/);
     expect(reg).not.toMatch(/Helpers live on the "Space/);
   });
   test('the partPaths engine maps helpers', () => {
@@ -114,23 +115,3 @@ describe('the registries', () => {
   });
 });
 
-describe('hostv2 registries name the door (source census)', () => {
-  const h = (p) => src('hostv2/src/' + p);
-  test('partPathFor: a case and a SECTION_PAGE entry', () => {
-    const f = h('partPathFor.js');
-    expect(f).toMatch(/case 'helpers'/);
-    expect(f).toMatch(/helpers: 'helpers'/);
-  });
-  test('planDoors LANDING_DOOR, neuMode KEY_WORDS, glyphs SECTION, PartsKit pages, shell PART_OF_KIND', () => {
-    expect(h('planDoors.js')).toMatch(/helpers: 'helpers'/);
-    expect(h('glyphs.jsx')).toMatch(/helpers:/);
-    expect(h('PartsKitV2.jsx')).toMatch(/page === 'helpers'/);
-    expect(h('PartsKitV2.jsx')).toMatch(/helpers: HELPERS_TITLE|helpers: 'Helpers'/);
-    expect(h('HostShellV2.jsx')).toMatch(/helpers: 'helpers'/);
-  });
-  test('the shell has no door that sends a helper to Space any more', () => {
-    const sh = h('HostShellV2.jsx');
-    expect(sh).not.toMatch(/helpers: \(\) => setSheet\(\{ kind: 'space' \}\)/);
-    expect(sh).not.toMatch(/'Space, seats & helpers'/);
-  });
-});

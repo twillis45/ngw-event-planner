@@ -23,7 +23,7 @@ import { dateOptionsOf, datePollTally, datePollSettled } from './datePoll';
 import { tableCountBasis, guestNeedsAccessibleSeat, guestHasDietNeed } from './seatingPlan';
 import { borrowedList } from './borrowedList';
 import { bringRows } from './bringRows';
-import { helperPeople, helperStandings } from './helperResponsibility';
+import { helperPeople, helperStandings, helperNoun } from './helperResponsibility';
 
 const plural = (n, one, many) => (n === 1 ? one : many);
 const safe = (fn, dflt) => { try { const v = fn(); return v == null ? dflt : v; } catch { return dflt; } };
@@ -212,7 +212,7 @@ export function helpersHeadline(people) {
   const ps = (people || []).filter(Boolean);
   if (!ps.length) return { text: null, done: false };
   const open = ps.filter((p) => !(p.standing && p.standing.ok)).length;
-  if (open) return { text: open + (open === 1 ? ' helper' : ' helpers') + ' to confirm', done: false };
+  if (open) return { text: open + ' ' + helperNoun(open) + ' to confirm', done: false };
   return { text: 'All confirmed', done: true };
 }
 

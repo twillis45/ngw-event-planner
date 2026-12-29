@@ -86,10 +86,10 @@ const notDismissed = (event, map, id) => {
   return st[id] !== 'dismissed';
 };
 
-// Where the helpers' asks land together: Space & gear. focusField:'space' is load-bearing — bare {tab:'Planning'} resolves to the
-// TASKS checklist (resolver's Planning catch), so the space discriminator lands the bundle there. The surface's own route, and the
+// Where the helpers' asks land together: the Helpers screen. focusField:'helpers' is load-bearing — bare {tab:'Planning'} resolves to the
+// TASKS checklist (resolver's Planning catch), so the helpers discriminator lands the bundle there. The surface's own route, and the
 // ask of a person with several jobs open.
-const HELPERS_ROUTE = { tab: 'Planning', focusField: 'space' };
+const HELPERS_ROUTE = { focusField: 'helpers' };
 
 // A vendor-conflict's STABLE, record-derived identity (never its ephemeral c.id —
 // see the vendor-conflicts raiser). `kind` + the sorted sourceRef record ids uniquely
@@ -932,10 +932,7 @@ export const SURFACES = [
     id: 'helpers',
     label: 'People bringing things',
     domain: 'day',
-    // focusField:'helpers' is load-bearing — bare {tab:'Planning'} resolves to the
-    // TASKS checklist (resolver's Planning catch). Who is helping is the Helpers
-    // screen (its own door since 12/19/2026), so the helpers discriminator lands the bundle there.
-    route: { focusField: 'helpers' },
+    route: HELPERS_ROUTE,
     bundleTitle: (n) => `Confirm ${n} helpers`,
     raise(event) {
       if (isPastEvent(event && event.date)) return [];

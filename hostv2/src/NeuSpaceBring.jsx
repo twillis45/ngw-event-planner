@@ -4,7 +4,8 @@
 // is the sheet's own write (capacityHave / capacityQty / capacityOwned, as its setHave does); the other three open the places
 // that already own them (the helpers, the retail links, the shopping list).
 import { Fragment, useEffect, useRef, useState } from 'react';
-import WhoPicker from './WhoPicker.jsx';
+import BringerPicker from './BringerPicker';
+import { whoProps } from './WhoPicker.jsx';
 
 const chev = <svg className="neu-hr-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 const cap = (t) => { const x = String(t || ''); return x ? x[0].toUpperCase() + x.slice(1) : x; };
@@ -64,7 +65,7 @@ export function BringItem({ r, onHave, who, onWho, onRentals, onList }) {
         </button>
         {k === 'helper' && picking ? (
           <div data-sp-who><label className="neu-hr-fine" htmlFor="sp-who">Who’s got it</label>
-            <WhoPicker id="sp-who" who={who} value={name} onChange={setName} label="Who’s got it" noneLabel="Nobody yet"
+            <BringerPicker id="sp-who" {...whoProps(who, name)} onChange={setName} label="Who’s got it" textLabel="Who’s got it: name" noneLabel="Nobody yet"
               onCommit={(v) => { const n = String(v || '').trim(); if (n !== r.helper) onWho(n); }} /></div>
         ) : null}
         </Fragment>
