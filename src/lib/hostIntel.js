@@ -12,11 +12,12 @@
 // { eventId, date, estimate, actual } (+ optional string label for named lists). Nothing here
 // accepts or retains a guest name, address, or per-guest datum.
 
+import { guestCountIsConfirmed } from './guestCountFor';
+
 const MAX_OBS = 8;          // keep only the last N observations per rollup
 const STALE_MONTHS = 18;    // observations older than this stop counting toward confidence
 const ATTENDANCE_CLAMP = 0.25; // P4 R1 — attendance memory may move the plan-to count at most ±25%
 
-import { guestCountIsConfirmed } from './guestCountFor';
 export const CONFIDENCE = { NONE: 'None', LOW: 'Low', MEDIUM: 'Medium', HIGH: 'High' };
 export const STABILITY  = { NONE: 'None', LOW: 'Low', MEDIUM: 'Medium', HIGH: 'High' };
 

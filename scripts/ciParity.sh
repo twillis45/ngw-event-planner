@@ -44,7 +44,7 @@ C=$TMP/c
 ln -s "$SRC/node_modules" "$C/node_modules"; ln -s "$SRC/hostv2/node_modules" "$C/hostv2/node_modules"
 echo "ci-parity: commit $HEADSHA  tree $TREE  (depth $(git -C "$C" rev-list --count HEAD), tags $(git -C "$C" tag | wc -l | tr -d ' '))"
 (cd "$C" && plan) > "$TMP/plan" || { echo "REFUSED: could not read checks.yml"; exit 2; }
-unset WHATS_NEW_PLACEHOLDER_OK; export CI=true   # CI sets CI=true on every step; the placeholder is PR-only, a push to main/preview has it unset
+unset WHATS_NEW_PLACEHOLDER_OK; export CI=true GITHUB_ACTIONS=true   # CI sets CI=true on every step; the placeholder is PR-only, a push to main/preview has it unset
 N=0; FAIL=0
 while IFS='	' read -r G D CMD; do
   case ",$ONLY," in *",$G,"*) ;; *) continue ;; esac
