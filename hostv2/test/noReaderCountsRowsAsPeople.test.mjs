@@ -104,7 +104,7 @@ const ROWS = {
     "`${allergyGuests.length} guest${allergyGuests.length > 1 ? 's' : ''} with allergies`",
   ]],
   "src/lib/decisionConfidence.js": ["rows with no table", [
-    "unseated = conf.filter((g) => !g.table).length",
+    "unseated = conf.filter((g) => !hasSeat(g, tableCountOf(event))).length",
   ]],
   "src/lib/disclosure.js": ["only asked whether there are any", [
     "arr(e && e.guests).length || Number(e && e.guestCount)",
