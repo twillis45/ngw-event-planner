@@ -2,6 +2,141 @@
   {
     "date": "2026-12-29",
     "through": "next",
+    "headline": "Your food total is your shopping list",
+    "bullets": [
+      "The big number on Food now adds up your shopping list only. The line under it says whether that’s our estimate, what you’ve paid, or some of each.",
+      "Things you still need to borrow or rent have their own line. Tap it to open What to bring.",
+      "Once you’ve typed what you paid for all your food, drinks or supplies, that row on Your money says “paid”, not “estimate”."
+    ]
+  },
+  {
+    "date": "2026-12-29",
+    "through": "next",
+    "headline": "A price like 12,50 is never read as $1,250",
+    "bullets": [
+      "If a price isn’t clear, we now ask you to type it like 12.50 or 1,200, and nothing is saved until it is."
+    ]
+  },
+  {
+    "date": "2026-12-29",
+    "through": "next",
+    "headline": "Next takes you down your shopping list",
+    "bullets": [
+      "Open an item on your phone and type its price. Next on the keyboard keeps it and opens the item below, and the last one says Done.",
+      "With the keyboard up, the whole price box stays in view."
+    ]
+  },
+  {
+    "date": "2026-12-29",
+    "through": "next",
+    "headline": "A plus-one without a name still counts",
+    "bullets": [
+      "When a guest is bringing someone but doesn’t say who, that person is now in your headcount, your meals and your seating."
+    ]
+  },
+  {
+    "date": "2026-12-29",
+    "through": "next",
+    "headline": "The first names don’t shrink your food",
+    "bullets": [
+      "Start adding names and the food stays sized for the number you expect, until your list reaches it."
+    ]
+  },
+  {
+    "date": "2026-12-29",
+    "through": "next",
+    "headline": "Our typical number isn’t yours until you say so",
+    "bullets": [
+      "If we filled in a usual headcount for you, Guests now tells you it’s typical and still asks for yours. One tap keeps it."
+    ]
+  },
+  {
+    "date": "2026-12-29",
+    "through": "next",
+    "headline": "Told guests yourself? We’ll still catch a change",
+    "bullets": [
+      "If you marked someone as told, or a yes or maybe came in, changing the day, time or place now reminds you to let people know, even if you never sent invites from here.",
+      "When a reply arrives before you mark the invite sent, the invite’s row says “Not marked sent”, not “Link shared”."
+    ]
+  },
+  {
+    "date": "2026-12-29",
+    "through": "next",
+    "headline": "Take a table away and nobody is lost",
+    "bullets": [
+      "Anyone who was sitting there goes back to waiting for a seat, wherever you remove it.",
+      "The floor plan shows how many each table holds, not one size for the whole room."
+    ]
+  },
+  {
+    "date": "2026-12-29",
+    "through": "next",
+    "headline": "Skip a thank-you and it stays skipped",
+    "bullets": [
+      "Marking everyone thanked now leaves out anyone you skipped, and the step finishes when every yes is thanked or skipped."
+    ]
+  },
+  {
+    "date": "2026-12-29",
+    "through": "next",
+    "headline": "Your messages say more about allergies",
+    "bullets": [
+      "The message you send a caterer now includes celiac and the allergies you checked yourself. If there’s one we can’t name, it tells them to ask you.",
+      "The text you send a helper who’s bringing food now picks up allergies typed in a guest’s notes, fish, sesame and milk too."
+    ]
+  },
+  {
+    "date": "2026-12-29",
+    "through": "next",
+    "headline": "Access needs aren’t called allergies",
+    "bullets": [
+      "When all a reply asks for is something like wheelchair seating, the button says “Access needs” and shows you the guest’s words before you mark it noted."
+    ]
+  },
+  {
+    "date": "2026-12-29",
+    "through": "next",
+    "headline": "Insurance you don’t need stops holding things up",
+    "bullets": [
+      "A vendor’s insurance that you waived, or that we only suggest, no longer keeps a step open. The suggestion stays on the vendor’s page."
+    ]
+  },
+  {
+    "date": "2026-12-29",
+    "through": "next",
+    "headline": "Closer estimates for vendors who charge per person",
+    "bullets": [
+      "A quinceañera caterer’s per-guest price is now multiplied by your headcount. It used to be counted once.",
+      "On a team retreat, prices by the night or day now count every one, once your dates are set."
+    ]
+  },
+  {
+    "date": "2026-12-29",
+    "through": "next",
+    "headline": "The Super Bowl, only on its Sunday",
+    "bullets": [
+      "A watch party on any other date no longer offers the Super Bowl as our pick."
+    ]
+  },
+  {
+    "date": "2026-12-29",
+    "through": "next",
+    "headline": "Leftovers packed in time",
+    "bullets": [
+      "Thanksgiving and brunch schedules now put leftovers away within two hours of the food going out."
+    ]
+  },
+  {
+    "date": "2026-12-29",
+    "through": "next",
+    "headline": "What you type stays with its event",
+    "bullets": [
+      "Switch events partway through entering how many came, or adding a place to stay, and it no longer shows up on the other one."
+    ]
+  },
+  {
+    "date": "2026-12-29",
+    "through": "next",
     "headline": "When the plan changes, your guests can hear it from you",
     "bullets": [
       "Change the day, time or place after your invites go out, and the app says your guests haven’t been told. Updates and questions then lists who to text, one at a time, with the change already written.",
@@ -43,7 +178,7 @@
     "through": "next",
     "headline": "Reopen the count and your list comes back",
     "bullets": [
-      "If locking the count switched your guest list to a headcount, “Reopen the count” now brings the list back, along with reminders to chase replies. Counts locked before this update stay as they are."
+      "If locking the count switched your guest list to a headcount, “Reopen the count” now restores the list, along with reminders to chase replies. Counts locked before this update stay as they are."
     ]
   },
   {
