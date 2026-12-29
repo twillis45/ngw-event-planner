@@ -12,7 +12,7 @@
 // { eventId, date, estimate, actual } (+ optional string label for named lists). Nothing here
 // accepts or retains a guest name, address, or per-guest datum.
 
-import { guestCountIsConfirmed } from './guestCountFor';
+import { guestCountIsConfirmed, guestCountFor } from './guestCountFor';
 
 const MAX_OBS = 8;          // keep only the last N observations per rollup
 const STALE_MONTHS = 18;    // observations older than this stop counting toward confidence
@@ -335,7 +335,7 @@ export function summarizeHostIntel(profile, asOf) {
 // present ONLY when applied. Registered as R1 in INTELLIGENCE_READERS_REGISTRY.md.
 export function attendanceAdjustment(profile, event, asOf) {
   const ev = isObj(event) ? event : {};
-  const planned = Number(ev.guestCount) || Number(ev.guestEstimate) || 0;
+  const planned = guestCountFor(ev).count || 0;
   const r = hostIntel(profile, asOf).get('attendance');
   const base = {
     applied: false, planned, suggested: planned, ratio: 1, rawRatio: num(r.ratio),

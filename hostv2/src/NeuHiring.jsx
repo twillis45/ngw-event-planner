@@ -54,16 +54,16 @@ export function HiringRoles({ rows, extras, helping, said, a, onSuggest, conflic
             <div key={r.category} className={'neu-hr-role' + (lit ? ' is-lit' : '') + (r.booked ? ' is-booked' : '') + (r.diy ? ' is-diy' : '')} data-hr-role={r.category}>
               <span className={'neu-hr-light' + (r.tone ? ' is-' + r.tone : lit ? ' is-now' : '')} aria-hidden="true" />
               <span className="neu-hr-rolename">
-                {r.booked
+                {r.booked || r.named
                   ? <button type="button" className="neu-hr-rolelink" data-hr-card={r.vendorId} onClick={() => a.openVendor(r.vendorId, null)}>{r.category}{chev}</button>
                   : <span className="neu-hr-t">{r.category}</span>}
                 <small>{r.sub}</small>
               </span>
               <div className="neu-hr-switch" role="group" aria-label={r.category + ': hire someone or do it yourself'}>
                 <button type="button" className="neu-hr-key" data-hr-hire aria-pressed={r.booked}
-                  onClick={() => { if (!r.booked) a.hireRole(r.category); else a.openVendor(r.vendorId, null); }}>Hire</button>
-                <button type="button" className="neu-hr-key" data-hr-diy aria-pressed={r.diy} disabled={r.booked}
-                  aria-disabled={r.booked || undefined} onClick={() => a.setDiy(r.category, !r.diy)}>DIY</button>
+                  onClick={() => { if (!r.vendorId) a.hireRole(r.category); else a.openVendor(r.vendorId, null); }}>Hire</button>
+                <button type="button" className="neu-hr-key" data-hr-diy aria-pressed={r.diy} disabled={r.booked || r.named}
+                  aria-disabled={r.booked || r.named || undefined} onClick={() => a.setDiy(r.category, !r.diy)}>DIY</button>
               </div>
             </div>
           );

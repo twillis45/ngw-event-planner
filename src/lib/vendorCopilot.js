@@ -88,6 +88,7 @@ export function buildVendorCopilotContext(vendor, event) {
       cost: vendor.cost || 0,
       depositPaid: !!vendor.depositPaid,
       balancePaid: !!vendor.balancePaid,
+      balance: vendorBalance(vendor), // worked out here: this copy does not carry the deposit
       contractSigned: vendor.contractSigned === true || vendor.contract_signed === true,
       payDueDate: vendor.payDueDate || null,
       arrivalTime: vendor.arrivalTime || vendor.arrival_time || null,
@@ -277,7 +278,7 @@ function buildTemplatedDraft(ctx) {
 
   switch (next.sourceCategory) {
     case 'financial':
-      lines.push(`I'm following up on the outstanding balance${vendorBalance(v) > 0 ? ` ($${vendorBalance(v).toLocaleString()})` : ''}. Could you confirm receipt of payment or the best way to send it?`);
+      lines.push(`I'm following up on the outstanding balance${v.balance > 0 ? ` ($${v.balance.toLocaleString()})` : ''}. Could you confirm receipt of payment or the best way to send it?`);
       break;
     case 'documents':
       lines.push(`Could you send over the signed contract when you have a moment? I want to make sure we have a clean booking record on file.`);

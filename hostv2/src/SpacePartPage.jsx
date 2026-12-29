@@ -62,7 +62,7 @@ export default function SpacePartPage({ event, capacity, engine, a, common, onBa
     ]} />
     <h2 className="psh">The place and the tables</h2>
     <PartRows data="links" rows={[
-      { key: 'place', label: 'The place', sub: 'Checked on Venue', val: s.place.missing ? s.place.missing + ' to check' : 'All set', warn: s.place.missing > 0, go: a.venuePage },
+      { key: 'place', label: 'The place', sub: 'Checked on Venue', val: s.place.word, warn: s.place.word !== 'All set', go: a.venuePage },
       { key: 'dates', label: 'Dates', sub: a.dateLine || 'Not set yet', go: a.datePage },
       a.days ? { key: 'days', label: 'Your days', go: a.days } : null,
       s.tables ? { key: 'tables', label: 'Tables', sub: 'Set on Who sits where', val: s.tables.value, go: a.seatingPage } : null,

@@ -16,6 +16,7 @@
 //   - every multiplier applied is named in `factorsApplied` so the UI can
 //     always answer "why is this more/less expensive than the base range"
 
+import { guestCountFor } from './guestCountFor';
 import { getPlaybook, choiceShown, resolveAnsweredCopy, DESTINATION_VENDOR_CATEGORIES, foodApproach, vendorRateFor, isPairEvent, decisionKnownPart } from './playbooks';
 import { isHeld, checkBeforeBooking } from './litPick';
 import { normalizeCategory } from './vendorAccountability/playbooks';
@@ -117,8 +118,7 @@ export function buildVendorPlan(event, opts = {}) {
   }
   if (!categories.length) return { relevant: false, categories: [] };
 
-  const guests = num(ev.guestCount) || num(ev.guestEstimate)
-    || guestTally(ev).coming; // the people who said yes, not their rows
+  const guests = guestCountFor(ev).count || guestTally(ev).coming; // the one count; people, not rows
 
   const booked = Array.isArray(ev.vendors) ? ev.vendors.filter(Boolean) : [];
 

@@ -352,12 +352,13 @@ function preProgress(ev, phase, daysOut, now = new Date(), prices = null) {
   // can. Shopping keeps its row and count, without the clock it cannot use yet.
   const menuGatesShop = !!shopTask && activeChoices.length > 0;
   // Every open call counts (handled's own rule), not only the ones due now.
-  const approachId = (() => { try { return (foodApproach(ev) || {}).decisionId || null; } catch (_e) { return null; } })();
-  // Menu calls only, as the menu step counts them; with none, an unasked diet is the reason, else the one approach call.
-  const menuLeft = menuCallsIn(openChoices, approachId).length || (dietaryDone ? openChoices.length : 0);
+  const approachId = (() => { try { return whoCooksCallId(ev.type); } catch (_e) { return null; } })(); // the menu step's own reader
+  // Menu calls only, as the menu step counts them; with none, the reason names the call that is open, in that step's words.
+  const menuLeft = menuCallsIn(openChoices, approachId).length;
   const foodWhy = menuLeft
     ? `${menuLeft} menu choice${menuLeft === 1 ? '' : 's'} left${dietaryDone ? '' : ' · diets'}`
-    : 'Diets not asked yet';
+    : !dietaryDone ? 'Diets not asked yet'
+      : openChoices.some(isAllergyDecision) ? 'Allergies still open' : 'Cooking or potluck not decided';
   add('food', usesFood && hasCount, foodHandled,
     foodCue.label, foodCue.route, 6,
     { ...(foodCue.extra || {}), ...(menuGatesShop ? { leadDays: shopTask.lead, closingWindow: true } : null), why: foodWhy });

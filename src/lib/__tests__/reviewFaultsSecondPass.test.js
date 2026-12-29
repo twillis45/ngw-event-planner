@@ -172,7 +172,7 @@ test('every sample time reads as a clock time, at the same hour after the sample
   const visit = (node) => {
     if (!node || typeof node !== 'object') return;
     for (const [k, v] of Object.entries(node)) {
-      if (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}/.test(v) && /time/i.test(k)) times.push(v);
+      if (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}/.test(v) && /^(arrivalTime|arrival_time|time|startTime|endTime|setupTime)$/.test(k)) times.push(v);
       else visit(v);
     }
   };

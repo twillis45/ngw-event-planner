@@ -13,7 +13,7 @@
 // A step shows done only from a saved host fact (#367's rule): our proposed
 // start time is ours, not hers, so "Arrival time" is not done until she says.
 import { tripKind } from './tripCopy';
-import { venuePathState } from './partPaths';
+import { venuePathState, placeRowValue } from './partPaths';
 import { partQuestions } from './partPath';
 import { eventSpanLabel } from './eventDates';
 import { spanNights } from './dates';
@@ -110,7 +110,7 @@ export const SPACE_PART = {
   questions: [],
   steps: [
     { k: 'place', label: 'The place', done: (s) => s.place.status === 'handled',
-      value: (s) => (s.place.missing ? s.place.missing + ' to check' : 'All set') },
+      value: (s) => s.place.word },
     { k: 'tables', label: 'Tables', when: (s) => !!s.tables, done: (s) => s.tables.host,
       value: (s) => s.tables.value },
     { k: 'bring', label: 'What to bring', when: (s) => s.bring.total > 0, done: (s) => s.bring.left === 0,
@@ -157,7 +157,7 @@ export function spacePathState(ev, { capacity = null, helpers = [], seating = nu
   const n = seating && seating.tableCount ? seating.tableCount : 0;
   return {
     qs: [],
-    place: venuePathState(e).place,
+    place: (() => { const v = venuePathState(e); return { ...v.place, word: placeRowValue(v) }; })(),
     // A trip has no tables: its "Who sits where" door is hidden (sectionDirectory VOICE.trip.seating), so the Tables step and its row do not exist (tripCopyLeak, Group Trip 390).
     tables: guests && n && style !== 'buffet' && !tripKind(e) ? {
       n,

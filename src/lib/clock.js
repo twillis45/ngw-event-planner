@@ -5,10 +5,17 @@
 
 const pad = (n) => String(n).padStart(2, '0');
 
+// Sample vendors carry their arrival with its date, with or without seconds and a note: "2026-09-11 16:00 (Fri check-in)".
+// Raw, that was shown to the host (12/29/2026). A time with a zone ("…Z") is left unread, never guessed at.
+function clockParts(s) {
+  const raw = String(s || '').trim();
+  const m = /^\d{4}-\d{2}-\d{2}[ T](\d{1,2}:\d{2})(?::\d{2}(?:\.\d+)?)?( \([^)]*\))?$/.exec(raw);
+  return m ? { time: m[1], note: m[2] || '' } : { time: raw, note: '' };
+}
+
 /** "8:14 PM" → 1214. Null on anything else — we never guess at a time we cannot read. */
 export function parseClock(s) {
-  // Sample vendors carry their arrival with its date ("2026-06-27 09:00"); it was shown raw (12/29/2026).
-  const t = String(s || '').trim().replace(/^\d{4}-\d{2}-\d{2}[ T](?=\d{1,2}:\d{2}$)/, '');
+  const t = clockParts(s).time;
   let m = /^(\d{1,2}):(\d{2})\s*(AM|PM)$/i.exec(t);
   if (m) {
     let h = Number(m[1]) % 12;
@@ -16,7 +23,7 @@ export function parseClock(s) {
     return h * 60 + Number(m[2]);
   }
   m = /^(\d{1,2}):(\d{2})$/.exec(t);
-  if (m) return Number(m[1]) * 60 + Number(m[2]);
+  if (m && Number(m[1]) < 24 && Number(m[2]) < 60) return Number(m[1]) * 60 + Number(m[2]);
   return null;
 }
 
@@ -24,7 +31,7 @@ export function parseClock(s) {
  *  page uses: copies that took only the digits sent "4:00 PM" out as "4:00 AM". */
 export function clock12(s) {
   const min = parseClock(s);
-  return min == null ? '' : `${Math.floor(min / 60) % 12 || 12}:${pad(min % 60)} ${min >= 720 ? 'PM' : 'AM'}`;
+  return min == null ? '' : `${Math.floor(min / 60) % 12 || 12}:${pad(min % 60)} ${min >= 720 ? 'PM' : 'AM'}${clockParts(s).note}`;
 }
 
 /** "5:00 PM" or "17:00" → "17:00", the shape a time input shows; '' when unreadable. The one conversion for a time field. */

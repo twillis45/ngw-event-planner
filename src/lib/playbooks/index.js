@@ -917,9 +917,10 @@ export function eventSizing(event, playbook) {
 export function sizingRange(event, playbook) {
   if (!event) return null;
   const { band, ceiling, floor, plannedOverRoster } = eventSizing(event, playbook);
-  if (plannedOverRoster) {
+  // With nobody replied yet the band starts at 0, which is a reply status and not a turnout ("0–45 guests"): the low end is the one the price uses.
+  if (plannedOverRoster || (band.band && !(band.low > 0))) {
     const spread = floor < ceiling;
-    return { label: attendanceBandLabel({ applicable: true, band: spread, low: floor, high: ceiling }), low: floor, high: ceiling, spread, plannedOverRoster: true, basis: band.basis };
+    return { label: attendanceBandLabel({ applicable: true, band: spread, low: floor, high: ceiling }), low: floor, high: ceiling, spread, plannedOverRoster, basis: band.basis };
   }
   const label = attendanceBandLabel(band);
   if (!label) return null;
@@ -5296,7 +5297,7 @@ export function playbookDecisionBoard(event, asOf, profile) {
     event.hostCapacity || (profile && profile.hostCapacity) || null,
     playbookHostDifficulty(event),
     active.length,
-    Number(event.guestCount || event.guestEstimate || (gc && gc.count) || 0) || 0,
+    Number(guestCountFor(event).count || (gc && gc.count) || 0) || 0,
     dte, // Wave-2t3: the RUNWAY (days to event) — the 5th, dominant pacing signal
   );
   // Wave-2r ADAPTIVITY DEPTH — a seasoned planner doesn't just show a nervous first-timer
@@ -5599,7 +5600,7 @@ export function playbookDecisionOptions(event, id) {
     // one option. It was written out by hand in both places until 2026-09-24.
     if (standsDown(event, g.standsDownWhen)) return false;
     if (g.minGuests) {
-      const n = Number(event.guestCount) || Number(event.guestEstimate) || 0;
+      const n = guestCountFor(event).count || 0;
       if (n && n < g.minGuests) return false;
     }
     return true;
@@ -7079,11 +7080,14 @@ export function playbookFoodPlan(event, opts = {}) {
   // Booked outranks quoted; a price she types on the line still wins (locked).
   const _quote = _usesCaterer ? catererPriceOf(event) : null;
   if (_usesCaterer && (_cateringRate || _quote)) {
+    const _planned = guestCountFor(event).count || 0;
     const [cgLow, cgHigh] = _cateringRate || [0, 0];
     const _qName = _quote ? (vendorDisplayName(_quote.vendor) || String(_quote.vendor.name || 'Your caterer')) : '';
     list.unshift({
       id: 'fa-catering', group: 'Food', short: _quote ? `Catering (the food) · ${_qName} ${_quote.booked ? 'booked' : 'quote'}` : 'Catering (the food)',
-      item: _quote ? `Catering — ${_qName}${_quote.booked ? ', booked' : '’s quote'}` : 'Catering — the caterer provides the food', owner: '', qty: guests, unit: shortUnit('guest', guests),
+      item: _quote ? `Catering — ${_qName}${_quote.booked ? ', booked' : '’s quote'}` : 'Catering — the caterer provides the food', owner: '', qty: guests,
+      // The price buys for the turnout; where that is past the planned number, the line says both ("21 guests (20 planned, 1 extra)").
+      unit: shortUnit('guest', guests) + (_planned > 0 && guests > _planned ? ` (${_planned} planned, ${guests - _planned} extra)` : ''),
       essential: true, where: ['Caterer'], qtyOverridden: false, baseQty: guests,
       low: _quote ? _quote.cost : Math.round(guests * cgLow * pf), high: _quote ? _quote.cost : Math.round(guests * cgHigh * pf),
       ...(_quote ? { quotedBy: { id: _quote.vendor.id, name: _qName, status: String(_quote.vendor.status || '') } } : null),

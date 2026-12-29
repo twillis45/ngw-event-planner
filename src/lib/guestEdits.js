@@ -1,4 +1,5 @@
-import { guestCountFor } from './guestCountFor';
+import { confirmedCovers } from './confirmedCovers';
+import { guestCountFor, listOverTyped } from './guestCountFor';
 // ─── GUEST EDITS — built once, saved by both host shells (11/25/2026) ────────
 // hostv4's Guests page changes a plan exactly the way hostv2's does, so each
 // change is built here and saved by the shell (patchEvent in hostv2). Each builder is pure: it returns
@@ -270,9 +271,18 @@ export function lockCountEdit(n, why, event) {
   const fromList = event && event.guestMode !== 'count';
   return {
     patch: { guestCount: n, guestMode: 'count', guestCountLocked: true, ...(fromList ? { guestModeSource: 'lock', guestModeBeforeLock: event.guestMode || '' } : null) },
-    msg: why === 'yes' ? 'Count set at ' + n + ' — your confirmed yeses. Food and seats now size to it.' : 'Count set at ' + n + ' — the number you planned around.',
+    msg: why === 'yes' ? 'Count set at ' + n + ' — your confirmed yeses. Food and seats now size to it.' : 'Count set at ' + n + ' — ' + (LOCK_CHOICE_WORDS[why] || LOCK_CHOICE_WORDS.planned).replace(/^./, (c) => c.toLowerCase()) + '.',
   };
 }
+
+/** The numbers the lock offers, in order: the confirmed yeses, then the list when it is past the typed number, then the typed one. */
+export function lockCountChoices(event, yes = confirmedCovers(event)) {
+  const count = Number(guestCountFor(event).count) || 0;
+  const typed = listOverTyped(event);
+  const rows = typed ? [['list', count], ['typed', typed]] : [['planned', count]];
+  return [['yes', yes], ...rows].filter(([id, n]) => n > 0 && (id === 'yes' || n !== yes)).map(([id, n]) => ({ id, n }));
+}
+export const LOCK_CHOICE_WORDS = { yes: 'Your confirmed yeses', list: 'Everyone on your list', typed: 'The number you first typed', planned: 'The number you planned around' };
 
 /** Reopen a locked count. A list the lock turned into a headcount comes back; a headcount she chose stays. */
 export function reopenCountEdit(event) {

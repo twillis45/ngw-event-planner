@@ -20,7 +20,7 @@ import { formatPhoneUS, cleanEmail, phoneProblem, emailProblem } from '@app/lib/
 import { guestMeal } from '@app/lib/guestMeal';
 import { guestToldMap, isTold } from '@app/lib/guestTold';
 import { detectCoupleNames } from '@app/lib/guestSplit';
-import { SOURCE_PLAYBOOK_TYPICAL, typicalCountLine, guestCountFor, plannedFor } from '@app/lib/guestCountFor';
+import { SOURCE_PLAYBOOK_TYPICAL, typicalCountLine, guestCountFor } from '@app/lib/guestCountFor';
 import { confirmedRsvpCovers } from '@app/lib/confirmedCovers';
 import { rsvpState } from '@app/lib/rsvp';
 import { guestTally, openSeats, rosterPeople } from '@app/lib/guestTally';
@@ -650,7 +650,7 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
   const guests = useMemo(() => (Array.isArray(ev.guests) ? ev.guests : []), [ev]);
   const named = guests.length;
   const coming = confirmedRsvpCovers(ev);
-  const planned = plannedFor(ev);
+  const planned = guestCountFor(ev).count;
   // Names stay on the page once there are any, even after the count is locked
   // (locking writes guestMode 'count', as hostv2's lock does).
   // The plan as the path reads it: one source, shared with hostv2 (lib/guestPath).

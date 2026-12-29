@@ -30,6 +30,7 @@ import { moneyDatesFor } from './moneyDates';
 import { isPairTrip, isHostBookedRental } from './lodgingIntel';
 import { wasInvited } from './replyNudge';
 import { stepIsDone } from './taskEngine';
+import { vendorBalanceAfterDeposit } from './vendorMoney';
 
 const DAY = (iso) => {
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || ''));
@@ -256,9 +257,11 @@ function hostWork(ev, start, today, now) {
         ...(v.id ? { route: { tab: 'Vendors', vendorId: v.id, vendorSection: 'payment' } } : {}) });
     }
     const bal = DAY(v.payDueDate);
-    const owed = (Number(v.cost) || 0) - (Number(v.depositAmt) || 0);
+    // The second payment: what stays owed once the deposit is in. Until it is, the words say so (Next step shows the whole amount).
+    const owed = vendorBalanceAfterDeposit(v);
+    const after = !v.depositPaid && Number(v.depositAmt) > 0 ? ' after the deposit' : '';
     if (bal && !v.balancePaid && owed > 0) {
-      out.push({ id: 'balance-' + (v.id || who), date: localISO(bal), kind: 'money', label: 'Balance due · ' + who,
+      out.push({ id: 'balance-' + (v.id || who), date: localISO(bal), kind: 'money', label: 'Balance due' + after + ' · ' + who,
         detail: money(owed), done: false, overdue: localISO(bal) < today,
         ...(v.id ? { route: { tab: 'Vendors', vendorId: v.id, vendorSection: 'payment' } } : {}) });
     }

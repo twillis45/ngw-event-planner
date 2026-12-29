@@ -29,7 +29,7 @@ import { isSolemnEvent } from './lib/solemn';
 import { guestCountFor } from './lib/guestCountFor';
 import { tripKind } from './lib/tripCopy';
 import { budgetFor } from './lib/budgetFor';
-import { vendorBalance } from './lib/vendorMoney';
+import { vendorBalance, vendorOwes } from './lib/vendorMoney';
 import { hostSpending } from './lib/hostSpending';
 import { useState, useEffect, useMemo } from 'react';
 import { color, space, type, radius, elevation, edge } from './design/tokens';
@@ -457,7 +457,7 @@ export function deriveCommandCenterData(event, foodPP = null) {
   const cateringDriftDelta = catererDrift ? (confirmedHeadcount - (event.catererCount || 0)) : 0;
 
   const vendorRows = vendors.slice(0, 6).map(v => {
-    const overduePayment = v.payDueDate && daysFrom(v.payDueDate) < 0 && !v.balancePaid;
+    const overduePayment = v.payDueDate && daysFrom(v.payDueDate) < 0 && vendorOwes(v);
     const base = figmaBadge(v);
     // Payment-overdue overrides to AT RISK (red) when relevant
     const badge = overduePayment && base.label !== 'CONFIRMED'

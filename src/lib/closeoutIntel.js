@@ -20,6 +20,7 @@
 // THE calendar-day authority — never a private copy (see dates.js header). A
 // wall-clock `eventMidnight < now` made the event's OWN day read as "past" from
 // 00:00, so the shell showed past tense + prompted closeout mid-event.
+import { guestCountFor } from './guestCountFor';
 import { isPastEvent as isPastCalendarDay, spanEnd } from './dates';
 
 // R1 id prefix — matches evalId('R1', eventId) = 'R1:<eventId>'
@@ -82,7 +83,7 @@ export function isPastEvent(event, asOf) {
 //   3. An accepted R1 recommendation has no actual outcome yet
 export function needsCloseout(event, asOf) {
   if (!isPastEvent(event, asOf)) return false;
-  const planned = Number(event?.guestCount) || Number(event?.guestEstimate) || 0;
+  const planned = guestCountFor(event).count || 0;
   if (!planned) return false;
   return needsActual(event);
 }
