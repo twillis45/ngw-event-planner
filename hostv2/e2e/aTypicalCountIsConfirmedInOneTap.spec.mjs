@@ -10,7 +10,7 @@ const stored = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('ng
 
 test('"25 is typical. Plan for 25?" is one tap', async ({ page }) => {
   await page.addInitScript((e) => {
-    if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1');
+    if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1'); sessionStorage.setItem('ngw-neu-calm-seen', '1');
     localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e])); localStorage.setItem('ngw-hostv2-last-event', e.id);
     localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
   }, PLAN);
