@@ -168,7 +168,7 @@ export function answerPlanQuestion(questionRaw, ctx = {}) {
     const spent = Number(money.spent) || 0;
     const un = Number(money.unpricedItems) || 0;
     const of = money.planned ? ` of your ${money$(money.planned)} budget` : '';
-    const rest = un ? unpricedLine(money) : '';
+    const rest = un ? `${unpricedText(un)} (${money$(money.unpricedPlanned)} planned).` : '';
     const answer = spent > 0 ? `You’ve spent ${money$(spent)} so far${of}.${rest ? ' ' + rest : ''}`
       : rest ? `Not known yet. ${rest}` : `Nothing yet${of}.`;
     const basis = [un ? 'Only prices you enter count as spent. Add what you paid and this updates.'

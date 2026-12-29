@@ -256,12 +256,12 @@ export const MONEY_PART = {
 
 /**
  * The line under What’s spent while something is ticked with no price: "3 prices
- * to add · about $51 still estimated", or "about $46 still estimated" when the value already says how many
+ * to add · $51 planned", or "$46 planned" when the value already says how many
  * (nothing priced). '' when every ticked thing has a price.
  */
 export function unpricedNote(s) {
   if (!s || !(s.unpricedItems > 0)) return '';
-  const planned = 'about ' + formatMoney(s.unpricedPlanned, { estimate: true }) + ' still estimated';
+  const planned = formatMoney(s.unpricedPlanned, { estimate: true }) + ' planned';
   return s.spent > 0 ? unpricedText(s.unpricedItems) + ' · ' + planned : planned;
 }
 

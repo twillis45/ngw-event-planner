@@ -23,8 +23,8 @@ const LIVE = {
 describe('when the plan is expected over the budget', () => {
   const p = budgetOverPanel({ planned: 200, spend: LIVE });
 
-  test('the sentence names the expected cost and the budget, with the planned mark', () => {
-    expect(p.sentence).toBe('The plan is expected to cost $224 (planned). Your budget is $200.');
+  test('the sentence names the expected cost and the budget, with the est. mark', () => {
+    expect(p.sentence).toBe('The plan is expected to cost $224 (est.). Your budget is $200.');
   });
 
   test('the head is the overrun, and beside it the two figures it is measured on', () => {
@@ -69,7 +69,7 @@ test('with no list part carrying expected cost, Change the budget is the main ac
 
 test('a partly estimated figure says how much of it is an estimate', () => {
   const p = budgetOverPanel({ planned: 200, spend: { ...LIVE, expectedEstimated: 150 } });
-  expect(p.sentence).toBe('The plan is expected to cost $224 ($150 planned). Your budget is $200.');
+  expect(p.sentence).toBe('The plan is expected to cost $224 ($150 est.). Your budget is $200.');
   expect(p.legend).toBe('$77 bought so far');
 });
 
@@ -138,7 +138,7 @@ describe('the plain sentence and the estimated parts (owner 12/11: "unclear — 
   test('all planned says so', () => {
     expect(budgetOverPanel({ planned: 200, spend: { ...LIVE, spent: 0, committed: 0 } }).plain).toBe('Your plan adds up to $224, all of it planned. Your budget is $200.');
   });
-  test('each estimated part says how much of it is paid; a booked price carries no mark', () => {
-    expect(p.parts.map((x) => [x.label, x.amount, x.mark])).toEqual([['Pitmaster / BBQ caterer', 792, null], ['Food', 160, 'planned']]);
+  test('each part says whether its figure is estimated', () => {
+    expect(p.parts.map((x) => [x.label, x.amount, x.estimated])).toEqual([['Pitmaster / BBQ caterer', 792, false], ['Food', 160, true]]);
   });
 });

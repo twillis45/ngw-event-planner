@@ -135,6 +135,8 @@ export function shoppingSpent(event, plan, opts) {
   // forecast Your money's expected reads (owner ruling 12/2/2026).
   const listed = { food: cents(out.food.total + left.food), drinks: cents(out.drinks.total + left.drinks), supplies: cents(out.supplies.total + left.supplies) };
   const paid = Object.fromEntries(Object.keys(lineCount).map((k) => [k, lineCount[k] > 0 && paidCount[k] === lineCount[k]]));
+  // With no food of hers on the list (all of it brought), the food row is only rounding: it follows the drinks.
+  if (!lineCount.food) paid.food = paid.drinks;
   return { ...out, toBuy: cents(out.toBuy), total, unpriced: out.unpricedIds.length, unpricedPlanned: cents(out.unpricedPlanned), listed, listTotal: cents(listed.food + listed.supplies), paid };
 }
 

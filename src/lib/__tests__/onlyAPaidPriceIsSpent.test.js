@@ -137,16 +137,17 @@ describe('over budget', () => {
   test('some paid', () => {
     const { p, spend } = panel(SOME);
     expect(p.plain).toBe(`Your plan adds up to ${dollars(spend.expected)}: $52 paid, ${dollars(spend.expected - 52)} planned. 3 prices to add. Your budget is $50.`);
-    expect(p.parts.map((x) => x.mark).filter(Boolean)).toEqual(expect.arrayContaining(['part paid']));
+    // The row tags are the ones approved 12/29/2026: how much is still ours to guess.
+    expect(p.parts.some((x) => /^\$\d+ still estimated$/.test(x.tag))).toBe(true);
   });
   test('nothing paid', () => {
     const { p, spend } = panel(ONE);
     expect(p.plain).toBe(`Your plan adds up to ${dollars(spend.expected)}, all of it planned. 1 price to add. Your budget is $50.`);
-    p.parts.forEach((x) => expect(x.mark).toBe('planned'));
+    p.parts.forEach((x) => expect(x.tag).toBe('estimated'));
   });
   test('all paid', () => {
     const { p } = panel(ALL);
-    p.parts.filter((x) => x.label !== 'Rentals').forEach((x) => expect([x.label, x.mark]).toEqual([x.label, 'paid']));
+    p.parts.filter((x) => x.label !== 'Rentals').forEach((x) => expect([x.label, x.tag]).toEqual([x.label, '']));
     expect(p.plain).not.toMatch(/price to add|prices to add|estimated|est\./);
   });
 });

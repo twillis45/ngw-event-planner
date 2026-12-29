@@ -1,9 +1,8 @@
 // An amount she paid is proof she bought it (GALAXY-DIAG section 1, 12/28/2026). One write records both, and every count and total
 // reads that one record. Estimates never tick. A tick with no amount is bought at its estimate, as before.
-import { paidEdit, tickEdit, repairPaidTicks, shoppingSpent } from '../shoppingSpent';
+import { paidEdit, tickEdit, repairPaidTicks, shoppingSpent, groupMoney } from '../shoppingSpent';
 import { shoppingBar } from '../shoppingPriceRule';
 import { resolvePaidConflict } from '../mergePlan';
-import { boughtMoney } from '../foodStepWhy';
 import { playbookFoodPlan } from '../playbooks';
 
 const EV = { id: 'e1', type: 'Brunch', date: '2027-05-01', guestEstimate: 12, guestCount: 12, guestCountSource: 'host' };
@@ -11,9 +10,6 @@ const plan = (ev) => playbookFoodPlan(ev);
 const lines = () => plan(EV).list.filter((it) => !it.added && !it.friendBrings && !it.broughtByCommunity && !it.excludeFromFoodTotal && !it.skipped).slice(0, 4);
 const paidFour = () => [50, 10, 12, 5].reduce((ev, amt, i) => ({ ...ev, ...paidEdit(ev, lines()[i], amt) }), EV);
 const hers = expect.objectContaining({ basis: 'host_claim' });
-const rows = (ev) => plan(ev).list.map((it) => ({ low: it.low, high: it.high, skipped: it.skipped, added: it.added, locked: it.locked,
-  got: !!(ev.foodGot || {})[it.id], real: (ev.foodReal || {})[it.id] === true }));
-
 test('typing an amount marks it paid and bought, and $0 counts', () => {
   const [a] = lines();
   const ev = { ...EV, ...paidEdit(EV, a, 0) };
@@ -29,15 +25,15 @@ test('four amounts typed: the footer, the Food page, Your money and the items le
   const bar = shoppingBar(ev, fp);
   expect([bar.bought, bar.paid]).toEqual([4, 77]);
   expect(fp.shoppingBought).toBe(4);
-  expect(shoppingSpent(ev, fp).firm).toBe(77);
+  expect(shoppingSpent(ev, fp).total).toBe(77);
   expect(shoppingSpent(ev, fp).bought).toBe(4);
-  expect(boughtMoney(rows(ev)).paid).toBe(77);
+  expect(groupMoney(ev, fp.list).paid).toBe(77);
 });
 
 test('the Food page counts as paid only what is bought at her own figure', () => {
   const [a] = lines();
   const typical = { ...EV, foodLocked: { [a.id]: 20 }, foodReal: { [a.id]: false } };
-  expect(boughtMoney(rows(typical)).paid).toBe(0);
+  expect(groupMoney(typical, plan(typical).list).paid).toBe(0);
 });
 
 test('the two-price answer records the tick too', () => {
