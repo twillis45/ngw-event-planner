@@ -1,6 +1,6 @@
 // ─── YOUR MONEY OVER BUDGET, THE WAY BACK (?neu=1; canvas MN11) ─────────────────────────────────────────────
 // The part past the budget line is hatched; each way back is a key you pick (aria-pressed) and the tally says what the
-// picks save and what is still over; "Open the list" is a plain key (the dock keeps the one lit signal). Made-up plan.
+// picks save and what is still over (a picked list line is skipped, aPickedWaySkipsTheLine); "Open the list" is a plain key (the dock keeps the one lit signal). Made-up plan.
 // Not red-proofed yet.
 import { test, expect, settled, quietDateIn, openSectionByName } from './fixtures.mjs';
 import { neuAudit } from './neumorphismStandards.mjs';
@@ -35,15 +35,18 @@ for (const vp of [{ name: '390x844', width: 390, height: 844 }, { name: '820x118
     // ways are keys you pick
     const ways = page.locator('[data-money-ways] .neu-wq-way');
     expect(await ways.count()).toBeGreaterThan(0);
-    const priced = page.locator('[data-money-ways] .neu-wq-way', { hasText: /−\$\d/ }).first();
+    // a list line is the way that picks (owner 12/29 "skip it with undo"): the others open their own place
+    const priced = page.locator('[data-money-ways] .neu-wq-way[aria-pressed]', { hasText: /−\$\d/ }).first();
     await priced.scrollIntoViewIfNeeded();
     await expect(priced).toHaveAttribute('aria-pressed', 'false');
     await expect(page.locator('[data-money-tally]')).toContainText('Pick what to trim');
+    const wayId = await priced.getAttribute('data-way');
+    const way = page.locator('[data-money-ways] .neu-wq-way[data-way="' + wayId + '"]');
     await priced.click();
-    await expect(priced).toHaveAttribute('aria-pressed', 'true');
+    await expect(way).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('[data-money-tally]')).toHaveText(/^Picked: −\$[\d,]+ · (still \$[\d,]+ over|back under your budget)$/);
-    await priced.click();
-    await expect(priced).toHaveAttribute('aria-pressed', 'false');
+    await way.click();
+    await expect(way).toHaveAttribute('aria-pressed', 'false');
 
     // every control is a real target, "Open the list" is not the lit key, and the standards audit is clean
     const small = await page.locator('[data-money-ways]').evaluate((root) => [...root.querySelectorAll('button')].map((b) => { const r = b.getBoundingClientRect(); return { who: b.textContent.trim().slice(0, 30), h: Math.round(r.height) }; }).filter((x) => x.h < 44));

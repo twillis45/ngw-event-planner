@@ -43,10 +43,11 @@ for (const vp of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
       await way.scrollIntoViewIfNeeded(); await way.click();
       await expect.poll(() => skips(page)).toEqual([item]);
       await expect(key).toHaveAttribute('aria-pressed', 'true');
-      await expect(page.locator('.toast.on')).toContainText('skipped');
+      // the part page draws the shell's saved line, with its Undo (the app's one pattern)
+      await expect(page.locator('[data-done]')).toContainText('skipped and out of the total');
       expect((await figures(page)).expected).toBeLessThan(before.expected);
       await tallyIsTrue(page);
-      await page.locator('.toast.on .toast-undo').click();
+      await page.locator('[data-done] button', { hasText: 'Undo' }).click();
       await expect.poll(() => skips(page)).toEqual([]);
       await expect(key).toHaveAttribute('aria-pressed', 'false');
       expect((await figures(page)).expected).toBe(before.expected);
@@ -62,7 +63,7 @@ for (const vp of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
       const key = page.locator(LINE).first().locator('.neu-wq-way[data-way^="vendor-"]').first();
       await expect(key).not.toHaveAttribute('aria-pressed', /.*/);
       await key.scrollIntoViewIfNeeded(); await key.click();
-      await expect(page.getByText('Sam Example Photo').last()).toBeVisible();
+      await expect(page.locator('[data-vaction="send-details"]')).toContainText('Sam Example Photo');
       expect(await skips(page)).toEqual([]);
     });
   });
