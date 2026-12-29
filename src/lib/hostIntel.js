@@ -12,6 +12,8 @@
 // { eventId, date, estimate, actual } (+ optional string label for named lists). Nothing here
 // accepts or retains a guest name, address, or per-guest datum.
 
+import { guestCountIsConfirmed } from './guestCountFor';
+
 const MAX_OBS = 8;          // keep only the last N observations per rollup
 const STALE_MONTHS = 18;    // observations older than this stop counting toward confidence
 const ATTENDANCE_CLAMP = 0.25; // P4 R1 — attendance memory may move the plan-to count at most ±25%
@@ -342,6 +344,7 @@ export function attendanceAdjustment(profile, event, asOf) {
   };
   if (!planned) return base;
   if (ev.intelAttendanceReverted) return base;           // host kept their own number for this event
+  if (!guestCountIsConfirmed(ev)) return base;           // a typical count is not one she gave (audit G5)
   if (!r.applicable || num(r.ratio) == null) return base; // gate: Medium+ confidence AND stability
 
   const lo = 1 - ATTENDANCE_CLAMP, hi = 1 + ATTENDANCE_CLAMP;

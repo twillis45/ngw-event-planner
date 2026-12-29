@@ -20,6 +20,7 @@ import { isVendorConfirmed, hiredVendors, isReconfirmable } from './workstreams'
 import { openSteps, lateAndDueNowWords } from './openSteps';
 import { mayBeOutdoors } from './placeIntelligence';
 import { daysUntil } from './dates';
+import { coiHoldsStep } from './vendorIntelligence';
 import { byGuestMode } from './guestMode';
 
 const daysTo = (dateStr, now = new Date()) => {
@@ -109,7 +110,7 @@ export function buildDayBeforePlan(event, now = new Date(), forecast = null) {
   const vendorGaps = vendors.filter(v =>
     !isVendorConfirmed(v)
     || (Number(v.depositAmt) > 0 && v.depositPaid !== true)
-    || v.coiStatus === 'required'
+    || (v.coiStatus === 'required' && coiHoldsStep(v, ev))
     || !String(v.arrivalTime || '').trim()
     // THE RECONFIRM IS PART OF READY (owner screenshot 12/11/2026, "Does this
     // match real status"): the day before sits inside the 72-hour reconfirm

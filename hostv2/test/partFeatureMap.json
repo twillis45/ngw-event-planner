@@ -687,14 +687,14 @@
    "id": "engine-food-estimate",
    "part": "food",
    "home": "engine",
-   "where": "The estimate line keeps all in, per head, guests and seating & gear, with 'How we got this'",
+   "where": "The estimate line keeps per head and guests, with 'How we got this'; gear still needed has its own line",
    "anchor": {
-    "file": "src/HostShellV2.jsx",
-    "contains": "perHeadLine(allInTotal(foodPlan, capacity).low"
+    "file": "../src/lib/planCosts.js",
+    "contains": "high > 0 ? perHeadLine(low, high, event, fmt)"
    },
    "reach": {
     "file": "src/PartsKitV2.jsx",
-    "contains": "perHeadLine(est.low, est.high, event, usd)"
+    "contains": "foodTotalReading({ event, foodPlan: fp"
    }
   },
   {

@@ -14,6 +14,18 @@
 set -u
 OUT=${KNOWN_RED_OUT:-$(mktemp -d)}
 mkdir -p "$OUT"
+# PREFLIGHT FIRST (item 16): the mechanical rules, on what this branch adds to the preview. PREFLIGHT_BASE names another
+# starting commit; PREFLIGHT_ALLOW names the list of approved exceptions. GitHub's shallow checkout has no preview to
+# compare with, so it says it skipped; a checkout on a person's machine with no preview stops.
+BASE=${PREFLIGHT_BASE:-$(git merge-base HEAD origin/neu-preview 2>/dev/null)}
+if [ -z "$BASE" ]; then
+  if [ -n "${GITHUB_ACTIONS:-}" ]; then echo "preflight skipped: this checkout has no preview to compare with"
+  else echo "STOP: PREFLIGHT FAILED: no origin/neu-preview to compare with (fetch it, or set PREFLIGHT_BASE)"; exit 1; fi
+elif [ -z "${PREFLIGHT_BASE:-}" ] && [ "$BASE" = "$(git rev-parse HEAD)" ]; then
+  echo "preflight skipped: nothing here over the preview"
+else
+  node ../scripts/preflight.mjs --base "$BASE" ${PREFLIGHT_ALLOW:+--allow "$PREFLIGHT_ALLOW"} || { echo "STOP: PREFLIGHT FAILED (not pushed)"; exit 1; }
+fi
 npx vitest run ${KNOWN_RED_TARGET:-test} --reporter=json --outputFile="$OUT/vitest.json" > "$OUT/vitest.log" 2>&1
 [ -s "$OUT/vitest.json" ] || { echo "STOP: KNOWN-RED STEP: vitest wrote no report (see $OUT/vitest.log)"; exit 1; }
 # The solo rerun gets a 60 s test timeout: it asks "is it wrong?", not "is it fast?", and other work on a shared machine can still slow it.

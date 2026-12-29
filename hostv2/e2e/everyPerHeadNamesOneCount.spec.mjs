@@ -57,7 +57,7 @@ for (const [w, h] of VIEWPORTS) {
       await expect(lead).toContainText('a head');
       const foodPage = await lead.innerText();
       await toFoodSheet(page);
-      const sheetLine = page.locator('.sheet').last().getByText(/estimate, all in ·/).first();
+      const sheetLine = page.locator('.sheet').last().getByText(/estimate for your list ·/).first();
       await expect(sheetLine).toContainText('a head');
       const foodSheet = await sheetLine.innerText();
       await page.keyboard.press('Escape');

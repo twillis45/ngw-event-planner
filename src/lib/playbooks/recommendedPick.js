@@ -48,6 +48,22 @@
 /** Comparison operators a `when` clause may use. Anything else is a defect. */
 export const OPERATORS = Object.freeze(['gte', 'lte', 'gt', 'lt', 'eq', 'in', 'not']);
 
+/**
+ * A DEFAULT THAT NAMES A DATED OCCASION IS ONLY RECOMMENDED ON ITS DATE (batch 2 item 13): a December 27 watch party
+ * was told "Go with Super Bowl". The authored `default` still shapes the plan's content; `defaultOnlyOn` only decides
+ * whether it is offered as our pick. An unknown date offers nothing.
+ */
+const OCCASION_DATES = Object.freeze({
+  // The second Sunday of February (the NFL's calendar since the 2021 season).
+  'super-bowl-sunday': (d) => d.getUTCMonth() === 1 && d.getUTCDay() === 0 && d.getUTCDate() >= 8 && d.getUTCDate() <= 14,
+});
+export function defaultIsOffered(decision, date) {
+  const key = decision && decision.defaultOnlyOn;
+  if (!key) return true;
+  const d = new Date(String(date || '').slice(0, 10) + 'T00:00:00Z');
+  return !!OCCASION_DATES[key] && !Number.isNaN(d.getTime()) && OCCASION_DATES[key](d);
+}
+
 /** The facts a rule may read. Each is `{ value, known }` — never a bare value. */
 export const FACT_KEYS = Object.freeze([
   'guests', 'budget', 'daysOut', 'venueKind', 'isDestination', 'overnight',

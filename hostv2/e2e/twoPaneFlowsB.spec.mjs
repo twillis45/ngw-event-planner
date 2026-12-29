@@ -208,10 +208,12 @@ for (const vp of VIEWPORTS) {
       const strip = await rect(page.locator('.gk-part[data-beside] .neu-hr-strip').first());
       expect(strip.top - l.top, 'no dead band above the page').toBeLessThanOrEqual(TOK.space.pad * 3);
       // the status ladder (the vendor's own, from the plan) is in the right plate: five steps, the vendor's own step stands
+      // the card is the vendor the page's step is about: Fired Up BBQ, whose deposit is owed (merely recommended insurance no longer leads; batch 2 item 21, owner 12/29/2026)
+      await expect(card.locator('.vcard.open')).toContainText('Fired Up BBQ');
       await card.locator('[data-vtabkey="status"]').click();
       const steps = card.locator('.vc-statuspick .vc-pill');
       await expect(steps).toHaveCount(5);
-      await expect(steps.filter({ hasText: 'Deposit paid' })).toHaveAttribute('aria-pressed', 'true');
+      await expect(card.locator('.vc-statuspick .vc-pill[aria-pressed="true"]')).toHaveText(['Agreed']);
       expect((await rect(steps.first())).left, 'the ladder is in the card, right of the page').toBeGreaterThan(l.right);
       await noSideScroll(page);
       await shot(page, vp, 'hiring');

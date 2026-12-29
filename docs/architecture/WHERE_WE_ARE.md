@@ -1,5 +1,9 @@
 # Where We Are -- live status board
 
+## December 29, 2026: batches 1 and 2 are on preview
+
+Preview is `cbe2829f1`; the live site's branch, `main`, is `8dca0a042` from December 26. Since then preview has taken the rain alert, the iPad turn and tall-iPad fixes, support for older Safari, the chosen-button glow, check marks only where several can be chosen, and the pass that says each thing once. Batch 2 reached preview with no What's new entry. The batch 2 engine fixes are built (`ci/wip/batch2-engine`) and not on preview. Details: `handoff/2026-12-29-batch2-lane-b.md`.
+
 ## December 21, 2026 (2:30 PM EST) — the sort so far, and the wide-window Hiring fix
 
 Preview is at `f027b48dc` or later; fast tier only, not the full browser suite. Landed: `cdbce1700` (two stale specs given the venue the app now asks for) and `b55948d86` (Hiring above the 1680 px stage cap: the vendor card was placed in window coordinates inside the centered stage, 40 to 574 px wide against a 622 px list plate; one `--bx-off` value fixes it; three new cells at 1728, 2000 and 2560). Checks run 50849232308 finished with all 36 shards failed (1,622 failing cells, 1,539 unlisted, 112 files). Every regression found so far is a stale spec from the 12/19 to 12/20 venue commits, not a product bug. Open: `planListsMatch` (6 stale cells; 5 light-only ink cells unexplained) and `whereThisVendorStands`. The desktop-only chunked sort is on its baseline side; 12 files fail in CI only in non-desktop projects, so a non-desktop pass follows. Hiring after Done and the Risks headline repeat are design items with builders; the freeze is still on. Detail: `handoff/2026-12-21-neu-sort-and-hiring-wide.md`.

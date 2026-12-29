@@ -123,7 +123,7 @@ test('?parts=old · the host replies and can block; with no opt-in the page clai
   const section = page.locator('[data-host-questions]');
   await section.getByRole('button', { name: 'Answer Ana' }).click();
   await expect(section.locator('.guest-msg')).toContainText('Is there parking nearby?');
-  await expect(section.locator('[data-reply-email]')).toHaveText('It shows on Ana’s invite. Ana didn’t ask for email.');
+  await expect(section.locator('[data-reply-email]')).toHaveText('It shows on Ana’s invite. Ana won’t get an email.');
   const box = section.getByRole('textbox', { name: 'Your reply to Ana Ruiz' });
   await box.fill('Street parking on Pine — the lot fills up by 4.');
   await section.getByRole('button', { name: 'Send reply' }).click();
@@ -260,7 +260,7 @@ test('the default path · the host replies and can block; with no opt-in the pag
   await home(page);
   const sheet = await openAna(page, await kitQuestions(page));
   await expect(sheet.locator('[data-thread-open]')).toContainText('Is there parking nearby?');
-  await expect(sheet.locator('[data-reply-email]')).toHaveText('It shows on Ana’s invite. Ana didn’t ask for email.');
+  await expect(sheet.locator('[data-reply-email]')).toHaveText('It shows on Ana’s invite. Ana won’t get an email.');
   await sheet.getByRole('textbox', { name: 'Your reply to Ana Ruiz' }).fill('Street parking on Pine — the lot fills up by 4.');
   await sheet.locator('[data-reply-send]').click();
   await expect(sheet.locator('[data-reply-status]')).toHaveText('Sent — it shows on Ana’s invite.');

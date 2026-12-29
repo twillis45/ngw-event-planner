@@ -28,6 +28,7 @@ import { landingStage } from '@app/lib/landingStage';
 import { heardRows, dayQuestion } from './createRows.js';
 import { Glyph } from './glyphs';
 import { speechCtor, MIC_DEBUG, micCheckLine } from '@app/lib/voiceInput';
+import { MONEY_HINT, typedMoney } from '@app/lib/vendorMoney';
 
 // A row's editor opens in place, and on a short phone that is behind the pinned
 // "Put my plan together" bar (owner review 12/10/2026: 360x640, editor at 451 to
@@ -54,6 +55,7 @@ export default function CreatePage({ c }) {
     QUICK_TYPES, TYPE_GROUPS, dayAnswer, answerDay,
   } = c;
   const [micLine, setMicLine] = useState('');
+  const [ownBudget, setOwnBudget] = useState(null);   // what she typed in the budget box, shown as typed
   useEffect(() => { if (MIC_DEBUG) micCheckLine(micLast).then(setMicLine); }, [micLast, listening]);
   const empty = smartText.trim() === '';
   const blocked = !!effDate && dstatC.blocking;
@@ -220,13 +222,14 @@ export default function CreatePage({ c }) {
               amount={optsC.length === 3 ? fmtC(n) : null}
               selected={effBudget === n}
               pick={optsC.length === 3 && idx === 1}
-              onClick={() => { setFBudget(n); setCreateEdit(null); }}
+              onClick={() => { setOwnBudget(null); setFBudget(n); setCreateEdit(null); }}
               ariaLabel={(optsC.length === 3 ? LABELS_C[idx] + ' ' : '') + fmtC(n)} />
           ))}
-          <input className="field" type="number" min="0" placeholder="Your own number"
-            value={fBudget ?? (parsed.budget ?? '')}
-            onChange={e => setFBudget(e.target.value === '' ? null : Math.max(0, parseInt(e.target.value, 10) || 0))}
+          <input className="field" type="text" inputMode="decimal" autoComplete="off" placeholder="Your own number"
+            value={ownBudget ?? fBudget ?? (parsed.budget ?? '')}
+            onChange={e => { const v = e.target.value; const n = typedMoney(v); setOwnBudget(v); setFBudget(n === '' || n === null ? null : Math.round(n)); }}
             aria-label="Total budget" />
+          {ownBudget != null && typedMoney(ownBudget) === null ? <p className="grounding create-flush" role="alert">{MONEY_HINT}</p> : null}
           {estC && (
             <p className="grounding create-flush">
               For {effGuests} at a {String(effType).toLowerCase()}: lean runs about {fmtC(estC.lowTotal)}, all-out about {fmtC(estC.highTotal)}.{estC.destinationAdjusted ? ' These ranges run wider because guests are traveling in.' : estC.nightsAdjusted ? ' Food and drinks for the extra days are in these numbers.' : (effEndDate ? ' That prices the main day — a multi-day stretch adds food and drinks for each extra day.' : '')}

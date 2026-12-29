@@ -26,6 +26,9 @@ const PASSSIGNIN_PORT = Number(process.env.PW_PASSSIGNIN_PORT || 5288);
 // Specs whose every test calls setViewportSize (or a boot() helper that does).
 // See the note above `projects` for why this is per-test, not per-file.
 const SELF_PINNED = [
+  // Its own viewports, 390x844 and 1194x834 (the food total is the shopping list; owner 12/29/2026 "Yes mock up").
+  '**/theFoodTotalIsTheList.spec.mjs',
+  '**/aCommaPriceIsRefused.spec.mjs', // its own viewports, 390x844 and 1194x834 (one money reader; 12/29/2026)
   '**/aTickIsRoundWithNoBox.spec.mjs', // its own viewports, 390x844 and 1194x834 (a tick is not a chosen key; 12/29/2026)
   '**/aRowOfKeysKeepsItsMarksLevel.spec.mjs', // its own viewports, 188 to 3440 (keys in a row keep their marks level; 12/28/2026)
   // Its own viewports, 390x844 to 1440x900, flat and depth (one title, one Settings and help, no ☰ beside the sidebar; owner 12/28/2026).
@@ -180,7 +183,7 @@ const SELF_PINNED = [
   '**/theCalendarHasALegend.spec.mjs',
   '**/theEventDayFitsItsMarks.spec.mjs',   // its own four viewports, light and dark (the event day's outline and its marks, owner 12/15/2026 12:55)
   // Its own viewports, 1440x900 and 390x844, light and dark (every status dot is a dome drawn from one recipe: tile dots, the lit key's bead, legend swatches, plate marks, the Calendar's key; ?neu=1, owner 12/15/2026).
-  '**/everyStatusDotIsADome.spec.mjs',
+  '**/everyStatusMarkIsCarved.spec.mjs',
   // Its own viewports, 390x844, 820x1180 and 1440x900, dark and light (motion round 1: one page-transition recipe, press on tiles, reduced motion; owner 12/15/2026 19:12).
   '**/pageTransitionsAreOneRecipe.spec.mjs',
   '**/motionR1Audit.spec.mjs',

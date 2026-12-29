@@ -25,7 +25,8 @@ import { dark as steelPalette } from '@app/theme/palette';
 // shows exactly what the host's plan says.
 export const LS_PATCH = id => 'ngw-hostv2-patch-' + id;
 
-// The legacy single created-event slot.
+// The old single created-event slot. Only the guest invite (InviteV2) still reads it: the host shell
+// loads the multi-event store (LS_CUSTOMS, eventPool.js loadCustomEvents).
 export const LS_CUSTOM = 'ngw-hostv2-custom-event';
 
 // Real public-domain artwork marks — the same image at every size (never

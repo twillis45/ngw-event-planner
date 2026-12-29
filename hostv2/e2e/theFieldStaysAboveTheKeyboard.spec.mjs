@@ -182,3 +182,78 @@ test('focus alone, or a browser bar sliding in, is not a keyboard; the keyboard 
     expect(await field.evaluate((e) => e === document.activeElement), 'still focused').toBe(true);
   } finally { await ctx.close(); }
 });
+
+// ── A SHEET OVER THE LIST TAKES THE WHOLE PHONE (12/29/2026) ─────────────────
+// The item sheet kept its 112px top offset with the keyboard up: the field sat
+// behind Skip / Got it, and the list's Done showed above the sheet's own. With
+// the keyboard up the sheet starts at the top and the field is whole.
+const ANDROID = { name: '412x915 touch', w: 412, h: 915, touch: true, mobile: true };
+const UP = [[ANDROID, 341], [SMALL, 285]];
+
+async function sheetStaysUp(page, vp, mode, visible, field) {
+  await field.focus();
+  await keyboard(page, vp, mode, visible);
+  expect.soft(await seen(field, visible), 'the field').toBe('');
+  expect(await page.locator('[data-shop-item-sheet]').evaluate((e) => e.getBoundingClientRect().top), 'the sheet top').toBeLessThanOrEqual(0.5);
+}
+
+const ITEM_FIELDS = {
+  'what you paid': '.fo-paid',
+  'price you found': 'input[name="found"]',
+  amount: '.ni-qty-edit input',
+};
+async function openItem(page, what) {
+  await section('Food & supplies')(page);
+  await page.locator('[data-parts-kit="food"] [data-part-rows="groups"] [data-row]').first().click();
+  await page.locator('.sheet[role="dialog"]:not([data-shop-item-sheet]) .frow.food-row').nth(1).getByRole('button', { name: /^Open / }).first().click();
+  // a sheet over the list up to 1023 wide; open in its own row from 1024
+  const sheet = page.locator('[data-shop-item-sheet], [data-food-open]').first();
+  await expect(sheet).toBeVisible();
+  if (what === 'amount') await sheet.locator('[data-qty-edit]').click();
+  await page.waitForTimeout(600);
+  return sheet;
+}
+for (const [vp, visible] of UP) for (const mode of ['resize', 'overlay']) for (const [what, field] of Object.entries(ITEM_FIELDS)) {
+  test(`item sheet ${vp.w} → ${visible} ${mode}: ${what}`, async ({ browser }) => {
+    test.setTimeout(120_000);
+    const { ctx, page } = await start(browser, vp);
+    try {
+      const sheet = await openItem(page, what);
+      await sheetStaysUp(page, vp, mode, visible, sheet.locator(field));
+    } finally { await ctx.close(); }
+  });
+}
+
+// The same item on an iPad, upright (a centered panel) and sideways (open in its row, no sheet): the field is whole there too.
+const IPAD = { name: '820x1180 touch', w: 820, h: 1180, touch: true, mobile: true };
+const PADS = [[IPAD, 760], [TABLET, 420]];
+for (const [vp, visible] of PADS) for (const mode of ['resize', 'overlay']) for (const [what, field] of Object.entries(ITEM_FIELDS)) {
+  test(`item sheet iPad ${vp.w} → ${visible} ${mode}: ${what}`, async ({ browser }) => {
+    test.setTimeout(120_000);
+    const { ctx, page } = await start(browser, vp);
+    try {
+      const sheet = await openItem(page, what);
+      const box = sheet.locator(field);
+      await box.focus();
+      await keyboard(page, vp, mode, visible);
+      expect(await seen(box, visible), 'the field').toBe('');
+    } finally { await ctx.close(); }
+  });
+}
+
+// The same sheet on Hiring: the box her vendor's reply is pasted into (the seed and door of hiringDepositConfirmedPaste HR10).
+const TENT = { id: 'v1', name: 'Party Rentals', category: 'Tent / canopy + chairs', status: 'Booked', coiWaived: true, cost: 320, depositAmt: 100, depositPaid: false, arrivalTime: '12:00', email: 'hello@partyrentals.example', phone: '3015550101' };
+for (const [vp, visible] of UP) for (const mode of ['resize', 'overlay']) {
+  test(`paste sheet ${vp.w} → ${visible} ${mode}: their email or text`, async ({ browser }) => {
+    test.setTimeout(120_000);
+    const { ctx, page } = await start(browser, vp, PLAN({ vendors: [TENT] }));
+    try {
+      await section('People you’re hiring')(page);
+      await page.locator('[data-parts-kit="vendors"]').first().getByRole('button', { name: /Paste their email or text/ }).click();
+      const box = page.locator('[data-shop-item-sheet] [data-hr-paste-text]');
+      await expect(box).toBeVisible();
+      await page.waitForTimeout(600);
+      await sheetStaysUp(page, vp, mode, visible, box);
+    } finally { await ctx.close(); }
+  });
+}

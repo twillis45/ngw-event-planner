@@ -12,7 +12,7 @@
 // throw, so this page never says "Sent" for a question the server refused.
 import { useEffect, useState } from 'react';
 import {
-  isGuestMessagesApiConfigured, fetchMyGuestThread, askHost, setGuestEmail, deleteMyGuestThread,
+  isGuestMessagesApiConfigured, fetchMyGuestThread, askHost, setGuestEmail, emailSavedLine, deleteMyGuestThread,
 } from '@app/lib/api/guestMessages';
 import { rsvpIdempotencyKey, existingRsvpKey } from '@app/lib/api/rsvp';
 import { isMalformedEmail, cleanEmail } from '@app/lib/contactFormat';
@@ -96,7 +96,7 @@ export default function GuestAskV2({ code, eventKey, hostName, guestName }) {
     try {
       await saveEmail(rsvpIdempotencyKey(eventKey));
       setThread((t) => ({ ...t, email: email.trim() || null, email_opt_in: optIn && Boolean(email.trim()) }));
-      setNote('Saved.');
+      setNote(emailSavedLine(optIn && Boolean(email.trim())));
     } catch { setErr('That didn’t save. Check your connection and try again.'); }
     finally { setBusy(false); }
   };

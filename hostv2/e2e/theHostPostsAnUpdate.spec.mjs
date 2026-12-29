@@ -108,7 +108,7 @@ test('?parts=old · with nobody asking for email, one tap posts and the page say
   await boot(page);
   const calls = await serveHost(page, { emailGuests: 0 });
   const box = await openGuestList(page);
-  await expect(box.locator('[data-updates-reach]')).toHaveText('It shows on every guest’s invite. No guest has asked for email yet, so nobody is emailed.');
+  await expect(box.locator('[data-updates-reach]')).toHaveText('It shows on every guest’s invite. Nobody will be emailed.');
   await box.getByRole('textbox', { name: 'Your update to every guest' }).fill('Bring a chair.');
   await box.locator('[data-update-post]').click();
   await expect(box.locator('[data-update-status]')).toHaveText('Posted — it’s on every invite.');
@@ -231,7 +231,7 @@ test('the default path: with nobody asking for email, one tap posts and says nob
   await boot(page);
   const calls = await serveHost(page, { emailGuests: 0 });
   const box = await openKitUpdates(page);
-  await expect(box.locator('[data-updates-reach]')).toHaveText('It shows on every guest’s invite. No guest has asked for email yet, so nobody is emailed.');
+  await expect(box.locator('[data-updates-reach]')).toHaveText('It shows on every guest’s invite. Nobody will be emailed.');
   await box.getByRole('textbox', { name: 'The news for every guest' }).fill('Bring a chair.');
   await box.locator('[data-update-post]').click();
   await expect(box.locator('[data-update-status]')).toHaveText('Posted — it’s on every invite.');

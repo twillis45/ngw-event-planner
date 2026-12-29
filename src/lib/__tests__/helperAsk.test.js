@@ -13,6 +13,7 @@
 // "I can't") instead of "tap to say yes"; the place is the venue's one line, so
 // the street is said once.
 import { draftHelperMessage, helperAllergyNote } from '../doItForMe';
+import { ALLERGY_TAGS } from '../dietRows';
 
 const URL = 'https://example.test/hostv2/?helper=abcdefghij1234567890xy';
 
@@ -107,6 +108,15 @@ describe('the allergy note', () => {
     expect(helperAllergyNote({ dietCounts: { Shellfish: 2 } })).toBe('keep it shellfish-free, guests are allergic');
     expect(helperAllergyNote({ guests: [{ allergens: ['Sesame'] }, { allergens: ['Egg'] }] }))
       .toBe('keep it egg-free and sesame-free, guests are allergic');
+  });
+
+  test('every allergy the host can count or type is said (audit 12/19, G9)', () => {
+    expect(helperAllergyNote({ dietCounts: { 'Fish allergy': 1, 'Sesame allergy': 1, 'Milk allergy': 1 } }))
+      .toBe('keep it dairy-free, fish-free, and sesame-free, guests are allergic');
+    for (const tag of ALLERGY_TAGS.filter((t) => t !== 'Gluten-free')) {
+      expect(helperAllergyNote({ guests: [{ allergens: [tag] }] })).toMatch(/a guest is allergic$/);
+    }
+    expect(helperAllergyNote({ guests: [{ allergens: ['Dairy'] }] })).toBe('keep it dairy-free, a guest is allergic');
   });
 });
 
