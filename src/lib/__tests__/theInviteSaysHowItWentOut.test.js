@@ -107,6 +107,6 @@ describe('out only because a guest answered', () => {
     const p = guestPathState(ev);
     expect(p.sent).toBe(true);
     const step = guestPath(p).steps.find((x) => x.k === 'invite');
-    expect(step.val).not.toMatch(/link|shared|sent/i);
+    expect(step.val).toBe('Not marked sent');   // approved words, 12/29/2026
   });
 });

@@ -39,6 +39,27 @@ for (const vp of [[390, 844], [1194, 834]]) {
     await expect.poll(async () => Object.values((await saved(page)).foodLocked || {})).toEqual([12.5]);
   });
 
+  // The box saves after a pause, so "12", a pause, then ",50" had already kept $12 (review, 12/29/2026). Refused: the line is as it was.
+  for (const where of ['row', 'opened item']) {
+    test(`${vp[0]} · ${where}: a pause in the middle of a comma price keeps nothing`, async ({ page }) => {
+      await boot(page, vp);
+      const sheet = page.locator('.sheet[role="dialog"]').last();
+      let paid = sheet.locator('[data-row-paid]').first();
+      if (where === 'opened item') {
+        await sheet.locator('.frow.food-row').first().getByRole('button', { name: /^Open / }).click();
+        paid = page.locator('[data-shop-item-sheet] .fo-paid, [data-food-open] .fo-paid').first();
+      }
+      await paid.click();
+      await paid.pressSequentially('12');
+      await expect.poll(async () => Object.values((await saved(page)).foodLocked || {})).toEqual([12]);
+      await paid.pressSequentially(',50');
+      await paid.blur();
+      await expect(said(page)).toBeVisible();
+      await expect(paid).toHaveValue('12,50');
+      await expect.poll(async () => { const e = await saved(page); return [e.foodLocked, e.foodReal, e.foodGot, e.foodPaidQty].flatMap((m) => Object.keys(m || {})); }).toEqual([]);
+    });
+  }
+
   test(`${vp[0]} · an added item's cost refuses a comma and adds nothing`, async ({ page }) => {
     await boot(page, vp);
     const sheet = page.locator('.sheet[role="dialog"]').last();

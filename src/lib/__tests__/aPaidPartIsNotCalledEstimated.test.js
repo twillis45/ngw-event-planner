@@ -18,6 +18,11 @@ test('a part paid in full is not tagged estimated; the tagged parts’ estimates
   expect(p.plain).toContain('$94 of that is estimated');
 });
 
+test('each row’s tag says how much of it is still ours to guess (approved words, 12/29/2026)', () => {
+  const tags = Object.fromEntries(budgetOverPanel({ planned: 200, spend }).parts.map((x) => [x.label, x.tag]));
+  expect(tags).toEqual({ Food: '', Drinks: '$40 still estimated', Supplies: 'estimated' });
+});
+
 test('the engine’s own figure is the same reading, part by part', () => {
   const event = { type: 'Brunch', date: '2027-03-06', guestMode: 'count', guestCount: 12, guestEstimate: 12, guests: [], budget: [], vendors: [], totalBudget: 100 };
   const first = hostSpending(event);

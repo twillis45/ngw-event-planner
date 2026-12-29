@@ -38,6 +38,8 @@ const seed = async (page, ids, bought, paid) => {
 // Each state: how many lines are ticked and typed, and what the sentence and the figure must be.
 const STATES = {
   'nothing bought': { bought: () => 0, paid: () => 0, words: /estimate for your list · \$[\d,]+(?:–\$[\d,]+)? a head · 12 guests/i, fig: /^\$/ },
+  // ticked, no price typed: she has paid nothing, so it is still our estimate for the list
+  'ticked, none priced': { bought: () => 4, paid: () => 0, words: /estimate for your list · \$[\d,]+(?:–\$[\d,]+)? a head · 12 guests/i, fig: /^\$/ },
   'partly bought': { bought: () => 4, paid: () => 2, words: /what you’ve paid plus our estimate for the rest · \$[\d,]+(?:–\$[\d,]+)? a head · 12 guests/i, fig: /^\$/ },
   'all bought and priced': { bought: (k) => k, paid: (k) => k, words: /paid for everything on your list · \$[\d,]+ a head · 12 guests/i, fig: /^\$[\d,.]+$/ },
   'all bought, some not priced': { bought: (k) => k, paid: () => 2, words: /everything’s bought · \$18\.50 paid, about \$[\d,]+ is our estimate/i, fig: /^About \$[\d,]+$/ },
