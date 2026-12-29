@@ -119,7 +119,7 @@ export const collect = (extra = []) => {
   for (const x of extra) for (const el of document.querySelectorAll(x.sel)) if (vis(el)) push(x.kind, x.state, el, x.pseudo);
   const tok = {}; for (const k of ['done', 'needs', 'late', 'now']) { const p = document.createElement('i'); p.style.cssText = 'position:fixed;background:var(--neu-status-' + (k === 'late' ? 'needs' : k) + ')'; document.body.appendChild(p); tok[k] = getComputedStyle(p).backgroundColor; p.remove(); }
   // what each state's face and carve compute to on this page, so a mark is compared with the recipe and not with a copy of it
-  const ref = {}; for (const k of ['done', 'needs', 'late', 'now', 'open']) { const p = document.createElement('i'); p.style.cssText = `position:fixed;background-image:var(--neu-dot-${k}-face);box-shadow:var(--neu-dot-${k}-shadow)`; document.body.appendChild(p); const c = getComputedStyle(p); ref[k] = { face: c.backgroundImage, shadow: c.boxShadow }; p.remove(); }
+  const ref = {}; for (const k of ['done', 'needs', 'late', 'now', 'open']) { const p = document.createElement('i'); p.style.cssText = `position:fixed;background-image:var(--neu-dot-${k}-face);box-shadow:var(--neu-dot-${k === 'late' ? 'needs' : k}-shadow)`; document.body.appendChild(p); const c = getComputedStyle(p); ref[k] = { face: c.backgroundImage, shadow: c.boxShadow }; p.remove(); }
   const cs = getComputedStyle(document.querySelector('[data-neu]'));
   return { dots: out, tok, ref, size: parseFloat(cs.getPropertyValue('--neu-dot-mark-size')), minDelta: parseFloat(cs.getPropertyValue('--neu-dot-min-delta')) };
 };

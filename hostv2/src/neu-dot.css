@@ -340,7 +340,7 @@ html[data-status-ink-text~="next"] [data-neu][data-neu][data-neu][data-neu] .boa
 [data-neu][data-neu][data-neu][data-neu] .neu-late-fold::before,
 [data-neu][data-neu][data-neu][data-neu] [data-today-group="late"] > .cal-group-label::before,
 [data-neu][data-neu][data-neu][data-neu] .fstat-v[data-status="overdue"]::before,
-[data-neu][data-neu][data-neu][data-neu] [data-overdue-here] > div:first-child::before{ background-color:var(--neu-dot-late) !important; background-image:var(--neu-dot-late-face) !important; box-shadow:var(--neu-dot-late-shadow) !important; }
+[data-neu][data-neu][data-neu][data-neu] [data-overdue-here] > div:first-child::before{ background-color:var(--neu-dot-needs) !important; background-image:var(--neu-dot-late-face) !important; box-shadow:var(--neu-dot-needs-shadow) !important; }
 [data-neu][data-neu][data-neu][data-neu] .yp-legend [data-yp-legend-dot="next"],
 [data-neu][data-neu][data-neu][data-neu] .neu-light.is-now:not(:is(.neu-af-cta, .neu-key.is-lit) > *),
 [data-neu][data-neu][data-neu][data-neu] .gk.gk-v2 .step .mark.s-now::before,
@@ -356,3 +356,5 @@ html[data-status-ink-text~="next"] [data-neu][data-neu][data-neu][data-neu] .boa
 [data-neu][data-neu][data-neu][data-neu] .reveal-stage .rv-snode[data-state="open"] .rv-sdot::after,
 [data-neu][data-neu][data-neu][data-neu] .nsp-state[data-state="neutral"]::before,
 [data-neu][data-neu][data-neu][data-neu] .srail-lg.is-open .srail-lgdot{ background-color:var(--neu-dot-open) !important; background-image:var(--neu-dot-open-face) !important; box-shadow:var(--neu-dot-open-shadow) !important; }
+/* A tile's mark sits in its corner, clear of the icon at the narrowest tile (360). */
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row::after{ top:calc(var(--neu-sp-gapTight) / 2) !important; right:calc(var(--neu-sp-gapTight) / 2) !important; }
