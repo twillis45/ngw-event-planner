@@ -189,7 +189,7 @@ test.describe('every existing capability', () => {
     const count = page.locator('[data-table-count]');
     const n0 = Number(await count.innerText());
     const result = page.locator('[data-seat-result]');
-    await expect(result).toHaveText(/^25 guests · (tables of \d+|about \d+ a table) · \d+ tables?$/);
+    await expect(result).toHaveText(/^25 guests · (tables of \d+|about \d+ a table) · \d+ tables? · (your number|our estimate)$/);
     await page.getByRole('button', { name: 'One table more' }).click();
     await expect.poll(async () => (await stored(page)).tables).toBe(n0 + 1);
     await expect(count, 'the count shown agrees with the stepper').toHaveText(String(n0 + 1));

@@ -28,6 +28,7 @@ import { partPathFor, pathStatus } from './partPathFor.js';
 import DoneCard, { neuIsOn } from './DoneCard.jsx';
 import { helperWord } from '@app/lib/helperResponsibility';
 import { tableCountBasis } from '@app/lib/seatingPlan';
+import { rowStatus } from '@app/lib/rowStatus';
 import { spaceDoneCopy } from './partDone.js';
 import './helpers.css';
 
@@ -253,8 +254,8 @@ export default function SpacePartPage({ event, capacity, engine, a, common, onBa
   const item = (r) => ({ id: 'g:' + r.key, r, label: cap(r.label),
     sub: r.helper && (r.confirmed || r.remaining > 0) ? r.helper : r.remaining === 0 ? '' : (r.verb ? cap(r.verb) + ' · ' : '') + 'Need ' + r.remaining,
     val: r.confirmed ? helperWord('confirmed') : r.remaining === 0 ? 'Covered' : r.helper ? helperWord('assigned') : est(r),
-    status: r.confirmed || r.remaining === 0 ? 'settled' : 'open' });   // settled is green (owner 11/24)
-  const loan = (r) => ({ id: 'b:' + r.id, loan: r, label: cap(r.what), sub: r.from ? 'from ' + r.from : 'not sure who', val: r.returned ? 'Back' : 'Not back', status: r.returned ? 'settled' : 'open' });
+    status: rowStatus({ settled: r.confirmed || r.remaining === 0 }) });   // settled is green (owner 11/24)
+  const loan = (r) => ({ id: 'b:' + r.id, loan: r, label: cap(r.what), sub: r.from ? 'from ' + r.from : 'not sure who', val: r.returned ? 'Back' : 'Not back', status: rowStatus({ settled: !!r.returned }) });
   const brought = g.brought.map(item); const toGet = g.toGet.map(item); const covered = g.covered.map(item);
   const borrowed = [...loans.filter((r) => !r.returned), ...loans.filter((r) => r.returned)].map(loan);
   const all = [...brought, ...toGet, ...covered, ...borrowed];

@@ -1,5 +1,6 @@
 // THE TABLE SIZE LINE, BACK ON WHO SITS WHERE (12/28/2026). The Space sheet's "N guests · tables of 8 · N tables" /
-// "about N a table" line went with that sheet; the words and the rule are the old ones, on the page that owns the count.
+// "about N a table" line went with that sheet; the words and the rule are the old ones, on the page that owns the count, and the
+// line says whose the count is ("your number" / "our estimate"), as Gear's row does.
 import { describe, test, expect } from 'vitest';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -18,13 +19,13 @@ const line = (event) => {
 
 describe('Who sits where says the table size beside the count', () => {
   test('no count of her own, no run of show’s: tables of 8, or about N a table', () => {
-    expect(line({ ...EV, type: 'Other' })).toBe('15 guests · tables of 8 · 2 tables');
+    expect(line({ ...EV, type: 'Other' })).toBe('15 guests · tables of 8 · 2 tables · our estimate');
   });
   test('her own count: about N a table', () => {
-    expect(line({ ...EV, tables: 3 })).toBe('15 guests · about 5 a table · 3 tables');
+    expect(line({ ...EV, tables: 3 })).toBe('15 guests · about 5 a table · 3 tables · your number');
   });
   test('one table reads in the singular', () => {
-    expect(line({ ...EV, tables: 1 })).toBe('15 guests · about 15 a table · 1 table');
+    expect(line({ ...EV, tables: 1 })).toBe('15 guests · about 15 a table · 1 table · your number');
   });
   test('a buffet has no table line', () => {
     expect(line({ ...EV, type: 'Dinner Party', foodChoices: { format: 'Buffet' } })).toBe(null);

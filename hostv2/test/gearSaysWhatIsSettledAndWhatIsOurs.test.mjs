@@ -36,6 +36,10 @@ describe('Gear rows', () => {
     expect(toget.length).toBeGreaterThan(0);
     for (const v of toget) expect(v.status).toBe('open');
   });
+  test('a loan that is back reads as settled, one still out as open', () => {
+    const out = render({ ...EV, borrowed: [{ id: 'b1', what: 'Coffee urn', from: 'Dee', returned: true }, { id: 'b2', what: 'Chairs', from: 'Ben' }] });
+    expect(vals(out, 'borrowed')).toEqual([{ status: 'open', text: 'Not back' }, { status: 'settled', text: 'Back' }]);
+  });
   test('the settled value is painted --ok', () => {
     const css = fs.readFileSync(new URL('../src/helpers.css', import.meta.url), 'utf8');
     expect(css).toMatch(/\.val\[data-status="settled"\]\s*\{\s*color:\s*var\(--ok\)/);

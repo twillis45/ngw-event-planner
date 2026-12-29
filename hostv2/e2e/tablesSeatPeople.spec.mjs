@@ -34,10 +34,10 @@ test('15 guests, no names: 2 tables, and the ± sets her own number', async ({ p
   const count = page.locator('[data-table-count]');
   await expect(count).toHaveText('2');
   const result = page.locator('[data-seat-result]');
-  await expect(result).toContainText('15 guests · tables of 8 · 2 tables');
+  await expect(result).toContainText('15 guests · tables of 8 · 2 tables · our estimate');
   await page.getByRole('button', { name: 'One table more' }).click();
   await expect(count).toHaveText('3');
-  await expect(result).toContainText('15 guests · about 5 a table · 3 tables');
+  await expect(result).toContainText('15 guests · about 5 a table · 3 tables · your number');
   await expect(page.locator('[data-table-basis]')).toContainText('Your number.');
   expect(await stored(page)).toBe(3);
 });

@@ -69,7 +69,7 @@ test('#18, part pages: Gear says the tables and routes to Who sits where; the ±
   await expect(seating).toBeVisible();
   await expect(seating.locator('h1.lt')).toHaveText('Who sits where');
   await expect(seating.getByRole('button', { name: 'One table more' })).toBeVisible();
-  await expect(seating.locator('[data-seat-result]')).toHaveText('60 guests · tables of 8 · 8 tables');
+  await expect(seating.locator('[data-seat-result]')).toHaveText('60 guests · tables of 8 · 8 tables · our estimate');
 });
 
 test('#62: at 1440 the money summary is as wide as the list beside it', async ({ page }) => {

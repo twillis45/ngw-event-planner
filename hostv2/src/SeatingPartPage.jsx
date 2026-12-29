@@ -59,7 +59,7 @@ export default function SeatingPartPage({ event, engine, a, common, onBack = nul
       const gc = guestCountFor(event).count;
       if (!gc || serviceStyle(event) === 'buffet') return null;
       const perTable = (basis === 'headcount' || basis === 'default') ? 'tables of 8' : 'about ' + Math.ceil(gc / n) + ' a table';
-      return gc + plural(gc, ' guest', ' guests') + ' · ' + perTable + ' · ' + n + plural(n, ' table', ' tables');
+      return gc + plural(gc, ' guest', ' guests') + ' · ' + perTable + ' · ' + n + plural(n, ' table', ' tables') + ' · ' + (basis === 'host' ? 'your number' : 'our estimate');
     } catch { return null; }
   })();
   const after = (<>
