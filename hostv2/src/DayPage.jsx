@@ -1335,7 +1335,7 @@ export default function DayPage(props) {
                               per the no-dingbat rule; rows without ids stay read-only. */}
                           {r.id ? (
                             <button type="button" className="mini" aria-label={'Move ' + String(r.segment || 'this moment')}
-                              style={{ touchAction: 'none', cursor: 'grab', padding: '4px 8px', minHeight: 0, lineHeight: 1 }} {...gripProps(r.id)}>
+                              style={{ touchAction: 'none', cursor: 'grab', padding: 'var(--sp-1) var(--sp-2)', minHeight: 0, lineHeight: 1 }} {...gripProps(r.id)}>
                               <Glyph name="grip" size={14} />
                             </button>
                           ) : null}

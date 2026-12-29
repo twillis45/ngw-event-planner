@@ -815,7 +815,7 @@
 [data-neu][data-neu] .frow.food-row.got{ box-shadow:var(--neu-press); }
 [data-neu][data-neu] .frow.food-row.got .f-name{ color:var(--neu-c-ink2); }
 [data-neu][data-neu] .frow.food-row.got .f-price .amt{ color:var(--neu-c-ink2); }
-[data-neu][data-neu] .food-row .fcheck, [data-neu][data-neu] .neu-vpd-mark{ display:flex; align-items:center; justify-content:center; width:26px; height:26px; border:0; border-radius:50%; background:var(--neu-c-page); box-shadow:var(--neu-carve); }
+[data-neu][data-neu] .food-row .fcheck, [data-neu][data-neu] .neu-vpd-mark{ display:flex; align-items:center; justify-content:center; width:var(--neu-sz-box); height:var(--neu-sz-box); border:0; border-radius:50%; background:var(--neu-c-page); box-shadow:var(--neu-carve); }
 [data-neu][data-neu] .frow.food-row.got .fcheck{ background:var(--neu-c-page); border-color:transparent; }
 [data-neu][data-neu] .food-row .fcheck::after{ display:none; }
 [data-neu][data-neu] .food-row[data-light="done"] .fcheck::before, [data-neu][data-neu] .food-row[data-light="needs"] .fcheck::before{ content:''; width:8px; height:8px; border-radius:50%; }
@@ -909,7 +909,7 @@
 [data-neu] .neu-live-row{ display:flex; align-items:center; gap:14px; min-height:56px; padding:8px 14px; border-radius:18px; background:var(--neu-c-well); box-shadow:var(--neu-carve); color:var(--neu-c-ink); }
 [data-neu] .neu-live-at{ flex:none; width:64px; font-size:12px; color:var(--neu-c-muted); font-variant-numeric:tabular-nums; }
 [data-neu] .neu-live-what{ flex:1; min-width:0; font-size:14px; line-height:1.35; }
-[data-neu] .neu-live-av{ flex:none; width:30px; height:30px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-style:normal; font-size:11px; font-weight:700; color:var(--neu-c-ink); background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); }
+[data-neu] .neu-live-av{ flex:none; width:30px; height:30px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-style:normal; font-size:11px; font-weight:700; color:var(--neu-c-ink2); background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); }
 [data-neu] .neu-live-more{ align-self:center; }
 [data-neu] .neu-live-back{ align-self:center; }
 /* BEHIND (canvas TD6): the count says how many are behind with the needs-you light; a late row says by how much. */

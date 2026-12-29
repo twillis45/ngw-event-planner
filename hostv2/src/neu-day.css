@@ -242,6 +242,8 @@
   [data-neu] .neu-live-side .neu-live-row{ padding-block:var(--neu-sp-gapRow); }
   [data-neu] .neu-live-side .neu-live-at{ width:auto; }
   [data-neu][data-neu] .neu-live-whole{ min-height:var(--neu-sz-tapMin); }
+  /* the dark face stands closer to the dots here: a dot's focus ring is drawn in, so its inner edge stays on the page (3:1) */
+  [data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu] .neu-live-now .neu-dial-dot:focus-visible{ outline-offset:var(--neu-sp-gapKey); }
 }
 /* THE SMALL FACE, from a 320px screen. Zoomed narrower than that the keys took the face's own width (71px at 195, its words cut): there the face keeps the
    whole width and the keys stand under it, as on the preview (12/29/2026). */
@@ -259,8 +261,6 @@
   [data-neu] .neu-live-now .neu-dial-hint:not([role="note"]){ position:absolute; left:0; bottom:0; width:1px; height:1px; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
   /* the smaller face: the name of who runs it keeps the width its initials took */
   [data-neu] .neu-live-now .neu-dial-av{ display:none; }
-  /* the smaller face stands closer to the ring: a dot's focus ring is drawn in, so its inner edge stays on the page and off the dark face (3:1) */
-  [data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu] .neu-live-now .neu-dial-dot:focus-visible{ outline-offset:2px; }
 }
 /* a narrow column (a small phone, a phone on its side beside the sidebar): the keys stand in the lower corners, clear of the hour numbers round the face */
 @media (min-width:320px) and (max-width:389.98px), (max-width:767.98px) and (orientation:landscape){
@@ -272,6 +272,7 @@
 [data-neu] .neu-live-now .neu-dial{ margin-bottom:var(--neu-sp-pad); }
 [data-neu][data-neu][data-neu] .neu-live-now .neu-dial-well :is(.neu-dial-who, .neu-dial-who-t){ white-space:normal; overflow:visible; text-overflow:clip; max-width:100%; text-align:center; }
 [data-neu] .neu-live-side .neu-live-row{ min-height:var(--neu-sz-tapMin); }
+[data-neu][data-neu] .neu-live-side .neu-live-av{ color:var(--neu-c-ink); }   /* initials this small: the second ink measured 4.38 in light */
 [data-neu] .neu-dial-name{ display:flex; flex-direction:column; gap:var(--neu-sp-gapRow); align-self:stretch; margin:0; text-align:center; text-wrap:balance; }
 [data-neu][data-neu][data-neu] .neu-dial-name .neu-dial-t{ display:block; overflow:visible; -webkit-line-clamp:unset; line-clamp:unset; font-size:var(--neu-ty-ask); font-weight:600; line-height:1.25; color:var(--neu-c-ink); }
 [data-neu] .neu-dial-t-sub{ font-size:var(--neu-ty-body); color:var(--neu-c-muted); }

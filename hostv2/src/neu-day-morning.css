@@ -24,4 +24,4 @@
 [data-neu] .neu-mo-row-t{ flex:1; min-width:0; }
 /* the one lit key stays on the first screen, above the places bar: pinned to the foot of the page. On a phone the page's own padding already keeps the
    bar's room (--neu-dock-reserve, neu-panel-top.css); asking for it here too held the key a bar's height up, over the last check (12/29/2026) */
-[data-neu] .neu-mo-foot{ position:sticky; bottom:var(--neu-sp-gap); margin-top:auto; padding-top:var(--neu-sp-gap); z-index:2; }
+[data-neu] .neu-mo-foot{ position:sticky; bottom:var(--neu-sp-gap); margin-top:auto; padding-top:var(--neu-sp-gap); z-index:var(--neu-z-plateRow); }
