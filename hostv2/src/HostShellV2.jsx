@@ -248,7 +248,7 @@ import { itemKind } from '@app/lib/itemKind';
 import { packsToCover, storeSearchTerm } from '@app/lib/knowledge/storeUnitMap';
 import { budgetFor, budgetTotal } from '@app/lib/budgetFor';
 import { guestCountNotice, guestCountFor, lockedHeadcount } from '@app/lib/guestCountFor';
-import { guestTally, rosterPeople } from '@app/lib/guestTally';
+import { guestTally, rosterPeople, reachedPatch } from '@app/lib/guestTally';
 import { bringRowFor } from '@app/lib/bringRows';
 import { plusOneCount, plusOneLabel } from '@app/lib/plusOneCount';
 import { serviceStyle } from '@app/lib/serviceStyle';
@@ -11554,7 +11554,7 @@ export default function HostShellV2() {
     const ask = sameGuestAskLine(event.guests, gs);
     // A guest who deleted her reply is said plainly, never folded into "replies came in".
     const gone = withdrawn ? (withdrawn === 1 ? 'A guest deleted their reply' : withdrawn + ' guests deleted their replies') + ', so their answers are off your list.' : '';
-    patchEvent({ guests: gs, kidsCount },
+    patchEvent({ guests: gs, kidsCount, ...reachedPatch(event, gs) },
       (n ? n + (n === 1 ? ' reply' : ' replies') + ' came in from your invite link' + (yesCount ? ' — ' + yesCount + ' yes' : '') + '. The count just updated.' + (gone ? ' ' : '') : '') + gone + ask,
       { noUndo: true, cloud: true, ...(ask ? { action: { label: 'Check', fn: () => setSheet({ kind: 'guests' }) } } : {}) }); // real replies arriving isn't a host edit to undo; they came from the account, so they go back to it
   };
@@ -31630,7 +31630,7 @@ export default function HostShellV2() {
                     return (
                       <div className="card" role="group" aria-label={'Is ' + row.name + ' ' + who.name + '?'} key={'same-' + row.id}>
                         <p className="grounding">A reply came in signed “{row.name}”. Is that {who.name}?</p>
-                        <button className="mini" onClick={() => { const gs = confirmSameGuest(event.guests, row.id); patchEvent({ guests: gs, kidsCount: kidsCountAfterRoster(event, gs) }, 'The reply is on ' + who.name + '’s row now.'); }}>Same person</button>{' '}
+                        <button className="mini" onClick={() => { const gs = confirmSameGuest(event.guests, row.id); patchEvent({ guests: gs, kidsCount: kidsCountAfterRoster(event, gs), ...reachedPatch(event, gs) }, 'The reply is on ' + who.name + '’s row now.'); }}>Same person</button>{' '}
                         <button className="mini" onClick={() => patchEvent({ guests: keepSeparateGuest(event.guests, row.id) }, row.name + ' stays on the list as a separate guest.')}>Different people</button>
                       </div>
                     );

@@ -46,6 +46,17 @@ export function listedPeople(guests) {
 }
 
 /**
+ * A full list stays full (item 23): taking someone off a list that had reached the typed count records it
+ * (listReachedCount), so the list is not read as short again and the food does not go back up. Spread into the
+ * patch that shrinks the list; {} otherwise. A count raised past the record reads as short again.
+ */
+export function reachedPatch(event, guests) {
+  const planned = Number(event && event.guestCount) || Number(event && event.guestEstimate) || 0;
+  const reached = planned > 0 && listedPeople(event.guests) >= planned && listedPeople(guests) < planned;
+  return reached ? { listReachedCount: planned } : {};
+}
+
+/**
  * Open seats: the planned count less the people on the list who haven't said no, never below zero. A "no"
  * frees its seat (owner, 12/28/2026: "yes open"). The one definition.
  */

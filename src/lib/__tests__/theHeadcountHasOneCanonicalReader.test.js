@@ -62,6 +62,7 @@ const NEED = {
 const READERS = Object.freeze({
   // ── Canonical authorities. Raw by definition; they are the floor. ─────────
   'src/lib/guestCountFor.js': { need: NEED.AUTHORITY, why: 'the resolution order itself: guestCount || guestEstimate || roster, plus whose it is' },
+  'src/lib/guestTally.js': { need: NEED.SIZING, why: 'reachedPatch compares the list with the typed count sizing uses, to record that a list reached it' },
   'src/lib/playbooks/index.js': { need: NEED.AUTHORITY, why: 'holds attendanceBand, guestCountOf and the food/supply sizing the rest of the app reads' },
 
   // ── Applicability. The value is never used as truth. ─────────────────────
