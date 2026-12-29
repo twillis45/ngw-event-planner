@@ -3521,6 +3521,20 @@ export default function HostShellV2() {
         </span>
       </button>
     );
+    // WHERE "GO WITH …" SHOWS, OUR PICK IS TOLD, NOT TAPPED (owner 12/28/2026, "Are they both buttons?"): the button is
+    // the one control for that act, so the card is a flat note: name, "our pick", its reason once.
+    const toldPick = () => {
+      const reason = proposedOpt.note || nd.proposed.why;
+      return (
+        <div className="decopt pick" role="note" data-told>
+          <span className="decopt-main">
+            <span className="decopt-name">{proposedOpt.label}</span>
+            {reason && <span className="decopt-note">{reason}</span>}
+          </span>
+          <span className="decopt-right"><span className="decopt-badge">our pick</span></span>
+        </div>
+      );
+    };
     // SETTLED — the host already picked (nd.selected). Show EVERY option (Figma 7:38 / 369:60
     // + the CTA-consistency fix): the chosen row highlighted with a "chosen" badge, all still
     // tappable to switch. No disclosure, no collapse — one consistent row treatment.
@@ -3595,7 +3609,7 @@ export default function HostShellV2() {
           : String(nd.id || '').endsWith(CATERED_COURSE_ID) ? 'that course comes off your shopping list.' : 'nothing else changes.'}</p>
         {proposedOpt ? (
           <>
-            {optRow(proposedOpt, true)}
+            {litPick ? toldPick() : optRow(proposedOpt, true)}
             {/* The lit act and "Other ways" share one row (F1): the primary and
                 its secondary, so the tall iPad's first screen still ends above
                 its bar. They wrap to two lines where the row is too narrow.
@@ -6799,7 +6813,9 @@ export default function HostShellV2() {
       if (!card) return;
       const first = (sel) => [...card.querySelectorAll(sel)].find((e) => e.getClientRects().length && !e.disabled);
       const el = first('input.field:not([type=checkbox]):not([type=radio]), textarea')
-        || first('.decopt.pick') || first('button.cta:not(.soft)') || first('.decopt');
+        || first('button.decopt.pick') || first('button.cta:not(.soft)')
+        // a told pick is not a thing to tap: its "Go with …" may sit in the shell's bar, outside the card
+        || (card.querySelector('[data-told]') ? document.querySelector('[data-pick-go]') : first('.decopt'));
       clear();
       if (el) el.setAttribute('data-cue', '');
     }, 450);
@@ -12675,9 +12691,12 @@ export default function HostShellV2() {
       // italic) — the proposed "why" when we have a pick, else the ask-mode why. Was missing on
       // :5129 after the #1 subhead suppression; this restores it via the kit GuideLine atom.
       const foodGuide = fnd.proposed ? fnd.proposed.why : fnd.why;
+      // Our pick's own card already says this sentence (its note, or on the told card the reason itself): once is enough.
+      const picked = fnd.proposed && (fnd.options || []).find((o) => o.value === fnd.proposed.value);
+      const cardSays = picked && (picked.note || (lit ? fnd.proposed.why : null));
       return (
         <AskColumn style={{ gap: 'var(--sp-3)' }}>
-          {foodGuide && <GuideLine gap={0}>{foodGuide}</GuideLine>}
+          {foodGuide && foodGuide !== cardSays && <GuideLine gap={0}>{foodGuide}</GuideLine>}
           {/* The guide line above already says the ask-mode why; the panel
               does not print it a second time (audit 2 lane A P2-2). */}
           {renderDecision(foodGuide ? { ...fnd, why: null } : fnd, { lit })}

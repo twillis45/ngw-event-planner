@@ -14,7 +14,7 @@ const seed = (type, id, extra) => ({
   budget: [], vendors: [], guests: [], timeline: [], createdAt: new Date().toISOString(),
   ...extra,
 });
-const boot = async (page, ev) => {
+const boot = async (page, ev, look = '') => {
   await page.addInitScript((e) => {
     if (localStorage.getItem('ngw-hostv2-last-event')) return;
     localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e]));
@@ -23,7 +23,7 @@ const boot = async (page, ev) => {
     localStorage.setItem('ngw-v2-welcomed', '1');
     localStorage.setItem('ngw-welcomed', '1');
   }, ev);
-  await page.goto('?elegant=1&noanalytics=1');
+  await page.goto('?elegant=1&noanalytics=1' + look);
   await settled(page);
   await page.locator('.escreen.on h2.ask').first().waitFor();
 };
@@ -91,3 +91,37 @@ test('the spread link counts one item as one item', async ({ page }) => {
   await expect(link).not.toHaveText(/\(1 items\)/);
   await expect(link).toHaveText(/^Open the menu \((1 item|([2-9]|\d{2,}) items)\) ›$/);
 });
+
+// THE PICK IS SAID ONCE AND TOLD, NOT TAPPED (live preview 749311c5f, 12/28/2026). "Fully DIY is the default…" was
+// printed above the answers and again on our pick's own card, one above the other; and the card and "Go with fully DIY"
+// were two buttons for one act. Where that button shows, the card is a flat note and the button is the one control.
+for (const look of ['&neu=1', '']) for (const [w, h] of [[390, 844], [834, 1194], [1194, 834], [1440, 900]]) {
+  test(`our pick is a note said once, ${look ? 'depth look' : 'classic'} ${w}x${h}`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: h });
+    // 25 days out this dinner's hero is already the DIY-or-help call: nothing is tapped to reach it.
+    await boot(page, seed('Dinner Party', 'ev-food-diy', { allergiesNoted: true, date: dateIn(25) }), look);
+    const hero = page.locator('.escreen.on').first();
+    if (await page.locator('[data-neu-calm]').count()) { await page.keyboard.press('Escape'); await page.waitForTimeout(400); }
+    const pick = hero.locator('.decopt.pick');
+    await expect(pick).toContainText('Fully DIY');
+    await expect(pick).toContainText('our pick');
+    expect((await hero.innerText()).split('Fully DIY is the default').length - 1, 'the reason, as printed on the hero').toBe(1);
+    await expect(pick).toContainText('Fully DIY is the default');
+    await expect(pick).toHaveAttribute('role', 'note');
+    const flat = await pick.evaluate((el) => { const c = getComputedStyle(el); return { tag: el.tagName, shadow: c.boxShadow, bg: c.backgroundImage + ' ' + c.backgroundColor,
+      cursor: c.cursor, border: parseFloat(c.borderTopWidth) + parseFloat(c.borderBottomWidth), stops: el.querySelectorAll('button, a, [tabindex]').length }; });
+    expect(flat).toEqual({ tag: 'DIV', shadow: 'none', bg: 'none rgba(0, 0, 0, 0)', cursor: 'default', border: 0, stops: 0 });
+    // One control takes the pick.
+    await expect(page.locator('[data-pick-go]:visible')).toHaveCount(1);
+    await expect(page.locator('[data-pick-go]:visible')).toContainText(/Go with fully DIY/i);
+    // The attention ring never points at the note.
+    await page.waitForTimeout(700);
+    await expect(page.locator('[data-told][data-cue]')).toHaveCount(0);
+    // A tap on the note settles nothing.
+    const before = await page.evaluate(() => localStorage.getItem('ngw-hostv2-custom-events'));
+    await pick.click();
+    await page.waitForTimeout(600);
+    expect(await page.evaluate(() => localStorage.getItem('ngw-hostv2-custom-events'))).toBe(before);
+    await expect(pick).toContainText('Fully DIY');
+  });
+}
