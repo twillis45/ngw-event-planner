@@ -358,7 +358,7 @@ function DonePlate({ s }) {
       <span className="neu-af-donemark" aria-hidden="true"><Glyph name="tick" tone="ok" size={MARK} /></span>
       <p>
         <b>That’s everyone.</b>
-        <span>{'Every yes has a thank-you.' + (s.actual != null ? ' ' + s.actual + ' came.' : '') + (s.recapLive ? ' The recap is on your invite link.' : '')}</span>
+        <span>{(s.skipped ? 'Every yes is thanked or skipped.' : 'Every yes has a thank-you.') + (s.actual != null ? ' ' + s.actual + ' came.' : '') + (s.recapLive ? ' The recap is on your invite link.' : '')}</span>
       </p>
     </div>
   );
@@ -488,7 +488,8 @@ export default function NeuAfterPage(p) {
   // TWO PANES (canvas BX-after, 1440 and 1180): the steps on the left, the one you are on on the right. All done shows the
   // last step on the right (the lesson, canvas AF5) beside the all-done plate (AF6); a tap on a row changes the right plate.
   const shown = cur === 'done' ? (steps[steps.length - 1] || {}).k : cur;
-  // keyed by the plan: a count half typed or "All thanked" belongs to the event it was made on (audit DL5)
+  // The one copy of the steps, for every layout, keyed by the plan: a count half typed or "All thanked" belongs to the event it
+  // was made on (audit DL5).
   const stepEl = (k) => (<Fragment key={event.id}>
     {k === 'turnout' && <TurnoutStep s={s} planned={guests || 0} record={recordTurnout} />}
     {k === 'thanks' && <ThanksStep event={event} fmt={fmt} writeGuest={writeGuest} writeGuests={writeGuests} setSheet={setSheet} />}
@@ -536,11 +537,7 @@ export default function NeuAfterPage(p) {
       <h1 className="neu-af-title">{isPast ? 'How it landed.' : 'How it’ll land.'}</h1>
       {marks.length > 0 ? <NeuVenueKick steps={marks} label={label} /> : null}
       <div className="neu-af-body" ref={bodyRef}>
-      {cur === 'turnout' && <TurnoutStep s={s} planned={guests || 0} record={recordTurnout} />}
-      {cur === 'thanks' && <ThanksStep event={event} fmt={fmt} writeGuest={writeGuest} writeGuests={writeGuests} setSheet={setSheet} />}
-      {cur === 'recap' && <RecapStep event={event} profile={profile} isPast={isPast} patchEvent={patchEvent}
-        recapDraft={recapDraft} setRecapDraft={setRecapDraft} albumDraft={albumDraft} setAlbumDraft={setAlbumDraft} />}
-      {cur === 'lesson' && <LessonStep event={event} lessonDraft={lessonDraft} setLessonDraft={setLessonDraft} saveLesson={saveLesson} />}
+      {stepEl(cur)}
       {cur === 'done' && <DoneStep s={s} steps={steps} setView={setView} patchEvent={patchEvent} setRecapDraft={setRecapDraft} setAlbumDraft={setAlbumDraft} />}
       {cur === 'none' && <p className="neu-af-sub">After the day: how many came, the thank-yous and gifts, a recap for guests, and one lesson for next time.</p>}
       {isPast ? <AfterGuestLines guestPhotoList={guestPhotoList} guestQuestionsWaiting={guestQuestionsWaiting} setSheet={setSheet} /> : null}

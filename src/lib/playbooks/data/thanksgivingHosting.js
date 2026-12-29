@@ -245,7 +245,7 @@ const thanksgivingHosting = {
     { id: 't_fridge_stage', target: 'none', facts: [], milestoneId: 'tg_makeahead', phase: 'food', label: 'Stage the refrigerator: tomorrow\'s dishes in front, drinks moved to a cooler, and room cleared for the leftovers to come', when: 'T-1d' },
     { id: 't_bird_in', target: 'day', facts: [], milestoneId: 'event', phase: 'food', label: 'Turkey into the oven on schedule — from the oven map, not from memory', when: 'T0 -6h', whenChoice: { id: 'turkey_method', in: ['Roasted in the oven'] } },
     { id: 't_arrivals', target: 'day', facts: [], milestoneId: 'event', phase: 'guest', label: 'Greet arrivals, take coats, pour the first drinks, and put early helpers to work on real jobs', when: 'T0 +0:10' },
-    { id: 't_potluck_intake', target: 'day', facts: [], milestoneId: 'event', phase: 'food', label: 'Land each arriving dish: label it, assign it oven or counter space from the map, and confirm its serving spoon. Keep it hot or cold until dinner', when: 'T0 +0:20', whenChoice: { id: 'hosting_model', in: ['Host cooks the turkey and core dishes, guests bring sides and desserts', 'Full potluck — Friendsgiving style, host assigns dishes'] } },
+    { id: 't_potluck_intake', target: 'day', facts: [], milestoneId: 'event', phase: 'food', label: 'Land each arriving dish: label it, assign it oven or counter space from the map, and confirm its serving spoon. Keep hot food hot and cold food cold until dinner', when: 'T0 +0:20', whenChoice: { id: 'hosting_model', in: ['Host cooks the turkey and core dishes, guests bring sides and desserts', 'Full potluck — Friendsgiving style, host assigns dishes'] } },
     { id: 't_rest_window', target: 'day', facts: [], milestoneId: 'event', phase: 'food', label: 'Turkey out to rest under foil — the rest makes the carving, and the freed oven belongs to the sides now', when: 'T0 -1h', whenChoice: { id: 'turkey_method', in: ['Roasted in the oven'] } },
     { id: 't_serve', target: 'day', facts: [], milestoneId: 'event', phase: 'food', label: 'Everything to the table at once: carve, sauce boats out, sides in their spots, and sit down yourself', when: 'T0 +1h' },
     { id: 't_leftovers', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Pack leftovers into containers within two hours of serving — and send every guest home with a plate', when: 'T0 +2:45' },
@@ -345,7 +345,7 @@ const thanksgivingHosting = {
     ],
     program: [
       { when: 'T0', what: 'Arrivals: coats, first drinks, travelers landed and settled; helpers given real jobs away from the stove' },
-      { when: 'T0 +20m', what: 'Arriving dishes landed, labeled, and slotted into the oven map; serving spoons matched to dishes; keep each one hot or cold until dinner' },
+      { when: 'T0 +20m', what: 'Arriving dishes landed, labeled, and slotted into the oven map; serving spoons matched to dishes; keep hot food hot and cold food cold until dinner' },
       { when: 'T0 +1h', what: 'Dinner: everything to the table at once — carve, sauce boats out, sides in their places, and sit down yourself' },
       { when: 'T0 +1:45', what: 'Seconds round; kids table check; the thankful-for moment if your table does one' },
       { when: 'T0 +2:30', what: 'Dessert and coffee: pies out with the whipped cream, the table cleared to make room' },

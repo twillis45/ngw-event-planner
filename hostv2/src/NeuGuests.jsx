@@ -12,9 +12,9 @@
 // them (the page's own bottom key, "Updates and questions").
 import { useState } from 'react';
 import HoldToSend from './HoldToSend.jsx';
-import { countEdit, modeEdit, plusOneEdit, kidsEdit, replyByEdit, replyByProblem, clearReplyByEdit, kidsCountEdit } from '@app/lib/guestEdits';
+import { modeEdit, plusOneEdit, kidsEdit, replyByEdit, replyByProblem, clearReplyByEdit, kidsCountEdit } from '@app/lib/guestEdits';
 import { proposeReplyBy } from '@app/lib/replyBy';
-import { guestCountFor, SOURCE_PLAYBOOK_TYPICAL } from '@app/lib/guestCountFor';
+import { guestCountFor, typicalCountLine, SOURCE_PLAYBOOK_TYPICAL } from '@app/lib/guestCountFor';
 import { rsvpState } from '@app/lib/rsvp';
 import { openSeats } from '@app/lib/guestTally';
 import { households, findGuests, FIND_FROM, replyByShown } from '@app/lib/guestRows';
@@ -170,7 +170,7 @@ export function GuestSentence({ ev, qs, count, setCount, save }) {
     </div>
     <p className="neu-g-fine">{qs.length ? 'Each answer is a key. Tap one to change it. The lit one is the one left.' : 'Tap a key to change an answer. The lit one is the one you are changing.'}</p>
     {active === 'count' && (<><p className="neu-g-ask">About how many are coming?</p><CountKeys count={count} setCount={setCount} />
-      {c.source === SOURCE_PLAYBOOK_TYPICAL && <div className="neu-g-choices is-col"><Choice line label={c.count + ' is typical. Plan for ' + c.count + '?'} onTap={() => pick(countEdit(ev, c.count))} data={{ 'data-count-typical': '' }} /></div>}
+      {c.source === SOURCE_PLAYBOOK_TYPICAL && <p className="neu-g-fine" data-count-typical>{typicalCountLine(c.count)}</p>}
       <p className="neu-g-fine">A guess is fine. You can change it later.</p></>)}
     {active === 'mode' && (<><p className="neu-g-ask">Do you want to track who’s coming by name?</p><div className="neu-g-choices is-col">
       <Choice on={ev.guestMode === 'list'} label="Yes, I’ll list names" onTap={() => pick(modeEdit('list'))} data={{ 'data-mode': 'list' }} />

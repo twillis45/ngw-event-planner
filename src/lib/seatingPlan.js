@@ -187,6 +187,9 @@ export function seatsFor(g) {
 }
 const seatSum = (rows) => rows.reduce((s, g) => s + seatsFor(g), 0);
 
+/** A table as stored: digits that arrived as text (a list brought in from a file) are that table number; anything else as it is. */
+export const tableValue = (t) => (typeof t === 'string' && /^\s*\d+\s*$/.test(t) ? Number(t) : t);
+
 /** The one reading of "she has a seat": at a table the plan still has. A table taken away (the stepper, or a count worked out
  *  from a smaller headcount) leaves its people waiting for a seat. A table written in words (an import) stays hers. */
 export const hasSeat = (g, tableCount) => !!(g && g.table) && !(Number(g.table) > tableCount);
@@ -306,7 +309,7 @@ export function buildSeatingPlan(event) {
   const hasRoster = Array.isArray(ev.guests) && ev.guests.length > 0;
   const tableCount = tableCountOf(ev);
   const tableNames = Array.isArray(ev.tableNames) ? ev.tableNames : [];
-  const confirmed = confirmedGuests(ev.guests);
+  const confirmed = confirmedGuests(ev.guests).map(g => (tableValue(g.table) !== g.table ? { ...g, table: tableValue(g.table) } : g));
   const unassigned = confirmed.filter(g => !hasSeat(g, tableCount)).map(g => (g.table ? { ...g, table: null } : g));
   // People, not rows: a row with a filled plusOne is two chairs (seatsFor).
   const confirmedSeats = seatSum(confirmed);

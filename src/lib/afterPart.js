@@ -32,8 +32,8 @@ export const AFTER_PART = {
   questions: [],
   steps: [
     { k: 'thanks', label: 'Thank-yous & gifts', when: (s) => s.isPast || s.giftsAsked,
-      // Every yes thanked; a skipped guest is not thanked (thankYouSkipped).
-      done: (s) => s.yes > 0 && s.thanked >= s.yes,
+      // Every yes thanked or skipped: a skip is her answer. The value still counts only the thanked (audit DL11).
+      done: (s) => s.yes > 0 && s.thanked + s.skipped >= s.yes,
       value: (s) => (s.yes ? s.thanked + ' of ' + s.yes : '') },
     { k: 'recap', label: 'The recap for guests', when: (s) => s.isPast || s.albumAsked,
       done: (s) => s.recapLive && !s.recapDirty,
@@ -83,6 +83,7 @@ export function afterPathState(ev, { isPast = false, profile = null, planned = 0
     albumAsked: !!albumAsked,
     yes: yesGuests.length,
     thanked: yesGuests.filter((g) => g.thankYouSent === true).length,
+    skipped: yesGuests.filter((g) => g.thankYouSent !== true && g.thankYouSkipped === true).length,
     recapLive,
     recapDirty,
     recapState: recapLive && !recapDirty ? 'on the invite link' : recapDirty ? 'not published' : 'not started',

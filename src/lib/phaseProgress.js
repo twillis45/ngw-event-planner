@@ -737,8 +737,9 @@ function postProgress(ev) {
   }
   const confirmed = (Array.isArray(ev.guests) ? ev.guests : []).filter(g => g && /^y/i.test(String(g.rsvp || '')));
   if (confirmed.length) {
-    const thanked = confirmed.filter(g => g.thankYouSent === true).length;
-    items.push({ id: 'thankyous', handled: thanked >= confirmed.length, cueLabel: `Send thank-yous · ${confirmed.length - thanked} left`, route: { tab: 'Guests', focusField: `guests-invites-${ev.id}` }, priority: 3 });
+    // A skip is her answer, so it is not left to send (audit DL11).
+    const left = confirmed.filter(g => g.thankYouSent !== true && g.thankYouSkipped !== true).length;
+    items.push({ id: 'thankyous', handled: !left, cueLabel: `Send thank-yous · ${left} left`, route: { tab: 'Guests', focusField: `guests-invites-${ev.id}` }, priority: 3 });
   }
   let cap = null; try { cap = playbookCapacity(ev); } catch { cap = null; }
   const rented = cap && Array.isArray(cap.groups)

@@ -219,7 +219,7 @@ export function answerPlanQuestion(questionRaw, ctx = {}) {
   // ── Guests: "how many are coming?", "how many going?"
   if (has(/how many\b|head ?count|\bguests?\b|\bcoming\b|\bgoing\b|\brsvp/) && (guests != null)) {
     // A typical count is said to be one (lib/guestCountFor guestCountNotice), never "you're planning around" (audit G5).
-    if (guestNotice) return { answer: guestNotice, basis: [`${guests} is typical.`], matched: true, route: 'guests' };
+    if (guestNotice) return { answer: guestNotice, basis: ['Typical for this kind of event, not a number you gave.'], matched: true, route: 'guests' };
     const basis = [guestBand ? guestBand.replace(/^planned around\s*·?\s*/i, '') : `From your entered count / roster.`];
     return { answer: `You're planning around ${guests}${guestBand ? ` — ${guestBand.replace(/^planned around\s*·?\s*/i, '')}` : ''}.`, basis, matched: true, route: 'guests' };
   }
