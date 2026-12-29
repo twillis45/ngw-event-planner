@@ -377,6 +377,42 @@ export function dietCountsFor(event) {
   return merged;
 }
 
+// ─── WHAT A VENDOR IS TOLD BEYOND THE FIXED LIST (audit 12/19, G9 follow-up) ─
+// An allergy the list cannot name, celiac, and the host's own ticks, as brief keys beside the DIET_TAGS. NO TYPED WORDS LEAVE
+// (independent review, 12/29/2026): an unlisted allergy is a count and "ask the host"; only the app's own words are named.
+// TWIN: backend/app/outward.py brief_allergy_extras (same fixture: briefAllergies.fixture.json).
+export const BRIEF_OTHER = 'Other allergy: ';
+export const BRIEF_HOST = 'Host allergy: ';
+export const BRIEF_ASK = BRIEF_OTHER + '?allergy';
+export const BRIEF_NOTE = BRIEF_OTHER + '?note';
+export function briefAllergyExtras(event) {
+  const out = {};
+  const add = (k, n = 1) => { out[k] = (out[k] || 0) + n; };
+  const declared = declaredAllergens(event);
+  for (const g of (Array.isArray(event && event.guests) ? event.guests : [])) {
+    if (!g || /^n/i.test(String(g.rsvp || ''))) continue;
+    for (const p of personNeeds(g)) for (const name of new Set(p.otherAllergies.map(otherAllergyName))) {   // a chip and the note repeating it are one
+      if (name === otherAllergyName(CELIAC_TAG)) { add(CELIAC_TAG); continue; }
+      const parts = splitList(name, /[,;/\n]/);
+      if (isDenial(name) || (!declared.has(name) && parts.every((x) => declared.has(x)))) continue;   // said once, by the entry itself
+      add(declared.has(name) || saysAllergy(name) ? BRIEF_ASK : BRIEF_NOTE);
+    }
+  }
+  const counts = dietCountsFor(event);
+  for (const [k, v] of Object.entries((event && event.dietCounts) || {})) {
+    const w = normFull(k);
+    if (!DIET_TAGS.includes(k) && Number(v) > 0 && (allergyWordsIn(w) || namesAllergy(w))) add(BRIEF_ASK, Math.floor(Number(v)));
+  }
+  if (!(event && event.allergiesAskAgain)) {
+    for (const c of allergyChoicesOf(event)) {
+      if (counts[c] > 0) continue;
+      if (ALLERGY_OPTIONS.includes(c) || DIET_TAGS.includes(c)) out[BRIEF_HOST + c] = 1;
+      else add(BRIEF_ASK);
+    }
+  }
+  return out;
+}
+
 // ─── A NEED REPORTED AFTER NOTING REOPENS IT (owner, 12/6/2026) ──────────────
 // "Guest replied as shellfish allergy and app ignored after food and shopping
 // was marked done." Noting dietary needs now records which guest-reported

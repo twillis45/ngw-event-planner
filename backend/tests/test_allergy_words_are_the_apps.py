@@ -40,8 +40,9 @@ def test_the_server_vocabulary_is_the_apps():
 def test_every_invite_allergen_reaches_the_caterer_and_the_helper(answer):
     ev = {"guests": [{"name": "Ana Ruiz", "rsvp": "Yes", "allergens": [answer]}]}
     brief = vb.build_vendor_brief_payload({"id": "v1"}, "e1", ev)
-    assert sum(brief["dietCounts"].values()) == 1, brief["dietCounts"]
-    assert set(brief["dietCounts"]) <= set(O.ALLERGY_TAGS), brief["dietCounts"]
+    listed = {k: n for k, n in brief["dietCounts"].items() if ": " not in k}     # celiac rides beside, as its own need
+    assert sum(listed.values()) == 1, listed
+    assert set(listed) <= set(O.ALLERGY_TAGS), listed
     assert hl.helper_allergy_note(ev).endswith("a guest is allergic")
 
 

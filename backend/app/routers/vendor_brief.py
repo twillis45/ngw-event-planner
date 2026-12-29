@@ -42,7 +42,7 @@ from pydantic import BaseModel, Field
 from ..db import get_pool
 from ..going_count import roster_people
 from ..host_alerts import alert_host
-from ..outward import DIET_TAGS, diet_counts_for, host_name_for, outward_refusal
+from ..outward import DIET_TAGS, brief_allergy_extras, diet_counts_for, host_name_for, outward_refusal
 from ..auth import require_planner
 from .. import config
 from .rsvp import _assert_event_studio_read, _client_ip
@@ -150,8 +150,8 @@ def _brief_ros(data: dict, vendor_name: str):
 # and the diet tallies are aggregates the host already keeps; no list, name,
 # email or phone of any guest is read into the payload.
 #
-# Only the fixed vocabulary (outward.DIET_TAGS, the one server list) passes. A
-# host-typed custom key is free text and could name a person, so it stays home.
+# The fixed vocabulary (outward.DIET_TAGS, the one server list) passes, plus what
+# brief_allergy_extras lets through; a custom key that is no allergy stays home.
 
 
 def _num(v) -> float:
@@ -187,7 +187,7 @@ def _brief_diet_counts(data: dict) -> dict:
         n = int(_num(dc.get(tag)))
         if n > 0:
             out[tag] = n
-    return out
+    return {**out, **brief_allergy_extras(data)}
 
 
 _VENUE_PARTS = ("venueAddress", "venueStreet", "venueCity", "venueState", "venueZip", "venueKind", "venueConfirmed",

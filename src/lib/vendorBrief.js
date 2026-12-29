@@ -24,7 +24,7 @@
 // followed on site — not host bookkeeping, so they stay.)
 import { venueFor } from './venueFor';
 import { guestCountFor } from './guestCountFor';
-import { DIET_TAGS, dietCountsFor } from './dietRows';
+import { DIET_TAGS, dietCountsFor, briefAllergyExtras, ALLERGY_WORDS, CELIAC_TAG, BRIEF_OTHER, BRIEF_HOST, BRIEF_ASK, BRIEF_NOTE } from './dietRows';
 import { hostNameFor } from './hostNameFor';
 
 // ── WHO NEEDS THE HEADCOUNT (board 2026-11-12, follow-up 1, finding 1) ──────
@@ -51,9 +51,9 @@ export function briefGuestCount(event) {
 
 // Dietary needs as AGGREGATE counts: dietCountsFor, the one diet reader (audit
 // 2, lane E P1-2) — the host's own tally wins per tag, her guests' rows and
-// invite replies fill the rest: { Vegetarian: 3, 'Nut allergy': 1 }. Only the
-// fixed DIET_TAGS vocabulary passes: a host-typed custom key is free text and
-// could carry a person ("Grandma's no-salt"), so it never leaves.
+// invite replies fill the rest: { Vegetarian: 3, 'Nut allergy': 1 }. The fixed
+// DIET_TAGS vocabulary passes, plus what briefAllergyExtras lets through: a
+// host-typed custom key that is no allergy ("Grandma's no-salt") never leaves.
 export function briefDietCounts(event) {
   const dc = dietCountsFor(event || {});
   const out = {};
@@ -61,20 +61,33 @@ export function briefDietCounts(event) {
     const n = Math.floor(Number(dc[tag]) || 0);
     if (n > 0) out[tag] = n;
   }
-  return out;
+  return { ...out, ...briefAllergyExtras(event) };
+}
+
+// One phrase per need. `asker` is who the vendor asks about a need not named.
+const asAllergy = (w) => (ALLERGY_WORDS.test(w) || /celiac/i.test(w) && /allergy/i.test(w) ? w : `${w} allergy`);
+const tagWord = (tag) => (tag === 'Shellfish' ? 'shellfish allergy' : (tag === 'Halal' || tag === 'Kosher') ? tag : tag.toLowerCase());
+export function dietParts(dietCounts, asker = 'the host') {
+  const dc = dietCounts && typeof dietCounts === 'object' ? dietCounts : {};
+  const count = (k) => Math.floor(Number(dc[k]) || 0);
+  const parts = DIET_TAGS.filter((tag) => count(tag) > 0).map((tag) => `${count(tag)} ${tagWord(tag)}`);
+  for (const k of Object.keys(dc).filter((key) => key.startsWith(BRIEF_OTHER) && count(key) > 0)) {
+    const n = count(k);
+    if (k === BRIEF_ASK) parts.push(`${n} other ${n > 1 ? 'allergies' : 'allergy'}, ask ${asker}`);
+    else if (k === BRIEF_NOTE) parts.push(`${n} dietary ${n > 1 ? 'notes' : 'note'}, ask ${asker}`);
+    else if (k === CELIAC_TAG) parts.push(`${n} ${k.slice(BRIEF_OTHER.length)}`);
+  }
+  // The host's own tick has no number: she named it, nobody counted it.
+  for (const k of Object.keys(dc).filter((key) => key.startsWith(BRIEF_HOST))) {
+    const name = k.slice(BRIEF_HOST.length);
+    parts.push(asAllergy(name === 'Shellfish' ? 'shellfish' : name.toLowerCase()));
+  }
+  return parts;
 }
 
 // "3 vegetarian · 1 nut allergy" — the line a caterer reads.
 export function briefDietLine(dietCounts) {
-  const dc = dietCounts && typeof dietCounts === 'object' ? dietCounts : {};
-  return DIET_TAGS
-    .filter((tag) => Math.floor(Number(dc[tag]) || 0) > 0)
-    .map((tag) => {
-      const word = tag === 'Shellfish' ? 'shellfish allergy'
-        : (tag === 'Halal' || tag === 'Kosher') ? tag : tag.toLowerCase();
-      return `${Math.floor(Number(dc[tag]))} ${word}`;
-    })
-    .join(' · ');
+  return dietParts(dietCounts).join(' · ');
 }
 
 export function vendorRosSlice(ros, vendor) {
