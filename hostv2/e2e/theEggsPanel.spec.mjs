@@ -47,13 +47,20 @@ const up = (el) => el.evaluate((n) => n.dispatchEvent(new PointerEvent('pointeru
 const got = async (page, id) => !!((await saved(page)).foodGot || {})[id];
 
 test.describe('4 · the open pane covers nothing of the list', () => {
-  for (const vp of [[1180, 820], IPAD, [1366, 1024], [1440, 900], [1920, 1080], [2560, 1440]]) {
+  for (const vp of [[1366, 1024], [1440, 900], [1920, 1080], [2560, 1440]]) {
+    test(`${vp[0]}x${vp[1]}: wider than the pane, the item opens as a sheet`, async ({ page }) => {
+      const list = await boot(page, vp);
+      await openRow(list, await firstId(list));
+      await expect(page.locator('[data-shop-item-sheet]')).toBeVisible();
+      await expect(page.locator('.fopen.fo-pane')).toHaveCount(0);
+    });
+  }
+  for (const vp of [[1100, 800], [1180, 820], IPAD, [1279, 820]]) {
     test(`${vp[0]}x${vp[1]}: head, rows, Paid boxes and total end where the pane begins`, async ({ page }) => {
       const list = await boot(page, vp);
       const id = await firstId(list);
       await openRow(list, id);
       const pane = page.locator('.fopen.fo-pane');
-      if (!(await pane.count())) { test.info().annotations.push({ type: 'no-pane', description: `${vp[0]} opens a sheet` }); return; }
       await expect(pane).toBeVisible();
       await shot(page, `pane-${vp[0]}`);
       const g = await page.evaluate(() => {
@@ -197,6 +204,97 @@ test('5 · a phone turned on its side with an item open still shows the item', a
   await headStays(page);
   const room = await itemSheet(page).evaluate((s) => Math.round(s.querySelector('.ni-foot').getBoundingClientRect().top - s.querySelector('.sheet-head').getBoundingClientRect().bottom));
   expect(room, 'room for the item itself between its head and its keys').toBeGreaterThanOrEqual(150);
+});
+
+// REVIEW-eggs2 (12/29): "Not bought" could undo itself. The box still held the amount and the cursor, and leaving it paid again.
+const paidOf = async (page, id) => { const e = await saved(page); return [!!(e.foodGot || {})[id], (e.foodReal || {})[id] === true, (e.foodLocked || {})[id] ?? null]; };
+test.describe('2 · a line taken back stays taken back', () => {
+  const typed = async (page) => {
+    const list = await boot(page, IPAD);
+    const id = await secondId(list);
+    await openRow(list, id);
+    const pane = page.locator('.fopen.fo-pane');
+    const box = pane.locator('.fo-paid');
+    await box.click(); await box.fill('5');
+    return { id, pane, box, body: pane.locator('.ni-amount').first() };
+  };
+  for (const how of ['the right swipe', 'the Uncheck key']) {
+    test(`after ${how} the box is empty and the next tap elsewhere writes nothing`, async ({ page }) => {
+      const { id, pane, box, body } = await typed(page);
+      await expect.poll(() => paidOf(page, id), 'the pause saved it').toEqual([true, true, 5]);
+      if (how === 'the right swipe') await drag(body, 160); else await pane.locator('[data-pane-act]').click();
+      await expect.poll(async () => got(page, id)).toBe(false);
+      await expect(box).toHaveValue('');
+      if (how === 'the right swipe') await expect(box).not.toBeFocused();
+      await pane.locator('.fo-name').click();   // the next tap, off the box
+      await page.waitForTimeout(900);            // past the box's own 600 ms save
+      expect(await paidOf(page, id)).toEqual([false, false, null]);
+    });
+  }
+  test('a left swipe before the save keeps what was typed as the Skip key does, and writes nothing later', async ({ page }) => {
+    const { id, body } = await typed(page);
+    await drag(body, -160);
+    const at = await paidOf(page, id);   // at release: the box is settled then, not by a timer afterwards
+    expect(at).toEqual([true, true, 5]);
+    await expect.poll(async () => (await saved(page)).foodSkip?.[id]).toBe(true);
+    await page.waitForTimeout(900);
+    expect(await paidOf(page, id)).toEqual(at);
+  });
+});
+
+test('2 · with only her own items left, the list says left to remove', async ({ page }) => {
+  const list = await boot(page, IPAD);
+  const ids = await rows(list).evaluateAll((els) => els.map((e) => e.getAttribute('data-food-row')));
+  await expect(list.locator('[data-swipe-hint="list"]')).toHaveText(HINT);
+  await page.evaluate((all) => {
+    const e = JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'));
+    e[0].foodGot = Object.fromEntries(all.map((id) => [id, true]));
+    e[0].foodAdd = [{ id: 'own-1', item: 'Paper lanterns', short: 'Paper lanterns', group: 'Supplies', cat: 'supplies', added: true, cost: 0 }];
+    localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify(e));
+  }, ids);
+  await page.reload();
+  await settled(page);
+  await openSectionByName(page, /The spread|Food/, { settle: 700 });
+  await page.locator('[data-parts-kit="food"] [data-part-rows="groups"] [data-row]').first().click();
+  await expect(page.locator('[data-swipe-hint="list"]')).toHaveText('Swipe right for bought, left to remove.');
+});
+
+// REVIEW-eggs2 (12/29): "No price found" was said of lines nobody had looked up, and of lines the store service refused.
+test('3 · "No price found" is said only of a line the store was asked about and answered', async ({ page }) => {
+  let refused = '';
+  await mockStore(page, async (r) => {
+    const sent = JSON.parse(r.request().postData() || '{}').items || [];
+    refused = sent[0].name;
+    await r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ configured: true,
+      results: sent.map((i, k) => (k === 0 ? { name: i.name, matched: false, failed: true } : { name: i.name, matched: false })) }) });
+  });
+  let list = await boot(page, PHONE);
+  const ids = await rows(list).evaluateAll((els) => els.map((e) => e.getAttribute('data-food-row')));
+  const later = ids[2];
+  await page.evaluate((id) => {
+    const e = JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'));
+    e[0].foodSkip = { [id]: true };   // not sent to the store: it is brought back after the pick
+    localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify(e));
+  }, later);
+  await page.reload();
+  await settled(page);
+  await openSectionByName(page, /The spread|Food/, { settle: 700 });
+  await page.locator('[data-parts-kit="food"] [data-part-rows="groups"] [data-row]').first().click();
+  list = page.locator('.sheet[role="dialog"]:not([data-shop-item-sheet])');
+  await pick(page, list);
+  await expect(page.locator('[data-shop-prices-sheet]')).toHaveCount(0);
+  const look = async (id, count) => {
+    await openRow(list, id);
+    const item = opened(page, id);
+    await expect(item).toBeVisible();
+    await expect(item.locator('[data-store-nomatch]')).toHaveCount(count);
+    await page.locator('[data-shop-item-sheet] .sheet-done').click();
+  };
+  expect(refused).not.toBe('');
+  await look(ids[0], 0);   // refused by the store service
+  await look(ids[1], 1);   // asked, answered, nothing found
+  await list.locator(`.frow.food-row[data-food-row="${later}"] .fcheck-hit`).click();   // Bring back
+  await look(later, 0);    // never looked up
 });
 
 test('2 · a mouse screen is not told to swipe', async ({ page }) => {
