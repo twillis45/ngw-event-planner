@@ -12852,6 +12852,7 @@ export default function HostShellV2() {
     const setB = (n) => {
       setCustomBudget('');
       setBudgetChanging(false);
+      setBudgetFoldOpen(false);   // saved: the folded editor closes with it (desktop walk 12/29/2026)
       // MONEY-MOVE UNDO: snapshot just the field this write changes, offer one
       // inline restore on the toast. Single-level, in-memory — not a history.
       const prev = event.totalBudget;
