@@ -17,7 +17,7 @@
 // So the rule under test is not a preference. It is: THE WORD IS CHOSEN FROM
 // THE BASIS, in one place, where a test can see it.
 import { attendanceStatement, FORBIDDEN_ON_SCREEN } from '../attendanceStatement';
-import { attendanceBand } from '../playbooks';
+import { attendanceBand, sizingGuests } from '../playbooks';
 
 const base = (over = {}) => ({
   id: 'ev-att', type: 'Birthday', name: "Mom's 80th", date: '2027-06-17', ...over,
@@ -147,11 +147,14 @@ describe('what the plan prepares for is shown only when it disagrees', () => {
     // sizingGuests: "An explicit estimate that EXCEEDS a roster still wins (the
     // host told us to expect more)." Without this the food sizes past her yeses
     // with nothing on screen saying why.
-    const s = attendanceStatement(base({
+    const ev = base({
       guestMode: 'list', guestEstimate: 60,
       guests: roster([{ rsvp: 'Yes' }, { rsvp: 'Yes' }]),
-    }));
-    expect(s.preparingFor).toBe(60);
+    });
+    const s = attendanceStatement(ev);
+    // 60 expected with no names is bought as 63, and naming two does not shrink it (batch 2 item 23).
+    expect(s.preparingFor).toBe(63);
+    expect(s.preparingFor).toBe(sizingGuests({ ...ev, guests: [] }));
   });
 });
 

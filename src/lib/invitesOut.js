@@ -5,7 +5,7 @@
 // checklist, the guest sheet's "I already sent it", the Guests path and the
 // invite page's "added after your invite went out" all ask this, so the path
 // never says "Not sent yet" beside a page that says it went out.
-import { rsvpHasResponded } from './rsvp';
+import { rsvpHasResponded, rsvpState } from './rsvp';
 import { wasInvited } from './replyNudge';
 import { inviteRecipients } from './inviteBatch';
 import { guestToldMap, isTold } from './guestTold';
@@ -26,7 +26,7 @@ export function inviteHeard(event) {
   if (!event) return false;
   if (event.invitesSentAt) return true;
   const told = guestToldMap(event);
-  return (Array.isArray(event.guests) ? event.guests : []).some((g) => g && g.rsvp !== 'No' && (rsvpHasResponded(g) || (g.id != null && isTold(told, g.id))));
+  return (Array.isArray(event.guests) ? event.guests : []).some((g) => g && rsvpState(g) !== 'no' && (rsvpHasResponded(g) || (g.id != null && isTold(told, g.id))));
 }
 
 /**

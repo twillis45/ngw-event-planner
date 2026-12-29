@@ -256,6 +256,20 @@ export function coiNothingToCollect(vendor, event) {
   return coi.required && coi.need === 'recommended' && !coiStatusOf(vendor);
 }
 
+/**
+ * The hero's insurance bundle: the first vendor with a step, how many still owe one, out of how many must. A waiver, a
+ * "not needed" or a bare recommendation is in none of the three.
+ */
+export function coiBundle(vendors, event) {
+  const owed = (Array.isArray(vendors) ? vendors : []).filter((v) => {
+    if (!v || !String(v.name || '').trim() || v.isInformal) return false;
+    const st = getVendorCOIState(v, event);
+    return !!(st && st.required) && !coiNothingToCollect(v, event);
+  });
+  const steps = owed.map((v) => { const act = coiNextAction(v, event, String(v.name).trim()); return act ? { vendor: v, ...act } : null; }).filter(Boolean);
+  return { first: steps[0] || null, open: steps.length, total: owed.length };
+}
+
 // Centralized COI next-action so the priority ladder and the false-done guard
 // agree. Returns {title, consequence, ctaCopy, sourceCategory:'coi'} or null.
 export function coiNextAction(vendor, event, vname) {

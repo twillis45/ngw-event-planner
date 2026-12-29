@@ -16,7 +16,7 @@ import { clock12 } from './clock';
 import { guestWasInvited, canBeTexted } from './inviteBatch';
 import { guestToldMap } from './guestTold';
 import { inviteHeard } from './invitesOut';
-import { rsvpHasResponded } from './rsvp';
+import { rsvpHasResponded, rsvpState } from './rsvp';
 import { plainText, JUST_TEXT_BACK_LINE } from './inviteMessageDraft';
 
 const KEYS = [['day', ['date', 'endDate']], ['time', ['time']], ['place', ['place']]];
@@ -76,7 +76,7 @@ export function lateChangeRecipients(event) {
   const guests = (Array.isArray(event && event.guests) ? event.guests : []).filter(Boolean);
   // Sent another way (a shared link, no per-guest record): the whole list had it (lib/guestPath's rule).
   const anyRecord = guests.some((g) => guestWasInvited(g, told));
-  const had = guests.filter((g) => g.rsvp !== 'No' && (!anyRecord || guestWasInvited(g, told) || rsvpHasResponded(g)));
+  const had = guests.filter((g) => rsvpState(g) !== 'no' && (!anyRecord || guestWasInvited(g, told) || rsvpHasResponded(g)));
   return { text: had.filter((g) => canBeTexted(g.phone)), noPhone: had.filter((g) => !canBeTexted(g.phone)) };
 }
 

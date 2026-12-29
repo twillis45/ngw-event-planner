@@ -333,7 +333,7 @@ import { coverRiskPatch } from '@app/lib/riskCover'; // "I’ve covered this": t
 // 1,568 combinations found 208 where the nine-axis verdict cited an axis this
 // shell does not show. See src/lib/__tests__/theVerdictNamesAVisibleChip.test.js.
 import {
-  getVendorCOIState, coiNextAction, coiLine,
+  getVendorCOIState, coiNextAction, coiBundle, coiLine,
   getHostVendorChallenges, getHostVendorReadiness, getVendorNextAction,
   getHostHighestRiskVendor,
 } from '@app/lib/vendorIntelligence';
@@ -5336,24 +5336,14 @@ export default function HostShellV2() {
   // solver task is a generic bundle; the COI engine (coiNextAction) knows the REAL next step
   // per vendor. Surface the FIRST vendor that owes one — its true action + why + which vendor —
   // so the hero says "Ask X for proof of insurance" and routes to X, not a blank "Decide".
-  const coiFirst = useMemo(() => {
-    try {
-      const vends = (event.vendors || []).filter(v => v && String(v.name || '').trim() && !v.isInformal);
-      for (const v of vends) { const act = coiNextAction(v, event, String(v.name).trim()); if (act) return { vendor: v, ...act }; }
-    } catch { /* no coi engine */ }
-    return null;
+  const coiOwed = useMemo(() => {
+    try { return coiBundle(event.vendors, event); } catch { return { first: null, open: 0, total: 0 }; }
   }, [event]);
+  const coiFirst = coiOwed.first;
   // COI bundle counts for the all-clear payoff (parity with conflicts/decisions): how many
   // REQUIRED-COI vendors still owe a step, and the total required (the "N of N · on file"
   // denominator once cleared). Waived / not-required vendors never count toward the bundle.
-  const coiCounts = useMemo(() => {
-    try {
-      const vends = (event.vendors || []).filter(v => v && String(v.name || '').trim() && !v.isInformal);
-      const required = vends.filter(v => { try { const st = getVendorCOIState(v, event); return !!(st && st.required); } catch { return false; } });
-      const open = required.filter(v => { try { return !!coiNextAction(v, event, String(v.name).trim()); } catch { return false; } }).length;
-      return { open, total: required.length };
-    } catch { return { open: 0, total: 0 }; }
-  }, [event]);
+  const coiCounts = coiOwed;
   const sweepWindow = days != null && days >= 0 && days <= 3 && reconfirmables.length > 0 && !isPastEvent(event);
   const reconfirmedN = reconfirmables.filter(v => v.reconfirmed72 === true).length;
   const writeVendor = (id, patch, msg) => {

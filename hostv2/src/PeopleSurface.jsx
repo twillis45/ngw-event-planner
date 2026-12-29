@@ -264,9 +264,7 @@ export function AttendanceDecision({ event, solemn, onConfirmCount, onAdjust, ad
             <AttMore why={why} setWhy={setWhy} label={s.standing === 'replied' ? 'Who’s counted' : 'How that’s counted'}>
               {s.because ? <p className="grounding" style={{ margin: '0 0 6px' }}>{s.because}</p> : null}
               {s.preparingFor ? (
-                <p className="grounding" style={{ margin: '0 0 6px' }}>
-                  The plan buys for {s.preparingFor} — the larger of your yeses and the number you told us to expect.
-                </p>
+                <p className="grounding" style={{ margin: '0 0 6px' }}>{s.preparingLine}</p>
               ) : null}
             </AttMore>
           ) : null}

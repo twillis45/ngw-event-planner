@@ -14,7 +14,7 @@ import { guestCountFor, guestCountIsConfirmed, lockedHeadcount } from '../guestC
 import { coiHoldsStep } from '../vendorIntelligence';
 import { vendorUnit } from '../vendorUnit';
 import { plusOneCount } from '../plusOneCount';
-import { guestTally, tallyLine, rosterPeople, openSeats } from '../guestTally';
+import { guestTally, tallyLine, rosterPeople, listedPeople } from '../guestTally';
 import { isHostName, hostIsHonoree } from '../hostNameFor';
 import { cookDecisionFor, cookTasksFor, cookRisksFor, cookLeverOf } from './cookLever';
 import { aOccasion } from '../occasionWords';
@@ -847,9 +847,9 @@ export function attendanceBandLabel(band) {
 // (attendanceBand of the same event without them: locked and destination counts stay exact there). Null otherwise.
 function shortListBand(event) {
   const explicit = Number(event.guestCount) || Number(event.guestEstimate) || 0;
-  // "Short" is in people, not rows: the list still has open seats under the typed count (lib/guestTally).
+  // "Short" is in people, not rows, and everyone named counts toward reaching it (lib/guestTally listedPeople).
   const listed = Array.isArray(event.guests) && event.guestMode !== 'count' && event.guests.length > 0;
-  if (!(listed && openSeats(explicit, event.guests) > 0)) return null;
+  if (!(listed && listedPeople(event.guests) < explicit)) return null;
   const typed = attendanceBand({ ...event, guests: [] });
   return typed.applicable ? typed : null;
 }
@@ -898,7 +898,9 @@ export function eventSizing(event, playbook) {
     && ceiling > (Number(band.planning) || 0);
   // The range under that plan is the one it had with no names, so the food total does not move either.
   const from = plannedOverRoster ? shortListBand(event) : band;
-  const floor = (from && from.applicable && from.band && from.low > 0 && from.low < ceiling) ? from.low : ceiling;
+  const typedLow = (from && from.applicable && from.band && from.low > 0 && from.low < ceiling) ? from.low : ceiling;
+  // Never under the people who already said yes (band.low: the yeses, their plus-ones and kids).
+  const floor = plannedOverRoster ? Math.min(ceiling, Math.max(typedLow, band.low)) : typedLow;
   const lowRatio = ceiling > 0 ? floor / ceiling : 1;
   return { band, ceiling, floor, lowRatio, plannedOverRoster };
 }
@@ -911,11 +913,10 @@ export function eventSizing(event, playbook) {
 // → { label, low, high, spread, plannedOverRoster, basis } | null
 export function sizingRange(event, playbook) {
   if (!event) return null;
-  const { band, ceiling, plannedOverRoster } = eventSizing(event, playbook);
+  const { band, ceiling, floor, plannedOverRoster } = eventSizing(event, playbook);
   if (plannedOverRoster) {
-    const typed = shortListBand(event);
-    const spread = !!(typed && typed.band && typed.high === ceiling);
-    return { label: spread ? attendanceBandLabel(typed) : String(ceiling), low: spread ? typed.low : ceiling, high: ceiling, spread, plannedOverRoster: true, basis: band.basis };
+    const spread = floor < ceiling;
+    return { label: attendanceBandLabel({ applicable: true, band: spread, low: floor, high: ceiling }), low: floor, high: ceiling, spread, plannedOverRoster: true, basis: band.basis };
   }
   const label = attendanceBandLabel(band);
   if (!label) return null;
@@ -1031,7 +1032,7 @@ export function repliesNotedReceipt(event) {
 export function allergyKeyPatch(event) {
   const key = allergyKeyFor(event);
   if (!key) return null;
-  // Opening the access needs marks them seen, and only that: no allergy is noted by it.
+  // Noting the access needs (the key under their words) marks them seen, and only that: no allergy is noted by it.
   if (key.needs) return { patch: notedRepliesPatch(event), receipt: 'Noted.' };
   return { patch: notedAllergiesPatch(event), receipt: allergiesNotedReceipt(event) };
 }

@@ -10,6 +10,7 @@
 // the shared kit keeps no import of this file and the page without ?neu=1 is
 // untouched. The invite, sending and nudging stay in the kit: this page links to
 // them (the page's own bottom key, "Updates and questions").
+import { plusOneCount } from '@app/lib/plusOneCount';
 import { useState } from 'react';
 import HoldToSend from './HoldToSend.jsx';
 import { modeEdit, plusOneEdit, kidsEdit, replyByEdit, replyByProblem, clearReplyByEdit, kidsCountEdit } from '@app/lib/guestEdits';
@@ -207,9 +208,10 @@ export function GuestRoom({ guests, planned, showReplies, openGuest, find, addin
   const tok = (g) => {
     const st = showReplies ? rsvpState(g) : null;
     const plus = String(g.plusOne || '').trim();
+    const brings = plusOneCount(g) > 0;
     return [
       <Token key={g.id || g.name} g={g} helping={helpMap ? helpMap.get(g.id) : null} ini={initials(g.name)} label={tokLabel(g.name)} state={st} ring={ringOf(g)} onOpen={() => openGuest(g)} />,
-      plus ? <Token key={(g.id || g.name) + '+1'} g={g} plus ini="+1" label={firstOf(plus) || 'Their +1'} state={st} onOpen={() => openGuest(g)} /> : null,
+      brings ? <Token key={(g.id || g.name) + '+1'} g={g} plus ini="+1" label={firstOf(plus) || 'Their +1'} state={st} onOpen={() => openGuest(g)} /> : null,
     ];
   };
   // A household is a tray when two or more share it; one on their own is a token on the plate.
