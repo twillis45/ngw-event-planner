@@ -8,13 +8,25 @@
 import { rsvpHasResponded } from './rsvp';
 import { wasInvited } from './replyNudge';
 import { inviteRecipients } from './inviteBatch';
-import { guestToldMap } from './guestTold';
+import { guestToldMap, isTold } from './guestTold';
 
 export function invitesOut(event) {
   if (!event) return false;
   if (event.invitesSentAt) return true;
   const guests = Array.isArray(event.guests) ? event.guests : [];
   return guests.some((g) => g && (rsvpHasResponded(g) || wasInvited(event, g)));
+}
+
+/**
+ * Has anyone who may still be coming got the details (lib/lateChange)? The app's send, a guest she says she told, or a
+ * reply that is not a No. A per-guest stamp is not read: it is only ever written together with invitesSentAt
+ * (inviteSend.invitesReachedEdit), and taken back with it.
+ */
+export function inviteHeard(event) {
+  if (!event) return false;
+  if (event.invitesSentAt) return true;
+  const told = guestToldMap(event);
+  return (Array.isArray(event.guests) ? event.guests : []).some((g) => g && g.rsvp !== 'No' && (rsvpHasResponded(g) || (g.id != null && isTold(told, g.id))));
 }
 
 /**

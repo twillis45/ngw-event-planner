@@ -1,4 +1,5 @@
 import { guestMeal, plusOneMeal } from './guestMeal';
+import { plusOneCount } from './plusOneCount';
 import { answerList } from './decisionType';
 import { dietChoicesOffered } from './stayTypes';
 import { ALLERGY_OPTIONS } from './dietOptions';
@@ -544,7 +545,7 @@ export function mealTally(event) {
   const add = (m) => { counts[m] = (counts[m] || 0) + 1; };
   // A guest with no pick eats the standard meal (lib/guestMeal, owner 12/15/2026), so the meals add up to the
   // people: each guest, and each named plus-one. Nobody is "unanswered".
-  gs.forEach((g) => { if (!g) return; add(guestMeal(g)); if (String(g.plusOne || '').trim()) add(plusOneMeal(g)); });
+  gs.forEach((g) => { if (!g) return; add(guestMeal(g)); if (plusOneCount(g)) add(plusOneMeal(g)); });
   const answered = Object.values(counts).reduce((a, b) => a + b, 0);
   return { counts, answered, unanswered: 0 };
 }
