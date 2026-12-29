@@ -46,15 +46,31 @@ export const isContainerLabel = (label) => CONTAINER_LABEL.test(String(label || 
  */
 export const answerLabel = (n, noun, one) => (n === 1 ? 'Answer the ' + (one || noun + ' question') : 'Answer the ' + n + ' ' + noun + ' questions');
 
+// A sentence ends at . ! or ? before a capital. "U.S.", "e.g.", "No." and "St." end none, and a break inside an open quotation is not one.
+const SENTENCE_END = /[.!?]["”’')\]]*\s+(?=["“(]?[A-Z])/g;
+const firstSentence = (s) => {
+  for (const m of s.matchAll(SENTENCE_END)) {
+    const before = s.slice(0, m.index);
+    if (/(?:\b[A-Za-z]|\b(?:No|St|Mt|Dr|Mr|Mrs|Ms|vs))$/.test(before) || (before.match(/["“”]/g) || []).length % 2) continue;
+    return s.slice(0, m.index + m[0].length).trim();
+  }
+  return s;
+};
+
 /**
- * THE WORDS OF THE WORK, from a step's or cue's own sentence ("Add the location.", "Send the invite — then pick a card"): the first clause,
- * no closing period. One reader for every key that has no part act to borrow (a cue, an urgent step), so no screen hand-writes a label.
+ * THE WORDS OF THE WORK, from a step's or cue's own sentence ("Add the location.", "Send the invite — then pick a card"): the first clause
+ * of the first sentence (12/28/2026: the Cancun flights key spoke the whole refund rule), no closing period. One reader for every key that has no part act to borrow (a cue, an urgent step), so no screen hand-writes a label.
  * Null for an empty sentence or one that only names a place (then the caller keeps the part's own act).
  */
 export const workWords = (text) => {
-  const t = String(text || '').split(/\s+[—–]\s+|:\s+/)[0].replace(/[\s.!?]+$/, '').trim();
+  const t = firstSentence(String(text || '').split(/\s+[—–]\s+|:\s+/)[0]).replace(/[\s.!?]+$/, '').trim();
   return t && !isContainerLabel(t) ? t : null;
 };
+
+/** A lit key's words are at most this long. */
+export const KEY_MAX = 60;
+/** The work's words when they fit the key, else null: the key then wears the screen's own name, "Open the flights" (owner 12/28/2026). */
+export const shortWork = (text) => { const w = workWords(text); return w && w.length <= KEY_MAX ? w : null; };
 
 /** The questions still to ask, in the part's order. */
 export function partQuestions(part, ev) {
