@@ -34,6 +34,6 @@ test('a skipped guest stays skipped after Mark all', async ({ page }) => {
   await expect(after).toHaveAttribute('data-after-step', 'done');
   await expect(page.locator('.neu-af-done')).toContainText('Every yes is thanked or skipped.');
   await page.locator('[data-step-row="thanks"]').click();
-  await expect(all).toHaveText('2 thanked · 1 skipped');
+  await expect(all).toHaveCount(0);   // reopened with nobody left to thank, there is no Mark all to press
   await expect(page.locator('#after-gifts .neu-af-sub')).toContainText('2 of 3 thanked');
 });
