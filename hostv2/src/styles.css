@@ -8674,6 +8674,13 @@ html[data-kb] .create-submitbar{ bottom:calc(env(safe-area-inset-bottom, 0px) - 
     margin-top:0;
   }
 }
+/* A 1024x768 SCREEN UNDER A TWO-LINE WEATHER ALERT (batch 2 item 69): the three-answer card left the pull handle 26px under the fold
+   (Inter or system fonts; theHandleStaysUnderAWeatherAlert). Below 780 tall the question column's own air tightens; every tap keeps its size. */
+@media (max-height:780px){
+  .stagewrap--responsive-command[data-rail="1"][data-bp="tablet-land"] .hero.elegant .escreen.on > .ecenter{ padding-top:0; }
+  .stagewrap--responsive-command[data-rail="1"][data-bp="tablet-land"] .hero.elegant .escreen.on > .ecenter:has(> .eanswer .card) .ask{ margin-bottom:var(--sp-2); }
+  .stagewrap--responsive-command[data-rail="1"][data-bp="tablet-land"] .hero.elegant .escreen.on > .ecenter:has(> .eanswer .card) > .eanswer > .hero-card{ margin-top:var(--sp-2); }
+}
 /* ON A SHORT TOUCH SCREEN THE STAT CARD'S CHIPS ARE 46px, not 28 (the touch
    floor), three rows of them: the Where you stand card grows 62px and, as the
    tallest item in the question's row, pushes the fold handle down with it
