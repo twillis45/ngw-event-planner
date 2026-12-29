@@ -11,12 +11,12 @@ const EV = { id: 'e2e-no-repeats', name: 'Thanksgiving at ours', type: 'Thanksgi
 const SIZES = [[390, 844], [820, 1180], [1194, 834], [1280, 800], [1440, 900]];
 const LOOKS = [['flat', ''], ['depth', '&neu=1']];
 
-const boot = async (page, [w, h], q) => {
+const boot = async (page, [w, h], q, ev = EV) => {
   await page.setViewportSize({ width: w, height: h });
   await page.route('https://e2e-mock.invalid/**', (r) => r.fulfill({ status: 200, json: { ok: true } }));
   await page.addInitScript((e) => { if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1'); sessionStorage.setItem('ngw-neu-calm-seen', '1');
     localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e])); localStorage.setItem('ngw-hostv2-last-event', e.id);
-    localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1'); }, EV);
+    localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1'); }, ev);
   await page.goto('./?noanalytics=1' + q); await settled(page);
 };
 const go = async (page, id) => {
@@ -80,6 +80,18 @@ for (const [look, q] of LOOKS) for (const size of SIZES) {
     await expect(group.locator('.srail-row:visible').first(), 'the keys are there, under no heading').toBeVisible();
     await none();
   });
+  // on the event day and after it the sidebar draws no section keys, as before the heading was dropped (review round 2, 12/29/2026)
+  if ((w === 1194 || w === 1440) && look === 'depth') for (const [when, days] of [['on the event day', 0], ['after the event', -3]]) {
+    test(`no section keys in the sidebar ${when} — ${tag}`, async ({ page }) => {
+      await boot(page, size, q, { ...EV, date: dateIn(days) });
+      for (const id of ['day', 'after']) {
+        await go(page, id);
+        await expect(page.locator('[data-shell-side]')).toBeVisible();
+        await expect(page.locator('.srail .srail-g:has(.srail-prog):visible'), `${id}: no plan group`).toHaveCount(0);
+        await expect(page.locator('.srail .neu-yp-key:visible'), `${id}: no section keys`).toHaveCount(0);
+      }
+    });
+  }
   if (w >= 1024 && look === 'depth') test(`"Your plan" heads the middle column, not the panel — ${tag}`, async ({ page }) => {
     await boot(page, size, q);
     await go(page, 'plan');

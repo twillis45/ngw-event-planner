@@ -14298,7 +14298,7 @@ export default function HostShellV2() {
             const present = new Set(railTiles ? [...shellLooseParts().map(shellLooseState), ...shellDoors().flatMap((g) => g.rows).map((r) => shellRowState(r.k))].filter(Boolean) : []);
             if (railTiles && PLAN_NEXT_MARK && railNextK) present.add('next');
             if (railTiles && sheet && (dateHere && shellLooseParts().some((p) => p.id === 'datetime' || p.id === 'date') || shellDoors().some((g) => g.rows.some((r) => (sheet.kind === 'bringing' || sheet.kind === 'foodplan' ? 'food' : sheet.kind) === r.k)))) present.add('here');
-            return shellDoors().map((g, gi) => { const noHead = neuMode && shellOn && gi === 0 && !quietPane; return (
+            return shellDoors().map((g, gi) => { const noHead = railTiles && gi === 0 && !quietPane; return (
               (railTiles && gi > 0) ? null : (
               <div className="srail-g" key={g.title} role={noHead ? 'group' : undefined} aria-label={noHead ? 'Your plan' : undefined}>
               {/* The new shell's first group is the plan's parts, headed by the
