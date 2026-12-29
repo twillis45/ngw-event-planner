@@ -84,17 +84,16 @@ test('your money: the over-budget row opens something', async ({ page }) => {
   await expect(page.locator('[data-parts-kit="money"]')).toBeVisible();
 });
 
-test('what to bring: Back from an item returns to the list, then to Space', async ({ page }) => {
+// UPDATED 12/28/2026 (owner approved): the list is Gear's own, and an item is a sheet with Done on a phone.
+test('what to bring: Done on an item returns to the list', async ({ page }) => {
   await boot(page, { ...BRUNCH, venue: 'Our place', venueKind: 'home', venueConfirmed: true });
   await openSectionByName(page, 'Gear');
-  const kit = page.locator('[data-parts-kit="space"]');
-  await tap(kit.locator('[data-sp-bring-door]'));
-  await tap(kit.locator('[data-sp-bring-row]').first());
-  await expect(kit.locator('[data-sp-bring-keys]')).toBeVisible();
-  await tap(kit.locator('[data-part-back]'));
-  await expect(kit.locator('[data-sp-bring-list]')).toBeVisible();
-  await tap(kit.locator('[data-part-back]'));
-  await expect(kit.locator('[data-sp-bring-door]')).toBeVisible();
+  const view = page.locator('[data-view="space"]');
+  await tap(view.locator('[data-gear-list="toget"] button[data-gear]').first());
+  await expect(page.locator('[data-gear-detail]')).toBeVisible();
+  await tap(page.locator('.gk-sheet').getByRole('button', { name: 'Done', exact: true }));
+  await expect(page.locator('[data-gear-detail]')).toHaveCount(0);
+  await expect(view.locator('[data-gear-list="toget"]')).toBeVisible();
 });
 
 for (const q of ['./?noanalytics=1', './?neu=1&noanalytics=1']) {

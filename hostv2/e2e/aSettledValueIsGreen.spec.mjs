@@ -12,7 +12,7 @@
 // The sweep: a plan where every food row is settled, and a plan where none is.
 // Every row value carries the reader's answer, a settled value is never
 // neutral, and an open one is never green.
-import { test, expect, settled, dateIn, openSectionByName, sheetSettled, toFoodSheet, openPartMore } from './fixtures.mjs';
+import { test, expect, settled, dateIn, openSectionByName, sheetSettled, toFoodSheet } from './fixtures.mjs';
 import { thanksgivingSettled } from './thanksgivingSettled.mjs';
 
 const ALL_SET = thanksgivingSettled();
@@ -127,23 +127,20 @@ test('a plan with nothing settled: no row value is green', async ({ page }) => {
   expect(by['How it’s sourced']).toBe('open');
 });
 
-test('the space sheet: a covered piece of gear is settled and green, one still needed is open', async ({ page }) => {
+// UPDATED 12/28/2026 (owner approved: Gear). What is covered and what is still needed are Gear's two groups.
+// NO NEW HOME: the colour half of this check. Gear's rows carry no data-status and no green word, so these have nothing to read:
+//   for (const v of before) if (v.status === 'settled') expect(v.color).toBe(v.ok); else expect(v.color).not.toBe(v.ok);
+test('Gear: a covered piece of gear is under Covered and says so; one still needed is under Still to get', async ({ page }) => {
   const CHAIRS = 'extra chairs + a table leaf or folding table';
   await boot(page, seed('e2e-settled-space', {
     capacityHave: { [CHAIRS]: 99 }, capacityQty: { [CHAIRS]: 0 }, capacityOwned: { [CHAIRS]: true },
   }));
   await openSectionByName(page, 'Gear');
-  // Space is a part page; its sheet is ⋯ "Everything on one page" (flip triage C3).
-  await openPartMore(page, 'space', 'Everything on one page');
-  await sheetSettled(page);
-  // UPDATED 12/25/2026 (owner approved): under 700 wide the rebuilt sheet keeps the supply rows behind "All supplies" (12/18/2026).
-  const all = page.locator('.sheet').last().locator('[data-supplies-toggle]');
-  if (await all.isVisible()) await all.click();
-  const before = await readValues(page);
-  const covered = before.filter((v) => /^covered/.test(v.text));
-  expect(covered.length, before.map((v) => `${v.label}=${v.text}`).join(' | ')).toBeGreaterThan(0);
-  for (const v of covered) expect(v.status).toBe('settled');
-  expect(before.some((v) => v.status === 'open')).toBe(true);
-  for (const v of before) expect(['settled', 'open', 'overdue'], `${v.label}: "${v.text}"`).toContain(v.status);
-  for (const v of before) if (v.status === 'settled') expect(v.color).toBe(v.ok); else expect(v.color).not.toBe(v.ok);
+  const view = page.locator('[data-view="space"]');
+  const covered = view.locator(`[data-gear-list="covered"] [data-gear="g:${CHAIRS}"]`);
+  await expect(covered).toContainText('Covered');
+  await expect(view.locator(`[data-gear-list="toget"] [data-gear="g:${CHAIRS}"]`)).toHaveCount(0);
+  const open = view.locator('[data-gear-list="toget"] [data-gear]');
+  expect(await open.count()).toBeGreaterThan(0);
+  for (const r of await open.all()) await expect(r).not.toContainText('Covered');
 });

@@ -62,13 +62,12 @@ const typeInVenue = async (page, text) => {
 };
 const saveVenue = (page, box) => box.locator('xpath=../..').getByRole('button', { name: 'Save' }).click();
 const stored = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events') || '[]')[0] || {});
+// UPDATED 12/28/2026 (owner approved): the screen is Gear.
 const spaceVenueLine = async (page) => {
   await openSectionByName(page, 'Gear');
-  // Space is a part page (#417); its sheet is ⋯ "Everything on one page". No-op on ?parts=old.
-  await openPartMore(page, 'space', 'Everything on one page');
-  const sheet = page.locator('.sheet').last();
-  await expect(sheet.getByRole('region', { name: 'Waiting on', exact: true })).toBeVisible();   // was /^The place$/: the sheet leads with Waiting on now (12/18/2026)
-  return (await sheet.textContent()).replace(/\s+/g, ' ').replace(/Address on the plan: [^.]*\./, '');   // UPDATED 12/18/2026: the toast that says the address was saved is not the sheet printing it
+  const view = page.locator('[data-view="space"]');
+  await expect(view.locator('[data-gear-counts]')).toBeVisible();
+  return (await view.textContent()).replace(/\s+/g, ' ');
 };
 const inviteWhere = async (page) => {
   await page.goto('?rsvp=' + CODE);
@@ -80,7 +79,7 @@ const inviteWhere = async (page) => {
   return street + '\n' + town;
 };
 
-test('a picked address shows street, city, ST and ZIP on the Venue sheet, Space and the invite', async ({ page }) => {
+test('a picked address shows street, city, ST and ZIP on the Venue sheet, Gear and the invite', async ({ page }) => {
   test.setTimeout(90000);
   await seed(page, (route) => route.fulfill({ status: 200, json: [HIT] }));
   const box = await typeInVenue(page, '100 Example Ln');
@@ -100,7 +99,7 @@ test('a picked address shows street, city, ST and ZIP on the Venue sheet, Space 
   // The same home, now with its ZIP: her confirmation stands.
   await expect(currently).toContainText('your home, confirmed');
 
-  // UPDATED 12/18/2026: Space & seats no longer prints the address (its home is the Venue sheet and the invite); it must not repeat it.
+  // UPDATED 12/18/2026: Gear does not print the address (its home is the Venue sheet and the invite); it must not repeat it.
   expect(await spaceVenueLine(page)).not.toContain('Example Lane');
   expect(await inviteWhere(page)).toBe('100 Example Lane\nAnnapolis, MD 21401');
 });

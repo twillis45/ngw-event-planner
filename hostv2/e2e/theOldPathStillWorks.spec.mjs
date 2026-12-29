@@ -99,9 +99,23 @@ const PARTS = {
     },
     saved: (e) => e.startTime === '19:30',
   },
+  // UPDATED 12/28/2026 (owner approved): Gear has no old sheet behind it, so the old path opens its page too; the place (Indoors or
+  // outside) is on the old Venue sheet's "About the place".
   space: {
-    open: door('Space & seats'), title: 'Space & seats',
-    save: async (page) => { await sheet(page).locator('[data-about-toggle]').click(); await sheet(page).getByRole('button', { name: 'Indoors', exact: true }).click(); },   // 12/18/2026: Indoors or outside is under About the place
+    open: door('Gear'), title: null,
+    rendered: (page) => page.locator('[data-view="space"]'),
+    save: async (page) => {
+      await page.locator('[data-borrowed-add]').click();
+      const form = page.locator('[data-borrowed-form]');
+      await form.getByLabel('What was borrowed').fill('Coffee urn');
+      await form.getByRole('button', { name: 'Add it' }).click();
+    },
+    saved: (e) => (e.borrowed || []).some((b) => b.what === 'Coffee urn'),
+  },
+  about: {
+    open: async (page) => { await openSectionByName(page, 'Venue', { settle: 600 }); await sheet(page).locator('[data-venue-about]').click(); },
+    title: 'About the place',
+    save: async (page) => { await sheet(page).getByRole('button', { name: 'Indoors', exact: true }).click(); },
     saved: (e) => e.indoorOutdoor === 'indoor',
   },
   seating: {
