@@ -1,5 +1,94 @@
 [
   {
+    "date": "2026-12-29",
+    "through": "next",
+    "headline": "When the plan changes, your guests can hear it from you",
+    "bullets": [
+      "Change the day, time or place after your invites go out, and the app says your guests haven’t been told. Updates and questions then lists who to text, one at a time, with the change already written.",
+      "Anyone without a phone number is named, so you can tell them another way. “Mark everyone told” clears the list.",
+      "Every invite text now tells guests they can just text you back."
+    ]
+  },
+  {
+    "date": "2026-12-29",
+    "through": "next",
+    "headline": "Type what you paid and it’s bought",
+    "bullets": [
+      "Things you buy on your shopping list now have a Paid box right on the row. Type the amount and the item is checked off.",
+      "Uncheck it and an amount you typed comes back out, with Undo.",
+      "The button for looking up local prices now says “Check a store near you”."
+    ]
+  },
+  {
+    "date": "2026-12-29",
+    "through": "next",
+    "headline": "Every person counts, kids too",
+    "bullets": [
+      "A reply that brings five now counts as five in your headcount and in what your vendors are told, not as one.",
+      "Kids get a chair in your seating plan, and a guest who said no is no longer given a bedroom."
+    ]
+  },
+  {
+    "date": "2026-12-29",
+    "through": "next",
+    "headline": "A step stays open until it’s really done",
+    "bullets": [
+      "A step that asks for two things, like confirming the headcount and something else, now waits for your check mark instead of closing on the first one.",
+      "Checking off food allergies with nothing recorded opens the Allergies question. Checking off a final count opens the lock.",
+      "Choosing “Plan for” a number sets the number you’re planning with. It no longer locks your count."
+    ]
+  },
+  {
+    "date": "2026-12-29",
+    "through": "next",
+    "headline": "Reopen the count and your list comes back",
+    "bullets": [
+      "If locking the count switched your guest list to a headcount, “Reopen the count” now brings the list back, along with reminders to chase replies. Counts locked before this update stay as they are."
+    ]
+  },
+  {
+    "date": "2026-12-29",
+    "through": "next",
+    "headline": "Describe your event the way you’d say it",
+    "bullets": [
+      "“My 2 kids, 40 guests” now starts a plan for 40, and “5 kids and 20 adults” makes 25.",
+      "“Deposit $500, budget $3000” now reads $3,000 as your budget."
+    ]
+  },
+  {
+    "date": "2026-12-29",
+    "through": "next",
+    "headline": "Rain on the day, in one slim row",
+    "bullets": [
+      "The weather alert now gives the forecast first, then whether you have a rain plan. It turns amber only when an outdoor event has none."
+    ]
+  },
+  {
+    "date": "2026-12-29",
+    "through": "next",
+    "headline": "Chosen answers are easier to spot",
+    "bullets": [
+      "A chosen button now has a ring and heavier letters, with a stronger blue glow in the light theme.",
+      "Where you can choose more than one, the screen says “Pick all that apply”."
+    ]
+  },
+  {
+    "date": "2026-12-29",
+    "through": "next",
+    "headline": "Turn your iPad and keep your place",
+    "bullets": [
+      "Turning the screen now keeps you where you had scrolled to, and an open list of suggestions no longer pushes the boxes beside it."
+    ]
+  },
+  {
+    "date": "2026-12-29",
+    "through": "next",
+    "headline": "Fewer repeats beside the sidebar",
+    "bullets": [
+      "When the sidebar is up, Settings and “Feeling stuck?” appear once, at its foot, and the extra menu button is gone."
+    ]
+  },
+  {
     "date": "2026-12-28",
     "through": "next",
     "headline": "Which Maria replied?",
