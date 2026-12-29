@@ -88,7 +88,7 @@ const dotDecls = (s) => {
 // instead of through settleClaim. The patterns live in the registry (writeScanSources) so a family added there is scanned here. It
 // counts source text, so it is a ratchet and not a proof of runtime behavior: it can over-count a destructured read (`{ foodGot: got }`),
 // which only means a baseline entry is a little high, never that a write slips by.
-const CLAIM_SCAN = Object.keys(STATUS_FACTS).map((fam) => ({ fam, res: writeScanSources(fam).map((src) => new RegExp(src, 'g')) }));
+const CLAIM_SCAN = Object.keys(STATUS_FACTS).map((fam) => ({ fam, res: writeScanSources(fam).map((src) => new RegExp(src.replaceAll('{own}', '(?<![.\\w])'), 'g')) }));
 export const claimWritesIn = (s) => {
   const out = {};
   for (const { fam, res } of CLAIM_SCAN) { const n = res.reduce((a, re) => a + (s.match(re) || []).length, 0); if (n > 0) out[fam] = n; }

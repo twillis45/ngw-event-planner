@@ -419,14 +419,16 @@ export function parseSmartEventText(text, opts = {}) {
   // people" can never be read as a budget of 45.
   const _NUM = '(\\d[\\d,]*(?:\\.\\d+)?)';
   const _MULT = '(k|grand)?';
+  // _NUM that does not end in a comma, without a lookbehind (Safari below 16.4).
+  const _NUM_END = '(\\d[\\d,]*\\.\\d+|\\d(?:[\\d,]*\\d)?)';
   // A NUMBER TIED TO "BUDGET" IS THE BUDGET (12/28/2026): "deposit $500, budget $3000" read $500, the first
   // dollar sign. Tied forms first; a bare number after "budget" must not be counting people or time, and a
   // bare year before "budget" is a date.
   const _BUDGET_SAID = 'budget(?:\\s*(?::|=|\\b(?:of|is|would|will|should|be|around|about|roughly|under|up\\s+to|max(?:imum)?|at|for\\s+(?:this|it))\\b))*';
   const bm = t.match(new RegExp(`${_BUDGET_SAID}\\s*\\$\\s*${_NUM}\\s*${_MULT}\\b`, 'i'))
-    || t.match(new RegExp(`\\$\\s*${_NUM}(?<!,)\\s*${_MULT}\\s*budget\\b`, 'i'))
+    || t.match(new RegExp(`\\$\\s*${_NUM_END}\\s*${_MULT}\\s*budget\\b`, 'i'))
     || t.match(new RegExp(`${_BUDGET_SAID}\\s*\\b${_NUM}(?![\\d,.])\\s*${_MULT}\\b(?!\\s*(?:${COUNT_NOUNS}|couples|nights?|days?|weeks?|months?)\\b)`, 'i'))
-    || t.match(new RegExp(`\\b(?!20\\d\\d\\b)${_NUM}(?<!,)\\s*${_MULT}\\s*budget\\b`, 'i'))
+    || t.match(new RegExp(`\\b(?!20\\d\\d\\b)${_NUM_END}\\s*${_MULT}\\s*budget\\b`, 'i'))
     || t.match(new RegExp(`\\$\\s*${_NUM}\\s*${_MULT}\\b`, 'i'))
     || t.match(new RegExp(`budget\\s*(?:of|:)?\\s*\\$?\\s*${_NUM}\\s*${_MULT}\\b`, 'i'))
     || t.match(new RegExp(`\\b${_NUM}\\s*${_MULT}\\s*budget\\b`, 'i'))
