@@ -42,7 +42,7 @@ import { buildCrabProcurement } from '@app/lib/procurement';
 import { buildAssembleRevealStages, unresolvedBlockerStages } from '@app/lib/assembleRevealEngines';
 import { buildExperienceContext } from '@app/lib/experienceContext';
 import { STATUS } from './statusLegend';
-import { deriveHelperResponsibilities, helperStatusLine, guestHelperRoles, helperPeople as helpersByPerson, helperCountWord, helperNoun } from '@app/lib/helperResponsibility';
+import { deriveHelperResponsibilities, helperStatusLine, guestHelperRoles, helperNoun } from '@app/lib/helperResponsibility';
 import { buildCrabPlan, crabSex, defaultCountPerUnit, lineCrabCount, recommendCrabOrder } from '@app/lib/crabPlan';
 import { buildVendorPlan, vendorFitsRole } from '@app/lib/vendorPlan';
 // A VISIBLE freshness tag on the food estimates (per-screen audit: "add a
@@ -7612,12 +7612,13 @@ export default function HostShellV2() {
   // Wave 2 group A (spec frozen 11/30/2026): People you're hiring and Calls to
   // make join them. A vendor route with a section (payment, insurance) is a
   // focused door too, so it keeps the old sheet's card.
-  // Wave 2 group B (spec §4): Date & time, Space, seats & helpers and Who sits
+  // Wave 2 group B (spec §4): Date & time, Space & gear and Who sits
   // where. A focused door (the poll, Borrowed, a place note, one guest's seat)
   // keeps the old sheet, the same rule.
-  const PART_OF_KIND = { food: 'food', foodplan: 'food', bringing: 'food', venue: 'venue', budget: 'money', vendors: 'vendors', decisions: 'calls', tasks: 'checklist', date: 'date', space: 'space', seating: 'seating', risks: 'risks', meaning: 'meaning' };
+  const PART_OF_KIND = { food: 'food', foodplan: 'food', bringing: 'food', venue: 'venue', budget: 'money', vendors: 'vendors', decisions: 'calls', tasks: 'checklist', date: 'date', space: 'space', helpers: 'helpers', seating: 'seating', risks: 'risks', meaning: 'meaning' };
+  // Helpers carries a focus (the person a route names, helper-<id>) and is still the page: the page opens that person.
   const partOf = (s) => (!s ? null : s.kind === 'parts-kit' ? s.page
-    : (!s.legacy && !s.focus && !s.vendorSection && PART_OF_KIND[s.kind]) || null);
+    : (!s.legacy && (!s.focus || s.kind === 'helpers') && !s.vendorSection && PART_OF_KIND[s.kind]) || null);
   const partsKitPage = !partsNew || !sheet || guestsKitPage ? null : partOf(sheet);
   // THE FORM'S EDITS LIVE EXACTLY AS LONG AS THE FORM IS OPEN (#347 P0-1, the jump-menu door).
   // `meaningEdits` is only what she typed, so it must start empty each time the form opens and
@@ -8041,7 +8042,7 @@ export default function HostShellV2() {
       // Opened from the upright iPad's side view, which closed behind it: its rows are inert, so focus goes to the menu button that opens it.
       if (opener && opener.closest && opener.closest('[data-shell-side][inert]') && shellMenuBtnRef.current) focusKeepScroll(shellMenuBtnRef.current);
       else if (opener && opener !== document.body && typeof opener.focus === 'function' && document.contains(opener)) focusKeepScroll(opener);
-      // Space, seats & helpers is opened from its part page's More menu, which has closed by now: its opener is gone, so focus
+      // Space & gear is opened from its part page's More menu, which has closed by now: its opener is gone, so focus
       // goes to the More key it came from rather than to the body (owner 12/15/2026, rebuilt sheet).
       else if (sheetKindForFocus === 'space') {
         const more = partMoreKey('space');
@@ -8387,6 +8388,7 @@ export default function HostShellV2() {
     patchEvent({ timeline: [...(Array.isArray(event.timeline) ? event.timeline : []), row] },
       `${name} has it — ${job.charAt(0).toLowerCase() + job.slice(1)}. It’s on the day plan and their message now.`);
     setHelperForm({ name: '', job: '', guestId: null });
+    return true;
   };
   // ── A RISK THE HOST CAN ACT ON, NOT JUST ERASE (board, 2026-08-08) ─────────
   // Four seats scored this surface 3/3/4/5 and all four landed on the same
@@ -13535,7 +13537,7 @@ export default function HostShellV2() {
     try {
       const gcr = guestCountResolved(event);
       const grp = whoIsConfirmedGroups(event, confirmationByVendor, helperAnswerByKey) || {};
-      const parts = [['replies', gcr && gcr.reason === 'pending-rsvps' ? Number(gcr.pending) || 0 : 0, 'guests'], ['helpers', grp.helpers ? grp.helpers.count : 0, 'space'], [tripWord(event, 'waitingBookings', 'vendors'), grp.vendors ? grp.vendors.count : 0, 'vendors']].filter(([, n]) => n > 0);
+      const parts = [['replies', gcr && gcr.reason === 'pending-rsvps' ? Number(gcr.pending) || 0 : 0, 'guests'], ['helpers', grp.helpers ? grp.helpers.count : 0, 'helpers'], [tripWord(event, 'waitingBookings', 'vendors'), grp.vendors ? grp.vendors.count : 0, 'vendors']].filter(([, n]) => n > 0);
       return { n: parts.reduce((a, [, n]) => a + n, 0), words: parts.map(([w]) => w).join(', '), pieces: parts.map(([word, count, to]) => ({ word, to, count })) };
     } catch { return null; }
   };
@@ -14705,7 +14707,7 @@ export default function HostShellV2() {
                 // something before the day wears the amber light on its key, read from the same
                 // day-before sections (lib/dayBefore), so the rows below are not a second list.
                 const beforeDayNeeds = (() => {
-                  const m = { tasks: 'tasks', count: 'guests', shopping: 'food', vendors: 'vendors', rain: 'rain', helpers: 'space' };
+                  const m = { tasks: 'tasks', count: 'guests', shopping: 'food', vendors: 'vendors', rain: 'rain', helpers: 'helpers' };
                   try {
                     if (!(dayBefore && dayBefore.applicable)) return new Map();
                     // WHAT IT NEEDS, IN WORDS (owner 12/10, "make sure all is systematic"): a light
@@ -17495,7 +17497,7 @@ export default function HostShellV2() {
                 const qLine = questionsWaitingLine(guestQuestionsWaiting);
                 if ((!l || !l.parts.length) && !qLine) return null;
                 if (!l) l = { parts: [] };
-                const go = { vendors: () => setSheet({ kind: 'vendors' }), helpers: () => setSheet({ kind: 'space' }), guests: () => setSheet({ kind: 'guests' }) };
+                const go = { vendors: () => setSheet({ kind: 'vendors' }), helpers: () => setSheet({ kind: 'helpers' }), guests: () => setSheet({ kind: 'guests' }) };
                 return (
                   <section data-who-confirmed className="who-confirmed" aria-label="Who’s confirmed">
                     <h2 className="shelf-label" style={{ margin: '0 0 var(--sp-1)' }}>Who’s confirmed</h2>
@@ -18080,8 +18082,10 @@ export default function HostShellV2() {
                     })(), go: openSpread } : null,
                   crab.relevant
                     ? { key: 'crab', label: 'The crab order', sub: crab.lines && crab.lines.length ? (crab.mixedSummary || ('about ' + crab.totalEstimatedCrabs + ' crabs')) : 'not started', go: () => setSheet({ kind: 'crabs' }) } : null,
-                  ((capacity && (capacity.items || []).length > 0) || helpers.length > 0)
-                    ? { key: 'space', label: 'Space, seats & helpers', sub: helpers.length ? helperCountWord(helpersByPerson(helpers)) : 'sized to your count', go: () => setSheet({ kind: 'space' }) } : null,
+                  (capacity && (capacity.items || []).length > 0)
+                    ? { key: 'space', label: 'Space & gear', sub: 'sized to your count', go: () => setSheet({ kind: 'space' }) } : null,
+                  helpers.length > 0
+                    ? { key: 'helpers', label: 'Helpers', sub: helperPeople.length + (helperPeople.length === 1 ? ' person helping' : ' people helping'), go: () => setSheet({ kind: 'helpers' }) } : null,
                   // Sprint 1 seating: only once a real roster has confirmed
                   // guests — headcount events never get invented names to seat.
                   seating.hasRoster && seating.totals.confirmed > 0
@@ -18687,7 +18691,7 @@ export default function HostShellV2() {
               datePage: over({ kind: 'date' }),
               // The no-day hero's key opens the Date & time page with its day sheet already up (DatePartPage).
               dayFirst: !!(here0 && here0.kind === 'date' && here0.day),
-              // Space, seats & helpers: links to the owners, the sheet one tap down.
+              // Space & gear: links to the owners, the sheet one tap down.
               helpers,
               hasHelpers: (helperData.helpers || []).length > 0,
               seatingPlan: seating,
@@ -18696,7 +18700,22 @@ export default function HostShellV2() {
               occasion: aOccasion(event.type || 'event'),
               openBring: (key) => { if (key != null) setSettledOpen(m => ({ ...m, ['cap_' + key]: true })); legacy('space')(); },
               borrowed: legacy('space', { focus: 'borrowed' }),
-              helpersSheet: legacy('space'),
+              helpersSheet: over({ kind: 'helpers' }),
+              // The Helpers screen's own hands (Slice 1): its answers, the person a route named, the composer door (opens, sends nothing), the job's own row, the add form.
+              helperAnswers: helperAnswerByKey,
+              helperAnswerList: helperAnswers,
+              helperFocus: sheet && sheet.kind === 'helpers' && typeof sheet.focus === 'string' ? sheet.focus.replace(/^helper-/, '') : null,
+              helperOpening: helperOpening ? helperOpening.helperId : null,
+              helperSend: (id) => { openHelperDraft(id); keepHere(); },
+              helperGo: (route) => routeSheet(route, { legacy: true, from: here }),
+              // Who: the guests, the people already helping (the helper engine's own list), and a note of the job a person already has (owner, 12/18/2026). Names only; nothing here is a guest write.
+              helperForm: { guests: event.guests, helperNames: bringerNamesExtra,
+                hints: (() => { const by = {}; for (const r of helpers) { const k = r.guestId ? 'g:' + r.guestId : String(r.helperName || '').toLowerCase(); (by[k] = by[k] || []).push(r.label); }
+                  return Object.fromEntries(Object.entries(by).map(([k, l]) => [k, l[0] + (l.length > 1 ? ' +' + (l.length - 1) + ' more' : '')])); })(),
+                name: helperForm.name, job: helperForm.job, guestId: helperForm.guestId, setGuestId: (v) => setHelperForm(f => ({ ...f, guestId: v })), setName: (v) => setHelperForm(f => ({ ...f, name: v })), setJob: (v) => setHelperForm(f => ({ ...f, job: v })) },
+              helperSendMany: (ids) => { if (ids.length) { openHelperDraft(ids[0], ids.slice(1)); keepHere(); } },
+              addHelper,
+              reopenHelpers: (ids, name) => setHelpersConfirmed(ids, false, name),
               helperMessages: () => { startHelperMessages(); keepHere(); },
               confirmHelper: (itemId, name) => confirmHelper(itemId, name),
               confirmHelpers,
@@ -18796,7 +18815,7 @@ export default function HostShellV2() {
                     ‹ Sections
                   </button>
                 )}
-              <strong id="sheet-title" role="heading" aria-level={2} data-title-step={besideTask || besideRisk ? '' : undefined}>{sheet.kind === 'nav' ? 'Menu' : sheet.kind === 'shop-share' ? 'Share the list' : sheet.kind === 'shop-prices' ? 'Prices' : sheet.kind === 'invite-check' ? 'Before you invite' : sheet.kind === 'invite-design' ? 'Invite page' : sheet.kind === 'invite-sent' ? 'What went out' : sheet.kind === 'date' ? 'Date & time' : sheet.kind === 'venue' ? voiced('venue', 'Venue') : sheet.kind === 'sections' ? 'All sections' : sheet.kind === 'pass' ? 'The One-Event Pass' : sheet.kind === 'help' ? 'Feeling stuck?' : sheet.kind === 'ask' ? ASK_LABEL : sheet.kind === 'vendors' ? (besideVendor ? String(besideVendor.name || besideVendor.category || 'Vendor').trim() : voiced('vendors', 'People you’re hiring')) : sheet.kind === 'budget' ? 'Your money' : sheet.kind === 'food' ? voiced('food', FOOD_LABEL) : sheet.kind === 'bringing' ? voiced('food', FOOD_LABEL) : sheet.kind === 'foodplan' ? voiced('food', FOOD_LABEL) : sheet.kind === 'tasks' ? (besideTask ? (splitTask(besideTask.task || besideTask.title || 'This step').lead || 'This step') : 'Your checklist') : sheet.kind === 'draft' ? (sheet.heading || sheet.title || 'Written for you') : sheet.kind === 'decisions' ? ((besideOne && ([...(decisionBoard.open || []), ...(decisionBoard.locked || []), ...(decisionBoard.deferred || [])].find(r => r && String(r.id) === besideOne) || {}).label) || 'Calls to make') : sheet.kind === 'space' ? 'Space, seats & helpers' : sheet.kind === 'seating' ? 'Who sits where' : sheet.kind === 'lodging' ? LODGING_LABEL : sheet.kind === 'air' ? 'Getting here' : sheet.kind === 'ground' ? 'Getting around' : sheet.kind === 'costshare' ? 'Who pays for what' : sheet.kind === 'celebration' ? ((trip && trip.title) || 'The dinner') : sheet.kind === 'days' ? 'Your days' : sheet.kind === 'split' ? 'Split the costs' : sheet.kind === 'family' ? 'Share with family' : sheet.kind === 'calendar' ? 'Calendar' : sheet.kind === 'remind' ? REMINDERS_LABEL : sheet.kind === 'cohosts' ? 'Co-hosts' : sheet.kind === 'messages' ? 'Messages' : sheet.kind === 'risks' ? (besideRisk ? String(besideRisk.title || 'This risk').trim() : 'What could go wrong') : sheet.kind === 'rain' ? 'If it rains' : sheet.kind === 'calmer' ? 'A calmer order' : sheet.kind === 'shop-run' ? 'Send a run to a helper' : sheet.kind === 'crabs' ? 'The crab order' : sheet.kind === 'events' ? 'Your plans' : sheet.kind === 'meaning' ? 'Make it yours' : sheet.kind === 'qr' ? (sheet.vendorQr ? 'Scan for the details' : 'Scan to RSVP') : sheet.kind === 'sweep' ? (sheet.focus === 'bookings' ? 'Confirm every booking' : 'Reconfirm your vendors') : sheet.kind === 'thanks' ? 'The thank-you run' : sheet.kind === 'settings' ? ((neuMode && NEU_SET_TITLE[sheet.section || (sheet.account || sheet.keep ? 'account' : '')]) || 'You & settings') : voiced('guests', peopleMode ? 'People' : 'Guest list')}</strong>
+              <strong id="sheet-title" role="heading" aria-level={2} data-title-step={besideTask || besideRisk ? '' : undefined}>{sheet.kind === 'nav' ? 'Menu' : sheet.kind === 'shop-share' ? 'Share the list' : sheet.kind === 'shop-prices' ? 'Prices' : sheet.kind === 'invite-check' ? 'Before you invite' : sheet.kind === 'invite-design' ? 'Invite page' : sheet.kind === 'invite-sent' ? 'What went out' : sheet.kind === 'date' ? 'Date & time' : sheet.kind === 'venue' ? voiced('venue', 'Venue') : sheet.kind === 'sections' ? 'All sections' : sheet.kind === 'pass' ? 'The One-Event Pass' : sheet.kind === 'help' ? 'Feeling stuck?' : sheet.kind === 'ask' ? ASK_LABEL : sheet.kind === 'vendors' ? (besideVendor ? String(besideVendor.name || besideVendor.category || 'Vendor').trim() : voiced('vendors', 'People you’re hiring')) : sheet.kind === 'budget' ? 'Your money' : sheet.kind === 'food' ? voiced('food', FOOD_LABEL) : sheet.kind === 'bringing' ? voiced('food', FOOD_LABEL) : sheet.kind === 'foodplan' ? voiced('food', FOOD_LABEL) : sheet.kind === 'tasks' ? (besideTask ? (splitTask(besideTask.task || besideTask.title || 'This step').lead || 'This step') : 'Your checklist') : sheet.kind === 'draft' ? (sheet.heading || sheet.title || 'Written for you') : sheet.kind === 'decisions' ? ((besideOne && ([...(decisionBoard.open || []), ...(decisionBoard.locked || []), ...(decisionBoard.deferred || [])].find(r => r && String(r.id) === besideOne) || {}).label) || 'Calls to make') : sheet.kind === 'space' ? 'Space & gear' : sheet.kind === 'helpers' ? 'Helpers' : sheet.kind === 'seating' ? 'Who sits where' : sheet.kind === 'lodging' ? LODGING_LABEL : sheet.kind === 'air' ? 'Getting here' : sheet.kind === 'ground' ? 'Getting around' : sheet.kind === 'costshare' ? 'Who pays for what' : sheet.kind === 'celebration' ? ((trip && trip.title) || 'The dinner') : sheet.kind === 'days' ? 'Your days' : sheet.kind === 'split' ? 'Split the costs' : sheet.kind === 'family' ? 'Share with family' : sheet.kind === 'calendar' ? 'Calendar' : sheet.kind === 'remind' ? REMINDERS_LABEL : sheet.kind === 'cohosts' ? 'Co-hosts' : sheet.kind === 'messages' ? 'Messages' : sheet.kind === 'risks' ? (besideRisk ? String(besideRisk.title || 'This risk').trim() : 'What could go wrong') : sheet.kind === 'rain' ? 'If it rains' : sheet.kind === 'calmer' ? 'A calmer order' : sheet.kind === 'shop-run' ? 'Send a run to a helper' : sheet.kind === 'crabs' ? 'The crab order' : sheet.kind === 'events' ? 'Your plans' : sheet.kind === 'meaning' ? 'Make it yours' : sheet.kind === 'qr' ? (sheet.vendorQr ? 'Scan for the details' : 'Scan to RSVP') : sheet.kind === 'sweep' ? (sheet.focus === 'bookings' ? 'Confirm every booking' : 'Reconfirm your vendors') : sheet.kind === 'thanks' ? 'The thank-you run' : sheet.kind === 'settings' ? ((neuMode && NEU_SET_TITLE[sheet.section || (sheet.account || sheet.keep ? 'account' : '')]) || 'You & settings') : voiced('guests', peopleMode ? 'People' : 'Guest list')}</strong>
               </div>
               {(() => {
                 // ── CLOSE EARNS ITS WEIGHT AS THE WORK LANDS (2026-09-17) ────────
@@ -19742,19 +19761,7 @@ export default function HostShellV2() {
                   onDestination={() => patchEvent({ isDestination: !event.isDestination },
                     !event.isDestination ? 'Marked as a destination event. Lodging, transport, and travel decisions are now in your plan.' : 'Back to a local event — the travel decisions and vendor categories are removed.')}
                   seat={seat} bring={bringNode} supplies={supplyLeft} borrowed={borrowedProps} askedBorrowed={sheet.focus === 'borrowed'} focus={sheet.focus}
-                  helpers={{
-                    rows: helpers,
-                    // ONE writer for helperConfirmed (setHelpersConfirmed): the host's word that this person told them, on every job still open for them.
-                    onConfirm: (ids, name, on) => setHelpersConfirmed(ids, on, name),
-                    form: {
-                      // The Who drop down (owner, 12/18/2026): the guests, the people already helping (the helper engine's own list, the one Bringing
-                      // reads), and a note of the job a person already has, so a second one is a choice. Names only; nothing here is a guest write.
-                      guests: event.guests, helperNames: bringerNamesExtra,
-                      hints: (() => { const by = {}; for (const r of helpers) { const k = r.guestId ? 'g:' + r.guestId : String(r.helperName || '').toLowerCase(); (by[k] = by[k] || []).push(r.label); }
-                        return Object.fromEntries(Object.entries(by).map(([k, l]) => [k, l[0] + (l.length > 1 ? ' +' + (l.length - 1) + ' more' : '')])); })(),
-                      name: helperForm.name, job: helperForm.job, guestId: helperForm.guestId, setGuestId: (v) => setHelperForm(f => ({ ...f, guestId: v })), setName: (v) => setHelperForm(f => ({ ...f, name: v })), setJob: (v) => setHelperForm(f => ({ ...f, job: v })) },
-                    onAdd: addHelper, onDraft: startHelperMessages,
-                  }}
+                  people={{ guests: event.guests, helperNames: bringerNamesExtra }}
                 />
               );
             })()}
@@ -20121,7 +20128,7 @@ export default function HostShellV2() {
                 );
               }
               if (!travel.relevant) {
-                return <div className="v-meta" style={{ padding: 'var(--pad-empty)' }}>This is a local event — everyone covers their own costs. If it becomes a destination event (Space, seats & helpers), you can set up a shared pool here.</div>;
+                return <div className="v-meta" style={{ padding: 'var(--pad-empty)' }}>This is a local event — everyone covers their own costs. If it becomes a destination event (Space & gear), you can set up a shared pool here.</div>;
               }
               const cs = costSharingSummary(event);
               const f = csForm || { reason: '', cadence: '', tiers: [] };
@@ -20282,7 +20289,7 @@ export default function HostShellV2() {
                 );
               }
               if (!travel.relevant) {
-                return <div className="v-meta" style={{ padding: 'var(--pad-empty)' }}>This is a local event — nobody needs a room. If that changes, mark it as a destination event under Space, seats & helpers.</div>;
+                return <div className="v-meta" style={{ padding: 'var(--pad-empty)' }}>This is a local event — nobody needs a room. If that changes, mark it as a destination event under Space & gear.</div>;
               }
               const lg = travel.lodging;
               const f = lodgeForm || { hotelName: '', rate: '', code: '', deadline: '', backups: [] };
@@ -21677,7 +21684,7 @@ export default function HostShellV2() {
               // toggle. Headcount mode keeps the host info card and degrades
               // the ride board — guest rows are never invented.
               if (!travel.relevant) {
-                return <div className="v-meta" style={{ padding: 'var(--pad-empty)' }}>This is a local event — nobody’s coordinating travel. If that changes, mark it as a destination event under Space, seats & helpers.</div>;
+                return <div className="v-meta" style={{ padding: 'var(--pad-empty)' }}>This is a local event — nobody’s coordinating travel. If that changes, mark it as a destination event under Space & gear.</div>;
               }
               const gr = travel.ground;
               const f = groundForm || { lastReturnNote: '', pickups: [{ name: '', note: '' }] };
@@ -21885,7 +21892,7 @@ export default function HostShellV2() {
                 );
               }
               if (!travel.relevant) {
-                return <div className="v-meta" style={{ padding: 'var(--pad-empty)' }}>This is a local event — nobody’s flying in. If that changes, mark it as a destination event under Space, seats & helpers.</div>;
+                return <div className="v-meta" style={{ padding: 'var(--pad-empty)' }}>This is a local event — nobody’s flying in. If that changes, mark it as a destination event under Space & gear.</div>;
               }
               const ar = travel.air;
               const f = airForm || { airports: [{ name: '', code: '', note: '' }] };

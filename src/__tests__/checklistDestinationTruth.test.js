@@ -48,7 +48,7 @@ describe('each routing family lands on its own surface', () => {
     // event's own answer is pinned in the test just below.
     [SAFE_RIDES, 'ground'],
     ['Agree the per-person number and the \'we cover the bride\' rule', 'budget'],
-    ['Confirm chaperones, assign door + bar + floor watchers, set house rules', 'space'],
+    ['Confirm chaperones, assign door + bar + floor watchers, set house rules', 'helpers'],
     ['Decor, favors, mocktail mixers, games, paper goods', 'food'],
     ['Proteins, buns, produce, condiments', 'food'],
     ['Build the arrivals/departures grid', 'air'],

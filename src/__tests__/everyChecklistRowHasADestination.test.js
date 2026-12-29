@@ -16,7 +16,7 @@ const { ALL_PLAYBOOKS, playbookChecklist, stepCalls } = require('../lib/playbook
 
 // The sheet kinds hostv2 renders (HostShellV2 `sheet.kind === …`) plus its two stages.
 const SHELL_KINDS = new Set(['air', 'budget', 'costshare', 'crabs', 'date', 'decisions', 'food', 'ground', 'guests',
-  'lodging', 'messages', 'rain', 'risks', 'seating', 'space', 'tasks', 'vendors', 'venue', 'stage:day', 'stage:plan',
+  'lodging', 'messages', 'rain', 'risks', 'seating', 'space', 'helpers', 'tasks', 'vendors', 'venue', 'stage:day', 'stage:plan',
   // 11/21/2026: the album rows open After on the recap's album link; the trip
   // details open their draft.
   'stage:after', 'draft', 'sweep',

@@ -49,7 +49,7 @@ const rosTime = (page) => page.locator('.later-row').getByLabel('What time guest
 const openDateAndTime = async (page) => {
   await tapText(page, '^(The )?Plan$');
   await settled(page);
-  await openSectionByName(page, 'Space, seats');
+  await openSectionByName(page, 'Space & seats');
   await settled(page);
   // The Space sheet's "… dates in Date & time"; on the Space part page (the
   // default since 12/1/2026) its Dates row, which opens the Date & time page.

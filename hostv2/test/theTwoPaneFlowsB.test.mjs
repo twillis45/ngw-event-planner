@@ -41,10 +41,10 @@ describe('two-pane flows B in the depth look', () => {
     expect(JSX).not.toMatch(/\p{Extended_Pictographic}/u);
     const glyphs = read('glyphs.jsx');
     for (const name of [...JSX.matchAll(/name="([a-z]+)"/g)].map((m) => m[1])) expect(glyphs, 'glyph ' + name).toMatch(new RegExp('\\b' + name + ':'));
-    for (const name of ['plus', 'star', 'more', 'chevron']) expect(JSX, name).toContain('name="' + name + '"');
+    for (const name of ['star', 'more', 'chevron']) expect(JSX, name).toContain('name="' + name + '"');
   });
   it('every screen is a module-level component, so a tap never remounts the pane it is in', () => {
-    for (const fn of ['BxFrame', 'BxPane', 'BxHead', 'BxMore', 'BxRow', 'BxLit', 'RiskCard', 'NeuBxRisks', 'Puck', 'Floor', 'NeuBxSeats', 'Face', 'NeuBxSpace', 'NeuBxVenue']) expect(JSX).toMatch(new RegExp('^(?:export )?function ' + fn + '\\(', 'm'));
+    for (const fn of ['BxFrame', 'BxPane', 'BxHead', 'BxMore', 'BxRow', 'BxLit', 'RiskCard', 'NeuBxRisks', 'Puck', 'Floor', 'NeuBxSeats', 'NeuBxSpace', 'NeuBxVenue']) expect(JSX).toMatch(new RegExp('^(?:export )?function ' + fn + '\\(', 'm'));
     const inner = JSX.split('\n').filter((l) => /^\s+(?:const|let)\s+[A-Z]\w*\s*=\s*\(?[^=]*=>\s*\(?\s*</.test(l));
     expect(inner, 'a component defined inside a render').toEqual([]);
   });

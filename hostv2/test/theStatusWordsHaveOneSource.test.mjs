@@ -41,16 +41,21 @@ describe('status words: one table, two screens', () => {
 
 // ─── THE HELPER WORD, ONE SOURCE (owner ruling 12/17/2026: "Confirmed" for helpers everywhere; "Covered" only for what-to-bring) ──
 // helperWord() in lib/helperResponsibility.js owns the helper status words. The Space sheet read its own 'Covered' for a confirmed
-// helper while the helpers page said "Confirmed". Red-proof: put 'Covered' back in NeuSpaceSheet's helper row and this fails.
+// helper while the helpers page said "Confirmed". Helpers moved off Space (owner 12/19/2026): the one screen that says a helper's word is
+// HelpersPartPage.jsx, and the Space sheet draws no helper row at all. Red-proof: put 'Covered' back in either and this fails.
 import { helperWord } from '../../src/lib/helperResponsibility.js';
-describe('helper status words: one table, two screens', () => {
+describe('helper status words: one table, one screen', () => {
   it('a confirmed helper reads Confirmed', () => {
     expect(helperWord('confirmed')).toBe('Confirmed');
   });
-  it('the Space sheet\'s helper row takes its word from helperWord, with no literal of its own', () => {
-    const src = code('NeuSpaceSheet.jsx');
+  it('the Helpers screen takes a job\u2019s word from helperWord, with no literal of its own', () => {
+    const src = code('HelpersPartPage.jsx');
     expect(src.includes('helperWord(')).toBe(true);
-    const row = src.slice(src.indexOf('data-space-helpers'), src.indexOf('data-helper-add'));
-    for (const w of ['Covered', 'Confirmed', 'Not confirmed', 'Brought it']) expect(row.includes("'" + w + "'"), 'helper row hard-codes ' + w).toBe(false);
+    for (const w of ['Covered', 'Confirmed', 'Not confirmed', 'Brought it']) expect(src.includes("'" + w + "'"), 'Helpers screen hard-codes ' + w).toBe(false);
+  });
+  it('the Space sheet draws no helper row, so it has no helper word to restate', () => {
+    const src = code('NeuSpaceSheet.jsx');
+    expect(src.includes('helperWord(')).toBe(false);
+    expect(src.includes('data-space-helpers')).toBe(false);
   });
 });

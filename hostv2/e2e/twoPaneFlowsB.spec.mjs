@@ -145,9 +145,9 @@ for (const vp of VIEWPORTS) {
       await shot(page, vp, 'seats-list');
     });
 
-    test('Space, seats & helpers: the space beside who is helping; confirming a helper and marking a loan returned are one tap each', async ({ page }) => {
+    test('Space & seats: the space beside who is helping; confirming a helper and marking a loan returned are one tap each', async ({ page }) => {
       await boot(page, vp);
-      await open(page, /Space, seats/);
+      await open(page, /Space & seats/);
       const f = '[data-neu-bx="space"]';
       await expect(page.locator(f)).toBeVisible();
       await twoPanes(page, f, vp);

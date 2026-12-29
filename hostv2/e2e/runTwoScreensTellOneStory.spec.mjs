@@ -30,7 +30,7 @@ const sheetText = (page) => page.evaluate(() => (([...document.querySelectorAll(
 
 test('R2-10: an address is a place — no "No venue named yet" under it', async ({ page }, testInfo) => {
   test.skip(!RAIL.test(testInfo.project.name), 'rail viewports');
-  await open(page, 'Space, seats');
+  await open(page, 'Space & seats');
   // Space is a part page: the place's line is on its sheet, the page's ⋯
   // "Everything on one page" (flip triage C3). A no-op under ?parts=old.
   await openPartMore(page, 'space', 'Everything on one page');
@@ -95,7 +95,7 @@ test('R2-15: Vida\'s "team-oriented games" is recorded as her pick', async ({ pa
 // toward the game library's need, and she can take one back off.
 test('her own games: added, counted toward the library, removable', async ({ page }, testInfo) => {
   test.skip(!RAIL.test(testInfo.project.name), 'rail viewports');
-  await open(page, 'Space, seats');
+  await open(page, 'Space & seats');
   await page.getByRole('button', { name: /game library/i }).first().click();
   const box = page.getByLabel('Add a game you have');
   const ev = () => page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'))[0]);

@@ -1,6 +1,6 @@
-// ─── SPACE, SEATS & HELPERS, AS A PART PAGE (Wave 2 group B; spec frozen
+// ─── SPACE & SEATS, AS A PART PAGE (Wave 2 group B; spec frozen
 // 11/30/2026, §4 B2) ─────────────────────────────────────────────────────────
-// Behind ?parts=new. What to bring → borrowed back → helpers confirmed, with
+// Behind ?parts=new. What to bring → borrowed back, with
 // the place and the tables on the path as links to their owners (spec §7: Venue
 // owns the place checks, Who sits where owns the tables; this page never
 // writes either). One button for the lit step (lib/partPathsB SPACE_PART).
@@ -8,12 +8,11 @@
 // The rows hold the sheet's summary; each opens the sheet's own section one
 // tap down (`legacy`), whose Back returns here: a What to bring row opens
 // already unfolded on that item, Borrowed opens on its list. The confirm on a
-// helper is the one write the page makes itself, the sheet's own chip.
+// helper moved to the Helpers screen (owner 12/19/2026): this page keeps one row that opens it.
 // test/partFeatureMap.json maps each of the sheet's features.
 import { rowVoice } from '@app/lib/sectionDirectory';
 import PartPage, { PartRows, EngineBlock } from '@app/guestsKit/PartPage.jsx';
 import { SPACE_PART, spaceHeadline } from '@app/lib/partPathsB';
-import { helperRowWords, helperItemsLine, helperCountWords } from '@app/lib/helperResponsibility';
 import { formatCurrency } from '@app/lib/currency';
 import { moneyRange } from '@app/lib/moneyRange';
 import { engineGo } from './partsEngine.js';
@@ -24,7 +23,7 @@ import { useState } from 'react';
 import { BringDoor, BringList, BringItem, useBringBack } from './NeuSpaceBring.jsx';
 import { NeuBxSpace, useBxWide } from './NeuBxB.jsx';
 
-export const SPACE_TITLE = 'Space, seats & helpers';
+export const SPACE_TITLE = 'Space & gear';
 const usd = (n) => formatCurrency(Math.round(Number(n) || 0));
 export default function SpacePartPage({ event, capacity, engine, a, common, onBack = null, save = null, setInnerBack = null }) {
   const bx = useBxWide();
@@ -41,7 +40,6 @@ export default function SpacePartPage({ event, capacity, engine, a, common, onBa
   const bringVal = (r) => (r.remaining === 0 ? (r.helper ? r.helper + ' brings ' + r.need : 'Covered')
     : (r.costLow || r.costHigh) ? moneyRange(r.costLow, r.costHigh, usd) + ' est.' : 'Still need ' + r.remaining);
   const priced = s.bring.rows.some((r) => r.remaining > 0 && (r.costLow || r.costHigh));
-  const helperWords = helperRowWords(s.helpers.people);
   const after = (<>
     <EngineBlock engine={engine} path={path} />
     {s.bring.total > 0 && neuBring && <BringDoor left={s.bring.left} onOpen={() => setBringView({ list: true })} />}
@@ -53,13 +51,6 @@ export default function SpacePartPage({ event, capacity, engine, a, common, onBa
       <p className="fine" data-bring-source>Sized for {a.guestCount ? a.guestCount + ' guests' : 'your guest count'}{priced ? '; prices are our estimate' : ''}. <button className="link" data-how onClick={a.space}>How we got this</button></p>
     </>}
     {s.borrowed.total > 0 && <PartRows data="borrowed" rows={[{ key: 'borrowed', label: 'Borrowed', sub: s.borrowed.stillToGo ? 'Still to go back: ' + s.borrowed.stillToGo : 'Everything borrowed is back', val: s.borrowed.back + ' of ' + s.borrowed.total + ' back', go: a.borrowed }]} />}
-    <h2 className="psh">Who’s helping{s.helpers.total ? ' · ' + helperCountWords(s.helpers.people) + (helperWords.list ? ' · ' + helperWords.list : '') : ''}</h2>
-    <PartRows data="helpers" rows={[
-      // One row per PERSON; a person's status is said once, and a mixed person says where they stand.
-      ...s.helpers.people.map((p) => ({ key: 'helper-' + p.id, label: p.name, sub: helperItemsLine(p),
-        val: helperWords.row(p) || undefined, warn: p.open.length > 0, go: a.helpersSheet })),
-      { key: 'add-helper', label: s.helpers.total ? 'Add a helper' : 'Add who’s helping', go: a.helpersSheet },
-    ]} />
     <h2 className="psh">The place and the tables</h2>
     <PartRows data="links" rows={[
       { key: 'place', label: 'The place', sub: 'Checked on Venue', val: s.place.missing ? s.place.missing + ' to check' : 'All set', warn: s.place.missing > 0, go: a.venuePage },
@@ -69,20 +60,20 @@ export default function SpacePartPage({ event, capacity, engine, a, common, onBa
       a.rain ? { key: 'rain', label: 'If it rains', val: event.rainPlan ? 'Backup set' : 'No backup yet', warn: !event.rainPlan, go: a.rain } : null,
       a.decor ? { key: 'decor', label: 'Decor, cleanup and rentals', sub: 'On your shopping list', go: a.decor } : null,
     ]} />
-    {!s.bring.total && !s.helpers.total && <p className="fine" data-space-empty>Nothing to set up or borrow for this one.</p>}
+    {!s.bring.total && <p className="fine" data-space-empty>Nothing to set up or borrow for this one.</p>}
   </>);
   // SPACE HANDS OVER (?neu=1; canvas HO4; partDone.spaceDoneCopy).
-  const spDone = neuIsOn() && pathStatus(path) === 'done' ? spaceDoneCopy({ helpers: a.helpers, borrowed: s.borrowed, lead: engine && (engine.lead || engine.planNext) }) : null;
+  const spDone = neuIsOn() && pathStatus(path) === 'done' ? spaceDoneCopy({ borrowed: s.borrowed, lead: engine && (engine.lead || engine.planNext) }) : null;
   const head = spaceHeadline(s);
   const heroFig = head.text ? { figure: head.text } : null;
-  // TWO PANES (?neu=1, 1100 and wider; canvas BX-space): the space and what to bring beside who is helping.
+  // TWO PANES (?neu=1, 1100 and wider; canvas BX-space): the space and what to bring beside what is borrowed and the place.
   if (bx && save) return <NeuBxSpace event={event} s={s} a={a} hero={heroFig} save={save} buffetFor={a.serviceStyle === 'buffet' && a.guestCount ? a.guestCount : null} spDone={spDone ? <DoneCard copy={spDone} part="space" onBack={onBack} /> : null} />;
   // SS2 / SS4: the page's own view in place of its hub: the list, or one item of it with the four ways to cover it.
   const item = neuBring && bringView && bringView.item ? s.bring.rows.find((r) => r.key === bringView.item) : null;
   const viewBody = !neuBring || !bringView ? null : item ? (
     <BringItem r={item}
       onHave={() => { const h = item.need; save && save({ patch: { capacityHave: { ...(event.capacityHave || {}), [item.key]: h }, capacityQty: { ...(event.capacityQty || {}), [item.key]: 0 }, capacityOwned: { ...(event.capacityOwned || {}), [item.key]: true } }, msg: item.label + ' fully covered — the plan stops pricing it.' }); setBringView({ list: true }); }}
-      onHelper={a.helpersSheet} onRentals={() => a.openBring(item.key)} onList={a.decor || null} />
+      onHelper={() => a.openBring(item.key)} onRentals={() => a.openBring(item.key)} onList={a.decor || null} />
   ) : <BringList rows={s.bring.rows} guests={a.guestCount} type={event.type} onItem={(key) => setBringView({ item: key })} />;
   if (viewBody) {
     return (
@@ -93,16 +84,16 @@ export default function SpacePartPage({ event, capacity, engine, a, common, onBa
     );
   }
   return (
-    <PartPage {...common} part="space" sub="What to bring, what’s borrowed and who’s helping" question={null}
+    <PartPage {...common} part="space" sub="What to bring and what’s borrowed" question={null}
       // No eyebrow and no guide sentence over What to bring (owner's iPad review,
       // 12/4/2026): the page read "What to bring / 3 still to get / Still to get:
       // … / What to bring". The figure stands alone; the list below names them.
       hero={heroFig}
       guide={spDone ? <DoneCard copy={spDone} part="space" onBack={onBack} /> : null}
       heading="Your space, start to finish" path={path}
-      tap={{ place: a.venuePage, tables: a.seatingPage, bring: a.space, borrowed: a.borrowed, helpers: a.helpersSheet }}
+      tap={{ place: a.venuePage, tables: a.seatingPage, bring: a.space, borrowed: a.borrowed }}
       go={{ place: a.venuePage, tables: a.seatingPage, bring: () => path.action && a.openBring(path.action.key),
-        borrowed: a.borrowed, helper: () => path.action && a.confirmHelpers(path.action.itemIds, path.action.name), ...engineGo(engine) }}
+        borrowed: a.borrowed, ...engineGo(engine) }}
       after={after} moreTitle={spaceTitle}
       more={[
         [
@@ -111,7 +102,6 @@ export default function SpacePartPage({ event, capacity, engine, a, common, onBa
           { key: 'destination', label: 'Destination event', sub: 'Guests traveling to a lodging and venue', go: a.space },
         ],
         [
-          a.hasHelpers ? { key: 'messages', label: 'Draft helper messages', go: a.helperMessages } : null,
           { key: 'everything', label: 'Everything on one page', go: a.space },
         ],
       ]} />

@@ -25,7 +25,7 @@
 //
 //   kind         a sheet kind ('vendors','seating','budget','guests','food',
 //                'rain','crabs','ground','air','lodging','space','tasks',
-//                'costshare','split','meaning','messages',
+//                'costshare','split','meaning','messages','helpers',
 //                'risks','decisions') OR a stage landing ('stage:plan',
 //                'stage:day', 'stage:after') — the surfaces whose target is a
 //                full-screen stage, not a sheet (the plan editor, the day-of run
@@ -137,6 +137,8 @@ export function resolveRoute(route) {
   if (ff === 'your-days') return { kind: 'days' };
   // The celebration dinner's own sheet (its night step opens it).
   if (ff === 'dinner') return { kind: 'celebration' };
+  // HELPERS (owner 12/19/2026): who is helping is its own screen. focus `helpers` is the whole screen, `helper-<id>` one person on it. Before /^space/.
+  if (ff === 'helpers' || /^helper-/.test(ff)) return { kind: 'helpers', focus: ff === 'helpers' ? null : ff.slice('helper-'.length) };
   if (/^space/.test(ff)) return { kind: 'space', focus: null };
   // Set-the-date foundation MUST branch before the tab:'Event Details' venue
   // catch-all below, else the #1 onboarding foundation scrolls to Venue instead

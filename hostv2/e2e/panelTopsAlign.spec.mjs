@@ -23,7 +23,7 @@ const SCREENS = [
   { name: 'Calendar', open: 'Calendar', held: true },
   { name: 'Guests', open: 'Guests', held: false, why: 'the guests kit draws flat columns, not plates, here' },
   { name: 'Venue', open: 'Venue', held: true, notAt: { landscape: 'the page’s own “step 3 of 4” line sits over its plate at this size' } },
-  { name: 'Space', open: 'Space, seats', held: true },
+  { name: 'Space', open: 'Space & seats', held: true },
   { name: 'Seats', open: 'Who sits', held: true },
   { name: 'Checklist', open: 'Your checklist', held: true },
   { name: 'Money', open: 'Your money', held: true },

@@ -1,7 +1,7 @@
 // ─── THE DAY, THE ROOM AND THE SEATS HAVE THEIR PAGES (Wave 2 group B; spec
 // frozen 11/30/2026, §4 B1–B3; owner approved the renders 12/1/2026,
 // https://claude.ai/artifact/DTaGN5tNc7883Z4n3Q7DpQ) ─────────────────────────
-// Behind ?parts=new, Date & time, Space, seats & helpers and Who sits where
+// Behind ?parts=new, Date & time, Space & seats and Who sits where
 // open as part pages: one headline, one sentence, the content, the path folded
 // (its own column from 1440), and one button for the lit step. Without the
 // flag the old sheets open unchanged. What a page doesn't hold opens the old
@@ -52,7 +52,7 @@ const openDate = async (page) => {
   const chip = page.locator('button.chip', { hasText: /^Date & time$/ }).first();
   if (await chip.isVisible().catch(() => false)) await chip.click();
   else {
-    await openSectionByName(page, 'Space, seats & helpers', { settle: 700 });
+    await openSectionByName(page, 'Space & seats', { settle: 700 });
     await kitOf(page, 'space').locator('[data-row="dates"]').click();
   }
   await expect(kitOf(page, 'date')).toBeVisible();
@@ -93,7 +93,7 @@ for (const vp of [[390, 844], [1194, 834], [1440, 900]]) {
 
   test(`${at}: with ?parts=old Space and Who sits where open their old sheets`, async ({ page }) => {
     await boot(page, vp, PLANS.room, false);
-    for (const title of ['Space, seats & helpers', 'Who sits where']) {
+    for (const title of ['Space & seats', 'Who sits where']) {
       await openSectionByName(page, title, { settle: 600 });
       await expect(page.locator('#sheet-title')).toHaveText(title);
       await expect(page.locator('[data-parts-kit]')).toHaveCount(0);
@@ -138,7 +138,7 @@ for (const vp of [[390, 844], [1194, 834], [1440, 900]]) {
 
   test(`${at}: Space leads with what to bring and links to the owners`, async ({ page }) => {
     await boot(page, vp, PLANS.room);
-    const kit = await openPart(page, 'Space, seats & helpers', 'space');
+    const kit = await openPart(page, 'Space & seats', 'space');
     // The figure alone, then the What to bring list (owner's iPad review,
     // 12/4/2026): no "What to bring" eyebrow over it and no "Still to get: …"
     // sentence repeating the list's own heading and rows.
@@ -151,12 +151,12 @@ for (const vp of [[390, 844], [1194, 834], [1440, 900]]) {
     if ((await kit.locator('[data-part-action]').getAttribute('data-part-action')) === 'engine') await expect(kit.locator('[data-step="place"]')).toHaveAttribute('data-state', 'now');
     // An item opens the old sheet one tap down, and Back returns here.
     await kit.locator('[data-part-rows="bring"] [data-row]').first().click();
-    await oldSheetThenBack(page, 'space', 'Space, seats & helpers');
+    await oldSheetThenBack(page, 'space', 'Space & seats');
     // Borrowed opens on its list.
     await expect(kit.locator('[data-part-rows="borrowed"] .val')).toHaveText('1 of 2 back');
     await kit.locator('[data-part-rows="borrowed"] [data-row]').click();
     await expect(page.locator('[data-borrowed]')).toBeVisible();
-    await oldSheetThenBack(page, 'space', 'Space, seats & helpers');
+    await oldSheetThenBack(page, 'space', 'Space & seats');
     // The place is Venue's: its row opens the Venue page, never a copy.
     await kit.locator('[data-part-rows="links"] [data-row="place"]').click();
     await expect(kitOf(page, 'venue')).toBeVisible();
@@ -164,13 +164,13 @@ for (const vp of [[390, 844], [1194, 834], [1440, 900]]) {
 
   test(`${at}: a helper confirmed on the sheet shows on the page`, async ({ page }) => {
     await boot(page, vp, PLANS.room);
-    const kit = await openPart(page, 'Space, seats & helpers', 'space');
+    const kit = await openPart(page, 'Space & seats', 'space');
     await ensurePath(kit);
     await expect(kit.locator('[data-step="helpers"] .val')).toHaveText('0 of 1');
     await expect(kit.locator('[data-part-rows="helpers"] [data-row^="helper-"] .val')).toHaveText('Not confirmed');
     await kit.locator('[data-part-rows="helpers"] [data-row^="helper-"]').click();
     await page.locator('.sheet').last().locator('[data-wait-row="helper"] button.nsp-key').first().click();   // UPDATED 12/18/2026: was the sheet's .helper-confirm chip
-    await oldSheetThenBack(page, 'space', 'Space, seats & helpers');
+    await oldSheetThenBack(page, 'space', 'Space & seats');
     // The page says "Confirmed" (the opposite of "Not confirmed"); the old "Covered" was the sheet's word. 12/17/2026.
     await expect(kit.locator('[data-part-rows="helpers"] [data-row^="helper-"] .val')).toHaveText('Confirmed');
     await expect(kit.locator('[data-step="helpers"]')).toHaveAttribute('data-state', 'done');

@@ -116,8 +116,8 @@ test('a gender reveal in our backyard is outside, not indoors', async ({ page })
 test('the reunion’s indoor/outdoor call reads the Space sheet’s answer', async ({ page }) => {
   test.setTimeout(120000);
   await create(page, 'Family reunion on Saturday July 17, 2027 for 60 guests');
-  await openSectionByName(page, 'Space, seats');
-  await onePage(page, 'space', 'indoors', 'Space, seats & helpers');   // ⋯ > "Indoors or outside"
+  await openSectionByName(page, 'Space & seats');
+  await onePage(page, 'space', 'indoors', 'Space & seats');   // ⋯ > "Indoors or outside"
   await partSurface(page).locator('[data-indoor-outdoor="outdoor"]').first().click();
   await page.waitForTimeout(400);
   const c = await calls(page);

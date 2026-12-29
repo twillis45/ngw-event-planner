@@ -392,7 +392,7 @@ const reunion = {
     { id: 't-venue-call', target: 'details', facts: [], milestoneId: 'set-date-venue', phase: 'planning', label: 'Call the park / reserve the pavilion and confirm what it includes (tables, grills, power, parking)', when: 'T-75d' },
     { id: 't-permit-check', target: 'place-rules', facts: [], milestoneId: 'set-date-venue', phase: 'planning', label: 'Check whether a reservation permit, alcohol rule, or amplified-sound rule applies', when: 'T-72d' },
     { id: 't-list-households', target: 'guests', facts: [], milestoneId: 'build-guest-list', phase: 'planning', label: 'List every household and a contact for each; flag out-of-town travelers', when: 'T-70d' },
-    { id: 't-recruit-volunteers', target: 'space', facts: [], milestoneId: 'build-guest-list', phase: 'planning', label: 'Recruit 3-5 volunteers (setup, grill, registration table, kids, cleanup)', when: 'T-66d' },
+    { id: 't-recruit-volunteers', target: 'assign', facts: [], milestoneId: 'build-guest-list', phase: 'planning', label: 'Recruit 3-5 volunteers (setup, grill, registration table, kids, cleanup)', when: 'T-66d' },
     { id: 't-send-invite', target: 'invite', facts: ['invites-out'], milestoneId: 'send-save-the-dates', phase: 'planning', label: 'Send save-the-date / invite with date, place, time, and what to bring', when: 'T-56d' },
     // Split in two (owner ruling, 11/21/2026): the call clears on the pick, and
     // telling guests is its own step, due the same day, open until ticked.

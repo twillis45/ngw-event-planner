@@ -34,7 +34,7 @@ test('the helper message names the event once, with balanced parentheses', async
   await page.route('**/*', (route) => (route.request().method() === 'GET' ? route.continue() : route.abort()));
   await page.goto('?elegant=1');
   await settled(page);
-  await openSectionByName(page, /Space, seats/);
+  await openSectionByName(page, /Space & seats/);
   await openPartMore(page, 'space', 'Draft helper messages');
 
   const draft = page.locator('textarea.draft-body');

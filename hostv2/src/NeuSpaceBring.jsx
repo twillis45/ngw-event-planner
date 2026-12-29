@@ -62,7 +62,7 @@ export function BringItem({ r, onHave, onHelper, onRentals, onList }) {
   </>);
 }
 
-/** The shell's own Back reads "Space, seats & helpers" while a view is up. */
+/** The shell's own Back reads "Space & gear" while a view is up. */
 export function useBringBack(setInnerBack, view, title, back) {
   // The newest step back, not the one from when the views opened: registered once per open, it kept the list's "close" and an
   // item's Back skipped the list (12/25/2026).

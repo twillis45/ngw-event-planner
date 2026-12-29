@@ -12,7 +12,6 @@
 // No lit key: UX_11 allows one lit key per screen and none of these is the screen's one real next step.
 import { useState, useEffect, useRef } from 'react';
 import { Glyph } from './glyphs';
-import { helperWord } from '@app/lib/helperResponsibility';
 import BringerPicker from './BringerPicker';
 import { spaceWaiting } from '@app/lib/spaceWaiting';
 import { BigValue } from './parity/askKit';
@@ -51,9 +50,8 @@ export default function NeuSpaceSheet({
   place, renderEditor, openKey, onRow,
   indoorOutdoor, onIndoorOutdoor, guess, onGuess,
   destination, onDestination,
-  seat, bring, supplies, borrowed, helpers, askedBorrowed, focus,
+  seat, bring, supplies, borrowed, people, askedBorrowed, focus,
 }) {
-  const [addHelper, setAddHelper] = useState(false);
   const [addBorrowed, setAddBorrowed] = useState(!!askedBorrowed && borrowed.list.total === 0);
   const [suppliesOpen, setSuppliesOpen] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(!!openKey || focus === 'indoors');   // a deep link to a place note, or the part page's "Indoors or outside" door, lands in it
@@ -68,10 +66,9 @@ export default function NeuSpaceSheet({
     if (el && el.scrollIntoView) { try { el.scrollIntoView({ block: 'nearest' }); } catch { /* the sheet top is still the landing */ } }
   }, [askedBorrowed]);
 
-  const w = spaceWaiting({ jobs: helpers.rows, borrowed: borrowed.list, supplies });
-  const hasHelpers = helpers.rows.length > 0;
+  const w = spaceWaiting({ borrowed: borrowed.list, supplies });
   const noteRows = (place.rows || []).filter((r) => NOTE_KEYS.includes(r.key));
-  const doneCount = w.done.helpers.length + w.done.borrowed.length;
+  const doneCount = w.done.borrowed.length;
   const seeList = () => {
     setSuppliesOpen(true);
     setTimeout(() => { try { suppliesRef.current && suppliesRef.current.scrollIntoView({ block: 'nearest' }); } catch { /* the list is open either way */ } }, 0);
@@ -86,10 +83,6 @@ export default function NeuSpaceSheet({
         </div>
 
         <section className="panel nsp-group" aria-label="Waiting on" data-space-waiting ref={waitRef}>
-          {w.helpers.map((h) => (
-            <WaitRow key={'h-' + h.id} kind="helper" id={h.id} name={h.name} sub={h.sub} keyLabel="They confirmed"
-              keyAria={`Mark that ${h.name} confirmed ${h.sub}`} onKey={() => helpers.onConfirm(h.ids, h.name, true)} />
-          ))}
           {w.borrowed.map((r) => (
             <WaitRow key={'b-' + r.id} kind="borrowed" id={r.id} name={r.what}
               sub={<><span className="nsp-state" data-state="neutral">Not back</span>{' · ' + (r.from ? 'from ' + r.from : 'not sure who')}</>}
@@ -101,20 +94,15 @@ export default function NeuSpaceSheet({
           ) : null}
           {w.open === 0 ? (
             <p className="nsp-empty" data-waiting-empty>{w.tracked === 0
-              ? 'Nothing is waiting on you yet. A helper or something borrowed you add below shows up here.'
+              ? 'Nothing is waiting on you yet. Something borrowed you add below shows up here.'
               : 'Nothing is waiting on you.'}</p>
           ) : null}
-          {hasHelpers ? <Row name="Draft helper messages" sub="Each one their part, in your words" onClick={helpers.onDraft} data-helper-draft /> : null}
           {doneCount ? (
             <>
-              <Row name="Done" sub={[w.done.helpers.length ? w.done.helpers.length + ' confirmed' : null, w.done.borrowed.length ? w.done.borrowed.length + ' back' : null].filter(Boolean).join(' · ')}
+              <Row name="Done" sub={w.done.borrowed.length + ' back'}
                 expanded={doneOpen} onClick={() => setDoneOpen(!doneOpen)} data-wait-done />
               {doneOpen ? (
                 <div data-wait-done-list>
-                  {w.done.helpers.map((h) => (
-                    <WaitRow key={'dh-' + h.id} kind="helper-done" id={h.id} name={h.name} sub={helperWord('confirmed')} keyLabel="Undo"
-                      keyAria={`Reopen: ${h.name} has not confirmed`} onKey={() => helpers.onConfirm(h.ids, h.name, false)} />
-                  ))}
                   {w.done.borrowed.map((r) => (
                     <WaitRow key={'db-' + r.id} kind="borrowed-done" id={r.id} name={r.what} sub={'Back' + (r.from ? ' · from ' + r.from : '')} keyLabel="Undo"
                       keyAria={'Mark not returned: ' + r.what} onKey={() => borrowed.onBack(r, false)} />
@@ -158,25 +146,6 @@ export default function NeuSpaceSheet({
           </div>
         ) : null}
 
-        <div className="nsp-item">
-          <Row name={hasHelpers ? 'Add a helper' : 'Add who’s helping'} sub="A name and the job" expanded={addHelper} onClick={() => setAddHelper(!addHelper)} data-helper-add />
-          {addHelper ? (
-            <div className="nsp-form" data-helper-form>
-              <div className="nsp-field"><label className="nsp-sub" htmlFor="nsp-helper-who">Who</label>
-                {/* The Bringing editor's picker, reused: guests, then people already helping, then Someone new (the typed name). */}
-                <BringerPicker id="nsp-helper-who" guests={helpers.form.guests} extra={helpers.form.helperNames} hints={helpers.form.hints}
-                  value={helpers.form.name} onChange={helpers.form.setName} byId guestId={helpers.form.guestId} onGuestId={helpers.form.setGuestId}
-                  label="Who is helping" textLabel="Who: helper name" placeholder="Aunt Rose"
-                  noneLabel="Pick who’s helping" otherLabel="Someone new" pickLabel="Pick from the list"
-                  groups={{ guests: 'Guests', extra: 'Already helping' }}
-                  style={{ display: 'flex', width: '100%' }} /></div>
-              <label className="nsp-field"><span className="nsp-sub">What they’ve got</span>
-                <input className="field" placeholder="Runs the welcome table" value={helpers.form.job} aria-label="What this helper is covering" onChange={(e) => helpers.form.setJob(e.target.value)} /></label>
-              <button type="button" className="nsp-mini nsp-add" onClick={helpers.onAdd}>Add this helper</button>
-            </div>
-          ) : null}
-        </div>
-
         <div className="nsp-item" data-borrowed>
           <Row name="Add something borrowed" sub="What, and from whom" expanded={addBorrowed} onClick={() => setAddBorrowed(!addBorrowed)} data-borrowed-add />
           {addBorrowed ? (
@@ -184,7 +153,7 @@ export default function NeuSpaceSheet({
               <label className="nsp-field"><span className="nsp-sub">What</span>
                 <input className="field" placeholder="Coffee urn" value={borrowed.form.what} aria-label="What was borrowed" onChange={(e) => borrowed.form.setWhat(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') addBorrowedHere(); }} /></label>
               <div className="nsp-field" onKeyDown={(e) => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') addBorrowedHere(); }}><span className="nsp-sub">From whom</span>
-                <BringerPicker guests={helpers.form.guests} extra={helpers.form.helperNames} value={borrowed.form.from} onChange={borrowed.form.setFrom}
+                <BringerPicker guests={people.guests} extra={people.helperNames} value={borrowed.form.from} onChange={borrowed.form.setFrom}
                   label="Borrowed from whom" placeholder="Aunt Rose" /></div>
               <button type="button" className="nsp-mini nsp-add" onClick={addBorrowedHere}>Add it</button>
             </div>

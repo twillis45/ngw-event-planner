@@ -24,7 +24,7 @@ const boot = async (page) => {
 // helper is a row that opens the sheet's own helper section, one tap down, and
 // the chip is there. The old part page (?parts=old) opened on that section.
 const openHelpers = async (page) => {
-  await openSectionByName(page, 'Space, seats');
+  await openSectionByName(page, 'Space & seats');
   await settled(page);
   const kit = page.locator('[data-parts-kit]');
   if (await kit.count()) {
