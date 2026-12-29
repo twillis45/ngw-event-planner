@@ -27,7 +27,7 @@ test('a vendor role’s do-it-yourself words are words or nothing, never true or
 });
 
 describe('what a vendor is still owed has one reader', () => {
-  const ev = near('Dinner Party', { vendors: [{ id: 'v1', name: 'Maple Table', category: 'Catering', status: 'Deposit Paid',
+  const ev = near('Dinner Party', { totalBudget: 1500, vendors: [{ id: 'v1', name: 'Maple Table', category: 'Catering', status: 'Deposit Paid',
     cost: 900, depositAmt: 300, depositPaid: true, payDueDate: dayIn(-9) }] });
   test('the overdue step says the balance, not the whole price', () => {
     expect(_selectEventNextActionInner(ev).consequence).toContain('($600)'); // the ladder's overdue step, the card in the preview picture
@@ -37,7 +37,7 @@ describe('what a vendor is still owed has one reader', () => {
     expect((eventPlan(paid).nextActions || []).filter((x) => /^Send payment/.test(x.title || ''))).toEqual([]);
   });
   test('no file works the balance out for itself', () => {
-    const dirs = ['src/lib']; // hostv2/src is swept by hostv2/test/theBalanceHasOneReader.test.mjs
+    const dirs = ['src/lib']; // the shell's own files are swept by its vitest twin, theBalanceHasOneReader
     const files = ['src/CommandCenter.jsx', ...dirs.flatMap((d) => fs.readdirSync(path.join(root, d)).filter((f) => /\.(js|jsx)$/.test(f)).map((f) => d + '/' + f))];
     // planCalendar dates the second installment (price less the deposit, paid or not), a different fact from what is owed today.
     const allowed = ['src/lib/vendorMoney.js', 'src/lib/planCalendar.js'];
