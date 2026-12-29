@@ -358,7 +358,7 @@ function DonePlate({ s }) {
       <span className="neu-af-donemark" aria-hidden="true"><Glyph name="tick" tone="ok" size={MARK} /></span>
       <p>
         <b>That’s everyone.</b>
-        <span>{(s.skipped ? 'Every yes is thanked or skipped.' : 'Every yes has a thank-you.') + (s.actual != null ? ' ' + s.actual + ' came.' : '') + (s.recapLive ? ' The recap is on your invite link.' : '')}</span>
+        <span>{(s.thanked < s.yes ? 'Every yes is thanked or skipped.' : 'Every yes has a thank-you.') + (s.actual != null ? ' ' + s.actual + ' came.' : '') + (s.recapLive ? ' The recap is on your invite link.' : '')}</span>
       </p>
     </div>
   );

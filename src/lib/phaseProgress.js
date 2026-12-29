@@ -735,11 +735,11 @@ function postProgress(ev) {
   if (vendors.some(v => num(v.cost) > 0)) {
     items.push({ id: 'payments', handled: !unpaid, cueLabel: unpaid ? `Settle up with ${unpaid.name}` : null, route: unpaid ? { tab: 'Vendors', vendorId: unpaid.id } : null, priority: 1 });
   }
-  const confirmed = (Array.isArray(ev.guests) ? ev.guests : []).filter(g => g && /^y/i.test(String(g.rsvp || '')));
+  // A skip is her answer (audit DL11): the thank-yous are owed to every yes she has not skipped.
+  const confirmed = (Array.isArray(ev.guests) ? ev.guests : []).filter(g => g && /^y/i.test(String(g.rsvp || '')) && !(g.thankYouSkipped === true && g.thankYouSent !== true));
   if (confirmed.length) {
-    // A skip is her answer, so it is not left to send (audit DL11).
-    const left = confirmed.filter(g => g.thankYouSent !== true && g.thankYouSkipped !== true).length;
-    items.push({ id: 'thankyous', handled: !left, cueLabel: `Send thank-yous · ${left} left`, route: { tab: 'Guests', focusField: `guests-invites-${ev.id}` }, priority: 3 });
+    const thanked = confirmed.filter(g => g.thankYouSent === true).length;
+    items.push({ id: 'thankyous', handled: thanked >= confirmed.length, cueLabel: `Send thank-yous · ${confirmed.length - thanked} left`, route: { tab: 'Guests', focusField: `guests-invites-${ev.id}` }, priority: 3 });
   }
   let cap = null; try { cap = playbookCapacity(ev); } catch { cap = null; }
   const rented = cap && Array.isArray(cap.groups)
