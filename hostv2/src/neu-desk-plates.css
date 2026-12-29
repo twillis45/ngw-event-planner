@@ -13,7 +13,7 @@
   }
   .stagewrap[data-neu][data-shell="side"][data-rail="1"] > .sheet:has(.fo-pane):has(> .ftotal)::before{ right:auto; width:var(--shell-list-w); }
   .stagewrap[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] > .sheet:has(> .ftotal) > .sheet-body{ box-shadow:none !important; background:transparent !important; }
-  .stagewrap[data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] > .sheet > .ftotal.sheet-foot{ margin:0 var(--neu-sp-pad) var(--neu-sp-pad); }
+  .stagewrap[data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] > .sheet > .ftotal.sheet-foot{ margin:0 var(--neu-sp-pad) var(--neu-sp-pad); max-width:none; }
 
   .stagewrap[data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] > .sheet:has(.fo-pane) > .ftotal.sheet-foot{ box-sizing:border-box; width:calc(var(--shell-list-w) - 2 * var(--neu-sp-pad)); }
 

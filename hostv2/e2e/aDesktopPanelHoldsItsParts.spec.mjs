@@ -42,6 +42,7 @@ for (const size of SIZES) {
     });
     expect(m.stage, 'the stage is the window: nothing shows under it').toBeCloseTo(m.window, 0);
     expect(room(m.plate, m.foot), 'the total is inside the panel').toBeGreaterThanOrEqual(0);
+    expect(m.foot.left - m.plate.left, 'the total spans the panel, the same room on both sides').toBeCloseTo(m.plate.right - m.foot.right, 0);
   });
 
   test(`the budget editor keeps Done and its title, and Plan with closes it, ${at}`, async ({ page }) => {
