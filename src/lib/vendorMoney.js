@@ -82,6 +82,12 @@ export function vendorBalance(vendor) {
   return Math.max(0, num(vendor.cost) - vendorPaid(vendor));
 }
 
+/** What stays owed once the deposit is in, asked before it is marked paid (the hiring card says both numbers). */
+export function vendorBalanceAfterDeposit(vendor) {
+  if (!vendor) return 0;
+  return Math.max(0, num(vendor.cost) - num(vendor.depositAmt));
+}
+
 /**
  * Total still owed across every COMMITTED vendor on the event.
  * This is the number the host budget was missing entirely.

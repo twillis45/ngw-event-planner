@@ -9,7 +9,7 @@
 // partPathFor; money is the vendor's own fields. The DIY choice is `event.vendorDiy`, written by the shell (`a.setDiy`).
 import { useState } from 'react';
 import { clock12 } from '@app/lib/clock';
-import { vendorBalance } from '@app/lib/vendorMoney';
+import { vendorBalance, vendorBalanceAfterDeposit } from '@app/lib/vendorMoney';
 import HoldToConfirm from './HoldToConfirm.jsx';
 import NeuItemSheet from './NeuItemSheet.jsx';
 import { parseVendorReply, isAiProxyConfigured } from '@app/lib/aiProxy';
@@ -141,7 +141,7 @@ export function HiringFocus({ v, step, row, a, said, onBack, strip, owed, onPast
   let card = null;
   if (step === 'paid' && owed) {
     // HR2: the deposit owed, the agreed price and what is left, the playbook's range; the hold marks it paid.
-    const left = vendorBalance({ ...v, depositPaid: true, balancePaid: false }); // what stays owed once this deposit is in
+    const left = vendorBalanceAfterDeposit(v);
     const range = row && Number.isFinite(row.estimateLow) && Number.isFinite(row.estimateHigh) ? 'The playbook’s range is ' + money(row.estimateLow) + (row.estimateHigh !== row.estimateLow ? '–' + money(row.estimateHigh).slice(1) : '') + '.' : '';
     // The board (HR2) says "due on the day" where the card holds no date: a balance is paid when they arrive unless the card says otherwise.
     const due = v.payDueDate ? ' due ' + dayWords(v.payDueDate) : ' due on the day';
