@@ -3511,7 +3511,7 @@ const RAW_SAMPLE_EVENTS_EXTRA = [
       {
         "id": "ev-x-graduation-v4",
         "name": "Sweet Layers Bakery",
-        "category": "Catering",
+        "category": "Cake",
         "budgetCategory": "Cake & Desserts",
         "status": "Confirmed",
         "cost": 275,
@@ -4133,7 +4133,7 @@ const RAW_SAMPLE_EVENTS_EXTRA = [
       {
         "id": "ev-x-retirement-party-v4",
         "name": "ClearTone AV Rentals",
-        "category": "Catering",
+        "category": "AV / Tech",
         "budgetCategory": "AV / Speeches",
         "status": "Quoted",
         "cost": 650,
@@ -4168,7 +4168,7 @@ const RAW_SAMPLE_EVENTS_EXTRA = [
       {
         "id": "ev-x-retirement-party-v5",
         "name": "Sweet Chapter Bakery",
-        "category": "Catering",
+        "category": "Cake",
         "budgetCategory": "Cake & Favors",
         "status": "Confirmed",
         "cost": 450,
@@ -10775,7 +10775,7 @@ const RAW_SAMPLE_EVENTS_EXTRA = [
       {
         "id": "ev-x-proposal-v5",
         "name": "Pop & Pour Beverage Co.",
-        "category": "Catering",
+        "category": "Bar / Beverage",
         "budgetCategory": "Champagne & Toast",
         "status": "Confirmed",
         "cost": 350,

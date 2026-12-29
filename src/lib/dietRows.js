@@ -1,4 +1,5 @@
 import { guestMeal, plusOneMeal } from './guestMeal';
+import { plusOneCount } from './plusOneCount';
 import { answerList } from './decisionType';
 import { dietChoicesOffered } from './stayTypes';
 import { ALLERGY_OPTIONS } from './dietOptions';
@@ -220,6 +221,24 @@ const wholeUnderstood = (text) => {
   const ctx = dairyCtx(t);
   return splitList(t, /[,;/\n]/).every((p) => understoodPart(p, ctx));
 };
+// The words that go with an access word in an access request ("needs an accessible seat").
+const ACCESS_COMPANY = /\b(seats?|seating|chairs?|entrance|entry|ramps?|elevator|parking|needs?|needed|uses?|requires?|required|access|route)\b/gi;
+/**
+ * Is this reply ONLY an access need (batch 2 item 27)? It names one, says no allergy and no allergen, and nothing is
+ * left once the access words and what goes with them are taken out. Anything unclear is no.
+ */
+export const isAccessOnlyReply = (text) => {
+  const t = normReply(text);
+  if (!t.match(ACCESS_RE) || saysAllergy(t) || tagsOfList(t).some((tag) => ALLERGY_TAGS.includes(tag))) return false;
+  return splitList(t, /[,;/\n]/).every((p) => understoodPart(p.replace(ACCESS_COMPANY, ' ')));
+};
+/** An unlisted-reply tag whose reply is only an access need. It is still counted (fail closed); only the allergy key reads this. */
+export const isAccessOnlyTag = (tag) => String(tag).startsWith(OTHER_ALLERGY + ': ') && isAccessOnlyReply(otherAllergyName(tag));
+/** The guest replies behind those tags, as written: [{ name, text }]. */
+export const accessReplies = (event) => (Array.isArray(event && event.guests) ? event.guests : [])
+  .filter((g) => g && !/^n/i.test(String(g.rsvp || '')))
+  .flatMap((g) => personNeeds(g)).filter((p) => p.otherAllergies.some(isAccessOnlyTag)).map((p) => ({ name: p.name, text: p.text }));
+
 /**
  * FAIL CLOSED (Opus rounds 8 and 9): the question is not "does this look like an allergy?" (every new language and spelling slips past) but
  * "was every part of it consumed by something we understood?". If not, the whole reply is an allergy that is known and un-noted, in any language.
@@ -343,6 +362,8 @@ const _fc = (event) => ((event && event.foodChoices && typeof event.foodChoices 
 // known only "Those are all of them" is, and it claims no more than the list in front of the host.
 export const NOBODY_ALLERGY_LABEL = 'Nobody has an allergy — noted';
 export const ALL_ALLERGIES_LABEL = 'Those are all of them — noted';
+/** The key where every unnoted reply is only an access need: it opens them and notes no allergy (owner-approved wording, item 27). */
+export const ACCESS_NEEDS_LABEL = 'Access needs';
 /** The allergies the HOST has named: chips picked on the Allergies call, plus any allergy row she gave a count. The one reader (the cook's note, allergyKnown). */
 export const hostAllergyNames = (event) => {
   const host = (event && event.dietCounts && typeof event.dietCounts === 'object') ? event.dietCounts : {};
@@ -524,7 +545,7 @@ export function mealTally(event) {
   const add = (m) => { counts[m] = (counts[m] || 0) + 1; };
   // A guest with no pick eats the standard meal (lib/guestMeal, owner 12/15/2026), so the meals add up to the
   // people: each guest, and each named plus-one. Nobody is "unanswered".
-  gs.forEach((g) => { if (!g) return; add(guestMeal(g)); if (String(g.plusOne || '').trim()) add(plusOneMeal(g)); });
+  gs.forEach((g) => { if (!g) return; add(guestMeal(g)); if (plusOneCount(g)) add(plusOneMeal(g)); });
   const answered = Object.values(counts).reduce((a, b) => a + b, 0);
   return { counts, answered, unanswered: 0 };
 }

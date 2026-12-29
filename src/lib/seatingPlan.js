@@ -224,8 +224,8 @@ export const guestNeedsAccessibleSeat = guestNeedsStepFree;
 // so a veg/GF pick counts no matter where it was recorded. The plus-one's
 // recorded plate/needs ride the same row (they have no row of their own).
 const dietHayOf = (g) => [String((g && g.meal) || ''),
-  String((g && g.plusOne) ? (g.plusOneMeal || '') : ''),
-  String((g && g.plusOne) ? (g.plusOneNeeds || '') : ''),
+  String(plusOneCount(g) ? (g.plusOneMeal || '') : ''),
+  String(plusOneCount(g) ? (g.plusOneNeeds || '') : ''),
   ...(Array.isArray(g && g.diets) ? g.diets : [])].join(' ');
 const isVeg = (hay) => /veg(etarian|an)?/i.test(hay);
 const isGf = (hay) => /gluten|^gf$/i.test(hay);
@@ -322,7 +322,7 @@ export function buildSeatingPlan(event) {
       const m = guestMeal(g);
       acc[m] = (acc[m] || 0) + 1;
       // The plus-one's plate counts at this table too (their own meal, else Standard).
-      if (String(g.plusOne || '').trim()) { const pm = plusOneMeal(g); acc[pm] = (acc[pm] || 0) + 1; }
+      if (plusOneCount(g)) { const pm = plusOneMeal(g); acc[pm] = (acc[pm] || 0) + 1; }
       return acc;
     }, {});
     const kids = guests.reduce((sum, g) => sum + (g.kids || 0), 0);

@@ -15,7 +15,8 @@ import { hostNameFor } from './hostNameFor';
 import { clock12 } from './clock';
 import { guestWasInvited, canBeTexted } from './inviteBatch';
 import { guestToldMap } from './guestTold';
-import { rsvpHasResponded } from './rsvp';
+import { inviteHeard } from './invitesOut';
+import { rsvpHasResponded, rsvpState } from './rsvp';
 import { plainText, JUST_TEXT_BACK_LINE } from './inviteMessageDraft';
 
 const KEYS = [['day', ['date', 'endDate']], ['time', ['time']], ['place', ['place']]];
@@ -38,9 +39,11 @@ const keyOf = (f) => [f.date, f.endDate, same(f.time), f.place].join('|');
 export function withToldFacts(event, patch) {
   const ev = event || {};
   if (!patch) return patch;
-  // A first send: guests are told what the plan says now.
-  if (patch.invitesSentAt && !ev.invitesSentAt) return ev.guestsToldFacts ? { ...patch, guestsToldFacts: null } : patch;
-  if (!ev.invitesSentAt || ev.guestsToldFacts || 'guestsToldFacts' in patch) return patch;
+  // "Out" is lib/invitesOut's inviteHeard: the app's send, or someone she told herself or heard back from.
+  const out = inviteHeard(ev);
+  // A first send, or the first record of one: guests are told what the plan says now.
+  if ((patch.invitesSentAt && !ev.invitesSentAt) || (!out && inviteHeard({ ...ev, ...patch }))) return ev.guestsToldFacts ? { ...patch, guestsToldFacts: null } : patch;
+  if (!out || ev.guestsToldFacts || 'guestsToldFacts' in patch) return patch;
   const before = guestFacts(ev);
   return differs(before, guestFacts({ ...ev, ...patch })).length ? { ...patch, guestsToldFacts: before } : patch;
 }
@@ -48,7 +51,7 @@ export function withToldFacts(event, patch) {
 /** null, or { words: ['day', 'time', 'place'], what: 'day and time', line, short }. */
 export function lateChange(event) {
   const ev = event || {};
-  if (!ev.invitesSentAt || !ev.guestsToldFacts || !ev.date) return null;
+  if (!inviteHeard(ev) || !ev.guestsToldFacts || !ev.date) return null;
   const words = differs(ev.guestsToldFacts, guestFacts(ev));
   if (!words.length) return null;
   const what = words.length > 1 ? words.slice(0, -1).join(', ') + ' and ' + words[words.length - 1] : words[0];
@@ -73,7 +76,7 @@ export function lateChangeRecipients(event) {
   const guests = (Array.isArray(event && event.guests) ? event.guests : []).filter(Boolean);
   // Sent another way (a shared link, no per-guest record): the whole list had it (lib/guestPath's rule).
   const anyRecord = guests.some((g) => guestWasInvited(g, told));
-  const had = guests.filter((g) => g.rsvp !== 'No' && (!anyRecord || guestWasInvited(g, told) || rsvpHasResponded(g)));
+  const had = guests.filter((g) => rsvpState(g) !== 'no' && (!anyRecord || guestWasInvited(g, told) || rsvpHasResponded(g)));
   return { text: had.filter((g) => canBeTexted(g.phone)), noPhone: had.filter((g) => !canBeTexted(g.phone)) };
 }
 
