@@ -362,7 +362,7 @@ function Checklist({ label, items, on, onTap, onDone, back }) {
     <button className="link back" onClick={onDone}>‹ {back}</button>
     <h3 className="lbl">{label}</h3>
     <div className="grp" role="group" aria-label={label}>
-      {items.map((x) => <button key={x} className="row gk-go" aria-pressed={set.includes(x)} onClick={() => onTap(x)}><span className="nm">{x}</span>{set.includes(x) ? <span className="check" aria-hidden="true">✓</span> : null}</button>)}
+      {items.map((x) => <button key={x} className="row gk-go" data-pick-many="" aria-pressed={set.includes(x)} onClick={() => onTap(x)}><span className="nm">{x}</span>{set.includes(x) ? <span className="check" data-sel-mark="" aria-hidden="true">✓</span> : null}</button>)}
     </div>
   </>);
 }
