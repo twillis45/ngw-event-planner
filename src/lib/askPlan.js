@@ -97,7 +97,7 @@ function matchListLine(q, list) {
 export function answerPlanQuestion(questionRaw, ctx = {}) {
   const q = String(questionRaw || '').toLowerCase().trim();
   if (!q) return null;
-  const { money, foodPlan, guests, guestBand, wx, wxMissing, readiness, eventName } = ctx;
+  const { money, foodPlan, guests, guestBand, guestNotice, wx, wxMissing, readiness, eventName } = ctx;
   const amount = parseAmount(q);
   const has = (re) => re.test(q);
 
@@ -218,6 +218,8 @@ export function answerPlanQuestion(questionRaw, ctx = {}) {
 
   // ── Guests: "how many are coming?", "how many going?"
   if (has(/how many\b|head ?count|\bguests?\b|\bcoming\b|\bgoing\b|\brsvp/) && (guests != null)) {
+    // A typical count is said to be one (lib/guestCountFor guestCountNotice), never "you're planning around" (audit G5).
+    if (guestNotice) return { answer: guestNotice, basis: [`${guests} is typical.`], matched: true, route: 'guests' };
     const basis = [guestBand ? guestBand.replace(/^planned around\s*·?\s*/i, '') : `From your entered count / roster.`];
     return { answer: `You're planning around ${guests}${guestBand ? ` — ${guestBand.replace(/^planned around\s*·?\s*/i, '')}` : ''}.`, basis, matched: true, route: 'guests' };
   }

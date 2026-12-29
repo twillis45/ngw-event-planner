@@ -245,7 +245,7 @@ import { budgetPaymentPatch, parseVendorCost, paymentAboveWholePlan, vendorBalan
 import { itemKind } from '@app/lib/itemKind';
 import { packsToCover, storeSearchTerm } from '@app/lib/knowledge/storeUnitMap';
 import { budgetFor, budgetTotal } from '@app/lib/budgetFor';
-import { guestCountFor, lockedHeadcount } from '@app/lib/guestCountFor';
+import { guestCountNotice, guestCountFor, lockedHeadcount } from '@app/lib/guestCountFor';
 import { guestTally, rosterPeople } from '@app/lib/guestTally';
 import { bringRowFor } from '@app/lib/bringRows';
 import { plusOneCount, plusOneLabel } from '@app/lib/plusOneCount';
@@ -23104,6 +23104,7 @@ export default function HostShellV2() {
                   got: event.foodGot || {},
                 } : null,
                 guests: guests || null,
+                guestNotice: guestCountNotice(event),
                 guestBand: expect ? `likely ${expect.low}–${expect.high} on the day${expect.note ? ` (${expect.note})` : ''}` : null,
                 // THE DAY'S FORECAST, INDOORS OR OUT (owner 12/11: "Will it rain?" fell to the broader
                 // look, which said it can't see weather). wx is the outdoor alert's forecast; dayWx is the
