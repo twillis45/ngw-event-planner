@@ -11,6 +11,7 @@
 import { seasonShown } from '../season';
 import { rsvpState, rsvpIsSettled, notRepliedYet } from '../rsvp';
 import { guestCountFor, guestCountIsConfirmed, lockedHeadcount } from '../guestCountFor';
+import { coiHoldsStep } from '../vendorIntelligence';
 import { vendorUnit } from '../vendorUnit';
 import { plusOneCount } from '../plusOneCount';
 import { guestTally, tallyLine, rosterPeople } from '../guestTally';
@@ -4845,7 +4846,7 @@ export function playbookDecisionBoard(event, asOf, profile) {
       // 'Contracted', wrongly routing the host back to a vendor that's actually
       // booked. Three other call sites were already migrated; this was the one left.
       const undone = vs.find((v) => !isVendorBooked(v)
-        || (Number(v.depositAmt) > 0 && !v.depositPaid) || v.coiStatus === 'required');
+        || (Number(v.depositAmt) > 0 && !v.depositPaid) || (v.coiStatus === 'required' && coiHoldsStep(v, event)));
       const tv = undone || vs[0];
       return tv ? { eventId: event.id, tab: 'Vendors', vendorId: tv.id }
         : { eventId: event.id, tab: 'Vendors', focusField: 'vendor-add' };
