@@ -59,8 +59,11 @@
 }
 [data-neu] .neu-dn-line{ max-width:100%; min-width:0; }
 [data-neu] .neu-dn-count, [data-neu] .neu-dn-line b{ flex-shrink:0; white-space:nowrap; }
-/* the one open part, named beside the count; long names end in an ellipsis, never wrap the line */
-[data-neu] .neu-dn-open{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+/* the one open part, named beside the count; never wraps the line. A name that does not fit whole is left out (NeuDeskNext.jsx marks it). */
+[data-neu] .neu-dn-open{ min-width:0; overflow:hidden; white-space:nowrap; }
+[data-neu] .neu-dn-open[data-cut]{ display:none; }
+/* with no name said, a column too narrow for the rest takes "What's counted" on a second line rather than past its edge (1024 wide) */
+[data-neu] .neu-dn-line:not(:has(.neu-dn-open:not([data-cut]))){ flex-wrap:wrap; align-content:center; }
 [data-neu] .neu-dn-line b{ font-weight:600; color:var(--neu-c-muted); }
 [data-neu] .neu-dn-dot{ color:var(--neu-c-dim); white-space:pre; }
 [data-neu] .neu-dn-line:focus-visible{ outline:2px solid var(--neu-c-focus); outline-offset:2px; }
