@@ -10,7 +10,7 @@
 // UPDATED 12/28/2026 (owner approved: the Helpers screen). The headline is the counts block (Not confirmed N), the groups say the shared word once,
 // the one lit key is "Message the N not confirmed", and confirming every item is the switch on the person. 
 // Removed: the one-key "7 items" confirm from the page; HELPERS.md problem 5, the person's switch confirms all 7 (owner approved 12/29 EST).
-// NO NEW HOME: the words "1 helper, 7 items" in one line.
+// Removed: the words "1 helper, 7 items" in one line; obsolete per HELPERS-proposed.png (owner approved 12/29 EST).
 import fs from 'node:fs';
 import { test, expect, openSectionByName } from './fixtures.mjs';
 import { bootSpace, stored, PLAN } from './spaceSheetFixture.mjs';

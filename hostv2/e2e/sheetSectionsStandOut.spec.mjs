@@ -61,8 +61,7 @@ const titles = (page) => page.evaluate(() => {
   return out;
 });
 
-// NO NEW HOME (12/28/2026, owner approved: Gear is a screen, not a sheet, and its group titles are the guests kit's, unruled):
-//   'Space & seats': every section title is row-sized, ruled, with a real gap above it.
+// Removed: ruled, row-sized section titles for 'Space & seats'; obsolete per HELPERS-proposed.png (owner approved 12/29 EST).
 for (const name of ['Guests', 'Your money']) {
   test(`${name}: every section title is row-sized, ruled, with a real gap above it`, async ({ page }) => {
     await open(page, name);

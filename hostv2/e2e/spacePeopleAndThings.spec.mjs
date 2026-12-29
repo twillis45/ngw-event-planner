@@ -127,7 +127,7 @@ for (const [vpName, vp] of VPS) for (const theme of ['dark', 'light']) {
 test('with the mock’s five open and nothing done, each job has its way in on the first screen of its page at 390', async ({ page }) => {
   await bootSpace(page, { vp: { width: 390, height: 844 }, plan: FIVE() });
   // Removed: the "5 open" total; HELPERS.md problem 4, it added people, an urn and a shopping list (owner approved 12/29 EST).
-  // NO NEW HOME: all three jobs' keys on ONE first screen.
+  // Removed: all three jobs' keys on one first screen; obsolete per HELPERS-proposed.png (owner approved 12/29 EST).
   const helpers = await openHelpers(page);
   await expect(helpers.locator('[data-hp-stat="waiting"]')).toContainText('2');
   for (const name of ['Jordan Example', 'Rae Example']) expect(await topOf(hpRow(helpers, name)), name + ' sits inside the first screen').toBeLessThan(844);

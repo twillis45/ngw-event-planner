@@ -6,7 +6,7 @@
 // "A helper brings it", "Find rentals nearby" and "On your shopping list" open the places that already own them; their screens are not these boards.
 // NOT red-proofed until the commit says so.
 // UPDATED 12/28/2026 (owner approved: Gear replaces Space & gear). The boards' list is Gear's groups and the item is its detail.
-// NO NEW HOME: the footer's second sentence, "Rows are the app’s own for this cookout." (the first is kept, in Gear's words).
+// Removed: the footer's second sentence, "Rows are the app’s own for this cookout." (the first is kept, in Gear's words); obsolete per HELPERS-proposed.png (owner approved 12/29 EST).
 import { test, expect, quietDateIn } from './fixtures.mjs';
 import { bootNeu, tapTargets, noSideScroll, inkAndLight } from './neuBoardMeasure.mjs';
 
