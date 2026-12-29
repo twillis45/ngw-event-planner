@@ -567,6 +567,8 @@ const SELF_PINNED = [
   '**/nextThroughCalendarStep.spec.mjs',
   // Its own viewports, 1440x900 and 390x844, dark (a click on an item lands on the item: the calm entry's rows, the board's Book the DJ, the Calendar's money rows and a step's sheet; owner 12/18/2026).
   '**/clicksLandOnTheItem.spec.mjs',
+  // Its own viewports, 360, 390 and 820x1180, depth and flat (a guest's back link clears the pager; the answer cards keep their words off the edge; 12/28/2026).
+  '**/theGuestSheetKeepsItsRoom.spec.mjs',
 ];
 
 // VIEWPORT-INDEPENDENT specs — deliberately a separate list from SELF_PINNED,
