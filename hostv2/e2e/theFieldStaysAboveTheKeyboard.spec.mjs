@@ -202,19 +202,40 @@ const ITEM_FIELDS = {
   'price you found': 'input[name="found"]',
   amount: '.ni-qty-edit input',
 };
+async function openItem(page, what) {
+  await section('Food & supplies')(page);
+  await page.locator('[data-parts-kit="food"] [data-part-rows="groups"] [data-row]').first().click();
+  await page.locator('.sheet[role="dialog"]:not([data-shop-item-sheet]) .frow.food-row').nth(1).getByRole('button', { name: /^Open / }).first().click();
+  const sheet = page.locator('[data-shop-item-sheet]');
+  await expect(sheet).toBeVisible();
+  if (what === 'amount') await sheet.locator('[data-qty-edit]').click();
+  await page.waitForTimeout(600);
+  return sheet;
+}
 for (const [vp, visible] of UP) for (const mode of ['resize', 'overlay']) for (const [what, field] of Object.entries(ITEM_FIELDS)) {
   test(`item sheet ${vp.w} → ${visible} ${mode}: ${what}`, async ({ browser }) => {
     test.setTimeout(120_000);
     const { ctx, page } = await start(browser, vp);
     try {
-      await section('Food & supplies')(page);
-      await page.locator('[data-parts-kit="food"] [data-part-rows="groups"] [data-row]').first().click();
-      await page.locator('.sheet[role="dialog"]:not([data-shop-item-sheet]) .frow.food-row').nth(1).getByRole('button', { name: /^Open / }).first().click();
-      const sheet = page.locator('[data-shop-item-sheet]');
-      await expect(sheet).toBeVisible();
-      if (what === 'amount') await sheet.locator('[data-qty-edit]').click();
-      await page.waitForTimeout(600);
+      const sheet = await openItem(page, what);
       await sheetStaysUp(page, vp, mode, visible, sheet.locator(field));
+    } finally { await ctx.close(); }
+  });
+}
+
+// The same sheet on an iPad, upright (a centered panel) and sideways: the field is whole there too.
+const IPAD = { name: '820x1180 touch', w: 820, h: 1180, touch: true, mobile: true };
+const PADS = [[IPAD, 760], [TABLET, 420]];
+for (const [vp, visible] of PADS) for (const mode of ['resize', 'overlay']) for (const [what, field] of Object.entries(ITEM_FIELDS)) {
+  test(`item sheet iPad ${vp.w} → ${visible} ${mode}: ${what}`, async ({ browser }) => {
+    test.setTimeout(120_000);
+    const { ctx, page } = await start(browser, vp);
+    try {
+      const sheet = await openItem(page, what);
+      const box = sheet.locator(field);
+      await box.focus();
+      await keyboard(page, vp, mode, visible);
+      expect(await seen(box, visible), 'the field').toBe('');
     } finally { await ctx.close(); }
   });
 }
