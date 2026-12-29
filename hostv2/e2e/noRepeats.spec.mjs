@@ -72,8 +72,10 @@ for (const [look, q] of LOOKS) for (const size of SIZES) {
   if (w >= 1024 && look === 'depth') test(`"Your plan" heads the middle column, not the panel — ${tag}`, async ({ page }) => {
     await boot(page, size, q);
     await go(page, 'plan');
-    const title = page.locator('[data-your-plan] h2.yp-title');
+    const title = page.locator('[data-your-plan] .yp-title');
     await expect(title).toBeVisible();
+    // the page's one main heading, and it is this title
+    await expect(page.locator('h1:visible')).toHaveText(['Your plan']);
     await expect.poll(() => page.locator('.neu-screen-name').allTextContents()).not.toContain('Your plan');
     const [t, sub, grid] = await Promise.all([title.boundingBox(), page.locator('[data-your-plan] .yp-sub').first().boundingBox(), page.locator('[data-your-plan] .yp-g').first().boundingBox()]);
     expect(t.y, 'above the name and date line').toBeLessThan(sub.y);

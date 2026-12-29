@@ -14851,7 +14851,7 @@ export default function HostShellV2() {
                 return (
                   <div className="yp" data-your-plan onKeyDown={(e) => { if (e.key === 'Escape' && deskMore && !deskSel) { setDeskMore(false); setTimeout(() => { try { const b = document.querySelector('[data-yp-more]'); if (b) focusKeepScroll(b); } catch { /* courtesy */ } }, 0); } }}>
                     <div className="yp-head" data-yp-head>
-                      <h2 className="yp-title">Your plan</h2>
+                      {deskSide ? <h1 className="yp-title">Your plan</h1> : <h2 className="yp-title">Your plan</h2>}
                       <p className="yp-sub">{[String(event.name || '').trim(), when].filter(Boolean).join(' · ')}</p>
                       {neuMode && askMode && queue[0] && !heroK && <p className="yp-sub" data-yp-nonext>Next up isn’t one of these sections.</p>}
                       {showProg && (

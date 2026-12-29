@@ -62,7 +62,7 @@
    The name is laid over the plate's own top padding and the plate's content is moved down by one line (--sn-h), so nothing in the plate's own
    layout (grid rows, flex columns, fixed heights) gains a child or changes. The script reads the plate's padding into --sn-pt/--sn-top/--sn-left. */
 .stagewrap[data-neu][data-shell="side"][data-rail="1"]{ --neu-sn-h:calc(24px + var(--neu-sp-gapRow)); }
-.stagewrap[data-neu][data-shell="side"][data-rail="1"] :is(.neu-screen-name, #sheet-title){
+.stagewrap[data-neu][data-shell="side"][data-rail="1"] :is(.neu-screen-name, #sheet-title, .board[data-shell-view="plan"] .yp-title){
   box-sizing:border-box; margin:0; padding:0; text-align:left; text-transform:none;
   font:600 20px/24px var(--font-display, inherit); letter-spacing:-.01em; color:var(--ink, inherit);
 }
@@ -347,9 +347,9 @@
 /* Next step's header scrolls, so its keys scroll with it (Galaxy 12/28: scrolled, the rain line lay under Settings and Search). The other tabs' plates scroll under the keys, so they are left as they are. */
 .stagewrap[data-neu][data-neu][data-neu][data-neu][data-pill="1"] .app > .content:has(> .board[data-shell-view="next"]){ position:relative; }
 .stagewrap[data-neu][data-rail="1"] .neu-page-name{ display:none; }
-/* Your plan keeps its own title, at the top of the column of keys, in the screen name's type; src/neuScreenName.js adds no name to the panel
+/* Your plan keeps its own title, at the top of the column of keys, in the screen name's type (above); src/neuScreenName.js adds no name to the panel
    beside it, so it is said once (owner 12/28/2026, "remove the repeats"). */
-.stagewrap[data-neu][data-neu][data-shell="side"][data-rail="1"] .board[data-shell-view="plan"] .yp-title{ order:-2; font-size:var(--neu-ty-count); font-weight:600; line-height:1.2; letter-spacing:-.01em; }
+.stagewrap[data-neu][data-neu][data-shell="side"][data-rail="1"] .board[data-shell-view="plan"] .yp-title{ order:-2; }
 /* Messages has no card of its own: the page is its plate */
 .stagewrap[data-neu][data-neu][data-rail="1"] .gk.gk-part .view[data-view="messages"] > section{ box-sizing:border-box; padding:var(--neu-sp-pad); border-radius:var(--neu-r-tray); box-shadow:var(--neu-raise); max-width:none !important; margin:0 !important; }
 /* Updates and questions beside the guests' replies (GuestsKitV2's .gk-ga-split): the same two plates */
