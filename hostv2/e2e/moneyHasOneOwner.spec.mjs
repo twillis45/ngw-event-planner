@@ -17,7 +17,7 @@ const sentence = async (page) => {
   const m = t.match(/\$[\d,]+(?:\.\d\d)? expected: (?:[^.]|\.\d)*\./);
   expect(m, 'premise: the sheet says what the plan is expected to cost, in parts').not.toBeNull();
   const s = m[0];
-  return { text: s, expected: fig(s, /^\$([\d,.]+) expected/), spent: fig(s, /\$([\d,.]+) spent/), booked: fig(s, /\$([\d,.]+) booked/), estimated: fig(s, /\$([\d,.]+) still estimated/) };
+  return { text: s, expected: fig(s, /^\$([\d,.]+) expected/), spent: fig(s, /\$([\d,.]+) spent/), booked: fig(s, /\$([\d,.]+) booked/), notBooked: fig(s, /\$([\d,.]+) not booked yet/) || 0, estimated: fig(s, /\$([\d,.]+) still estimated/) };
 };
 // The seed's committed money: the caterer's contract (its deposit paid) and the
 // flowers already bought. The food line's own "actual" is a conflicting record,
@@ -109,7 +109,7 @@ test('the audited default sample keeps its contract total when the caterer is pa
   expect(before.booked, `premise: the caterer has a balance booked (${before.text})`).toBeGreaterThan(0);
   // Paid and booked keep their cents; the estimate and the total it sits in are
   // whole dollars (owner ruling, 12/5/2026), so they may part by 50¢ each.
-  expect(Math.abs(c2(before.spent + before.booked + before.estimated - before.expected)), `the parts add up (${before.text})`).toBeLessThanOrEqual(before.estimated > 0 ? 1 : 0);
+  expect(Math.abs(c2(before.spent + before.booked + before.notBooked + before.estimated - before.expected)), `the parts add up (${before.text})`).toBeLessThanOrEqual(before.estimated > 0 ? 1 : 0);
   await page.screenshot({ path: testInfo.outputPath('sample-before-payment.png'), fullPage: true });
   await page.getByRole('button', { name: 'Review vendor payments' }).click();
   // It opens People you're hiring, whose cards are one tap down on the part
@@ -126,7 +126,7 @@ test('the audited default sample keeps its contract total when the caterer is pa
   await expect(page.getByText('Hearthstone Catering Co. marked paid in full').and(page.locator(':not(.neu-ax-live)'))).toBeVisible();
   await openMoneySheet(page);
   const after = await sentence(page);
-  expect(Math.abs(c2(after.spent + after.booked + after.estimated - after.expected)), `the parts add up (${after.text})`).toBeLessThanOrEqual(after.estimated > 0 ? 1 : 0);
+  expect(Math.abs(c2(after.spent + after.booked + after.notBooked + after.estimated - after.expected)), `the parts add up (${after.text})`).toBeLessThanOrEqual(after.estimated > 0 ? 1 : 0);
   expect(after.expected, 'paying does not change what the plan is expected to cost').toBe(before.expected);
   expect(c2(after.spent + after.booked), 'the contract total is kept').toBe(c2(before.spent + before.booked));
   expect(after.spent, 'the caterer’s balance is now spent').toBeGreaterThan(before.spent);
