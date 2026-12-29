@@ -10733,7 +10733,10 @@ button.heard-row .heard-v::after{ content:'›'; color:var(--faint); font-weight
    bar (aTallIPadGetsItsOwnBoard). The reason line under each part costs height,
    so its gaps give way first: the bar-to-label gap tightens, the reason sets tight. */
 .stagewrap[data-tall="1"] .tt-part{ gap:4px; }
-.stagewrap[data-tall="1"] .tt-part .rk-why{ line-height:1.15; }
+/* The reason tracks in: at 768 wide "3 menu choices" is 90.9px in Inter and
+   the column 89.1px; the third line pushed the fold 43px under the bar
+   (aTallIPadGetsItsOwnBoard allows 32). */
+.stagewrap[data-tall="1"] .tt-part .rk-why{ line-height:1.15; letter-spacing:-.02em; }
 .rk-open{ list-style:none; margin:var(--sp-3) 0 0; padding:0; display:flex; flex-direction:column; gap:var(--sp-1); font-size:14px; }
 .rk-open li{ display:flex; align-items:baseline; gap:var(--sp-2); color:var(--ink); font-weight:600; }
 .rk-open li > i{ display:inline-block; width:8px; height:8px; border-radius:50%; box-shadow:inset 0 0 0 1.5px var(--steel-soft); flex:0 0 auto; }
