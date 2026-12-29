@@ -22,7 +22,7 @@ for (const shell of ['new', 'old']) {
       await bootOver(page, shell);
       const s = page.locator('[data-bop-sentence]').first();
       await expect(s).toBeVisible();
-      await expect(s).toHaveText(/^The plan is expected to cost \$[\d,]+( \(planned\)| \(\$[\d,]+ planned\))?\. Your budget is \$200\.$/);
+      await expect(s).toHaveText(/^The plan is expected to cost \$[\d,]+( \(est\.\)| \(\$[\d,]+ est\.\))?\. Your budget is \$200\.$/);
     });
 
     test('one panel: the overrun, both figures, the bar and the parts', async ({ page }) => {

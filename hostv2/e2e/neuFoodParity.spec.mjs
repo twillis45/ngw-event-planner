@@ -413,7 +413,7 @@ test('W9 plate: at 390 the list step is a plate with the bought bar inside it', 
   await expect(plate.locator('.neu-vp-title')).toHaveText('Shop the list.');
   await expect(plate.locator('[data-bought-bar] [role="progressbar"]')).toHaveAttribute('aria-valuenow', '0');
   await expect(plate.locator('[data-bought-bar]')).not.toContainText('paid');   // nothing typed yet (ruling 1, 12/16)
-  await expect(plate.locator('[data-bought-bar]')).toContainText(/\$[\d,]+ planned/);
+  await expect(plate.locator('[data-bought-bar]')).toContainText(/about \$[\d,]+ still estimated/);
 });
 test('W9: the sentence counts the REAL lines (its total is the number of rows in the list), and the bar says what was paid and what is still estimated', async ({ page }) => {
   const plan = { ...PLAN, id: 'why-list-paid', name: 'Cookout', type: 'The Cookout', foodChoices: ALL_CALLS, dietaryNoted: true, allergiesNoted: true, foodGot: { p_ribs: true }, foodLocked: { p_ribs: 64.65 }, foodReal: { p_ribs: true } };
@@ -444,7 +444,8 @@ test('W9: a line ticked and then skipped is not bought: the count, the bar and t
   const bar = page.locator('[data-parts-kit="food"] [data-bought-bar]');
   if (await bar.count()) {
     await expect(bar.locator('[role="progressbar"]')).toHaveAttribute('aria-valuenow', '1');
-    await expect(bar).toContainText('$0 paid');
+    await expect(bar).not.toContainText('paid');   // a tick with no price is not money paid (ruling 1, 12/16)
+    await expect(bar).toContainText('1 price to add');
   }
 });
 // Checker 2: at 820x1180 the opened line's sheet sat 268px above the screen (its phone `top:112px` under the tablet panel's

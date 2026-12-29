@@ -44,8 +44,8 @@ const backToPage = async (page, kit) => {
 };
 
 // What's bought so far, as the list says it: each group header's money
-// ("$9 paid · $36 planned"), its paid figure summed (only a price she typed is
-// paid, owner ruling 1, 12/16/2026). The pinned bar splits paid from planned
+// ("$9 paid · about $36 still estimated"), its paid figure summed (only a price she typed is
+// paid, owner ruling 1, 12/16/2026). The pinned bar splits paid from estimated
 // across the whole list.
 const cartTotal = async (page) => {
   const sheet = page.locator('.sheet[role="dialog"]').last();
@@ -53,7 +53,7 @@ const cartTotal = async (page) => {
   return subs.map((t) => t.replace(/\s+/g, ' ').match(/\$([\d,]+(?:\.\d\d)?) paid/))
     .filter(Boolean).reduce((a, m) => a + Number(m[1].replace(/,/g, '')), 0);
 };
-// The bar's figures add to the whole list's: paid + planned.
+// The bar's figures add to the whole list's: paid + still estimated.
 const barListed = async (page) => {
   const t = (await page.locator('.ftotal-r').innerText()).replace(/\s+/g, ' ');
   return (t.match(/\$[\d,]+(?:\.\d\d)?/g) || []).map((x) => Number(x.slice(1).replace(/,/g, ''))).reduce((a, b) => a + b, 0);
@@ -324,11 +324,11 @@ for (const vp of [[1194, 834], [390, 844]]) {
     });
 
     // THE LIST SAYS WHAT BOUGHT MEANS (owner, 12/2/2026, "look at all 3"):
-    // a bought line with no amount reads as planned, not a green price; the bar
-    // splits what she paid from what is planned and counts what is unpriced
-    // (ruling 1, 12/16/2026: "$52 paid · $59 planned", "3 prices to add"), never
+    // a bought line with no amount reads as an estimate, not a green price; the bar
+    // splits what she paid from what is still estimated and counts what has no price
+    // (ruling 1, 12/16/2026: "$52 paid · about $59 still estimated", "3 prices to add"), never
     // "in the cart"; and a tag that sits on every line of a group is dropped there.
-    test('bought rows read planned, the bar says paid / planned / unpriced, and every-line tags go', async ({ page }) => {
+    test('bought rows read est., the bar says paid / still estimated / prices to add, and every-line tags go', async ({ page }) => {
       await boot(page, vp, { ...PLAN, guestEstimate: 12, guestCountSource: 'host', foodChoices: { food_style: 'Cook/grill yourself' } });
       await page.keyboard.press('Escape');
       await openSectionByName(page, /The spread|Food/, { settle: 700 });
@@ -339,23 +339,23 @@ for (const vp of [[1194, 834], [390, 844]]) {
         if (await b.count() && !(await b.evaluate((e) => e.closest('.fgroup').classList.contains('open')))) await b.click();
       }
       const bar = page.locator('.ftotal-r');
-      await expect(bar).toHaveText(/^\$[\d,]+ planned$/);
+      await expect(bar).toHaveText(/^about \$[\d,]+ still estimated$/);
       const before = await barListed(page);
       const row = (nm) => sheet.locator('.frow.food-row').filter({ has: page.locator('.f-name', { hasText: nm }) }).first();
-      // Bought, no amount: "$X planned" and "bought", never the green range
+      // Bought, no amount: "$X est." and "bought", never the green range
       // (the figure first, as every row prints it: budget audit J, 12/5/2026).
       await row('Chips').locator('button[aria-label="Mark Chips bought"]').click();
-      await expect(row('Chips').locator('.f-price')).toContainText(/^\$\d+ planned\s*bought$/);
-      // Bought with no price: still planned money, and one item is unpriced.
-      await expect(bar).toHaveText(/^\$[\d,]+ planned\s*1 price to add$/);
+      await expect(row('Chips').locator('.f-price')).toContainText(/^\$\d+ est\.\s*bought$/);
+      // Bought with no price: still estimated money, and one price to add.
+      await expect(bar).toHaveText(/^about \$[\d,]+ still estimated\s*1 price to add$/);
       expect(await barListed(page)).toBe(before);
       // Paid: the bar says paid.
       const paid = sheet.getByLabel('What you paid for Chips', { exact: true });
       await paid.fill('9'); await paid.press('Enter');
-      await expect(bar).toHaveText(/^\$9 paid · \$[\d,]+ planned$/);
+      await expect(bar).toHaveText(/^\$9 paid · about \$[\d,]+ still estimated$/);
       // Part paid: a second tick with no price is counted, not spent.
       await row('Salad').locator('button[aria-label="Mark Salad bought"]').click();
-      await expect(bar).toHaveText(/^\$9 paid · \$[\d,]+ planned\s*1 price to add$/);
+      await expect(bar).toHaveText(/^\$9 paid · about \$[\d,]+ still estimated\s*1 price to add$/);
       await expect(sheet).not.toContainText('in the cart');
       // Every supply line is essential by construction, so the tag says nothing there.
       const supplies = sheet.locator('.fgroup').filter({ has: page.locator('.fg-label', { hasText: /^Supplies/ }) });

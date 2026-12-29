@@ -41,21 +41,21 @@ const leave = async (page) => {
 
 for (const vp of [[1194, 834], [390, 844]]) {
   test.describe(`${vp[0]}`, () => {
-    test('a group header says what was paid, what is planned and what is unpriced', async ({ page }) => {
+    test('a group header says what was paid, what is still estimated and what has no price', async ({ page }) => {
       await boot(page, vp);
       const sheet = await openList(page);
       const food = sheet.locator('.fgroup').filter({ has: page.locator('.fg-label', { hasText: /^Food/ }) }).first();
-      await expect(food.locator('.fg-sub')).toHaveText(/^0 of 4 bought · \$\d+–\$\d+ planned$/);
+      await expect(food.locator('.fg-sub')).toHaveText(/^0 of 4 bought · \$\d+–\$\d+ est\.$/);
       await mark(sheet, 'Chips');
-      await expect(food.locator('.fg-sub')).toHaveText(/^1 of 4 bought · \$\d+ planned · 1 price to add$/);
+      await expect(food.locator('.fg-sub')).toHaveText(/^1 of 4 bought · about \$\d+ still estimated · 1 price to add$/);
       const paid = sheet.getByLabel('What you paid for Chips', { exact: true });
       await paid.fill('9'); await paid.press('Enter');
-      await expect(food.locator('.fg-sub')).toHaveText(/^1 of 4 bought · \$9 paid · \$\d+ planned$/);
+      await expect(food.locator('.fg-sub')).toHaveText(/^1 of 4 bought · \$9 paid · about \$\d+ still estimated$/);
       await mark(sheet, 'Salad');
-      await expect(food.locator('.fg-sub')).toHaveText(/^2 of 4 bought · \$9 paid · \$\d+ planned · 1 price to add$/);
+      await expect(food.locator('.fg-sub')).toHaveText(/^2 of 4 bought · \$9 paid · about \$\d+ still estimated · 1 price to add$/);
       // Finished, it folds and the fold carries the money.
       await mark(sheet, 'Pizza or grill proteins'); await mark(sheet, 'Veggie tray');
-      await expect(sheet.locator('[data-done-fold]', { hasText: /Food · all 4 bought · \$9 paid · \$\d+ planned · 3 prices to add/ })).toBeVisible();
+      await expect(sheet.locator('[data-done-fold]', { hasText: /Food · all 4 bought · \$9 paid · about \$\d+ still estimated · 3 prices to add/ })).toBeVisible();
     });
 
     test('one receipt total is shared across what was bought, to the cent', async ({ page }) => {
@@ -75,7 +75,7 @@ for (const vp of [[1194, 834], [390, 844]]) {
         const ids = Object.keys(ev.foodGot || {}).filter((k) => ev.foodGot[k]);
         return [ids.every((id) => (ev.foodReal || {})[id] === true), Math.round(ids.reduce((t, id) => t + ev.foodLocked[id], 0) * 100)];
       }).toEqual([true, 5000]);
-      await expect(page.locator('.ftotal-r')).toHaveText(/^\$50 paid · \$[\d,]+ planned$/);
+      await expect(page.locator('.ftotal-r')).toHaveText(/^\$50 paid · about \$[\d,]+ still estimated$/);
       // An allocation is not a price she typed: each row says it came from the receipt.
       const chipsRow = sheet.locator('.frow.food-row').filter({ has: page.locator('.f-name', { hasText: 'Chips' }) }).first();
       await expect(chipsRow.locator('.f-price')).toContainText('from your receipt');
@@ -110,7 +110,7 @@ for (const vp of [[1194, 834], [390, 844]]) {
         const ids = Object.keys(ev.foodGot || {}).filter((k) => ev.foodGot[k]);
         return Math.round(ids.reduce((t, id) => t + ev.foodLocked[id], 0) * 100);
       }).toBe(5000);
-      await expect(page.locator('.ftotal-r')).toHaveText(/^\$50 paid · \$[\d,]+ planned$/);
+      await expect(page.locator('.ftotal-r')).toHaveText(/^\$50 paid · about \$[\d,]+ still estimated$/);
     });
 
     test('What’s spent and Log a payment open one “Add what you paid” entry', async ({ page }) => {

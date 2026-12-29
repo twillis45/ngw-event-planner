@@ -131,7 +131,7 @@ test('the price says what it is: "est." until she types what she paid, then "you
   await boot(page, seed('e2e-row-paid', {}));
   await openShopList(page);
   await expect(turkeyRow(page).locator('.f-price')).toContainText(/about \$\d+ \(\$\d+–\$\d+\)\s*est\./); // the figure the totals count, then its range (budget audit J, 12/5/2026)
-  await expect(foodGroup(page).locator('.fg-sub')).toContainText(/\$\d+–\$\d+ planned$/);
+  await expect(foodGroup(page).locator('.fg-sub')).toContainText(/\$\d+–\$\d+ est\.$/);
   // The rate stays on the closed row (aRateIsNotFree), on its second meta line
   // since the words took the amount line (round 7, 12/4/2026).
   await expect(turkeyRow(page).locator('.f-amt2')).toContainText(/\$[\d.]+–\$[\d.]+\/lb/);

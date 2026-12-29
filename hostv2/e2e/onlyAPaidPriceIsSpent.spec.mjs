@@ -44,12 +44,12 @@ const toast = (page) => page.locator('.toast.on').first();
 test('a tick with no price: planned in the toast, unpriced in the group and the bar', async ({ page }) => {
   await boot(page, mk([], []));
   await toShop(page);
-  await expect(bar(page)).toContainText('$105 planned');
+  await expect(bar(page)).toContainText('about $105 still estimated');
   await tick(page, 'Ribs');
   await expect(toast(page)).toContainText('Bought Ribs ($46 planned) — 1 price to add.');
   await expect(bar(page)).toContainText('1 price to add');
-  await expect(page.locator('.neu-cat-head').first()).toContainText('$72 planned · 1 price to add');
-  await expect(page.locator('body')).not.toContainText('still estimated');
+  await expect(page.locator('.neu-cat-head').first()).toContainText('about $72 still estimated · 1 price to add');
+  await expect(bar(page)).not.toContainText('paid');
 });
 
 test('some priced: paid, planned and unpriced everywhere the list says money', async ({ page }) => {
@@ -57,9 +57,9 @@ test('some priced: paid, planned and unpriced everywhere the list says money', a
   await toShop(page);
   await tick(page, 'Ice');
   await expect(toast(page)).toContainText('Bought Ice ($9 planned) — 3 prices to add.');
-  await expect(bar(page)).toContainText('$52 paid · $59 planned');
+  await expect(bar(page)).toContainText('$52 paid · about $59 still estimated');
   await expect(bar(page)).toContainText('3 prices to add');
-  await expect(page.locator('.neu-cat-head').first()).toContainText('$52 paid · $26 planned · 1 price to add');
+  await expect(page.locator('.neu-cat-head').first()).toContainText('$52 paid · about $26 still estimated · 1 price to add');
 });
 
 test('a priced line ticked says what spent is now, and how many are still unpriced', async ({ page }) => {
