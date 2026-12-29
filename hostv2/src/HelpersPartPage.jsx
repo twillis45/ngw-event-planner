@@ -145,7 +145,7 @@ function Detail({ p, event, a, onElse }) {
         <p className="fine" data-hp-mark-line>{'Mark it when ' + first + ' tells you. Nobody is messaged.'}</p>
       </>) : null}
       <div><label className="lbl" htmlFor="hp-more-job">{'Give ' + first + ' another job'}</label>
-        <JobPicker id="hp-more-job" jobs={a.openJobs()} value="" onChange={(key) => {
+        <JobPicker id="hp-more-job" label={'Give ' + first + ' another job'} jobs={a.openJobs()} value="" onChange={(key) => {
           if (key === 'else') { onElse(p); return; }
           const j = jobByKey(a.openJobs(), key); if (j) a.addHelper({ name: p.name, guestId: p.guestId, chosen: j });
         }} /></div>
@@ -181,10 +181,10 @@ function Detail({ p, event, a, onElse }) {
 }
 
 /** THE ONE JOBS DROP DOWN: only things in the plan with nobody on them, in the approved order, then something else. */
-function JobPicker({ jobs, value, onChange, ...rest }) {
+function JobPicker({ label, jobs, value, onChange, ...rest }) {
   const groups = [['Food nobody has yet', jobs.food], ['Gear still to get', jobs.gear], ['Checklist steps that are still yours', jobs.steps]].filter(([, l]) => l.length);
   return (
-    <select className="gk-field" data-hp-jobpick value={value} onChange={(e) => onChange(e.target.value)} {...rest}>
+    <select className="gk-field" aria-label={label} data-hp-jobpick value={value} onChange={(e) => onChange(e.target.value)} {...rest}>
       <option value="">Pick a job</option>
       {groups.map(([head, l]) => <optgroup key={head} label={head}>{l.map((j) => <option key={j.id} value={j.kind + ':' + j.id}>{j.count ? j.label + ' · ' + j.count : j.label}</option>)}</optgroup>)}
       <option value="else">Something else…</option>
@@ -208,7 +208,7 @@ function AddSheet({ form, who, jobs, onAdd, onDone }) {
           <BringerPicker id="hp-helper-who" {...whoProps(who, form.name, form.guestId)} onChange={form.setName} onGuestId={form.setGuestId} label="Who is helping" textLabel="Who: helper name" noneLabel="Pick who’s helping"
             onCommit={(name, guestId) => { const j = jobOf(form.jobKey); if (j && name) save({ name, guestId, chosen: j }); }} /></div>
         <label><span className="lbl">What they’ve got</span>
-          <JobPicker jobs={jobs} aria-label="What this helper is covering" value={form.jobKey || ''}
+          <JobPicker jobs={jobs} label="What this helper is covering" value={form.jobKey || ''}
             onChange={(key) => { form.setJobKey(key); const j = jobOf(key); if (j && String(form.name || '').trim()) save({ chosen: j }); }} /></label>
         {elsewise ? <label><span className="lbl">Something else</span>
           <input className="gk-field" placeholder="Runs the welcome table" value={form.job} aria-label="The job, in your words" onChange={(e) => form.setJob(e.target.value)} /></label> : null}
