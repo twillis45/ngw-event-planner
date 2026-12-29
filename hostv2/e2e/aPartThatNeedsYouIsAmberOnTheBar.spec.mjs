@@ -31,7 +31,6 @@ const bar = (page) => page.locator('[data-dn-prog]').evaluate((el) => {
 const VPS = [{ name: '1024x1366', w: 1024, h: 1366, touch: true }, { name: '1180x820', w: 1180, h: 820, touch: true }, { name: '1440x900', w: 1440, h: 900 }];
 for (const theme of ['light', 'dark']) for (const vp of VPS)
   test(`a rain plan still owed is an amber segment, ${theme} ${vp.name}`, async ({ browser }) => {
-    test.setTimeout(90_000);
     const { ctx, page } = await open(browser, vp, PLAN(2), theme);
     const m = await bar(page);
     const rain = m.segs.find((s) => s.part === 'rain');
@@ -52,7 +51,6 @@ for (const theme of ['light', 'dark']) for (const vp of VPS)
 
 for (const [why, plan] of [['the plan is written', PLAN(2, { rainPlan: 'Move it indoors' })], ['the day is weeks off', PLAN(30)]])
   test(`no amber on the rain part when ${why}`, async ({ browser }) => {
-    test.setTimeout(90_000);
     const { ctx, page } = await open(browser, VPS[1], plan, 'dark');
     const m = await bar(page);
     expect(m.segs.filter((s) => s.part === 'rain' && s.state === 'needs')).toEqual([]);
