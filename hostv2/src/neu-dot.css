@@ -359,6 +359,7 @@ html[data-status-ink-text~="next"] [data-neu][data-neu][data-neu][data-neu] .boa
 [data-neu][data-neu][data-neu][data-neu] .srail-lg.is-open .srail-lgdot{ background-color:var(--neu-dot-open) !important; background-image:var(--neu-dot-open-face) !important; box-shadow:var(--neu-dot-open-shadow) !important; }
 /* A tile's mark sits in its corner, clear of the icon at the narrowest tile (360). */
 [data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row::after{ top:calc(var(--neu-sp-gapTight) / 2) !important; right:calc(var(--neu-sp-gapTight) / 2) !important; }
-/* Over budget's mark sits inside the figure's own box, before the number: hung outside it, the 16px mark was cut off by the plate at phone width. */
-[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu] .gk .partpage[data-part="money"] .parthero .fig.warn{ padding-left:calc(var(--neu-dot-mark-size) + var(--neu-sp-gapTight)) !important; }
-[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu] .gk .partpage[data-part="money"] .parthero .fig.warn::before{ left:0 !important; right:auto !important; margin:0 !important; top:calc(50% - var(--neu-dot-mark-size) / 2) !important; transform:none !important; }
+/* Over budget's mark trails its figure (owner 12/26: it never pushes the figure in). Hung on the left, the 16px mark was cut off by the plate's
+   12px padding at phone width. Placed by offset, not a transform, so its box is where it paints. */
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu] .gk .partpage[data-part="money"] .parthero .fig.warn{ width:max-content !important; max-width:100%; }
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu] .gk .partpage[data-part="money"] .parthero .fig.warn::before{ left:100% !important; right:auto !important; margin:0 0 0 var(--neu-sp-gapTight) !important; top:calc(50% - var(--neu-dot-mark-size) / 2) !important; transform:none !important; }
