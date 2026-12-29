@@ -6,9 +6,10 @@
   .stagewrap[data-neu][data-neu][data-shell="side"][data-rail="1"]:has(> .sheet){ max-height:none; }
 
   /* a sheet with a foot (the shopping total): one plate behind the list and the foot, so the foot is inside it */
-  .stagewrap[data-neu][data-shell="side"][data-rail="1"] > .sheet:has(> .ftotal){ isolation:isolate; }
+  /* the list and the foot are positioned, so they paint over the plate that comes before them: no stacking number needed */
+  .stagewrap[data-neu][data-shell="side"][data-rail="1"] > .sheet:has(> .ftotal) > :is(.sheet-body, .ftotal){ position:relative; }
   .stagewrap[data-neu][data-shell="side"][data-rail="1"] > .sheet:has(> .ftotal)::before{
-    content:''; position:absolute; z-index:-1; inset:var(--neu-panel-top); pointer-events:none;
+    content:''; position:absolute; inset:var(--neu-panel-top); pointer-events:none;
     border-radius:var(--neu-r-tray); box-shadow:var(--neu-raise); background:var(--neu-c-page);
   }
   .stagewrap[data-neu][data-shell="side"][data-rail="1"] > .sheet:has(.fo-pane):has(> .ftotal)::before{ right:auto; width:var(--shell-list-w); }
