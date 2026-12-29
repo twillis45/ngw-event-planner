@@ -101,3 +101,9 @@ test('a bedroom count sleeps every plus-one', () => {
   const rows = [{ rsvp: 'Yes', plusOne: '+2 (Sam + Jo)' }, { rsvp: 'Yes' }];
   expect(bedroomsNeeded({ guests: rows })).toMatchObject({ couples: 1, singles: 2, rooms: 3 });
 });
+
+// ENG-F2: a guest who declined sleeps at home.
+test('a row that declined gets no bedroom: not her partner, not her kids', () => {
+  const couple = { name: 'Dana', rsvp: 'Yes', plusOne: 'Sam' };
+  expect(bedroomsNeeded(ev([couple, gone], { guestEstimate: 2 }))).toEqual(bedroomsNeeded(ev([couple], { guestEstimate: 2 })));
+});

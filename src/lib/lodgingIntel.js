@@ -27,6 +27,7 @@
 //      notes, status: 'option'|'chosen' }]
 // The chosen option feeds the existing trip-brief `event.lodging` surface.
 
+import { rsvpState } from './rsvp';
 import { keepCarried } from './formPatch';
 import { spanNights, spanEnd, localISO } from './dates';
 import { BOOKING_RISK_SOURCES } from './knowledge/bookingRiskContext';
@@ -1787,7 +1788,8 @@ export const LODGING_MUST_HAVES = [
  */
 export function bedroomsNeeded(event) {
   const ev = event || {};
-  const roster = Array.isArray(ev.guests) ? ev.guests : [];
+  // A guest who declined needs no bed, and neither does anyone on her row.
+  const roster = (Array.isArray(ev.guests) ? ev.guests : []).filter((g) => g && rsvpState(g) !== 'no');
   const guests = guestsOf(ev);
   if (!guests) return null;
 

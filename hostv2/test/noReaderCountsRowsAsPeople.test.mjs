@@ -147,6 +147,7 @@ const ROWS = {
     "if (same.length >= 2) return { guestId: null, name: typed };",
   ]],
   "src/lib/lodgingIntel.js": ["votes, needs, couples and the lodging roster", [
+    "roster.length - inPairRows - plusOnes",
     "` — ${voted} of ${roster.length || voted} have said`",
     "inPairRows = roster.filter((g) => g && String(g.coupleId || '').trim()).length",
     "plusOnes = roster.filter((g) => g && !String(g.coupleId || '').trim() && String(g.plusOne || '').trim()).length",
@@ -261,9 +262,6 @@ const KNOWN_FAULTS = [
   { id: 'ENG-F1', owner: 'Todd', expires: '2027-01-15', check: 'sum', file: 'src/lib/seatingPlan.js',
     site: 'return 1 + plusOneCount(g);',
     cause: 'Chairs leave out a row’s kids. seatingPlan.test pins the legacy rollup (count 4 beside 3 kids), so seating them is a ruling.' },
-  { id: 'ENG-F2', owner: 'Todd', expires: '2027-01-15', check: 'count', file: 'src/lib/lodgingIntel.js',
-    site: "roster.length - inPairRows - plusOnes",
-    cause: 'A row that declined still gets a room. The owner’s 12/28 ruling that a “no” frees its seat does not speak to rooms.' },
   { id: 'ENG-F3', owner: 'Todd', expires: '2027-01-15', check: 'count', file: 'hostv2/src/InviteV2.jsx',
     site: "event.rosterUnknown ? (Number.isFinite(Number(event.goingCount)) ? Number(event.goingCount) : null) : (event.guests || []).filter(g => g && g.rsvp === 'Yes').length",
     cause: 'The recap’s “N of us were there” counts yes replies; the server’s goingCount does too, so both move together.' },
