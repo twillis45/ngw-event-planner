@@ -7,6 +7,11 @@
 // the planned 40 until the roster catches up to it; the reply band (2–5) is a
 // reply status, never the size. sizingRange is the one label every "sized
 // for" surface reads, so it must say what sizingGuests sizes to.
+//
+// CHANGED 12/29/2026 (batch 2 item 23, owner: "Always approve opus recommendations"):
+// while the list is shorter than the typed count, the size is the typed count's own
+// number as it was with no names (40 planned reads 42 for a birthday), so naming
+// the first guest does not shrink the food.
 import { attendanceBand, attendanceBandLabel, sizingGuests, sizingRange, eventSizing, playbookFoodPlan } from '../playbooks';
 
 const sixNamed = [
@@ -17,18 +22,20 @@ const sixNamed = [
 const base = { id: 'n1', type: 'birthday', date: '2026-12-20', guestCount: 40 };
 
 describe('a planned count outranks a short roster (N1)', () => {
-  test('roster mode, 40 planned, 6 named: sized for 40, not for the replies', () => {
+  test('roster mode, 40 planned, 6 named: sized as 40 planned with no names, not for the replies', () => {
     const ev = { ...base, guests: sixNamed };
     // The reply status is unchanged — it is still true that 2–5 have a live answer.
     expect(attendanceBandLabel(attendanceBand(ev))).toBe('2–5');
-    expect(sizingGuests(ev)).toBe(40);
+    const none = attendanceBand(base);
+    expect(none.high).toBeGreaterThan(40);
+    expect(sizingGuests(ev)).toBe(none.high);
     const sr = sizingRange(ev);
-    expect(sr).toMatchObject({ label: '40', low: 40, high: 40, spread: false, plannedOverRoster: true });
-    // No reply-grounded floor exists under a number nobody has replied to.
-    expect(eventSizing(ev).floor).toBe(40);
+    expect(sr).toMatchObject({ label: attendanceBandLabel(none), low: none.low, high: none.high, plannedOverRoster: true });
+    // The floor is the planned count's own, never the replies'.
+    expect(eventSizing(ev).floor).toBe(none.low);
     const fp = playbookFoodPlan(ev);
-    expect(fp.guests).toBe(40);
-    expect(fp.bandLow).toBe(40);
+    expect(fp.guests).toBe(none.high);
+    expect(fp.bandLow).toBe(none.low);
   });
 
   test('roster caught up to the plan: the reply band is the size', () => {

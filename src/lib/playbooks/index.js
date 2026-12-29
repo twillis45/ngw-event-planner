@@ -842,6 +842,17 @@ export function attendanceBandLabel(band) {
   return band.band ? `${band.low}–${band.high}` : String(band.high);
 }
 
+// NAMING THE FIRST GUEST DOES NOT SHRINK THE FOOD (batch 2 item 23, owner 12/29): 20 typed bought for 21, and one name
+// dropped it to 20. While the list is shorter than the typed count, the typed count is sized as it was with no names
+// (attendanceBand of the same event without them: locked and destination counts stay exact there). Null otherwise.
+function shortListBand(event) {
+  const explicit = Number(event.guestCount) || Number(event.guestEstimate) || 0;
+  const rows = Array.isArray(event.guests) && event.guestMode !== 'count' ? event.guests.length : 0;
+  if (!(rows > 0 && rows < explicit)) return null;
+  const typed = attendanceBand({ ...event, guests: [] });
+  return typed.applicable ? typed : null;
+}
+
 // sizingGuests(event, playbook) — the ONE headcount everything prepares for. The single
 // source: it reads attendanceBand (a roster's real RSVPs, OR the researched attendance
 // shift around a typed count/estimate) and sizes to its plan-to ceiling, so the food
@@ -855,7 +866,10 @@ export function sizingGuests(event, playbook) {
   const explicit = Number(event.guestCount) || Number(event.guestEstimate) || 0;
   const hasRoster = Array.isArray(event.guests) && event.guests.length > 0 && event.guestMode !== 'count';
   const band = attendanceBand(event);
-  if (explicit > 0 && hasRoster) return Math.max(explicit, band.applicable ? band.planning : 0);
+  if (explicit > 0 && hasRoster) {
+    const short = shortListBand(event);
+    return Math.max(short ? short.planning : explicit, band.applicable ? band.planning : 0);
+  }
   if (band.applicable) return band.planning;
   return explicit > 0 ? explicit : guestCountOf(event, pb);
 }
@@ -881,7 +895,9 @@ export function eventSizing(event, playbook) {
   const plannedOverRoster = band.basis === 'rsvp'
     && (Number(event.guestCount) || Number(event.guestEstimate) || 0) > 0
     && ceiling > (Number(band.planning) || 0);
-  const floor = (!plannedOverRoster && band.applicable && band.band && band.low > 0 && band.low < ceiling) ? band.low : ceiling;
+  // The range under that plan is the one it had with no names, so the food total does not move either.
+  const from = plannedOverRoster ? shortListBand(event) : band;
+  const floor = (from && from.applicable && from.band && from.low > 0 && from.low < ceiling) ? from.low : ceiling;
   const lowRatio = ceiling > 0 ? floor / ceiling : 1;
   return { band, ceiling, floor, lowRatio, plannedOverRoster };
 }
@@ -895,7 +911,11 @@ export function eventSizing(event, playbook) {
 export function sizingRange(event, playbook) {
   if (!event) return null;
   const { band, ceiling, plannedOverRoster } = eventSizing(event, playbook);
-  if (plannedOverRoster) return { label: String(ceiling), low: ceiling, high: ceiling, spread: false, plannedOverRoster: true, basis: band.basis };
+  if (plannedOverRoster) {
+    const typed = shortListBand(event);
+    const spread = !!(typed && typed.band && typed.high === ceiling);
+    return { label: spread ? attendanceBandLabel(typed) : String(ceiling), low: spread ? typed.low : ceiling, high: ceiling, spread, plannedOverRoster: true, basis: band.basis };
+  }
   const label = attendanceBandLabel(band);
   if (!label) return null;
   return { label, low: band.low, high: band.high, spread: !!band.band, plannedOverRoster: false, basis: band.basis };
