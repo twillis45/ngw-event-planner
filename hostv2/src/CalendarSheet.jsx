@@ -17,7 +17,7 @@ import Sheet from '@app/guestsKit/Sheet';
 import useSiblingNav from './useSiblingNav';
 import SiblingNav from './SiblingNav.jsx';
 import { CALENDAR_KEY } from './statusLegend.js';
-import { calendarItems, calendarToday, monthDayMarks, addOwnDate, removeOwnDate, leadWords, weekDays, monthWeeks, shiftAnchor, rangeLabel, calendarIcs, stepItemId } from '@app/lib/planCalendar';
+import { calendarItems, calendarToday, monthDayMarks, addOwnDate, removeOwnDate, leadWords, weekDays, monthWeeks, shiftAnchor, rangeLabel, calendarIcs, stepItemId, lateItems, markDetailsSent, DETAILS_SEND_ID } from '@app/lib/planCalendar';
 import { localISO, getToday, daysUntil } from '@app/lib/dates';
 import { datePollTally, datePollSettled } from '@app/lib/datePoll';
 import { Glyph, GLYPH_SIZES, weatherGlyph } from './glyphs';
@@ -31,6 +31,7 @@ import { focusLanding } from './focusLanding.js';
 
 const VIEW_KEY = 'ngw-calendar-view';
 const VIEWS = ['today', 'week', 'month'];
+const LATE_SHOWN = 3;   // a late list this short stands open; a longer one folds (Today shows this many, then "Show all")
 const readView = () => { try { const v = localStorage.getItem(VIEW_KEY); return VIEWS.includes(v) ? v : 'today'; } catch { return 'today'; } };
 const dayName = (iso, opts) => new Date(iso + 'T00:00:00').toLocaleDateString('en-US', opts);
 
@@ -55,20 +56,22 @@ const Route = () => <Glyph name="chevron" tone="muted" />;
 const KIND_MARK = { event: 'calendar', task: 'tasks', vendor: 'vendors', own: 'pencil', replies: 'guests', money: 'budget', send: 'messages', sent: 'messages', call: 'decisions' };
 const Kind = ({ kind }) => <Glyph name={KIND_MARK[kind]} tone={kind === 'event' ? 'steel' : 'muted'} className="cal-kind" />;
 
-function Item({ it, forecast, step, onRoute }) {
+// `dated`: a row of the Late list, which says the day it was due instead of the word the list's own heading says.
+function Item({ it, forecast, step, onRoute, dated = false }) {
   const wx = forecast && it.kind === 'event' && forecast.date === it.date ? forecast : null;
   const own = step && step.of(it) >= 0 ? step : null;
+  const tick = step && step.can(it) ? step : null;
   const mine = step && it.kind === 'own';
   // A row that is money, a reply-by or a vendor's promise opens where it is done (planCalendar gives it `route`; the shell's one door opens it).
   const goes = onRoute && it.route ? it.route : null;
   return (
     <li className={'cal-item cal-' + it.kind + (it.done ? ' is-done' : '') + (it.overdue ? ' is-late' : '')} data-kind={it.kind}>
-      {own ? <Check it={it} step={own} /> : <Kind kind={it.kind} />}
+      {tick ? <Check it={it} step={tick} /> : <Kind kind={it.kind} />}
       <span className="cal-text">{own || mine ? <button type="button" className="cal-open" onClick={() => step.open(it)}>{it.label}</button> : goes ? <button type="button" className="cal-open" data-cal-route onClick={() => onRoute(goes)}>{it.label}</button> : it.label}{it.who ? <span className="cal-who"> · {it.who}</span> : null}{wx ? <span className="cal-wx" data-cal-wx>{weatherGlyph(wx.kind, { still: true })}{wx.line}</span> : null}</span>
       {/* The event's hour (owner, 11/18/2026: "Calendar should show on day and
           time of event"). A time the app set is marked as its suggestion. */}
       {it.time ? <span className="cal-tag cal-time" data-cal-time>{it.time}{it.timeSuggested ? ' · suggested' : ''}</span> : null}
-      {it.done ? <span className="cal-tag"><Glyph name="tick" tone="ok" />Done</span> : it.overdue ? <span className="cal-tag"><Glyph name="clock" tone="warn" />Overdue</span> : null}
+      {it.done ? <span className="cal-tag"><Glyph name="tick" tone="ok" />Done</span> : it.overdue ? <span className="cal-tag"><Glyph name="clock" tone="warn" />{dated ? dayName(it.date, { month: 'short', day: 'numeric' }) : 'Late'}</span> : null}
       {goes ? <Route /> : null}
     </li>
   );
@@ -129,6 +132,7 @@ function TodayView({ event, forecast, step, program, questionsWaiting = 0, onOpe
         {shown.map((it) => (
           <li key={key + it.id + it.date} className={'cal-item cal-trow cal-' + it.kind} data-kind={it.kind}>
             {key === 'run' ? <span className="cal-trow-time">{clock12(it.time)}</span> : null}
+            {step && step.of(it) < 0 && step.can(it) ? <Check it={it} step={step} /> : null}
             {step && step.of(it) >= 0 ? <>
               <Check it={it} step={step} />
               <button type="button" className="cal-trow-nm cal-open" aria-label={it.label} onClick={() => step.open(it, shown.filter((x) => step.of(x) >= 0))}>
@@ -149,13 +153,13 @@ function TodayView({ event, forecast, step, program, questionsWaiting = 0, onOpe
           </li>
         ))}
       </ul>
-      {key === 'late' && neuT && list.length > 3 && (
+      {key === 'late' && neuT && list.length > LATE_SHOWN && (
         <button type="button" className="neu-late-more" data-cal-late-more aria-expanded={lateAll} onClick={() => setLateAll((v) => !v)}>
           {lateAll ? 'Show fewer' : `Show all ${list.length}`}
         </button>
       )}
     </section>
-  ))(key === 'late' && neuT && !lateAll ? list.slice(0, 3) : list);
+  ))(key === 'late' && neuT && !lateAll ? list.slice(0, LATE_SHOWN) : list);
   const quiet = !t.late.length && !t.today.length && !t.week.length && !t.run.length;
   const wx = forecast && forecast.date === t.date ? forecast : null;
   return (
@@ -478,7 +482,7 @@ function MonthKey({ neu }) {
 function Cols({ on, children }) { return on ? <div className="neu-cal-cols" data-neu-cal-cols>{children}</div> : <>{children}</>; }
 function Plate({ on, cls, children, ...rest }) { return on ? <div className={'neu-cal-plate ' + cls} {...rest}>{children}</div> : <>{children}</>; }
 
-export default function CalendarSheet({ event, forecast = null, onOpenChecklist, signedIn = false, onSave, onLine = () => {}, onSignIn, onToggleStep, onMoveStep, onOpenDate, program = null, questionsWaiting = 0, onOpenGuests, onOpenRoute = null, startDate = null, onDone = null }) {
+export default function CalendarSheet({ event, forecast = null, onOpenChecklist, signedIn = false, onSave, onLine = () => {}, onSignIn, onToggleStep, onMoveStep, onOpenDate, program = null, questionsWaiting = 0, onOpenGuests, onOpenRoute = null, startDate = null, startLate = null, onDone = null }) {
   const today = localISO(getToday());
   const { items, undatedItems } = useMemo(() => calendarItems(event), [event]);
   const noDate = undatedItems.filter((x) => !x.done);
@@ -495,8 +499,8 @@ export default function CalendarSheet({ event, forecast = null, onOpenChecklist,
   const [adding, setAdding] = useState(false);
   // The month grid is optional in the depth look (owner 12/10 9:00): the rail leads; a key shows the month.
   const [monthGrid, setMonthGrid] = useState(false);
-  // Past due folds in the depth look (owner screenshot 12/9 13:09: "collapse"): the count and a key, the list on tap.
-  const [lateOpen, setLateOpen] = useState(false);
+  // The Late list folds in the depth look when it is long (owner screenshot 12/9 13:09: "collapse"): null is that rule, else her tap.
+  const [lateOpen, setLateOpen] = useState(null);
   const neuCal = neuOn(typeof window !== 'undefined' ? window.location.search : '');
   // ON A LAPTOP OR A LANDSCAPE IPAD (canvas CL-D / CL-IL) the month and the rail stand side by side, so there is no "Show the
   // month" key to find and no Today / Week / Month switch: the month is always there. The phone keeps its own switch.
@@ -504,7 +508,12 @@ export default function CalendarSheet({ event, forecast = null, onOpenChecklist,
   const view = neuCal && wide ? 'month' : viewPick;
   const step = onToggleStep ? {
     of: (it) => (it && it.kind === 'task' ? (event.timeline || []).findIndex((t) => t && stepItemId(t) === it.id) : -1),
-    toggle: (it) => { const i = step.of(it); return i >= 0 && onToggleStep(i); },
+    // A tick: every step, and the details send ("Marked sent by you", with the shell's Undo).
+    can: (it) => step.of(it) >= 0 || (!!onSave && !!it && it.id === DETAILS_SEND_ID),
+    toggle: (it) => {
+      if (onSave && it.id === DETAILS_SEND_ID) return onSave(markDetailsSent(event, new Date().toISOString()), 'Marked sent by you.');
+      const i = step.of(it); return i >= 0 && onToggleStep(i);
+    },
     move: (it, lead, iso) => { const i = step.of(it); if (i >= 0 && onMoveStep) onMoveStep(i, lead, iso); },
     // `list`: the rows the host tapped it from, in the order shown (Late, Today, Rest of this week): next-through follows them.
     open: (it, list) => { setOpened(it); setOpenedList(Array.isArray(list) ? list : null); },
@@ -516,12 +525,15 @@ export default function CalendarSheet({ event, forecast = null, onOpenChecklist,
   // Coming from Today, Week and Month open on today's week or month (what the
   // old "Today" jump did).
   const choose = (v) => { if (view === 'today' && v !== 'today') { setAnchor(today); setPicked(today); } pick(v); };
-  // PAST DUE IS LISTED, NOT ONLY COUNTED (owner, 11/18/2026: "shows 8 overdue
-  // but no list below"). Late steps sit on the past days their lead gave them,
-  // so the month showed red counts on Nov 7, 14, 16, 17 while the list under it
-  // was today's, and the week view never showed earlier weeks at all. Every
-  // open late step is listed here, with its date, in both views.
-  const late = useMemo(() => items.filter((it) => it.overdue && !it.done).sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0)), [items]);
+  // LATE IS LISTED, NOT ONLY COUNTED (owner, 11/18/2026: 8 late steps counted on past days and no list below). Every late row is
+  // here, oldest first, with its date, in Week and Month, drawn as any row is: ticked or opened where it is shown (12/29/2026).
+  const late = useMemo(() => lateItems(items, today), [items, today]);
+  const lateShown = lateOpen ?? late.length <= LATE_SHOWN;
+  // "N LATE" LANDS ON THE OLDEST LATE ROW (owner report 12/29/2026: it opened today, which held nothing). It shows the list, open,
+  // and puts the focus on its first row. Not saved as her view.
+  const jumpLate = () => { setView('month'); setLateOpen(true); focusLanding(['[data-calendar] [data-cal-late] button.cal-open']); };
+  useEffect(() => { if (startLate) jumpLate(); // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [startLate]);
 
   return (
     <div data-calendar data-month-grid={neuCal && (monthGrid || wide) ? '' : undefined}>
@@ -544,7 +556,7 @@ export default function CalendarSheet({ event, forecast = null, onOpenChecklist,
         </div>
       )}
       {neuOn(typeof window !== 'undefined' ? window.location.search : '') && (
-        <NeuCalendarRail items={items} today={today} eventDate={event.date || null} dayName={dayName}
+        <NeuCalendarRail items={items} today={today} eventDate={event.date || null} dayName={dayName} onLate={jumpLate}
           startLabel={clockShort(event.startTime) || null}
           onOpen={(d) => { setAnchor(d); setPicked(d); pick('month');
             // On a phone the day's steps sit below the fold: bring them up once the list has the day.
@@ -633,21 +645,11 @@ export default function CalendarSheet({ event, forecast = null, onOpenChecklist,
       {late.length > 0 && (
         <div className="cal-late" data-cal-late>
           {neuCal
-            ? <h3 className="cal-group-label"><button type="button" className="neu-late-fold" aria-expanded={lateOpen} data-cal-late-fold onClick={() => setLateOpen((o) => !o)}>Past due · {late.length}<Glyph name="chevron" size={GLYPH_SIZES.dot} /></button></h3>
-            : <h3 className="cal-group-label">Past due · {late.length}</h3>}
-          {(!neuCal || lateOpen) && <ul className="cal-items">
-            {late.map((it) => (
-              <li key={'late-' + it.id} className={'cal-item cal-' + it.kind + ' is-late'} data-kind={it.kind}>
-                <Kind kind={it.kind} />
-                <span className="cal-text">{it.label}</span>
-                <span className="cal-tag"><Glyph name="clock" tone="warn" />{dayName(it.date, { month: 'short', day: 'numeric' })}</span>
-              </li>
-            ))}
+            ? <h3 className="cal-group-label"><button type="button" className="neu-late-fold" aria-expanded={lateShown} data-cal-late-fold onClick={() => setLateOpen(!lateShown)}>Late · {late.length}<Glyph name="chevron" size={GLYPH_SIZES.dot} /></button></h3>
+            : <h3 className="cal-group-label">Late · {late.length}</h3>}
+          {(!neuCal || lateShown) && <ul className="cal-items">
+            {late.map((it) => <Item key={'late-' + it.id} it={it} step={step} onRoute={onOpenRoute} dated />)}
           </ul>}
-          {onOpenChecklist && (neuCal
-            // One row (owner 12/10, "clunky layout"): the count and its way out sit together.
-            ? <button type="button" className="neu-late-go" data-cal-late-go onClick={onOpenChecklist}>Catch up<Glyph name="chevron" size={GLYPH_SIZES.dot} /></button>
-            : <button className="mini" style={{ marginTop: 'var(--sp-2)' }} onClick={onOpenChecklist}>Catch up in the checklist</button>)}
         </div>
       )}
 
@@ -679,7 +681,7 @@ export default function CalendarSheet({ event, forecast = null, onOpenChecklist,
                   const its = byDate[c.date] || [];
                   const hasEvent = its.some((x) => x.kind === 'event');
                   const m = monthDayMarks(its);
-                  const late = its.filter((x) => x.overdue && !x.done).length;
+                  const late = lateItems(its, today).length;
                   return (
                     <button key={c.date} role="gridcell" type="button" data-date={c.date}
                       className={'cal-cell' + (c.inMonth ? '' : ' is-out') + (c.date === today ? ' is-today' : '') + (c.date === picked ? ' is-picked' : '') + (hasEvent ? ' has-event' : '')}

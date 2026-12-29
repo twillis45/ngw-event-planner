@@ -502,7 +502,7 @@ export default function DayPage(props) {
     const beads = [];
     const late = lateCount(items, queue, event, today);
     railBeads(items, today, event.date).forEach((b) => {
-      if (b.kind === 'today') { if (late > 0) beads.push({ key: 'late', n: late, label: 'past due', kind: 'late' }); beads.push({ key: 'today', n: b.count, label: 'today', kind: 'today' }); }
+      if (b.kind === 'today') { if (late > 0) beads.push({ key: 'late', n: late, label: 'late', kind: 'late' }); beads.push({ key: 'today', n: b.count, label: 'today', kind: 'today' }); }
       else if (b.kind === 'open') beads.push({ key: b.date, n: b.count, label: wk(b.date), kind: 'open' });
       else if (b.kind === 'day') beads.push({ key: b.date, n: b.count, label: wk(b.date) + ' · the day', kind: 'day' });
     });

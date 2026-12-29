@@ -691,6 +691,11 @@
 [data-neu] .neu-rail-b.is-done .neu-rail-t{ font-size:15px; font-weight:600; color:var(--neu-c-ink2); }
 [data-neu] .neu-rail-late{ display:inline-flex; align-items:center; gap:8px; color:var(--neu-c-ink); font-weight:650; }
 [data-neu] .neu-rail-late::before{ content:''; width:8px; height:8px; border-radius:50%; background:var(--neu-status-needs); box-shadow:0 0 6px 1px color-mix(in srgb, var(--neu-status-needs) 60%, transparent); }
+/* "N late" is its own key under today's row (owner report 12/29/2026): the row is then a box holding the day's key and the count's. */
+[data-neu] .neu-rail-b.has-late{ flex-direction:column; align-items:flex-start; gap:var(--sp-1); }
+[data-neu] .neu-rail-day{ display:flex; flex-direction:column; align-items:flex-start; width:100%; min-height:var(--tap-min); justify-content:center; padding:0; border:0; background:none; font:inherit; color:inherit; text-align:left; cursor:pointer; }
+[data-neu] button.neu-rail-late{ min-height:var(--tap-min); padding:0 var(--sp-3); border:0; border-radius:var(--neu-r-pill); background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); font:inherit; cursor:pointer; }
+[data-neu] button.neu-rail-late:active{ box-shadow:var(--neu-press); }
 /* ── WORKING (owner screenshot 12/9 13:13: "doesn't pulse on Samsung", the "Checking 45 prices…" line). A working line
    is a carved well, not a tinted box; its dot is the one light and breathes. Under reduced motion the dot is still (owner
    ruling 12/16 03:59, canvas animation:none); the line's words ("Looking…") and its role=status are what say it is working. */
@@ -1019,15 +1024,13 @@
 [data-neu] .neu-rail-knob.is-held{ transform:scale(1.15); }
 [data-neu] .neu-rail-b.is-focus .neu-rail-t{ font-weight:700; }
 
-/* THE CALENDAR, CALMER (owner 12/10, "clunky layout"). Past due is one raised row: its light and
-   count on the left, "Catch up ›" on the right; the list opens under it in the same card. The
+/* THE CALENDAR, CALMER (owner 12/10, "clunky layout"). Late is one raised row: its light and
+   count; the list opens under it in the same card. The
    picked day reads as a heading, not a banner. Its steps sit in one well. The subscribe card is
    a raised card, not an outline, and the line saying where dates come from closes the sheet. */
 [data-neu] .cal-late[data-cal-late]{ display:flex; flex-wrap:wrap; align-items:center; gap:0 12px; padding:6px 8px 6px 18px; border-radius:var(--neu-r-card, 20px); background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); margin:var(--sp-3) 0; }
 [data-neu] .cal-late[data-cal-late] > .cal-group-label{ margin:0; flex:1; font-size:var(--t-body, 16px); }
 [data-neu] .cal-late[data-cal-late] > .cal-items{ flex-basis:100%; margin:0 0 8px; }
-[data-neu] .neu-late-go{ display:inline-flex; align-items:center; gap:6px; min-height:44px; padding:0 14px; border:0; border-radius:var(--neu-r-pill, 999px); background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); font:inherit; font-weight:650; color:var(--neu-c-ink); cursor:pointer; }
-[data-neu] .neu-late-go:active{ box-shadow:var(--neu-press); }
 [data-neu] .cal-picked[data-cal-picked] > .cal-group-label{ font-size:18px; font-weight:700; margin:var(--sp-4) 0 var(--sp-2); }
 [data-neu] .cal-picked[data-cal-picked] > .cal-items{ padding:6px 16px; border-radius:var(--neu-r-card, 20px); background:var(--neu-c-well, var(--neu-c-page)); box-shadow:var(--neu-carve); }
 [data-neu] .neu-cal-foot{ margin-top:var(--sp-5); }

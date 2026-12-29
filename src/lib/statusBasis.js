@@ -22,6 +22,11 @@
 // PURE: no I/O, no storage. `settleClaim` reads the clock only when the caller
 // gave no `at`.
 
+/** The fact name of one send's ledger entry. */
+export const sendFact = (key) => `sendLedger:${key}`;
+/** The send family has no builder of its own: this wraps a ledger builder's output (lib/sendLedger) as settleClaim's valuePatch. */
+export const sendValuePatch = (ledger) => ({ sendLedger: ledger });
+
 /** What a status claim rests on. */
 export const STATUS_BASIS = Object.freeze(['act', 'evidence', 'host_claim', 'inferred']);
 // act        the app did it and holds the record

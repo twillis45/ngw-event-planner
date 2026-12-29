@@ -30,14 +30,17 @@ for (const theme of ['dark', 'light']) {
     test.setTimeout(90_000);
     const { ctx, page } = await boot(browser, VPS[0], theme);
     try {
-      // this seed's 17 late rows are 11 vendor promises and 6 calls (no steps; measured with calendarItems/lateItems): a MIXED list, not calls-only, so the number stays on the checklist; the calls-only seed opens Calls to make (theDesktopNextStep.spec.mjs, "the late tile opens Calls to make")
-      const late = page.locator('[data-dn-tiles] button.neu-ref[data-ref="tasks"]').first();
+      // this seed's 17 late rows are 11 vendor promises and 6 calls (no steps; measured with calendarItems/lateItems). Neither the checklist nor Calls to make
+      // holds a vendor promise, so the number opens the Calendar's Late list, which holds all of them (12/29/2026); calls only still opens Calls to make (theDesktopNextStep.spec.mjs)
+      const late = page.locator('[data-dn-tiles] button.neu-ref[data-ref="late"]').first();
       await expect(late, 'the "N late" in Today’s session is a control').toBeVisible({ timeout: 8000 });
       await expect(late).toContainText(/\d+ late/);
-      await expect(late, 'named for where it goes').toContainText('opens Your checklist');
-      expect(await hitTall(page, '[data-dn-tiles] button.neu-ref[data-ref="tasks"]'), 'a 24px-tall hit area').toBe(true);
+      await expect(late, 'named for where it goes').toContainText('opens Calendar');
+      expect(await hitTall(page, '[data-dn-tiles] button.neu-ref[data-ref="late"]'), 'a 24px-tall hit area').toBe(true);
+      const n = Number((await late.innerText()).match(/(\d+) late/)[1]);
       await late.click(); await page.waitForTimeout(900);
-      await expect(layer(page)).toContainText(/checklist/i);
+      await expect(layer(page).locator('[data-cal-late] .cal-group-label')).toHaveText(`Late · ${n}`);
+      await expect(layer(page).locator('[data-cal-late] .cal-item').first().locator('button.cal-open'), 'on the oldest late row').toBeFocused();
     } finally { await ctx.close(); }
   });
   test(`the Calendar rail's title opens the Calendar, ${theme}, 1440`, async ({ browser }) => {

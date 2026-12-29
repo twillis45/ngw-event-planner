@@ -17,10 +17,13 @@ describe('the calendar in the depth look', () => {
     for (const l of sel) expect(l).toMatch(/^(\[data-neu\]|\.neu-)/);
     expect(part).not.toMatch(/#[0-9a-fA-F]{3,8}\b|rgba?\(|gradient\(|accent/);
   });
-  it('Past due folds behind the flag only; the default keeps its list', () => {
+  it('Late folds behind the flag only, open when short; the default keeps its list', () => {
     expect(CAL).toContain("const neuCal = neuOn(typeof window !== 'undefined' ? window.location.search : '');");
-    expect(CAL).toContain('aria-expanded={lateOpen} data-cal-late-fold');
-    expect(CAL).toContain('{(!neuCal || lateOpen) && <ul className="cal-items">');
+    expect(CAL).toContain('aria-expanded={lateShown} data-cal-late-fold');
+    expect(CAL).toContain('{(!neuCal || lateShown) && <ul className="cal-items">');
+    expect(CAL).toContain('const lateShown = lateOpen ?? late.length <= LATE_SHOWN;');
+    expect(CAL).toContain('const late = useMemo(() => lateItems(items, today), [items, today]);');
+    expect(CAL).not.toMatch(/Past due|Overdue|Catch up/);
   });
   it('the rail reads like canvas CA1: sized by its beads, one late count, no big headline', () => {
     const RAIL = fs.readFileSync(path.join(SRC, 'NeuCalendarRail.jsx'), 'utf8');
@@ -33,7 +36,11 @@ describe('the calendar in the depth look', () => {
     expect(RAIL).toContain('buzz(VIBE_BANDS.select)');
     expect(RAIL).not.toContain('navigator.vibrate');
     expect(RAIL.indexOf('useState(null)')).toBeLessThan(RAIL.indexOf('return null'));
-    expect(MODE).toContain("typeof i.overdue === 'boolean' ? i.overdue : i.date < today");
+    // the one reader of late sits beside the flag (12/29/2026); neuMode only passes it on and keeps no filter of its own
+    const PLAN = fs.readFileSync(path.join(SRC, '..', '..', 'src', 'lib', 'planCalendar.js'), 'utf8');
+    expect(PLAN).toContain("typeof i.overdue === 'boolean' ? i.overdue : !!today && i.date < today");
+    expect(MODE).toContain('export { lateItems };');
+    expect(MODE).not.toMatch(/\.overdue\b/);
     expect(CAL).toContain("'cal-headline' + (neuCal ? ' neu-cal-head' : '')");
     expect(part).toContain('.neu-cal-head{ display:none; }');
     expect(part).toContain('[data-neu] .neu-rail-late::before{');

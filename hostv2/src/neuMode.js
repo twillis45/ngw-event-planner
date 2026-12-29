@@ -14,6 +14,7 @@ import { ASK_LABEL } from '@app/lib/sectionDirectory';
 import { planPartsOpenName } from '@app/lib/planProgress';
 import { actionIsLate } from '@app/lib/actionReason';
 import { daysUntil } from '@app/lib/dates';
+import { lateItems } from '@app/lib/planCalendar';
 import { doneOf } from '@app/lib/cueDone';
 
 /** True only when the link asks for the depth look (?neu=1). */
@@ -124,19 +125,18 @@ export function dialDots(moments, { active = 0, done = {}, nowMin = null, minsOf
 // bead sits at sqrt(days from today) of the way down. Reads lib/planCalendar's
 // items, so it can never disagree with the checklist.
 // How many open steps the calendar calls late: the one count the rail's today bead and the Today's-session tile both say.
-// lateItems is the list; calendarLate its length. The tile, the rail, the calm gate and the hero's late rows all read these.
-export function lateItems(items, today) {
-  const tasks = (Array.isArray(items) ? items : []).filter((i) => i && i.date && i.kind !== 'event');
-  return tasks.filter((i) => !i.done && (typeof i.overdue === 'boolean' ? i.overdue : i.date < today));
-}
+// The list is lib/planCalendar lateItems, beside the flag; calendarLate is its length. The tile, the rail, the calm gate and the hero's late rows all read these.
+export { lateItems };
 export function calendarLate(items, today) {
   return lateItems(items, today).length;
 }
-// Where the tile's late number opens. A call the checklist has no step for is a Calendar row of kind 'call' (planCalendar), and "Your checklist"
+// Where the tile's late number opens. A vendor, money, reply or send row is in neither list below, so any of those opens the Calendar's Late
+// list ('late'), which holds them all. A call the checklist has no step for is a Calendar row of kind 'call' (planCalendar), and "Your checklist"
 // lists none of them (owner 12/22/2026: "Yes, retarget it"), so when EVERY late row is such a call the number opens Calls to make ('decisions',
 // sectionDirectory), where each is a row marked late and the lead resolves in two taps. Any step among them (a mixed list) keeps the checklist, which holds the step.
 export function lateOpens(items, today) {
   const late = lateItems(items, today);
+  if (late.some((i) => i.kind !== 'call' && i.kind !== 'task')) return 'late';
   return late.length > 0 && late.every((i) => i.kind === 'call') ? 'decisions' : 'tasks';
 }
 // The asks (decisions, bookings) the plan's order carries as late that the Calendar does not: the one place that counts them.

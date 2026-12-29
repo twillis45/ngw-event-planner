@@ -30,6 +30,8 @@ import { moneyDatesFor } from './moneyDates';
 import { isPairTrip, isHostBookedRental } from './lodgingIntel';
 import { wasInvited } from './replyNudge';
 import { stepIsDone } from './taskEngine';
+import { recordHandoff } from './sendLedger';
+import { settleClaim, sendFact, sendValuePatch } from './statusBasis';
 
 const DAY = (iso) => {
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || ''));
@@ -102,6 +104,27 @@ const callLabel = (d) => {
   return 'Decide: ' + (/^[A-Z][a-z]/.test(w) ? w.charAt(0).toLowerCase() + w.slice(1) : w);
 };
 
+// ─── LATE (one reader, beside the flag). Each kind of item sets `overdue` by its own rule in calendarItems; every screen that
+// counts, lists, rings or names a late row reads it here. A row with no flag falls back to its date.
+const isLate = (i, today) => !!i && !i.done && i.kind !== 'event' && (typeof i.overdue === 'boolean' ? i.overdue : !!today && i.date < today);
+/** The late rows, oldest first (calendarItems' own order). */
+export function lateItems(items, today) {
+  return (Array.isArray(items) ? items : []).filter((i) => i && i.date && isLate(i, today));
+}
+
+// THE DAY'S DETAILS, the one suggested send the host can mark herself from the Calendar (owner report 12/29/2026: if she told guests
+// another way, nothing let her say so). Nudges and thank-yous are tracked guest by guest, so they only get their door.
+export const GUEST_BRIEF = 'The guest brief';   // the send ledger's key for it, and the draft's title
+export const DETAILS_SEND_ID = 'send-details';
+/** The plan patch for "Marked sent by you": the host's own attestation, never "Sent". */
+export function markDetailsSent(event, nowIso) {
+  const valuePatch = sendValuePatch(recordHandoff((event || {}).sendLedger, GUEST_BRIEF, 'other', nowIso, { kind: 'guests' }));
+  return settleClaim(event, sendFact(GUEST_BRIEF), null, 'host_claim', undefined, { at: nowIso, valuePatch });
+}
+
+// A vendor row's door: the vendor's own section, else the vendors page (a vendor saved with no id still has one).
+const vendorDoor = (v, section) => ({ tab: 'Vendors', ...(v.id ? { vendorId: v.id, vendorSection: section } : {}) });
+
 /** The calendar item id of a checklist step, built here only. */
 export const stepItemId = (t) => 'task-' + (t.id || t.task);
 
@@ -170,7 +193,7 @@ export function calendarItems(event, now) {
       items.push({ id: 'vendor-' + (v.id || v.name) + '-' + (p.key || p.promiseText), date: String(p.dueDate).slice(0, 10), kind: 'vendor',
         label: `${v.name || 'Vendor'}: ${p.promiseText || 'follow up'}`, done: false, overdue: String(p.dueDate).slice(0, 10) < today,
         // Where it is done: the vendor's promises block, the route vendorAccountability's own raises use (click audit 12/18/2026).
-        ...(v.id ? { route: { tab: 'Vendors', vendorId: v.id, vendorSection: 'promises' } } : {}) });
+        route: vendorDoor(v, 'promises') });
     }
   }
   // CALLS (owner 12/18/2026: every date the plan holds is here). A call a checklist step answers has that step's date and
@@ -198,10 +221,10 @@ export function calendarItems(event, now) {
     const rows = [];
     for (const r of (moneyDatesFor(ev, now).rows || [])) {
       if ((two || house) && r.key === 'headcount') continue;
-      rows.push({ id: 'stay-' + r.key, date: r.date, label: r.label + (where ? ' · ' + where : ''), detail: r.note, overdue: r.passed });
+      rows.push({ id: 'stay-' + r.key, date: r.date, label: r.label + (where ? ' · ' + where : ''), detail: r.note, overdue: r.passed, route: { tab: 'Travel', focusField: 'lodging' } });
     }
     const rate = DAY(stay.deadline);
-    if (rate) rows.push({ id: 'stay-rate', date: localISO(rate), label: (house ? 'Booking deadline' : two ? 'Rate ends' : 'Group rate ends') + (where ? ' · ' + where : ''), detail: 'the last day to book at that rate', overdue: localISO(rate) < today });
+    if (rate) rows.push({ id: 'stay-rate', date: localISO(rate), label: (house ? 'Booking deadline' : two ? 'Rate ends' : 'Group rate ends') + (where ? ' · ' + where : ''), detail: 'the last day to book at that rate', overdue: localISO(rate) < today, route: { tab: 'Travel', focusField: 'lodging-deadline' } });
     for (const r of rows) items.push({ kind: 'money', done: false, ...r });
   } catch (_e) { /* no typed dates, nothing to place */ }
   // Her own dates (gap 17): on their day, with or without the event's date.
@@ -224,8 +247,8 @@ export function calendarItems(event, now) {
 //            a headcount host is never chased);
 //   money    a vendor's deposit and balance due dates, until marked paid;
 //   sent     the invite going out, on the day it went (history: never exported);
-//   send     a suggestion to send something, on its date. It OPENS a send sheet
-//            (`opens`) and never sends; each leaves once it is done.
+//   send     a suggestion to send something, on its date. Its `route` opens the
+//            place it is sent from and never sends; each leaves once it is done.
 const money = (n) => '$' + Math.round(Number(n) || 0).toLocaleString('en-US');
 const guestList = (ev) => (Array.isArray(ev.guests) ? ev.guests.filter((g) => g && String(g.name || '').trim()) : []);
 const answered = (g) => /^(yes|no|maybe)/i.test(String(g.rsvp || '').trim());
@@ -253,14 +276,14 @@ function hostWork(ev, start, today, now) {
       out.push({ id: 'deposit-' + (v.id || who), date: localISO(dep), kind: 'money', label: 'Deposit due · ' + who,
         detail: money(v.depositAmt), done: false, overdue: localISO(dep) < today,
         // Where it is paid: the vendor's payment section, the route Next step's money card uses.
-        ...(v.id ? { route: { tab: 'Vendors', vendorId: v.id, vendorSection: 'payment' } } : {}) });
+        route: vendorDoor(v, 'payment') });
     }
     const bal = DAY(v.payDueDate);
     const owed = (Number(v.cost) || 0) - (Number(v.depositAmt) || 0);
     if (bal && !v.balancePaid && owed > 0) {
       out.push({ id: 'balance-' + (v.id || who), date: localISO(bal), kind: 'money', label: 'Balance due · ' + who,
         detail: money(owed), done: false, overdue: localISO(bal) < today,
-        ...(v.id ? { route: { tab: 'Vendors', vendorId: v.id, vendorSection: 'payment' } } : {}) });
+        route: vendorDoor(v, 'payment') });
     }
   }
   const sentDay = DAY(String(ev.invitesSentAt || '').slice(0, 10));
@@ -269,19 +292,19 @@ function hostWork(ev, start, today, now) {
   // day has passed with the reply-by still ahead, it comes to today.
   if (listHost && deadline && sentDay && waiting.length && localISO(deadline) >= today) {
     const at = localISO(plus(deadline, -3));
-    out.push({ id: 'send-nudge', date: at < today ? today : at, kind: 'send', opens: 'nudge',
+    out.push({ id: 'send-nudge', date: at < today ? today : at, kind: 'send', route: { tab: 'Guests', focusField: 'rsvp-nudge' },
       label: `Send: nudge the ${waiting.length} who haven’t replied`, done: false, overdue: false });
   }
   const ledger = ev.sendLedger && typeof ev.sendLedger === 'object' ? ev.sendLedger : {};
-  if (!ledger['The guest brief']) {
+  if (!ledger[GUEST_BRIEF]) {
     const at = localISO(plus(start, -2));
-    out.push({ id: 'send-details', date: at, kind: 'send', opens: 'details',
+    out.push({ id: DETAILS_SEND_ID, date: at, kind: 'send', route: { tab: 'Guests', focusField: 'draft-guest-brief' },
       label: 'Send: the day’s details', done: false, overdue: at < today });
   }
   const came = guests.filter(cameYes);
   if (came.length && came.some((g) => !g.thankYouSent && !g.thankYouSkipped)) {
     const at = localISO(plus(start, 1));
-    out.push({ id: 'send-thanks', date: at, kind: 'send', opens: 'thanks',
+    out.push({ id: 'send-thanks', date: at, kind: 'send', route: { focusField: 'after-gifts' },
       label: 'Send: thank-yous', done: false, overdue: at < today });
   }
   return out;
@@ -299,7 +322,7 @@ export function calendarToday(event, now) {
   const all = calendarItems(ev, now).items.filter((it) => !it.done && it.kind !== 'sent');
   const setAside = all.filter((it) => it.setAside).sort((a, b) => (a.until < b.until ? -1 : a.until > b.until ? 1 : 0));
   const open = all.filter((it) => !it.setAside);
-  const late = open.filter((it) => it.overdue && it.date < today);
+  const late = lateItems(open, today);
   const due = open.filter((it) => (it.date === today || (it.dueNow && it.date < today)) && it.kind !== 'event');
   const week = open.filter((it) => it.date > today && it.date <= weekEnd && it.kind !== 'event');
   let run = [];
@@ -328,13 +351,13 @@ export function monthDayMarks(dayItems) {
   const list = Array.isArray(dayItems) ? dayItems : [];
   const open = list.filter((x) => x && !x.done && x.kind !== 'sent' && x.kind !== 'event')
     .map((x, i) => ({ x, i }))
-    .sort((a, b) => (!!b.x.overdue - !!a.x.overdue) || (a.i - b.i))
+    .sort((a, b) => (isLate(b.x) - isLate(a.x)) || (a.i - b.i))
     .map(({ x }) => x);
   return {
-    dots: open.slice(0, 3).map((x) => ({ kind: x.kind, late: !!x.overdue })),
+    dots: open.slice(0, 3).map((x) => ({ kind: x.kind, late: isLate(x) })),
     more: Math.max(0, open.length - 3),
     count: open.length,
-    late: open.some((x) => x.overdue),
+    late: open.some((x) => isLate(x)),
     event: list.some((x) => x && x.kind === 'event'),
   };
 }

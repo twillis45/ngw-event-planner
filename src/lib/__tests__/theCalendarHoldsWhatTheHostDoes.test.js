@@ -12,6 +12,7 @@
 // Made-up plan; dates are local, like the rest of planCalendar.
 import { calendarItems, calendarIcs } from '../planCalendar';
 import { rsvpDeadlineFor } from '../dates';
+import { resolveRoute } from '../routeResolver';
 
 const NOW = new Date(2026, 10, 29, 12);   // Sunday, November 29, local noon
 const EV = {
@@ -55,7 +56,8 @@ test('suggested sends sit on their dates, and none of them sends anything', () =
     ['2026-12-15', 'Send: the day’s details'],
     ['2026-12-18', 'Send: thank-yous'],
   ]);
-  for (const s of sends) expect(s.opens).toBeTruthy();   // it opens a send sheet; it is never a send
+  // each names a door the app really opens (12/29/2026: `opens` was read by nothing); it is never a send
+  expect(sends.map((s) => resolveRoute(s.route))).toEqual([{ kind: 'guests', focus: 'nudge' }, { kind: 'draft', focus: 'guest-brief' }, { kind: 'stage:after', focus: 'gifts' }]);
 });
 
 test('each suggestion leaves once it is done', () => {

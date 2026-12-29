@@ -1,0 +1,72 @@
+// ─── "1 LATE" CAN BE FINISHED (owner report 12/29/2026) ──────────────────────
+// The Calendar said "1 late" over a row with no tick and no link; the count opened today ("Nothing due that day") and "Catch up"
+// opened the checklist, which does not hold a suggested send. Now the count lands on the oldest late row, every late row is ticked
+// or opened where it is shown, and the details send is "Marked sent by you" with Undo.
+import { test, expect, settled, dateIn, openSectionByName } from './fixtures.mjs';
+
+const DETAILS = 'Send: the day’s details';
+// Made-up plan two days out minus one: the only dated work before today is the day's details.
+const EV = {
+  id: 'e2e-one-late', name: 'Sunday supper', type: 'Friendsgiving', date: dateIn(1), startTime: '16:00',
+  createdAt: new Date(Date.parse(dateIn(-30) + 'T12:00:00')).toISOString(),
+  venue: 'Vida’s', venueCity: 'Baltimore', venueState: 'MD', guestMode: 'count', guestEstimate: 12, guestCountSource: 'host',
+  guests: [], vendors: [], budget: [], timeline: [{ id: 'done-1', task: 'Pick the date', leadDays: -30, done: true }],
+};
+const boot = async (page, size) => {
+  await page.setViewportSize(size);
+  await page.addInitScript((e) => {
+    if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1');
+    localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e])); localStorage.setItem('ngw-hostv2-last-event', e.id);
+    localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString());
+    localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
+  }, EV);
+  await page.goto('?neu=1');
+  await settled(page);
+};
+const cal = (page) => page.locator('[data-calendar]');
+const lateList = (page) => cal(page).locator('[data-cal-late]');
+const detailsRow = (page) => lateList(page).locator('.cal-item', { hasText: DETAILS });
+const lateTotal = async (page) => {
+  if (!(await lateList(page).count())) return 0;
+  return Number((await lateList(page).locator('.cal-group-label').innerText()).match(/^Late · (\d+)$/)[1]);
+};
+
+for (const size of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
+  test(`"N late" lands on the oldest late row, and the details row is finished there (${size.width})`, async ({ page }) => {
+    await boot(page, size);
+    await openSectionByName(page, 'Calendar');
+    await settled(page);
+    const key = cal(page).locator('[data-neu-rail-late]');
+    const n = Number((await key.innerText()).match(/^(\d+) late$/)[1]);
+    expect(n).toBeGreaterThan(0);
+    await key.click();
+    await expect(lateList(page).locator('.cal-item').first().locator('button.cal-open'), 'focus on the oldest late row').toBeFocused();
+    await expect(lateList(page).locator('.cal-item')).toHaveCount(n);
+    // none is text only, and no "Catch up" stands in for a way to finish it
+    await expect(lateList(page).locator('.cal-item:has([data-cal-check]), .cal-item:has(button.cal-open)')).toHaveCount(n);
+    await expect(cal(page)).not.toContainText(/Catch up|Past due|Overdue/);
+    await detailsRow(page).locator('[data-cal-check]').click();
+    await expect(page.getByText('Marked sent by you.').first()).toBeVisible();
+    await expect(detailsRow(page)).toHaveCount(0);
+    expect(await lateTotal(page), 'one fewer late').toBe(n - 1);
+    await page.getByRole('button', { name: 'Undo', exact: true }).click();
+    await expect(detailsRow(page)).toHaveCount(1);
+    expect(await lateTotal(page), 'Undo puts it back').toBe(n);
+  });
+
+  test(`the details row opens the draft it is sent from (${size.width})`, async ({ page }) => {
+    await boot(page, size);
+    await openSectionByName(page, 'Calendar');
+    await settled(page);
+    await cal(page).locator('[data-neu-rail-late]').click();
+    await detailsRow(page).locator('button.cal-open').click();
+    await expect(page.getByRole('dialog', { name: /The guest brief/ })).toBeVisible({ timeout: 10000 });
+  });
+}
+
+test('the "N late" beside Next step opens the Calendar on the late row (1440)', async ({ page }) => {
+  await boot(page, { width: 1440, height: 900 });
+  const key = page.locator('[data-vp-rail] [data-neu-rail-late]');
+  await key.click();
+  await expect(lateList(page).locator('.cal-item').first().locator('button.cal-open')).toBeFocused();
+});

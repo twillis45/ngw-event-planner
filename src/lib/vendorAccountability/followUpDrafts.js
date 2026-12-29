@@ -74,7 +74,7 @@ export function generateVendorFollowUpDraft(vendor, event, promises = [], opts =
 
   const reason = open.length
     ? `${open.length} promise${open.length === 1 ? '' : 's'} pending confirmation.`
-    : `Routine check-in — no specific items overdue.`;
+    : `Routine check-in — nothing late.`;
 
   return {
     subject,

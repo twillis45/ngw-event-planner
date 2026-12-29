@@ -28,6 +28,7 @@ const PASSSIGNIN_PORT = Number(process.env.PW_PASSSIGNIN_PORT || 5288);
 const SELF_PINNED = [
   // Its own viewports, 390x844 and 1194x834 (the food total is the shopping list; owner 12/29/2026 "Yes mock up").
   '**/theFoodTotalIsTheList.spec.mjs',
+  '**/everyLateRowCanBeFinished.spec.mjs', // its own viewports, 390x844 and 1440x900 ("1 late" can be finished; owner 12/29/2026)
   '**/aCommaPriceIsRefused.spec.mjs', // its own viewports, 390x844 and 1194x834 (one money reader; 12/29/2026)
   '**/aTickIsRoundWithNoBox.spec.mjs', // its own viewports, 390x844 and 1194x834 (a tick is not a chosen key; 12/29/2026)
   '**/aRowOfKeysKeepsItsMarksLevel.spec.mjs', // its own viewports, 188 to 3440 (keys in a row keep their marks level; 12/28/2026)
