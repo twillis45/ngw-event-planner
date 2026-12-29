@@ -91,3 +91,14 @@ for (const vp of SIZES) {
     await expect(name).toContainText('Spades table');
   });
 }
+
+test('the live day, phone: the last card scrolls clear of the places bar', async ({ page }) => {
+  await bootDay(page, { width: 390, height: 844 });
+  const go = page.locator('[data-neu-calm-go]'); if (await go.count()) await go.first().click();
+  await goToStage(page, 'The Day');
+  await settled(page);
+  const last = page.getByText(/already run/).first();
+  await last.evaluate((el) => { for (let p = el.parentElement; p; p = p.parentElement) p.scrollTop = p.scrollHeight; });
+  expect(await reachable(page.getByText(/past their window/).first()), 'the warning is above the bar').toBe(true);
+  expect(await reachable(last), 'and so is the line under it').toBe(true);
+});

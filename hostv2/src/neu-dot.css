@@ -48,6 +48,16 @@
 [data-neu][data-neu][data-neu][data-neu] .neu-vpd-row.is-done > svg[data-glyph="tick"],
 [data-neu][data-neu][data-neu][data-neu] .done-fold .done-ck{ box-sizing:border-box; flex:none; width:var(--neu-dot-check-size) !important; height:var(--neu-dot-check-size) !important; border-radius:50%; color:var(--neu-dot-check-ink) !important; stroke-width:var(--neu-dot-check-stroke) !important; background-color:var(--neu-dot-done) !important; background-image:var(--neu-dot-check-bead) !important; box-shadow:var(--neu-dot-done-shadow) !important; }
 
+/* THE TICK'S DONE MARK, ONE FOR THE DAY AND THE SHOPPING LIST (owner 12/29/2026: a small check inside the round green mark, no square box).
+   The done dome grows to the done check's size and carries the family's tick (--neu-gl-tick), so done is told by shape and not by color alone. */
+[data-neu][data-neu][data-neu][data-neu] :is(.food-row[data-light="done"] .fcheck, .neu-vpd-mark.is-done){ position:relative; }
+[data-neu][data-neu][data-neu][data-neu] .food-row[data-light="done"] .fcheck::before,
+[data-neu][data-neu][data-neu][data-neu] .neu-vpd-mark.is-done > .neu-light{ width:var(--neu-dot-check-size); height:var(--neu-dot-check-size); }
+[data-neu][data-neu][data-neu][data-neu] :is(.food-row[data-light="done"] .fcheck, .neu-vpd-mark.is-done)::after{ content:''; display:block; position:absolute; inset:auto; margin:0; border:0; transform:none; width:var(--neu-dot-check-size); height:var(--neu-dot-check-size); background:var(--neu-dot-check-ink); -webkit-mask:var(--neu-gl-tick) center/contain no-repeat; mask:var(--neu-gl-tick) center/contain no-repeat; }
+@media (forced-colors: active){
+  [data-neu][data-neu][data-neu][data-neu] :is(.food-row[data-light="done"] .fcheck, .neu-vpd-mark.is-done)::after{ forced-color-adjust:none; background:CanvasText; }
+}
+
 /* EVERY OTHER SURFACE'S DOT, MIGRATED INTO THE RECIPE (owner 12/15/2026 19:37, "some amber dots don't match across app"): each of these was its own flat fill + its own glow alpha (55, 60, 70, 75), some a ring-colored or text-ink amber; now they read --neu-dot-<state> and nothing else. Size and place stay with each rule. test: e2e/everyDotIsTheOneDot.spec.mjs + test/noDotColorLiteralsOutsideTheRecipe.test.mjs */
 [data-neu][data-neu][data-neu][data-neu] .neu-calls-due[data-late]::before,
 [data-neu][data-neu][data-neu][data-neu] .neu-dial-dot.is-behind,

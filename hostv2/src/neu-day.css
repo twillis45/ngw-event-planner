@@ -273,6 +273,8 @@
 
 /* THE WHOLE DAY, in More for today's sheet. */
 [data-neu] .neu-more-sheet.neu-whole-sheet{ max-width:var(--neu-sz-measure); overflow:hidden; }
+/* the list's four columns sit close and the sheet's sides are narrow, so a moment's name gets the width (owner 12/29/2026) */
+[data-neu][data-neu] .neu-more-sheet.neu-whole-sheet{ padding-inline:var(--neu-sp-gap); }
 /* the live day's sheets are over everything on the stage, the sidebar (60) included; the confirmation is over them */
 [data-neu][data-neu]:has([data-neu-live-day]) .neu-more-scrim{ z-index:var(--neu-z-overRail); }
 [data-neu][data-neu]:has([data-neu-live-day]) .neu-more-sheet{ z-index:calc(var(--neu-z-overRail) + 1); }
@@ -286,14 +288,16 @@
 
 /* ─── THE WHOLE DAY CAN BE CHANGED (owner 12/26/2026): tick, time, moment, grip on one line; every key a finger wide ─── */
 [data-neu] .neu-vpd-hint{ margin:0; font-size:var(--neu-ty-small); color:var(--neu-c-muted); }
-[data-neu][data-neu] .neu-whole-sheet .neu-vpd-line{ display:grid; grid-template-columns:var(--neu-sz-tapMin) auto minmax(0, 1fr) var(--neu-sz-tapMin); align-items:center; column-gap:var(--neu-sp-gapTight); }
+[data-neu][data-neu] .neu-whole-sheet .neu-vpd-line{ display:grid; grid-template-columns:var(--neu-sz-tapMin) auto minmax(0, 1fr) var(--neu-sz-tapMin); align-items:center; column-gap:var(--neu-sp-gapKey); }
 [data-neu] :is(.neu-vpd-tick, .neu-vpd-grip, .neu-vpd-row-at, .neu-vpd-earlier){ border:0; background:none; font:inherit; color:inherit; cursor:pointer; min-height:var(--neu-sz-tapMin); padding:0; }
 [data-neu] :is(.neu-vpd-tick, .neu-vpd-grip){ display:flex; align-items:center; justify-content:center; min-width:var(--neu-sz-tapMin); }
 [data-neu] .neu-vpd-grip{ touch-action:none; cursor:grab; color:var(--neu-c-muted); }
 [data-neu][data-neu] .neu-whole-sheet button.neu-vpd-row-at{ display:flex; flex-direction:column; justify-content:center; align-items:flex-start; min-width:var(--neu-sz-tapMin); color:var(--neu-c-accentInk); font-size:var(--neu-ty-small); font-variant-numeric:tabular-nums; }
 [data-neu] .neu-vpd-now{ color:var(--neu-c-ink2); }
 [data-neu] .neu-vpd-edit{ min-height:var(--neu-sz-tapMin); max-width:var(--neu-sz-tap); box-sizing:content-box; }
-[data-neu] .neu-vpd-earlier{ display:flex; align-items:center; gap:var(--neu-sp-gapTight); width:100%; }
+/* Earlier is its own raised key with room under it, and what is on now opens a new group, so neither reads as the other (owner 12/29/2026) */
+[data-neu][data-neu] .neu-vpd-earlier{ display:flex; align-items:center; gap:var(--neu-sp-gapTight); width:100%; box-sizing:border-box; padding:0 var(--neu-sp-gap); margin-bottom:var(--neu-sp-pad); border-radius:var(--neu-r-row); background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); }
+[data-neu] .neu-vpd-earlier[aria-expanded="true"] + .neu-vp-day-list .neu-vpd-line.is-from-now{ margin-top:var(--neu-sp-pad); }
 [data-neu] .neu-vpd-earlier-n{ margin-left:auto; font-size:var(--neu-ty-small); color:var(--neu-c-muted); }
 [data-neu][data-neu] .neu-whole-sheet .neu-vpd-line.is-dragged{ color:var(--neu-c-muted); }
 [data-neu][data-neu] .neu-whole-sheet .neu-vpd-line.is-over{ box-shadow:var(--neu-press); }

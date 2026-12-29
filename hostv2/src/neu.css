@@ -814,7 +814,7 @@
 [data-neu][data-neu] .frow.food-row.got{ box-shadow:var(--neu-press); }
 [data-neu][data-neu] .frow.food-row.got .f-name{ color:var(--neu-c-ink2); }
 [data-neu][data-neu] .frow.food-row.got .f-price .amt{ color:var(--neu-c-ink2); }
-[data-neu][data-neu] .food-row .fcheck{ display:flex; align-items:center; justify-content:center; width:26px; height:26px; border:0; border-radius:50%; background:var(--neu-c-page); box-shadow:var(--neu-carve); }
+[data-neu][data-neu] .food-row .fcheck, [data-neu][data-neu] .neu-vpd-mark{ display:flex; align-items:center; justify-content:center; width:26px; height:26px; border:0; border-radius:50%; background:var(--neu-c-page); box-shadow:var(--neu-carve); }
 [data-neu][data-neu] .frow.food-row.got .fcheck{ background:var(--neu-c-page); border-color:transparent; }
 [data-neu][data-neu] .food-row .fcheck::after{ display:none; }
 [data-neu][data-neu] .food-row[data-light="done"] .fcheck::before, [data-neu][data-neu] .food-row[data-light="needs"] .fcheck::before{ content:''; width:8px; height:8px; border-radius:50%; }

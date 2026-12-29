@@ -23,6 +23,13 @@ for (const vp of [{ n: 'phone', width: 390, height: 844 }, { n: 'iPad upright', 
     return page.locator('[data-neu-whole-sheet]');
   };
 
+  if (vp.n === 'phone') test('the list, phone: a moment’s name box takes at least half the sheet', async ({ page }) => {
+    const sheet = await open(page);
+    const width = (await sheet.boundingBox()).width;
+    const narrow = await sheet.locator('[data-neu-vpd-row]').evaluateAll((els, half) => els.map((e) => e.getBoundingClientRect().width).filter((w) => w < half), width / 2);
+    expect(narrow).toEqual([]);
+  });
+
   test('the list, ' + vp.n + ': earlier moments fold, the one that is on is marked, and every key is a finger wide', async ({ page }) => {
     const sheet = await open(page);
     await expect(sheet.locator('[data-neu-vpd-row]')).toHaveCount(ROS.length - DONE_UP_TO);
@@ -36,6 +43,24 @@ for (const vp of [{ n: 'phone', width: 390, height: 844 }, { n: 'iPad upright', 
       expect(Math.min(b.width, b.height), k).toBeGreaterThanOrEqual(44);
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  });
+
+  test('the earlier group, ' + vp.n + ': it stands apart from what is on now, folded or open', async ({ page }) => {
+    const sheet = await open(page);
+    const earlier = sheet.locator('[data-neu-vpd-earlier]');
+    const gaps = () => sheet.evaluate((root, at) => {
+      const r = (el) => el.getBoundingClientRect();
+      const lines = [...root.querySelectorAll('.neu-vpd-line')];
+      const i = lines.findIndex((l) => l.querySelector('[data-neu-vpd-tick="' + at + '"]'));
+      const above = i > 0 ? lines[i - 1] : root.querySelector('[data-neu-vpd-earlier]');
+      return { apart: r(lines[i]).top - r(above).bottom, between: r(lines[i + 2]).top - r(lines[i + 1]).bottom };
+    }, ids[DONE_UP_TO]);
+    expect(await earlier.evaluate((el) => getComputedStyle(el).boxShadow), 'Earlier is its own key').not.toBe('none');
+    for (const state of ['folded', 'open']) {
+      const g = await gaps();
+      expect(g.apart, state + ': the gap before the moment on now').toBeGreaterThanOrEqual(g.between * 2);
+      if (state === 'folded') await earlier.click();
+    }
   });
 
   test('a time, ' + vp.n + ': tap it, choose another, and Undo puts it back', async ({ page }) => {
@@ -72,9 +97,19 @@ for (const vp of [{ n: 'phone', width: 390, height: 844 }, { n: 'iPad upright', 
     await tick.click();
     await expect.poll(async () => (await stored(page)).done).toContain(id);
     expect((await stored(page)).doneAt[id]).toBeTruthy();
-    await expect(tick).toHaveAttribute('aria-pressed', 'true');
+    // the state is in the key's name: it is a done mark, not a chosen key, so it takes no selected ring (owner 12/29/2026)
+    await expect(tick).toHaveAttribute('aria-label', /^Done: /);
+    const mark = await tick.evaluate((el) => ({ ring: getComputedStyle(el).boxShadow, round: getComputedStyle(el.querySelector('.neu-vpd-mark') || el).borderRadius, done: !!el.querySelector('.neu-light.is-done') }));
+    expect(mark, 'a round done mark, no square ring or glow around it').toEqual({ ring: 'none', round: '50%', done: true });
+    // done is told by shape, not by color alone: the ticked mark carries the family's check, an unticked one none (owner 12/29/2026)
+    const check = (el) => el.evaluate((n) => { const a = getComputedStyle(n, '::after'); return a.content !== 'none' && (a.maskImage || a.webkitMaskImage).startsWith('url('); });
+    expect(await check(tick.locator('.neu-vpd-mark')), 'the ticked row shows the check').toBe(true);
+    const size = await tick.locator('.neu-vpd-mark').evaluate((n) => ({ dome: getComputedStyle(n.querySelector('.neu-light')).width, check: getComputedStyle(n, '::after').width, token: getComputedStyle(n).getPropertyValue('--neu-dot-check-size').trim() }));
+    expect([size.dome, size.check]).toEqual([size.token, size.token]);
+    expect(await check(sheet.locator('[data-neu-vpd-tick="' + ids[DONE_UP_TO + 4] + '"] .neu-vpd-mark')), 'an open row shows none').toBe(false);
     await undo(page);
     await expect.poll(async () => (await stored(page)).done).not.toContain(id);
+    await expect(tick).toHaveAttribute('aria-label', /^Not done yet: /);
     await sheet.locator('[data-neu-vpd-earlier]').click();
     await sheet.locator('[data-neu-vpd-tick="' + ids[0] + '"]').click();
     await expect.poll(async () => (await stored(page)).done).not.toContain(ids[0]);

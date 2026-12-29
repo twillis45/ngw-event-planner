@@ -75,10 +75,13 @@ export function NeuDayList({ ros, done, shown, nowIdx, nowMin, minsOf, fmt12h, c
     const late = !isDone && i !== shown && m.behindOf(r) > 0;
     const state = (isDone ? ' is-done' : '') + (i === shown ? ' is-here' : '') + (late ? ' is-behind' : '') + (dragId && r.id === dragId ? ' is-dragged' : '') + (dragId && r.id === overId && r.id !== dragId ? ' is-over' : '');
     const name = r.segment || 'this moment';
+    // what is on now starts its own group, apart from the earlier ones above it (owner 12/29/2026)
+    const starts = i === nowIdx && nowIdx > 0 ? ' is-from-now' : '';
     return (
-      <li key={r.id || i} className={'neu-vp-item neu-vpd-line' + state} data-ros-id={r.id || ''}>
-        <button type="button" className="neu-vpd-tick" data-neu-vpd-tick={r.id || i} aria-pressed={isDone} aria-label={'Done: ' + name} disabled={!r.id} onClick={() => onTick(r, isDone)}>
-          {isDone ? <Glyph name="tick" tone="ok" size={13} /> : <i className={'neu-light ' + (late ? 'is-needs' : i === nowIdx ? 'is-now' : 'is-open')} aria-hidden="true" />}
+      <li key={r.id || i} className={'neu-vp-item neu-vpd-line' + state + starts} data-ros-id={r.id || ''}>
+        <button type="button" className="neu-vpd-tick" data-neu-vpd-tick={r.id || i} aria-label={(isDone ? 'Done: ' : 'Not done yet: ') + name} disabled={!r.id} onClick={() => onTick(r, isDone)}>
+          {/* the shopping list's tick: one round socket, the row's dot in it (neu.css; owner 12/29/2026). Not aria-pressed: a done mark is not a chosen key. */}
+          <span className={'neu-vpd-mark' + (isDone ? ' is-done' : '')} aria-hidden="true"><i className={'neu-light ' + (isDone ? 'is-done' : late ? 'is-needs' : i === nowIdx ? 'is-now' : 'is-open')} /></span>
         </button>
         {edit === r.id && r.id ? (
           <input type="time" className="field neu-vpd-edit" data-neu-vpd-edit={r.id} autoFocus aria-label={'Time for ' + name} value={clock24(r.time)}

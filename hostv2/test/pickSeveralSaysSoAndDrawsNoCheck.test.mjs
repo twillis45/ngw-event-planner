@@ -163,7 +163,6 @@ Object.assign(CHECK_STAYS, {
   'guestsKit/GuestsPage.jsx <button> check ✓': DONE,
   'guestsKit/PartPage.jsx <button> check ✓': DONE,
   'HostShellV2.jsx <button> check ✓': DONE,
-  'NeuVpDay.jsx <button> check <Glyph name="tick" tone="ok" size={13} />': DONE,
   'NeuVpParts.jsx <button> check <Glyph name="tick" size={12} />': DONE,
   'PlanSwitcherSheet.jsx <button> check <span className="sl-tick">': PLACE,
 });
