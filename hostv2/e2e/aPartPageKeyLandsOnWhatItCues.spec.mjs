@@ -70,8 +70,15 @@ const SHOP = { ...HOME, id: 'e2e-cue-shop', date: dateIn(3), foodChoices: FED, d
 const DOORS = [
   { door: 'the Food page', at: (page) => openSectionByName(page, 'Food'), key: (page) => keyNamed(page, 'Shop the list') },
   { door: 'Next step', named: true, at: async () => {}, key: (page) => page.getByRole('button', { name: 'Shop the list', exact: true }).filter({ visible: true }).first() },
+  // The plate beside the sidebar says the same words, so it lands the same way (batch 2 item 25): Your plan, Food, then the plate's own key.
+  { door: 'the sidebar', vps: [{ name: '1180x820', w: 1180, h: 820, touch: true }, { name: '1440x900', w: 1440, h: 900 }],
+    at: async (page) => {
+      await page.getByRole('button', { name: 'Your plan', exact: true }).filter({ visible: true }).first().click();
+      await page.locator('[data-yp-section="food"]').click();
+      await expect(page.locator('[data-dp-key]')).toContainText('Shop the list');
+    }, key: (page) => page.locator('[data-dp-key]') },
 ];
-for (const d of DOORS) for (const vp of SHOP_VPS)
+for (const d of DOORS) for (const vp of d.vps || SHOP_VPS)
   test(`"Shop the list" from ${d.door} opens a line with its price links, ${vp.name}`, async ({ browser }) => {
     test.setTimeout(90_000);
     const { ctx, page } = await newPage(browser, vp);
