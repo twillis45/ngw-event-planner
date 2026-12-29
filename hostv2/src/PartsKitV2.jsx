@@ -15,7 +15,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useKitBox } from './GuestsKitV2.jsx';
 import PartPage, { PartRows, ChoiceQuestion, EngineBlock } from '@app/guestsKit/PartPage.jsx';
 import { useLayout } from '@app/guestsKit/layout.js';
-import { unpricedText, groupMoney } from '@app/lib/shoppingSpent';
+import { groupMoney } from '@app/lib/shoppingSpent';
 import { partPath, stepReading } from '@app/lib/partPath';
 import { NOTHING_PRICED, shortPick, engineChoice } from '@app/lib/partPaths';
 import NeuBringTokens from './NeuBringTokens.jsx';
@@ -36,7 +36,7 @@ import { moneyFigures, moneyBar, moneyText, headroomLabel } from '@app/lib/money
 import { sliceExtents } from '@app/lib/sliceFloor';
 import { sourcingTier } from '@app/lib/sourcing';
 import { settleChoicePatch } from '@app/lib/choiceProvenance';
-import { allInTotal, foodTotalReading, costRowIsEstimate, paidRowWords } from '@app/lib/planCosts';
+import { allInTotal, foodTotalReading, costRowIsEstimate, paidRowWords, unpricedRowWords } from '@app/lib/planCosts';
 import { foodLeadReading } from '@app/lib/tripFood';
 import { formatCurrency, formatMoney } from '@app/lib/currency';
 import { confirmVenue, venueKindsFor, venueKindQuestion } from '@app/lib/venueFor';
@@ -543,7 +543,7 @@ function MoneyPage({ event, spend, costRows, engine, a, common, hero, onBack = n
         {costRows.map((r, i) => {
           const est = costRowIsEstimate(r);
           return (<button key={'cost-' + i} className={'neu-costrow' + (est ? ' is-est' : '')} data-row={'cost-' + i} onClick={r.go || a.budget}>
-            <span className="neu-cr-t">{cap(r.label)}<small>{est ? <><i className="neu-cr-led" aria-hidden="true" />{unpricedText(r.unpriced) || (r.fromList ? 'estimate · from your shopping list' : 'estimate')}</> : paidRowWords(r) || (r.fromList ? 'From your shopping list' : SOURCE[r.source] || '')}</small></span>
+            <span className="neu-cr-t">{cap(r.label)}<small>{est ? <><i className="neu-cr-led" aria-hidden="true" />{unpricedRowWords(r, formatMoney) || (r.fromList ? 'estimate · from your shopping list' : 'estimate')}</> : paidRowWords(r) || (r.fromList ? 'From your shopping list' : SOURCE[r.source] || '')}</small></span>
             <span className="neu-row-end"><span className="neu-cr-v">{formatMoney(r.est)}</span>{chevron}</span>
           </button>);
         })}
@@ -557,7 +557,7 @@ function MoneyPage({ event, spend, costRows, engine, a, common, hero, onBack = n
     {disagreeEl}
     {costsEl}
     {!neu && (costRows || []).length > 0 && <><h2 className="psh">Expected costs</h2>
-      <PartRows data="costs" rows={costRows.map((r, i) => ({ key: 'cost-' + i, label: cap(r.label), sub: unpricedText(r.unpriced) || paidRowWords(r) || (r.fromList ? 'From your shopping list' : SOURCE[r.source] || ''), val: formatMoney(r.est, { estimate: costRowIsEstimate(r) }) + (costRowIsEstimate(r) ? ' est.' : ''), go: r.go || a.budget }))} /></>}
+      <PartRows data="costs" rows={costRows.map((r, i) => ({ key: 'cost-' + i, label: cap(r.label), sub: unpricedRowWords(r, formatMoney) || paidRowWords(r) || (r.fromList ? 'From your shopping list' : SOURCE[r.source] || ''), val: formatMoney(r.est, { estimate: costRowIsEstimate(r) }) + (costRowIsEstimate(r) ? ' est.' : ''), go: r.go || a.budget }))} /></>}
     {sponsorsEl}
   </>);
   const tap = { budget: a.budget, cost: a.budget, spent: a.pay, owed: a.vendors };

@@ -17,7 +17,7 @@ import { sizingRange } from './playbooks';
 import { moneyRange } from './moneyRange';
 import { bringRows } from './bringRows';
 import { shoppingBar, walkInRange } from './shoppingPriceRule';
-import { shoppingLineIsFirm } from './shoppingSpent';
+import { shoppingLineIsFirm, unpricedText } from './shoppingSpent';
 
 export function listTotal(foodPlan) {
   const fp = foodPlan || {};
@@ -109,3 +109,5 @@ export function foodTotalReading({ event, foodPlan, capacity, allIn, plan, store
 // row she has paid in full says instead (hostSpending sets `paid`).
 export const costRowIsEstimate = (r) => !!r && r.source === 'estimate' && !r.paid && !['crabs', 'lodging'].includes(r.kind);
 export const paidRowWords = (r) => (r && r.paid ? (r.fromList ? 'paid · from your shopping list' : 'paid') : '');
+// A row with ticked lines she has not priced: "$52 paid · 2 prices to add" (owner 12/26/2026); '' when none.
+export const unpricedRowWords = (r, fmt) => (r && r.unpriced > 0 ? [r.got > 0 ? `${fmt(r.got)} paid` : '', unpricedText(r.unpriced)].filter(Boolean).join(' · ') : '');

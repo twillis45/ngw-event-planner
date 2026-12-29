@@ -480,7 +480,7 @@ import { COUNT_LABELS } from '@app/lib/itemCounts';
 import { perHead, perHeadBasis } from '@app/lib/perHead';
 import { budgetChoices, suggestedBudget } from '@app/lib/budgetChoices';
 import { datePremiumLine } from '@app/lib/estimatorFactors';
-import { listTotal, allInTotal, perHeadLine, foodTotalReading, costRowIsEstimate, paidRowWords } from '@app/lib/planCosts';
+import { listTotal, allInTotal, perHeadLine, foodTotalReading, costRowIsEstimate, paidRowWords, unpricedRowWords } from '@app/lib/planCosts';
 import { landingStage } from '@app/lib/landingStage';
 import { checklistPhases, upNextStep, stepWhen, stepDateText, keepDinnerTogether } from '@app/lib/checklistPhases';
 import { planPartsProgress, planPartsLine, planPartsCount, planPartsOpenName, planPartsWord, PLAN_PANEL_COPY } from '@app/lib/planProgress';
@@ -30469,7 +30469,7 @@ export default function HostShellV2() {
                               onClick={r.go} aria-label={'Open ' + r.label}>
                               <div className="line" style={{ padding: '0 0 5px' }}>
                                 <span>{r.label} <Glyph name="chevron" size={12} className="chev" style={{ position: 'static', color: 'var(--faint)' }} /></span>
-                                <span className="amt">{formatMoney(r.est, { estimate: costRowIsEstimate(r) })}{costRowIsEstimate(r) ? ' est.' : ''} <span className="of">{(r.unpriced > 0 && unpricedText(r.unpriced)) || paidRowWords(r) || (r.source === 'vendor' ? 'Booked price' : r.source === 'budget' ? 'Added by you' : ['crabs', 'lodging'].includes(r.kind) ? 'Your price' : r.fromList ? 'From your shopping list' : '')}</span></span>
+                                <span className="amt">{formatMoney(r.est, { estimate: costRowIsEstimate(r) })}{costRowIsEstimate(r) ? ' est.' : ''} <span className="of">{unpricedRowWords(r, formatMoney) || paidRowWords(r) || (r.source === 'vendor' ? 'Booked price' : r.source === 'budget' ? 'Added by you' : ['crabs', 'lodging'].includes(r.kind) ? 'Your price' : r.fromList ? 'From your shopping list' : '')}</span></span>
                               </div>
                               {/* The 4% floor keeps a small-but-real category findable. It must
                                   not apply to a category costing nothing: while the fill was

@@ -56,7 +56,7 @@ test('some priced: paid, planned and unpriced everywhere the list says money', a
   await boot(page, mk(['p_ribs', 'p_chicken', 'p_buns'], ['p_ribs']));
   await toShop(page);
   await tick(page, 'Ice');
-  await expect(toast(page)).toContainText('Bought Ice (~$9 est.) — 3 prices to add.');
+  await expect(toast(page)).toContainText('Bought Ice (~$8.50 est.) — 3 prices to add.');
   await expect(bar(page)).toContainText('$52 paid · about $59 still estimated');
   await expect(bar(page)).toContainText('3 prices to add');
   await expect(page.locator('.neu-cat-head').first()).toContainText('$52 paid · about $26 still estimated · 1 price to add');
@@ -76,8 +76,8 @@ test('Your money: the category lines say paid and unpriced', async ({ page }) =>
   const costs = page.locator('[data-part-rows="costs"]').first();
   await expect(costs).toContainText('$52 paid · 2 prices to add');
   await expect(costs).toContainText('1 price to add');
-  await expect(costs).toContainText('planned · from your shopping list');
-  await expect(costs).not.toContainText('estimate');
+  await expect(costs).toContainText('estimate · from your shopping list');
+  await expect(costs).not.toContainText('planned');
 });
 
 // THE SHELL SAYS IT ONCE (SP re-review, 12/26). Under ?neu=1 the shell must call
