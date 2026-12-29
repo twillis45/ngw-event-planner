@@ -382,7 +382,7 @@ import './shoppingList.css';
 import './neu-pop.css';
 import './neu-wc.css';
 import { isStorePricesConfigured, STORE_CHECK_LINE, nearbyStores, parsePlace, storePrices, STORE_FAMILY, STORE_FAMILY_SHORT, STORE_FAMILY_TEACH } from '@app/lib/storePrices';
-import { quickAccountabilityForVendor, inferPromisesFromVendor, promiseNeedsHost, openPromisesFor, promiseDonePatch, PROOF_KEY_LABEL } from '@app/lib/vendorAccountability/derive';
+import { quickAccountabilityForVendor, openPromisesFor, promiseDonePatch, PROOF_KEY_LABEL } from '@app/lib/vendorAccountability/derive';
 import { deriveVendorPromiseConflicts } from '@app/lib/vendorAccountability/conflicts';
 import { conflictsToActionItems, deriveResolution } from '@app/lib/vendorAccountability/actionItems';
 import { normalizeCategory } from '@app/lib/vendorAccountability/playbooks';
