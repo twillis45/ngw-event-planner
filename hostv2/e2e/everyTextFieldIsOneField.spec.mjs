@@ -2,7 +2,7 @@
 // Parity for text fields across the whole app. This walks the screens that have a field (the plan's parts and what they open, the shopping list's item
 // sheet, After's count), reads each field's COMPUTED style resting and focused, and holds every one to the ONE spec in src/neu-fields.css:
 //   radius  --neu-r-field on all four corners      resting  --neu-carve (an inset well)      height  >= --neu-sz-tap (46)
-//   halo    a 2px ring, drawn in --neu-c-focus (the colour theDepthLookIsAccessible measures), >= 3:1 against what is behind the field
+//   halo    a 2px ring, drawn in --neu-c-focus-ring (the accent blue, owner 12/28/2026), >= 3:1 against what is behind the field
 //   ink     typed text and placeholder >= 4.5:1 against the field's own face
 // An offender is named with its screen. The allowlist below is short and every entry carries its reason; a new entry needs a board or a design-system rule.
 // Heavy (it walks the app, as the phone sweep does): it pins its own viewport and runs in the desktop project only.

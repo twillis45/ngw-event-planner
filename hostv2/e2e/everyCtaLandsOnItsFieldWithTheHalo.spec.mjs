@@ -14,8 +14,10 @@ const BARE = { id: 'bare1', name: 'Game night', type: 'Watch Party', createdAt: 
 const CH = { trip_kind: 'A city trip or a road trip', budget: 'We have already agreed on a budget', travel_booking: 'We decide together who books what', flying: 'Yes, we are flying', abroad: 'Yes, outside the United States', insurance: 'We are skipping travel insurance', surprise: 'No, we are planning it together', access: 'No, neither of us does', older: 'No, neither of us is' };
 const FLIGHT_STEP = 't_flights_refund';
 
+// The day the flights step (due 4/25) is late and so leads; on 4/20 the app is correctly quiet.
+const CANCUN_NOW = '2027-05-01T10:00:00';
 // The Cancun Couples Trip, created the way a host creates it (typed in one sentence), so its checklist is the real playbook's.
-let CANCUN = null;
+let CANCUN = null, CANCUN_NO_STAY = null;
 test.beforeAll(async ({ browser }) => {
   test.setTimeout(180_000);
   if (process.env.CTA_BROWSER === 'webkit') return;   // the WebKit cells use the bare plan; typing the Cancun sentence in Playwright's WebKit stalled past 180 s
@@ -28,7 +30,9 @@ test.beforeAll(async ({ browser }) => {
   await expect(page.getByRole('button', { name: /^Open your plan$/ })).toBeVisible({ timeout: 25_000 });
   const ev = await page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events') || '[]').at(-1));
   // Every call answered and every step done but the flights one: the state the owner saw (the flights step leads, 6 days late).
-  CANCUN = { ...ev, name: 'Cancun Couples Trip', totalBudget: '3000', foodChoices: CH, timeline: ev.timeline.map((t) => ({ ...t, done: !String(t.id).endsWith(FLIGHT_STEP) })) };
+  // The stay is booked and the start time is the host's own, so "Your stay" (owner 12/22/2026) and the time ask stand down.
+  CANCUN_NO_STAY = { ...ev, name: 'Cancun Couples Trip', totalBudget: '3000', foodChoices: CH, timeline: ev.timeline.map((t) => ({ ...t, done: !String(t.id).endsWith(FLIGHT_STEP) })) };
+  CANCUN = { ...CANCUN_NO_STAY, venue: 'Hotel Example Cancun', venueKind: 'venue', lodging: { hotelName: 'Hotel Example Cancun', code: 'EXAMPLE1' }, startTimeSource: 'host' };
   await ctx.close();
 });
 
@@ -79,7 +83,7 @@ for (const vp of VIEWPORTS) for (const theme of ['dark', 'light']) for (const j 
     await press(page.locator('[data-neu-stuck]').getByRole('button', { name: j.label }).first(), vp);
     await page.waitForTimeout(1500);
     const m = await measureLanding(page, j.sel);
-    // Light theme: the halo is the accent blue by the owner's 12/13 decision, which measures 2.0-2.2:1 on the light wells. That one line is the OWNER ITEM below; everything else is asserted.
+    // Light theme: the halo is the accent blue by the owner's 12/13 and 12/28 decisions, which measures 2.0-2.2:1 on the light wells. That one line is the OWNER ITEM below; everything else is asserted.
     expect(owed(m, vp, { contrast: theme === 'dark' }), JSON.stringify(m)).toEqual([]);
     await ctx.close();
   });
@@ -98,22 +102,27 @@ test('OWNER ITEM: the light-theme halo reaches 3:1 against its well', async ({ b
   await ctx.close();
 });
 
+// The hero's title is its ask; its one lit key sits in the card, or in the top bar on an upright iPad (owner 12/26/2026).
+const heroTitle = (page) => page.locator('h2.ask:visible').first();
+const heroKey = (page) => page.locator('article.hero-card .cta:visible, [data-shell-cta] .cta:visible').first();
+
 // ── 2. THE HERO: a short title, a button that names where the step's work is, and a Mark done that marks that step ──
 for (const vp of VIEWPORTS)
   test(`the Next-step hero's title is the step, its button opens that step's screen, ${vp.name}`, async ({ browser }) => {
     test.setTimeout(90_000);
-    const { ctx, page } = await boot(browser, vp, CANCUN, '2027-04-20T10:00:00');
+    const { ctx, page } = await boot(browser, vp, CANCUN, CANCUN_NOW);
     await goPlace(page, 'next');
-    const card = page.locator('article.hero-card').first();
-    await expect(card).toBeVisible();
-    const head = (await card.locator('h3').first().innerText()).trim();
+    await expect(page.locator('article.hero-card').first()).toBeVisible();
+    const head = (await heroTitle(page).innerText()).trim();
     // a short step title: one sentence, no policy paragraph
     expect(head.length, 'headline: ' + head).toBeLessThanOrEqual(100);
     expect(head.replace(/\.$/, ''), 'headline holds more than one sentence: ' + head).not.toMatch(/[a-z)]\. [A-Z]/);
-    expect(head, 'the trip\'s first step is titled "Your stay" (owner 12/22/2026)').toBe('Your stay');
-    const go = card.locator('.cta').first();
+    const go = heroKey(page);
     const label = (await go.innerText()).trim();
-    expect(label).toMatch(/flight|airport|getting here/i);
+    // the key is one short sentence (owner 12/28/2026), here the flights step's own first sentence
+    expect(label.length, 'key: ' + label).toBeLessThanOrEqual(60);
+    expect(label).toMatch(/flight|airline|airport|getting here/i);
+    expect(label).toBe('Book with the airline directly if you can');
     await press(go, vp);
     await page.waitForTimeout(1200);
     // the screen the step is about: the flights surface on Getting here
@@ -121,10 +130,20 @@ for (const vp of VIEWPORTS)
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
     await ctx.close();
   });
+test('a trip with no stay asks for the stay first, ahead of the flights step', async ({ browser }) => {
+  test.setTimeout(90_000);
+  const vp = VIEWPORTS[1];
+  const { ctx, page } = await boot(browser, vp, CANCUN_NO_STAY, CANCUN_NOW);
+  await goPlace(page, 'next');
+  // Its ask is the question (the step is "Your stay", owner 12/22/2026), and it is no checklist step, so it has no "Mark done".
+  await expect(heroTitle(page), 'the stay is asked first (owner 12/22/2026)').toHaveText('Where are you staying?');
+  await expect(page.locator('article.hero-card [data-mark-step-done]')).toHaveCount(0);
+  await ctx.close();
+});
 for (const vp of VIEWPORTS.slice(0, 2))
   test(`"Mark done" on the hero marks the step it shows and no other, ${vp.name}`, async ({ browser }) => {
     test.setTimeout(90_000);
-    const { ctx, page } = await boot(browser, vp, CANCUN, '2027-04-20T10:00:00');
+    const { ctx, page } = await boot(browser, vp, CANCUN, CANCUN_NOW);
     await goPlace(page, 'next');
     const card = page.locator('article.hero-card').first();
     await press(card.locator('[data-mark-step-done]'), vp);
@@ -140,14 +159,14 @@ const TILE_HEADING = { venue: /Where you.re going|^Venue$/, guests: /Who.s going
 for (const vp of VIEWPORTS)
   test(`every Your-plan tile opens the screen it names, ${vp.name}`, async ({ browser }) => {
     test.setTimeout(240_000);
-    let { ctx, page } = await boot(browser, vp, CANCUN, '2027-04-20T10:00:00');
+    let { ctx, page } = await boot(browser, vp, CANCUN_NO_STAY, '2027-04-20T10:00:00');
     await goPlace(page, 'plan');
     const keys = await page.locator('[data-your-plan] [data-yp-section]:visible').evaluateAll((e) => [...new Set(e.map((x) => x.getAttribute('data-yp-section')))]);
     expect(keys.length, 'tiles found').toBeGreaterThanOrEqual(10);
     const wrong = [];
     for (const k of keys) {
       // a part page on a narrow layout takes the tab bar away, so each tile starts from a fresh load of the same plan
-      await ctx.close(); ({ ctx, page } = await boot(browser, vp, CANCUN, '2027-04-20T10:00:00'));
+      await ctx.close(); ({ ctx, page } = await boot(browser, vp, CANCUN_NO_STAY, '2027-04-20T10:00:00'));
       await goPlace(page, 'plan');
       const tile = page.locator('[data-your-plan] [data-yp-section="' + k + '"]:visible').first();
       const text = (await tile.innerText()).replace(/\s+/g, ' ').trim();
@@ -175,8 +194,8 @@ for (const [from, to] of [[IPAD_P, IPAD_L], [IPAD_L, IPAD_P]])
     const sel = 'input[aria-label="Number of guests"]';
     expect(owed(await measureLanding(page, sel), from), 'before rotating').toEqual([]);
     await page.keyboard.type('42');
-    // the screen the field lives on: the headings inside its own page or sheet (a rail heading that one layout shows and another hides is not a different screen)
-    const title = () => page.evaluate((q) => { const box = document.querySelector(q).closest('[role="dialog"], .gk-v2, [data-guests-kit]') || document.body; return [...box.querySelectorAll('h1,h2,#sheet-title')].filter((e) => e.getClientRects().length).map((e) => e.textContent.trim()).join('|'); }, sel);
+    // the screen the field lives on: the headings inside its own page or sheet (a rail heading that one layout shows and another hides is not a different screen, nor is the screen name beside the sidebar, owner 12/18/2026)
+    const title = () => page.evaluate((q) => { const box = document.querySelector(q).closest('[role="dialog"], .gk-v2, [data-guests-kit]') || document.body; return [...box.querySelectorAll('h1,h2,#sheet-title')].filter((e) => e.getClientRects().length && !e.matches('[data-screen-name]')).map((e) => e.textContent.trim()).join('|'); }, sel);
     const t0 = await title();
     for (const vp of [to, from]) {
       await rotate(page, vp);
@@ -195,12 +214,10 @@ for (const [from, to] of [[IPAD_P, IPAD_L], [IPAD_L, IPAD_P]])
     expect(owed(await measureLanding(page, 'button[aria-label^="Budget $"]'), { ...to, touch: true }), 'a CTA tapped right after rotating').toEqual([]);
     await ctx.close();
   });
-// OWNER ITEM: five plan parts have a tile at phone and iPad-portrait width and no door at all at iPad-landscape width (rail has Next step, Your plan, The Day, After, Feeling stuck?, Settings). Expected to FAIL until the owner decides where they live.
-const WIDE_GAP = ['meaning', 'family', 'cohosts', 'ask', 'pass'];
+// Five plan parts once had no door at all at iPad-landscape width; all have a tile there now, so this is a plain check.
 test('OWNER ITEM: every plan part is reachable at iPad landscape width', async ({ browser }) => {
-  test.fail();
   test.setTimeout(90_000);
-  const { ctx, page } = await boot(browser, IPAD_P, CANCUN, '2027-04-20T10:00:00');
+  const { ctx, page } = await boot(browser, IPAD_P, CANCUN_NO_STAY, '2027-04-20T10:00:00');
   await goPlace(page, 'plan');
   const all = await page.locator('[data-your-plan] [data-yp-section]:visible').evaluateAll((e) => e.map((x) => [x.getAttribute('data-yp-section'), x.innerText.split('\n')[0].trim()]));
   await page.setViewportSize({ width: IPAD_L.w, height: IPAD_L.h }); await page.waitForTimeout(900);
@@ -213,20 +230,21 @@ test('OWNER ITEM: every plan part is reachable at iPad landscape width', async (
 for (const [from, to] of [[IPAD_P, IPAD_L], [IPAD_L, IPAD_P]])
   test(`rotation: the hero stays where it was, ${from.name} -> ${to.name} -> back`, async ({ browser }) => {
     test.setTimeout(240_000);
-    const { ctx, page } = await boot(browser, from, CANCUN, '2027-04-20T10:00:00');
+    const { ctx, page } = await boot(browser, from, CANCUN, CANCUN_NOW);
     await goPlace(page, 'next');
-    const card = page.locator('article.hero-card').first();
-    const head = (await card.locator('h3').first().innerText()).trim();
+    const head = (await heroTitle(page).innerText()).trim();
+    const key = (await heroKey(page).innerText()).trim();
     for (const vp of [to, from]) {
       await rotate(page, vp);
-      await expect(card.locator('h3').first(), 'the hero card after rotating to ' + vp.name).toBeVisible();
-      expect((await card.locator('h3').first().innerText()).trim()).toBe(head);
-      const b = await card.locator('.cta').first().boundingBox();
+      await expect(heroTitle(page), 'the hero card after rotating to ' + vp.name).toBeVisible();
+      expect((await heroTitle(page).innerText()).trim()).toBe(head);
+      expect((await heroKey(page).innerText()).trim(), 'the lit key after rotating to ' + vp.name).toBe(key);
+      const b = await heroKey(page).boundingBox();
       expect(b && b.height, 'CTA tap height at ' + vp.name).toBeGreaterThanOrEqual(44);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'horizontal overflow at ' + vp.name).toBe(true);
     }
     await rotate(page, to);
-    await press(card.locator('.cta').first(), to);   // pressed right after rotating
+    await press(heroKey(page), to);   // pressed right after rotating
     await page.waitForTimeout(1200);
     await expect(page.locator('h1, h2, #sheet-title').filter({ hasText: /Getting here/ }).first()).toBeVisible();
     await page.keyboard.press('Escape'); await page.waitForTimeout(400);
@@ -236,11 +254,13 @@ for (const [from, to] of [[IPAD_P, IPAD_L], [IPAD_L, IPAD_P]])
 for (const [from, to] of [[IPAD_P, IPAD_L], [IPAD_L, IPAD_P]])
   test(`rotation: the plan parts stay reachable, ${from.name} -> ${to.name} -> back`, async ({ browser }) => {
     test.setTimeout(120_000);
-    const { ctx, page } = await boot(browser, from, CANCUN, '2027-04-20T10:00:00');
+    const { ctx, page } = await boot(browser, from, CANCUN_NO_STAY, '2027-04-20T10:00:00');
     await goPlace(page, 'plan');
+    // Upright, five parts wait behind "More" (owner 12/15/2026): open it, then every part has a tile.
+    const more = async () => { const m = page.locator('[data-yp-more]:visible').first(); if (await m.count() && await m.getAttribute('aria-expanded') !== 'true') { await m.click(); await page.waitForTimeout(500); } };
     // The layout regime decides WHERE a plan part lives, never WHETHER it can be reached: a tile the grid drops at the wide size must be a row in the side rail.
     const seen = new Map();
-    const tilesNow = async () => { const t = await page.locator('[data-your-plan] [data-yp-section]:visible').evaluateAll((e) => e.map((x) => [x.getAttribute('data-yp-section'), x.innerText.split('\n')[0].trim()])); t.forEach(([k, l]) => seen.set(k, l)); return t.map(([k]) => k); };
+    const tilesNow = async () => { await more(); const t = await page.locator('[data-your-plan] [data-yp-section]:visible').evaluateAll((e) => e.map((x) => [x.getAttribute('data-yp-section'), x.innerText.split('\n')[0].trim()])); t.forEach(([k, l]) => seen.set(k, l)); return t.map(([k]) => k); };
     await tilesNow();
     for (const vp of [to, from]) {   // a real change each time: resizing to the size the page already has was followed by a stalled resize in every run that did it (see above)
       await rotate(page, vp);
@@ -251,7 +271,7 @@ for (const [from, to] of [[IPAD_P, IPAD_L], [IPAD_L, IPAD_P]])
       const stranded = lost.filter((k) => !(rail.includes(String(seen.get(k)).toLowerCase()) || (k === 'settings' && rail.includes('settings'))));
       const shut = page.locator('[data-shell-close]'); if (await shut.count()) { await shut.click(); await page.waitForTimeout(400); }
       console.log('TILES', vp.name, 'in the grid', now.length, 'moved to the rail', lost.length, 'stranded', JSON.stringify(stranded));
-      expect(stranded.filter((k) => !WIDE_GAP.includes(k)), 'plan parts with no tile and no rail row at ' + vp.name).toEqual([]);   // the five in WIDE_GAP are the OWNER ITEM below
+      expect(stranded, 'plan parts with no tile and no rail row at ' + vp.name).toEqual([]);
     }
     await ctx.close();
   });

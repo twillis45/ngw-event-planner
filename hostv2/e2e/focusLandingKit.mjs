@@ -1,5 +1,5 @@
 // Shared by everyCtaLandsOnItsFieldWithTheHalo: seeds a plan, and measures a landing in the page with computed styles and geometry only
-// (never a screenshot). The halo is the app's one focus ring: 2px in --neu-c-accent (neu-fields.css header), drawn as an outline or a
+// (never a screenshot). The halo is the app's one focus ring: 2px in --neu-c-focus-ring, the one ring token (the accent blue, owner 12/28/2026), drawn as an outline or a
 // 0-blur spread shadow on the element or on its well wrapper (the wrapper's :focus-within).
 export const seedPlan = async (page, ev, clockIso, theme = 'dark') => {
   if (clockIso) await page.clock.setFixedTime(new Date(clockIso));
@@ -20,7 +20,7 @@ export const measureLanding = (page, sel) => page.evaluate((sel) => {
   const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
   const host = document.querySelector('[data-neu]') || document.body;
   const tokenColor = (name) => { const d = document.createElement('div'); d.style.cssText = 'position:fixed;left:-99px;top:0;color:var(' + name + ')'; host.appendChild(d); const c = getComputedStyle(d).color; d.remove(); return c; };
-  const accent = tokenColor('--neu-c-accent');
+  const accent = tokenColor('--neu-c-focus-ring');
   const el = [...document.querySelectorAll(sel)].find((e) => e.getClientRects().length && !e.closest('[inert]')) || null;
   const out = { sel, exists: !!el, visible: false, inViewport: false, uncovered: false, focused: false, focusIn: '', halo: null, hit: '', rect: null, active: '' };
   const a = document.activeElement;
