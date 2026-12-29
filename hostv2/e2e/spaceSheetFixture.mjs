@@ -34,6 +34,8 @@ export const openGear = async (page) => {
   const view = page.locator('[data-view="space"]');
   await view.waitFor({ state: 'visible', timeout: 8000 });
   await page.waitForTimeout(700);
+  await expect(page.locator('[data-parts-kit="space"]')).toHaveCount(1);   // the page is up before anything is called absent
+  await expect(view.locator('[data-space-dates], [data-space-days]')).toHaveCount(0);
   await expect(view.locator('input[type="date"], .day-crud'), 'Gear holds no dates or days editor').toHaveCount(0);
   return view;
 };

@@ -9,7 +9,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const SRC = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'src');
-const FIELDS = ['Helper supplying this', 'Borrowed from whom', 'Day-of contact name vendors see', 'Add someone to the split', 'Their name', 'Who is helping', 'Who is bringing it', 'Who\'s bringing it'];
+// 'Helper supplying this' was the Space sheet's field; on Gear it is "Who’s got it" (12/28/2026). The old name stays banned as a raw input.
+const RETIRED = ['Helper supplying this'];
+const FIELDS = [...RETIRED, 'Who’s got it', 'Borrowed from whom', 'Day-of contact name vendors see', 'Add someone to the split', 'Their name', 'Who is helping', 'Who is bringing it', 'Who\'s bringing it'];
 const files = fs.readdirSync(SRC, { recursive: true }).filter((f) => f.endsWith('.jsx') && f !== 'BringerPicker.jsx');
 // each raw <input …/> as written (braces may hold ">" so the tag is read to its closing "/>")
 const inputs = files.flatMap((f) => (fs.readFileSync(path.join(SRC, f), 'utf8').match(/<input\b[\s\S]*?\/>/g) || []).map((tag) => ({ f, tag })));
@@ -19,7 +21,7 @@ describe('a person\'s name comes from the one picker', () => {
     expect(inputs.length).toBeGreaterThan(50);
     const all = files.map((f) => fs.readFileSync(path.join(SRC, f), 'utf8')).join('\n');
     const uses = (all.match(/<BringerPicker\b[\s\S]*?\/>/g) || []).join('\n');
-    for (const n of FIELDS.filter((n) => !/bringing/.test(n))) expect(uses, n).toContain(n);
+    for (const n of FIELDS.filter((n) => !/bringing/.test(n) && !RETIRED.includes(n))) expect(uses, n).toContain(n);
   });
   it('no raw input takes one of those names', () => {
     const raw = inputs.filter(({ tag }) => FIELDS.some((n) => tag.includes('aria-label="' + n)) || /aria-label="[^"]*(helper name|from whom)/i.test(tag))
