@@ -478,7 +478,7 @@ import { COUNT_LABELS } from '@app/lib/itemCounts';
 import { perHead, perHeadBasis } from '@app/lib/perHead';
 import { budgetChoices, suggestedBudget } from '@app/lib/budgetChoices';
 import { datePremiumLine } from '@app/lib/estimatorFactors';
-import { listTotal, allInTotal, perHeadLine } from '@app/lib/planCosts';
+import { listTotal, allInTotal, perHeadLine, foodTotalReading, costRowIsEstimate, paidRowWords } from '@app/lib/planCosts';
 import { landingStage } from '@app/lib/landingStage';
 import { checklistPhases, upNextStep, stepWhen, stepDateText, keepDinnerTogether } from '@app/lib/checklistPhases';
 import { planPartsProgress, planPartsLine, planPartsCount, planPartsOpenName, planPartsWord, PLAN_PANEL_COPY } from '@app/lib/planProgress';
@@ -600,6 +600,9 @@ import { focusKeepScroll } from './focusKeepScroll.js';
 
 
 const fmt = formatCurrency;
+// The underlined text link under the food figure ("What's in the estimate", "Also to borrow or rent"). A 44px target (W7 a11y, owner OK 12/3/2026; it was 118x14).
+const FOOD_HERO_LINK = { font: 'inherit', fontSize: 'var(--t-caption-min)', fontWeight: 600, color: 'var(--steel-soft)', background: 'none', border: 'none', padding: 0,
+  display: 'inline-flex', alignItems: 'center', minHeight: 44, cursor: 'pointer', textDecoration: 'underline', textUnderlineOffset: '3px' };
 
 const REDUCE_MOTION = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -9604,32 +9607,6 @@ export default function HostShellV2() {
     }, 120);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [bringFocus]);
-  // ── THE DINNER INSIDE THE TRIP (owner decision 11/21/2026, "B with A's money") ──
-  // One read of the trip's food for every surface: the board card, the dinner
-  // sheet, Your days, the Spread and Your money. The money is ONE calculation
-  // (lib/tripFood.tripFoodMoney); the celebration layer is priced by the very
-  // number the Spread shows, so the two can never disagree.
-  const trip = useMemo(() => {
-    try {
-      if (!tripIsMultiDay(event)) return null;
-      const cel = celebrationApplies(event);
-      const est = foodPlan && foodPlan.hasRealCount
-        // The Spread's own "all in" (lib/planCosts), seating gear included, so
-        // the celebration layer and the Spread's hero stay one number.
-        ? (({ low, high }) => ({ low, high }))(allInTotal(foodPlan, capacity))
-        : null;
-      return {
-        cel,
-        days: tripDays(event),
-        night: celebrationNight(event),
-        title: cel ? celebrationTitle(event) : null,
-        place: cel ? celebrationPlace(event) : null,
-        parts: cel ? dinnerParts(event) : [],
-        meals: aroundMeals(event, { celebration: cel }),
-        tripMoney: tripFoodMoney(event, { foodEstimate: est }),
-      };
-    } catch (_e) { return null; }
-  }, [event, foodPlan, capacity]);
   const tripMealsNow = (event.tripMeals && typeof event.tripMeals === 'object') ? event.tripMeals : {};
   const pickDinnerNight = (d) => patchEvent(
     { celebration: { ...((event.celebration && typeof event.celebration === 'object') ? event.celebration : {}), night: d.iso } },
@@ -9663,7 +9640,7 @@ export default function HostShellV2() {
         <div className="fstat-list" style={{ marginTop: 'var(--sp-3)' }}>
           {trip.cel && mo.celebration && (
             <button type="button" className="fstat" data-layer="celebration" onClick={() => setSheet({ kind: 'celebration' })}>
-              <span className="fstat-l">The celebration<span className="trip-part-sub">{mo.celebration.title} · {mo.celebration.basis === 'restaurant' ? 'the restaurant’s rate, before drinks, tax and tip' : mo.celebration.needs === 'priceSource' ? 'no shopping list on this stay to price it' : 'this spread’s estimate · all in'}</span></span>
+              <span className="fstat-l">The celebration<span className="trip-part-sub">{mo.celebration.title} · {mo.celebration.basis === 'restaurant' ? 'the restaurant’s rate, before drinks, tax and tip' : mo.celebration.needs === 'priceSource' ? 'no shopping list on this stay to price it' : foodTotal && foodTotal.state === 'paid' ? 'from your shopping list' : 'this spread’s estimate'}</span></span>
               <RowValue status="open" chev>{mo.celebration.low != null ? money(mo.celebration.low, mo.celebration.high) : mo.celebration.needs === 'priceSource' ? 'needs a price source' : 'needs a guest count'}</RowValue>
             </button>
           )}
@@ -9934,6 +9911,38 @@ export default function HostShellV2() {
   const shopStoreTotals = useMemo(() => (shopPlan && priceIdx && priceIdx.size
     ? storeTotalsOf(shopPlan.list || [], (it) => layerForLine({ purchase: it, geoBasis: it.geoBasis, storeIndex: priceIdx }))
     : {}), [shopPlan, priceIdx]);
+  // THE FOOD TOTAL, READ ONCE (owner-approved mock-up, 12/29/2026): the sheet's headline, the Food page's hero and the trip's dinner.
+  const foodTotal = useMemo(() => {
+    if (!foodPlan || !foodPlan.hasRealCount) return null;
+    try { return foodTotalReading({ event, foodPlan, capacity, allIn: allInTotal(foodPlan, capacity), plan: shopPlan, storeTotals: shopStoreTotals, fmt }); } catch { return null; }
+  }, [event, foodPlan, capacity, shopPlan, shopStoreTotals]);
+  // "Also to borrow or rent" opens What to bring, from the sheet and from the Food page.
+  const openWhatToBring = (from) => { setSheet({ kind: 'space', legacy: true, focus: 'bring', from }); focusLanding(['[data-space-bring]']); };
+  // ── THE DINNER INSIDE THE TRIP (owner decision 11/21/2026, "B with A's money") ──
+  // One read of the trip's food for every surface: the board card, the dinner
+  // sheet, Your days, the Spread and Your money. The money is ONE calculation
+  // (lib/tripFood.tripFoodMoney); the celebration layer is priced by the very
+  // number the Spread shows (foodTotal), so the two can never disagree.
+  const trip = useMemo(() => {
+    try {
+      if (!tripIsMultiDay(event)) return null;
+      const cel = celebrationApplies(event);
+      const est = foodTotal
+        // The Spread's own headline (lib/planCosts foodTotalReading): the shopping list only, no gear.
+        ? { low: foodTotal.low, high: foodTotal.high }
+        : null;
+      return {
+        cel,
+        days: tripDays(event),
+        night: celebrationNight(event),
+        title: cel ? celebrationTitle(event) : null,
+        place: cel ? celebrationPlace(event) : null,
+        parts: cel ? dinnerParts(event) : [],
+        meals: aroundMeals(event, { celebration: cel }),
+        tripMoney: tripFoodMoney(event, { foodEstimate: est }),
+      };
+    } catch (_e) { return null; }
+  }, [event, foodPlan, foodTotal]);
   // A STORE THAT SELLS NO ALCOHOL (owner, 11/24/2026). The picked store priced
   // groceries and no alcohol line, so the bar fell back to its averages; the
   // Shop list says why once, above the drinks. Same rows as the coverage count.
@@ -9993,7 +10002,7 @@ export default function HostShellV2() {
           // "$8.47 paid · about $136 still estimated". Paid is only what she
           // typed; everything else counts by the price rule (a computable store
           // total, else the estimate). With everything bought it takes two
-          // lines: "… estimated / plan $166". lib/shoppingPriceRule shoppingBar.
+          // lines: "… estimated / our estimate: $166". lib/shoppingPriceRule shoppingBar.
           const b = shoppingBar(event, shopPlan, shopStoreTotals);
           const est = Math.round(b.estimated);
           const paidPart = b.paid > 0 ? `${fmt(b.paid)} paid` : '';
@@ -10002,7 +10011,7 @@ export default function HostShellV2() {
           return (
             <span className={'ftotal-r' + (b.allBought ? ' two' : '')} data-shop-bar>
               <span className="ft-a">{line1}</span>
-              {b.allBought ? <span className="ft-b">plan {fmt(Math.round(b.plan))}</span> : null}
+              {b.allBought ? <span className="ft-b">our estimate: {fmt(Math.round(b.plan))}</span> : null}
             </span>
           );
         })()
@@ -18522,7 +18531,7 @@ export default function HostShellV2() {
             cardOwnsAction={!!besideTask}
             // Under a card (below 1024) the page is out of reach, so the shell keeps the line.
             status={toastMsg && !partsUnder ? { msg: toastMsg, ok: toastTone === 'ok', action: toastAction ? (toastAction.label || 'Undo') : null, onAction: runToastAction, dismiss: toastMeta.dismiss ? dismissReplyNotice : null } : null}
-            foodPlan={foodPlan} noKitchen={noKitchen} capacity={capacity} spend={spend}
+            foodPlan={foodPlan} noKitchen={noKitchen} capacity={capacity} spend={spend} shop={{ plan: shopPlan, storeTotals: shopStoreTotals }}
             engine={engineFor(partPage)}
             costRows={hostRows.map(r => ({ ...r, go: r.kind === 'budget' ? pay(r.budgetRowIds[0]) : r.kind === 'vendors' ? legacy('vendors', { focus: r.vendorIds.length === 1 ? r.vendorIds[0] : null }) : r.kind === 'space' ? over({ kind: 'space' }) : legacy('budget') }))}
             calls={{ board: decisionBoard, ordered: callsOrdered, ndFor: playbookDecisionND }}
@@ -18537,10 +18546,11 @@ export default function HostShellV2() {
             heroes={{
               food: noKitchen ? { label: 'Food for the trip', figure: noKitchenWords(event).figure }
                 : (foodPlan && foodPlan.hasRealCount) ? (() => { try {
-                  const t = allInTotal(foodPlan, capacity);
+                  const t = foodTotal; if (!t) return null;
                   // A trip's food reads one way everywhere: with nothing priced, the hero says what "Food across the trip" says (tripFoodReading: not set), and "not set" is a row's word, so the hero prints no figure at all (owner 12/16/2026: a bare dash reads like a divider rule), never a $0 nobody entered.
-                  if (!(t.high > 0) && trip && tripFoodReading(event, trip.tripMoney).kind === 'notSet') return null;
-                  return { figure: moneyRange(t.low, t.high, fmt) };
+                  // With only gear to price, the gear has its own line and the headline prints no $0.
+                  if (!(t.high > 0) && (t.gear || (trip && tripFoodReading(event, trip.tripMoney).kind === 'notSet'))) return null;
+                  return { figure: t.figure, done: t.done };
                 } catch { return null; } })()
                 : null,
               money: (() => {
@@ -18571,6 +18581,7 @@ export default function HostShellV2() {
               choices: () => { setFoodSect(m => ({ ...m, choices: true })); legacy('food')(); [150, 450, 900, 1400].forEach((ms) => setTimeout(() => { try { const el = [...document.querySelectorAll('.sheet-body .sect-h')].find((h) => /^Your choices/.test(h.textContent || '')); if (el) el.scrollIntoView({ block: 'start' }); } catch { /* the sheet is still the right landing */ } }, ms)); },
               diet: over({ kind: 'food', focus: 'diet' }),
               bring: legacy('bringing'),
+              gear: () => openWhatToBring(here),
               bringDish: (id) => legacy('bringing', { focus: id })(),
               add: () => { setFoodAddOpen(true); legacy('food')(); },
               sourcing: () => { setFoodSect(m => ({ ...m, sourced: true })); legacy('food')(); },
@@ -26119,24 +26130,17 @@ export default function HostShellV2() {
                         priced, low and high meet; a range of one number is said as that number. */}
                     <BigValue style={{ fontVariantNumeric: 'tabular-nums', ...(done ? { color: 'var(--ok)' } : null) }}
                       valueProps={done ? { 'data-neu-done': '' } : undefined}>
-                      {(() => { const at = allInTotal(foodPlan, capacity); return fmt(at.low) === fmt(at.high) ? fmt(at.low) : fmt(at.low) + '–' + fmt(at.high); })()}
+                      {foodTotal && foodTotal.figure}
                     </BigValue>
-                    {/* ── "ALL IN" HAS TO BE ALL IN (2026-10-06) ──────────────
-                        The headline above sums food AND supplies; this line used
-                        to print `perGuestLow/High`, which `isFood` filters to
-                        food only. So the screen said "all in · $17–$39 a head ·
-                        30 guests" under a printed $535–$1,320, and a host who
-                        took the invitation to multiply came out at $1,170 — 13%
-                        short at the top, with the gap exactly equal to supplies,
-                        on the one screen whose job is the grocery number.
-                        The food-only pair is NOT widened: the money row below
-                        prints it against the food-only subtotal and reconciles
-                        there. The engine gained an all-in pair instead and this
-                        line reads that. */}
-                    <Grounding gap={ASK_RHYTHM.valueToWhy}>
-                      {/* "All in" counts the seating sheet's gear too (lib/planCosts), as Your money does. */}
-                      estimate, all in · {perHeadLine(allInTotal(foodPlan, capacity).low, allInTotal(foodPlan, capacity).high, event, fmt)}{allInTotal(foodPlan, capacity).gearHigh > 0 ? ' · seating & gear included' : ''}
-                    </Grounding>
+                    {/* THE SENTENCE MATCHES THE FIGURE (owner-approved mock-up, 12/29/2026): the list only, and what kind of number
+                        it is. lib/planCosts foodTotalReading, the Food page's words too. */}
+                    <Grounding gap={ASK_RHYTHM.valueToWhy}>{foodTotal && foodTotal.sentence}</Grounding>
+                    {/* GEAR IS ITS OWN LINE, not in the figure above, while any is still to be borrowed or rented. */}
+                    {foodTotal && foodTotal.gear ? (
+                      <div style={{ margin: 'var(--sp-3) 0 0' }}>
+                        <button type="button" className="tap-44" onClick={() => openWhatToBring(sheet)} style={FOOD_HERO_LINK}>{foodTotal.gear.words}</button>
+                      </div>
+                    ) : null}
                     {/* BOTH MONEY TRUTHS, NEITHER PRETENDING TO BE THE OTHER.
                         Host ruling 2026-09-24 ("do one of each") after the review
                         board split: three seats held that a precise number for the
@@ -26149,7 +26153,7 @@ export default function HostShellV2() {
                         `storeSum` counts ONLY the lines the unit map resolved to a
                         real total — a shelf price the plan's units cannot be
                         reconciled against contributes nothing. */}
-                    {priceCoverage.storeTotal > 0 ? (
+                    {priceCoverage.storeTotal > 0 && !(foodTotal && foodTotal.state === 'paid') ? (
                       <Grounding gap={3}>
                         <b style={{ fontWeight: 600, color: 'var(--ink)' }}>{fmt(priceCoverage.storeSum)}</b>
                         {` of it priced at your store · ${priceCoverage.storeTotal} of ${priceCoverage.total} line${priceCoverage.total === 1 ? '' : 's'}`}
@@ -26193,7 +26197,8 @@ export default function HostShellV2() {
                     decision the sheet exists for (UX_04: figures never above the
                     ask). Content is byte-identical and still on the same screen;
                     only its type size changed. It is a tally, not a headline. */}
-                {(() => {
+                {/* Everything paid: there is no estimate left to open. */}
+                {foodTotal && foodTotal.state === 'paid' ? null : (() => {
                   const { counts, answered } = mealTally(event);  // lib/dietRows, the one tally
                   // Stable order: the invite's own meal choices first, then any
                   // free-text meals a CSV brought in.
@@ -26242,11 +26247,7 @@ export default function HostShellV2() {
                           lives in that row (owner, 11/24/2026), from mealTally. */}
                       <button type="button" className="tap-44" onClick={() => setEstOpen(o => !o)}
                         aria-expanded={estOpen}
-                        style={{ font: 'inherit', fontSize: 'var(--t-caption-min)', fontWeight: 600,
-                          color: 'var(--steel-soft)', background: 'none', border: 'none', padding: 0,
-                          /* A 44px target (W7 a11y, owner OK 12/3/2026; it was 118x14). */
-                          display: 'inline-flex', alignItems: 'center', minHeight: 44,
-                          cursor: 'pointer', textDecoration: 'underline', textUnderlineOffset: '3px' }}>
+                        style={FOOD_HERO_LINK}>
                         {estOpen ? 'Hide what’s in the estimate' : 'What’s in the estimate'}
                       </button>
                     </div>
@@ -26303,78 +26304,81 @@ export default function HostShellV2() {
                         stay behind the door — nothing asserts those, and they are
                         reference, not a qualifier on the number above them.
                         Resting state is still two lines instead of four. */}
-                    <p className="grounding" style={{ margin: 'var(--sp-3) 0 0', paddingTop: 'var(--sp-2)', borderTop: '1px solid var(--line-soft)', fontSize: 'var(--t-caption-min)', color: 'var(--faint)' }}>
-                      {/* The vintage suffix is the NATIONAL branch's stamp. When a
-                          regional factor actually applied, geoPlanNote already ends
-                          in its own month ("· BLS Aug 2026") and appending this made
-                          the line state the month twice, in two formats, over two
-                          lines. One month, one format. */}
-                      {/* The vintage is ONE token typographically. Condensing the
-                          national sentence took this line from three wrapped lines
-                          to two, and the two-line version then broke between "Aug"
-                          and "2026", leaving the year alone on the last line — the
-                          same orphan the masthead was fixed for this morning.
-                          A character budget cannot prevent that: the break depends
-                          on the column width and on how long the month name is, so
-                          "Sept 2026" would reopen it at a width "Aug 2026" passes.
-                          A non-breaking space is width-independent and month-
-                          independent: the date either fits on the line or moves to
-                          the next one whole. */}
-                      {/* ── THE ASK IS A DOOR, NOT A SENTENCE (2026-09-27) ────
-                          The note ends "…· add your state for local prices" and
-                          there is no state field on this screen: the host has to
-                          leave, find the venue, and come back. That is the thing
-                          this app's own row-level-CTA rule refuses — name the
-                          act, then route to the exact field.
+                    {/* EVERYTHING PAID (owner, 12/29/2026): no regional note or price stamp; the span of days still qualifies the figure. */}
+                    {foodTotal && foodTotal.state === 'paid' ? (fSpan ? <Grounding gap={3}>{fSpan.text}</Grounding> : null) : (
+                      <p className="grounding" style={{ margin: 'var(--sp-3) 0 0', paddingTop: 'var(--sp-2)', borderTop: '1px solid var(--line-soft)', fontSize: 'var(--t-caption-min)', color: 'var(--faint)' }}>
+                        {/* The vintage suffix is the NATIONAL branch's stamp. When a
+                            regional factor actually applied, geoPlanNote already ends
+                            in its own month ("· BLS Aug 2026") and appending this made
+                            the line state the month twice, in two formats, over two
+                            lines. One month, one format. */}
+                        {/* The vintage is ONE token typographically. Condensing the
+                            national sentence took this line from three wrapped lines
+                            to two, and the two-line version then broke between "Aug"
+                            and "2026", leaving the year alone on the last line — the
+                            same orphan the masthead was fixed for this morning.
+                            A character budget cannot prevent that: the break depends
+                            on the column width and on how long the month name is, so
+                            "Sept 2026" would reopen it at a width "Aug 2026" passes.
+                            A non-breaking space is width-independent and month-
+                            independent: the date either fits on the line or moves to
+                            the next one whole. */}
+                        {/* ── THE ASK IS A DOOR, NOT A SENTENCE (2026-09-27) ────
+                            The note ends "…· add your state for local prices" and
+                            there is no state field on this screen: the host has to
+                            leave, find the venue, and come back. That is the thing
+                            this app's own row-level-CTA rule refuses — name the
+                            act, then route to the exact field.
 
-                          Split on ADD_STATE_NUDGE, the constant geoCostIndex
-                          exports and geoPlanNote composes WITH, so the producer
-                          and the renderer read one string and the copy cannot
-                          drift out from under the link. If the clause ever
-                          changes, the split simply stops matching and the
-                          sentence renders whole — it degrades to today's
-                          behaviour rather than to a broken fragment. */}
-                      {fSpan ? fSpan.text + ' · ' : ''}
-                      {(() => {
-                        const note = priceNote();
-                        const at = note.indexOf(ADD_STATE_NUDGE);
-                        if (at < 0) return note;
-                        return (
-                          <>
-                            {note.slice(0, at)}
-                            <button type="button" className="tap-44" onClick={() => setSheet({ kind: 'venue' })}
-                              style={{ font: 'inherit', color: 'var(--steel-soft)', background: 'none',
-                                border: 'none', padding: 0, cursor: 'pointer',
-                                textDecoration: 'underline', textUnderlineOffset: '2px' }}>
-                              {ADD_STATE_NUDGE}
-                            </button>
-                            {note.slice(at + ADD_STATE_NUDGE.length)}
-                          </>
-                        );
-                      })()}
-                      {/* TWO MONTHS, TWO CLAIMS — and this used to print only
-                          one of them. `priceContext.month` is the BLS Average
-                          Price index used to SCALE these prices for the region;
-                          `fVintage` is the oldest date on which the prices
-                          themselves were VERIFIED. Suppressing the second
-                          whenever the first exists (05759fc0, 2026-09-24) was
-                          harmless only while test events carried no state —
-                          f558376c made states actually apply on 2026-09-27 and
-                          the vintage vanished from every regional plan, leaving
-                          a freshness date sourced from the wrong thing.
-                          They both read "Aug 2026" today, which is exactly what
-                          made it invisible: the screen was unchanged and the
-                          claim underneath it was not. When BLS publishes
-                          September and the corpus still says August, a host
-                          would read a verification date no priced row supports.
-                          priceVintageIsDerived.spec.mjs caught it; 28 failures
-                          across 7 viewports. */}
-                      {fVintage ? ` · est. prices ${String(fVintage.label).replace(/ /g, '\u00A0')}` : ''}
-                      {/* …and ONCE, here, what the per-row marker means. The
-                          rows carry two words; this carries the sentence. Said
-                          in one place instead of sixteen. */}
-                      {foodPP.priceContext ? ' · “area average” means the region’s basket stood in — BLS publishes no price for that line itself' : ''}
-                    </p>
+                            Split on ADD_STATE_NUDGE, the constant geoCostIndex
+                            exports and geoPlanNote composes WITH, so the producer
+                            and the renderer read one string and the copy cannot
+                            drift out from under the link. If the clause ever
+                            changes, the split simply stops matching and the
+                            sentence renders whole — it degrades to today's
+                            behaviour rather than to a broken fragment. */}
+                        {fSpan ? fSpan.text + ' · ' : ''}
+                        {(() => {
+                          const note = priceNote();
+                          const at = note.indexOf(ADD_STATE_NUDGE);
+                          if (at < 0) return note;
+                          return (
+                            <>
+                              {note.slice(0, at)}
+                              <button type="button" className="tap-44" onClick={() => setSheet({ kind: 'venue' })}
+                                style={{ font: 'inherit', color: 'var(--steel-soft)', background: 'none',
+                                  border: 'none', padding: 0, cursor: 'pointer',
+                                  textDecoration: 'underline', textUnderlineOffset: '2px' }}>
+                                {ADD_STATE_NUDGE}
+                              </button>
+                              {note.slice(at + ADD_STATE_NUDGE.length)}
+                            </>
+                          );
+                        })()}
+                        {/* TWO MONTHS, TWO CLAIMS — and this used to print only
+                            one of them. `priceContext.month` is the BLS Average
+                            Price index used to SCALE these prices for the region;
+                            `fVintage` is the oldest date on which the prices
+                            themselves were VERIFIED. Suppressing the second
+                            whenever the first exists (05759fc0, 2026-09-24) was
+                            harmless only while test events carried no state —
+                            f558376c made states actually apply on 2026-09-27 and
+                            the vintage vanished from every regional plan, leaving
+                            a freshness date sourced from the wrong thing.
+                            They both read "Aug 2026" today, which is exactly what
+                            made it invisible: the screen was unchanged and the
+                            claim underneath it was not. When BLS publishes
+                            September and the corpus still says August, a host
+                            would read a verification date no priced row supports.
+                            priceVintageIsDerived.spec.mjs caught it; 28 failures
+                            across 7 viewports. */}
+                        {fVintage ? ` · est. prices ${String(fVintage.label).replace(/ /g, '\u00A0')}` : ''}
+                        {/* …and ONCE, here, what the per-row marker means. The
+                            rows carry two words; this carries the sentence. Said
+                            in one place instead of sixteen. */}
+                        {foodPP.priceContext ? ' · “area average” means the region’s basket stood in — BLS publishes no price for that line itself' : ''}
+                      </p>
+                    )}
                     {/* WHAT THE PRICES REST ON (owner rule, 11/22/2026): how many
                         are estimates with no source yet, and each pick priced as
                         another until a source exists. lib/priceBasis — the same
@@ -30426,7 +30430,7 @@ export default function HostShellV2() {
                               onClick={r.go} aria-label={'Open ' + r.label}>
                               <div className="line" style={{ padding: '0 0 5px' }}>
                                 <span>{r.label} <Glyph name="chevron" size={12} className="chev" style={{ position: 'static', color: 'var(--faint)' }} /></span>
-                                <span className="amt">{formatMoney(r.est, { estimate: r.source === 'estimate' && !['crabs', 'lodging'].includes(r.kind) })}{r.source === 'estimate' && !['crabs', 'lodging'].includes(r.kind) ? ' est.' : ''} <span className="of">{r.source === 'vendor' ? 'Booked price' : r.source === 'budget' ? 'Added by you' : ['crabs', 'lodging'].includes(r.kind) ? 'Your price' : r.fromList ? 'From your shopping list' : ''}</span></span>
+                                <span className="amt">{formatMoney(r.est, { estimate: costRowIsEstimate(r) })}{costRowIsEstimate(r) ? ' est.' : ''} <span className="of">{paidRowWords(r) || (r.source === 'vendor' ? 'Booked price' : r.source === 'budget' ? 'Added by you' : ['crabs', 'lodging'].includes(r.kind) ? 'Your price' : r.fromList ? 'From your shopping list' : '')}</span></span>
                               </div>
                               {/* The 4% floor keeps a small-but-real category findable. It must
                                   not apply to a category costing nothing: while the fill was

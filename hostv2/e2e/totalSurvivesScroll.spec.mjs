@@ -119,7 +119,7 @@ test('the estimate is still on the sheet, stated once', async ({ page }) => {
   await boot(page);
   const sheet = (await page.locator('.sheet').first().innerText()).replace(/\s+/g, ' ');
   expect(sheet).toMatch(/\$[\d,]+\s*[–-]\s*\$[\d,]+/);
-  expect(sheet).toMatch(/estimate, all in/i);
+  expect(sheet).toMatch(/estimate for your list/i);
   expect(sheet).not.toMatch(/NaN|undefined/);
 
   // ONCE, not twice: the bar must not have grown the number back.
