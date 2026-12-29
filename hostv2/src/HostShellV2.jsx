@@ -30238,7 +30238,7 @@ export default function HostShellV2() {
                         options={[...manualRows.map(r => r.category), ...hostRows.filter(c => !['Lodging', 'Crab order'].includes(c.label)).map(c => c.label)]}
                         value={payment.category} onPick={v => setPaymentEntry({ ...payment, category: v, error: '' })} /></label>}
                       {neuMode && <PayKeypad value={payment.amount} onChange={v => setPaymentEntry({ ...payment, amount: v, error: '' })} />}
-                      {!neuMode && <label>Payment amount<input className="field" style={{ minHeight: 'var(--tap-min)' }} aria-label="Payment amount" type="text" inputMode="decimal" autoComplete="off" required value={payment.amount} onChange={e => setPaymentEntry({ ...payment, amount: e.target.value, error: '' })} /></label>}
+                      {!neuMode && <label>Payment amount<input className="field" style={{ minHeight: 'var(--tap-min)' }} aria-label="Payment amount" type="number" min="0.01" step="0.01" required onKeyDown={e => { if (e.key === ',') { e.preventDefault(); toast(MONEY_HINT); } }} value={payment.amount} onChange={e => setPaymentEntry({ ...payment, amount: e.target.value, error: '' })} /></label>}
                       {payment.error && <p role="alert" className="grounding">{payment.error}</p>}
                       <div className="payform-acts">
                         <button className={neuMode ? 'mini neu-pay-go' : 'mini'} style={{ minHeight: 'var(--tap-min)' }} type="submit" disabled={neuMode && !(Number(payment.amount) > 0)}>Record payment</button>

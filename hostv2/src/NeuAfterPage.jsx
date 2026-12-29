@@ -221,7 +221,7 @@ function GiftFields({ x, writeGuest, toast }) {
 // received. "Mark all N thanked" does the whole list in ONE write, and the toast keeps its Undo. Guests who couldn't come are
 // tokens too in Gift mode (one tap, not a dropdown); a dropdown only takes over past eight, where a grid would be a wall.
 const MANY_ABSENT = 8;
-function ThanksStep({ event, fmt, writeGuest, writeGuests, setSheet }) {
+function ThanksStep({ event, fmt, writeGuest, writeGuests, setSheet, toast }) {
   const [mode, setMode] = useState('thanks');
   const [last, setLast] = useState(null);
   const [markedAll, setMarkedAll] = useState(false);
@@ -489,7 +489,7 @@ export default function NeuAfterPage(p) {
   const shown = cur === 'done' ? (steps[steps.length - 1] || {}).k : cur;
   const stepEl = (k) => (<>
     {k === 'turnout' && <TurnoutStep s={s} planned={guests || 0} record={recordTurnout} />}
-    {k === 'thanks' && <ThanksStep event={event} fmt={fmt} writeGuest={writeGuest} writeGuests={writeGuests} setSheet={setSheet} />}
+    {k === 'thanks' && <ThanksStep event={event} fmt={fmt} writeGuest={writeGuest} writeGuests={writeGuests} setSheet={setSheet} toast={toast} />}
     {k === 'recap' && <RecapStep event={event} profile={profile} isPast={isPast} patchEvent={patchEvent}
       recapDraft={recapDraft} setRecapDraft={setRecapDraft} albumDraft={albumDraft} setAlbumDraft={setAlbumDraft} />}
     {k === 'lesson' && <LessonStep event={event} lessonDraft={lessonDraft} setLessonDraft={setLessonDraft} saveLesson={saveLesson} />}
@@ -535,7 +535,7 @@ export default function NeuAfterPage(p) {
       {marks.length > 0 ? <NeuVenueKick steps={marks} label={label} /> : null}
       <div className="neu-af-body" ref={bodyRef}>
       {cur === 'turnout' && <TurnoutStep s={s} planned={guests || 0} record={recordTurnout} />}
-      {cur === 'thanks' && <ThanksStep event={event} fmt={fmt} writeGuest={writeGuest} writeGuests={writeGuests} setSheet={setSheet} />}
+      {cur === 'thanks' && <ThanksStep event={event} fmt={fmt} writeGuest={writeGuest} writeGuests={writeGuests} setSheet={setSheet} toast={toast} />}
       {cur === 'recap' && <RecapStep event={event} profile={profile} isPast={isPast} patchEvent={patchEvent}
         recapDraft={recapDraft} setRecapDraft={setRecapDraft} albumDraft={albumDraft} setAlbumDraft={setAlbumDraft} />}
       {cur === 'lesson' && <LessonStep event={event} lessonDraft={lessonDraft} setLessonDraft={setLessonDraft} saveLesson={saveLesson} />}
