@@ -172,21 +172,20 @@ const TOGGLES = {
   'FlightsCockpit.jsx t': 'native checkboxes on pasted fares (input type=checkbox), not chosen buttons',
   'FlightsCockpit.jsx picked': 'marked',
   'HostShellV2.jsx cur': 'pinning a decision to the top: one key per row, not a set of answers',
-  'HostShellV2.jsx p': 'marked',
   'HostShellV2.jsx pick': 'marked',
   'InviteV2.jsx p': 'the guest date poll: checkbox rows that already say "Tick every one that works"',
   'InviteV2.jsx s': 'marked',
   'LodgingCockpit.jsx on': 'marked',
   'LodgingCockpit.jsx pick': 'marked',
   'MustHaves.jsx on': 'marked',
-  'PartsKitV2.jsx l': 'marked',
 };
 // file -> [data-pick-many sites, places it says "Pick all that apply" (PICK_ALL)]. CompactOptions' line is handed in by
 // PairTravelers (allergies already say "Pick every one that applies"); the lodging compare chips are pick TWO, so "all that
-// apply" would be untrue there; MONEY_CUTS are drawn in NeuMoneySheets and handed their picks by HostShellV2.
+// apply" would be untrue there; MONEY_CUTS are drawn in NeuMoneySheets and handed their picks by HostShellV2. Money's two layouts draw one key (PartsKitV2 wayKey)
+// and each says it; its picks are the plan's skipped lines (owner 12/29), so no add-or-drop handler of their own.
 const SETS = {
   'CompactOptions.jsx': [1, 0], 'PairTravelers.jsx': [0, 1], 'HostShellV2.jsx': [4, 4], 'FlightsCockpit.jsx': [5, 4],
-  'LodgingCockpit.jsx': [5, 2], 'MustHaves.jsx': [2, 1], 'PartsKitV2.jsx': [2, 2], 'NeuMoneySheets.jsx': [1, 1], 'InviteV2.jsx': [1, 1],
+  'LodgingCockpit.jsx': [5, 2], 'MustHaves.jsx': [2, 1], 'PartsKitV2.jsx': [1, 2], 'NeuMoneySheets.jsx': [1, 1], 'InviteV2.jsx': [1, 1],
   // a guest's Allergies and Diet lists (one component, drawn for both)
   'guestsKit/GuestsPage.jsx': [1, 1],
 };
