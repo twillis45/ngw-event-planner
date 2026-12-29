@@ -14,6 +14,9 @@ test.use({ timezoneId: 'America/New_York', locale: 'en-US' });
 
 const SIZES = [['1440x900', DESKTOP, false], ['1180x820 iPad landscape', IPAD_L, true], ['820x1180 iPad portrait', IPAD_P, true], ['390x844 phone', PHONE, false]];
 const WIDE = (v) => v.w >= 720;
+// Beside the sidebar (1024px and up here) a part page draws no Back and no title row: the sidebar is the way out and names the part, and the ⋯ menu rides
+// the plates' first line (owner 12/18/2026). Without the sidebar (the upright iPad, the phone) Back and the name stand above the plate (owner 12/25/2026, option A).
+const RAIL = (v) => v.w >= 1024;
 const EXPIRED = { ...KEPT4[0], expiresAt: '2020-01-01T00:00:00Z' };
 const SCREENS = {
   Compare: { open: (page, v) => boot(page, { ...v, trip: withOptions(KEPT4) }), first: '[data-fare-row]' },
@@ -58,17 +61,22 @@ for (const [tag, v, touch] of SIZES) {
             expect(await page.locator('.parthero').innerText()).toMatch(/Booked so far\s+0 of 2/);
           });
 
-          test('Back, the step pill with its dots, and the menu share ONE row; no empty band under it', async ({ page }) => {
+          test('Back, the step pill with its dots, and the menu share ONE row; no empty band under it', async ({ page }) => {   // the title is the known-red id; beside the sidebar there is no Back (below)
             await s.open(page, v); const m = await read(page, s.first);
-            expect(m.stepsInRow, 'the step row is lifted into the Back row (the menu\'s row, ahead of the menu)').toBe(true);
-            expect(Math.abs(centerY(m.steps) - centerY(m.back)), 'the step row and Back are centered on one line').toBeLessThanOrEqual(4);
-            expect(Math.abs(centerY(m.more) - centerY(m.back)), 'the menu is on that line too').toBeLessThanOrEqual(4);
+            expect(m.stepsInRow, 'the step row is lifted into the menu\'s row, ahead of the menu').toBe(true);
+            if (RAIL(v)) {
+              await expect(page.locator('main.view > .navbar'), 'owner 12/18/2026: beside the sidebar the fare screen draws no Back').toBeHidden();
+              expect(Math.abs(centerY(m.more) - centerY(m.steps)), 'the step row and the menu are centered on one line').toBeLessThanOrEqual(4);
+            } else {
+              expect(Math.abs(centerY(m.steps) - centerY(m.back)), 'the step row and Back are centered on one line').toBeLessThanOrEqual(4);
+              expect(Math.abs(centerY(m.more) - centerY(m.back)), 'the menu is on that line too').toBeLessThanOrEqual(4);
+              expect(m.pill.x, 'the step pill starts after Back').toBeGreaterThanOrEqual(m.back.r);
+            }
             await expect(page.locator('main.view > .ltrow > .lt'), 'owner 12/27/2026: the fare screens hide "Bookings"').toBeHidden();
             await expect(page.locator('.neu-fl-step-n'), 'and keep the step count').toHaveText(name === 'Compare' ? '3 of 5' : '2 of 5'); await expect(page.locator('.neu-fl-step-n')).toBeVisible();
-            expect(m.pill.x, 'the step pill starts after Back').toBeGreaterThanOrEqual(m.back.r);
             expect(m.stepN.r, 'the step count ends before the menu').toBeLessThanOrEqual(m.more.x);
             const pad = await page.evaluate((upright) => parseFloat(getComputedStyle(document.querySelector(upright ? 'main.view' : '.partpage')).paddingTop), v.h === 1180);   // held upright the column's plate is the screen's scroller (owner 12/25/2026, option A), so the plate's inset is its padding, not the page's
-            expect(m.hero.y - Math.max(m.back.b, m.steps.b, m.more.b) - pad, 'the band between that row and the counter').toBeLessThanOrEqual(20);
+            expect(m.hero.y - Math.max(RAIL(v) ? 0 : m.back.b, m.steps.b, m.more.b) - pad, 'the band between that row and the counter').toBeLessThanOrEqual(20);
           });
         } else {
           test('the phone is the shell\'s own header: the counter is two lines, the step row is in the page, nothing folded', async ({ page }) => {
@@ -107,28 +115,47 @@ for (const [tag, v, touch] of SIZES) {
   });
 }
 
-// the counter and the header of every other part page are the shell's, unchanged: numbers measured on the unfixed code
-const OTHER = { 1440: { checklist: [75, '52px'], venue: [33, '30px'] }, 1180: { checklist: [75, '52px'], venue: [33, '30px'] }, 820: { checklist: [66, '44px'], venue: [33, '30px'] }, 390: { checklist: [66, '44px'], venue: [33, '30px'] } };
-const heroOf = (page) => page.evaluate(() => { const h = document.querySelector('.parthero'); const r = h.getBoundingClientRect(); const f = h.querySelector('.fig') || h;
-  return { view: document.querySelector('main.view').dataset.view, h: Math.round(r.height), dir: getComputedStyle(h).flexDirection, fig: getComputedStyle(f).fontSize, abs: (() => { const lt = document.querySelector('main.view > .ltrow'); return lt ? getComputedStyle(lt).position : 'static'; })() }; });
+// the counter and the header of every other part page are the shell's: the fold is for fare lists only (owner 12/14/2026: "fold only on flights")
+const FIG = { 1440: { checklist: '52px', venue: '30px' }, 1180: { checklist: '52px', venue: '30px' }, 820: { checklist: '44px', venue: '30px' }, 390: { checklist: '44px', venue: '30px' } };
+const heroOf = (page) => page.evaluate(() => {
+  const h = document.querySelector('.parthero'); const f = h.querySelector('.fig') || h; const l = h.querySelector('.lbl'); const view = document.querySelector('main.view');
+  const lt = document.querySelector('main.view > .ltrow'); const nb = document.querySelector('main.view > .navbar'); const lr = lt && lt.getBoundingClientRect();
+  return { view: view.dataset.view, dir: getComputedStyle(h).flexDirection, fig: getComputedStyle(f).fontSize, h: Math.round(h.getBoundingClientRect().height),
+    stacked: !l || l.getBoundingClientRect().bottom <= f.getBoundingClientRect().top + 1,   // label above figure: not folded to one line
+    back: !!nb && getComputedStyle(nb).display !== 'none', rowH: lr ? Math.round(lr.height) : 0, rowAbovePlate: !!lr && lr.bottom <= view.getBoundingClientRect().top + 1 };
+});
+// what was ruled for the top of a part page, by whether the sidebar is beside it
+const expectShellHeader = async (page, v, view, fig, why) => {
+  const m = await heroOf(page);
+  expect(m, why + ': the shell\'s counter, not folded').toMatchObject({ view, dir: 'column', fig, stacked: true });
+  if (RAIL(v)) expect(m, why + ': beside the sidebar, no Back and no header row taking room above the plates (owner 12/18/2026)').toMatchObject({ back: false, rowH: 0 });
+  else {
+    expect(m, why + ': without the sidebar, Back and the name stand above the plate (owner 12/25/2026)').toMatchObject({ back: true, rowAbovePlate: true });
+    expect(m.rowH, why + ': the name\'s row is a tap row').toBeGreaterThanOrEqual(44);
+  }
+  return m;
+};
 for (const [tag, v, touch] of SIZES) {
   test.describe('not flights, ' + tag, () => {
     test.use({ hasTouch: touch });
     test('the Bookings page before it is on a fare list, Your checklist and Where you\'re going keep the shell\'s counter and header, measured', async ({ page }) => {
       await boot(page, { ...v, trip: { ...TRIP, flights: {} } });
-      const find = await heroOf(page);
-      expect(find, 'Bookings, flights at its find stage').toEqual({ view: 'vendors', h: OTHER[v.w].checklist[0], dir: 'column', fig: OTHER[v.w].checklist[1], abs: 'static' });
+      await expectShellHeader(page, v, 'vendors', FIG[v.w].checklist, 'Bookings, flights at its find stage');
       await openSectionByName(page, /Your checklist/); await page.waitForTimeout(500);
-      expect(await heroOf(page), 'Your checklist').toEqual({ view: 'checklist', h: OTHER[v.w].checklist[0], dir: 'column', fig: OTHER[v.w].checklist[1], abs: 'static' });
+      await expectShellHeader(page, v, 'checklist', FIG[v.w].checklist, 'Your checklist');
       await openSectionByName(page, /Where you.re going/); await page.waitForTimeout(500);
-      expect(await heroOf(page), 'Where you\'re going').toEqual({ view: 'venue', h: OTHER[v.w].venue[0], dir: 'column', fig: OTHER[v.w].venue[1], abs: 'static' });
+      await expectShellHeader(page, v, 'venue', FIG[v.w].venue, 'Where you\'re going');
     });
     if (WIDE(v)) {
       test('leaving a fare list for another section gives that section its own header back', async ({ page }) => {
-        await boot(page, { ...v, trip: withOptions(KEPT4) });
+        const trip = withOptions(KEPT4);
+        await boot(page, { ...v, trip });
         expect((await heroOf(page)).h, 'folded on Compare').toBeLessThanOrEqual(32);
         await openSectionByName(page, /Your checklist/); await page.waitForTimeout(500);
-        expect(await heroOf(page)).toEqual({ view: 'checklist', h: OTHER[v.w].checklist[0], dir: 'column', fig: OTHER[v.w].checklist[1], abs: 'static' });
+        const after = await expectShellHeader(page, v, 'checklist', FIG[v.w].checklist, 'Your checklist after a fare list');
+        const other = await page.context().newPage();
+        await boot(other, { ...v, trip, section: /Your checklist/ }); await other.waitForTimeout(500);
+        expect(after, 'the same page as one opened without ever being on a fare list').toEqual(await heroOf(other));
       });
     }
   });
@@ -237,13 +264,13 @@ test.describe('the iPad turns', () => {
 });
 
 // ─── KEYBOARD ORDER AND THE EXPIRED-ROW CUE (independent score 8.7, 12/14/2026, two "a" items) ───
-// 1. Tab must go Back, "Find a fare", then the menu: the order the header is drawn in. The step row used to sit after the menu in the page and was only moved by CSS.
+// 1. Tab must go Back (only without the sidebar, owner 12/18/2026), "Find a fare", then the menu: the order the header is drawn in. The step row used to sit after the menu in the page and was only moved by CSS.
 // 2. Every expired fare must say where a total is typed. At 1024px and up the field lives in the side panel, so an expired fare that was not the focused one said nothing.
 for (const [tag, v, touch] of [['1440x900', DESKTOP, false], ['1180x820 iPad landscape', IPAD_L, true], ['820x1180 iPad portrait', IPAD_P, true]]) {
   test.describe('keyboard order, ' + tag, () => {
     test.use({ hasTouch: touch });
     for (const [screen, S] of Object.entries(SCREENS)) {
-      test(screen + ': Tab reaches Back, the Find a fare pill, then the menu, left to right', async ({ page }) => {
+      test(screen + (RAIL(v) ? ': Tab reaches the Find a fare pill, then the menu, left to right, and no Back' : ': Tab reaches Back, the Find a fare pill, then the menu, left to right'), async ({ page }) => {
         await S.open(page, v); await page.waitForTimeout(300);
         await page.evaluate(() => { document.activeElement && document.activeElement.blur(); window.scrollTo(0, 0); }); await page.mouse.click(2, 2).catch(() => {}); await page.evaluate(() => document.activeElement && document.activeElement.blur());   // Tab starts from the top of the page, not from where the paste left off
         const stops = [];
@@ -259,7 +286,7 @@ for (const [tag, v, touch] of [['1440x900', DESKTOP, false], ['1180x820 iPad lan
         }
         expect(stops.length, 'the walk ended at a wrap, not at the loop cap').toBeLessThan(120);
         const head = stops.filter((s) => s && s.inMain && s.y < 70);
-        expect(head.map((s) => s.who), 'header stops in the order Tab reaches them').toEqual([expect.stringMatching(/^Back to /), 'Find a fare', "More"]);
+        expect(head.map((s) => s.who), 'header stops in the order Tab reaches them').toEqual([...(RAIL(v) ? [] : [expect.stringMatching(/^Back to /)]), 'Find a fare', "More"]);   // owner 12/18/2026: no Back beside the sidebar
         const xs = head.map((s) => s.x); expect(xs, 'and left to right on the screen: ' + JSON.stringify(head)).toEqual([...xs].sort((a, b) => a - b));
       });
     }

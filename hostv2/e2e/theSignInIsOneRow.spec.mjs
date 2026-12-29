@@ -67,7 +67,9 @@ test.describe('the sign-in is one row', () => {
         await boot(page, theme, size);
         const g = await geometry(page);
         // Owner ruling 11/23/2026: the line is the state, the button names the act.
-        expect(g.text).toBe('Not saved yet. Sign in to save ✕');
+        // The ✕ is a drawn close glyph, not a typed character, so the row's words end at the key.
+        expect(g.text).toBe('Not saved yet. Sign in to save');
+        await expect(page.locator('[data-keep-ask]').getByRole('button', { name: 'Dismiss', exact: true }).locator('svg'), `${theme}: the close key draws its mark`).toBeVisible();
         // One row: every child shares the same horizontal band.
         for (const a of g.mids) for (const b of g.mids) {
           expect(a.mid, `${theme}: a child of the row sits on another line`).toBeGreaterThan(b.top);

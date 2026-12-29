@@ -33,7 +33,7 @@ export const KEPT4 = [
 ];
 export const withOptions = (opts, extra = {}) => ({ ...TRIP, flights: { ...TRIP.flights, options: opts, ...extra } });
 
-export async function boot(page, { w, h, trip = TRIP, touch = false, theme = '' } = DESKTOP) {
+export async function boot(page, { w, h, trip = TRIP, touch = false, theme = '', section = 'Bookings' } = DESKTOP) {
   await page.setViewportSize({ width: w, height: h });
   const hits = [];
   page.on('request', (r) => { try { if (/kayak|skyscanner/i.test(new URL(r.url()).hostname)) hits.push(r.url()); } catch { /* data: urls */ } });
@@ -46,7 +46,7 @@ export async function boot(page, { w, h, trip = TRIP, touch = false, theme = '' 
   }, trip);
   await page.goto('./?neu=1&noanalytics=1' + (theme ? '&theme=' + theme : '')); await settled(page);
   if (await page.locator('[data-neu-calm]').count()) { await page.keyboard.press('Escape'); await page.waitForTimeout(400); }
-  await openSectionByName(page, 'Bookings'); await page.waitForTimeout(800);
+  await openSectionByName(page, section); await page.waitForTimeout(800);
   page.__hits = hits;
   return page.locator('[data-neu-flights]');
 }

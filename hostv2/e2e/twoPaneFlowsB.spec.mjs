@@ -1,7 +1,8 @@
 // ─── TWO-PANE FLOWS B IN THE DEPTH LOOK (?neu=1; canvas BX-hiring, BX-risks, BX-seats, BX-space, BX-venue; owner 12/12/2026) ──────────
-// "Parity is not name only, the new screens are not copies of the current layout." On a wide screen each flow is two equal raised plates:
-// a list or master pane and its detail. Checked in a real browser at desktop 1440x900 and iPad landscape 1180x820: the geometry against
-// neuTokens.json (equal panes, the pane radius, padding and gap), the neumorphism audit per pane (gaps, rhythm, inside, one light, contrast,
+// "Parity is not name only, the new screens are not copies of the current layout." On a wide screen each flow is two raised plates:
+// a list or master pane and its detail. The first is the smaller of size.colMain and half the row less the gutter, the second takes the
+// rest (one content column, owner 12/18 and 12/25/2026). Checked in a real browser at desktop 1440x900 and iPad landscape 1180x820: the geometry against
+// neuTokens.json (the column widths, the pane radius, padding and gap), the neumorphism audit per pane (gaps, rhythm, inside, one light, contrast,
 // one lit key, nothing covered), that every control is 44px, and that a tap in one pane answers in the other and writes the plan.
 // Every screen is saved to review-shots/desk-bxb/ to be read. Made-up plan only (@example.com, 555 numbers).
 import fs from 'node:fs';
@@ -53,12 +54,15 @@ const px = (n) => n + 'px';
 const shot = (page, vp, name) => page.screenshot({ path: SHOTS + name + '-' + vp.name + '.png' });
 const noSideScroll = async (page) => expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 
-/** Two equal raised plates side by side, to the tokens; every control 44px; the audit per pane. */
+/** Two raised plates side by side on the column frame, to the tokens; every control 44px; the audit per pane. */
 const twoPanes = async (page, frame, vp, { allow = [] } = {}) => {
   const panes = page.locator(frame + ' > section');
   expect(await panes.count()).toBe(2);
   const [a, b] = [await rect(panes.nth(0)), await rect(panes.nth(1))];
-  expect(Math.abs(a.width - b.width), 'the panes are equal').toBeLessThanOrEqual(2);
+  const col = await railColumns(page, vp.width);
+  expect(Math.abs(a.width - col.first), 'the first plate is at most colMain (' + a.width + ' vs ' + col.first + ')').toBeLessThanOrEqual(0.5);
+  expect(Math.abs(b.width - col.second), 'the second plate takes the rest of the row (' + b.width + ' vs ' + col.second + ')').toBeLessThanOrEqual(0.5);
+  expect(Math.abs(a.left - col.left) + Math.abs(b.right - col.right), 'the two plates fill the frame').toBeLessThanOrEqual(0.5);
   expect(Math.abs(a.top - b.top), 'the panes start together').toBeLessThanOrEqual(1);
   expect(Math.abs(a.bottom - b.bottom), 'the panes end together').toBeLessThanOrEqual(1);
   expect(Math.round(b.left - a.right), 'the gap between the panes').toBe(TOK.space.gapWide);

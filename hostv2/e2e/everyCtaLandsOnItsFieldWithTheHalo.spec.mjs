@@ -110,7 +110,7 @@ for (const vp of VIEWPORTS)
     // a short step title: one sentence, no policy paragraph
     expect(head.length, 'headline: ' + head).toBeLessThanOrEqual(100);
     expect(head.replace(/\.$/, ''), 'headline holds more than one sentence: ' + head).not.toMatch(/[a-z)]\. [A-Z]/);
-    expect(head, 'the headline lost the step\'s verb: ' + head).toMatch(/^(book|the flights|flights)/i);
+    expect(head, 'the trip\'s first step is titled "Your stay" (owner 12/22/2026)').toBe('Your stay');
     const go = card.locator('.cta').first();
     const label = (await go.innerText()).trim();
     expect(label).toMatch(/flight|airport|getting here/i);
