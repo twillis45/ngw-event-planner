@@ -2,7 +2,7 @@ import { guestMeal, plusOneMeal } from './guestMeal';
 import { plusOneCount } from './plusOneCount';
 import { answerList } from './decisionType';
 import { dietChoicesOffered } from './stayTypes';
-import { ALLERGY_OPTIONS } from './dietOptions';
+import { ALLERGY_OPTIONS, CELIAC_WORDS, CELIAC_US, CELIAC_PATTERN, isCeliacWord, mentionsCeliac } from './dietOptions';
 import { splitList } from './splitList';
 // ─── THIRTEEN STEPPERS, OR TWO AND A DOOR ────────────────────────────────────
 //
@@ -46,7 +46,7 @@ const ANSWER_TAGS = Object.freeze({
   peanut: 'Nut allergy', peanuts: 'Nut allergy', 'tree nuts': 'Nut allergy', 'tree nut': 'Nut allergy',
   milk: 'Milk allergy', 'milk allergy': 'Milk allergy', 'wheat / gluten': 'Gluten-free', wheat: 'Gluten-free', gluten: 'Gluten-free',
   'no alcohol': 'Alcohol-free',
-  celiac: 'Gluten-free', coeliac: 'Gluten-free', 'celiac disease': 'Gluten-free',
+  ...Object.fromEntries(CELIAC_WORDS.map((w) => [w, 'Gluten-free'])), [`${CELIAC_US} disease`]: 'Gluten-free',
 });
 
 const countOf = (map, k) => Number((map || {})[k]) || 0;
@@ -61,7 +61,7 @@ const PHRASE_TAGS = Object.freeze([
   ['Nut allergy', /\b(peanuts?|tree ?nuts?|nuts?|almonds?|cashews?|walnuts?|pecans?|pistachios?|hazelnuts?)\b/i],
   ['Shellfish', /\b(shell[- ]?fish|shrimps?|crabs?|lobsters?|clams?|oysters?|mussels?|scallops?|prawns?)\b/i],
   ['Fish allergy', /(?<not>shell[- ])?\bfish\b/i],
-  ['Gluten-free', /\b(gluten|celiac|coeliac|wheat)\b/i],
+  ['Gluten-free', new RegExp(`\\b(gluten|${CELIAC_PATTERN}|wheat)\\b`, 'i')],
   ['Milk allergy', /\b(milk|milk allergy|dairy allergy|allergic to (milk|dairy))\b/i],
   ['Dairy-free', /\b(dairy|lactose)\b/i],
   ['Egg allergy', /\beggs?\b/i],
@@ -158,7 +158,7 @@ export const needLabel = (t, declared) => {
   return n.replace(/^./u, (c) => c.toUpperCase()) + (isDeclared(t, declared) && !ALLERGY_WORDS.test(n) ? ' allergy' : '');
 };
 /** A host's own tick as a vendor reads it: "celiac" -> "celiac allergy", "nut allergy" unchanged. */
-export const asAllergy = (w) => (ALLERGY_WORDS.test(w) || (/celiac/i.test(w) && /allergy/i.test(w)) ? w : `${w} allergy`);
+export const asAllergy = (w) => (ALLERGY_WORDS.test(w) ? w : `${w} allergy`);
 /** A guest's Allergies entry, named by the same rule: it was given AS an allergen, so it is a declared one. */
 export const allergenLabel = (entry) => needLabel(otherAllergyTag(entry), new Set([entry]));
 export const needLabelLower = (t, declared) => needLabel(t, declared).replace(/^./u, (c) => c.toLowerCase());
@@ -282,7 +282,7 @@ const personOf = (who, name, noteParts, structured, meal, text, allergenParts = 
   // The dairy context is the WHOLE person: needs, Diets entries and allergen chips together (a ListField splits "nuts and dairy" into two entries).
   if (dairyCtx([text, ...structured, ...allergenParts].join(', '))) { tags.add('Milk allergy'); asAllergy.add('Milk allergy'); }
   // Celiac, and a gluten or wheat ALLERGY, are their own need, not the gluten-free diet: a noted "gluten free" never covers a later one. (The Celiac chip covers both.)
-  if (/\b(celiac|coeliac)\b/i.test([text, ...structured, ...allergenParts].join(' ')) || glutenAllergy([text, ...structured, ...allergenParts]) || allergenParts.some((p) => tagsOfList(p).includes('Gluten-free'))) otherAllergies.add(otherAllergyTag(CELIAC_KEY));
+  if (mentionsCeliac([text, ...structured, ...allergenParts].join(' ')) || glutenAllergy([text, ...structured, ...allergenParts]) || allergenParts.some((p) => tagsOfList(p).includes('Gluten-free'))) otherAllergies.add(otherAllergyTag(CELIAC_KEY));
   const m = String(meal || '').trim();
   // A meal is a dish she chose, not a need: only a diet name tags it
   // ("Vegetarian"); "Shrimp pasta" is not a shellfish allergy.
@@ -411,7 +411,7 @@ export const BRIEF_NOTE = BRIEF_OTHER + '?note';
 /** Typed counts the app cannot read and that say no allergy ("Mustard" alone): [key, count]. */
 export const hostFoodNotes = (event) => Object.entries((event && event.dietCounts) || {}).filter(([k, v]) => {
   const w = normFull(k);
-  return !DIET_TAGS.includes(k) && Number(v) > 0 && !(allergyWordsIn(w) || namesAllergy(w)) && !/^(celiac|coeliac)$/.test(w)
+  return !DIET_TAGS.includes(k) && Number(v) > 0 && !(allergyWordsIn(w) || namesAllergy(w)) && !isCeliacWord(w)
     && (dairyCtx(k) || !wholeUnderstood(k));
 });
 export function briefAllergyExtras(event) {

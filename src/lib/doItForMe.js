@@ -7,6 +7,7 @@
 
 import { eventClock, eventTimeLine } from './eventWhen';
 import { personNeeds, hostAllergyNames, CELIAC_TAG, allergyChoicesOf, briefAllergyExtras, hostFoodNotes, BRIEF_ASK } from './dietRows';
+import { isCeliacWord } from './dietOptions';
 import { isVendorBooked } from './workstreams';
 import { transportDecision } from './travelPlan';
 import { venueFor } from './venueFor';
@@ -769,11 +770,10 @@ export function helperAllergyNote(event) {
   // The host's own ticks (a copied plan's wait for her word).
   if (!ev.allergiesAskAgain) for (const c of allergyChoicesOf(ev)) if (DIET_ALLERGEN[c]) words.add(DIET_ALLERGEN[c]);
   // A count named "Celiac" is gluten, said once: it is no second allergy.
-  const celiacKey = (k) => /^\s*(celiac|coeliac)\s*$/i.test(k);
-  if ((!ev.allergiesAskAgain && allergyChoicesOf(ev).includes('Celiac')) || Object.entries(dc).some(([k, n]) => celiacKey(k) && Number(n) > 0)) words.add('gluten');
-  for (const [k, n] of Object.entries(dc)) if (celiacKey(k)) counted += Number(n) || 0;
+  if ((!ev.allergiesAskAgain && allergyChoicesOf(ev).includes('Celiac')) || Object.entries(dc).some(([k, n]) => isCeliacWord(k) && Number(n) > 0)) words.add('gluten');
+  for (const [k, n] of Object.entries(dc)) if (isCeliacWord(k)) counted += Number(n) || 0;
   // One the words above cannot name is never left out in silence, and never named to the helper.
-  const rest = Object.fromEntries(Object.entries(dc).filter(([k]) => !celiacKey(k)));
+  const rest = Object.fromEntries(Object.entries(dc).filter(([k]) => !isCeliacWord(k)));
   const more = briefAllergyExtras({ ...ev, dietCounts: rest })[BRIEF_ASK] > 0;
   // The host's own typed count the list cannot read is a food need, never called an allergy; guests' unread notes stay out.
   const need = !more && hostFoodNotes(ev).length > 0;
