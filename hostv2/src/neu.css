@@ -440,6 +440,10 @@
 /* The privacy note is the first row after the keys, so with no row of their own the keys floated over it (live iOS
    Safari check, 12/16/2026). When the note follows them they keep their 44px row, as the sign-in row does. */
 [data-neu][data-bp="mobile"] .phone-search-slot:has(+ .shell-note){ height:auto; margin-bottom:var(--sp-2); }
+/* Two keys here since 12/13 leave the sign-in row too little room, and its button lay over "Not saved yet." (live preview
+   749311c5f, 12/28/2026). Under the flag it takes its own row below the keys, as it does on Next step. */
+[data-neu][data-bp="mobile"] .phone-search-slot:has(> .keep-ask){ flex-wrap:wrap; }
+[data-neu][data-bp="mobile"] .phone-search-slot > .keep-ask{ order:1; flex-basis:100%; }
 
 /* THE LAST ROW ISN'T CUT BY THE KEY'S BAR (same screenshot: "Food · on the shopping list $195" sliced under "Trim the
    shopping list"). The bar is its own row under the scrolling board, so the board's last line met a hard edge. Under the
