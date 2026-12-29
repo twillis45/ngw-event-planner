@@ -4,7 +4,7 @@
 // 3. A line still to buy offers "See prices at a store near you" in its own panel, the list's own button.
 // 4. Beside the sidebar at iPad landscape and up, the open pane covers no part of the list, its Paid boxes or its total.
 // Its own viewports, 390x844 to 2560x1440, the depth look. Demo data; nothing sent.
-import { test, expect, settled, openSectionByName, quietDateIn } from './fixtures.mjs';
+import { test, expect, settled, openSectionByName, quietDateIn, finger } from './fixtures.mjs';
 
 const PLAN = { id: 'eggs-panel', name: 'Sunday brunch', type: 'Brunch', createdAt: '2026-11-20', date: quietDateIn(30),
   guestMode: 'count', guestEstimate: 12, guestCount: 12, guestCountSource: 'host', guests: [], budget: [], timeline: [], vendors: [], totalBudget: 300, venueZip: '20707' };
@@ -242,29 +242,26 @@ test.describe('the open pane takes the row’s swipe (iPad landscape, a finger)'
     await expect(page.locator('.fopen.fo-pane')).toHaveCount(0);   // as the pane's own Skip does
   });
 
-  test('a real finger: sideways buys, up and down still scrolls the pane', async ({ page }) => {   // CDP touch: this spec is desktop Chromium only
+  test('a real finger: sideways buys, up and down still scrolls the pane', async ({ page }) => {
     const list = await boot(page, IPAD);
     const id = await secondId(list);
     await openRow(list, id);
     const pane = page.locator('.fopen.fo-pane');
-    const cdp = await page.context().newCDPSession(page);
-    const finger = async (from, to) => {
-      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [from] });
-      for (let i = 1; i <= 12; i += 1) {
-        await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: from.x + ((to.x - from.x) * i) / 12, y: from.y + ((to.y - from.y) * i) / 12 }] });
-        await page.waitForTimeout(16);
-      }
-      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    const touch = await finger(page);
+    const stroke = async (from, to) => {
+      await touch.down(from.x, from.y);
+      for (let i = 1; i <= 12; i += 1) { await touch.move(from.x + ((to.x - from.x) * i) / 12, from.y + ((to.y - from.y) * i) / 12); await page.waitForTimeout(16); }
+      await touch.up();
     };
     await page.setViewportSize({ width: IPAD[0], height: 520 });   // short, so the pane has something to scroll
     const b = await pane.locator('.ni-amount').boundingBox();
     const at = { x: b.x + 40, y: b.y + b.height / 2 };
-    await finger(at, { x: at.x, y: at.y - 160 });
+    await stroke(at, { x: at.x, y: at.y - 160 });
     await expect.poll(() => pane.evaluate((e) => e.scrollTop)).toBeGreaterThan(0);
     expect(await got(page, id)).toBe(false);
     await pane.evaluate((e) => { e.scrollTop = 0; });
     await page.waitForTimeout(500);
-    await finger(at, { x: at.x + 200, y: at.y });
+    await stroke(at, { x: at.x + 200, y: at.y });
     await expect.poll(async () => got(page, id)).toBe(true);
   });
 });
