@@ -65,8 +65,8 @@ for (const size of SIZES) {
     expect((await box(toast)).width, 'the receipt is no wider than a receipt').toBeLessThanOrEqual(max);
   });
 
-  test(`Log a payment stands on the panel's own box, clear of the sidebar, ${at}`, async ({ page }) => {
-    await boot(page, size); await open(page, 'Your money');
+  for (const motion of ['reduce', 'no-preference']) test(`Log a payment stands on the panel's own box, clear of the sidebar, ${at}, motion ${motion}`, async ({ page }) => {
+    await boot(page, size); await page.emulateMedia({ colorScheme: 'dark', reducedMotion: motion }); await open(page, 'Your money');
     await page.locator('[data-row="pay"]').first().click();
     const pay = page.locator('.paid-entry'); await expect(pay).toBeVisible(); await sheetSettled(page);
     const p = await box(pay); const rail = await box(page.locator('.srail')); const plate = await box(page.locator('.sheet > .sheet-body'));

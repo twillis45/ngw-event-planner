@@ -17,9 +17,10 @@
 
   .stagewrap[data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] > .sheet:has(.fo-pane) > .ftotal.sheet-foot{ box-sizing:border-box; width:calc(var(--shell-list-w) - 2 * var(--neu-sp-pad)); }
 
-  /* Log a payment takes the plate's own box: the sidebar's top and bottom lines, a gutter beside it */
+  /* Log a payment takes the plate's own box: the sidebar's top and bottom lines, a gutter beside it. Absolute, so the sheet is its box whether
+     or not the sheet is animating (a fixed sheet fell back to the whole window under reduced motion, under the sidebar). */
   .stagewrap[data-neu][data-shell="side"][data-rail="1"] > .sheet .paid-entry{
-    inset:var(--neu-panel-top); margin:0; padding:var(--neu-sp-pad); border-radius:var(--neu-r-tray); box-shadow:var(--neu-raise);
+    position:absolute; inset:var(--neu-panel-top); margin:0; padding:var(--neu-sp-pad); border-radius:var(--neu-r-tray); box-shadow:var(--neu-raise);
   }
 
   /* a card that is only words (the next payment, the records that disagree) keeps them off its edge */
