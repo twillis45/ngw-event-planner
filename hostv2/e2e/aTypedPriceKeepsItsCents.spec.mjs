@@ -31,7 +31,7 @@ test('typing $42.50 for the turkey saves and shows $42.50', async ({ page }) => 
   // the price box is the item's "What you paid".
   await row.getByRole('button', { name: /^Open Turkey/ }).click();
   const box = sheet.getByLabel(/^What you paid for Turkey/);
-  await box.fill('42.50'); await box.press('Enter');
+  await box.fill('42.50'); await box.blur();   // Enter saves and opens the next line (owner 12/29/2026; thePaidPriceSavesAndMovesOn)
   await settled(page);
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'))[0].foodLocked);
   expect(saved.p_turkey).toBe(42.5);

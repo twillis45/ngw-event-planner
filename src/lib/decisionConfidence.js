@@ -15,6 +15,7 @@
 
 import { audiencePersona } from './nextActionRenderer';
 import { guestCountResolved } from './playbooks';
+import { hasSeat, tableCountOf } from './seatingPlan';
 import { summarizeCrew } from './studioTeam';
 import { guestTally } from './guestTally';
 
@@ -84,7 +85,7 @@ export function decisionConfidence(event, readiness) {
   // ── 2 · SEATING — prereq: guest count resolved ──────────────────────────────
   if (guests.length > 0) {
     const conf = guests.filter((g) => g && g.rsvp === 'Yes');
-    const unseated = conf.filter((g) => !g.table).length;
+    const unseated = conf.filter((g) => !hasSeat(g, tableCountOf(event))).length;
     let state, reason, action, blockers = [];
     if (!gc.resolved) {
       state = 'blocked'; reason = 'Seating depends on the final guest count.';

@@ -177,7 +177,7 @@ export default function PartPage({ part, nav, sub, status, question, questionEl,
           {hero && (
             <div className="parthero" data-part-hero>
               {hero.label && <p className="lbl">{hero.label}</p>}
-              <p className={'fig' + (hero.tone === 'warn' ? ' warn' : '')} role="heading" aria-level={2}>{hero.figure}</p>
+              <p className={'fig' + (hero.tone === 'warn' ? ' warn' : '')} data-neu-done={hero.done ? '' : undefined} role="heading" aria-level={2}>{hero.figure}</p>
               {hero.note && <p className="lbl">{hero.note}</p>}
               {hero.basis && <p className="lbl" data-money-basis>{hero.basis}</p>}
             </div>

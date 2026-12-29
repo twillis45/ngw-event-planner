@@ -14,9 +14,8 @@ never image bytes.
 
 WHO CAN READ IT. Whoever can already read that plan's data, by the one check the
 RSVP and guest-photo routes use (rsvp._assert_event_studio_read): members of the
-plan's studio and a claimed per-event co-host. There is no separate "money"
-permission in the app today; a co-host reads and edits the whole plan, receipts
-included. A path is signed only when this server's own table says it belongs to
+plan's studio, and a claimed per-event co-host the host lets handle money
+(041 can_money; money=True). A path is signed only when this server's own table says it belongs to
 the plan in the URL, and the browser gets a signed URL good for five minutes.
 
 WHEN IT GOES. See supabase/migrations/042_receipt_photos.sql, 043 (the 7-day
@@ -84,13 +83,13 @@ async def _ready(conn) -> bool:
 
 
 async def _gate(conn, event_id: str, principal: dict, *, need_plan: bool = False) -> None:
-    """Refuse unless the caller can read this plan's data; the one rule everything else uses."""
+    """Refuse unless the caller can read this plan's data and handle its money."""
     refuse_sample_event_id(event_id)
     if not await _ready(conn):
         raise HTTPException(503, "Keeping receipt photos isn't turned on yet.")
     if need_plan and not await conn.fetchval("select 1 from public.events where id=$1", event_id):
         raise HTTPException(409, "Save this plan first. A receipt photo can only be kept with a saved plan.")
-    await _assert_event_studio_read(conn, event_id, principal)
+    await _assert_event_studio_read(conn, event_id, principal, money=True)
 
 
 async def _row(conn, event_id: str, path: str):

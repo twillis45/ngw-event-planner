@@ -14,6 +14,10 @@
 
 import { perHeadFor, perHeadBasis } from './perHead';
 import { sizingRange } from './playbooks';
+import { moneyRange } from './moneyRange';
+import { bringRows } from './bringRows';
+import { shoppingBar, walkInRange } from './shoppingPriceRule';
+import { shoppingLineIsFirm } from './shoppingSpent';
 
 export function listTotal(foodPlan) {
   const fp = foodPlan || {};
@@ -53,3 +57,55 @@ export function perHeadLine(low, high, event, fmt) {
 export function plannedHeads(event) {
   return perHeadBasis(event, sizedFor(event));
 }
+
+// ─── THE FOOD TOTAL IS THE SHOPPING LIST (owner-approved mock-up, 12/29/2026) ─
+// The headline counted the seating sheet's gear beside the list and still said
+// "estimate" after everything was paid. It counts the list only now, and says
+// what the figure is. Gear has its own line while any is still needed. The
+// Food page and the Food & supplies sheet print this and nothing of their own.
+//
+// It composes the readers above and on the list, and adds no sum of its own:
+// listTotal is a range that knows no ticks, shoppingBar gives paid and midpoint
+// figures, walkInRange the range still to buy. None of them answers alone.
+//
+//   state  'list'  nothing bought: the list's range
+//          'part'  paid, plus the estimate for every line not paid
+//          'paid'  all bought and all priced: what she paid
+//          'about' all bought, some not priced
+// → { state, low, high, done, figure, sentence, gear: { low, high, words } | null }
+export function foodTotalReading({ event, foodPlan, capacity, allIn, plan, storeTotals, fmt }) {
+  const list = plan && Array.isArray(plan.list) ? plan.list : [];
+  const bar = shoppingBar(event, plan, storeTotals);
+  // The engine's own tally too: a line the bar leaves out (the crab order) still has to be bought.
+  const done = bar.allBought && !((foodPlan && foodPlan.shoppingBought) < (foodPlan && foodPlan.shoppingCount));
+  let state = 'list';
+  let { low, high } = listTotal(foodPlan);
+  if (done) {
+    state = bar.estimated > 0 ? 'about' : 'paid';
+    low = high = state === 'paid' ? bar.paid : Math.round(bar.paid + bar.estimated);
+  } else if (bar.paid > 0) {   // "what you've paid" needs something paid: a tick with no price is still our estimate
+    state = 'part';
+    const got = (event && event.foodGot) || {};
+    const rest = walkInRange(list.filter((it) => !(got[it.id] && shoppingLineIsFirm(it, event))), null, storeTotals);
+    low = Math.floor(bar.paid + rest.lo);
+    high = Math.ceil(bar.paid + rest.hi);
+  }
+  const perHead = high > 0 ? perHeadLine(low, high, event, fmt) : '';
+  const head = perHead ? ' · ' + perHead : '';
+  const sentence = {
+    list: 'estimate for your list' + head,
+    part: 'what you’ve paid plus our estimate for the rest' + head,
+    paid: 'paid for everything on your list' + head,
+    about: 'everything’s bought · ' + (bar.paid > 0 ? fmt(bar.paid) + ' paid, ' : '') + 'about ' + fmt(Math.round(bar.estimated)) + ' is our estimate',
+  }[state];
+  const figure = state === 'paid' ? fmt(low) : state === 'about' ? 'About ' + fmt(low) : moneyRange(low, high, fmt);
+  // Gear is shown while any of it is still to be borrowed or rented.
+  const needed = !!(allIn && allIn.gearHigh > 0) && bringRows(event, capacity).some((r) => r.remaining > 0);
+  const gear = needed ? { low: allIn.gearLow, high: allIn.gearHigh, words: 'Also to borrow or rent: ' + moneyRange(allIn.gearLow, allIn.gearHigh, fmt) + ' est. ›' } : null;
+  return { state, low, high, done, figure, sentence, gear };
+}
+
+// A cost row on Your money: whether its figure is still an estimate, and what a
+// row she has paid in full says instead (hostSpending sets `paid`).
+export const costRowIsEstimate = (r) => !!r && r.source === 'estimate' && !r.paid && !['crabs', 'lodging'].includes(r.kind);
+export const paidRowWords = (r) => (r && r.paid ? (r.fromList ? 'paid · from your shopping list' : 'paid') : '');

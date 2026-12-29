@@ -32,7 +32,8 @@ for (const [w, h] of [[1024, 768], [1440, 900], [1920, 1080]]) {
     const act = page.locator('[data-parts-kit] [data-part-action]');
     await expect(act).toBeVisible();
     await expect(act).not.toHaveText(/→|Open vendors/);
-    await expect(act).toHaveText(/Fired Up BBQ/);
+    // Fired Up BBQ's insurance is only recommended, so it holds no step (batch 2 item 21, owner 12/29/2026): the next step leads.
+    await expect(act).toHaveText('Send Ironwood Room the details');
     const m = await page.evaluate(() => {
       const b = document.querySelector('[data-parts-kit] .backbtn').getBoundingClientRect();
       const a = document.querySelector('[data-parts-kit] [data-part-action]').getBoundingClientRect();

@@ -14,7 +14,7 @@ test('how much room is left, and whether she can post', () => {
 });
 
 test('who an update reaches, and the limits', () => {
-  expect(updatesReachLine(0)).toBe('It shows on every guest’s invite. No guest has asked for email yet, so nobody is emailed.');
+  expect(updatesReachLine(0)).toBe('It shows on every guest’s invite. Nobody will be emailed.');
   expect(updatesReachLine(1)).toBe('It shows on every guest’s invite, and the 1 guest who asked for email gets it by email.');
   expect(updatesReachLine(4)).toBe('It shows on every guest’s invite, and the 4 guests who asked for email get it by email.');
   expect(updatesLimitLine({ per_day: 3, per_event: 20 }, 0)).toBe('You’ve posted the most updates this event allows (20).');
@@ -37,7 +37,7 @@ test('a reply says where it goes, and every refusal', () => {
   expect(firstName('Ana  Ruiz')).toBe('Ana');
   expect(firstName('')).toBe('this guest');
   expect(replyHintLine({ guest_name: 'Ana Ruiz', email_notices: true })).toBe('It shows on Ana’s invite, and Ana gets it by email.');
-  expect(replyHintLine({ guest_name: 'Ana Ruiz', email_notices: false })).toBe('It shows on Ana’s invite. Ana didn’t ask for email.');
+  expect(replyHintLine({ guest_name: 'Ana Ruiz', email_notices: false })).toBe('It shows on Ana’s invite. Ana won’t get an email.');
   expect(replySentLine({ guest_name: 'Ana Ruiz', email_notices: true })).toBe('Sent — it shows on Ana’s invite, and Ana gets it by email.');
   expect(replySentLine({ guest_name: 'Ana Ruiz', email_notices: false })).toBe('Sent — it shows on Ana’s invite.');
   expect(replyErrorLine({ status: 409 })).toBe('This guest is blocked. Unblock them to reply.');

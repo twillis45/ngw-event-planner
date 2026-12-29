@@ -719,6 +719,11 @@ function familyFor(event) {
   return taxonomy.solveFamilyFor(t); // null when unrecognized — honest, never a wedding.
 }
 
+// Whether a vendor has no certificate to collect (waived, not needed, only recommended) is vendorIntelligence's answer. This
+// module is node-loadable and imports no .js, so eventSolveAdapter hands the reader in; a bare node script reads none.
+let nothingToCollect = () => false;
+export function setCoiReader(fn) { nothingToCollect = fn; }
+
 // Map the app event's data → DONE milestones. Real signal where it exists; `undefined`
 // falls back to the date-estimate (deadline >21d past = done) so unmapped milestones don't regress.
 function completionFromEvent(event, graph, asOf) {
@@ -745,7 +750,8 @@ function completionFromEvent(event, graph, asOf) {
   const regClosed = !!(reg.closed || event.registrationClosed) || rsvpDone;   // headcount locked
   const hasAgenda = (Array.isArray(event.ros) && event.ros.length > 0) || !!event.agenda || undefined;
   const swagDone = !!event.swag || bookedRe(/swag|print|merch|signage/i) || undefined;
-  const coiAll = bk.length ? (bk.every(v => v.coiStatus && /valid|on.?file|received|signed|active/i.test(v.coiStatus)) || undefined) : undefined;
+  const coiHandled = (v) => (!!v.coiStatus && /valid|on.?file|received|signed|active/i.test(v.coiStatus)) || nothingToCollect(v, event);
+  const coiAll = bk.length ? (bk.every(coiHandled) || undefined) : undefined;
   const balAll = bk.length ? bk.every(v => v.balancePaid) : undefined;
   // generic, family-agnostic signals reused by the keyword-inference layer below
   const venueSig    = (!!event.venue || booked('Venue')) || undefined; // venue-exempt: node-standalone .mjs cannot import the .js venueFor constitution
@@ -784,8 +790,8 @@ function completionFromEvent(event, graph, asOf) {
     floral_signoff: floralVision,
     deposits: vendors.some(v => v && v.depositPaid) || undefined,
     final_payments: bk.length ? bk.every(v => v.balancePaid) : undefined,
-    coi_collection: bk.length ? (bk.every(v => v.coiStatus && /valid|on.?file|received|signed|active/i.test(v.coiStatus)) || undefined) : undefined,
-    vendor_coi: bk.length ? (bk.every(v => v.coiStatus && /valid|on.?file|received|signed|active/i.test(v.coiStatus)) || undefined) : undefined,
+    coi_collection: coiAll,
+    vendor_coi: coiAll,
     timeline_ros: (Array.isArray(event.ros) && event.ros.length > 0) || undefined,
     seating_chart: (Array.isArray(event.tables) && event.tables.length > 0) || undefined,
   };

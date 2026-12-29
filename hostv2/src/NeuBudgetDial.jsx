@@ -7,6 +7,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import './neu.css';
 import { whyOff, WhyOff } from './whyOff.jsx';
+import { MONEY_HINT, typedMoney } from '@app/lib/vendorMoney';
 
 const SWEEP = 270;          // the ring runs 270 degrees, open at the bottom
 const START = 135;          // from the lower left, clockwise over the top (degrees from 3 o'clock)
@@ -87,8 +88,9 @@ export default function NeuBudgetDial({ cost, tiers, current, fmt, onSave, takeF
     e.preventDefault(); setAmount(Math.max(0, Math.min(max, n)));
   };
   const commit = () => {
-    const n = parseInt(String(typing).replace(/[^\d]/g, ''), 10);
-    if (n > 0) setAmount(n);
+    const n = typedMoney(typing);
+    if (n === null) return;   // not clear: the box stays open with the words under it
+    if (n > 0) setAmount(Math.round(n));
     setTyping(null);
   };
   // the knob sits on the light's end; the ring is drawn from START, clockwise
@@ -129,7 +131,7 @@ export default function NeuBudgetDial({ cost, tiers, current, fmt, onSave, takeF
               <input className="neu-bd-in" autoFocus type="text" inputMode="numeric" aria-label="Budget amount in dollars"
                 value={typing} onChange={(e) => setTyping(e.target.value)} onBlur={commit}
                 onKeyDown={(e) => { if (e.key === 'Enter') commit(); else if (e.key === 'Escape') setTyping(null); }} />
-              <span className="neu-bd-sub">your budget</span>
+              <span className="neu-bd-sub" role={typedMoney(typing) === null ? 'alert' : undefined}>{typedMoney(typing) === null ? MONEY_HINT : 'your budget'}</span>
             </span>
           )}
         </div>

@@ -1815,7 +1815,7 @@ export function bedroomsNeeded(event) {
   const inPairRows = roster.filter((g) => g && String(g.coupleId || '').trim()).length;
   const plusOnes = roster.filter((g) => g
     && !String(g.coupleId || '').trim()
-    && String(g.plusOne || '').trim()).length;
+    && plusOneCount(g) > 0).length;
   const couples = pairIds.size + plusOnes;
   if (couples > 0) {
     // A "+3" is a couple and two more, each needing somewhere to sleep.

@@ -301,8 +301,10 @@ const thanksExclusive = (fields) => {
  * knob (kids eat lighter), so it follows the roster on every write.
  */
 export function guestFieldEdit(event, i, fields, msg, { now } = {}) {
-  const f = thanksExclusive(fields);
   const was = (event && event.guests) || [];
+  // Taking a typed +1 name away takes the +1 away: its meal is what says an unnamed one is coming (lib/plusOneCount).
+  const gone = fields.plusOne === '' && String((was[i] && was[i].plusOne) || '').trim();
+  const f = thanksExclusive(gone ? { ...fields, plusOneMeal: '—', plusOneNeeds: '' } : fields);
   // A contact added to a guest who had none, once the invite is out, is stamped (lib/contactAdded).
   const gs = stampContactAdded(event, was, was.map((g, ix) => (ix === i ? { ...g, ...f } : g)), now);
   return { patch: { guests: gs, kidsCount: kidsCountAfterRoster(event, gs) }, msg };

@@ -23,7 +23,7 @@ const open = async (page, name = 'Chicken wings') => {
 const stored = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events') || '[]').at(-1) || {});
 const changeAmount = async (item, to) => { await item.locator('[data-qty-edit]').click(); const b = item.locator('.ni-qty-edit input'); await b.fill(String(to)); await b.press('Enter'); };
 const useFound = async (item, v) => { const f = item.locator('[data-store-found]'); await f.scrollIntoViewIfNeeded(); await f.locator('input[name="found"]').fill(v); await f.locator('input[name="found"]').press('Enter'); };
-const payTotal = async (item, v) => { const p = item.getByLabel(/^What you paid for/); await p.scrollIntoViewIfNeeded(); await p.fill(v); await p.press('Enter'); };
+const payTotal = async (item, v) => { const p = item.getByLabel(/^What you paid for/); await p.scrollIntoViewIfNeeded(); await p.fill(v); await p.blur(); };
 
 test('the chain runs amount, then meter, then ONE price line; the editable part is a 44px target', async ({ page }) => {
   const { item } = await open(page);

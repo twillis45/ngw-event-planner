@@ -329,6 +329,7 @@
     "caret": 6,
     "caretEdge": 14,
     "selectEnd": 36,
+    "underline": 3,
     "selectStart": 14,
     "textarea": 84,
     "doneMark": 72,

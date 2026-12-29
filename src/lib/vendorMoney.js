@@ -29,6 +29,16 @@ import { normalizeCategory } from './vendorAccountability/playbooks.js';
 
 const num = (v) => (Number.isFinite(Number(v)) ? Number(v) : 0);
 
+/** What a money box says when it cannot tell what was typed (owner approved the words, 12/29/2026). */
+export const MONEY_HINT = 'Type it like 12.50 or 1,200.';
+
+/** THE ONE READER FOR MONEY A HOST TYPES (12/29/2026). Every money box reads through this: "12,50" was saved as $1,250 because each
+ *  one stripped commas its own way. '' when nothing is typed, the number when it is clear, null when it is not (say MONEY_HINT, save nothing). */
+export function typedMoney(value) {
+  if (typeof value === 'number') return Number.isFinite(value) && value >= 0 ? value : null;
+  try { return parseVendorCost(value); } catch { return null; }
+}
+
 /** Parse dollars without stripping the sign or decimal point. Empty clears the field. */
 export function parseVendorCost(value) {
   const typed = String(value ?? '').trim();
@@ -38,12 +48,12 @@ export function parseVendorCost(value) {
   // read; anything else (a sign, "1,00", "12.345", words) is still refused.
   const noSign = typed.replace(/^\$\s*/, '');
   if (noSign.includes(',') && !/^\d{1,3}(?:,\d{3})+(?:\.\d{0,2})?$/.test(noSign)) {
-    throw new Error('Enter a nonnegative amount with up to two decimal places.');
+    throw new Error(MONEY_HINT);
   }
   const raw = noSign.replace(/,/g, '');
   const cents = Math.round(Number(raw) * 100);
   if (!/^(?:\d+(?:\.\d{0,2})?|\.\d{1,2})$/.test(raw) || !Number.isSafeInteger(cents)) {
-    throw new Error('Enter a nonnegative amount with up to two decimal places.');
+    throw new Error(MONEY_HINT);
   }
   return cents / 100;
 }

@@ -99,3 +99,14 @@ describe('every surface says it the same way', () => {
     });
   }
 });
+
+// THE WALK, 12/29/2026: a reply the host recorded herself made the invite "out", and the row then said "Link shared". Nothing was shared.
+describe('out only because a guest answered', () => {
+  test('no send is claimed: the row names no way it went', () => {
+    const ev = { ...EV, guests: [{ id: 'g1', name: 'Sam Lee', rsvp: 'Yes' }] };
+    const p = guestPathState(ev);
+    expect(p.sent).toBe(true);
+    const step = guestPath(p).steps.find((x) => x.k === 'invite');
+    expect(step.val).toBe('Not marked sent');   // approved words, 12/29/2026
+  });
+});

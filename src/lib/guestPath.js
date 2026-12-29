@@ -9,7 +9,7 @@
 import { proposeReplyBy } from './replyBy';
 import { nudgeRecipients, nudgeCount, wasInvited, nudgeWaitLine } from './replyNudge';
 import { rsvpState } from './rsvp';
-import { guestCountFor, lockedHeadcount } from './guestCountFor';
+import { guestCountFor, guestCountNotice, lockedHeadcount } from './guestCountFor';
 import { partPath, partQuestions, answerLabel } from './partPath';
 import { invitesOut, lateRecipients } from './invitesOut';
 import { nudgeLabel } from './guestTally';
@@ -27,7 +27,7 @@ export const GUESTS_PART = {
     { k: 'names', label: 'Names', now: (s) => s.byName && !s.named, value: (s) => (!s.byName ? 'Count only' : s.named ? s.named + ' named' : 'None yet') },
     // Current until it is out, and again while guests added since haven't had it
     // (lib/guestRows lateInvite reads the same list; F-10, 12/3/2026).
-    { k: 'invite', label: 'Your invite', when: (s) => !s.pair, now: (s) => !s.sent || s.lateCount > 0, value: (s) => s.sentLabel || (s.sent ? 'Link shared' : 'Not sent yet') },
+    { k: 'invite', label: 'Your invite', when: (s) => !s.pair, now: (s) => !s.sent || s.lateCount > 0, value: (s) => s.sentLabel || (s.sent ? 'Not marked sent' : 'Not sent yet') },   // out only by a reply: no send is recorded, so none is claimed (12/29/2026)
     { k: 'replies', label: 'Replies', when: (s) => !s.pair, now: (s) => !!s.toNudge || !s.replyByPassed, value: (s) => (s.sent ? s.replied + ' of ' + s.invited + ' replied' : 'After the invite') },   // "of 5 replied": the plate's other "of 5" counts steps (owner 12/15/2026)
     { k: 'count', label: 'The count', when: (s) => !s.pair, now: (s) => s.replyByPassed && !s.locked, done: (s) => !!s.locked,
       value: (s) => (s.locked ? 'Locked at ' + s.locked : s.replyByPassed ? 'Not locked' : s.deadline ? 'After ' + day(s.deadline) : 'After the reply-by date') },
@@ -55,7 +55,8 @@ export function guestPath(s, planLabel = '') {
 // THE GUESTS QUESTIONS, in the prototype's order. An answer is a saved field.
 const replyByTooClose = (ev) => { try { const p = proposeReplyBy(ev); return !!(p && p.tooClose); } catch { return false; } };
 GUESTS_PART.questions = [
-  { k: 'count', ask: (ev) => !(Number(ev.guestEstimate) > 0) && ev.guestCountSource !== 'host' },
+  // A typical count the app supplied is still asked, with one tap to take it (audit G5, owner-approved 12/29/2026).
+  { k: 'count', ask: (ev) => (!(Number(ev.guestEstimate) > 0) && ev.guestCountSource !== 'host') || !!guestCountNotice(ev) },
   // Unanswered, or only Create's default (guestModeSource 'default', 11/29/2026).
   { k: 'mode', ask: (ev) => !ev.guestMode || ev.guestModeSource === 'default' },
   // Unset or cleared (Undo writes null back) is unanswered: the question returns.
