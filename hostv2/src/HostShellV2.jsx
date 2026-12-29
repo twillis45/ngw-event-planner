@@ -10012,8 +10012,8 @@ export default function HostShellV2() {
           // lib/shoppingPriceRule shoppingBar.
           const b = shoppingBar(event, shopPlan, shopStoreTotals);
           const est = Math.round(b.estimated);
-          const line1 = paidEstimatedText(b.paid, est, fmt) || 'nothing priced yet';
-          const line2 = unpricedText(b.unpriced) || (b.allBought ? `our estimate: ${fmt(Math.round(b.plan))}` : '');
+          const line1 = paidEstimatedText(b.paid, est, fmt, b.allBought) || 'nothing priced yet';
+          const line2 = [unpricedText(b.unpriced), b.allBought ? `our estimate: ${fmt(Math.round(b.plan))}` : ''].filter(Boolean).join(' · ');
           return (
             <span className={'ftotal-r' + (line2 ? ' two' : '')} data-shop-bar>
               <span className="ft-a">{line1}</span>
