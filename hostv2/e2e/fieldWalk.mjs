@@ -82,7 +82,9 @@ export const walkFood = async (page, vp, theme, at, log = console.log) => {
     await at('food-item-sheet');
     const names = [...new Set(await buttonsIn(page, '[data-shop-item-sheet] button'))].filter((n) => !DANGER.test(n)).slice(0, 14);
     for (const n of names) {
-      if (!(await item.count())) { await sheet.getByRole('button', { name: /^Open Chicken wings/ }).first().click().catch(() => {}); await page.waitForTimeout(500); }
+      // "See prices at a store near you" (12/29/2026) puts the Prices sheet in the list's place: close it, and the item is back.
+      if (await page.locator('[data-shop-prices-sheet]').count()) { await page.keyboard.press('Escape'); await page.waitForTimeout(500); }
+      if (!(await item.count())) { await sheet.getByRole('button', { name: /^Open Chicken wings/ }).first().click({ timeout: 4000 }).catch(() => {}); await page.waitForTimeout(500); }
       await item.locator('button').filter({ hasText: n }).first().click({ timeout: 1800 }).catch(() => {});
       await page.waitForTimeout(400);
       await at('food-item-sheet > ' + n);
