@@ -54,6 +54,13 @@ export const MEALS_OUT_LABEL = 'Meals out (planned)';
 /** "3 meals not priced": the trip's meals with no price source, named in Budget (never a silent $0). Null when none. */
 export const mealsNotPricedLine = (n) => (n > 0 ? `${n} meal${n === 1 ? '' : 's'} not priced` : null);
 
+/** How much of one category's expected cost is still our estimate: none once she has typed real prices for all of it. */
+export function stillEstimated(c) {
+  if (!c || c.source !== 'estimate' || ['Lodging', 'Crab order'].includes(c.label)) return 0;
+  const n = (v) => Number(v) || 0;
+  return Math.max(0, n(c.expected) - (n(c.spent) - n(c.spentEstimated)));
+}
+
 export function hostSpending(event, priceFactor, itemFactors) {
   const ev = event || {};
 
@@ -318,8 +325,7 @@ export function hostSpending(event, priceFactor, itemFactors) {
   // How much of expected is still an estimate (the lists' and the plan's
   // forecasts, less what she typed a real price for), so room left can say
   // "est." while any of it is.
-  const expectedEstimated = roundCurrency(categories.filter(c => c.source === 'estimate' && !['Lodging', 'Crab order'].includes(c.label))
-    .reduce((t, c) => t + Math.max(0, num(c.expected) - (num(c.spent) - num(c.spentEstimated))), 0));
+  const expectedEstimated = roundCurrency(categories.reduce((t, c) => t + stillEstimated(c), 0));
   // Headroom against actual commitments, not a forecast of the final bill.
   const uncommitted = total > 0 ? roundCurrency(total - committed) : null;
 

@@ -17,6 +17,7 @@
 // est. marks follow the app's one vocabulary (UX_08): "(est.)" when the whole
 // figure is an estimate, "($N est.)" when part of it is.
 import { expectedHeadroom } from './budgetCopy';
+import { stillEstimated } from './hostSpending';
 import { formatCurrency, roundCurrency } from './currency';
 import { sliceExtents } from './sliceFloor';
 
@@ -85,8 +86,8 @@ export function budgetOverPanel({ planned, spend } = {}) {
     .map((c) => ({
       key: String(c.label), label: moneyPartLabel(c), amount: roundCurrency(num(c.expected)),
       onList: moneyPartOnList(c), kind: moneyPartKind(c),
-      // The part's figure is the app's estimate, not a price she entered (hostSpending's own rule).
-      estimated: c.source === 'estimate' && !['Lodging', 'Crab order'].includes(c.label),
+      // Some of the part's figure is still the app's estimate (hostSpending's own reading; a part paid in full is not).
+      estimated: stillEstimated(c) > 0,
       vendorIds: Array.isArray(c.vendorIds) ? c.vendorIds : [],
       budgetRowIds: Array.isArray(c.budgetRowIds) ? c.budgetRowIds : [],
     }))
