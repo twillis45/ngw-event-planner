@@ -8680,6 +8680,8 @@ html[data-kb] .create-submitbar{ bottom:calc(env(safe-area-inset-bottom, 0px) - 
   .stagewrap--responsive-command[data-rail="1"][data-bp="tablet-land"] .hero.elegant .escreen.on > .ecenter{ padding-top:0; }
   .stagewrap--responsive-command[data-rail="1"][data-bp="tablet-land"] .hero.elegant .escreen.on > .ecenter:has(> .eanswer .card) .ask{ margin-bottom:var(--sp-2); }
   .stagewrap--responsive-command[data-rail="1"][data-bp="tablet-land"] .hero.elegant .escreen.on > .ecenter:has(> .eanswer .card) > .eanswer > .hero-card{ margin-top:var(--sp-2); }
+  /* The reserve is measured from the scroller's top, and the frame sets the scroller down: one step of slack keeps the whole handle in. */
+  .stagewrap--responsive-command[data-rail="1"][data-bp="tablet-land"] .hero.elegant:has(.efold){ --first-screen-reserve:max(72px, calc(var(--first-screen-above, 0px) + var(--efold-lead) + var(--efold-pad) + var(--efold-grab-h) + var(--sp-1))); }
 }
 /* ON A SHORT TOUCH SCREEN THE STAT CARD'S CHIPS ARE 46px, not 28 (the touch
    floor), three rows of them: the Where you stand card grows 62px and, as the
