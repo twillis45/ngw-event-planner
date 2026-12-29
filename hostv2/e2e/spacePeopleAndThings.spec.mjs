@@ -5,7 +5,7 @@
 // (data-theme plus the body background's luminance). Set SPT_SHOTS=1 to write the PNGs and measurements.json to
 // review-artifacts/space-people-things-build/. Made-up data, @example.com only, nothing is sent.
 // UPDATED 12/28/2026 (owner approved: Gear, Helpers and About the place replace the one sheet). Helpers' rows are on Helpers, supplies and
-// borrowed things on Gear, the place on Venue, the table count on Who sits where. Checks with NO NEW HOME are kept below as comments marked NO NEW HOME.
+// borrowed things on Gear, the place on Venue, the table count on Who sits where. Obsolete checks were removed where noted (owner approved 12/29 EST).
 // Before this build (origin/neu-preview) the sheet was 21 rows and 3.06 screens at 390; the numbers asserted below are the ones in the report.
 import { test, expect, settled } from './fixtures.mjs';
 import { bootSpace, openGear, openAboutPlace, openHelpers, addHelper, stored, PLAN } from './spaceSheetFixture.mjs';
@@ -117,8 +117,7 @@ for (const [vpName, vp] of VPS) for (const theme of ['dark', 'light']) {
       if (vpName !== '390') return;
       expect(await topOf(hpRow(helpers, 'Jordan Example'))).toBeLessThan(vp.height);
     });
-    // NO NEW HOME: a confirm key and a "Mark returned" key on the first screen at 390 (each is now one tap in, on the person or the thing):
-    //   for (const name of ['Mark that Jordan Example confirmed Runs the welcome table', 'Mark returned: 2 pop-up canopies']) expect(await keyTop(sheet, name)).toBeLessThan(vp.height);
+    // Removed: confirm and "Mark returned" keys on the list at 390; HELPERS.md puts each one tap in, on the person or the thing (owner approved 12/29 EST).
     await check(helpers, 'helpers');
     await check(await openGear(page), 'gear');
     if (SHOTS && vpName === '1440' && theme === 'light') fs.writeFileSync(path.join(SHOTS, 'measurements.json'), JSON.stringify(out, null, 1));
@@ -127,8 +126,8 @@ for (const [vpName, vp] of VPS) for (const theme of ['dark', 'light']) {
 
 test('with the mock’s five open and nothing done, each job has its way in on the first screen of its page at 390', async ({ page }) => {
   await bootSpace(page, { vp: { width: 390, height: 844 }, plan: FIVE() });
-  // NO NEW HOME: one "5 open" total (it is 2 on Helpers, 2 borrowed and the supplies on Gear), and all three jobs' keys on ONE first screen:
-  //   await expect(sheet.locator('[data-space-hero]')).toContainText('5 open');
+  // Removed: the "5 open" total; HELPERS.md problem 4, it added people, an urn and a shopping list (owner approved 12/29 EST).
+  // NO NEW HOME: all three jobs' keys on ONE first screen.
   const helpers = await openHelpers(page);
   await expect(helpers.locator('[data-hp-stat="waiting"]')).toContainText('2');
   for (const name of ['Jordan Example', 'Rae Example']) expect(await topOf(hpRow(helpers, name)), name + ' sits inside the first screen').toBeLessThan(844);
@@ -155,7 +154,7 @@ test('the count is the data: 2 helpers not confirmed, 2 borrowed not back, and t
 test('Confirmed writes helperConfirmed through the one writer, and the person leaves Not confirmed', async ({ page }) => {
   await bootSpace(page, { plan: FULL() });
   const view = await openHelpers(page);
-  // NO NEW HOME: confirming in ONE tap from the list (it is now the person, then the switch).
+  // Removed: confirming from the list; HELPERS.md puts it on the person (owner approved 12/29 EST).
   await hpRow(view, 'Jordan Example').click();
   await view.page().locator('[data-hp-set="yes"]').click();
   await expect.poll(async () => (await stored(page)).helperConfirmed).toEqual({ t3: true, t1: true });
@@ -174,7 +173,7 @@ test('Confirmed writes helperConfirmed through the one writer, and the person le
 test('It’s back marks a borrowed item returned, and it reads Back', async ({ page }) => {
   await bootSpace(page, { plan: FULL() });
   const view = await openGear(page);
-  // NO NEW HOME: "It’s back" in ONE tap from the list (it is now the thing, then the key).
+  // Removed: "Mark returned" from the list; HELPERS.md puts it on the thing (owner approved 12/29 EST).
   await view.locator('[data-gear="b:b1"]').click();
   await page.locator('[data-gear-key="back"]').click();
   await expect.poll(async () => ((await stored(page)).borrowed.find((b) => b.id === 'b1') || {}).returned).toBe(true);

@@ -63,7 +63,7 @@ const PAGES = [
   { k: 'food', name: 'Food & supplies', part: 'food' },
   { k: 'budget', name: 'Your money', part: 'money' },
   { k: 'vendors', name: 'People you’re hiring', part: 'vendors' },
-  // UPDATED 12/28/2026 (owner approved): Gear has no Start to finish to compare its row with (NO NEW HOME); item 2 still checks the row has a status.
+  // Removed: Space's row status against "Start to finish"; Gear has no such path, item 2 still checks the row has a status (owner approved 12/29 EST).
   { k: 'seating', name: 'Who sits where', part: 'seating' },
 ];
 // Rows that are tools or places: no status.
@@ -183,7 +183,8 @@ test.describe('the iPad review tells the truth', () => {
     }
   });
 
-  // UPDATED 12/28/2026 (owner approved): the bring list is Gear's groups. NO NEW HOME: the "What to bring" heading (Gear has no such heading).
+  // UPDATED 12/28/2026 (owner approved): the bring list is Gear's groups. 
+  // Removed: the "What to bring" heading; HELPERS.md problem 3, one of five names for one list (owner approved 12/29 EST).
   test('3 and 4. Gear names whole things and says Still to get once', async ({ page }) => {
     const gear = await openGear(page);
     const rows = await gear.locator('[data-gear-list]:not([data-gear-list="borrowed"]) button.hp-row .nm').evaluateAll((els) => els.map((el) => (el.firstChild && el.firstChild.textContent) || ''));

@@ -254,7 +254,7 @@ test('a Group Trip has no single celebration: it shows only the trip meals', asy
 // Moved from dayCrud.spec.mjs when the dates branch removed Space's day controls (and that spec with them).
 // UPDATED 12/28/2026 (owner approved: Gear; dates and Your days are their own doors). Your days is the days' one home: it reads the
 // count and has no day controls; a single-day event has no such door.
-// NO NEW HOME: a "Your days" link row on the screen that was Space, and a single-day event's "Dates" link row there.
+// Removed: the "Your days" and "Dates" link rows on Space; HELPERS.md removes the links, both have their own doors (owner approved 12/29 EST).
 test('Your days is its own door, with no day controls; Gear has no days row', async ({ page }) => {
   await create(page, SANTA_FE);
   const gear = await openGear(page);

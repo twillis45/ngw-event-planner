@@ -8,8 +8,9 @@
 // names who and how many and confirming writes every item; exactly one lit key; every control is 44px.
 // RED-PROOF: against the build before this change, the headline, once-per-person, unit and key cases fail on ONE.
 // UPDATED 12/28/2026 (owner approved: the Helpers screen). The headline is the counts block (Not confirmed N), the groups say the shared word once,
-// the one lit key is "Message the N not confirmed", and confirming every item is the switch on the person. NO NEW HOME: a single key on the
-// page that CONFIRMS "Vida Hanyes's 7 items" without opening the person, and the words "1 helper, 7 items" in one line.
+// the one lit key is "Message the N not confirmed", and confirming every item is the switch on the person. 
+// Removed: the one-key "7 items" confirm from the page; HELPERS.md problem 5, the person's switch confirms all 7 (owner approved 12/29 EST).
+// NO NEW HOME: the words "1 helper, 7 items" in one line.
 import fs from 'node:fs';
 import { test, expect, openSectionByName } from './fixtures.mjs';
 import { bootSpace, stored, PLAN } from './spaceSheetFixture.mjs';

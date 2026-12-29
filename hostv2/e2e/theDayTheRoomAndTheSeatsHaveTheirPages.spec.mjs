@@ -138,7 +138,7 @@ for (const vp of [[390, 844], [1194, 834], [1440, 900]]) {
   });
 
   // UPDATED 12/28/2026 (owner approved: Gear and Helpers replace the Space page).
-  // NO NEW HOME: the part path on the Space page (steps "bring", "place" and "helpers" with their one lit step), and Gear's link to Venue.
+  // Removed: the Space page's step path and its Venue link; HELPERS.md removes "Start to finish" and the links (owner approved 12/29 EST).
   test(`${at}: Gear leads with what is still to get and opens its items and the borrowed things`, async ({ page }) => {
     await boot(page, vp, PLANS.room);
     await openSectionByName(page, 'Gear', { settle: 700 });

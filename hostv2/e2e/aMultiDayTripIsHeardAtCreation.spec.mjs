@@ -48,7 +48,8 @@ const openPlan = async (page) => {
 // Space's whole sheet keeps no dates row any more (owner, 12/18/2026, Space Option 2): the dates are read and set in Date & time,
 // the day count is read in Your days (kit: openDateEditor, openSectionByName). Space's PART PAGE still lists both as link rows.
 // UPDATED 12/28/2026 (owner approved: Gear replaces Space & gear). Gear holds no date or days row (openGear checks it holds no date editor).
-// The range is read where it is set, Date & time. NO NEW HOME: a "Dates" link row outside Date & time that shows the range and opens it.
+// The range is read where it is set, Date & time. 
+// Removed: Space's "Dates" link row; HELPERS.md removes the links, Date & time is its own door (owner approved 12/29 EST).
 const readYourDays = async (page) => {
   await openSectionByName(page, 'Your days');
   await expect(partTitle(page)).toHaveText('Your days');

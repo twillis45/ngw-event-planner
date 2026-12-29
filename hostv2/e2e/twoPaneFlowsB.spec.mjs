@@ -146,7 +146,8 @@ for (const vp of VIEWPORTS) {
     });
 
     // UPDATED 12/28/2026 (owner approved, HELPERS.md): Space & seats is two screens, Helpers and Gear, each with its list beside the one picked.
-    // Confirming is one tap on the picked person and "It's back" one tap on the picked thing; NO NEW HOME: doing either from the list without picking first.
+    // Confirming is one tap on the picked person and "It's back" one tap on the picked thing.
+    // Removed: doing either from the list without picking first; HELPERS.md puts both on the person or the thing (owner approved 12/29 EST).
     test('Helpers: the list beside the person; confirming is one tap on the person', async ({ page }) => {
       await boot(page, vp);
       await open(page, /^Helpers/);
