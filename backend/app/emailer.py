@@ -11,7 +11,7 @@ import logging
 import re
 from typing import Optional
 import httpx
-from .config import RESEND_API_KEY, COMMUNICATION_EMAIL_FROM, RESEND_FROM_NAME
+from .config import RESEND_API_KEY, COMMUNICATION_EMAIL_FROM, COMMUNICATION_REPLY_TO, RESEND_FROM_NAME
 from .email_frame import frame, hue_for, paragraphs_html
 from .email_pictures import with_picture
 
@@ -101,6 +101,7 @@ async def _send_via_resend(
     }
     if text:
         payload["text"] = text      # a plain-text part: the same words, no markup
+    reply_to = reply_to or COMMUNICATION_REPLY_TO     # the sender's own address wins
     if reply_to:
         payload["reply_to"] = reply_to
     if headers:
