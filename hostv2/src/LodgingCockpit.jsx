@@ -20,6 +20,7 @@
 //
 // NOTHING HERE INVENTS DATA. Every number comes from the engines the live sheet
 // uses. A stage the data has not reached says so plainly.
+import { PICK_ALL } from './pickAll.js';
 import { useMemo, useState, useCallback, useEffect, useRef, useSyncExternalStore } from 'react';
 import { landOn } from './focusLanding.js';
 import { occasionRequestText, REQUEST_CAVEAT, OCCASION_CHOICES } from '@app/lib/occasionRequest';
@@ -1464,17 +1465,18 @@ function Looking({ event, patch }) {
           get those facts for the ones you keep.
         </p>
       )}
+      <p className="lc-note" data-pick-all>{PICK_ALL}</p>
       {staged.cands.map((c) => {
         const on = staged.pick.has(c._k);
         return (
-          <button key={c._k} className="lc-staged" aria-pressed={on}
+          <button key={c._k} className="lc-staged" data-pick-many="" aria-pressed={on}
             aria-label={`${lodgingTitleFor(c) || 'Unnamed place'} — ${on ? 'keeping' : 'not keeping'}`}
             onClick={() => setStaged((st) => {
               const pick = new Set(st.pick);
               if (pick.has(c._k)) pick.delete(c._k); else pick.add(c._k);
               return { ...st, pick };
             })}>
-            <span className={'lc-tick' + (on ? ' is-on' : '')} aria-hidden="true" />
+            <span className={'lc-tick' + (on ? ' is-on' : '')} data-sel-mark="" aria-hidden="true" />
             {/* ── THREE FIXED LINES, IN THE ORDER A HOST SCANS ─────────────
                 Host, 2026-09-30: "what we read could use a working and better
                 layout" and "the notes contain amenities we may or may not
@@ -2035,12 +2037,13 @@ function FindNeeds({ event, onChange }) {
       <p className="neu-find-count" data-find-count>
         <b>{chosen.length} of {LODGING_MUST_HAVES.length}</b>{basis === 'suggested' ? ' · from your event' : ''}
       </p>
+      <p className="lc-note" data-pick-all>{PICK_ALL}</p>
       <ul className="req-list neu-find-needs" data-find-needs>
         {shown.map((m) => (
           <li key={m.id}>
-            <button type="button" className="req-row" aria-pressed="true" data-find-need onClick={() => toggle(m.id)}
+            <button type="button" className="req-row" data-pick-many="" aria-pressed="true" data-find-need onClick={() => toggle(m.id)}
               aria-label={`${m.label} — asked for${m.search ? ', and it filters the search' : ''}. Tap to drop it.`}>
-              <Glyph name="tick" size={12} className="req-tick" />
+              <span data-sel-mark=""><Glyph name="tick" size={12} className="req-tick" /></span>
               <span className="req-body">
                 <span className="req-label">{m.label}{m.search && <span className="req-filters"> · filters the search</span>}</span>
                 {whyFor[m.id] && <span className="req-why">{whyFor[m.id]}</span>}
@@ -2058,7 +2061,7 @@ function FindNeeds({ event, onChange }) {
       {!folded && rest.length > 0 && (
         <div className="chips neu-find-add" data-find-add>
           {rest.map((m) => (
-            <button key={m.id} type="button" className="chip" aria-pressed="false" data-find-add-one onClick={() => { setAll(true); toggle(m.id); }}
+            <button key={m.id} type="button" className="chip" data-pick-many="" aria-pressed="false" data-find-add-one onClick={() => { setAll(true); toggle(m.id); }}
               aria-label={`Add ${m.label} to what the house needs${m.search ? ' — it filters the search' : ''}`}>
               + {m.label}{m.search ? ' ·' : ''}
             </button>

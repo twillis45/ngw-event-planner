@@ -654,9 +654,10 @@ export default function FlightsCockpit({ event, patch, findFares = defaultFindFa
       <Head kicker="Fares found" title="Results" />
       <p className="neu-fl-note" data-flights-sourceline>Fares from {SRC}, searched {clockTime(answer && answer.searchedAt)}. Prices can change before booking. Times are local to each airport.</p>
       {testBanner}
+      <p className="neu-fl-note" data-pick-all>{PICK_ALL}</p>
       <ul className="neu-fl-offers" data-flights-results>
         {list.map((o) => { const on = picked.includes(o.id); return (
-          <li key={o.id}><button type="button" className="neu-fl-offer" aria-pressed={on} data-offer={o.id} onClick={() => setPicked(on ? picked.filter((x) => x !== o.id) : [...picked, o.id])}>
+          <li key={o.id}><button type="button" className="neu-fl-offer" data-pick-many="" aria-pressed={on} data-offer={o.id} onClick={() => setPicked(on ? picked.filter((x) => x !== o.id) : [...picked, o.id])}>
             <span className="neu-fl-airline"><AirlineMarks airline={o.airline} /><span className="neu-fl-air">{o.airline}</span></span>
             <span className="neu-fl-times">{o.departAt && o.arriveAt ? localClock(o.departAt) + ' → ' + localClock(o.arriveAt) : ''}</span>
             <span className="neu-fl-legs">{legsLine(o)}</span>

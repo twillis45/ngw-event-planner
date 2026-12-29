@@ -1,26 +1,242 @@
 // A pick-several set draws NO check (owner 12/28/2026 ~6:20 PM, "remove the check"): its chosen keys wear the ring and a heavier
-// label, and the screen says several can be picked. Each such set marks its keys with data-pick-many.
+// label, and the screen says several can be picked. A chosen one-of-many key draws no check either.
+// THIS FILE FINDS THE SETS ITSELF (review evening 1, 1a/1b: the old count saw only sets already marked, so an unmarked one passed).
+// Every control in src that says it is chosen is read from the source, and must be one of: marked data-pick-many; a plain
+// "value === this key" (one of many); or named in NOT_A_SET below with why. Every add-or-drop-from-a-collection handler and every
+// check mark drawn inside such a control is found the same way, so a new one fails here until it is marked or named.
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
+import { parse } from '@babel/parser';
+import _traverse from '@babel/traverse';
 
+const traverse = _traverse.default || _traverse;
 const SRC = path.join(__dirname, '..', 'src');
 const read = (f) => fs.readFileSync(path.join(SRC, f), 'utf8');
-// file -> [marked key sets, places it says "Pick all that apply" (PICK_ALL)]. CompactOptions' line is handed in by PairTravelers
-// (allergies already say "Pick every one that applies"); the lodging compare chips are pick TWO, so "all that apply" would be untrue.
-const SETS = { 'CompactOptions.jsx': [1, 0], 'PairTravelers.jsx': [0, 1], 'HostShellV2.jsx': [3, 3], 'FlightsCockpit.jsx': [4, 3], 'LodgingCockpit.jsx': [2, 0] };
+const FILES = fs.readdirSync(SRC).filter((x) => x.endsWith('.jsx')).sort();
+
+const SAYS = ['aria-pressed', 'aria-checked', 'aria-selected'];
+const BOXES = ['Panel', 'Plate', 'Cols']; // their on= turns a layout on; nothing on them is chosen
+const DONE = 'a done mark on one row, not a choice from a set';
+const ONOFF = 'one key, on or off';
+const ONE = 'one of many, worked out before the key';
+const WRAP = 'a shared key component: the set is read at each place that uses it';
+
+// "file <tag> expression" -> why it is not a pick-several set.
+const NOT_A_SET = {
+  'AfterPage.jsx <button> g.giftReceived ? \'true\' : \'false\'': DONE,
+  'AfterPage.jsx <button> g.thankYouSent ? \'true\' : \'false\'': DONE,
+  'CalendarSheet.jsx <button> !!it.done': DONE,
+  'CalendarSheet.jsx <button> mine = useState(false)': ONOFF,
+  'CalendarSheet.jsx <button> monthGrid = useState(false)': ONOFF,
+  'CohostsSheet.jsx <button> !on': ONE,
+  'CohostsSheet.jsx <button> on = !!roles[r.key]': ONE,
+  'CreatePage.jsx <button> "true"': 'the one kind already picked',
+  'CreatePage.jsx <button> listening = c': ONOFF,
+  'DayPage.jsx <button> isChecked(p)': DONE,
+  'DayPage.jsx <button> !!r.surprise': ONOFF,
+  'DayPage.jsx <button> !!done[c.id]': DONE,
+  'DayPage.jsx <button> autoClock = useState(() => readPref(\'ngw.day.autoClock\', true))': ONOFF,
+  'DayPage.jsx <button> canWake && keepAwake': ONOFF,
+  'DeviceNotificationsRow.jsx <button> row.on': ONOFF,
+  'FlightsCockpit.jsx <button> !!on': WRAP,
+  'FlightsCockpit.jsx <Chip> filt.sameDay': ONOFF,
+  'FlightsCockpit.jsx <Chip> filt.noLong': ONOFF,
+  'FlightsCockpit.jsx <Chip> false': 'an action chip, never chosen',
+  'FlightsCockpit.jsx <Chip> filt.bags': ONOFF,
+  'FlightsCockpit.jsx <input> !kept && ticked.includes(d.id)': 'a native checkbox, not a chosen button',
+  'FlightsCockpit.jsx <button> "true"': 'the one fare already chosen',
+  'GuestAskV2.jsx <input> optIn = useState(false)': ONOFF,
+  'GuestPhotosV2.jsx <input> keepPrivate = useState(false)': ONOFF,
+  'HostShellV2.jsx <input> row.accepted': 'native checkboxes on the lines read from a vendor reply',
+  'HostShellV2.jsx <input> offersOptIn = useState(false)': ONOFF,
+  'HostShellV2.jsx <NeuVenueKeys> null': WRAP,
+  'HostShellV2.jsx <span> "true"': 'a label showing what is already set',
+  'HostShellV2.jsx <button> pinned = Array.isArray(event.decisionPins) && event.decisionPins.includes(r.id)': ONOFF,
+  'HostShellV2.jsx <button> !muted': ONOFF,
+  'HostShellV2.jsx <button> keyClicks && !muted': ONOFF,
+  'HostShellV2.jsx <button> hapticsOn = useState(() => pressPrefs().haptics)': ONOFF,
+  'HostShellV2.jsx <PhotoSwitch> neuPhoto.on': ONOFF,
+  'HostShellV2.jsx <button> !analyticsOff': ONOFF,
+  'HostShellV2.jsx <button> got = !!(event.foodGot || {})[it.id]': DONE,
+  'HostShellV2.jsx <button> !!v.isInformal': ONOFF,
+  'HostShellV2.jsx <button> cur = vendorStatusIsCurrent(v, s)': ONE,
+  'HostShellV2.jsx <button> !!v.surprise': ONOFF,
+  'HostShellV2.jsx <button> false': 'an action chip, never chosen',
+  'HostShellV2.jsx <button> !!v.balancePaid': ONOFF,
+  'HostShellV2.jsx <button> chase = showsReplyTracking(event)': ONOFF,
+  'InviteV2.jsx <button> on = datePicks.includes(o.id)': 'the guest date poll: checkbox rows that already say "Tick every one that works"',
+  'LodgingCockpit.jsx <button> on = picked != null && String(picked) === String(id)': 'one room or name picked up, to move it (LodgingCockpit rooms)',
+  'HostShellV2.jsx <button> got = !!(event.foodGot || {})[it.id]': DONE,
+  'NeuAfterPage.jsx <button> pressed': DONE,
+  'NeuAfterPage.jsx <Token> pressedOf(x)': DONE,
+  'NeuBxB.jsx <button> !!r.returned': DONE,
+  'NeuCalendarRail.jsx <button> months = useState(false)': ONOFF,
+  'NeuCalmEntry.jsx <PhotoSwitch> photo.on': ONOFF,
+  'NeuDatePage.jsx <button> !pm': ONE,
+  'NeuDatePage.jsx <button> pm = useState(h24 >= 12)': ONE,
+  'NeuDayMorning.jsx <button> r.done': DONE,
+  'NeuGuests.jsx <button> on || undefined': WRAP,
+  'NeuGuests.jsx <button> on': WRAP,
+  'NeuGuests.jsx <HelpingKey> helpOn = !!p.helpOn && helpN > 0 && named >= FIND_FROM': ONOFF,
+  'NeuHiring.jsx <button> r.booked': ONOFF,
+  'NeuHiring.jsx <button> r.diy': ONOFF,
+  'NeuInviteDesign.jsx <button> sameLook(f.value, look.value)': ONE,
+  'NeuInviteDesign.jsx <button> sameLook(a.value, look.value)': ONE,
+  'NeuInviteDesign.jsx <button> !crestOff': ONOFF,
+  'NeuMoneySheets.jsx <button> !!on': ONE,
+  'NeuReplyKeys.jsx <button> !!on': WRAP,
+  'NeuReplyKeys.jsx <button> on': WRAP,
+  'NeuSurface.jsx <button> toggle ? pressed : undefined': WRAP,
+  'NeuVenuePage.jsx <NeuVenueKeys> answered = vf.kindState === \'answered\' ? vf.placeType : null': WRAP,
+  'ReceiptSheet.jsx <button> minePressed ? \'true\' : \'false\'': ONE,
+  'ReceiptSheet.jsx <button> photoPressed ? \'true\' : \'false\'': ONE,
+};
+const TWICE = {
+  'HostShellV2.jsx <span> "true"': 2,
+  'NeuInviteDesign.jsx <button> sameLook(f.value, look.value)': 2,
+};
+// "file <tag> expression" -> why its check mark stays in the depth look.
+const CHECK_STAYS = {
+  'AfterPage.jsx <button> g.giftReceived ? \'true\' : \'false\'': DONE,
+  'AfterPage.jsx <button> g.thankYouSent ? \'true\' : \'false\'': DONE,
+  'HostShellV2.jsx <button> got = !!(event.foodGot || {})[it.id]': DONE,
+  'NeuAfterPage.jsx <button> pressed': DONE,
+  'ShellMenuSheet.jsx <button> stage === s': 'the place you are ("You’re here"), not an answer; the side menu is left as it is (owner 12/28)',
+  'InviteV2.jsx <button> on = datePicks.includes(o.id)': 'the guest invite, not the depth look: there is no ring there to replace its box. Open for the owner',
+  'InviteV2.jsx <div> on = lodgingPick === o.id': 'the guest invite, not the depth look: there is no ring there to replace its mark. Open for the owner',
+};
+// "file collection" -> a handler that adds or drops one item. 'marked' = the file's keys for it carry data-pick-many.
+const TOGGLES = {
+  'FlightsCockpit.jsx t': 'native checkboxes on pasted fares (input type=checkbox), not chosen buttons',
+  'FlightsCockpit.jsx picked': 'marked',
+  'HostShellV2.jsx cur': 'pinning a decision to the top: one key per row, not a set of answers',
+  'HostShellV2.jsx p': 'marked',
+  'HostShellV2.jsx pick': 'marked',
+  'InviteV2.jsx p': 'the guest date poll: checkbox rows that already say "Tick every one that works"',
+  'InviteV2.jsx s': 'marked',
+  'LodgingCockpit.jsx on': 'marked',
+  'LodgingCockpit.jsx pick': 'marked',
+  'MustHaves.jsx on': 'marked',
+  'PartsKitV2.jsx l': 'marked',
+};
+// file -> [data-pick-many sites, places it says "Pick all that apply" (PICK_ALL)]. CompactOptions' line is handed in by
+// PairTravelers (allergies already say "Pick every one that applies"); the lodging compare chips are pick TWO, so "all that
+// apply" would be untrue there; MONEY_CUTS are drawn in NeuMoneySheets and handed their picks by HostShellV2.
+const SETS = {
+  'CompactOptions.jsx': [1, 0], 'PairTravelers.jsx': [0, 1], 'HostShellV2.jsx': [4, 4], 'FlightsCockpit.jsx': [5, 4],
+  'LodgingCockpit.jsx': [5, 2], 'MustHaves.jsx': [2, 1], 'PartsKitV2.jsx': [2, 2], 'NeuMoneySheets.jsx': [1, 1], 'InviteV2.jsx': [1, 1],
+};
+
+const asts = FILES.map((f) => { const s = read(f); return [f, s, parse(s, { sourceType: 'module', plugins: ['jsx'] })]; });
+const flat = (s) => s.replace(/\s+/g, ' ').trim();
+
+// Is this expression "the value is this key" (one of many)? Follows a const to what it was made from.
+function isOne(node, scope, depth = 0) {
+  if (!node || depth > 3) return false;
+  if (node.type === 'BinaryExpression' && node.operator === '===') {
+    return ![node.left, node.right].some((x) => (x.type === 'BooleanLiteral') || /\.(includes|has|indexOf|some|find)\(/.test(JSON.stringify(x.type === 'CallExpression' ? '.' + (x.callee.property || {}).name + '(' : '')));
+  }
+  if (node.type === 'LogicalExpression') return isOne(node.left, scope, depth) && isOne(node.right, scope, depth);
+  if (node.type === 'UnaryExpression' && node.operator === '!') return false;
+  if (node.type === 'ConditionalExpression') return [node.consequent, node.alternate].every((x) => (x.type === 'Identifier' && x.name === 'undefined') || isOne(x, scope, depth));
+  if (node.type === 'Identifier') {
+    const b = scope.getBinding(node.name);
+    return !!b && b.path.node.type === 'VariableDeclarator' && b.path.node.id.type === 'Identifier' && isOne(b.path.node.init, b.scope, depth + 1);
+  }
+  return false;
+}
+
+const sites = [], toggles = new Set();
+for (const [f, s, ast] of asts) {
+  const src = (n) => s.slice(n.start, n.end);
+  traverse(ast, {
+    JSXElement(p) {
+      const o = p.node.openingElement, tag = src(o.name);
+      const at = {};
+      for (const a of o.attributes) if (a.type === 'JSXAttribute') at[a.name.name] = a;
+      const key = SAYS.find((k) => at[k]) || (/^[A-Z]/.test(tag) && !BOXES.includes(tag) && ['pressed', 'on'].find((k) => at[k]))
+        || (at.type && at.type.value && at.type.value.value === 'checkbox' && 'checked')
+        || (at.role && at.role.value && at.role.value.value === 'checkbox' && 'aria-checked');
+      if (!key || !at[key]) return;
+      if (at.role && at.role.value && at.role.value.value === 'switch') return; // a switch is on or off
+      const v = at[key].value, expr = v && v.type === 'JSXExpressionContainer' ? v.expression : v;
+      // the check marks drawn inside this control that the depth look does not hide (data-sel-mark)
+      const marks = [];
+      p.traverse({
+        enter(q) {
+          const n = q.node;
+          if (n.type === 'JSXElement') {
+            const names = n.openingElement.attributes.map((a) => a.name && a.name.name);
+            if (names.includes('data-sel-mark')) { q.skip(); return; }
+            const attrs = src(n.openingElement);
+            if (/name="tick"/.test(attrs) || /className=\{?\s*['"][^'"]*\b[\w-]*(tick|check|datebox|-box)\b/.test(attrs)) marks.push(flat(attrs));
+          }
+          if ((n.type === 'StringLiteral' || n.type === 'JSXText') && /[✓✔]/.test(n.value)) marks.push(n.value);
+        },
+      });
+      // a name says nothing by itself, so what the const was made from is part of the control's name here
+      const b = expr && expr.type === 'Identifier' && p.scope.getBinding(expr.name);
+      const from = b && b.path.node.type === 'VariableDeclarator' && b.path.node.init ? ' = ' + flat(src(b.path.node.init)) : '';
+      sites.push({
+        file: f, line: o.loc.start.line, id: f + ' <' + tag + '> ' + (expr ? flat(src(expr)) + from : 'true'), many: !!at['data-pick-many'],
+        // a radio is one of many by what it is
+        one: ['radio', 'menuitemradio'].includes(at.role && at.role.value && at.role.value.value) || isOne(expr, p.scope), marks,
+      });
+    },
+    ConditionalExpression(p) {
+      const { consequent: a, alternate: b } = p.node;
+      const drop = (x) => x.type === 'CallExpression' && x.callee.property && x.callee.property.name === 'filter' && x.callee.object.type === 'Identifier';
+      const add = (x) => x.type === 'ArrayExpression' && x.elements.some((e) => e && e.type === 'SpreadElement');
+      if (drop(a) && add(b)) toggles.add(f + ' ' + a.callee.object.name);
+    },
+    IfStatement(p) {
+      const t = src(p.node), m = /^if \((\w+)\.has\([^)]*\)\)\s*\1\.delete\(/.exec(t);
+      if (m) toggles.add(f + ' ' + m[1]);
+    },
+  });
+}
 
 describe('pick-several sets say so and draw no check', () => {
-  it('every set is marked and says it (or is named here as why not)', () => {
+  it('every chosen control is marked, or is one of many, or is named with why not', () => {
+    const loose = sites.filter((x) => !x.many && !x.one && !NOT_A_SET[x.id]).map((x) => x.id + '  (line ' + x.line + ')');
+    expect(loose, 'mark it data-pick-many and say "Pick all that apply", or name it in NOT_A_SET with why').toEqual([]);
+    // one name covers one control: a second control that reads the same must be counted on purpose (TWICE)
+    const n = {};
+    for (const x of sites) if (!x.many && !x.one) n[x.id] = (n[x.id] || 0) + 1;
+    expect(n).toEqual(Object.fromEntries(Object.keys(NOT_A_SET).map((k) => [k, TWICE[k] || 1])));
+  });
+  it('every add-or-drop handler has marked keys, or is named with why not', () => {
+    expect([...toggles].sort()).toEqual(Object.keys(TOGGLES).sort());
+    const bare = Object.entries(TOGGLES).filter(([k, v]) => v === 'marked' && !SETS[k.split(' ')[0]]);
+    expect(bare).toEqual([]);
+  });
+  it('the marked sets, and each one says several can be picked', () => {
     const found = {};
-    for (const f of fs.readdirSync(SRC).filter((x) => x.endsWith('.jsx'))) {
-      const s = read(f), marks = (s.match(/data-pick-many=/g) || []).length, said = (s.match(/\bPICK_ALL\b(?!.*from )/g) || []).length;
+    for (const f of FILES) {
+      const s = read(f), marks = (s.match(/data-pick-many=/g) || []).length, said = (s.match(/\{PICK_ALL\}|note: PICK_ALL/g) || []).length;
       if (marks || said) found[f] = [marks, said];
     }
     expect(found).toEqual(SETS);
     expect(read('pickAll.js')).toContain("export const PICK_ALL = 'Pick all that apply';");
   });
-  it('no check and no reserved slot; every chosen button (one-of-many too, owner 12/28) is heavier without growing', () => {
+  it('no chosen control draws a check in the depth look', () => {
+    const drawn = sites.filter((x) => x.marks.length && !CHECK_STAYS[x.id]).map((x) => x.id + '  (line ' + x.line + ')  ' + x.marks[0]);
+    expect(drawn, 'give the mark data-sel-mark, or name the control in CHECK_STAYS with why').toEqual([]);
+    expect(Object.keys(CHECK_STAYS).filter((k) => !sites.some((x) => x.id === k && x.marks.length))).toEqual([]);
+    expect(read('neu-selected.css')).toMatch(/\[data-neu\] \[data-sel-mark\]\{ display:none !important; \}/);
+  });
+  it('a check drawn by a stylesheet on a chosen control is taken off in the depth look', () => {
+    const rules = [];
+    for (const f of fs.readdirSync(SRC).filter((x) => x.endsWith('.css'))) {
+      for (const m of read(f).replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{[^{}]*content:\s*["'](?:✓|\\2713)[^{}]*\}/g)) {
+        if (/aria-(pressed|checked|selected)="true"/.test(m[1])) rules.push(m[1].trim());
+      }
+    }
+    const css = read('neu-selected.css');
+    expect(rules.filter((sel) => !css.includes('[data-neu] ' + sel + '{ content:none; }'))).toEqual([]);
+  });
+  it('no reserved slot; every chosen button (one-of-many too, owner 12/28) is heavier without growing', () => {
     const css = read('neu-selected.css');
     expect(css).not.toMatch(/\[data-pick-many\][^{]*::(before|after)/);
     expect(css).not.toMatch(/neu-sz-pick(Slot|End|At|W|H|Line)\b/);

@@ -20787,16 +20787,17 @@ export default function HostShellV2() {
                                       A link on its own carries no name or price, so I’m looking each one up now.
                                     </p>
                                   )}
+                                  <p className="v-meta" data-pick-all style={{ margin: '0 0 var(--sp-1)' }}>{PICK_ALL}</p>
                                   <ul className="req-list">
                                     {staged.ranked.slice(0, STAGED_SHOWN).map((c) => (
                                       <li key={c.url}>
-                                        <button type="button" className="req-row" aria-pressed={staged.pick.has(c.url)}
+                                        <button type="button" className="req-row" data-pick-many="" aria-pressed={staged.pick.has(c.url)}
                                           onClick={() => setLodgeStaged((s) => {
                                             const pick = new Set(s.pick);
                                             if (pick.has(c.url)) pick.delete(c.url); else pick.add(c.url);
                                             return { ...s, pick };
                                           })}>
-                                          <span className="req-tick" aria-hidden="true"
+                                          <span className="req-tick" data-sel-mark="" aria-hidden="true"
                                             style={staged.pick.has(c.url) ? undefined : { color: 'var(--faint)' }}>
                                             {staged.pick.has(c.url) ? '✓' : '○'}
                                           </span>
@@ -23335,12 +23336,12 @@ export default function HostShellV2() {
                     {stores.map((x) => (
                       <button key={x.store} type="button" className="navrow sl-row" role="radio" aria-checked={store === x.store} data-run-pick={x.store}
                         onClick={() => setShopRun((r) => ({ ...r, store: x.store }))}>
-                        <span className="nr-l">{x.store}</span><span className="nr-r">{x.left} left{store === x.store ? <Glyph name="tick" /> : null}</span>
+                        <span className="nr-l">{x.store}</span><span className="nr-r">{x.left} left{store === x.store ? <span data-sel-mark=""><Glyph name="tick" /></span> : null}</span>
                       </button>
                     ))}
                     <button type="button" className="navrow sl-row" role="radio" aria-checked={store === null} data-run-pick="whole"
                       onClick={() => setShopRun((r) => ({ ...r, store: null }))}>
-                      <span className="nr-l">Whole list</span><span className="nr-r">{runLines(lines, event, null).length} left{store === null ? <Glyph name="tick" /> : null}</span>
+                      <span className="nr-l">Whole list</span><span className="nr-r">{runLines(lines, event, null).length} left{store === null ? <span data-sel-mark=""><Glyph name="tick" /></span> : null}</span>
                     </button>
                   </div>
                   <div className="nr-cap">Who it goes to</div>
@@ -23348,12 +23349,12 @@ export default function HostShellV2() {
                     {people.map((h) => (
                       <button key={h.id} type="button" className="navrow sl-row" role="radio" aria-checked={shopRun.helper === h.id} data-run-helper={h.id}
                         onClick={() => setShopRun((r) => ({ ...r, helper: h.id }))}>
-                        <span className="nr-l">{h.name}</span><span className="nr-r">{shopRun.helper === h.id ? <Glyph name="tick" /> : (h.role || '')}</span>
+                        <span className="nr-l">{h.name}</span><span className="nr-r">{shopRun.helper === h.id ? <span data-sel-mark=""><Glyph name="tick" /></span> : (h.role || '')}</span>
                       </button>
                     ))}
                     <button type="button" className="navrow sl-row" role="radio" aria-checked={!who} data-run-helper="anyone"
                       onClick={() => setShopRun((r) => ({ ...r, helper: null }))}>
-                      <span className="nr-l">{people.length ? 'Someone else' : 'Anyone you choose'}</span><span className="nr-r">{!who ? <Glyph name="tick" /> : 'you pick in Messages'}</span>
+                      <span className="nr-l">{people.length ? 'Someone else' : 'Anyone you choose'}</span><span className="nr-r">{!who ? <span data-sel-mark=""><Glyph name="tick" /></span> : 'you pick in Messages'}</span>
                     </button>
                   </div>
                   <p className="grounding" data-run-summary>
@@ -23383,12 +23384,12 @@ export default function HostShellV2() {
                   <button type="button" className="navrow sl-row" role="radio" aria-checked={!priceStore} data-price-opt="typical"
                     onClick={() => { setPriceStore(null); setPriceIdx(null); setStorePicker(null); closeSheet(); }}>
                     <span className="nr-l">Typical prices</span>
-                    <span className="nr-r">{!priceStore ? '✓' : 'the plan’s estimates'}</span>
+                    <span className="nr-r">{!priceStore ? <span data-sel-mark="">✓</span> : 'the plan’s estimates'}</span>
                   </button>
                   <button type="button" className="navrow sl-row" role="radio" aria-checked={!!priceStore} data-price-opt="store"
                     onClick={() => { if (!priceStore && !storePicker) setStorePicker({ zip: areaOf(venueFor(event)), stores: [], busy: false, reason: null }); }}>
                     <span className="nr-l">A store near you</span>
-                    <span className="nr-r">{priceStore ? '✓ ' + priceStore.name : ''}</span>
+                    <span className="nr-r">{priceStore ? <><span data-sel-mark="">✓ </span>{priceStore.name}</> : ''}</span>
                   </button>
                 </div>
                 {!noKitchen && (
@@ -28259,7 +28260,7 @@ export default function HostShellV2() {
                                 {opts.map(([key, label]) => (
                                   <button key={String(key)} type="button" role="menuitemradio" aria-checked={shopStore === key || (!shopStore && key == null)}
                                     className="sm-row" onClick={() => { setShopStore(key); setStoreMenuOpen(false); }}>
-                                    <span className="sm-check" aria-hidden="true">{shopStore === key || (!shopStore && key == null) ? '✓' : ''}</span>
+                                    <span className="sm-check" data-sel-mark="" aria-hidden="true">{shopStore === key || (!shopStore && key == null) ? '✓' : ''}</span>
                                     <span className="sm-l">{label}</span>
                                     <span className="sm-n">{countFor(key)}</span>
                                   </button>

@@ -38,3 +38,7 @@
      moves. No key draws a check; a pick-several set says "Pick all that apply" (pickAll.js). */
   -webkit-text-stroke:var(--neu-sz-pickBold) currentColor;
 }
+/* NO CHECK ON A CHOSEN BUTTON (owner 12/28/2026, "remove the check"): a mark that says "chosen" carries data-sel-mark, so the classic skin keeps
+   it and the depth look does not draw it. test/pickSeveralSaysSoAndDrawsNoCheck.test.mjs finds every check inside a chosen control. */
+[data-neu] [data-sel-mark]{ display:none !important; }
+[data-neu] .invite-rules .chip[aria-pressed="true"]::before{ content:none; }
