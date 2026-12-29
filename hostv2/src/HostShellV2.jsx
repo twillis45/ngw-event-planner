@@ -602,7 +602,7 @@ import { focusKeepScroll } from './focusKeepScroll.js';
 const fmt = formatCurrency;
 // The underlined text link under the food figure ("What's in the estimate", "Also to borrow or rent"). A 44px target (W7 a11y, owner OK 12/3/2026; it was 118x14).
 const FOOD_HERO_LINK = { font: 'inherit', fontSize: 'var(--t-caption-min)', fontWeight: 600, color: 'var(--steel-soft)', background: 'none', border: 'none', padding: 0,
-  display: 'inline-flex', alignItems: 'center', minHeight: 44, cursor: 'pointer', textDecoration: 'underline', textUnderlineOffset: '3px' };
+  display: 'inline-flex', alignItems: 'center', minHeight: 44, cursor: 'pointer', textDecoration: 'underline', textUnderlineOffset: 'var(--neu-sz-underline)' };
 
 const REDUCE_MOTION = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -18548,8 +18548,8 @@ export default function HostShellV2() {
                 : (foodPlan && foodPlan.hasRealCount) ? (() => { try {
                   const t = foodTotal; if (!t) return null;
                   // A trip's food reads one way everywhere: with nothing priced, the hero says what "Food across the trip" says (tripFoodReading: not set), and "not set" is a row's word, so the hero prints no figure at all (owner 12/16/2026: a bare dash reads like a divider rule), never a $0 nobody entered.
-                  // With only gear to price, the gear has its own line and the headline prints no $0.
-                  if (!(t.high > 0) && (t.gear || (trip && tripFoodReading(event, trip.tripMoney).kind === 'notSet'))) return null;
+                  if (!(t.high > 0) && trip && tripFoodReading(event, trip.tripMoney).kind === 'notSet') return null;
+                  if (!(t.high > 0) && t.gear) return null; // only gear to price: the gear has its own line, and the headline prints no $0
                   return { figure: t.figure, done: t.done };
                 } catch { return null; } })()
                 : null,
@@ -26306,78 +26306,78 @@ export default function HostShellV2() {
                         Resting state is still two lines instead of four. */}
                     {/* EVERYTHING PAID (owner, 12/29/2026): no regional note or price stamp; the span of days still qualifies the figure. */}
                     {foodTotal && foodTotal.state === 'paid' ? (fSpan ? <Grounding gap={3}>{fSpan.text}</Grounding> : null) : (
-                      <p className="grounding" style={{ margin: 'var(--sp-3) 0 0', paddingTop: 'var(--sp-2)', borderTop: '1px solid var(--line-soft)', fontSize: 'var(--t-caption-min)', color: 'var(--faint)' }}>
-                        {/* The vintage suffix is the NATIONAL branch's stamp. When a
-                            regional factor actually applied, geoPlanNote already ends
-                            in its own month ("· BLS Aug 2026") and appending this made
-                            the line state the month twice, in two formats, over two
-                            lines. One month, one format. */}
-                        {/* The vintage is ONE token typographically. Condensing the
-                            national sentence took this line from three wrapped lines
-                            to two, and the two-line version then broke between "Aug"
-                            and "2026", leaving the year alone on the last line — the
-                            same orphan the masthead was fixed for this morning.
-                            A character budget cannot prevent that: the break depends
-                            on the column width and on how long the month name is, so
-                            "Sept 2026" would reopen it at a width "Aug 2026" passes.
-                            A non-breaking space is width-independent and month-
-                            independent: the date either fits on the line or moves to
-                            the next one whole. */}
-                        {/* ── THE ASK IS A DOOR, NOT A SENTENCE (2026-09-27) ────
-                            The note ends "…· add your state for local prices" and
-                            there is no state field on this screen: the host has to
-                            leave, find the venue, and come back. That is the thing
-                            this app's own row-level-CTA rule refuses — name the
-                            act, then route to the exact field.
+                    <p className="grounding" style={{ margin: 'var(--sp-3) 0 0', paddingTop: 'var(--sp-2)', borderTop: '1px solid var(--line-soft)', fontSize: 'var(--t-caption-min)', color: 'var(--faint)' }}>
+                      {/* The vintage suffix is the NATIONAL branch's stamp. When a
+                          regional factor actually applied, geoPlanNote already ends
+                          in its own month ("· BLS Aug 2026") and appending this made
+                          the line state the month twice, in two formats, over two
+                          lines. One month, one format. */}
+                      {/* The vintage is ONE token typographically. Condensing the
+                          national sentence took this line from three wrapped lines
+                          to two, and the two-line version then broke between "Aug"
+                          and "2026", leaving the year alone on the last line — the
+                          same orphan the masthead was fixed for this morning.
+                          A character budget cannot prevent that: the break depends
+                          on the column width and on how long the month name is, so
+                          "Sept 2026" would reopen it at a width "Aug 2026" passes.
+                          A non-breaking space is width-independent and month-
+                          independent: the date either fits on the line or moves to
+                          the next one whole. */}
+                      {/* ── THE ASK IS A DOOR, NOT A SENTENCE (2026-09-27) ────
+                          The note ends "…· add your state for local prices" and
+                          there is no state field on this screen: the host has to
+                          leave, find the venue, and come back. That is the thing
+                          this app's own row-level-CTA rule refuses — name the
+                          act, then route to the exact field.
 
-                            Split on ADD_STATE_NUDGE, the constant geoCostIndex
-                            exports and geoPlanNote composes WITH, so the producer
-                            and the renderer read one string and the copy cannot
-                            drift out from under the link. If the clause ever
-                            changes, the split simply stops matching and the
-                            sentence renders whole — it degrades to today's
-                            behaviour rather than to a broken fragment. */}
-                        {fSpan ? fSpan.text + ' · ' : ''}
-                        {(() => {
-                          const note = priceNote();
-                          const at = note.indexOf(ADD_STATE_NUDGE);
-                          if (at < 0) return note;
-                          return (
-                            <>
-                              {note.slice(0, at)}
-                              <button type="button" className="tap-44" onClick={() => setSheet({ kind: 'venue' })}
-                                style={{ font: 'inherit', color: 'var(--steel-soft)', background: 'none',
-                                  border: 'none', padding: 0, cursor: 'pointer',
-                                  textDecoration: 'underline', textUnderlineOffset: '2px' }}>
-                                {ADD_STATE_NUDGE}
-                              </button>
-                              {note.slice(at + ADD_STATE_NUDGE.length)}
-                            </>
-                          );
-                        })()}
-                        {/* TWO MONTHS, TWO CLAIMS — and this used to print only
-                            one of them. `priceContext.month` is the BLS Average
-                            Price index used to SCALE these prices for the region;
-                            `fVintage` is the oldest date on which the prices
-                            themselves were VERIFIED. Suppressing the second
-                            whenever the first exists (05759fc0, 2026-09-24) was
-                            harmless only while test events carried no state —
-                            f558376c made states actually apply on 2026-09-27 and
-                            the vintage vanished from every regional plan, leaving
-                            a freshness date sourced from the wrong thing.
-                            They both read "Aug 2026" today, which is exactly what
-                            made it invisible: the screen was unchanged and the
-                            claim underneath it was not. When BLS publishes
-                            September and the corpus still says August, a host
-                            would read a verification date no priced row supports.
-                            priceVintageIsDerived.spec.mjs caught it; 28 failures
-                            across 7 viewports. */}
-                        {fVintage ? ` · est. prices ${String(fVintage.label).replace(/ /g, '\u00A0')}` : ''}
-                        {/* …and ONCE, here, what the per-row marker means. The
-                            rows carry two words; this carries the sentence. Said
-                            in one place instead of sixteen. */}
-                        {foodPP.priceContext ? ' · “area average” means the region’s basket stood in — BLS publishes no price for that line itself' : ''}
-                      </p>
+                          Split on ADD_STATE_NUDGE, the constant geoCostIndex
+                          exports and geoPlanNote composes WITH, so the producer
+                          and the renderer read one string and the copy cannot
+                          drift out from under the link. If the clause ever
+                          changes, the split simply stops matching and the
+                          sentence renders whole — it degrades to today's
+                          behaviour rather than to a broken fragment. */}
+                      {fSpan ? fSpan.text + ' · ' : ''}
+                      {(() => {
+                        const note = priceNote();
+                        const at = note.indexOf(ADD_STATE_NUDGE);
+                        if (at < 0) return note;
+                        return (
+                          <>
+                            {note.slice(0, at)}
+                            <button type="button" className="tap-44" onClick={() => setSheet({ kind: 'venue' })}
+                              style={{ font: 'inherit', color: 'var(--steel-soft)', background: 'none',
+                                border: 'none', padding: 0, cursor: 'pointer',
+                                textDecoration: 'underline', textUnderlineOffset: '2px' }}>
+                              {ADD_STATE_NUDGE}
+                            </button>
+                            {note.slice(at + ADD_STATE_NUDGE.length)}
+                          </>
+                        );
+                      })()}
+                      {/* TWO MONTHS, TWO CLAIMS — and this used to print only
+                          one of them. `priceContext.month` is the BLS Average
+                          Price index used to SCALE these prices for the region;
+                          `fVintage` is the oldest date on which the prices
+                          themselves were VERIFIED. Suppressing the second
+                          whenever the first exists (05759fc0, 2026-09-24) was
+                          harmless only while test events carried no state —
+                          f558376c made states actually apply on 2026-09-27 and
+                          the vintage vanished from every regional plan, leaving
+                          a freshness date sourced from the wrong thing.
+                          They both read "Aug 2026" today, which is exactly what
+                          made it invisible: the screen was unchanged and the
+                          claim underneath it was not. When BLS publishes
+                          September and the corpus still says August, a host
+                          would read a verification date no priced row supports.
+                          priceVintageIsDerived.spec.mjs caught it; 28 failures
+                          across 7 viewports. */}
+                      {fVintage ? ` · est. prices ${String(fVintage.label).replace(/ /g, '\u00A0')}` : ''}
+                      {/* …and ONCE, here, what the per-row marker means. The
+                          rows carry two words; this carries the sentence. Said
+                          in one place instead of sixteen. */}
+                      {foodPP.priceContext ? ' · “area average” means the region’s basket stood in — BLS publishes no price for that line itself' : ''}
+                    </p>
                     )}
                     {/* WHAT THE PRICES REST ON (owner rule, 11/22/2026): how many
                         are estimates with no source yet, and each pick priced as

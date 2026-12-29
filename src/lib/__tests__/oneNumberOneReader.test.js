@@ -161,7 +161,12 @@ describe('one number, one reader, on every playbook', () => {
     // hands no per-head a count of its own; none goes through perHeadText or
     // perHeadFor directly any more.
     expect((SRC.match(/perHeadText\(|perHeadFor\(/g) || []).length).toBe(0);
-    expect((SRC.match(/perHeadLine\(/g) || []).length).toBe(2);
+    // 1 since 12/29/2026 (owner "Yes mock up"): the food total's sentence moved into lib/planCosts foodTotalReading,
+    // which reads perHeadLine for the Food page and the sheet, so it is asserted there.
+    expect((SRC.match(/perHeadLine\(/g) || []).length).toBe(1);
+    const PLAN_COSTS = fs.readFileSync(path.join(__dirname, '../planCosts.js'), 'utf8');
+    expect(PLAN_COSTS).toMatch(/const perHead = high > 0 \? perHeadLine\(low, high, event, fmt\) : '';/);
+    expect((PLAN_COSTS.match(/perHeadText\(|perHeadFor\(/g) || []).length).toBe(1);
     const COPY = fs.readFileSync(path.join(__dirname, '../budgetCopy.js'), 'utf8');
     expect(COPY).toMatch(/perHeadText\(perHeadRange\(headline, headline, g\), fmt\)/);
   });

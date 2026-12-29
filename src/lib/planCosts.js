@@ -86,8 +86,7 @@ export function foodTotalReading({ event, foodPlan, capacity, allIn, plan, store
   } else if (bar.bought > 0) {
     state = 'part';
     const got = (event && event.foodGot) || {};
-    const paidIds = Object.fromEntries(list.filter((it) => got[it.id] && shoppingLineIsFirm(it, event)).map((it) => [it.id, true]));
-    const rest = walkInRange(list, { foodGot: paidIds }, storeTotals);
+    const rest = walkInRange(list.filter((it) => !(got[it.id] && shoppingLineIsFirm(it, event))), null, storeTotals);
     low = Math.floor(bar.paid + rest.lo);
     high = Math.ceil(bar.paid + rest.hi);
   }
