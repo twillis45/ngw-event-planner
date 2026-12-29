@@ -60,6 +60,30 @@ for (const vp of [[390, 844], [1194, 834]]) {
     });
   }
 
+  // Escape after a pause save left the older snapshot behind, so a later refusal brought back an amount from before it (12/29/2026).
+  for (const where of ['row', 'opened item']) {
+    test(`${vp[0]} · ${where}: after Escape, a refused price keeps the amount the line holds`, async ({ page }) => {
+      await boot(page, vp);
+      const sheet = page.locator('.sheet[role="dialog"]').last();
+      const open = () => sheet.locator('.frow.food-row').first().getByRole('button', { name: /^Open / }).click();
+      let paid = sheet.locator('[data-row-paid]').first();
+      if (where === 'opened item') { await open(); paid = page.locator('[data-shop-item-sheet] .fo-paid, [data-food-open] .fo-paid').first(); }
+      const held = async () => Object.values((await saved(page)).foodLocked || {});
+      await paid.fill('1200');
+      await paid.blur();
+      await expect.poll(held).toEqual([1200]);
+      await paid.fill('40');
+      await expect.poll(held).toEqual([40]);   // the pause saved it
+      await paid.press('Escape');
+      if (where === 'opened item' && !(await paid.isVisible())) await open();
+      await paid.blur();
+      await paid.fill('12,50');
+      await paid.blur();
+      await expect(said(page)).toBeVisible();
+      expect(await held()).toEqual([40]);
+    });
+  }
+
   test(`${vp[0]} · an added item's cost refuses a comma and adds nothing`, async ({ page }) => {
     await boot(page, vp);
     const sheet = page.locator('.sheet[role="dialog"]').last();
