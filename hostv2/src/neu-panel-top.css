@@ -100,6 +100,13 @@
 [data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] > .srail .srail-g:last-child{ position:sticky; z-index:var(--neu-z-railPin); bottom:0; background:var(--neu-c-page); border-radius:0; box-shadow:0 var(--neu-sp-sideInY) 0 0 var(--neu-c-page), var(--neu-sp-gapTight) 0 0 0 var(--neu-c-page), calc(-1 * var(--neu-sp-gapTight)) 0 0 0 var(--neu-c-page), var(--neu-sp-gapTight) var(--neu-sp-sideInY) 0 0 var(--neu-c-page), calc(-1 * var(--neu-sp-gapTight)) var(--neu-sp-sideInY) 0 0 var(--neu-c-page); }
 }
 
+/* ─── UNDER 760 TALL THE FOUR PLACES SIT TWO BY TWO (owner's iPad in a browser with its tab bar, 1210x696, 12/29/2026) ──
+   There the second row of plan keys (Food, Money, Hiring) sat under the pinned Search with its words hidden. Two rows of places give the keys 104px back.
+   760 and taller shows those two rows whole as it is. Measured by e2e/anIpadInABrowserShowsWholeThings.spec.mjs. */
+@media (min-height: 600px) and (max-height: 759px){
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] > .srail .srail-g[aria-label="Places"]{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); }
+}
+
 /* the part's progress line (.neu-dt-kick), inside the first plate as the row under the name (src/neuScreenName.js, one class for every part page).
    Its own row above the plate collapses to nothing so the plate starts on the sidebar's top line; the script walks the line into the plate.
    It is a row laid on a plate (neuTokens layer.plateRow), so it stays under the kit's sheet layer (kit.css .gk .scrim). */
