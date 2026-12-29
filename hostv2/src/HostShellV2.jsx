@@ -13157,6 +13157,21 @@ export default function HostShellV2() {
     // dayWx: the live forecast row, so tomorrow's weather rides in the plan.
     try { return buildDayBeforePlan(event, new Date(), dayWx); } catch { return { applicable: false }; }
   }, [event, dayWx, todayKey]);
+  // THE DAY-BEFORE NEEDS, BY SECTION (owner 12/10 9:10, "should be indicated in plan above with status colors"): inside the 0–2 day
+  // window a section with something left wears amber on Your plan's key and on Next step's parts bar (item 46), from this one map.
+  const beforeDayNeeds = (() => {
+    const m = { tasks: 'tasks', count: 'guests', shopping: 'food', vendors: 'vendors', rain: 'rain', helpers: 'space' };
+    try {
+      if (!(dayBefore && dayBefore.applicable)) return new Map();
+      // WHAT IT NEEDS, IN WORDS (owner 12/10, "make sure all is systematic"): a light
+      // always says why. The key carries its count from the same day-before section.
+      const words = { tasks: (n) => n + (n === 1 ? ' step' : ' steps'), count: () => 'final count', shopping: (n) => n + ' to get', vendors: (n) => n + ' to confirm', rain: () => 'rain plan', helpers: (n) => n + ' to ask' };
+      return new Map((dayBefore.sections || []).filter((x) => x && m[x.key] && Number(x.open) > 0).map((x) => [m[x.key], words[x.key](Number(x.open))]));
+    } catch { return new Map(); }
+  })();
+  // A part needs her while its sidebar row is amber for it: its section has something before the day. The current part keeps blue.
+  const barNeeds = ((shellRibbon && shellRibbon.parts) || []).filter((p) => !p.handled && !p.now && beforeDayNeeds.has(shellSectionOf(p.id) || p.id))
+    .map((p) => ({ id: p.id, name: partTitle(event, p.id) }));
 
   // ── Create: build a REAL event object and hand it to the engine ──
   const assemble = () => {
@@ -14706,7 +14721,7 @@ export default function HostShellV2() {
               {/* THE DESKTOP'S NEXT STEP (canvas NV1-D / NV1-IL; NeuDeskNext.jsx): the plan's parts as a bar above the plate, and the tile of
                   what is waiting on others under it. The plan's own ribbon and its who-is-confirmed groups, never a second count. */}
               {dnSpot && (
-                <NeuDnProgress ribbon={partsStands ? shellRibbon : null} open={handledOpen} onToggle={() => setHandledOpen((o) => !o)} />
+                <NeuDnProgress ribbon={partsStands ? shellRibbon : null} needs={barNeeds} open={handledOpen} onToggle={() => setHandledOpen((o) => !o)} />
               )}
               {dnSpot && (
                 <NeuDnTiles session={sessionStanding()} waiting={waitingStanding()} />
@@ -14770,20 +14785,6 @@ export default function HostShellV2() {
                 // WHAT'S NEXT, ON THE KEYS (owner screenshot 12/10 5:51 AM: "what's next? wait, what's next?"): when no
                 // section is asking ("Needs you"), the next open section in the plan's own order (nextOpenSection, the
                 // same one finishing a section moves her on to) is the lit key. Never more than one.
-                // THE DAY-BEFORE PLAN, ON ITS KEYS (owner 12/10 9:10, "should be indicated in plan
-                // above with status colors"): inside the 0–2 day window, a section that still has
-                // something before the day wears the amber light on its key, read from the same
-                // day-before sections (lib/dayBefore), so the rows below are not a second list.
-                const beforeDayNeeds = (() => {
-                  const m = { tasks: 'tasks', count: 'guests', shopping: 'food', vendors: 'vendors', rain: 'rain', helpers: 'space' };
-                  try {
-                    if (!(dayBefore && dayBefore.applicable)) return new Map();
-                    // WHAT IT NEEDS, IN WORDS (owner 12/10, "make sure all is systematic"): a light
-                    // always says why. The key carries its count from the same day-before section.
-                    const words = { tasks: (n) => n + (n === 1 ? ' step' : ' steps'), count: () => 'final count', shopping: (n) => n + ' to get', vendors: (n) => n + ' to confirm', rain: () => 'rain plan', helpers: (n) => n + ' to ask' };
-                    return new Map((dayBefore.sections || []).filter((x) => x && m[x.key] && Number(x.open) > 0).map((x) => [m[x.key], words[x.key](Number(x.open))]));
-                  } catch { return new Map(); }
-                })();
                 const ypNextK = (() => { try { const rows = planRowsInOrder(); return rows.some((r) => r.status === 'now') ? null : nextOpenSection(rows, null); } catch { return null; } })();
                 // MASTER AND DETAIL (canvas YP1-D / YP1-IL, ?neu=1, a sidebar beside the board): a key SHOWS its section on the right plate and
                 // does not leave Your plan; the section opens from the plate's lit key or a second tap on the open key. The open key starts as
