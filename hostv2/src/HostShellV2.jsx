@@ -1153,7 +1153,7 @@ function AddressField({ value, onChange, onPick, onEnter, placeholder, ariaLabel
     setSugs(r.sugs); setFailed(r.failed); setEmpty(!!r.empty);
   };
   return (
-    <div data-lookup-row={sugs.length > 0 || failed || empty ? '' : undefined} style={{ position: 'relative', display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: 'var(--sp-2)', flex: 1, ...style }}>
+    <div data-pick-field data-lookup-row={sugs.length > 0 || failed || empty ? '' : undefined} style={{ position: 'relative', display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: 'var(--sp-2)', flex: 1, ...style }}>
         <input className={className || 'field'} style={{ flex: 1, minWidth: 0, ...inputStyle }} value={value} placeholder={placeholder}
           aria-label={ariaLabel} autoComplete="off"
           onChange={e => { picked.current = null; clear(); onChange(e.target.value); }}
@@ -1529,6 +1529,9 @@ const VENDOR_SOURCE_TAB = { booking: 'status', communication: 'status', logistic
 const foodOpenSel = (id) => (id == null ? '[data-food-open]' : '[data-food-open="' + String(id).replace(/"/g, '\\"') + '"]');
 // Its store links, where "Shop the list" lands (owner 12/25/2026, "there is no way to look up prices").
 const priceLinksSel = (id) => foodOpenSel(id) + ' [data-retailer]';
+
+// The screen's keys a turn gives focus back to.
+const HELD_KEYS = '.board[data-shell-view="next"] button, [data-shell-cta] button';
 
 export default function HostShellV2() {
   const [bootDraft] = useState(readCreateDraft);
@@ -3752,6 +3755,24 @@ export default function HostShellV2() {
   }, [stage]);
   // A turn of the phone keeps her place (keepPlaceOnTurn.js).
   useEffect(() => (appRef.current ? keepPlaceOnTurn(appRef.current) : undefined), [stage]);
+  // AND HER FOCUS (iPad walk, 12/28/2026). The main key changes home with the layout (the pane's bar upright, under its question
+  // sideways: toShellCta), so a turn removes the focused button and builds it again, and focus fell to the page body. Remember the
+  // button she is on; when its home changes and focus fell, give it back to the new one. Focus she moved herself stays where she put it.
+  const heldKey = useRef('');
+  useEffect(() => {
+    const inKeys = (t) => !!(t && t.matches && t.matches(HELD_KEYS));
+    const onIn = (e) => { heldKey.current = inKeys(e.target) ? e.target.textContent : ''; };
+    // Left by her own hand: still on the page a moment later. A button removed by the layout is gone by then.
+    const onOut = (e) => { const t = e.target; if (!e.relatedTarget) queueMicrotask(() => { if (t.isConnected && document.activeElement !== t) heldKey.current = ''; }); };
+    document.addEventListener('focusin', onIn); document.addEventListener('focusout', onOut);
+    return () => { document.removeEventListener('focusin', onIn); document.removeEventListener('focusout', onOut); };
+  }, []);
+  useLayoutEffect(() => {
+    if (!heldKey.current || (document.activeElement && document.activeElement !== document.body)) return;
+    const key = [...document.querySelectorAll(HELD_KEYS)]
+      .find((b) => b.textContent === heldKey.current && b.getClientRects().length);
+    if (key) focusKeepScroll(key);
+  }, [shellPane, shellCtaSlot]);
   // WHAT SITS ABOVE THE FIRST SCREEN, MEASURED. The phone's first screen ends at
   // the fold just above the pill (owner ruling 7, 11/23/2026), and every first
   // screen with a pull handle keeps it in view under a weather alert (owner
@@ -6938,6 +6959,17 @@ export default function HostShellV2() {
   // THE FOUR TABS (?shell=new, phone): places, never actions. Next step and
   // Your plan are the Plan stage's two views; The Day and After are stages.
   const shellView = stage === 'plan' ? planView : stage;
+  // THE HELD KEY IS THE ONE SHE IS ON NOW (iPad walk, 12/28/2026). Answering can keep her on the same button with the next step's
+  // words ("Go with buffet" became "Go with baked egg dish", no new focus event), so read it after every render. And it belongs to
+  // its question: once hers is answered and focus fell, a later turn must not focus the next one's key of the same name.
+  const askShown = String(heroAskText || '') + '|' + shellView;
+  const heldAsk = useRef(askShown);
+  useLayoutEffect(() => {
+    const a = document.activeElement;
+    if (a && a.matches && a.matches(HELD_KEYS)) heldKey.current = a.textContent;
+    else if (heldAsk.current !== askShown) heldKey.current = '';
+    heldAsk.current = askShown;
+  });
   // EACH PLACE NAMES ITSELF IN THE TAB TITLE (reviewer 12/12: Your plan kept the ask's title, "How much do you want to spend?", and After and
   // The Day wore the bare brand). Declared after the ask's title effect above so it wins for the three places that are not the ask.
   const shellPlaceName = shellTabs || quietPane ? (SHELL_TABS.find((t) => t[0] === shellView) || [])[1] : null;
