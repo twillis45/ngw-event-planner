@@ -74,7 +74,10 @@ const DOORS = [
   { door: 'the sidebar', vps: [{ name: '1180x820', w: 1180, h: 820, touch: true }, { name: '1440x900', w: 1440, h: 900 }],
     at: async (page) => {
       await page.getByRole('button', { name: 'Your plan', exact: true }).filter({ visible: true }).first().click();
-      await page.locator('[data-yp-section="food"]').click();
+      // A tap on the already-open tile opens the Food page itself, so it is tapped only when another section holds the plate.
+      const food = page.locator('[data-yp-section="food"]');
+      await expect(page.locator('[data-dp-plate]')).toBeVisible();
+      if ((await food.getAttribute('data-yp-open')) === null) await food.click();
       await expect(page.locator('[data-dp-key]')).toContainText('Shop the list');
     }, key: (page) => page.locator('[data-dp-key]') },
 ];
