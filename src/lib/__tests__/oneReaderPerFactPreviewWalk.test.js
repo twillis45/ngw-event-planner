@@ -37,7 +37,7 @@ describe('what a vendor is still owed has one reader', () => {
     expect((eventPlan(paid).nextActions || []).filter((x) => /^Send payment/.test(x.title || ''))).toEqual([]);
   });
   test('no file works the balance out for itself', () => {
-    const dirs = ['src/lib', 'hostv2/src'];
+    const dirs = ['src/lib']; // hostv2/src is swept by hostv2/test/theBalanceHasOneReader.test.mjs
     const files = ['src/CommandCenter.jsx', ...dirs.flatMap((d) => fs.readdirSync(path.join(root, d)).filter((f) => /\.(js|jsx)$/.test(f)).map((f) => d + '/' + f))];
     // planCalendar dates the second installment (price less the deposit, paid or not), a different fact from what is owed today.
     const allowed = ['src/lib/vendorMoney.js', 'src/lib/planCalendar.js'];

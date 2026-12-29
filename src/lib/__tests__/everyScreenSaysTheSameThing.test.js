@@ -382,7 +382,7 @@ agree('dates · invite text and invite card name the same start time', {}, (ev) 
 // October 15, 2026 for an event the eyebrow dates February 20, 2027.
 const D06 = 'D-06 run-of-show days not rebased';
 agree('dates · a run-of-show row\'s calendar day falls inside the event', {
-  'ev-x-team-retreat': D06, 'ev-dmv-home-gathering': D06,
+  'ev-x-team-retreat': D06,
 }, (ev) => {
   if (!ev.date) return;
   const rows = safe(() => pb.effectiveRos(ev)) || [];
