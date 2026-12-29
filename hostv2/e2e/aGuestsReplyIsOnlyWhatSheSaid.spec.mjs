@@ -15,7 +15,7 @@ const API = 'https://e2e-mock.invalid';
 const CODE = 'reply-only-what-she-said-01';
 const EVENT = {
   id: 'ev-reply-only', name: 'Supper at ours', type: 'Dinner Party',
-  date: '2027-03-06', startTime: '19:00', venue: 'The Willow Room', rsvpCode: CODE, goingCount: 3,
+  date: '2027-03-06', startTime: '19:00', venue: 'The Willow Room', rsvpCode: CODE, goingCount: 3, goingPeople: 3,
 };
 
 const serve = async (page) => {

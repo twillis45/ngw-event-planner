@@ -33,8 +33,9 @@ ALLOWED_TOP = {
     # trip brief, each narrowed below
     "lodging", "airportOptions", "itinerary", "lodgingOptions", "dateOptions",
     "celebration", "tripMeals",
-    # computed by the server
-    "goingCount",
+    # computed by the server: yes replies, and the people on them (ENG-F3).
+    # Numbers only, never a name.
+    "goingCount", "goingPeople",
     # THE GUEST'S INVITE IS THE HOST'S PREVIEW (audit 2, lane E P0-3), added on
     # purpose: who hosts (computed, hostNameFor's rule), the deck line she
     # wrote and its second occasion, the rest of the one place line, and her

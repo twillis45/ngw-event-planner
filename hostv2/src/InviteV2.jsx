@@ -18,6 +18,7 @@ import PhotoStrip from './PhotoStrip.jsx';
 import PolicyLinks from './PolicyLinks.jsx';
 import { photoList, STAY_FROM_PICK, STAY_FROM_PLAN, inviteStayLine } from '@app/lib/inviteStay';
 import { dateOptionsOf, rangeLabel } from '@app/lib/datePoll';
+import { guestTally } from '@app/lib/guestTally';
 import { guestSafeText } from '@app/lib/guestFacing';
 import { GUEST_DATA_NOTICE } from '@app/lib/guestDataNotice';
 import { track as trackInvite, EVENTS as INVITE_EVENTS } from '@app/lib/analytics';
@@ -148,6 +149,8 @@ function adaptRemoteInvite(remote, code) {
     // Anonymized social proof (rsvp.py adds goingCount to the public event) —
     // a count only, so the invite can show "N going" with the roster withheld.
     goingCount: Number.isFinite(Number(remote.goingCount)) ? Number(remote.goingCount) : null,
+    // The same yeses as PEOPLE (plus-ones and kids), for the recap and "You + N others".
+    goingPeople: Number.isFinite(Number(remote.goingPeople)) ? Number(remote.goingPeople) : null,
     // Recap keepsake (host-authored, not PII) — carried on the public event so a
     // backend invite reopened after the date shows the host's note + album link.
     recapNote: remote.recapNote || '',
@@ -375,8 +378,9 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null,
   const [deleting, setDeleting] = useState(false);
   const [deleteNote, setDeleteNote] = useState('');   // '' | 'done' | 'failed'
   const restoredRef = useRef('');
-  // Her own yes, already in the server's goingCount when it was restored here (F-19).
-  const restoredYesRef = useRef(false);
+  // Her own yes, already in the server's counts when it was restored here (F-19):
+  // the people on it (0 when the restored reply was not a yes, or there is none).
+  const restoredPartyRef = useRef(0);
   const fillFromReply = (r) => {
     const list = (v) => (Array.isArray(v) ? v.filter(Boolean) : []);
     const al = list(r.allergens), di = list(r.diets), ac = list(r.access);
@@ -411,7 +415,7 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null,
     fetchMyRsvp(code, idk).then((r) => {
       if (!live || !r || !r.rsvp) return;
       fillFromReply(r);
-      restoredYesRef.current = r.rsvp === 'Yes';
+      restoredPartyRef.current = guestTally({ guests: [{ rsvp: r.rsvp, plusOne: r.plus_one, kids: r.kids }] }).coming;
       setQueued(false); setSubmitted(true);
     });
     return () => { live = false; };
@@ -638,7 +642,7 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null,
     ? (Number.isFinite(Number(event.goingCount)) ? Number(event.goingCount) : null)
     : (event.guests || []).filter(g => g && g.rsvp === 'Yes').length;
   const yesWithHer = goingBase == null ? null
-    : Math.max(0, goingBase + (herYes && !restoredYesRef.current ? 1 : 0) - (!herYes && submitted && restoredYesRef.current ? 1 : 0));
+    : Math.max(0, goingBase + (herYes && !restoredPartyRef.current ? 1 : 0) - (!herYes && submitted && restoredPartyRef.current ? 1 : 0));
   // Who's coming with her, in words: "Just you", "You and Pat", "You, Pat and 2 kids".
   const partyWords = (() => {
     const po = hasPlusOne && plusOne.trim() ? plusOne.trim().split(/\s+/)[0] : '';
@@ -664,31 +668,32 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null,
     return n === 1 ? '1 has said yes' : `${n} have said yes`;
   })();
 
-  // Honest going tally for the post-RSVP signature moment (Goal 1). The base
-  // count is the SAME real source the `social` line already trusts: the
-  // anonymized goingCount for backend invites, the local Yes tally otherwise. A
-  // null count yields no line (the moment falls back to "You're in") — never a
-  // fabricated number. Phrased "You + N others" so the base (which predates this
-  // fresh reply) reads as the crowd the guest is joining.
-  const goingTally = yesWithHer == null ? null : herYes ? yesWithHer - 1 : yesWithHer;
+  // The people coming, for the lines that name PEOPLE ("N of us", "N others"):
+  // one reply can be five. The server's goingPeople on a guest's invite; the
+  // plan's own list (guestTally) on the host's device. A server that sends no
+  // people count gets no number: replies are never shown as people.
+  const peopleGoing = event.rosterUnknown ? (event.goingPeople ?? null) : guestTally(event).coming;
+
+  // Honest going tally for the post-RSVP signature moment (Goal 1): the others,
+  // so her own restored party comes out (a fresh reply is not in the count yet).
+  // A null count yields no line (the moment falls back to "You're in") — never a
+  // fabricated number.
+  const goingTally = peopleGoing == null ? null : Math.max(0, peopleGoing - restoredPartyRef.current);
   const goingJoinLine = (goingTally != null && goingTally > 0)
     ? (goingTally === 1 ? 'You + 1 other going' : `You + ${goingTally} others going`)
     : null;
 
   // Post-event RECAP (10+, the only guest-facing growth surface): when a shared
   // link is opened AFTER the event, the invite becomes a recap instead of an
-  // RSVP form — honest, real-data only. Attendance reuses the anonymized count
-  // (goingCount for backend invites, the local Yes tally otherwise); a null
-  // count stays silent rather than fabricate. The guest's own prior reply is
+  // RSVP form — honest, real-data only. Attendance is the people count above
+  // (peopleGoing); a null count stays silent rather than fabricate. The guest's own prior reply is
   // echoed from the outbox if present.
   // Span-aware (R1): the recap flip waits for the LAST day to pass. On a
   // multi-day event `days` goes negative on day 2 while the party is still on —
   // keying isPast on it locked guests out of the RSVP form mid-event.
   const isPast = daysEnd != null && daysEnd < 0;
   const recapAttendance = (() => {
-    const n = event.rosterUnknown
-      ? (Number.isFinite(Number(event.goingCount)) ? Number(event.goingCount) : null)
-      : (event.guests || []).filter(g => g && g.rsvp === 'Yes').length;
+    const n = peopleGoing;
     if (n == null || n <= 0) return null;
     return n === 1 ? '1 of us was there' : `${n} of us were there`;
   })();

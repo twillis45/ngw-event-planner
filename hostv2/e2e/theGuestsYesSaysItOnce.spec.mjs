@@ -12,7 +12,7 @@ const API = 'https://e2e-mock.invalid';
 const CODE = 'yes-says-it-once-01';
 const EVENT = {
   id: 'ev-says-once', name: 'Supper at ours', type: 'Dinner Party',
-  date: dateIn(9), startTime: '19:00', venue: 'The Willow Room', rsvpCode: CODE, goingCount: 1,
+  date: dateIn(9), startTime: '19:00', venue: 'The Willow Room', rsvpCode: CODE, goingCount: 1, goingPeople: 1,
 };
 
 const serve = async (page) => {

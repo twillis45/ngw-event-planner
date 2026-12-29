@@ -256,12 +256,9 @@ const ROWS = {
   ]],
 };
 
-// KNOWN FAULTS: rows, or people left out, that are not fixed. PROPOSED, and waiting on the owner's yes
+// KNOWN FAULTS: rows, or people left out, that are not fixed (none today). A new one needs the owner's yes
 // (rule 8). Each fails once its date passes; remove it in the change that fixes it.
 const KNOWN_FAULTS = [
-  { id: 'ENG-F3', owner: 'Todd', expires: '2027-01-15', check: 'count', file: 'hostv2/src/InviteV2.jsx',
-    site: "event.rosterUnknown ? (Number.isFinite(Number(event.goingCount)) ? Number(event.goingCount) : null) : (event.guests || []).filter(g => g && g.rsvp === 'Yes').length",
-    cause: 'The recap’s “N of us were there” counts yes replies; the server’s goingCount does too, so both move together. Listed by the owner 12/28/2026; server work follows batch 2.' },
 ];
 
 // src/App.js is the frozen legacy shell (A1 freeze): only security and data-loss fixes go there, so it is not read.

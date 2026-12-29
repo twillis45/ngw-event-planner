@@ -35,7 +35,7 @@ from typing import Optional, Literal
 from fastapi import APIRouter, BackgroundTasks, Header, HTTPException, Request, Response
 from pydantic import BaseModel, Field, field_validator
 
-from ..going_count import going_count
+from ..going_count import going_count, going_people, roster_coming
 from ..guest_links import guest_for_token
 from ..db import get_pool
 from ..host_alerts import alert_host
@@ -473,10 +473,12 @@ async def _resolve_event(conn, rsvp_code: str):
             1 for g in guests
             if isinstance(g, dict) and str(g.get("rsvp", "")).strip().lower().startswith("y")
         )
+        # The same yeses as PEOPLE: the recap and "You + N others going".
+        public["goingPeople"] = roster_coming(guests)
     return row["id"], public
 
 
-# The yes count is shared with the host's reply alert: app/going_count.py.
+# The yes counts live in app/going_count.py (replies are shared with the host's alert).
 _going_count = going_count
 
 
@@ -513,6 +515,7 @@ async def public_invite(rsvp_code: str, request: Request, g: Optional[str] = Non
         resolved = await _resolve_event(conn, rsvp_code)
         if resolved and "goingCount" in resolved[1]:
             resolved[1]["goingCount"] = await _going_count(conn, resolved[0], resolved[1]["goingCount"])
+            resolved[1]["goingPeople"] = await going_people(conn, resolved[0], resolved[1]["goingPeople"])
         # HER OWN LINK fills in the name, phone and email the host has for her
         # (owner, 12/25/2026). Only hers, only what is on file, only for a valid
         # token of this event: never anyone else on the list, never another field
