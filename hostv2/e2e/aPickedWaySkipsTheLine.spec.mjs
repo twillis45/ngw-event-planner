@@ -83,3 +83,17 @@ test('one skip that brings the plan inside its budget says so, and only then', a
   await expect(page.locator('.neu-wq-way[data-way="' + id + '"]')).toHaveAttribute('aria-pressed', 'true');
   await tallyIsTrue(page);
 });
+
+test('the money sheet’s rows are the same pick: skip, pressed, back again', async ({ page }) => {
+  await seed(page, PLAN, { width: 390, height: 844 });
+  await page.goto('?elegant=1&parts=old&neu=1'); await settled(page); await openSectionByName(page, 'Your money'); await page.waitForTimeout(800);
+  const row = page.locator('[data-neu-cuts] [data-neu-cut^="food-"], [data-neu-cuts] [data-neu-cut^="supply-"]').first();
+  const id = await row.getAttribute('data-neu-cut');
+  const key = page.locator('[data-neu-cut="' + id + '"] .neu-cut-pick');
+  await key.scrollIntoViewIfNeeded(); await key.click();
+  await expect.poll(() => skips(page)).toEqual([id.replace(/^(food|supply)-/, '')]);
+  await expect(key).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('[data-neu-cut-run]')).toContainText('Picked: −$');
+  await key.click();
+  await expect.poll(() => skips(page)).toEqual([]);
+});

@@ -220,9 +220,9 @@ test('MN11 over budget: the flexible line and the way-back keys stand beside the
   const keys = await page.evaluate(() => [...document.querySelectorAll('[data-money-wayscol] .neu-wq-way')].map((k) => { const r = k.getBoundingClientRect(); return { l: r.left, r: r.right, h: r.height, t: k.getAttribute('title') }; }));
   expect(keys.length).toBeGreaterThan(0);
   for (const k of keys) { expect(k.h, 'a key is a 44px target').toBeGreaterThanOrEqual(44); expect(k.t, 'a key carries its full name').toBeTruthy(); }
-  expect(await box(page, '[data-money-tally]'), 'the tally is with the keys').not.toBeNull();
-  const tally = await page.evaluate(() => document.querySelector('[data-money-wayscol] [data-money-tally]') !== null);
-  expect(tally).toBe(true);
+  // owner 12/29 "skip it with undo": only a way that skips a list line is picked, so the tally is there exactly when one is offered, and with the keys
+  const [pickable, tallies] = await page.evaluate(() => [document.querySelectorAll('[data-money-wayscol] .neu-wq-way[aria-pressed]').length, document.querySelectorAll('[data-money-wayscol] [data-money-tally]').length]);
+  expect(tallies).toBe(pickable > 0 ? 1 : 0);
   const hint = await box(page, '[data-money-waysfoot]');
   expect(hint.txt).toContain('Open the list');
   expect(hint.txt).toContain('Hatched: the part past your line.');
@@ -483,17 +483,20 @@ for (const w of [1024, 1280]) for (const theme of ['dark', 'light']) for (const 
   if (g.sameTier !== null) expect(g.sameTier, 'the existing secondary tier').toBe(true);   // the .parthero caption it is compared with is drawn on a phone only
 });
 
-// The picked tally (re-score 3): a pick moves the tally by that key's saving, from the page's own figures.
+// The picked tally (re-score 3): picking a list line skips it (owner 12/29 "skip it with undo"), and the tally says that key's saving and what the page's own figures are then still over.
+const ONE_VENDOR = { ...SCEN.over, vendors: [V[0]] };   // two hired vendors fill all three ways, leaving no list line to pick
 for (const theme of ['dark', 'light']) test(`MN11 the picked tally says what is picked and what is still over (${theme})`, async ({ page }) => {
-  await open(page, 390, theme, SCEN.over);
-  const legend = await page.evaluate(() => document.querySelector('[data-money-leg]').innerText);
-  const over = money(/should cost: (\$[\d,]+)/.exec(legend)[1]) - SCEN.over.totalBudget;
-  const key = page.locator('[data-money-wayscol] .neu-wq-way').first();
+  await open(page, 390, theme, ONE_VENDOR);
+  const way = page.locator('[data-money-wayscol] .neu-wq-way[aria-pressed]').first();
+  const key = page.locator('[data-money-wayscol] .neu-wq-way[data-way="' + await way.getAttribute('data-way') + '"]');
   const saving = money(await key.locator('b').innerText());
   await key.click();
+  await expect(key).toHaveAttribute('aria-pressed', 'true');
+  const legend = await page.evaluate(() => document.querySelector('[data-money-leg]').innerText);
+  const over = money(/should cost: (\$[\d,]+)/.exec(legend)[1]) - ONE_VENDOR.totalBudget;
   const t = await page.evaluate(() => { const e = document.querySelector('[data-money-tally]'); const c = document.querySelector('[data-money-wayscol]').getBoundingClientRect(); const b = e.getBoundingClientRect(); return { txt: e.innerText.trim(), inCol: b.left >= c.left - 0.5 && b.right <= c.right + 0.5 }; });
   const f = (n) => '$' + Math.abs(n).toLocaleString('en-US');
-  expect(t.txt).toBe(`Picked: \u2212${f(saving)} \u00b7 still ${f(over - saving)} over`);
+  expect(t.txt).toBe(`Picked: \u2212${f(saving)} \u00b7 ${over > 0 ? `still ${f(over)} over` : 'back under your budget'}`);
   expect(t.inCol, 'inside the keys column').toBe(true);
 });
 
