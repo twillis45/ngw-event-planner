@@ -1,6 +1,7 @@
 // Safari below 16.4 cannot parse a regex lookbehind: a literal stops its whole file from loading, and a string one throws where
 // it is built. Either way the page is blank. So nothing under hostv2/src or src/ carries one, and each rewritten pattern matches
-// what the lookbehind one matched. Not scanned: src/App.js (frozen CRA shell) and tests, which run in Node.
+// what the lookbehind one matched. src/App.js (frozen CRA shell) is scanned too: it is in the root page's bundle, which also answers
+// ?vendor, ?rsvp, ?portal and ?intake there. Not scanned: tests, which run in Node.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -18,7 +19,7 @@ const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) =
   : [path.join(dir, e.name)]));
 const shipped = () => [...walk(path.join(REPO, 'hostv2/src')), ...walk(path.join(REPO, 'hostv2/public')), ...walk(path.join(REPO, 'src')),
   path.join(REPO, 'hostv2/index.html')]
-  .filter((f) => /\.(m?js|jsx|ts|tsx|html)$/.test(f) && !/\.(test|spec)\./.test(f) && f !== path.join(REPO, 'src/App.js'));
+  .filter((f) => /\.(m?js|jsx|ts|tsx|html)$/.test(f) && !/\.(test|spec)\./.test(f));
 
 // Every string of one to three of these words, joined by each separator.
 const combos = (words, seps = [' ', '-', ', ', '']) => {
@@ -81,6 +82,15 @@ describe('the rewritten patterns match what the lookbehind ones did', () => {
       ['$40 cake, $3000, budget', 40],
       ['dinner for 20, 1500 budget', 1500],
     ]) expect([text, parseSmartEventText(text).budget]).toEqual([text, want]);
+  });
+
+  it('the CRA briefing shows the first two sentences', () => {
+    // App.js exports nothing for this, so the shipped expression itself is read off its line and run.
+    const line = fs.readFileSync(path.join(REPO, 'src/App.js'), 'utf8').split('\n').find((l) => l.includes("label: 'What this is'"));
+    const shownOf = new Function('about', 'return ' + line.match(/text: (.*?) \}\);/)[1]);
+    for (const summary of combos(['a', '.', '!', '?', '2.5', ' ', '\n'], [' ', '  ', '', '. '])) {
+      expect([summary, shownOf({ summary })]).toEqual([summary, summary.split(/(?<=[.!?])\s/).slice(0, 2).join(' ')]);
+    }
   });
 
   it('a reason is cut at its first sentence', () => {
