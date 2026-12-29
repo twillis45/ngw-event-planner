@@ -249,7 +249,7 @@ test('2 · with only her own items left, the list says left to remove', async ({
   await page.evaluate((all) => {
     const e = JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'));
     e[0].foodGot = Object.fromEntries(all.map((id) => [id, true]));
-    e[0].foodAdd = [{ id: 'own-1', item: 'Paper lanterns', short: 'Paper lanterns', group: 'Supplies', cat: 'supplies', added: true, cost: 0 }];
+    e[0].foodAdd = [{ id: 'add-1', name: 'Paper lanterns', cost: 0, group: 'Supplies', cat: 'supplies' }];
     localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify(e));
   }, ids);
   await page.reload();
@@ -264,9 +264,9 @@ test('3 · "No price found" is said only of a line the store was asked about and
   let refused = '';
   await mockStore(page, async (r) => {
     const sent = JSON.parse(r.request().postData() || '{}').items || [];
-    refused = sent[0].name;
+    refused = (sent.find((i) => /\bham\b/i.test(i.name)) || {}).name || '';
     await r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ configured: true,
-      results: sent.map((i, k) => (k === 0 ? { name: i.name, matched: false, failed: true } : { name: i.name, matched: false })) }) });
+      results: sent.map((i) => (i.name === refused ? { name: i.name, matched: false, failed: true } : { name: i.name, matched: false })) }) });
   });
   let list = await boot(page, PHONE);
   const ids = await rows(list).evaluateAll((els) => els.map((e) => e.getAttribute('data-food-row')));
@@ -290,7 +290,7 @@ test('3 · "No price found" is said only of a line the store was asked about and
     await expect(item.locator('[data-store-nomatch]')).toHaveCount(count);
     await page.locator('[data-shop-item-sheet] .sheet-done').click();
   };
-  expect(refused).not.toBe('');
+  expect([refused !== '', ids[0].includes('ham')], 'the refused line is the ham, the first row').toEqual([true, true]);
   await look(ids[0], 0);   // refused by the store service
   await look(ids[1], 1);   // asked, answered, nothing found
   await list.locator(`.frow.food-row[data-food-row="${later}"] .fcheck-hit`).click();   // Bring back
