@@ -25,9 +25,12 @@
 //   event.tableNames  — string[] indexed by tableNum−1; '' / missing means
 //                       the default "Table N" label.
 //   event.guests[i]   — { id, name, rsvp, table, group, meal, kids, needs }
-//                       · rsvp === 'Yes' (strict) is "confirmed" — the only
-//                         guests seating considers (matches legacy Seating
-//                         AND Command Center's unseated nudge).
+//                       · rsvp === 'Yes' (strict) is "confirmed"; every
+//                         confirmed count means this (and so does Command
+//                         Center's unseated nudge).
+//                       · (#85, owner 12/28/2026) anyone who has not said no
+//                         may be seated before replying: plan.seatable /
+//                         awaiting / toSeat. A no never holds a chair.
 //                       · table — 1-based table number, or null/undefined
 //                         when unassigned. Legacy compares with strict ===.
 //                       · meal — 'Standard' | 'Vegetarian' | 'Vegan' |
@@ -48,6 +51,7 @@ import { plusOneCount } from './plusOneCount';
 import { playbookCapacity, eventSizing } from './playbooks';
 import { seatsForTable, tableTypeOf } from './tableTypes';
 import { guestMeal, plusOneMeal } from './guestMeal';
+import { rsvpState } from './rsvp';
 import { guestNeedsStepFree } from './accessNeeds';
 import { personNeeds } from './dietRows';import { guestCountFor } from './guestCountFor';
 
@@ -165,8 +169,11 @@ export function tableLabel(tableNames, tableNum) {
   return (Array.isArray(tableNames) ? tableNames : [])[tableNum - 1] || `Table ${tableNum}`;
 }
 
+/** May this guest be given a chair? A yes, or anyone who has not said no (#85). */
+const maySit = (g) => !!g && (g.rsvp === 'Yes' || rsvpState(g) !== 'no');
+
 /**
- * Confirmed guests — the only roster seating considers. Strict rsvp === 'Yes',
+ * Confirmed guests: the yes replies. Strict rsvp === 'Yes',
  * exactly as legacy Seating and the Command Center nudge filter.
  * @param {Array|null|undefined} guests
  * @returns {Array}
@@ -281,13 +288,17 @@ export function accessibleSeatNames(confirmed) {
  *     number: number,            // 1-based
  *     name: string|null,         // host's custom name, or null
  *     label: string,             // name || "Table N"
- *     guests: Array,             // confirmed guests seated here (strict table === number)
+ *     guests: Array,             // guests seated here who have not said no (strict table === number)
  *     count: number,             // occupancy
  *     kids: number,              // extra kids riding on these guests
  *     meals: Object<string,number>, // per-meal rollup (legacy: every meal except '—')
  *   }>,
  *   confirmed: Array,            // rsvp === 'Yes'
  *   unassigned: Array,           // confirmed with no table (legacy unseatedAll)
+ *   seatable: Array,             // everyone who has not said no
+ *   awaiting: Array,             // seatable without a yes yet
+ *   toSeat: Array,               // seatable with no table
+ *   awaitingChairs: {total, seated}, // chairs for guests with no yes yet; kept out of totals
  *   dietChips: string[],
  *   totals: {
  *     confirmed: number, seated: number, unassigned: number, tableCount: number,
@@ -304,6 +315,10 @@ export function buildSeatingPlan(event) {
   const tableNames = Array.isArray(ev.tableNames) ? ev.tableNames : [];
   const confirmed = confirmedGuests(ev.guests);
   const unassigned = confirmed.filter(g => !g.table);
+  const seatable = (Array.isArray(ev.guests) ? ev.guests : []).filter(maySit);
+  const awaiting = seatable.filter(g => g.rsvp !== 'Yes');
+  const awaitingSeats = seatSum(awaiting);
+  const awaitingSeated = awaitingSeats - seatSum(awaiting.filter(g => !g.table));
   // People, not rows: a row with a filled plusOne is two chairs (seatsFor).
   const confirmedSeats = seatSum(confirmed);
   const unassignedSeats = seatSum(unassigned);
@@ -311,7 +326,7 @@ export function buildSeatingPlan(event) {
 
   const tables = Array.from({ length: tableCount }, (_, i) => {
     const number = i + 1;
-    const guests = confirmed.filter(g => g.table === number); // strict ===, as legacy
+    const guests = seatable.filter(g => g.table === number); // strict ===, as legacy
     // A guest who has not told you their meal is NOT a meal choice. The old test
     // rejected only the '—' sentinel, so a guest with `meal` undefined bucketed
     // under the key `undefined` and the table row rendered the literal string
@@ -347,8 +362,8 @@ export function buildSeatingPlan(event) {
   // Legacy evenness: false until someone is seated; a single occupied table is
   // "even"; otherwise every non-empty table within 1 guest of the others.
   const tablesEven = (() => {
-    if (seated === 0) return false;
     const counts = tables.map(t => t.count).filter(n => n > 0);
+    if (!counts.length) return false;
     if (counts.length < 2) return true;
     return (Math.max(...counts) - Math.min(...counts)) <= 1;
   })();
@@ -360,6 +375,10 @@ export function buildSeatingPlan(event) {
     tables,
     confirmed,
     unassigned,
+    seatable,
+    awaiting,
+    toSeat: seatable.filter(g => !g.table),
+    awaitingChairs: { total: awaitingSeats, seated: awaitingSeated },
     dietChips: dietChipsFor(confirmed),
     // Names (not just a count) of guests needing an accessible seat, so the host
     // can place them deliberately — the redesigned invite's access data made
@@ -386,6 +405,8 @@ export function buildSeatingPlan(event) {
 // count reaches the plan's own floor (eventSizing: the low end of "likely
 // 68–75", or the planned count itself) — the same reader behind the board's
 // "planned around". Every surface that says it, or paints it green, reads this.
+// (#85) `everyoneSeated` never holds while a reply is still open; `rosterSeated`
+// is about the yes replies, as it was.
 // → { everyoneSeated, rosterSeated, plannedFor, seated }
 export function seatingClaim(event, plan) {
   const p = plan || buildSeatingPlan(event);
@@ -393,10 +414,11 @@ export function seatingClaim(event, plan) {
   let floor = 0; let ceiling = 0;
   try { const s = eventSizing(event || {}); floor = Number(s.floor) || 0; ceiling = Number(s.ceiling) || 0; } catch (e) { floor = 0; ceiling = 0; }
   const rosterSeated = !!t.allSeated;
+  const replyOpen = !!(p && p.awaitingChairs && p.awaitingChairs.total);
   const seated = Number(t.seated) || 0;
   return {
     rosterSeated,
-    everyoneSeated: rosterSeated && seated >= floor,
+    everyoneSeated: rosterSeated && !replyOpen && seated >= floor,
     plannedFor: ceiling || null,
     seated,
   };
@@ -479,7 +501,7 @@ export function spreadKeepingHouseholds(guests, tableCount, keep = true) {
   const count = clampTableCount(tableCount);
   const headsOf = (g) => 1 + plusOneCount(g);
   const load = Array(count).fill(0);
-  all.forEach(g => { if (g && g.rsvp === 'Yes' && g.table >= 1 && g.table <= count) load[g.table - 1] += headsOf(g); });
+  all.forEach(g => { if (maySit(g) && g.table >= 1 && g.table <= count) load[g.table - 1] += headsOf(g); });
   const open = all.filter(g => g && g.rsvp === 'Yes' && !g.table);
   const total = load.reduce((a, b) => a + b, 0) + open.reduce((a, g) => a + headsOf(g), 0);
   const cap = Math.max(1, Math.ceil(total / count));

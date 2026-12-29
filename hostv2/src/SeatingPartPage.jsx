@@ -33,6 +33,10 @@ export default function SeatingPartPage({ event, engine, a, common, onBack = nul
   // Before anyone says yes, the sheet's own empty headline (lib/sectionHeadlines, one source).
   const empty = seatingEmptyHeadline();
   const t = sp.totals || {};
+  // (#85) The page seats everyone who has not said no: the seats view hands NeuSeats and the floor plan
+  // that roster under the names they read. The plan itself keeps `confirmed` for yes replies.
+  const open = Math.max(0, s.toSeat - s.placed);
+  const seats = { ...sp, confirmed: sp.seatable || [], unassigned: sp.toSeat || [], totals: { ...t, unassigned: open } };
   // Where the count came from (the sheet's own words), so the number is never bare.
   const basis = (() => { try { return tableCountBasis(event); } catch { return 'default'; } })();
   const n = s.tableCount;
@@ -40,10 +44,11 @@ export default function SeatingPartPage({ event, engine, a, common, onBack = nul
     : basis === 'playbook' ? 'What ' + (a.occasion || 'an event') + ' this size usually needs.'
     : basis === 'headcount' ? 'A standard round or banquet table seats 8.'
     : 'A starting point, not a read of your room.';
+  const avg = s.toSeat ? Math.round(s.toSeat / n) : null;
   const tableBits = [
     n + plural(n, ' table', ' tables'),
-    t.avgPerTable ? (t.avgPerTable === 1 ? 'one a table' : 'about ' + t.avgPerTable + ' a table') : null,
-    t.seated > 0 ? (t.tablesEven ? 'tables are even' : 'tables are uneven') : null,
+    avg ? (avg === 1 ? 'one a table' : 'about ' + avg + ' a table') : null,
+    s.placed > 0 ? (t.tablesEven ? 'tables are even' : 'tables are uneven') : null,
   ].filter(Boolean).join(' · ');
   const tableVal = (tb) => (tb.over ? 'Over by ' + (tb.count - tb.seats) : tb.seats != null ? (tb.open ? tb.count + ' of ' + tb.seats + ' · ' + tb.open + ' open' : 'Full') : tb.count + ' seated');
   // SIT-DOWN OR BUFFET (owner, 11/18/2026; its home is this page, coordinator
@@ -57,7 +62,7 @@ export default function SeatingPartPage({ event, engine, a, common, onBack = nul
     {buffetFor && <p className="fine" data-seat-check data-service-style="buffet">Buffet — a seat for each of {buffetFor} guests, not all at a table: chairs, the couch, a folding table. The food goes on the buffet.</p>}
     {sp.dietChips && sp.dietChips.length > 0 && <p className="fine" data-seat-diets>{sp.dietChips.join(' · ')}</p>}
     {sp.accessibleSeats && sp.accessibleSeats.length > 0 && <p className="fine" data-seat-access>Seat with easy access: {sp.accessibleSeats.join(', ')} — asked for a step-free spot.</p>}
-    {neuIsOn() ? <NeuSeats sp={sp} n={n} a={a} countWhy={countWhy} basis={basis} confirmed={s.confirmed} /> : (<>
+    {neuIsOn() ? <NeuSeats sp={seats} n={n} a={a} countWhy={countWhy} basis={basis} confirmed={s.toSeat} /> : (<>
     <h2 className="psh">Tables</h2>
     <div className="grp" data-seat-tables><div className="stepper">
       <span className="num" aria-live="polite" data-table-count>{n}</span>
@@ -69,24 +74,24 @@ export default function SeatingPartPage({ event, engine, a, common, onBack = nul
     {/* Our estimate, kept as hers in one tap (owner notes, 12/5/2026, D4): the
         Tables step finishes on her number, and − / + was the only way to it. */}
     <p className="fine" data-table-basis>{countWhy}{basis !== 'host' && <> <button className="link" data-use-tables onClick={a.keepTables}>Use {n}</button></>}</p>
-    {s.confirmed > 0 && <>
-      {s.unseated > 0 && <PartRows data="tray" rows={[{ key: 'tray', label: 'Still need a seat', sub: (sp.unassigned || []).slice(0, 4).map((g) => g.name).join(', ') + ((sp.unassigned || []).length > 4 ? ' and ' + ((sp.unassigned || []).length - 4) + ' more' : ''), val: String(s.unseated), warn: true, go: a.seating }]} />}
+    {s.toSeat > 0 && <>
+      {open > 0 && <PartRows data="tray" rows={[{ key: 'tray', label: 'Still need a seat', sub: seats.unassigned.slice(0, 4).map((g) => g.name).join(', ') + (seats.unassigned.length > 4 ? ' and ' + (seats.unassigned.length - 4) + ' more' : ''), val: String(open), warn: true, go: a.seating }]} />}
       <PartRows data="tables" rows={(sp.tables || []).map((tb) => ({
         key: 'table-' + tb.number, label: tb.label, sub: [tb.typeLabel, tb.guests.slice(0, 3).map((g) => g.name).join(', ')].filter(Boolean).join(' · '),
         val: tableVal(tb), warn: !!tb.over, go: a.seating,
       }))} />
     </>}
     </>)}
-    {!s.confirmed && <p className="fine" data-seat-empty>{empty.sub}</p>}
+    {!s.toSeat && <p className="fine" data-seat-empty>{empty.sub}</p>}
   </>);
   // SEATING HANDS OVER (?neu=1; canvas HO5; partDone.seatingDoneCopy): only when
-  // every confirmed guest is seated.
-  const seDone = neuIsOn() && s.confirmed > 0 && s.unseated === 0 && pathStatus(path) === 'done' ? seatingDoneCopy({ tables: sp.tables, seated: s.seated, lead: engine && (engine.lead || engine.planNext) }) : null;
+  // everyone who has not said no is seated; with a reply open, "for now".
+  const seDone = neuIsOn() && s.toSeat > 0 && s.placed >= s.toSeat && pathStatus(path) === 'done' ? seatingDoneCopy({ tables: sp.tables, seated: s.placed, forNow: s.awaiting > 0, lead: engine && (engine.lead || engine.planNext) }) : null;
   // TWO PANES (?neu=1, 1100 and wider; canvas BX-seats): the seating list beside the floor plan, one chosen name shared by both.
-  if (bx && save) return <NeuBxSeats event={event} sp={sp} s={s} n={n} a={a} countWhy={countWhy} basis={basis} save={save} empty={empty} done={seDone ? <DoneCard copy={seDone} part="seating" onBack={onBack} /> : null} />;
+  if (bx && save) return <NeuBxSeats event={event} sp={seats} s={s} n={n} a={a} countWhy={countWhy} basis={basis} save={save} empty={empty} done={seDone ? <DoneCard copy={seDone} part="seating" onBack={onBack} /> : null} />;
   return (
     <PartPage {...common} part="seating" sub="" question={null}
-      hero={s.confirmed ? { label: 'Seated so far', figure: s.seated + ' of ' + s.confirmed } : { label: empty.label, figure: empty.figure }}
+      hero={s.toSeat ? { label: 'Seated so far', figure: s.placed + ' of ' + s.toSeat } : { label: empty.label, figure: empty.figure }}
       guide={seDone ? <DoneCard copy={seDone} part="seating" onBack={onBack} /> : tableBits + '.'}
       heading="Your seating, start to finish" path={path}
       tap={{ tables: a.seating, seated: a.seating, needs: a.seating }}

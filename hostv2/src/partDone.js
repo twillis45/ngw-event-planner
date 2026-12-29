@@ -83,9 +83,10 @@ export function spaceDoneCopy({ helpers, borrowed, lead }) {
   return { title: 'That’s the space.', line, bringers: { shown, more: Math.max(0, hs.length - shown.length) }, next: nextOf(lead) };
 }
 
-/** Seating's done card (canvas HO5): every confirmed guest has a seat; each
- *  table by its label and the first names at it. */
-export function seatingDoneCopy({ tables, seated, lead }) {
+/** Seating's done card (canvas HO5): everyone who has not said no has a seat; each
+ *  table by its label and the first names at it. `forNow`: a reply is still open,
+ *  so it never says everyone (#85, owner 12/28/2026). */
+export function seatingDoneCopy({ tables, seated, forNow = false, lead }) {
   const ts = (tables || []).filter((t) => t && (t.guests || []).length);
   // Names as she entered them ("Aunt Dee" stays whole).
   const first = (g) => String((g && g.name) || '').trim();
@@ -95,8 +96,8 @@ export function seatingDoneCopy({ tables, seated, lead }) {
     return { who: String(t.label || 'Table').trim(), what };
   });
   const n = Number(seated) || 0;
-  const line = (ts.length === 1 ? 'One table' : ts.length + ' tables') + ', ' + n + (n === 1 ? ' person' : ' people') + ', everyone seated.';
-  return { title: 'Everyone has a seat.', line, bringers: { shown, more: Math.max(0, ts.length - shown.length), moreWord: 'more tables' }, next: nextOf(lead) };
+  const line = (ts.length === 1 ? 'One table' : ts.length + ' tables') + ', ' + n + (n === 1 ? ' person' : ' people') + (forNow ? '.' : ', everyone seated.');
+  return { title: forNow ? 'Seats set for now.' : 'Everyone has a seat.', line, bringers: { shown, more: Math.max(0, ts.length - shown.length), moreWord: 'more tables' }, next: nextOf(lead) };
 }
 
 /** Guests' done card (canvas HO2, "Guests are locked · hands over"): shown only

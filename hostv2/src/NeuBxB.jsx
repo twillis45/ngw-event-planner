@@ -210,7 +210,7 @@ export function NeuBxSeats({ event, sp, s, n, a, countWhy, basis, save, empty, d
   const [view, setView] = useState('floor');
   const [pickId, setPickId] = useState(null);
   const [sel, setSel] = useState(null);
-  const confirmed = s.confirmed;
+  const confirmed = s.toSeat; // everyone who has not said no; `sp` is the page's seats view (#85)
   const pick = pickId != null ? (sp.confirmed || []).find((g) => g.id === pickId) || null : null;
   const tables = sp.tables || [];
   const chosen = sel != null ? tables.find((t) => t.number === sel) : null;
@@ -219,7 +219,7 @@ export function NeuBxSeats({ event, sp, s, n, a, countWhy, basis, save, empty, d
   return (
     <BxFrame kind="seating">
       <BxPane id="list" label="Who sits where">
-        <BxHead kick={confirmed ? 'Who sits where · seated so far' : empty.label} figure={confirmed ? s.seated + ' of ' + confirmed : empty.figure} />
+        <BxHead kick={confirmed ? 'Who sits where · seated so far' : empty.label} figure={confirmed ? s.placed + ' of ' + confirmed : empty.figure} />
         {done}
         {confirmed
           ? <NeuSeats sp={sp} n={n} a={a} countWhy={countWhy} basis={basis} confirmed={confirmed} pickId={pickId} setPickId={setPickId} />

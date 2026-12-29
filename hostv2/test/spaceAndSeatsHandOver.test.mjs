@@ -21,9 +21,16 @@ describe("Space's and Seats' done cards", () => {
     expect(c.line).toBe('2 tables, 7 people, everyone seated.');
     expect(c.bringers.shown).toEqual([{ who: 'Table 1', what: 'Aunt Dee, Jordan Ellis and 2 more' }, { who: 'Table 2', what: 'Rae, Bo and Sam' }]);
   });
+  // #85, owner 12/28/2026: with a reply still open the card never says everyone.
+  it('Seats with a reply still open says they are set for now', () => {
+    const c = seatingDoneCopy({ tables: [{ label: 'Table 1', guests: [{ name: 'Rae' }] }], seated: 1, forNow: true, lead: null });
+    expect(c.title).toBe('Seats set for now.');
+    expect(c.line).toBe('One table, 1 person.');
+    expect(c.title + ' ' + c.line).not.toMatch(/everyone/i);
+  });
   it('both show only behind the flag when the path is done; Seats only with nobody unseated', () => {
     expect(read('SpacePartPage.jsx')).toContain("const spDone = neuIsOn() && pathStatus(path) === 'done' ? spaceDoneCopy(");
-    expect(read('SeatingPartPage.jsx')).toContain("const seDone = neuIsOn() && s.confirmed > 0 && s.unseated === 0 && pathStatus(path) === 'done' ? seatingDoneCopy(");
+    expect(read('SeatingPartPage.jsx')).toContain("const seDone = neuIsOn() && s.toSeat > 0 && s.placed >= s.toSeat && pathStatus(path) === 'done' ? seatingDoneCopy(");
     expect(read('PartsKitV2.jsx')).toContain('common={common} onBack={onBack} />}');
   });
 });

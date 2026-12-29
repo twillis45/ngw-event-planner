@@ -194,21 +194,22 @@ export const SEATING_PART = {
   steps: [
     // Seating people at the tables is her act on them, so a seated guest
     // settles the count as well as her own number does.
-    { k: 'tables', label: 'Tables', done: (s) => s.hostTables || s.seated > 0,
+    { k: 'tables', label: 'Tables', done: (s) => s.hostTables || s.placed > 0,
       value: (s) => tablesWord(s.tableCount) + (s.hostTables ? ' · your number' : ' · our estimate') },
-    { k: 'seated', label: 'Seated', when: (s) => s.confirmed > 0, done: (s) => s.confirmed > 0 && s.seated >= s.confirmed,
-      value: (s) => s.seated + ' of ' + s.confirmed },
+    // (#85, owner 12/28/2026) Everyone who has not said no, replied or not.
+    { k: 'seated', label: 'Seated', when: (s) => s.toSeat > 0, done: (s) => s.toSeat > 0 && s.placed >= s.toSeat,
+      value: (s) => s.placed + ' of ' + s.toSeat },
     { k: 'needs', label: 'Easy access and diets placed', when: (s) => s.needs.total > 0, done: (s) => s.needs.placed >= s.needs.total,
       value: (s) => s.needs.placed + ' of ' + s.needs.total + ' placed' },
   ],
-  // Nobody has said yes: the tables are the one thing to do.
+  // Nobody to seat: the tables are the one thing to do.
   order: ['seated', 'needs', 'tables'],
   action: (s, current) => {
     if (current === 'seated' || current === 'needs') {
       // The spread uses each guest's group; with nobody seated and someone
       // waiting who has one, it is the one tap (the sheet shows it then too).
-      if (s.seated === 0 && s.canSpread) return { step: current, kind: 'spread', label: 'Spread everyone across tables' };
-      const left = current === 'needs' ? s.needs.total - s.needs.placed : s.unseated;
+      if (s.placed === 0 && s.canSpread) return { step: current, kind: 'spread', label: 'Spread everyone across tables' };
+      const left = current === 'needs' ? s.needs.total - s.needs.placed : s.toSeat - s.placed;
       return { step: current, kind: 'seat', label: 'Seat ' + left + ' more' };
     }
     if (current === 'tables') return { step: 'tables', kind: 'tables', label: 'Set the tables' };
@@ -221,6 +222,8 @@ export function seatingPathState(ev, plan) {
   const p = plan || {};
   const t = p.totals || {};
   const confirmed = Array.isArray(p.confirmed) ? p.confirmed : [];
+  const awaiting = p.awaitingChairs || {};
+  const chairs = (Number(t.confirmed) || 0) + (Number(awaiting.total) || 0);
   const needy = confirmed.filter((g) => safe(() => guestNeedsAccessibleSeat(g), false) || safe(() => guestHasDietNeed(g), false));
   return {
     qs: [],
@@ -229,6 +232,10 @@ export function seatingPathState(ev, plan) {
     confirmed: Number(t.confirmed) || 0,
     seated: Number(t.seated) || 0,
     unseated: Number(t.unassigned) || 0,
+    awaiting: Number(awaiting.total) || 0,
+    toSeat: chairs,
+    placed: (Number(t.seated) || 0) + (Number(awaiting.seated) || 0),
+    // The group spread places yes replies only (autoAssignByGroup), so it is offered for them.
     canSpread: (p.unassigned || []).some((g) => g && g.group),
     needs: { total: needy.length, placed: needy.filter((g) => !!g.table).length },
   };
