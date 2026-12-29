@@ -352,6 +352,8 @@
     "masterD": 488,
     "masterIL": 338,
     "keyTile": 66,
+    "$keyTileWord": "A sidebar key with its word under the name: 6 inside, mark, two-line name, word. keyMaster (74) pushed Calendar 5px out of view at 1440x900.",
+    "keyTileWord": 72,
     "keyMaster": 74,
     "$planCols": "Your plan's keys across, beside the sidebar: from 1280 wide (D) and from 1024 to 1279 (IL); owner 12/26/2026, \"Build the compact grid\". Strings: theme.js writes a number as px.",
     "planColsD": "6",
