@@ -14,7 +14,7 @@ import { guestCountFor, guestCountIsConfirmed, lockedHeadcount } from '../guestC
 import { coiHoldsStep } from '../vendorIntelligence';
 import { vendorUnit } from '../vendorUnit';
 import { plusOneCount } from '../plusOneCount';
-import { guestTally, tallyLine, rosterPeople } from '../guestTally';
+import { guestTally, tallyLine, rosterPeople, openSeats } from '../guestTally';
 import { isHostName, hostIsHonoree } from '../hostNameFor';
 import { cookDecisionFor, cookTasksFor, cookRisksFor, cookLeverOf } from './cookLever';
 import { aOccasion } from '../occasionWords';
@@ -847,8 +847,9 @@ export function attendanceBandLabel(band) {
 // (attendanceBand of the same event without them: locked and destination counts stay exact there). Null otherwise.
 function shortListBand(event) {
   const explicit = Number(event.guestCount) || Number(event.guestEstimate) || 0;
-  const rows = Array.isArray(event.guests) && event.guestMode !== 'count' ? event.guests.length : 0;
-  if (!(rows > 0 && rows < explicit)) return null;
+  // "Short" is in people, not rows: the list still has open seats under the typed count (lib/guestTally).
+  const listed = Array.isArray(event.guests) && event.guestMode !== 'count' && event.guests.length > 0;
+  if (!(listed && openSeats(explicit, event.guests) > 0)) return null;
   const typed = attendanceBand({ ...event, guests: [] });
   return typed.applicable ? typed : null;
 }
