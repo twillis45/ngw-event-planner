@@ -177,3 +177,12 @@ for (const vp of [[390, 844], [820, 1180], [1194, 834], [1440, 900]]) {
     await expect(page.locator('[data-helper-form]')).toBeVisible();
   });
 }
+
+test('a person can be given another job from their own detail, with the same jobs list', async ({ page }) => {
+  await open(page, [390, 844]);
+  await row(page, 'Jordan Ellis').click();
+  await expect(page.locator('[data-hp-detail] label[for="hp-more-job"]')).toHaveText('Give Jordan another job');
+  await page.locator('#hp-more-job').selectOption({ label: 'Cornbread' });
+  await expect.poll(async () => ((await stored(page)).foodOwner || {}).p_cornbread).toBe('Jordan Ellis');
+  await expect(page.locator('[data-hp-job]').filter({ hasText: 'Cornbread' })).toHaveCount(1);
+});
