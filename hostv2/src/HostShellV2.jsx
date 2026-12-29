@@ -1520,6 +1520,9 @@ const foodOpenSel = (id) => (id == null ? '[data-food-open]' : '[data-food-open=
 // Its store links, where "Shop the list" lands (owner 12/25/2026, "there is no way to look up prices").
 const priceLinksSel = (id) => foodOpenSel(id) + ' [data-retailer]';
 
+// The screen's keys a turn gives focus back to.
+const HELD_KEYS = '.board[data-shell-view="next"] button, [data-shell-cta] button';
+
 export default function HostShellV2() {
   const [bootDraft] = useState(readCreateDraft);
   // WHERE SHE LANDS is one rule (lib/landingStage, six root causes cause 4): a
@@ -3747,7 +3750,7 @@ export default function HostShellV2() {
   // button she is on; when its home changes and focus fell, give it back to the new one. Focus she moved herself stays where she put it.
   const heldKey = useRef('');
   useEffect(() => {
-    const inKeys = (t) => !!(t && t.matches && t.matches('.board[data-shell-view="next"] button, [data-shell-cta] button'));
+    const inKeys = (t) => !!(t && t.matches && t.matches(HELD_KEYS));
     const onIn = (e) => { heldKey.current = inKeys(e.target) ? e.target.textContent : ''; };
     // Left by her own hand: still on the page a moment later. A button removed by the layout is gone by then.
     const onOut = (e) => { const t = e.target; if (!e.relatedTarget) queueMicrotask(() => { if (t.isConnected && document.activeElement !== t) heldKey.current = ''; }); };
@@ -3756,7 +3759,7 @@ export default function HostShellV2() {
   }, []);
   useLayoutEffect(() => {
     if (!heldKey.current || (document.activeElement && document.activeElement !== document.body)) return;
-    const key = [...document.querySelectorAll('[data-shell-cta] button, .board[data-shell-view="next"] button')]
+    const key = [...document.querySelectorAll(HELD_KEYS)]
       .find((b) => b.textContent === heldKey.current && b.getClientRects().length);
     if (key) focusKeepScroll(key);
   }, [shellPane, shellCtaSlot]);
@@ -6939,6 +6942,17 @@ export default function HostShellV2() {
   // THE FOUR TABS (?shell=new, phone): places, never actions. Next step and
   // Your plan are the Plan stage's two views; The Day and After are stages.
   const shellView = stage === 'plan' ? planView : stage;
+  // THE HELD KEY IS THE ONE SHE IS ON NOW (iPad walk, 12/28/2026). Answering can keep her on the same button with the next step's
+  // words ("Go with buffet" became "Go with baked egg dish", no new focus event), so read it after every render. And it belongs to
+  // its question: once hers is answered and focus fell, a later turn must not focus the next one's key of the same name.
+  const askShown = String(heroAskText || '') + '|' + shellView;
+  const heldAsk = useRef(askShown);
+  useLayoutEffect(() => {
+    const a = document.activeElement;
+    if (a && a.matches && a.matches(HELD_KEYS)) heldKey.current = a.textContent;
+    else if (heldAsk.current !== askShown) heldKey.current = '';
+    heldAsk.current = askShown;
+  });
   // EACH PLACE NAMES ITSELF IN THE TAB TITLE (reviewer 12/12: Your plan kept the ask's title, "How much do you want to spend?", and After and
   // The Day wore the bare brand). Declared after the ask's title effect above so it wins for the three places that are not the ask.
   const shellPlaceName = shellTabs || quietPane ? (SHELL_TABS.find((t) => t[0] === shellView) || [])[1] : null;

@@ -38,7 +38,48 @@ const focused = (page) => page.evaluate(() => { const a = document.activeElement
 const place = (page) => page.evaluate(() => Math.round(document.querySelector('.app').scrollTop));
 const scrollTo = async (page, y) => { await page.evaluate((v) => { document.querySelector('.app').scrollTop = v; }, y); await page.waitForTimeout(300); return place(page); };
 
+// The review's walk plan (12/28/2026): Brunch at home, 8 guests, $900. Its third step's key is "Go with baked egg dish".
+const BRUNCH = { ...EVENTS.lateStep, id: 'e2e-turn-eggs', guestEstimate: 8, timeline: [] };
+const mainKey = (page) => page.locator(KEY).filter({ visible: true }).first();
+const walkTo = async (page, words) => {
+  for (let n = 0; n < 6 && (await mainKey(page).textContent()).trim() !== words; n++) {
+    const was = await question(page);
+    await mainKey(page).click();
+    await expect.poll(() => question(page)).not.toBe(was);
+  }
+  await expect(mainKey(page)).toHaveText(words);
+};
+const question = (page) => page.locator('.board[data-shell-view="next"] .escreen.on h2.ask').textContent();
+
 for (const [look, q] of [['depth', '&neu=1'], ['flat', '']]) {
+  for (const [from, a, b] of [['upright', UP, SIDE], ['sideways', SIDE, UP]]) {
+    test(`${look}, starting ${from}: "Go with baked egg dish" keeps focus through a turn and back`, async ({ page }) => {
+      await boot(page, BRUNCH, a, q);
+      await walkTo(page, 'Go with baked egg dish');
+      await mainKey(page).focus();
+      await turn(page, b);
+      expect(await focused(page), 'after the turn').toBe('Go with baked egg dish');
+      await turn(page, a);
+      expect(await focused(page), 'after turning back').toBe('Go with baked egg dish');
+    });
+
+    // Both questions' keys read "Not sure yet": the answered one is gone, and the next one's is not hers.
+    test(`${look}, starting ${from}: a turn after answering does not focus the next question's key`, async ({ page }) => {
+      await boot(page, BRUNCH, a, q);
+      await expect(mainKey(page)).toHaveText('Not sure yet');
+      const was = await question(page);
+      await mainKey(page).focus();
+      await page.keyboard.press('Enter');
+      await expect.poll(() => question(page)).not.toBe(was);
+      await expect(mainKey(page)).toHaveText('Not sure yet');
+      await expect.poll(() => focused(page)).toBe('the page body');
+      await turn(page, b);
+      expect(await focused(page), 'after the turn').toBe('the page body');
+      await turn(page, a);
+      expect(await focused(page), 'after turning back').toBe('the page body');
+    });
+  }
+
   for (const [from, a, b] of [['upright', UP, SIDE], ['sideways', SIDE, UP]]) {
     // The flat look's date step is a field in the page, not a key, so "Pick the day" is a depth-look key only.
     for (const k of Object.keys(EVENTS).filter((n) => look === 'depth' || n !== 'noDay')) {
