@@ -127,7 +127,7 @@ function Stepper({ value, onChange, label }) {
 
 function Rows({ items }) {
   // The current answer carries a checkmark (a single choice in a list, UX_12 §6).
-  return <div className="grp">{items.map(([label, fn, on]) => <button key={label} className="row gk-go" aria-current={on || undefined} onClick={fn}><span className="nm">{label}</span>{on ? <span className="check" aria-label="Chosen">✓</span> : chev}</button>)}</div>;
+  return <div className="grp" data-one-choice="">{items.map(([label, fn, on]) => <button key={label} className="row gk-go" aria-current={on || undefined} onClick={fn}><span className="nm">{label}</span>{on ? <span className="check" data-sel-mark="" aria-label="Chosen">✓</span> : chev}</button>)}</div>;
 }
 
 /** One question card. `count` is held by the page, because its answer is the bottom button. */

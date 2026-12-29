@@ -102,7 +102,6 @@ const NOT_A_SET = {
   'ReceiptSheet.jsx <button> photoPressed ? \'true\' : \'false\'': ONE,
 };
 // The guest kit (src/guestsKit), read since review 12/28.
-const ASKED = 'awaiting owner decision';
 const KEPT = 'owner-kept: select-guests (multi-select) mode keeps its check marks';
 const PLACE = 'the place you are, not an answer';
 const ROW = 'the row that opens a list; what is picked shows under it';
@@ -148,15 +147,14 @@ const CHECK_STAYS = {
   'InviteV2.jsx <button> on = datePicks.includes(o.id)': 'the guest invite, not the depth look: there is no ring there to replace its box. Open for the owner',
   'InviteV2.jsx <div> on = lodgingPick === o.id': 'the guest invite, not the depth look: there is no ring there to replace its mark. Open for the owner',
 };
-// Checks still drawn in the guest kit, and done marks newly found. KEPT is the owner's ruling; ASKED has none yet.
+// Checks still drawn. KEPT and OWN are the owner's rulings (12/28); DONE marks a row done.
+const OWN = 'owner-kept: the look on your invite in the "all looks" grid, and the "I told them myself" note';
 Object.assign(CHECK_STAYS, {
   'guestsKit/GuestSelectBar.jsx <button> st === \'all\' ? true : st === \'some\' ? \'mixed\' : false': KEPT,
   'guestsKit/GuestsPage.jsx <button> pick.on': KEPT,
-  'guestsKit/GuestsPage.jsx <button> check <span className="check" aria-label="Chosen">': ASKED, // single-choice rows
-  'guestsKit/KitMenu.jsx <button> value === o.value': ASKED, // the kit's menu, one of many
-  'guestsKit/LooksDeck.jsx <button> check <span className="lk-check" aria-hidden="true">': ASKED, // the one look on your invite
-  'guestsKit/GuestsPage.jsx <button> told = isTold(guestToldMap(ev), g.id)': ASKED, // "I told them myself", both layouts
-  'HostShellV2.jsx <button> told = isTold(guestToldMap(event), g.id)': ASKED, // the same note in the host shell
+  'guestsKit/LooksDeck.jsx <button> check <span className="lk-check" aria-hidden="true">': OWN,
+  'guestsKit/GuestsPage.jsx <button> told = isTold(guestToldMap(ev), g.id)': OWN, // both layouts
+  'HostShellV2.jsx <button> told = isTold(guestToldMap(event), g.id)': OWN, // the same note in the host shell
   'guestsKit/GuestsPage.jsx <button> check ✓': DONE,
   'guestsKit/PartPage.jsx <button> check ✓': DONE,
   'HostShellV2.jsx <button> check ✓': DONE,
@@ -427,6 +425,17 @@ describe('pick-several sets say so and draw no check', () => {
     expect(drawn(sites).map((x) => x.id + '  (line ' + x.line + ')  ' + x.marks[0]), 'give the mark data-sel-mark, or name the control in CHECK_STAYS with why').toEqual([]);
     expect(Object.keys(CHECK_STAYS).filter((k) => !sites.some((x) => x.id === k && x.marks.length))).toEqual([]);
     expect(read('neu-selected.css')).toMatch(/\[data-neu\] \[data-sel-mark\]\{ display:none !important; \}/);
+  });
+  it('under forced colors, which drop the ring, the marks come back and every other chosen key draws one', () => {
+    const css = read('neu-selected.css').replace(/\/\*[\s\S]*?\*\//g, '');
+    const block = (q) => { const i = css.indexOf('@media (forced-colors: ' + q + '){'); expect(i, q).toBeGreaterThan(-1); let d = 0; for (let k = css.indexOf('{', i); k < css.length; k++) { if (css[k] === '{') d++; else if (css[k] === '}' && !--d) return css.slice(i, k + 1); } return ''; };
+    // the hiding rules are only for normal colors: none of them is left outside that block
+    expect(block('none')).toContain('[data-sel-mark]{ display:none !important; }');
+    expect(css.replace(block('none'), '')).not.toMatch(/\[data-sel-mark\]\{ display:none|content:none/);
+    const on = block('active');
+    for (const state of ['[aria-pressed="true"]', '[aria-checked="true"]', '[aria-current]:not([aria-current="false"])', '.is-on', '.selected']) expect(on, state).toContain(state);
+    expect(on).toMatch(/content:" ✓" !important/);
+    expect(on).toContain(':not(:has([data-sel-mark], .chk, .check, .lk-check, .ged-box, .fcheck))'); // never two checks
   });
   it('a check drawn by a stylesheet on a chosen control is taken off in the depth look', () => {
     const rules = [];

@@ -39,6 +39,20 @@
   -webkit-text-stroke:var(--neu-sz-pickBold) currentColor;
 }
 /* NO CHECK ON A CHOSEN BUTTON (owner 12/28/2026, "remove the check"): a mark that says "chosen" carries data-sel-mark, so the classic skin keeps
-   it and the depth look does not draw it. test/pickSeveralSaysSoAndDrawsNoCheck.test.mjs finds every check inside a chosen control. */
-[data-neu] [data-sel-mark]{ display:none !important; }
-[data-neu] .invite-rules .chip[aria-pressed="true"]::before{ content:none; }
+   it and the depth look does not draw it. test/pickSeveralSaysSoAndDrawsNoCheck.test.mjs finds every check inside a chosen control.
+   Not under forced colors: see the block after this one. */
+@media (forced-colors: none){
+  [data-neu] [data-sel-mark]{ display:none !important; }
+  [data-neu] .invite-rules .chip[aria-pressed="true"]::before{ content:none; }
+}
+/* IN "YOUR ANSWERS" AN UNCHOSEN ROW CARRIES NO "›" (owner 12/28/2026): with the check gone, a mark on the other row would read as the pick. */
+[data-neu] [data-answer] [data-one-choice] > .row:not([aria-current]) > .gk-chev{ display:none; }
+/* FORCED COLORS (Windows high contrast) DROPS SHADOWS, SO THE RING IS GONE: every chosen button says it with a check again (owner 12/28/2026).
+   A key with its own mark keeps that one (above); a key with none draws one here. A chip's ::after is its hit area, so its check is on ::before. */
+@media (forced-colors: active){
+  [data-neu] :is(button, a, label, summary, [role="button"], [role="radio"], [role="option"], [role="menuitemradio"]):is([aria-pressed="true"], [aria-selected="true"], [aria-checked="true"], [aria-current]:not([aria-current="false"]), .on, .is-on, .sel, .selected, .chosen, .is-selected, .is-active, .picked, .is-picked, [data-selected], [data-picked], [data-on]):not(.srail-place, .srail-row, .yp-row, [data-sel-own], [role="switch"], [data-told], .invite-rules .chip):not(:has([data-sel-mark], .chk, .check, .lk-check, .ged-box, .fcheck)):not(.chip)::after,
+  [data-neu] :is(button, a, label, summary, [role="button"], [role="radio"], [role="option"], [role="menuitemradio"]):is([aria-pressed="true"], [aria-selected="true"], [aria-checked="true"], [aria-current]:not([aria-current="false"]), .on, .is-on, .sel, .selected, .chosen, .is-selected, .is-active, .picked, .is-picked, [data-selected], [data-picked], [data-on]):not(.srail-place, .srail-row, .yp-row, [data-sel-own], [role="switch"], [data-told], .invite-rules .chip):not(:has([data-sel-mark], .chk, .check, .lk-check, .ged-box, .fcheck)):is(.chip)::before{
+    content:" ✓" !important; position:static !important; display:inline !important; width:auto !important; height:auto !important;
+    margin:0 !important; border:0 !important; background:none !important; transform:none !important; visibility:visible !important; opacity:1 !important;
+  }
+}
