@@ -41,8 +41,8 @@ export const SAMPLE_ANCHOR = '2026-07-17';
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 const ISO_INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:?\d{2})?$/;
 
-// A local date and time ("2026-06-27 09:00"): the day moves, the clock stays as written.
-const ISO_LOCAL = /^(\d{4}-\d{2}-\d{2})( \d{2}:\d{2}(?::\d{2})?)$/;
+// A local date and time ("2026-06-27 09:00", or with a label: "2026-09-11 16:00 (Fri check-in)"): the day moves, the rest stays.
+const ISO_LOCAL = /^(\d{4}-\d{2}-\d{2})( \d{2}:\d{2}(?::\d{2})?(?: \([^)]*\))?)$/;
 
 const DAY_MS = 86400000;
 

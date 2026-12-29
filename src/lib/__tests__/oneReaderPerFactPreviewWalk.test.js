@@ -9,7 +9,7 @@ import { boardDecisionND, foodDecisionND, FOOD_SOURCING_ASK } from '../decisionN
 import { plannedFor } from '../guestCountFor';
 import { parseClock, clock12 } from '../clock';
 import { shiftIso } from '../sampleDateRebase';
-import { selectEventNextAction, eventPlan } from '../../CommandCenter';
+import { _selectEventNextActionInner, eventPlan } from '../../CommandCenter';
 import { SAMPLE_EVENTS_EXTRA } from '../../data/sampleEventsExtra';
 import { SAMPLE_EVENTS_DMV } from '../../data/sampleEventsDMV';
 
@@ -30,7 +30,7 @@ describe('what a vendor is still owed has one reader', () => {
   const ev = near('Dinner Party', { vendors: [{ id: 'v1', name: 'Maple Table', category: 'Catering', status: 'Deposit Paid',
     cost: 900, depositAmt: 300, depositPaid: true, payDueDate: dayIn(-9) }] });
   test('the overdue step says the balance, not the whole price', () => {
-    expect(selectEventNextAction(ev).consequence).toContain('($600)'); // the step the Next step tab leads with
+    expect(_selectEventNextActionInner(ev).consequence).toContain('($600)'); // the ladder's overdue step, the card in the preview picture
   });
   test('a deposit that covered the whole price leaves nothing to chase', () => {
     const paid = { ...ev, vendors: [{ ...ev.vendors[0], depositAmt: 900 }] };
