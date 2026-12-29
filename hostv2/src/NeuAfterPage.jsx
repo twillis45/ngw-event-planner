@@ -226,8 +226,10 @@ function ThanksStep({ event, fmt, writeGuest, writeGuests, setSheet }) {
   const [markedAll, setMarkedAll] = useState(false);
   const all = (event.guests || []).map((g, i) => ({ g, i })).filter((x) => named(x.g));
   const yes = all.filter((x) => x.g.rsvp === 'Yes');
-  const unthanked = yes.filter((x) => x.g.thankYouSent !== true);
-  const thanked = yes.length - unthanked.length;
+  // A guest she skipped stays skipped: not in Mark all's count or its write (audit DL11, 12/29/2026).
+  const unthanked = yes.filter((x) => x.g.thankYouSent !== true && x.g.thankYouSkipped !== true);
+  const thanked = yes.filter((x) => x.g.thankYouSent === true).length;
+  const skipped = yes.length - thanked - unthanked.length;
   if (!all.length) {
     return (
       <Hero title="Write the thank-yous." sub="One note for everyone, written from your plan.">
@@ -270,7 +272,7 @@ function ThanksStep({ event, fmt, writeGuest, writeGuests, setSheet }) {
             setMarkedAll(true);
             writeGuests(unthanked.map((x) => x.i), { thankYouSent: true }, 'Marked ' + unthanked.length + ' thanked.');
           }}>
-          {unthanked.length < 2 ? 'All ' + yes.length + ' thanked' : 'Mark all ' + unthanked.length + ' thanked'}
+          {unthanked.length >= 2 ? 'Mark all ' + unthanked.length + ' thanked' : skipped ? thanked + ' thanked · ' + skipped + ' skipped' : 'All ' + yes.length + ' thanked'}
         </button>
       ) : null}
       {away.length > 0 ? (
