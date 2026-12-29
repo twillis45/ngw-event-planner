@@ -176,6 +176,21 @@ export function paidEdit(event, it, amount) {
   };
 }
 
+/** Put one line back the way `before` held it: the box saved a half-typed price on a pause, and what she finished typing was refused. */
+export function restoreLinePatch(before, current, id) {
+  const patch = {};
+  const put = (k, entries) => {
+    const was = (before && before[k]) || {};
+    const now = { ...((current && current[k]) || {}) };
+    entries.forEach((e) => { if (e in was) now[e] = was[e]; else delete now[e]; });
+    patch[k] = now;
+  };
+  ['foodLocked', 'foodReal', 'foodPaidFrom', 'foodGot', 'foodPaidQty'].forEach((k) => put(k, [id]));
+  put('statusBasis', ['shopLocked:' + id, 'shopGot:' + id]);
+  if (before && before.paidConflicts && before.paidConflicts[id] !== undefined) put('paidConflicts', [id]);
+  return patch;
+}
+
 // Several of her words in one patch, each stored with what it rests on (lib/statusBasis settleClaim).
 const claims = (ev, list) => list.reduce((out, [fact, value]) => ({ ...out, ...settleClaim({ ...ev, ...out }, fact, value, 'host_claim') }), {});
 

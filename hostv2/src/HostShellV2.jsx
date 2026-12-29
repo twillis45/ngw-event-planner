@@ -239,6 +239,7 @@ import { resolveRoute } from '@app/lib/routeResolver';
 import { hostSpending, mealsNotPricedLine } from '@app/lib/hostSpending';
 import { whatMoved, whatMovedLine, movesHeadcount } from '@app/lib/whatMoved';
 import { shoppingSpent, paidEdit, tickEdit, repairPaidTicks, shoppingLineCost, shoppingLineIsFirm, receiptLines, receiptSave, receiptDelete, receiptFor, foodReceiptsOf, groupMoney, paidFromReceipt, paidFromTyped, paidQtyPatch } from '@app/lib/shoppingSpent';
+import { restoreLinePatch } from '@app/lib/shoppingSpent';
 import { formatCurrency, formatMoney, roundCurrency } from '@app/lib/currency';
 import { publicAppUrl } from '@app/lib/publicAppUrl';
 import { budgetPaymentPatch, parseVendorCost, paymentAboveWholePlan, vendorBalance, vendorPaid } from '@app/lib/vendorMoney';
@@ -3803,6 +3804,16 @@ export default function HostShellV2() {
   const [paidTyping, setPaidTyping] = useState(false); // a row's Paid box has the focus
   const [rowDraft, setRowDraft] = useState(null);      // { id, v }: what is being typed in it
   const rowTimer = useRef(null);
+  // A PAUSE SAVES WHAT IS IN THE BOX, so "12", a pause, then ",50" had kept $12 (review, 12/29/2026). The plan as it was before the
+  // first of those saves is held until she leaves the box; a refused amount puts that line back.
+  const lineBefore = useRef(null);   // { id, event }
+  const noteLineBefore = (id) => { if (!lineBefore.current || lineBefore.current.id !== id) lineBefore.current = { id, event }; };
+  const putLineBack = (id) => {
+    const b = lineBefore.current; lineBefore.current = null;
+    if (!b || b.id !== id) return;
+    paidHold.current.delete(id);
+    patchEvent(restoreLinePatch(b.event, event, id));
+  };
   const openLineWithItsPrice = (id) => {
     clearTimeout(paidTimer.current);
     const nx = ((foodPlan && foodPlan.list) || []).find((x) => x && x.id === id);
@@ -12918,7 +12929,7 @@ export default function HostShellV2() {
                 <ul className="neu-over-parts" data-neu-over-parts>
                   {overPanel.parts.map((pt) => (
                     <li key={pt.key}><button type="button" className="neu-over-part" data-bop-part={pt.label} onClick={() => goMoneyPart(pt)}>
-                      <span className="neu-over-part-nm">{pt.label}{pt.estimated && <small> · estimated</small>}</span>
+                      <span className="neu-over-part-nm">{pt.label}{pt.tag && <small> · {pt.tag}</small>}</span>
                       <span className="neu-over-part-v">{fmt(pt.amount)}</span>
                     </button></li>
                   ))}
@@ -27474,10 +27485,12 @@ export default function HostShellV2() {
                         // typed number is written, and a typed number is a receipt.
                         const saveTyped = (v) => {
                           const read = typedMoney(v);
-                          if (read === '' || read === null) return;   // half typed: blur or Enter says so
+                          if (read === null) { putLineBack(it.id); return; }   // half typed or unclear: nothing of it is kept; blur or Enter says so
+                          if (read === '') return;
                           const n = roundCurrency(read);
                           if (real && n === Number(it.locked)) return;
                           if (!got) paidHold.current.add(it.id);
+                          noteLineBefore(it.id);
                           patchEvent(paidEdit(event, it, n), name + ' set at ' + fmt(n) + ' — a real price now, not a range.');
                         };
                         // Prev (-1) or next (+1) line in the list's order, keeping what was typed first.
@@ -27489,9 +27502,10 @@ export default function HostShellV2() {
                         const commitPaid = () => {
                           clearTimeout(paidTimer.current);
                           const read = typedMoney(tuneCost);
-                          if (read === null) { toast(MONEY_HINT); return false; }
+                          if (read === null) { putLineBack(it.id); toast(MONEY_HINT); return false; }
                           if (read === '') return true;
                           const n = roundCurrency(read);   // cents kept: $42.50, not $43
+                          lineBefore.current = null;   // a clear amount: what the pause saved stands
                           if (real && n === Number(it.locked)) return true;   // the box opens holding what she paid
                           if (!got) paidHold.current.add(it.id);
                           patchEvent(paidEdit(event, it, n), name + ' set at ' + fmt(n) + ' — a real price now, not a range.');
@@ -27585,9 +27599,10 @@ export default function HostShellV2() {
                           // false = not clear; the box keeps what was typed. `typing` is the pause while she types, which says nothing.
                           const commitBox = (v, typing) => {
                             const t = typedMoney(v);
-                            if (t === null) { if (!typing) toast(MONEY_HINT); return false; }
+                            if (t === null) { putLineBack(it.id); if (!typing) toast(MONEY_HINT); return false; }
                             if (t === '') return;
                             const n = roundCurrency(t);
+                            if (typing) noteLineBefore(it.id); else lineBefore.current = null;
                             if (real && n === Number(it.locked)) return;
                             if (!got) paidHold.current.add(it.id);
                             patchEvent(paidEdit(event, it, n), name + ' — paid ' + fmt(n) + '.');

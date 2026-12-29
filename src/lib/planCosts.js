@@ -83,7 +83,7 @@ export function foodTotalReading({ event, foodPlan, capacity, allIn, plan, store
   if (done) {
     state = bar.estimated > 0 ? 'about' : 'paid';
     low = high = state === 'paid' ? bar.paid : Math.round(bar.paid + bar.estimated);
-  } else if (bar.bought > 0) {
+  } else if (bar.paid > 0) {   // "what you've paid" needs something paid: a tick with no price is still our estimate
     state = 'part';
     const got = (event && event.foodGot) || {};
     const rest = walkInRange(list.filter((it) => !(got[it.id] && shoppingLineIsFirm(it, event))), null, storeTotals);

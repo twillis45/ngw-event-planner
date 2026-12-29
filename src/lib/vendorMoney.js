@@ -48,12 +48,12 @@ export function parseVendorCost(value) {
   // read; anything else (a sign, "1,00", "12.345", words) is still refused.
   const noSign = typed.replace(/^\$\s*/, '');
   if (noSign.includes(',') && !/^\d{1,3}(?:,\d{3})+(?:\.\d{0,2})?$/.test(noSign)) {
-    throw new Error('Enter a nonnegative amount with up to two decimal places.');
+    throw new Error(MONEY_HINT);
   }
   const raw = noSign.replace(/,/g, '');
   const cents = Math.round(Number(raw) * 100);
   if (!/^(?:\d+(?:\.\d{0,2})?|\.\d{1,2})$/.test(raw) || !Number.isSafeInteger(cents)) {
-    throw new Error('Enter a nonnegative amount with up to two decimal places.');
+    throw new Error(MONEY_HINT);
   }
   return cents / 100;
 }

@@ -88,6 +88,8 @@ export function budgetOverPanel({ planned, spend } = {}) {
       onList: moneyPartOnList(c), kind: moneyPartKind(c),
       // Some of the part's figure is still the app's estimate (hostSpending's own reading; a part paid in full is not).
       estimated: stillEstimated(c) > 0,
+      // The row's words (approved 12/29/2026): how much is still ours to guess, when she has paid part of it.
+      tag: ((e) => (!(e > 0) ? '' : e < roundCurrency(num(c.expected)) ? `${fmt(e)} still estimated` : 'estimated'))(roundCurrency(stillEstimated(c))),
       vendorIds: Array.isArray(c.vendorIds) ? c.vendorIds : [],
       budgetRowIds: Array.isArray(c.budgetRowIds) ? c.budgetRowIds : [],
     }))
