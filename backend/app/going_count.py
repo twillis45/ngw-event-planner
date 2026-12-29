@@ -2,7 +2,11 @@
 invite's "N have said yes" and the host's reply alert (owner, 11/27/2026:
 "include the count"). PEOPLE (going_people): the recap's "N of us were there"
 and "You + N others going", counted as the app's engine counts them
-(src/lib/guestTally.js).
+(src/lib/guestTally.js), except that one reply adds at most PUBLIC_PARTY_MAX.
+
+Both are the LARGER of the saved list and the received replies, not the two
+merged: when they hold different guests the number is low, and "You + N others"
+can be low by up to the guest's own party.
 
 A number, never a name. The saved guest list lags (a reply reaches it only when
 the host next opens the app), so replies already received count too, each
@@ -26,16 +30,33 @@ def roster_yes(guests) -> int:
                if isinstance(g, dict) and str(g.get("rsvp", "")).strip().lower().startswith("y"))
 
 
+PUBLIC_PARTY_MAX = 20  # people one reply can add to the public number
+
+
+def _plus_count(plus_one) -> int:
+    plus = str(plus_one or "").strip()
+    lead = re.match(r"\+?\s*(\d+)", plus)
+    return int(lead.group(1)) if lead else (1 if plus else 0)
+
+
+def _public_party(plus_one, kids) -> int:
+    """_party as strangers are shown it: the plus-one box is free text and kids
+    has no end, so a "number" over the limit (a phone number) is one named
+    person and the whole reply is held to it. Mirrors src/lib/publicParty.js."""
+    plus = _plus_count(plus_one)
+    if plus > PUBLIC_PARTY_MAX:
+        plus = 1
+    return min(PUBLIC_PARTY_MAX, _party(plus, kids))
+
+
 def _party(plus_one, kids) -> int:
     """People on one reply: the guest, their plus-ones ("+3 (Nia + 2 boys)" is
     three, a name is one) and kids. Mirrors src/lib/plusOneCount.js."""
-    plus = str(plus_one or "").strip()
-    lead = re.match(r"\+?\s*(\d+)", plus)
     try:
         kids = max(0, int(float(kids or 0) + 0.5))
     except (TypeError, ValueError, OverflowError):
         kids = 0
-    return 1 + (int(lead.group(1)) if lead else (1 if plus else 0)) + kids
+    return 1 + _plus_count(plus_one) + kids
 
 
 def _rsvp_word(g) -> str:
@@ -55,8 +76,9 @@ def roster_people(guests) -> int:
 
 
 def roster_coming(guests) -> int:
-    """People on the saved list's yeses. Mirrors guestTally(event).coming."""
-    return sum(_party(g.get("plusOne"), g.get("kids")) for g in _guest_rows(guests)
+    """People on the saved list's yeses, as shown to strangers: guestTally's
+    coming, each row held to PUBLIC_PARTY_MAX."""
+    return sum(_public_party(g.get("plusOne"), g.get("kids")) for g in _guest_rows(guests)
                if _rsvp_word(g) in ("yes", "attending", "accepted"))
 
 
@@ -93,7 +115,7 @@ async def going_people(conn, event_id, roster_count):
     """PEOPLE on the yes replies, by the same rule as going_count."""
     try:
         rows = await conn.fetch(f"select plus_one, kids from {await _latest_replies(conn)}", event_id)
-        n = sum(_party(r["plus_one"], r["kids"]) for r in rows)
+        n = sum(_public_party(r["plus_one"], r["kids"]) for r in rows)
     except Exception:
         return int(roster_count or 0)
     return max(n, int(roster_count or 0))

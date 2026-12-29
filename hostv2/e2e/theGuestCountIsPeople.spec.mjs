@@ -56,6 +56,11 @@ test('a reply she already sent is taken out with her whole party', async ({ page
   await expect(page.getByText('You + 3 others going')).toBeVisible();
 });
 
+test('her own party comes out as the capped number the server added', async ({ page }) => {
+  await open(page, { ...EVENT, goingPeople: 23 }, { guest_name: 'Casey Morgan', rsvp: 'Yes', plus_one: '703-555-0142', kids: 500 });
+  await expect(page.getByText('You + 3 others going')).toBeVisible();
+});
+
 test('on the host’s own device the recap counts the list’s people', async ({ page }) => {
   const local = {
     ...PAST, id: 'custom', rsvpCode: CODE, custom: true,

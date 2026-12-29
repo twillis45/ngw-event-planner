@@ -19,6 +19,7 @@ import PolicyLinks from './PolicyLinks.jsx';
 import { photoList, STAY_FROM_PICK, STAY_FROM_PLAN, inviteStayLine } from '@app/lib/inviteStay';
 import { dateOptionsOf, rangeLabel } from '@app/lib/datePoll';
 import { guestTally } from '@app/lib/guestTally';
+import { publicParty } from '@app/lib/publicParty';
 import { guestSafeText } from '@app/lib/guestFacing';
 import { GUEST_DATA_NOTICE } from '@app/lib/guestDataNotice';
 import { track as trackInvite, EVENTS as INVITE_EVENTS } from '@app/lib/analytics';
@@ -415,7 +416,7 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null,
     fetchMyRsvp(code, idk).then((r) => {
       if (!live || !r || !r.rsvp) return;
       fillFromReply(r);
-      restoredPartyRef.current = guestTally({ guests: [{ rsvp: r.rsvp, plusOne: r.plus_one, kids: r.kids }] }).coming;
+      restoredPartyRef.current = r.rsvp === 'Yes' ? publicParty({ plusOne: r.plus_one, kids: r.kids }) : 0;
       setQueued(false); setSubmitted(true);
     });
     return () => { live = false; };
@@ -670,7 +671,7 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null,
 
   // The people coming, for the lines that name PEOPLE ("N of us", "N others"):
   // one reply can be five. The server's goingPeople on a guest's invite; the
-  // plan's own list (guestTally) on the host's device. A server that sends no
+  // plan's own list (guestTally, uncapped: it is the host's list) on their device. A server that sends no
   // people count gets no number: replies are never shown as people.
   const peopleGoing = event.rosterUnknown ? (event.goingPeople ?? null) : guestTally(event).coming;
 

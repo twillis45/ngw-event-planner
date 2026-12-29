@@ -93,3 +93,30 @@ def test_the_public_invite_route_sends_both_counts(monkeypatch):
     ev = asyncio.run(R.public_invite("c" * 22, req))["event"]
     R._rate.clear()
     assert (ev["goingCount"], ev["goingPeople"]) == (1, 3)
+
+
+# ── ONE REPLY ADDS AT MOST 20 to the public number (review, 12/28/2026) ──────
+# The plus-one box is free text read by its leading digits, and kids had no
+# limit: a phone number added 704 people to "N of us were there".
+CAPPED = [
+    ("703-555-0142", 0, 2),   # over 20 is not a count: one named person
+    ("+99999999", 0, 2),
+    ("+3", 0, 4),
+    (None, 500, 20),
+    ("+20", 500, 20),
+]
+
+
+def test_one_reply_adds_at_most_twenty_from_the_replies():
+    for plus, kids, want in CAPPED:
+        conn = Conn({}, rows=[{"plus_one": plus, "kids": kids}])
+        assert asyncio.run(GC.going_people(conn, "ev-1", 0)) == want, (plus, kids)
+
+
+def test_one_row_adds_at_most_twenty_from_the_saved_list():
+    for plus, kids, want in CAPPED:
+        assert public({"guests": [{"rsvp": "Yes", "plusOne": plus, "kids": kids}]})["goingPeople"] == want, (plus, kids)
+
+
+def test_the_hosts_own_headcount_is_not_capped():
+    assert GC.roster_people([{"rsvp": "Yes", "kids": 30}]) == 31
