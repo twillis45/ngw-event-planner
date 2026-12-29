@@ -26,7 +26,7 @@ test('a seat is a table the plan has; a table named in words stays hers', () => 
 
 // A list brought in from a file says "2" in words of text; she was counted seated and shown at no table (G8 remainder).
 test('a table number that arrived as text is that table', () => {
-  expect(importRows([{ name: 'Dee Park', table_number: '2' }], 'generic')[0].table).toBe(2);
+  expect(importRows([{ name: 'Dee Park', table_number: '2' }], 'ngw')[0].table).toBe(2);
   const sp = buildSeatingPlan({ tables: 3, guests: [g('a', { table: '2' })] });
   expect(sp.tables[1].guests.map((x) => x.id)).toEqual(['a']);
   expect(sp.unassigned).toEqual([]);

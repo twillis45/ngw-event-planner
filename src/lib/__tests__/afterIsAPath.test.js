@@ -35,10 +35,12 @@ describe('after, start to finish', () => {
     expect(p.action).toEqual({ step: 'thanks', kind: 'thanks', label: 'Write the thank-yous' });
   });
 
-  test('thank-yous count every yes thanked; a skipped guest is not done', () => {
+  test('thank-yous count the thanked; a skip is her answer, so thanked plus skipped is done', () => {
     const half = party({ guests: [guest('Ana', { thankYouSent: true }), guest('Ben', { thankYouSkipped: true }), guest('Cal', { rsvp: 'No' })] });
     const p = partPath(AFTER_PART, st(half));
-    expect(p.steps.find((s) => s.k === 'thanks')).toMatchObject({ val: '1 of 2', state: 'now' });
+    expect(p.steps.find((s) => s.k === 'thanks')).toMatchObject({ val: '1 of 2', state: 'done' });
+    const open = party({ guests: [guest('Ana', { thankYouSent: true }), guest('Ben')] });
+    expect(partPath(AFTER_PART, st(open)).steps.find((s) => s.k === 'thanks')).toMatchObject({ val: '1 of 2', state: 'now' });
     const all = party({ guests: [guest('Ana', { thankYouSent: true }), guest('Ben', { thankYouSent: true })] });
     expect(states(partPath(AFTER_PART, st(all))).thanks).toBe('done');
   });
