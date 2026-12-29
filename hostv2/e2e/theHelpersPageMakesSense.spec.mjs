@@ -123,6 +123,9 @@ for (const vp of [VPS[0], VPS[2]]) {
     await openPerson(page, 'Vida Hanyes');
     await page.locator('[data-hp-set="yes"]').click();
     await expect.poll(async () => Object.keys((await stored(page)).helperConfirmed || {}).length).toBe(7);
+    // Confirming the last one finishes Helpers, so she moves on (owner 12/5/2026: a finished section goes to the next); back to Helpers for the checks.
+    await expect(page.getByText('Helpers is done.').first()).toBeVisible();
+    await openSectionByName(page, 'Helpers');
     await page.waitForTimeout(700);
     const r = await read(page);
     expect(r.waiting).toBe('0');

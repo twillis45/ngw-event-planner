@@ -71,6 +71,14 @@ for (const vp of [[390, 844], [1194, 834]]) {
       }));
       for (const p of panels) expect(p, title + ' panel').toEqual({ b: '0px', s: 'none', r: '12px' });
       await done.click();
+      // About the place opens over Venue (12/28/2026), so closing it goes back to Venue: its sheet on ?parts=old, then Done there.
+      if (door === 'About the place') {
+        await expect(page.locator('[data-about-place]')).toHaveCount(0);
+        if (vp[0] >= 1024) {
+          await expect(partTitle(page)).toHaveText('Venue');
+          await sheet.locator('.sheet-head').getByRole('button', { name: 'Done', exact: true }).click();
+        }
+      }
       await expect(sheet).toHaveCount(0);
     }
   });

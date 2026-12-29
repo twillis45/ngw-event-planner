@@ -215,12 +215,9 @@ export function NeuBxSeats({ event, sp, s, n, a, countWhy, result = null, basis,
       <BxPane id="list" label="Who sits where">
         <BxHead kick={confirmed ? 'Who sits where · seated so far' : empty.label} figure={confirmed ? s.seated + ' of ' + confirmed : empty.figure} />
         {done}
-        {confirmed
-          ? <NeuSeats sp={sp} n={n} a={a} countWhy={countWhy} result={result} basis={basis} confirmed={confirmed} pickId={pickId} setPickId={setPickId} />
-          : (<>
-            {result && <p className="neu-af-fine" data-seat-result>{result}</p>}
-            <p className="neu-af-fine" data-seat-empty>{empty.sub}</p>
-          </>)}
+        {/* the count and its keys are the host's before anyone confirms (NeuSeats draws the tables themselves only once someone has) */}
+        <NeuSeats sp={sp} n={n} a={a} countWhy={countWhy} result={result} basis={basis} confirmed={confirmed} pickId={pickId} setPickId={setPickId} />
+        {!confirmed && <p className="neu-af-fine" data-seat-empty>{empty.sub}</p>}
         {spread ? <BxLit label="Spread everyone across tables" onClick={a.spread} data={{ 'data-bx-spread': '' }} /> : null}
       </BxPane>
       <BxPane id="floor" label="The floor plan">

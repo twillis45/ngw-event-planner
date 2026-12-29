@@ -53,10 +53,16 @@ const openPerson = async (page, list, who) => {
   if (!(await page.locator('[data-hp-detail]').count()) || page.viewportSize().width >= 601) await row.click();
   await expect(page.locator('[data-hp-detail]')).toBeVisible();
 };
+// Confirming the last one finishes Helpers, so she moves on (owner 12/5/2026: a finished section goes to the next).
+const movedOnAndBack = async (page) => {
+  await expect(page.getByText('Helpers is done.').first()).toBeVisible();
+  await openHelpers(page);
+};
 const confirm = async (page, who) => {
   await openPerson(page, 'waiting', who);
   await page.locator('[data-hp-set="yes"]').click();
   await settled(page);
+  await movedOnAndBack(page);
 };
 
 test('a helper row can be confirmed from the panel that shows it', async ({ page }) => {
@@ -75,6 +81,7 @@ test('a helper row can be confirmed from the panel that shows it', async ({ page
 
   await page.locator('[data-hp-set="yes"]').click();
   await settled(page);
+  await movedOnAndBack(page);
   await expect(page.locator('[data-hp-list="confirmed"] [data-hp-person]')).toHaveCount(1);
 });
 

@@ -256,6 +256,8 @@ function VenuePage({ event, save, engine, a, common, onBack = null, risks = null
   ]];
   // THE DEPTH LOOK (?neu=1, canvas VN1-VN7, HO1): its own page; the path, the writes and the sheets are this page's.
   if (neuIsOn()) return <NeuVenuePage event={event} save={save} engine={engine} a={a} common={common} s={s} path={path} onBack={onBack} unpark={unpark} vDone={vDone} more={venueMore} risks={risks} />;
+  // on the page whatever Venue is still asking (GEAR.md risk 1)
+  const aboutRow = <PartRows data="about" rows={[{ key: 'about', label: 'About the place', sub: aboutPlaceSub(event), go: () => a.space() }]} />;
   const after = (<>
     <EngineBlock engine={engine} />
     {s.place.items.length > 0 && vf.display && (neuIsOn()
@@ -274,7 +276,7 @@ function VenuePage({ event, save, engine, a, common, onBack = null, risks = null
         it opens the Pass sheet and says so; open, it names the search. */}
     {a.stay && <PartRows data="stay" rows={[{ key: 'stay', label: a.stayLocked ? 'Where everyone stays — with the Pass' : 'Where everyone stays',
       sub: a.stayLocked ? undefined : a.stayDoor || undefined, val: a.stayName || 'Not picked yet', go: a.stay }]} />}
-    <PartRows data="about" rows={[{ key: 'about', label: 'About the place', sub: aboutPlaceSub(event), go: () => a.space() }]} />
+    {aboutRow}
   </>);
   return (
     <PartPage {...common} part="venue" sub={tripWord(event, 'placeNote', 'Invites, maps, weather and the rain note all read from it.')} question={q} questionEl={questionEl}
@@ -283,7 +285,7 @@ function VenuePage({ event, save, engine, a, common, onBack = null, risks = null
       heading="Your venue, start to finish" path={path}
       tap={{ where: a.venue, address: a.venue, space: a.space, booked: vf.isHome ? a.venue : a.vendors }}
       go={{ where: a.venue, address: a.venue, space: a.space, book: a.vendors, kind: () => save({ patch: confirmVenue(event, { kind: 'home' }), msg: 'Confirmed: the party is at a private home.' }), unpark, ...engineGo(engine) }}
-      after={after} moreTitle={pageTitle('venue', event)}
+      after={after} underQuestion={aboutRow} moreTitle={pageTitle('venue', event)}
       more={[[
         { key: 'change', label: vf.display ? 'Change the place' : 'Add the place', go: a.venue },
         // a plan for two has no space door (lib/sectionDirectory)

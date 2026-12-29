@@ -230,6 +230,9 @@ test.describe('every existing capability', () => {
     expect((await row.boundingBox()).height).toBeGreaterThanOrEqual(44);
     await row.click();
     await view.locator('[data-hp-set="yes"]').click();
+    // Confirming the last one finishes Helpers, so she moves on (owner 12/5/2026: a finished section goes to the next); back to Helpers for the checks.
+    await expect(page.getByText('Helpers is done.').first()).toBeVisible();
+    await openHelpers(page);
     await expect(view.locator('[data-hp-list="waiting"] [data-hp-person]')).toHaveCount(0);
     await expect(view.locator('[data-hp-list="confirmed"] [data-hp-person]')).toHaveCount(1);
   });

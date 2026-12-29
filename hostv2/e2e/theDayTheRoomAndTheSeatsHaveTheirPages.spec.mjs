@@ -51,7 +51,12 @@ const kitOf = (page, part) => page.locator(`[data-parts-kit="${part}"]`);
 const openDate = async (page) => {
   const chip = page.locator('button.chip', { hasText: /^Date & time$/ }).first();
   if (await chip.isVisible().catch(() => false)) await chip.click();
-  else {
+  else if (await page.locator('[data-shell-tabs]').count() && !(await page.locator('.srail-row').count())) {
+    // the phone: Date & time is a part row on Your plan, not a section row, so the section door does not find it
+    await page.locator('[data-shell-tabs]').getByRole('button', { name: 'Your plan', exact: true }).click();
+    await page.locator('[data-your-plan] :is([data-yp-section], [data-yp-part])', { hasText: 'Date & time' }).first().click();
+    await page.waitForTimeout(700);
+  } else {
     // UPDATED 12/28/2026 (owner approved): Gear has no Dates row; Date & time is its own door.
     await openSectionByName(page, 'Date & time', { settle: 700 });
   }
@@ -165,6 +170,9 @@ for (const vp of [[390, 844], [1194, 834], [1440, 900]]) {
     await expect(view.locator('[data-hp-list="waiting"] [data-hp-person]')).toHaveCount(1);
     await view.locator('[data-hp-list="waiting"] [data-hp-person]').click();
     await page.locator('[data-hp-set="yes"]').click();
+    // Confirming the last one finishes Helpers, so she moves on (owner 12/5/2026: a finished section goes to the next); back to Helpers for the checks.
+    await expect(page.getByText('Helpers is done.').first()).toBeVisible();
+    await openSectionByName(page, 'Helpers', { settle: 700 });
     await expect(view.locator('[data-hp-list="confirmed"] [data-hp-person]')).toHaveCount(1);
     await expect(view.locator('[data-hp-list="waiting"] [data-hp-person]')).toHaveCount(0);
   });

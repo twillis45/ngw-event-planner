@@ -24,6 +24,7 @@ import { BxPair, BxPane } from './NeuBx.jsx';
 import { ringGradient } from './NeuGuestsPair.jsx';
 import { initials } from './NeuGuests.jsx';
 import './helpers.css';
+import { neuIsOn } from './DoneCard.jsx';
 
 export const HELPERS_TITLE = 'Helpers';
 const EMPTY_LINE = 'Nobody is helping yet. Add a name and the job; it lands on your checklist with their name.';
@@ -93,7 +94,8 @@ function Counts({ groups, total, wide }) {
     </div>
   );
   const n = groups.confirmed.length;
-  if (!wide) {
+  // the ring is the depth look's two-pane head; every other look and width heads with the large figure
+  if (!wide || !neuIsOn()) {
     return (<div data-hp-counts>
       <p className="hp-cl neu-g-cl">{'Confirmed, of ' + total}</p>
       <p className="hp-cn neu-g-cn" role="heading" aria-level={2}>{n}</p>
@@ -328,7 +330,7 @@ export default function HelpersPartPage({ event, engine, a, common }) {
       {/* In split the shell names the screen inside the list pane, so + and ⋯ live there too: in the header row they sat under the pane (12/28). */}
       {common.nav(inPane ? null : acts)}
       {common.status}
-      <div className={'neu-gp neu-hp hp-panes' + (inPane ? ' partpage' : '')} data-neu-helpers-pair data-neu-panes data-part="helpers">
+      <div className="neu-gp neu-hp hp-panes partpage" data-neu-helpers-pair data-neu-panes data-part="helpers">
         <BxPair>
           <BxPane label="Helpers" data-hp-pane="list">
             {inPane ? <div className="hp-paneacts">{acts}</div> : null}

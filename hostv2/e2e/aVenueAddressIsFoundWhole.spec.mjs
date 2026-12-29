@@ -67,6 +67,8 @@ const spaceVenueLine = async (page) => {
   await openSectionByName(page, 'Gear');
   const view = page.locator('[data-view="space"]');
   await expect(view.locator('[data-gear-counts]')).toBeVisible();
+  // the save's own message ('Address on the plan: …', with Undo) is not the screen's words; let it go before reading the page
+  await expect(view.locator('[data-done]')).toHaveCount(0, { timeout: 20000 });
   return (await view.textContent()).replace(/\s+/g, ' ');
 };
 const inviteWhere = async (page) => {

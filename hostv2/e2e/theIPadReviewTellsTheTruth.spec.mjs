@@ -190,7 +190,9 @@ test.describe('the iPad review tells the truth', () => {
     const rows = await gear.locator('[data-gear-list]:not([data-gear-list="borrowed"]) button.hp-row .nm').evaluateAll((els) => els.map((el) => (el.firstChild && el.firstChild.textContent) || ''));
     // PREMISE: the watch party's list is on the screen.
     expect(rows.length).toBeGreaterThan(2);
-    expect(rows).toEqual(expect.arrayContaining(['Rent folding chairs', 'Have the second screen']));
+    // UPDATED 12/28/2026: the name is the thing; the verb stands under it (the approved Gear picture).
+    expect(rows).toEqual(expect.arrayContaining(['Folding chairs', 'Second screen']));
+    await expect(gear.locator('button.hp-row', { hasText: 'Folding chairs' }).locator('small')).toHaveText(/^Rent · Need \d+$/);
     for (const r of rows) expect(r, 'a supply name ends on a describing word').not.toMatch(/\b(folding|cocktail|second|extra)$/i);
     for (const r of rows) expect(r).not.toMatch(/^Have these /);
     await expect(gear.locator('[data-gear-stat="toget"]')).toHaveCount(1);

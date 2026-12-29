@@ -46,3 +46,21 @@ describe('Who sits where on a wide screen, before anyone is named', () => {
     expect((/data-seat-result[^>]*>([^<]*)</.exec(html) || [])[1]).toBe('15 guests · tables of 8 · 2 tables · our estimate');
   });
 });
+
+// Opus review, 12/28/2026: with nobody confirmed the two-pane page drew no table count and no −/+, so the host could not set
+// the number of tables until a guest had answered. The count is the host's to set before anyone is named.
+describe('Who sits where on a wide screen: the table count does not wait for a guest', () => {
+  test('nobody confirmed: the count and both keys are there, and the empty words stay', () => {
+    const event = { ...EV, type: 'Other' };
+    const html = renderToStaticMarkup(createElement(NeuBxSeats, {
+      event, sp: buildSeatingPlan(event), s: { confirmed: 0, seated: 0, unseated: 0 }, n: 2, a: {}, countWhy: '',
+      result: '15 guests · tables of 8 · 2 tables · our estimate', basis: 'default', save: () => {},
+      empty: { label: 'Seats', figure: 'No one to seat yet', sub: 'Add names.' },
+    }));
+    expect((/data-table-count[^>]*>([^<]*)</.exec(html) || [])[1]).toBe('2');
+    expect(html).toContain('aria-label="One table fewer"');
+    expect(html).toContain('aria-label="One table more"');
+    expect(html).toContain('Add names.');
+    expect(html.match(/data-seat-result/g)).toHaveLength(1);
+  });
+});

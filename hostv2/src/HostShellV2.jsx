@@ -7747,6 +7747,8 @@ export default function HostShellV2() {
     // a synced change from another device never moves her.
     const last = lastUndoRef.current;
     if (!last || last.eventId !== eventId || Date.now() - last.at > 4000) return;
+    // A stepper's tap (the table count's − and +) never moves her: she is still counting.
+    if (last.stays) return;
     // ONLY HER FINISHING ACTION MOVES HER (CI on #502, 12/6/2026): a payment
     // recorded on Your money's sheet finished the section, and the sheet was
     // replaced by the next section before she saw "$12.50 actually spent"
@@ -8209,7 +8211,9 @@ export default function HostShellV2() {
     bumped.forEach(g => { gs = unassignGuest(gs, g.id); });
     patchEvent({ tables: next, ...(bumped.length ? { guests: gs } : {}) },
       next + (next === 1 ? ' table' : ' tables') + ' now'
-      + (bumped.length ? ' — ' + bumped.length + (bumped.length === 1 ? ' person needs' : ' people need') + ' a seat again' : '') + '.');
+      + (bumped.length ? ' — ' + bumped.length + (bumped.length === 1 ? ' person needs' : ' people need') + ' a seat again' : '') + '.',
+      // one tap on − or + sets the count, it is not her finishing the page: she stays on it to tap again
+      { stays: true });
   };
   // KEEP OUR ESTIMATE AS HERS (owner notes, 12/5/2026, D4): "3 tables · our
   // estimate" had only − and +, so the Tables step could not finish without
@@ -11450,8 +11454,8 @@ export default function HostShellV2() {
         const toHero = folds ? !!last.toHero : (askModeRef.current && stage === 'plan' && !sheet);
         // Where and how she made it, for the finished-section move: a write that
         // folds into her last edit keeps that edit's tap and kind.
-        const how = folds ? { inSheet: !!last.inSheet, settles: !!last.settles }
-          : { inSheet: tapInSheetRef.current, settles: decidingRef.current || checkingRef.current };
+        const how = folds ? { inSheet: !!last.inSheet, settles: !!last.settles, stays: !!last.stays }
+          : { inSheet: tapInSheetRef.current, settles: decidingRef.current || checkingRef.current, stays: !!(opts && opts.stays) };
         lastUndoRef.current = { eventId, prev: undoPrev, msg, at: Date.now(), toHero, ...how };
         const undoFn = () => { lastUndoRef.current = null; return patchEvent(undoPrev, 'Undone.', { noUndo: true }); };
         // ONE UNDO, THE LAST EDIT'S (audit 2 P0-1, 11/22/2026). "Budget set to

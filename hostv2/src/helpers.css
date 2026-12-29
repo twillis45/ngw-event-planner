@@ -20,12 +20,12 @@
 .gk .hp-key{ margin:var(--sp-2) 0; }
 .gk .hp-key .primary{ width:100%; min-height:var(--tap-min); }
 .gk .tablet .view > .hp-panes{ max-width:none; }
-.gk .hp-panes .neu-bx{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:var(--sp-4); }
+.gk .hp-panes .neu-bx{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); }
+/* the depth look spaces the pair with BxPair's own gap (28); without it, the 28 token of the styles.css ramp */
+.gk:not([data-neu] *) .hp-panes .neu-bx{ gap:var(--break-section); }
 .gk .hp-panes .neu-bxp{ min-width:0; display:flex; flex-direction:column; gap:var(--sp-3); }
 .gk .hp-kbd{ margin-top:auto; }
 .gk:not([data-neu] *) .neu-gp-stat{ display:flex; flex-direction:column; align-items:center; padding:var(--sp-2); border-radius:var(--r-md); background:var(--raised); }
-.gk:not([data-neu] *) .neu-gp-ring{ display:none; }
-.gk:not([data-neu] *) .hp-head{ display:block; }
 .gk .hp-paneacts{ display:flex; justify-content:flex-end; }
 .stagewrap[data-rail="1"] .gk .hp-paneacts{ position:absolute; top:var(--sp-2); right:var(--sp-3); }
 /* Settled is green, open stays neutral (owner 11/24/2026). */

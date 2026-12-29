@@ -159,7 +159,7 @@ test('Confirmed writes helperConfirmed through the one writer, and the person le
   await view.page().locator('[data-hp-set="yes"]').click();
   await expect.poll(async () => (await stored(page)).helperConfirmed).toEqual({ t3: true, t1: true });
   // the host's word, said as before ("... confirmed — that one is spoken for"); it never claims the helper answered in the app
-  await expect(page.locator('.toast').last()).toContainText('Jordan Example confirmed — that one is spoken for.');
+  await expect(page.locator('[data-done]').last()).toContainText('Jordan Example confirmed — that one is spoken for.');   // a part page says it on its own status line
   await expect(view.locator('[data-hp-list="waiting"] [data-hp-person]')).toHaveCount(1);
   await expect(view.locator('[data-hp-stat="waiting"]')).toContainText('1');
   await expect(view).not.toContainText(/answered in the app/i);

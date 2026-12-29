@@ -76,7 +76,8 @@ function Counts({ g, wide }) {
     </div>
   );
   const n = g.covered.length;
-  if (!wide) {
+  // the ring is the depth look's two-pane head; every other look and width heads with the large figure
+  if (!wide || !neuIsOn()) {
     return (<div data-gear-counts>
       <p className="hp-cl neu-g-cl">{'Covered, of ' + g.total}</p>
       <p className="hp-cn neu-g-cn" role="heading" aria-level={2}>{n}</p>
@@ -315,6 +316,8 @@ export default function SpacePartPage({ event, capacity, engine, a, common, onBa
   const list = (<>
     {spDone ? <DoneCard copy={spDone} part="space" onBack={onBack} /> : null}
     {!all.length ? <p className="fine" data-space-empty>Nothing to set up or borrow for this one.</p> : null}
+    {/* the old sheet's own words, once nothing is left to get or to confirm (the depth look's done card says them itself) */}
+    {!spDone && g.total && !g.toGet.length && !g.brought.length ? <p className="fine" data-gear-covered>Everything is covered.</p> : null}
     <Group id="brought" label="Someone is bringing it" items={brought} selectedId={sel} onOpen={setOpenId} />
     <Group id="toget" label="Still to get" items={toGet} selectedId={sel} onOpen={setOpenId} />
     <Group id="covered" label="Covered" items={covered} selectedId={sel} onOpen={setOpenId} />
@@ -374,7 +377,7 @@ export default function SpacePartPage({ event, capacity, engine, a, common, onBa
     <main className="view" data-view="space">
       {common.nav(inPane ? null : acts)}
       {common.status}
-      <div className={'neu-gp neu-hp hp-panes' + (inPane ? ' partpage' : '')} data-neu-gear-pair data-neu-panes data-part="space">
+      <div className="neu-gp neu-hp hp-panes partpage" data-neu-gear-pair data-neu-panes data-part="space">
         <BxPair>
           <BxPane label={SPACE_TITLE} data-gear-pane="list">
             {inPane ? <div className="hp-paneacts">{acts}</div> : null}
