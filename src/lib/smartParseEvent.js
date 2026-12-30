@@ -139,8 +139,26 @@ const ONE_TRAVELER = new RegExp(`\\b(?:${_ONE}(?:\\s+(?:and|&)\\s+${_ONE})?|${_F
 const NAMED_TRAVELER = new RegExp(`\\b(?!(?:Every\\w*|Family|Group|Half|Most|Some|All|Crowd|People|Team|Staff|Crew|Company|Gang|Guests?|Party)\\b)[A-Z][a-z]+(?:\\s+is|['’]s)${_COMES_IN}`, 'g');
 const groupTravelWords = (s) => s.replace(ONE_TRAVELER, ' ').replace(NAMED_TRAVELER, ' ');
 
+// ── A RAIN DATE OR A REPLY DATE IS NOT THE PARTY (GAPS-workflow #2) ─────────
+// The first date in the sentence won. These phrases are taken out before anything is read, and listed as not used.
+const _A_DAY = '(?:(?:(?:sun|mon|tues?|wednes|thurs?|fri|satur)(?:day)?|sat)\\b\\.?,?\\s*)?'
+  + '(?:(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\\.?\\s+\\d{1,2}(?:st|nd|rd|th)?(?:,?\\s*20\\d\\d)?'
+  + '|\\d{1,2}\\/\\d{1,2}(?:\\/\\d{2,4})?|the\\s+\\d{1,2}(?:st|nd|rd|th))';
+const _WEEKDAY = '(?:sun|mon|tues|wednes|thurs|fri|satur)day';
+const _NOT_THE_PARTY = '(?:rain\\s*date|rsvps?(?:\\s+deadline|\\s+(?:are\\s+|is\\s+)?(?:due\\s+)?by|\\s+due)?'
+  + '|repl(?:y|ies)\\s+(?:are\\s+|is\\s+)?(?:due\\s+)?by|respond\\s+by)';
+const _OTHER_DATE = [
+  new RegExp(`\\b${_NOT_THE_PARTY}\\s*(?::|=|is\\b|of\\b)?\\s*(?:${_A_DAY}|${_WEEKDAY})`, 'gi'),
+  new RegExp(`\\b${_A_DAY}\\s+(?:(?:is|as)\\s+)?(?:the\\s+)?rain\\s*date\\b`, 'gi'),
+];
+function setOtherDatesAside(text, setAside) {
+  return _OTHER_DATE.reduce((s, re) => s.replace(re, (m) => { setAside.push(m.trim()); return ' '; }), text);
+}
+
 export function parseSmartEventText(text, opts = {}) {
-  const t = String(text || '');
+  // Read and deliberately not used; unusedClauses lists each one.
+  const setAside = [];
+  const t = setOtherDatesAside(String(text || ''), setAside);
   const now = opts.now instanceof Date && !isNaN(opts.now) ? opts.now : new Date();
 
   // ── Type ────────────────────────────────────────────────────────────────
@@ -458,8 +476,6 @@ export function parseSmartEventText(text, opts = {}) {
   const _SHARE_BEFORE = /\b(?:(?:every(?:one|body)|each(?:\s+(?:person|guest|of\s+us))?|guests|people|we\s+all)\s+(?:will\s+)?(?:pays?|chips?\s+in|puts?\s+in|contributes?|owes?)|chip(?:ping)?\s+in|dues(?:\s+(?:are|is|of)|\s*:)?)\s*$/i;
   const _SHARE_AFTER = /^\s*(?:a\s+share|apiece|per\s+share|in\s+dues)\b/i;
   let moneyAsk = null;
-  // Read and deliberately not used; unusedClauses lists each one.
-  const setAside = [];
   const _loose = [...t.matchAll(new RegExp(`\\$\\s*${_NUM}\\s*${_MULT}\\b`, 'gi'))];
   const _priced = _loose.map((m) => {
     const before = t.slice(0, m.index);
