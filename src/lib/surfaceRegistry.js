@@ -361,7 +361,9 @@ export const SURFACES = [
       if (!isEventDay(event && event.date)) return [];
       let alerts = [];
       try { alerts = computeDayAlerts(event) || []; } catch (_e) { return []; }
-      return alerts.map((a) => ({
+      // A heads-up is a cue off the run of show, not a to-do: the day's now card and its run hold the steps, and a
+      // second card said the same step again (owner 12/30/2026).
+      return alerts.filter((a) => a.tier !== 'heads-up').map((a) => ({
         severity: a.tier === 'critical' ? 'critical' : 'attention',
         title: a.headline || 'Something needs you today',
         why: a.move || null,

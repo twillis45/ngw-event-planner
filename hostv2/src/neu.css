@@ -295,6 +295,17 @@
   background:var(--bg); border-radius:24px; padding:18px 18px 16px;
   box-shadow:var(--neu-raise);
 }
+/* ON THE DAY, THE STEP HAPPENING NOW IS THE SCREEN (owner 12/30/2026, "Enlarge and fix screen"): the column's width, its
+   step name over "It's today." (a long name is set smaller by askSize.js, never cut), "Run the day" the card's width. The card's id outranks each layout's own card rules. */
+[data-neu] .hero.elegant #card-dayof-cue{ align-self:stretch; width:100% !important; max-width:none !important; }
+[data-neu] .hero.elegant #card-dayof-cue h3{ font-size:var(--ask-fit, var(--neu-ty-heroPhone)); overflow-wrap:anywhere; line-height:1.1; text-align:center; padding-inline:0 !important; }
+[data-neu] .hero.elegant #card-dayof-cue h3[data-ask-box]{ max-height:var(--ask-max-h); overflow-y:auto; overscroll-behavior:contain; }
+[data-neu] .hero.elegant #card-dayof-cue h3 .ask-keep{ white-space:nowrap; }
+[data-neu] .hero.elegant #card-dayof-cue .because{ text-align:center; margin-inline:auto !important; }
+[data-neu] .hero.elegant #card-dayof-cue .card-top{ justify-content:center; }
+[data-neu] .hero.elegant #card-dayof-cue .actions-row{ flex-direction:column; align-items:stretch; }
+[data-neu] .hero.elegant #card-dayof-cue .cta{ width:100%; max-width:none; margin-inline:0; }
+[data-neu] .hero.elegant .ask:has(~ #card-dayof-cue){ font-size:var(--neu-ty-title) !important; }
 /* The no-day hero's key lives in the answer slot; the slot clips (styles.css .editor-slot), which cut the key's raised shadow. */
 [data-neu] .hero.elegant .card.hero-card .editor-slot{ overflow:visible; }
 /* Its button is the one lit key. */
