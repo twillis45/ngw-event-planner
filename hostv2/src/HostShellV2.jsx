@@ -28925,13 +28925,12 @@ export default function HostShellV2() {
                       // The Vendors part stays open while one is owed (isVendorSettled);
                       // this line used to say "paperwork all set" over it.
                       const owed = (event.vendors || []).filter(v => isVendorConfirmed(v) && vendorDepositOwed(v)).length;
-                      // Nor is a contract not marked signed, or none on file (review 12/30/2026): then paperwork is not claimed.
-                      const paper = (event.vendors || []).some(v => isVendorConfirmed(v) && !v.isInformal && (getVendorNextAction(v, event) || {}).sourceCategory === 'documents');
+                      // Nothing here checks arrival or setup times, so it claims neither those nor paperwork (review 12/30/2026).
                       return toConfirm > 0
                         ? `All booked — ${toConfirm} still to confirm before the day.`
                         : owed > 0
                           ? `All locked in — ${owed === 1 ? 'one deposit' : owed + ' deposits'} still to pay.`
-                          : paper ? 'Everyone’s locked in.' : 'Everyone’s locked in — confirms, times, and paperwork all set.';
+                          : 'Everyone’s locked in.';
                     })()}
                   </GuideLine>
                 </div>

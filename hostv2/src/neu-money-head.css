@@ -21,8 +21,9 @@
 [data-neu] .neu-mh-key i{ width:12px; height:12px; border-radius:4px; background:color-mix(in srgb, var(--neu-c-muted) var(--tone), var(--neu-c-well)); box-shadow:inset 1px 1px 2px var(--neu-c-sh-dark, transparent); }
 
 /* three carved cells: budget − expected = left, the headline's own sum */
-[data-neu] .neu-mh-cells{ display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:8px; margin-top:16px; }
+[data-neu] .neu-mh-cells{ display:flex; flex-wrap:wrap; gap:var(--neu-sp-gapTight); margin-top:var(--sp-4); }
 [data-neu] .neu-mh-cell{ display:flex; flex-direction:column; gap:2px; min-width:0; padding:10px 12px; border-radius:16px; background:var(--neu-c-page); box-shadow:var(--neu-carve); }
+[data-neu] .neu-mh-cell{ flex:1 1 var(--neu-sz-moneyCellMin); min-width:auto; }   /* a cell that cannot hold its figure takes its own row */
 [data-neu] .neu-mh-cell-key{ border:0; font:inherit; text-align:left; cursor:pointer; min-height:var(--neu-sz-tapMin); }
 [data-neu] .neu-mh-cell small{ display:flex; align-items:center; font-size:var(--neu-ty-note); color:var(--neu-c-muted); }
 [data-neu] .neu-mh-cell b{ font-size:17px; color:var(--neu-c-ink); font-variant-numeric:tabular-nums; }

@@ -65,7 +65,8 @@ test('marking the deposit paid closes the part and the hero moves on', async ({ 
   // Back to the list, where the sheet's hero is: from 1194 an opened card is
   // the sheet on its own (the list beside it is the part page).
   await card.locator('.vc-head').click();
-  await expect(sheet).toContainText(/paperwork all set/i);
+  await expect(sheet).toContainText('Everyone’s locked in.');
+  await expect(sheet).not.toContainText(/paperwork all set/i);
   await page.keyboard.press('Escape');
   await expect.poll(() => vendorsPart(page)).toMatch(/handled/);
   const ask = await page.locator('.hero h2.ask').first().innerText().catch(() => '');

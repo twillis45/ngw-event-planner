@@ -46,16 +46,64 @@ for (const [w, h] of [[1440, 900], [1920, 1080], [2560, 1440], [3440, 1440]]) {
   });
 }
 
-test('no cell label on the money sheet is cut off', async ({ page }) => {
+for (const [w, h] of [[360, 780], [390, 844]]) {
+  test(`every label and figure on the money sheet fits its box at ${w}`, async ({ page }) => {
+    await boot(page, W(), [w, h]);
+    await openSectionByName(page, 'Your money');
+    await page.locator('[data-how]:visible').first().click();
+    await expect(page.locator('.neu-mh-cell small').first()).toBeVisible();
+    await expect(page.locator('.neu-mh-cell b')).toHaveText(['$30,000', /^\$[\d,]+$/, /^\d+ bookings$/]);
+    // Cut words run past their cell, whether they are clipped or not; a box pushed past its card is cut the same way.
+    const cut = await page.evaluate(() => {
+      const out = [...document.querySelectorAll('.neu-mh-cell small, .neu-mh-cell b')].filter((e) => {
+        const r = document.createRange(); r.selectNodeContents(e); const t = r.getBoundingClientRect();
+        const c = e.closest('.neu-mh-cell'); const b = c.getBoundingClientRect(); const s = getComputedStyle(c);
+        return t.right > b.right - parseFloat(s.paddingRight) + 0.5 || t.left < b.left + parseFloat(s.paddingLeft) - 0.5;
+      }).map((e) => e.textContent);
+      const card = document.querySelector('.neu-mh'); const s = getComputedStyle(card);
+      const last = [...card.querySelectorAll('.neu-mh-cell')].pop().getBoundingClientRect().right;
+      if (last > card.getBoundingClientRect().right - parseFloat(s.paddingRight) + 0.5) out.push('the cells pass the card');
+      return out;
+    });
+    expect(cut).toEqual([]);
+    await expect(page.locator('.neu-mh-cell small').first()).toHaveCSS('font-size', TOK.type.note + 'px');
+    // A figure is one amount: it never breaks inside its digits.
+    const broken = await page.locator('.neu-mh-cell b').evaluateAll((els) => els.filter((e) => e.textContent.split(/\s+/).some((word) => {
+      const node = e.firstChild; const i = node.textContent.indexOf(word); const r = document.createRange(); r.setStart(node, i); r.setEnd(node, i + word.length);
+      return r.getClientRects().length > 1;
+    })).map((e) => e.textContent));
+    expect(broken).toEqual([]);
+  });
+}
+
+test('the inside-budget trim bar wears a round green dot at 360', async ({ page }) => {
   await boot(page, W(), [360, 780]);
-  await openSectionByName(page, 'Your money');
-  await page.locator('[data-how]:visible').first().click();
-  await expect(page.locator('.neu-mh-cell small').first()).toBeVisible();
-  // A cut label's words run past their cell, whether they are clipped or not.
-  const cut = await page.locator('.neu-mh-cell small').evaluateAll((els) => els.filter((e) => {
-    const r = document.createRange(); r.selectNodeContents(e);
-    return r.getBoundingClientRect().right > e.closest('.neu-mh-cell').getBoundingClientRect().right + 0.5;
-  }).map((e) => e.textContent));
-  expect(cut).toEqual([]);
-  await expect(page.locator('.neu-mh-cell small').first()).toHaveCSS('font-size', TOK.type.note + 'px');
+  await page.goto('?elegant=1&parts=new&shell=new&neu=1&open=trim');
+  await settled(page);
+  const bar = page.locator('.sheet').last().locator('[data-trim-gap="inside"]');
+  await expect(bar.locator('b')).toHaveText('Your list is inside your budget');
+  const dot = await bar.locator('b').evaluate((b) => {
+    const s = getComputedStyle(b, '::before'); const i = document.createElement('i'); b.appendChild(i);
+    const token = (name) => { i.style.color = `var(${name})`; return getComputedStyle(i).color; };
+    const out = { w: s.width, h: s.height, radius: s.borderRadius, fill: s.backgroundColor, done: token('--neu-dot-done') };
+    i.remove(); return out;
+  });
+  expect(dot.w).toBe(dot.h);
+  expect(dot.radius).toBe('50%');
+  expect(dot.fill).toBe(dot.done);
+});
+
+test('the over-budget trim bar keeps its round amber dot at 360', async ({ page }) => {
+  await boot(page, { ...W(), totalBudget: 60 }, [360, 780]);
+  await page.goto('?elegant=1&parts=new&shell=new&neu=1&open=trim');
+  await settled(page);
+  const bar = page.locator('.sheet').last().locator('[data-trim-gap="over"]');
+  const dot = await bar.locator('b').evaluate((b) => {
+    const s = getComputedStyle(b, '::before'); const i = document.createElement('i'); b.appendChild(i);
+    i.style.color = 'var(--neu-dot-needs)';
+    const out = { w: s.width, h: s.height, fill: s.backgroundColor, needs: getComputedStyle(i).color };
+    i.remove(); return out;
+  });
+  expect(dot.w).toBe(dot.h);
+  expect(dot.fill).toBe(dot.needs);
 });

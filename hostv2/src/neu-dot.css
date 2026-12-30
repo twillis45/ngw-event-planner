@@ -63,7 +63,7 @@
 [data-neu][data-neu][data-neu][data-neu] .neu-cut.is-trade::before,
 [data-neu][data-neu][data-neu][data-neu] .reveal-stage .rv-snode[data-state="needs"] .rv-sdot::after,
 [data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row[data-before-day]::after,
-[data-neu][data-neu][data-neu][data-neu] .trim-gap b::before,
+[data-neu][data-neu][data-neu][data-neu] .trim-gap.over b::before,
 [data-neu][data-neu][data-neu][data-neu] .yp-st.is-now::before,
 [data-neu][data-neu][data-neu][data-neu] .hero.elegant .hero-card .card-top .of::before,
 [data-neu][data-neu][data-neu][data-neu] .hero.elegant .ef-row .ef-why[data-reason="time"]::before,
