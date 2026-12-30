@@ -382,17 +382,21 @@ export default function SpacePartPage({ event, capacity, engine, a, common, onBa
       <div className="neu-gp neu-hp hp-panes partpage" data-neu-gear-pair data-neu-panes data-part="space">
         <BxPair>
           <BxPane label={SPACE_TITLE} data-gear-pane="list">
-            {inPane ? <div className="hp-paneacts">{acts}</div> : null}
-            {g.total ? <Counts g={g} wide /> : null}
+            <div>
+              {inPane ? <div className="hp-paneacts">{acts}</div> : null}
+              {g.total ? <Counts g={g} wide /> : null}
+            </div>
             {inPane && keyButton ? <div className="hp-key">{keyButton}</div> : null}
-            {list}
+            <div>{list}</div>
           </BxPane>
           <BxPane label={shown ? shown.label : 'Item'} data-gear-pane="detail">
+            <div className="hp-whole">
             {shown ? <Stage ids={ids} x={shown} onGo={setOpenId} heading>{detail(shown)}</Stage> : <p className="fine">Add something borrowed and it shows here.</p>}
             <p className="neu-gp-kbd hp-kbd" aria-label="Keyboard shortcuts">
               {all.length > 1 ? <span className="neu-gp-kbdi"><kbd>↑</kbd><kbd>↓</kbd> next item</span> : null}
               <span className="neu-gp-kbdi"><kbd>N</kbd> add something borrowed</span>
             </p>
+            </div>
           </BxPane>
         </BxPair>
       </div>

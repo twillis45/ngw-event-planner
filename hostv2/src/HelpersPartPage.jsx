@@ -56,11 +56,12 @@ function Avatar({ p }) {
 function PersonRow({ p, selected, onOpen }) {
   const st = p.standing;
   const val = st.id === 'partial' ? p.open.length + ' of ' + p.items.length + ' left' : st.id === 'said-yes' || st.id === 'brought' ? st.word : '';
-  const sub = p.items.map((i) => cap(i.label)).join(', ') + (p.guestId ? '' : ' · not a guest');
+  const jobs = p.items.map((i) => cap(i.label)).join(', ');
   return (
     <button type="button" className="row gk-go hp-row" data-hp-person={p.id} data-standing={st.id} aria-current={selected ? 'true' : undefined} onClick={onOpen}>
       <Avatar p={p} />
-      <span className="nm">{p.name}<small>{sub}</small></span>
+      {/* two lines of jobs, then "…"; all of them on opening the name (owner 12/29/2026). The tag sits outside the clamp, so it is never cut. */}
+      <span className="nm">{p.name}<small className="hp-what"><span className="hp-clamp">{jobs}</span>{p.guestId ? null : <span className="hp-tag">{' · not a guest'}</span>}</small></span>
       {val ? <span className="val">{val}</span> : null}
     </button>
   );
@@ -334,12 +335,15 @@ export default function HelpersPartPage({ event, engine, a, common }) {
       <div className="neu-gp neu-hp hp-panes partpage" data-neu-helpers-pair data-neu-panes data-part="helpers">
         <BxPair>
           <BxPane label="Helpers" data-hp-pane="list">
-            {inPane ? <div className="hp-paneacts">{acts}</div> : null}
-            {!empty ? <Counts groups={groups} total={people.length} wide /> : null}
+            <div>
+              {inPane ? <div className="hp-paneacts">{acts}</div> : null}
+              {!empty ? <Counts groups={groups} total={people.length} wide /> : null}
+            </div>
             {inPane && keyButton ? <div className="hp-key">{keyButton}</div> : null}
-            {list}
+            <div>{list}</div>
           </BxPane>
           <BxPane label={shown ? shown.name : 'Helper'} data-hp-pane="detail">
+            <div className="hp-whole">
             {shown ? (
               <Stage ids={ids} p={shown} onGo={open} heading><Detail key={shown.id} p={shown} event={event} a={a} onElse={elseFor} /></Stage>
             ) : <p className="fine" data-hp-pick>Add who’s helping and their jobs show here.</p>}
@@ -347,6 +351,7 @@ export default function HelpersPartPage({ event, engine, a, common }) {
               {people.length > 1 ? <span className="neu-gp-kbdi"><kbd>↑</kbd><kbd>↓</kbd> next helper</span> : null}
               <span className="neu-gp-kbdi"><kbd>N</kbd> add a helper</span>
             </p>
+            </div>
           </BxPane>
         </BxPair>
       </div>
