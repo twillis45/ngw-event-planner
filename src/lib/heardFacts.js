@@ -106,7 +106,10 @@ const KIDS_PARTY_WORDS = /\b(?:kids?|kid['’]s|children['’]?s?)\s+(?:birthday
 const ADULT_PARTY_WORDS = /\b(?:adult|grown[-\s]?up)s?['’]?\s+(?:birthday|b-?day)\b/i;
 function partyWordsHeardIn(text) {
   const t = String(text || '');
-  const kids = KIDS_PARTY_WORDS.test(t);
+  // "20 adults 5 kids birthday" counts who is coming: with at least as many adults, "kids birthday" is not the kind.
+  const counted = (re) => [...t.matchAll(re)].reduce((n, m) => n + Number(m[1]), 0);
+  const grownUps = counted(/\b(\d{1,3})\s+adults?\b/gi);
+  const kids = KIDS_PARTY_WORDS.test(t) && !(grownUps && grownUps >= counted(/\b(\d{1,3})\s+(?:kids?|children)\b/gi));
   const adult = ADULT_PARTY_WORDS.test(t);
   return kids === adult ? null : (kids ? 'kids' : 'adult');
 }

@@ -414,12 +414,14 @@ export function parseSmartEventText(text, opts = {}) {
   //    "3 kids and 20 guests" is neither: the guests may include the kids, so it is left to rule 2.
   const _item = `(?:\\bfor\\s+${_SAID_N}(?=\\s*(?:plus\\b|\\+))|${_SAID_N}\\s+(?:little\\s+)?(?:${COUNT_NOUNS}|adult|kid|child)\\b)`;
   const _join = `\\s*(?:,\\s*(?:and\\b|plus\\b)?|\\band\\b|&|\\+|\\bplus\\b)\\s*${_DET}`;
+  //    "20 adults 5 kids" joins them with nothing at all, and only those two nouns are read that way.
+  const tParts = t.replace(/(\b\d{1,3}\s+adults)\s+(?=\d{1,3}\s+(?:kids|children)\b)/gi, '$1 and ');
   //    A whole she named beside the parts, set off by a comma ("25 guests, 5 kids plus 20 adults"), is the
   //    party they make up, not one more part.
   const _WHOLE = /^(?:guests|people|ppl|attendees|headcount|head count|heads)$/i;
   let _sum = null;
   let _named = 0;
-  for (const run of t.matchAll(new RegExp(`${_item}(?:${_join}${_item})+`, 'gi'))) {
+  for (const run of tParts.matchAll(new RegExp(`${_item}(?:${_join}${_item})+`, 'gi'))) {
     let parts = [...run[0].matchAll(new RegExp(`${_SAID_N}(?:\\s+(?:little\\s+)?(${COUNT_NOUNS}|adult|kid|child)\\b)?`, 'gi'))];
     const isKid = (p) => new RegExp(`^(?:${_KID})$`, 'i').test(p[2] || '');
     const isAdult = (p) => /^(?:adults?|women|men)$/i.test(p[2] || '');
