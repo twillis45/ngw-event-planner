@@ -492,7 +492,7 @@ import { calmerOrder, applyOrder, onTrackLine, tightLine } from '@app/lib/calmer
 import { shopRunFor, restoreTicks } from '@app/lib/shopTaskItems';
 import { linesLeftToBuy } from '@app/lib/itemCounts';
 import { isVenueVendor } from '@app/lib/partPaths';
-import { moneyFigures, moneyText, headroomLabel, moneyBar, moneyPartsLine, MONEY_BAR_NOTE, MONEY_LABELS, estNote } from '@app/lib/moneyFigures';
+import { moneyFigures, moneyText, headroomLabel, moneyBar, moneyPartsLine, MONEY_BAR_NOTE, MONEY_LABELS, estNote, expectedLabel, notPricedText } from '@app/lib/moneyFigures';
 import { outwardGaps, outwardPrompt, isPlaceholderName } from '@app/lib/outwardReady';
 import EventNameField from './EventNameField.jsx';
 import { effectiveAnswers, eventFromSentence } from '@app/lib/eventFromSentence';
@@ -5813,7 +5813,7 @@ export default function HostShellV2() {
     // resolved async after mount, this stale figure and the recovery panel's
     // fresh one could show two different "how far over" dollar amounts on
     // the same sheet (found in the per-screen audit).
-  const money = { planned: spend.total, expected: spend.expected || 0, expectedEstimated: spend.expectedEstimated || 0, spokenFor: spend.spokenFor || 0, committed: spend.committed, spent: spend.spent, booked: spend.booked || 0, notBooked: spend.notBooked || 0, unpricedItems: spend.unpricedItems || 0, unpricedPlanned: spend.unpricedPlanned || 0, lines: Array.isArray(event.budget) ? event.budget.length : 0 };
+  const money = { planned: spend.total, expected: spend.expected || 0, expectedEstimated: spend.expectedEstimated || 0, spokenFor: spend.spokenFor || 0, committed: spend.committed, spent: spend.spent, booked: spend.booked || 0, notBooked: spend.notBooked || 0, unpricedItems: spend.unpricedItems || 0, unpricedPlanned: spend.unpricedPlanned || 0, lines: Array.isArray(event.budget) ? event.budget.length : 0, leftOut: spend.leftOut || [], listOnly: !!spend.listOnly };
   // THE OVER-BUDGET PANEL (owner-approved renders, 12/4/2026): its one reader,
   // lib/budgetOverPanel. Null unless the plan is expected over a set budget.
   const overPanel = useMemo(() => { try { return budgetOverPanel({ planned: money.planned, spend }); } catch (_e) { return null; } },
@@ -13183,7 +13183,7 @@ export default function HostShellV2() {
         {/* THE DIAL IS THE SCREEN (?neu=1, canvas "Set your budget"): first in the view, and the view scrolls to it.
             "What it should cost" is the money page's own expected total (moneyFigures), the figure beside "expected
             against your budget"; the estimator's typical only stands in when the plan has no expected cost yet. */}
-        {neuMode && <NeuBudgetDial cost={(() => { try { const e = moneyFigures(money).expected; return e > 0 ? e : typical; } catch (_e) { return typical; } })()} tiers={_bc ? _bc.tiers : []} current={isSet ? bf.total : 0} fmt={fmt} onSave={setB} takeFocus={budgetGrip} sizedFor={_bc && _bc.guestsLabel ? _bc.guestsLabel + ' guests' : null} choices={_bc ? _bc.choices : null} how={_bc && _bc.ask ? _bc.ask.grounding : null} onCancel={() => { setBudgetChanging(false); }} />}
+        {neuMode && <NeuBudgetDial costLabel={expectedLabel(moneyFigures(money), 'What it should cost')} cost={(() => { try { const e = moneyFigures(money).expected; return e > 0 ? e : typical; } catch (_e) { return typical; } })()} tiers={_bc ? _bc.tiers : []} current={isSet ? bf.total : 0} fmt={fmt} onSave={setB} takeFocus={budgetGrip} sizedFor={_bc && _bc.guestsLabel ? _bc.guestsLabel + ' guests' : null} choices={_bc ? _bc.choices : null} how={_bc && _bc.ask ? _bc.ask.grounding : null} onCancel={() => { setBudgetChanging(false); }} />}
         {!neuMode && <Eyebrow>Change your budget</Eyebrow>}
         {/* Guide voice (Newsreader italic). Honest: the engine sizes food/vendors/shopping off
             the number but does NOT re-split into named categories — so no "I'll re-split the
@@ -17478,7 +17478,7 @@ export default function HostShellV2() {
                           owner-approved 12/5/2026): what is left of the budget
                           after what the plan is expected to cost, then expected
                           and spent, all from moneyFigures, each printed by its kind. */}
-                      {money.planned ? (() => { const mf = moneyFigures(money); return <>{mf.headroom >= 0 ? <><b>{moneyText(mf, 'headroom')}</b> left · </> : null}<b>{moneyText(mf, 'expected')}</b> expected{estNote(mf.expected, money.expectedEstimated)} · <b>{moneyText(mf, 'spent')}</b> {MONEY_LABELS.spent}{mf.headroom < 0 ? <>{' · '}<span className="over-seg">{moneyText(mf, 'headroom') + ' over'}</span></> : ''}{spend.moneyDiscrepancies && spend.moneyDiscrepancies.length > 0 ? ' · payment records differ' : ''}</>; })()
+                      {money.planned ? (() => { const mf = moneyFigures(money); return <>{mf.headroom >= 0 && mf.headroom != null ? <><b>{moneyText(mf, 'headroom')}</b> left · </> : null}<b>{moneyText(mf, 'expected')}</b> {mf.notPriced ? expectedLabel(mf).toLowerCase() + ' · ' + notPricedText(mf.notPriced) : 'expected'}{estNote(mf.expected, money.expectedEstimated)} · <b>{moneyText(mf, 'spent')}</b> {MONEY_LABELS.spent}{mf.headroom < 0 ? <>{' · '}<span className="over-seg">{moneyText(mf, 'headroom') + ' over'}</span></> : ''}{spend.moneyDiscrepancies && spend.moneyDiscrepancies.length > 0 ? ' · payment records differ' : ''}</>; })()
                         : (suggestedTotal
                           /* NO POPULATION. This read "mid-range for an event
                              this size", and the comment here claimed it shared
@@ -18685,6 +18685,7 @@ export default function HostShellV2() {
                 // owner ruling on cents, 12/5/2026).
                 const mf = moneyFigures(money);
                 const left = mf.headroom;
+                if (left == null && mf.notPriced) return { label: '', figure: moneyText(mf, 'headroom'), note: 'not priced yet', basis: expectedLabel(mf) + ': ' + moneyText(mf, 'expected') + ' of your ' + moneyText(mf, 'planned') + ' budget.' };
                 // The headline's figure is the budget less what everything should cost, not less what is paid (owner 12/13/2026): said once, under it, in the depth look.
                 const BASIS_LINE = 'Based on what everything should cost, not what you\u2019ve paid yet.';
                 // THE DEPTH LOOK'S HEADLINE (owner 12/13/2026, "go with recommendation"): the answer and its budget, from the page's own figures.
@@ -30472,14 +30473,14 @@ export default function HostShellV2() {
                       : heroCopy.caveat || null;
                     // THE DEPTH LOOK (owner 12/11 markup "redesign"): one raised card, the bar and
                     // its meanings inside it (NeuMoneyHead). Same figures, same engine sentence.
-                    if (neuMode) return <NeuMoneyHead mf={mf} estimated={money.expectedEstimated > 0} lean={over ? 'over' : hcState === 'near' ? 'near' : 'ok'}
+                    if (neuMode) return <NeuMoneyHead mf={mf} estimated={money.expectedEstimated > 0} lean={over ? 'over' : hcState === 'near' || mf.notPriced ? 'near' : 'ok'}
                       say={[warmSub, guestPhrase ? 'Sized for ' + guestPhrase + '.' : null].filter(Boolean).join(' ') || null}
                       onBudget={() => { setBudgetFoldOpen(true); setTimeout(() => { try { const el = document.querySelector('[data-neu-budget-dial]'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch { /* the editor is open either way */ } }, 120); }} />;
                     return (
                     <SheetHero
                       eyebrow={headroomLabel(mf) + (money.expectedEstimated > 0 ? ' (est.)' : '')}
                       star={moneyText(mf, 'headroom')}
-                      tone={over ? 'danger' : hcState === 'near' ? 'warn' : 'ok'}
+                      tone={over ? 'danger' : hcState === 'near' || mf.notPriced ? 'warn' : 'ok'}
                       sub={warmSub}
                       grounding={<>
                         {/* ONE SENTENCE, PARTS THAT ADD UP (budget audit class D,
@@ -30539,7 +30540,7 @@ export default function HostShellV2() {
                   })()}
                   {/* The note says what the bar's words mean (class B): no "spoken for". */}
                   {neuMode && money.planned > 0 ? null : money.planned > 0 ? <p className="grounding" data-money-note>{MONEY_BAR_NOTE}</p>
-                    : <p className="grounding"><b>{moneyText(mf, 'expected')}</b> expected in total, including estimates for things not bought or booked yet.</p>}
+                    : <p className="grounding"><b>{moneyText(mf, 'expected')}</b> {mf.notPriced ? 'for ' + expectedLabel(mf).toLowerCase() + '. ' + notPricedText(mf.notPriced) + '.' : 'expected in total, including estimates for things not bought or booked yet.'}</p>}
                   {spend.priceSources ? <p className="grounding" data-testid="price-sources">{spend.priceSources.text}</p> : null}
                   {(spend.moneyDiscrepancies || []).length > 0 && (
                     <div className="card" role="note">

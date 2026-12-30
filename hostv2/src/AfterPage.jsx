@@ -130,7 +130,7 @@ function blocks(p, ui) {
             ) : null}
             <div className="line total">
               <span>{isPast ? 'Recorded spent' : 'Expected total'}</span>
-              <span className={'amt' + (money.planned && (isPast ? afterSpendVerdict(money).state === 'inside' : (expectedHeadroom(money) || 0) >= 0) ? ' under' : '')}>
+              <span className={'amt' + (money.planned && (isPast ? afterSpendVerdict(money).state === 'inside' : expectedHeadroom(money) != null && expectedHeadroom(money) >= 0) ? ' under' : '')}>
                 {/* The estimated rows above say "est."; this total is the
                     sum of them, so it wears the marker too (app-wide
                     estimate pass 2026-07-29) — a total is not firmer than

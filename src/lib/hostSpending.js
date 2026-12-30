@@ -24,6 +24,8 @@ import { guestCountIsConfirmed } from './guestCountFor';
 import { playbookFoodPlan, playbookCapacity } from './playbooks';
 import { buildCrabPlan } from './crabPlan';
 import { vendorOutstanding, moneyCategories, vendorIsCommitted } from './vendorMoney';
+import { buildVendorPlan, vendorFitsRole } from './vendorPlan';
+import { venueFor } from './venueFor';
 import { vendorDisplayName } from './vendorDisplayName';
 import { lodgingCommitted, lodgingIsHeld } from './lodgingIntel';
 import { foodSpanNote } from './foodSpan';
@@ -59,6 +61,23 @@ export function stillEstimated(c) {
   if (!c || c.source !== 'estimate' || ['Lodging', 'Crab order'].includes(c.label)) return 0;
   const n = (v) => Number(v) || 0;
   return Math.max(0, n(c.expected) - n(c.spent));
+}
+
+// The names of the bookings with no price: a role on the Hiring list she is not doing herself (a home needs no venue), and
+// anyone booked outside that list. Empty unless a role the plan requires, or a booked vendor, is among them.
+function bookingsNotPriced(ev, unpricedBooked) {
+  let rows = [];
+  try { const p = buildVendorPlan(ev); rows = p && p.relevant ? p.categories.filter(Boolean) : []; } catch (_e) { rows = []; }
+  let home = false;
+  try { home = !!venueFor(ev).isHome; } catch (_e) { home = false; }
+  const vendors = (Array.isArray(ev.vendors) ? ev.vendors : []).filter(Boolean);
+  const priced = (v) => Number(v.cost) > 0 || (v.cost === 0 && v.costAgreed === true);
+  const fits = (v, r) => v.id === r.vendorId || vendorFitsRole(v.category, r.category);
+  const open = rows.filter((r) => !(ev.vendorDiy && ev.vendorDiy[r.category]) && !(home && /venue/i.test(r.category))
+    && !vendors.some((v) => fits(v, r) && (priced(v) || v.isInformal)));
+  const extra = unpricedBooked.filter((u) => !vendors.some((v) => v.id === u.id && (v.costAgreed === true || rows.some((r) => fits(v, r)))));
+  const needed = open.some((r) => r.required) || unpricedBooked.some((u) => !vendors.some((v) => v.id === u.id && v.costAgreed === true));
+  return needed ? [...open.map((r) => r.category), ...extra.map((u) => u.name)] : [];
 }
 
 export function hostSpending(event, priceFactor, itemFactors) {
@@ -223,6 +242,12 @@ export function hostSpending(event, priceFactor, itemFactors) {
     .filter((v) => v && !v.isInformal && vendorIsCommitted(v) && !(num(v.cost) > 0))
     .map((v) => ({ id: v.id, name: vendorDisplayName(v) }));
 
+  // ── BOOKINGS THE TOTAL DOES NOT HOLD (owner ruling 12/29/2026) ────────────
+  // A wedding read "$6,384 left" with its venue, photographer and band unpriced.
+  // Every booking the plan lists and has no price for, when one the plan needs
+  // (or one already booked) is among them; else empty, and "left" stands.
+  const leftOut = bookingsNotPriced(ev, unpricedBooked);
+
   // ── THE RENTAL HOUSE (review board 2026-07-28) ─────────────────────────────
   // The board's grep: `lodgingOptions` was read by NOTHING. A host could pick a
   // $6,400 house and the budget stayed at zero while a toast told her "the plan
@@ -382,7 +407,10 @@ export function hostSpending(event, priceFactor, itemFactors) {
   // another until a source exists. Only when those prices are in the total.
   const priceSources = (hasFood || suppliesEstimate > 0) ? priceSourceNote(plan) : null;
 
-  return { priceSources, expected, expectedEstimated, booked, notBooked, spokenFor, listFloor, categories, moneyDiscrepancies, optionalLow, optionalHigh, optionalEstimate, optionalLines, priceBasis, total: roundCurrency(total), spent, unpricedItems, unpricedPlanned, committed, uncommitted, vendorOwed, unpricedBooked, lodgingCommitted: lodgingCommitted_, foodEstimate, foodBought, hasFood, foodListApplies, foodUnpriced, mealsOut: { ...mealsOutPlan, estimate: mealsOutEstimate }, mealsUnpriced: num(mealsOutPlan.unpricedMeals), suppliesEstimate, suppliesBought, capacityEstimate, capacityBought, hasCapacity: !!(cap && hasRealCount && cap.hasCost), crabEstimate, crabBought };
+  // The total is only the lists' rows: it is then named for them.
+  const listOnly = categories.every(c => LIST_ROWS.includes(c.label));
+
+  return { leftOut, listOnly, priceSources, expected, expectedEstimated, booked, notBooked, spokenFor, listFloor, categories, moneyDiscrepancies, optionalLow, optionalHigh, optionalEstimate, optionalLines, priceBasis, total: roundCurrency(total), spent, unpricedItems, unpricedPlanned, committed, uncommitted, vendorOwed, unpricedBooked, lodgingCommitted: lodgingCommitted_, foodEstimate, foodBought, hasFood, foodListApplies, foodUnpriced, mealsOut: { ...mealsOutPlan, estimate: mealsOutEstimate }, mealsUnpriced: num(mealsOutPlan.unpricedMeals), suppliesEstimate, suppliesBought, capacityEstimate, capacityBought, hasCapacity: !!(cap && hasRealCount && cap.hasCost), crabEstimate, crabBought };
 }
 
 export default hostSpending;

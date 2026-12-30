@@ -39,7 +39,7 @@ export const dialFor = (lean, size, typical) => {
   return Math.max(0, n);
 };
 
-export default function NeuBudgetDial({ cost, tiers, current, fmt, onSave, takeFocus, sizedFor, choices, how, onCancel }) {
+export default function NeuBudgetDial({ cost, costLabel = 'What it should cost', tiers, current, fmt, onSave, takeFocus, sizedFor, choices, how, onCancel }) {
   const t = Number(cost) > 0 ? Math.round(Number(cost)) : 0;   // what it should cost: the plan's expected total
   const start = Number(current) > 0 ? Number(current) : t;
   const [amount, setAmount] = useState(snap(start));
@@ -146,7 +146,7 @@ export default function NeuBudgetDial({ cost, tiers, current, fmt, onSave, takeF
       )}
       <WhyOff id="why-bd-range" off={t > 0 && !(goTo.under > 0 && goTo.over > 0)}>We have one estimate, so there is no Under or Over to jump to.</WhyOff>
       {t > 0 && (
-        <div className="neu-bd-line"><span>What it should cost</span>
+        <div className="neu-bd-line"><span>{costLabel}</span>
           <span className="neu-bd-fig">{fmt(t)}</span></div>
       )}
       {/* canvas MN8: who it is sized for, the sizes as keys (each sets the dial), how we got them, then the one lit act */}

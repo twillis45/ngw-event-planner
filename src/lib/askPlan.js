@@ -21,6 +21,7 @@ import { parseSmartEventText } from './smartParseEvent';
 // The caller passes a route the UI can deep-link to for each answer type.
 
 import { unpricedText } from './shoppingSpent';
+import { notPricedText } from './moneyFigures';
 import { MONEY_LABELS } from './moneyFigures';
 const money$ = (n) => '$' + Math.round(Number(n) || 0).toLocaleString('en-US');
 // How much of the plan's figure is still our guess, and apart from it how many ticked things have no price she paid
@@ -189,7 +190,10 @@ export function answerPlanQuestion(questionRaw, ctx = {}) {
     const left = Math.round(Number(money.planned)) - Math.round(expected);
     const basis = [`Your budget is ${money$(money.planned)}; your plan comes to about ${money$(expected)} so far.`];
     basis.push(...moneyNotes(money));
-    const answer = left >= 0
+    const unpriced = (money.leftOut || []).length;
+    const answer = left >= 0 && unpriced
+      ? `Not known yet. ${notPricedText(unpriced)}: ${money.leftOut.join(', ')}.`
+      : left >= 0
       ? `About ${money$(left)} left after what the plan is expected to cost.`
       : `Your plan is expected to cost ${money$(expected)}, ${money$(-left)} over your ${money$(money.planned)} budget.`;
     return { answer, basis, matched: true, route: 'budget' };

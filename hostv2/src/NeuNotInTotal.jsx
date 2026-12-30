@@ -3,6 +3,7 @@
 // (the nice-to-haves, food per head, real prices, where prices come from). Every figure is the page's own
 // (spend.optionalLow / optionalHigh / optionalLines); nothing is computed here. Null when nothing is left out.
 import { formatMoney } from '@app/lib/currency';
+import { notPricedText } from '@app/lib/moneyFigures';
 import './neu-notin.css';
 
 const ROWS = (n) => [
@@ -12,23 +13,40 @@ const ROWS = (n) => [
   ['from', 'Where prices come from', 'National averages unless your area has a better source', 'budget'],
 ];
 
+const CHEVRON = <svg width="8" height="14" viewBox="0 0 8 14" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M1.5 1.5 7 7l-5.5 5.5" /></svg>;
+
 export default function NeuNotInTotal({ spend, go }) {
-  if (!(spend && spend.optionalLines > 0 && spend.optionalHigh > 0)) return null;
+  const unpriced = (spend && spend.leftOut) || [];
+  const extras = !!(spend && spend.optionalLines > 0 && spend.optionalHigh > 0);
+  if (!extras && !unpriced.length) return null;
   const range = formatMoney(spend.optionalLow) + '–' + formatMoney(spend.optionalHigh);
   return (
     <section className="neu-nit" data-money-notin aria-labelledby="neu-nit-h">
       <p className="neu-nit-lbl" id="neu-nit-h">Not in this total</p>
+      {unpriced.length > 0 && (<>
+        <p className="neu-nit-fig" data-notin-bookings>{notPricedText(unpriced.length)}</p>
+        <ul className="neu-nit-plate">
+          <li>
+            <button type="button" className="neu-nit-row" data-notin-row="bookings" onClick={go.hiring || undefined}>
+              <span className="neu-nit-t">{unpriced.join(', ')}<small>Add each price on its Hiring card</small></span>
+              {CHEVRON}
+            </button>
+          </li>
+        </ul>
+      </>)}
+      {extras && (<>
       <p className="neu-nit-fig" data-notin-range>{range}</p>
       <ul className="neu-nit-plate">
         {ROWS(spend.optionalLines).map(([k, t, sub, to]) => (
           <li key={k}>
             <button type="button" className="neu-nit-row" data-notin-row={k} onClick={go[to] || undefined}>
               <span className="neu-nit-t">{t}<small>{sub}</small></span>
-              <svg width="8" height="14" viewBox="0 0 8 14" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M1.5 1.5 7 7l-5.5 5.5" /></svg>
+              {CHEVRON}
             </button>
           </li>
         ))}
       </ul>
+      </>)}
     </section>
   );
 }
