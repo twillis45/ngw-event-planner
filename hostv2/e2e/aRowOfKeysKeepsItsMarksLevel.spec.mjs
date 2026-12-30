@@ -58,9 +58,9 @@ for (const [width, height] of [[188, 400], [320, 700], [360, 780], [390, 844], [
       // UPDATED 12/30/2026: "Space & helpers", the key that wrapped, is now "Gear" and "Helpers" (owner 12/28). With no key wrapped, one plan key
       // wears those words again so two lines are still measured beside one.
       if (!seen.some((x) => x.kind !== 'other' && x.lines > 1)) {
-        await page.locator('.board[data-shell-view="plan"] .yp-row').first().evaluate((key) => {
+        await page.locator('.board[data-shell-view="plan"] .yp-row', { hasText: 'Helpers' }).first().evaluate((key) => {
           const walk = document.createTreeWalker(key, NodeFilter.SHOW_TEXT);
-          for (let n = walk.nextNode(); n; n = walk.nextNode()) if (n.data.trim()) { n.data = 'Space & helpers'; return; }
+          for (let n = walk.nextNode(); n; n = walk.nextNode()) if (n.data.trim() === 'Helpers') { n.data = 'Space & helpers'; return; }
         });
         await check('Your plan, a two-line name');
       }
