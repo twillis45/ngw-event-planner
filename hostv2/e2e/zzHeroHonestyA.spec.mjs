@@ -123,7 +123,7 @@ async function run(browser, id, { plan, state, vp, look = 'neu', theme = 'dark' 
     { const cp = countedParts(n0.counted); cell.note('counted', cp);
       if (cp && cp.parts.length) { add('What’s counted list (rows)', cp.parts.filter((x) => x.handled).length, cp.parts.length); if (cp.said) add('What’s counted headline', cp.said[0], cp.said[1]); }
       // the strip's colors are its rows' (stripFaults says why this is not the count): segment by segment, and one for each counted part
-      if (nx.strip.length) cell.ck('P1b', 'strip segments: one for each counted part, each in the state of its row on Your plan or the sidebar', [], (pl || n0.sideRows.length) ? stripFaults(nx.strip, pl ? pl.rows : n0.sideRows, cp && cp.parts.length ? cp.parts.length : null) : 'no row to read'); }
+      if (nx.strip.length) cell.ck('P1b', 'strip segments: one for each counted part, each in the state of its row on Your plan or the sidebar', [], (pl || n0.sideRows.length) ? stripFaults(nx.strip, pl ? pl.rows : n0.sideRows, cp && cp.parts.length ? cp.parts.length : null, await saved(page)) : 'no row to read'); }
     cell.note('progSources', sources);
     if (sources.length > 1) {
       const key = (s) => s.n + '/' + s.m;
@@ -260,6 +260,18 @@ test('stripFaults: a segment off its row, a missing row, a missing segment and t
   expect(stripFaults(but(0, { row: 'gone' }), rows, 4)).toEqual(['date: no row gone on Your plan']);
   expect(stripFaults(good, rows, 5)).toEqual(['4 segments for 5 counted parts']);
   expect(stripFaults(but(1, { state: 'now' }), rows, 4)).toEqual(['more than one current part']);
+});
+
+// THE ONE PART WITH NO ROW (ROWLESS in the kit): held to the stored plan, and to its row the day the row is drawn; no other part is let off.
+test('stripFaults: the moment, which has no row yet, is held to the stored plan', () => {
+  const said = { must_have_moment: 'The toast' };
+  const seg = (x) => [{ part: 'moment', row: 'celebration', state: 'done', ...x }];
+  expect(stripFaults(seg(), [], 1, said)).toEqual([]);
+  for (const state of ['open', 'needs', 'now']) expect(stripFaults(seg({ state }), [], 1, said)).toEqual(['moment is ' + state + ', the stored plan says done']);
+  for (const stored of [undefined, {}, { must_have_moment: '  ' }]) expect(stripFaults(seg(), [], 1, stored)).toEqual(['moment is done, the stored plan says it is not counted']);
+  expect(stripFaults(seg({ row: 'part:moment' }), [], 1, said), 'another row name is not let off').toEqual(['moment: no row part:moment on Your plan']);
+  expect(stripFaults(seg({ part: 'food' }), [], 1, said), 'another part is not let off').toEqual(['food: no row celebration on Your plan']);
+  expect(stripFaults(seg(), [{ row: 'celebration', state: 'open' }], 1, said), 'a drawn row is read').toEqual(['moment is done, its row celebration is open']);
 });
 
 test('countedParts: Timeline and noted clauses are not parts', () => {

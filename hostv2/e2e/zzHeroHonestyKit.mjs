@@ -199,12 +199,22 @@ export const primaryHeroActions = (nx) => [...new Set(litKeys(nx).map((p) => p.t
 // THE STRIP READS ITS OWN ROWS (owner 12/29/2026, "Approve both": the top bar and the sidebar take their colors from one source). A segment
 // no longer means "this basic is set" (that is the count's own line, checked beside it); it wears the state of the row it stands for on Your
 // plan. Every segment is held to that row, one segment for each counted part, and at most one is the current part (the accent, whatever its row says).
-export const stripFaults = (strip, rows, total) => {
+// ONE PART HAS NO ROW YET: "The moment" (row "celebration") is counted, but Your plan and the sidebar draw no row for it; the owner put that row in
+// the next push (12/30/2026). Until then its segment is held to the stored plan: src/lib/phaseProgress.js counts it only when she has said her
+// moment, and always as done. Only this part, only under this row name, only while the row is missing: once the row is drawn it is read like any other.
+export const ROWLESS = Object.freeze({ moment: { row: 'celebration', want: (stored) => (String((stored && stored.must_have_moment) || '').trim() ? 'done' : null) } });
+export const stripFaults = (strip, rows, total, stored) => {
   const out = [];
   if (total != null && strip.length !== total) out.push(strip.length + ' segments for ' + total + ' counted parts');
   if (strip.filter((s) => s.state === 'now').length > 1) out.push('more than one current part');
   for (const s of strip) {
     const r = rows.find((x) => x.row === s.row);
+    const alone = !r && Object.hasOwn(ROWLESS, s.part) && ROWLESS[s.part].row === s.row ? ROWLESS[s.part] : null;
+    if (alone) {
+      const said = alone.want(stored);
+      if (s.state !== said) out.push(s.part + ' is ' + s.state + ', the stored plan says ' + (said || 'it is not counted'));
+      continue;
+    }
     if (!r) { out.push(s.part + ': no row ' + s.row + ' on Your plan'); continue; }
     const want = r.beforeDay || r.state === 'now' ? 'needs' : r.state || 'open';
     if (s.state !== 'now' && s.state !== want) out.push(s.part + ' is ' + s.state + ', its row ' + s.row + ' is ' + want);
