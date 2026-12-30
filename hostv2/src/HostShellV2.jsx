@@ -29364,7 +29364,7 @@ export default function HostShellV2() {
                               (deriveVendorExpectedPromises etc.) and vendorCoiRequirement
                               — setting it clears every COI/contract/promise nudge below,
                               not just the label. */}
-                          {show('informal') && <button className="chip" style={{ marginBottom: 10 }}
+                          {show('informal') && <button className="chip" style={{ marginBottom: 'var(--field-pad)' }}
                             aria-pressed={!!v.isInformal}
                             onClick={() => writeVendor(v.id, { isInformal: !v.isInformal },
                               !v.isInformal ? (v.name || 'This') + ' is a friend or family member helping out — no paperwork tracked.' : (v.name || 'This') + ' switched back to a paid vendor.')}>
@@ -29577,7 +29577,7 @@ export default function HostShellV2() {
                               these two fields make that gate reachable AND resolvable.
                               Money stays off informal helpers — they're not a paid
                               vendor by the host's own word. */}
-                          {show('time') && <div className="actions-row" style={{ margin: '0 0 10px', flexWrap: 'wrap', alignItems: 'center' }}>
+                          {show('time') && <div className="actions-row" style={{ margin: '0 0 var(--field-pad)', flexWrap: 'wrap', alignItems: 'center' }}>
                             <label className="of vd-label" htmlFor={'v-arrive-' + v.id}>{(kind.time && kind.time.label) || 'Arrives'}</label>
                             <input data-vaction="arrival" id={'v-arrive-' + v.id} className="field" type="time" style={{ maxWidth: 130, fontSize: 'var(--t-input)', padding: 'var(--field-compact)' }}
                               value={clock24(v.arrivalTime)} onChange={e => writeVendor(v.id, { arrivalTime: e.target.value }, null)}
