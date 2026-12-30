@@ -60,7 +60,7 @@ for (const [width, height] of [[188, 400], [320, 700], [360, 780], [390, 844], [
       if (!seen.some((x) => x.kind !== 'other' && x.lines > 1)) {
         await page.locator('.board[data-shell-view="plan"] .yp-row', { hasText: 'Helpers' }).first().evaluate((key) => {
           const walk = document.createTreeWalker(key, NodeFilter.SHOW_TEXT);
-          for (let n = walk.nextNode(); n; n = walk.nextNode()) if (n.data.trim() === 'Helpers') { n.data = 'Space & helpers'; return; }
+          for (let n = walk.nextNode(); n; n = walk.nextNode()) if (n.data.trim() === 'Helpers') n.data = 'Space & helpers';   // the drawn word and the screen reader's
         });
         await check('Your plan, a two-line name');
       }
