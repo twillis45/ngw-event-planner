@@ -8,7 +8,8 @@ const mk = (id, type, name, budget, vendors) => ({ id, name, type, createdAt: '2
 const V = [{ id: 'v1', name: 'Sam Example Photo', category: 'Photographer', status: 'Booked', cost: 250, depositPaid: true, depositAmt: 100 }, { id: 'v2', name: 'DJ Example', category: 'DJ', status: 'Booked', cost: 400, depositPaid: true, depositAmt: 200 }];
 const PLANS = { Brunch: mk('e2e-mf-brunch', 'Brunch', 'Test Brunch', 900, V.slice(0, 1)), Wedding: mk('e2e-mf-wed', 'Wedding', 'Test Wedding', 12000, V) };
 const SIZES = [[1440, 900], [1180, 820], [820, 1180]];
-const FIG = /^-?\$[\d,]+(\.\d\d)?$/;
+// A wedding with bookings out has no "left" to print (owner 12/29/2026): both screens show the count instead, and it is still one figure.
+const FIG = { Brunch: /^-?\$[\d,]+(\.\d\d)?$/, Wedding: /^\d+ bookings$/ };
 
 for (const [w, h] of SIZES) for (const theme of ['dark', 'light']) for (const [kind, plan] of Object.entries(PLANS)) {
   // 820x1180: a tap on Money opens the Money page at once (no detail plate under the keys, where YP1-IP draws one), so Your plan has no money figure there to compare. Recorded in docs/audits/2026-12-15_MONEY_R2.md as an open (a), not built here.
@@ -32,7 +33,7 @@ for (const [w, h] of SIZES) for (const theme of ['dark', 'light']) for (const [k
     await key('budget').click();
     await expect(plate).toHaveAttribute('data-dp-open', 'budget');
     const onPlan = (await plate.locator('[data-dp-fig]').innerText()).trim();
-    expect(onPlan, 'the plate shows a dollar figure').toMatch(FIG);
+    expect(onPlan, 'the plate shows the figure').toMatch(FIG[kind]);
     await plate.locator('[data-dp-key]').click();
     const hero = page.locator('.partpage[data-part="money"] .neu-vp-fig').first();
     await expect(hero).toBeVisible({ timeout: 10_000 });
