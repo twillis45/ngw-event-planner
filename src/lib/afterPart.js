@@ -34,6 +34,8 @@ export const AFTER_PART = {
     { k: 'thanks', label: 'Thank-yous & gifts', when: (s) => s.isPast || s.giftsAsked,
       // Every yes thanked or skipped: a skip is her answer. The value still counts only the thanked (audit DL11).
       done: (s) => s.yes > 0 && s.allSettled,
+      // Past, with no named yes, there is nobody to mark: the step stays on the page, unlit, and does not hold the rest.
+      now: (s) => !(s.yes > 0 && s.allSettled) && (s.yes > 0 || !s.isPast),
       value: (s) => (s.yes ? s.thanked + ' of ' + s.yes : '') },
     { k: 'recap', label: 'The recap for guests', when: (s) => s.isPast || s.albumAsked,
       done: (s) => s.recapLive && !s.recapDirty,
@@ -94,8 +96,13 @@ export function afterPathState(ev, { isPast = false, profile = null, planned = 0
   };
   // Q4: the lesson waits for every other step that applies to be done.
   const others = AFTER_PART.steps.filter((st) => st.k !== 'lesson' && (!st.when || st.when(s)));
-  s.othersDone = others.every((st) => st.done(s));
+  s.othersDone = !afterOpenStep(others, s);
   return s;
+}
+
+/** The first of these steps that is still asked of her, or undefined when After is at its end. */
+export function afterOpenStep(steps, s) {
+  return steps.find((st) => (st.now ? st.now(s) : !st.done(s)));
 }
 
 /** Which After step a resolved route is about: after-gifts → thanks, after-album → recap. */

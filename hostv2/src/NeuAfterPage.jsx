@@ -14,7 +14,7 @@ import { isSolemnEvent } from '@app/lib/solemn';
 import { Glyph } from './glyphs';
 import AfterGuestLines from './AfterGuestLines.jsx';
 import { NeuVenueKick } from './NeuVenuePage.jsx';
-import { afterPathState, AFTER_PART } from '@app/lib/afterPart';
+import { afterPathState, AFTER_PART, afterOpenStep } from '@app/lib/afterPart';
 import { giftCashTotal, isAbsentGiver } from '@app/lib/giftLog';
 import { draftRecap } from '@app/lib/doItForMe';
 import { getLesson } from '@app/lib/eventMemory';
@@ -359,8 +359,9 @@ function DonePlate({ s }) {
     <div className="neu-af-done">
       <span className="neu-af-donemark" aria-hidden="true"><Glyph name="tick" tone="ok" size={MARK} /></span>
       <p>
-        <b>That’s everyone.</b>
-        <span>{(s.thanked < s.yes ? 'Every yes is thanked or skipped.' : 'Every yes has a thank-you.') + (s.actual != null ? ' ' + s.actual + ' came.' : '') + (s.recapLive ? ' The recap is on your invite link.' : '')}</span>
+        {/* "That’s everyone" is a claim about thank-yous, so it needs a named yes. */}
+        {s.yes ? <b>That’s everyone.</b> : null}
+        <span>{((s.yes ? (s.thanked < s.yes ? 'Every yes is thanked or skipped.' : 'Every yes has a thank-you.') : '') + (s.actual != null ? ' ' + s.actual + ' came.' : '') + (s.recapLive ? ' The recap is on your invite link.' : '')).trim()}</span>
       </p>
     </div>
   );
@@ -425,7 +426,7 @@ export default function NeuAfterPage(p) {
     patchEvent, writeGuest, writeGuests, toast, guestPhotoList, guestQuestionsWaiting, moneyRows, headroom, recordTurnout, saveLesson } = p;
   const s = afterPathState(event, { isPast, profile, planned: guests, giftsAsked, albumAsked, recapDraft, albumDraft });
   const steps = ORDER.map((k) => AFTER_PART.steps.find((st) => st.k === k)).filter((st) => st && (!st.when || st.when(s)));
-  const open = steps.find((st) => !st.done(s));
+  const open = afterOpenStep(steps, s);
   const marks = steps.map((st) => ({ k: st.k, label: st.label, state: st.done(s) ? 'done' : st === open ? 'now' : 'open' }));
   // The route that opened After names its step (after-gifts → the thank-yous, after-album → the recap); else the first open one.
   const routed = giftsAsked !== albumAsked ? (giftsAsked ? 'thanks' : 'recap') : null;
