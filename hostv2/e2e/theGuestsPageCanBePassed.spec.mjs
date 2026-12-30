@@ -201,3 +201,86 @@ for (const vp of [PHONE, PAD_OWNER, DESK]) {
     } finally { await ctx.close(); }
   });
 }
+
+// ─── THE OTHER TWO BOXES THAT GROW (review of 8f97c6e46) ────────────────────
+// Food's "Items to add" and the old guest list's "Add guest names": thirty pasted lines all show, the Add key is still reached,
+// typing at the foot does not move the page, and there is no drag handle for the next redraw to undo.
+const THIRTY = Array.from({ length: 30 }, (_, i) => 'Item Number ' + String.fromCharCode(65 + (i % 26)) + (i > 25 ? ' Two' : ''));
+const scrollOf = (box) => box.evaluate((e) => { const out = [window.scrollY]; for (let n = e.parentElement; n; n = n.parentElement) if (n.scrollTop) out.push(n.scrollTop); return out.map(Math.round); });
+async function checkBox(page, box, commit, count) {
+  await box.fill(THIRTY.join('\n'));
+  await frames(page);
+  expect(await box.evaluate((e) => e.scrollHeight - e.clientHeight), 'every line shows').toBeLessThanOrEqual(1);
+  expect(await box.evaluate((e) => getComputedStyle(e).resize), 'no drag handle').toBe('none');
+  await box.evaluate((e) => { e.focus(); e.setSelectionRange(e.value.length, e.value.length); e.scrollIntoView({ block: 'end' }); });
+  await frames(page);
+  const before = await scrollOf(box);
+  await page.keyboard.type('x');
+  await frames(page);
+  expect(await scrollOf(box), 'typing at the foot does not move the page').toEqual(before);
+  await commit.tap();
+  await expect.poll(async () => count(await saved(page))).toBe(30);
+}
+
+for (const vp of [PHONE, PAD]) {
+  test(`food "Items to add" ${vp.name}: thirty lines, and Add is reached`, async ({ browser }) => {
+    const ev = { ...BASE, ...answered, type: 'The Cookout', guestMode: 'count', guestCount: 20 };
+    const { ctx, page } = await open(browser, { vp, ev, today: TODAY, theme: 'light', skipCalm: true });
+    try {
+      await openSectionByName(page, 'Food & supplies');
+      await page.waitForTimeout(800);
+      const box = page.getByRole('textbox', { name: 'Items to add, one per line' });
+      const kit = page.locator('[data-parts-kit="food"]:not([data-under])');
+      if (await kit.count()) {
+        await kit.getByRole('button', { name: 'More', exact: true }).first().tap();
+        await page.locator('[data-more="food"] [data-row="add"]').tap();
+        await page.waitForTimeout(900);
+      }
+      if (!(await box.count())) await page.getByRole('button', { name: /Add an item you/ }).first().tap();
+      await checkBox(page, box, page.locator('[data-food-add-commit]'), (e) => (e.foodAdd || []).length);
+    } finally { await ctx.close(); }
+  });
+
+  test(`old guest list "Add guest names" ${vp.name}: thirty lines, and Add them is reached`, async ({ browser }) => {
+    const { ctx, page } = await open(browser, { vp, ev: plan(answered), today: TODAY, theme: 'light', skipCalm: true });
+    try {
+      await page.goto('?elegant=1&neu=1&guests=old&theme=light&noanalytics=1');
+      await openSectionByName(page, 'Guests');
+      await page.waitForTimeout(800);
+      await checkBox(page, page.locator('#roster-add'), page.getByRole('button', { name: 'Add them' }), (e) => (e.guests || []).length);
+    } finally { await ctx.close(); }
+  });
+}
+
+// ─── THE SEND STEP SAYS WHAT GUESTS CAN DO (review of 8f97c6e46, fix 1) ─────
+// Plus-ones or kids left unanswered: the guest's invite offers them unless the plan says no, so the send step says so.
+const INVITE_TASK = 'Send the invite with date, time, and a one-line "what we are playing"; ask for a rough RSVP to size food/seats';
+const sendPlan = (over) => ({ ...BASE, type: 'Game Night', date: '2027-01-03', createdAt: '2026-12-24T12:00:00Z', venueConfirmed: true, venueAddress: '42 Elm Ct, Austin, TX 78701',
+  guestMode: 'list', guestEstimate: 8, guestCountSource: 'host', guests: ['Ana Ruiz', 'Rob Wu'].map(g), inviteLooksRightAt: '2026-12-29T12:00:00Z', dietaryNoted: true, allergiesNoted: true, rainPlan: 'Indoors',
+  foodChoices: { game_type: 'Board games', food_model: 'Host provides snacks', drinks: 'Beer/wine/soda only', sourcing: 'cook' },
+  foodGot: Object.fromEntries(['p_batch', 'p_beer_wine', 'p_board', 'p_cups_plates', 'p_dessert', 'p_dips', 'p_ice', 'p_napkins', 'p_salsa', 'p_scorepad', 'p_snacks', 'p_soda', 'p_trash'].map((k) => [k, true])),
+  timeline: [{ id: 'pbt-pass-t_invite', task: INVITE_TASK, leadDays: -7, week: '1 week out', done: false, owner: '', category: 'planning', phase: 'guest' }], ...over });
+const BY = 'Replies by isn’t set. Guests can still reply.';
+const set = { plusOnePolicy: 'no_plus_ones', kidsPolicy: 'adults_only' };
+const by = { rsvpDeadline: '2026-12-31' };
+for (const [what, over, lines] of [
+  ['both unanswered', { ...by }, ['Plus-ones and kids aren’t set. Guests can add both.']],
+  ['plus-ones unanswered', { ...by, kidsPolicy: 'adults_only' }, ['Plus-ones aren’t set. Guests can still add one.']],
+  ['kids unanswered', { ...by, plusOnePolicy: 'no_plus_ones' }, ['Kids aren’t set. Guests can still add them.']],
+  ['both answered', { ...by, ...set }, []],
+  ['nothing set, reply-by too', {}, [BY, 'Plus-ones and kids aren’t set. Guests can add both.']],
+]) {
+  test(`send step 390: ${what}`, async ({ browser }) => {
+    const { ctx, page } = await open(browser, { vp: PHONE, ev: sendPlan(over), today: TODAY, theme: 'light', skipCalm: true });
+    try {
+      const step = page.locator('[data-neu-invite-step="right"]');
+      await expect(step).toBeVisible();
+      expect((await step.locator('.neu-ivstep-sub:not([data-ivstep-route])').allTextContents())).toEqual(lines);
+      const send = page.getByRole('button', { name: /Send the invite/ }).first();
+      await expect(send).toBeInViewport({ ratio: 1 });
+      // Its middle is the key itself, not the tab bar (with both lines the foot of the key starts a few px under the bar).
+      expect(await send.evaluate((e) => { const r = e.getBoundingClientRect(); return e.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)); })).toBe(true);
+      if (process.env.PASS_SHOT && !Object.keys(over).length) await page.screenshot({ path: process.env.PASS_SHOT });
+    } finally { await ctx.close(); }
+  });
+}
