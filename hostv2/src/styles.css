@@ -3972,6 +3972,9 @@ button.vc-pill:focus-visible{outline:2px solid var(--steel-soft); outline-offset
 .hd-keys > .mini, .hd-keys > a.mini, .hd-keys > .clink{ flex:1 1 auto; min-height:var(--tap-min); justify-content:center; }
 /* THE VENUE KIND KEYS ("It's a private home / a venue / a public place"): the .mini floor above is gated on a phone or a coarse pointer, so a tablet window drew them 32 tall. They hold the floor at every width, on the one token. */
 .kind-keys > .mini{ min-height:var(--tap-min); }
+/* a kind key with its line under the label (Next step, owner 12/29/2026) */
+.kind-keys > .mini.kind-said{ display:flex; flex-direction:column; align-items:flex-start; max-width:100%; padding-block:var(--sp-2); white-space:normal; text-align:left; }
+.kind-said > small{ font-size:var(--t-row-sub); font-weight:400; color:var(--muted); }
 .helper-answer, .helper-send-error{ flex:0 0 100%; display:block; white-space:normal; }
 .helper-answer[data-answer="declined"], .helper-send-error{ color:var(--warn); }
 /* The host reads the helper's message before it goes (owner markup 12/11/2026). */
