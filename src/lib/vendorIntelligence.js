@@ -46,6 +46,7 @@ import { daysUntil } from './dates';
 // time, only inside functions. Do not move a call to top level.
 import { isVendorBooked, isVendorConfirmed } from './workstreams';
 import { vendorBalance, vendorOwes } from './vendorMoney';
+import { hasContractFile } from './eventDocuments';
 import { SCHEDULE, SCHEDULE_WORD, THE_SCHEDULE } from './scheduleWords';
 
 // ── Tiny date utils (deliberately self-contained — no import from elsewhere) ──
@@ -384,6 +385,7 @@ export function getVendorChallengeSummary(vendor, event) {
   const isCommitted = isVendorBooked(vendor);   // was a private 4-value list — omitted 'Paid'
   const isConfirmed = isVendorConfirmed(vendor); // was Confirmed|Booked — omitted 'Paid'
   const contractSigned = vendor.contractSigned === true || vendor.contract_signed === true;
+  const contractFile = hasContractFile(vendor);
   const depositPaid = vendor.depositPaid === true;
   const balancePaid = vendor.balancePaid === true;
   const payDays = daysFrom(vendor.payDueDate);
@@ -397,7 +399,7 @@ export function getVendorChallengeSummary(vendor, event) {
   // ── Booking ──
   let booking;
   if (isConfirmed && contractSigned) booking = { level: 'safe', note: 'Booked and contract signed.' };
-  else if (isConfirmed && !contractSigned) booking = { level: 'attention', note: 'Locked in, but no contract on file.' };
+  else if (isConfirmed && !contractSigned) booking = { level: 'attention', note: contractFile ? 'Locked in, contract attached but not marked signed.' : 'Locked in, but no contract on file.' };
   // Reached only when NOT confirmed (the two branches above), so "booked but not
   // confirmed" is exactly isCommitted here — the canonical middle rung, rather
   // than a third private spelling of {Deposit Paid, Contracted}.
@@ -502,7 +504,7 @@ export function getVendorChallengeSummary(vendor, event) {
         ? 'Certificate of insurance is late. The venue may hold them at the door.'
         : 'Insurance certificate not on file before the 30-day venue deadline.' };
   } else if (isConfirmed && !contractSigned) {
-    documents = { level: 'attention', note: 'Contract not on file.' };
+    documents = { level: 'attention', note: contractFile ? 'Contract attached, not marked signed.' : 'Contract not on file.' };
   } else if (coi && coi.required && coi.level === 'attention') {
     documents = { level: 'attention', note: coi.status === 'received'
       ? 'Insurance certificate received but NOT yet verified valid (venue named + covers the event date).'
@@ -510,9 +512,10 @@ export function getVendorChallengeSummary(vendor, event) {
         ? 'Insurance certificate requested — awaiting the document.'
         : 'Insurance certificate still needs to be requested.' };
   } else if (contractSigned) {
-    documents = { level: 'safe', note: coi && coi.required ? 'Contract signed; COI verified valid.' : 'Contract signed (file storage coming).' };
+    documents = { level: 'safe', note: coi && coi.required ? 'Contract signed; COI verified valid.' : 'Contract signed.' };
   } else {
-    documents = { level: 'not_tracked', note: 'Contract not yet expected.' };
+    documents = { level: 'not_tracked', note: contractFile ? 'Contract attached, not marked signed.'
+      : isCommitted || depositPaid ? 'No contract on file.' : 'Contract not yet expected.' };
   }
 
   // ── Day-of ── (model doesn't support check-in / setup / arrival actuals)
@@ -800,7 +803,7 @@ export function getVendorNextAction(vendor, event) {
   }
 
   // Confirmed but no contract
-  if (isConfirmed && !contractSigned) {
+  if (isConfirmed && !contractSigned && !hasContractFile(vendor)) {
     return {
       title: `Get the signed contract from ${vname}.`,
       consequence: 'You marked them locked in, but no contract is on file — the booking record is incomplete and protection is thin.',

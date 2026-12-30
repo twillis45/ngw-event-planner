@@ -280,7 +280,7 @@ export function buildBudgetRecoveryPlan(event, priceFactor) {
       id: `vendor-ask-${v.id}`,
       class: 'ask',
       label: `Nothing is committed to ${v.name} yet`,
-      why: `Their quote is ${money(num(v.cost))} and no contract or deposit is on file. They may have scope options, but savings are not guaranteed — ask before changing the plan.`,
+      why: `Their quote is ${money(num(v.cost))} and no signed contract or deposit is on file. They may have scope options, but savings are not guaranteed — ask before changing the plan.`,
       estimatedSavings: null,
       savingsConfidence: 'none',
       source: 'vendor quote (uncommitted)',
