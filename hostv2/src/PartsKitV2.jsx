@@ -349,7 +349,7 @@ function MoneyWell({ mf, rows, owed, a, foot = null, event = null }) {
   const wayGo = (c) => { const r = c.route || {}; if (r.vendorId && a.openVendor) return a.openVendor(r.vendorId); return a.openWay(c); };
   const pickWay = (c, i) => (c.skipId ? a.pickWay(c, i) : wayGo(c));
   const anyPick = ways.some((c) => c.skipId);
-  const tally = <p className="neu-wq-tally" data-money-tally aria-live="polite">{picks.length ? 'Picked: −' + formatMoney(savedBy) + ' · ' + (over ? 'still ' + formatMoney(overBy) + ' over' : 'back under your budget') : 'Pick what to skip. You’ll see what’s still over.'}</p>;
+  const tally = <p className="neu-wq-tally" data-money-tally aria-live="polite">{picks.length ? 'Skipped: −' + formatMoney(savedBy) + ' · ' + (over ? 'now ' + formatMoney(overBy) + ' over' : 'back under your budget') : 'Pick what to skip. You’ll see what’s still over.'}</p>;
   // Both layouts' key, the words' wrapper aside.
   const wayKey = (c, i, words) => (
     <li key={c.id}>

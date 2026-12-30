@@ -57,12 +57,15 @@ const skipOf = (i) => (countsOnList(i) && !i.added ? { skipId: i.id } : {});
 // The ways a surface shows: a pick that is still skipped keeps its place (the plan
 // no longer offers it), the plan's own fill what is left of `limit`. With no budget
 // there is nothing to get back under, so none.
+// Once skipped, a way says what happened to the line, not what would (owner's wording 12/29).
+const faceOf = (foodSkip) => (c) => (c.skipId && (foodSkip || {})[c.skipId]
+  ? { ...c, label: String(c.label).replace(/^Skip /, 'Skipped '), why: 'Off your list and out of the total. Tap to bring it back.' } : c);
 export function withPickedWays(fresh, picks, foodSkip, limit, budget) {
   if (!(Number(budget) > 0)) return [];
   const pinned = (picks || []).filter((p) => foodSkip && foodSkip[p.skipId]).sort((a, b) => a.at - b.at);
   const out = fresh.filter((c) => !pinned.some((p) => p.id === c.id)).slice(0, Math.max(0, limit - pinned.length));
   pinned.forEach((p) => out.splice(Math.min(p.at, out.length), 0, p));
-  return out;
+  return (out).map(faceOf(foodSkip));
 }
 
 export function buildBudgetRecoveryPlan(event, priceFactor) {

@@ -93,7 +93,7 @@ export function CutRows({ suggestions, over, skipped, onPick, renderGo }) {
       </ul>
       {total > 0 ? (
         <p className="neu-cut-run" data-neu-cut-run role="status">
-          {'Picked: −' + fmt(total)} · {over > 0 ? `still about ${fmt(left)} over` : 'back under'}
+          {'Skipped: −' + fmt(total)} · {over > 0 ? `now about ${fmt(left)} over` : 'back under your budget'}
         </p>
       ) : null}
       <p className="neu-cut-note">Savings are estimates from your plan.{suggestions.some((s) => s.skipId) ? ' Skipping an item takes it off your list. Tap it again to bring it back.' : ''}</p>
