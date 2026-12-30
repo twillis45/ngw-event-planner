@@ -175,14 +175,16 @@ for (const size of [[390, 844], [1180, 820]]) {
 }
 
 // A RECEIPT OVER THE SHOPPING LIST is on top of the box behind the list, not painted under it (review round 2, 12/30/2026).
-// elementFromPoint in the middle of its words: what the host would touch there is the receipt.
+// elementFromPoint in the middle of its words. The box takes no taps (pointer-events none), so it is made to take them for this one question:
+// without that the question skips it and passes while it paints over the words.
 const wordsOnTop = (page) => page.locator('.sheet-line .toast.on').evaluate((t) => {
   const words = [...t.childNodes].flatMap((n) => { const w = document.createTreeWalker(n, NodeFilter.SHOW_TEXT); const out = n.nodeType === 3 ? [n] : []; while (w.nextNode()) out.push(w.currentNode); return out; })
     .find((n) => n.textContent.trim() && !n.parentElement.closest('button'));
   const g = document.createRange(); g.selectNodeContents(words); const r = g.getClientRects()[0];
-  const prev = t.style.pointerEvents; t.style.pointerEvents = 'auto';
+  const sheet = [...document.styleSheets].find((x) => { try { return x.cssRules.length; } catch { return false; } });
+  const at = sheet.insertRule('.stagewrap .sheet::before, .sheet-line .toast { pointer-events: auto !important; }', sheet.cssRules.length);
   const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
-  t.style.pointerEvents = prev;
+  sheet.deleteRule(at);
   return { onTop: t.contains(hit), words: words.textContent.trim(), over: t.contains(hit) ? '' : hit?.className || hit?.tagName };
 });
 const tickFirst = async (page) => {
