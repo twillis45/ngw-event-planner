@@ -7,6 +7,7 @@ import { vendorKind, VENDOR_KINDS } from './vendorKinds';
 import { isVendorBooked } from './bookedVendor';
 import { fmtLongDate, outwardHeadCount, draftVendorOutreach, draftVendorReconfirm, draftVendorPaymentReminder } from './doItForMe';
 import { clock12 } from './clock';
+import { formatMoney } from './currency';
 import { guestCountNotice } from './guestCountFor';
 import { venueFor } from './venueFor';
 import { hostNameFor } from './hostNameFor';
@@ -16,7 +17,7 @@ import { vendorDisplayName } from './vendorDisplayName';
 import { daysUntil, isEventDay } from './dates';
 
 const str = (x) => String(x == null ? '' : x).trim();
-const money = (n) => '$' + Math.round(Number(n)).toLocaleString('en-US');
+const money = (n) => formatMoney(n, { estimate: true });
 
 export const MOMENTS = ['ask', 'noAnswer', 'askPrice', 'yes', 'no', 'paid', 'time', 'changed', 'balance', 'where', 'problem', 'cancel', 'noShow', 'weekBefore', 'thanks'];
 
