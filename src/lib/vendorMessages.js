@@ -17,7 +17,6 @@ import { vendorDisplayName } from './vendorDisplayName';
 import { daysUntil, isEventDay } from './dates';
 
 const str = (x) => String(x == null ? '' : x).trim();
-const money = (n) => formatMoney(n, { estimate: true });
 
 export const MOMENTS = ['ask', 'noAnswer', 'askPrice', 'yes', 'no', 'paid', 'time', 'changed', 'balance', 'where', 'problem', 'cancel', 'noShow', 'weekBefore', 'thanks'];
 
@@ -152,11 +151,11 @@ export function vendorMessage({ kind: given, moment, event, vendor, profile, que
   }
   if (m === 'noAnswer') return note('Checking back with you', [`I wrote to you about ${about} and I’m still looking. Are you free, and what would it cost?`, '', 'If you can’t do it, a quick no helps too.']);
   if (m === 'askPrice') {
-    return note('A question about your price', [`${cost ? `Thank you for the price of ${money(cost)}. ` : ''}Before I decide, could you tell me:`,
+    return note('A question about your price', [`${cost ? `Thank you for the price of ${formatMoney(cost, { estimate: true })}. ` : ''}Before I decide, could you tell me:`,
       ...bullets(['Does that include tax, tip and every fee?', 'What would cost extra?', 'How long can you hold the date for me?', ...(questions || [])])]);
   }
   if (m === 'yes') {
-    return note(f.date ? `Yes for ${f.date}` : 'Yes, let’s go ahead', [`I’d like to go ahead with you for ${about}${cost ? `, at ${money(cost)}` : ''}.`, '', 'Could you send me, in writing:',
+    return note(f.date ? `Yes for ${f.date}` : 'Yes, let’s go ahead', [`I’d like to go ahead with you for ${about}${cost ? `, at ${formatMoney(cost, { estimate: true })}` : ''}.`, '', 'Could you send me, in writing:',
       ...bullets(['What is included and the full price', 'The deposit, when it is due and how to pay it', 'When the rest is due', 'What happens if either of us has to cancel']), '', 'Please tell me when the date is held.']);
   }
   if (m === 'no') {
@@ -166,11 +165,11 @@ export function vendorMessage({ kind: given, moment, event, vendor, profile, que
   }
   if (m === 'paid') {
     if (!v.depositPaid || !dep) return null;
-    return note('The deposit', [`I paid the deposit of ${money(dep)} for ${about}. Did it reach you?`, 'Could you send me a receipt, and tell me what is left and when it is due?']);
+    return note('The deposit', [`I paid the deposit of ${formatMoney(dep, { estimate: true })} for ${about}. Did it reach you?`, 'Could you send me a receipt, and tell me what is left and when it is due?']);
   }
   if (m === 'balance') {
     if (cost ? bal <= 0 : v.balancePaid) return null;
-    return note('The rest of what I owe', [cost ? `I have ${money(bal)} left to pay you for ${about}. Is that right?` : `What do I still owe you for ${about}?`, 'When do you need it, and how would you like it paid?']);
+    return note('The rest of what I owe', [cost ? `I have ${formatMoney(bal, { estimate: true })} left to pay you for ${about}. Is that right?` : `What do I still owe you for ${about}?`, 'When do you need it, and how would you like it paid?']);
   }
   if (m === 'time') {
     const q = row.time && row.time.question;
@@ -198,12 +197,12 @@ export function vendorMessage({ kind: given, moment, event, vendor, profile, que
     return note('Something isn’t right', [w.thing ? `Something isn’t right with ${w.thing} for ${about}.` : `Something isn’t right for ${about}.`, 'What can you do about it, and by when?']);
   }
   if (m === 'cancel') {
-    return note(f.date ? `Canceling ${f.date}` : 'Canceling', [`I need to cancel our booking for ${about}.${paid ? ` I paid you ${money(paid)}.` : ''}`,
+    return note(f.date ? `Canceling ${f.date}` : 'Canceling', [`I need to cancel our booking for ${about}.${paid ? ` I paid you ${formatMoney(paid, { estimate: true })}.` : ''}`,
       paid ? 'Could you tell me what I still owe, what comes back to me, and when?' : 'Could you tell me what I owe, if anything?', 'Please write back so I know you have this.']);
   }
   if (m === 'noShow') {
     const due = arrival ? `You were due at ${arrival}${on} for ${f.what}` : `You were due${on} for ${f.what}`;
-    return note(f.date ? `${f.date}: nobody came` : 'Nobody came', [`${due}, and nobody came.`, paid ? `I paid you ${money(paid)}. Please tell me when it will be returned.` : null, 'Please call me or write back by tomorrow.'], f.host ? ['', f.host] : []);
+    return note(f.date ? `${f.date}: nobody came` : 'Nobody came', [`${due}, and nobody came.`, paid ? `I paid you ${formatMoney(paid, { estimate: true })}. Please tell me when it will be returned.` : null, 'Please call me or write back by tomorrow.'], f.host ? ['', f.host] : []);
   }
   if (m === 'weekBefore') {
     const label = row.time && row.time.label;
