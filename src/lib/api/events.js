@@ -834,8 +834,9 @@ export function sameEventContent(a, b) {
   // calendarFeed is derived from the rest of the plan on every save (lib/planCalendar
   // withCalendarFeed); like the version stamp, a copy that differs only there is
   // the same plan. So is recordKind 'host_event': hostv2/src/eventPool.js writes it
-  // onto a plan that carries none, and none already means that (lib/welcomeGate).
-  const strip = (e) => { if (!e || typeof e !== 'object') return e; const { _cloudUpdatedAt, _cohostOf, calendarFeed, calendarDay, recordKind, ...rest } = e; return recordKind && recordKind !== 'host_event' ? { ...rest, recordKind } : rest; };
+  // onto a plan that carries none, and none already means that (lib/welcomeGate), so a
+  // missing one is filled in before comparing.
+  const strip = (e) => { if (!e || typeof e !== 'object') return e; const { _cloudUpdatedAt, _cohostOf, calendarFeed, calendarDay, recordKind, ...rest } = e; return { ...rest, recordKind: recordKind || 'host_event' }; };
   return JSON.stringify(canon(strip(a))) === JSON.stringify(canon(strip(b)));
 }
 
