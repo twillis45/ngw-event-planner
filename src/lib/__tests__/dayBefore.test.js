@@ -201,7 +201,7 @@ describe('the copy tells the truth about WHICH day it is', () => {
 
 // ── ONE VENDOR COUNT (cohesion audit #21, rule 12, 11/24/2026) ───────────────
 // The board read "Vendors 1 of 7 confirmed · 3 booked" and the sheet "Booked
-// so far 3 of 7", both from vendorCounts (hired vendors only, Wanda audit
+// so far 3 of 7", both from vendorCounts (hired vendors only, Renna audit
 // P0-9), while The Day read "6 of 9 still need a confirm": its denominator
 // still counted the two friends helping out, who have no booking to confirm.
 test('the people-you’re-counting-on row counts the hired vendors the board and the sheet count', () => {

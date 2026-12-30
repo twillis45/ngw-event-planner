@@ -312,7 +312,7 @@ export function personNeeds(guest) {
   return out;
 }
 
-// ─── THE GUEST ROWS COUNT, IN EITHER MODE (Wanda audit P0-13, 11/22/2026) ──
+// ─── THE GUEST ROWS COUNT, IN EITHER MODE (Renna audit P0-13, 11/22/2026) ──
 // A headcount event can still carry guest rows, and a row's meal ("Vegetarian",
 // "Gluten-free") is a dietary fact about a person who is coming. Each row that
 // has not said no counts once per tag, from its needs, its plus-one's needs,

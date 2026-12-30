@@ -1,6 +1,6 @@
 // ─── SIDE BY SIDE FOR THE HELPERS PAGE (owner 12/16/2026): BOARD | BUILT before | BUILT after, at 1440 and 390, dark ───────────────
 // usage: node scripts/helpersPageSideBySide.mjs --before <dist of the old preview> --after <dist of this branch> --boards <dir with BX-space-D.dc.html and SS1.dc.html> [--out review-artifacts/helpers-page]
-// The plan is the owner's screenshot: one person (Vida Hanyes) carrying seven items, none confirmed, what to bring covered.
+// The plan is the owner's screenshot: one person (Nessa Ostby) carrying seven items, none confirmed, what to bring covered.
 // The boards are drawn dark only, so the built pages are dark. The board draws two helpers (Jordan, Rae); that is the board's own sample,
 // not the plan. Nothing is judged here: open the PNGs and read them. Run it through scripts/pwslot.sh.
 import fs from 'node:fs';
@@ -28,7 +28,7 @@ const serve = async (dist) => {
 const L7 = ['a', 'b', 'c', 'd', 'e', 'f', 'g'];
 const SEED = PLAN({ id: 'e2e-helpers', name: 'Winter Cookout', type: 'Cookout', date: '2026-12-26', honoree: 'Todd', guestMode: 'count', guestEstimate: 12,
   capacityHave: { canopies: 1, 'folding chairs': 11, 'folding tables': 1, 'large coolers': 2, 'large speaker': 1, 'extra grill': 1 },
-  timeline: L7.map((k, i) => ({ id: k, task: ['Potato salad', 'Baked beans', 'Cornbread', 'Slaw', 'Ice', 'Plates and cups', 'Dessert'][i], owner: 'Vida Hanyes', week: 'This month' })) });
+  timeline: L7.map((k, i) => ({ id: k, task: ['Potato salad', 'Baked beans', 'Cornbread', 'Slaw', 'Ice', 'Plates and cups', 'Dessert'][i], owner: 'Nessa Ostby', week: 'This month' })) });
 const VPS = [{ name: '1440', width: 1440, height: 900 }, { name: '390', width: 390, height: 844 }];
 
 const built = async (browser, port, vp) => {

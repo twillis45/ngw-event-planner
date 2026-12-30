@@ -52,7 +52,7 @@ describe('search reads the tiles', () => {
     expect(find(PARTY, '').length).toBeGreaterThan(10);
   });
   it('guest names are not in the index', () => {
-    const ev = { ...PARTY, guests: [{ id: 'g1', name: 'Wanda Quillfeather', status: 'yes' }] };
+    const ev = { ...PARTY, guests: [{ id: 'g1', name: 'Renna Quillfeather', status: 'yes' }] };
     expect(find(ev, 'quillfeather')).toEqual([]);
   });
 });

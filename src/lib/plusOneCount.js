@@ -1,7 +1,7 @@
-// ─── HOW MANY PEOPLE A PLUS-ONE FIELD BRINGS, ONCE (Wanda audit P0-8) ───────
+// ─── HOW MANY PEOPLE A PLUS-ONE FIELD BRINGS, ONCE (Renna audit P0-8) ───────
 //
 // `plusOne` is free text. Most rows hold a partner's name ("Jordan Lee") —
-// one person. A family row holds a count: Wanda's brother's reads
+// one person. A family row holds a count: Renna's brother's reads
 // "+3 (Nia + 2 boys)", three people. Every reader used to compute
 // `1 + (plusOne ? 1 : 0)`, so seven Yes rows bringing seventeen people read
 // "10 heads" and "Seated 10 of 10", and the row printed "+1 +3 (Nia + 2 boys)".

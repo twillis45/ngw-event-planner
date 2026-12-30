@@ -1,7 +1,7 @@
-// ─── DIETARY NEEDS ARE READ ONCE (Wanda audit P0-13, P1-14, P1-3; 11/22/2026) ─
+// ─── DIETARY NEEDS ARE READ ONCE (Renna audit P0-13, P1-14, P1-3; 11/22/2026) ─
 //
-// The Wanda sample is a headcount event (guestMode 'count', 75 heads) whose
-// guest rows carry real meals: Vida Haynes "Vegetarian", Chaplain Ellis
+// The Renna sample is a headcount event (guestMode 'count', 75 heads) whose
+// guest rows carry real meals: Nessa Ostby "Vegetarian", Chaplain Ellis
 // "Gluten-free". Four screens knew it (the estimate's flags, the seating chips,
 // the guest rows). Two said "none": the hero asked "Who has a food allergy?"
 // with Vegetarian 0, and the Plan tab read "Dietary needs · none yet".
@@ -27,7 +27,7 @@ useFrozenClock();
 const wanda = (over = {}) => ({ ...JSON.parse(JSON.stringify(WANDA)), ...over });
 
 describe('the guest rows count, in headcount mode too', () => {
-  test('Wanda: one vegetarian and one gluten-free, from the meals on her rows', () => {
+  test('Renna: one vegetarian and one gluten-free, from the meals on her rows', () => {
     const dc = dietCountsFor(wanda());
     expect(dc.Vegetarian).toBe(1);
     expect(dc['Gluten-free']).toBe(1);

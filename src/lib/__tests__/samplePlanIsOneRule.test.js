@@ -65,7 +65,7 @@ describe('real ids still pass', () => {
     expect(isSampleEventId(42)).toBe(false);
   });
   test('a host with only sample plans is still brand new to the welcome gate', () => {
-    expect(shouldShowWelcome({ appEvents: [{ id: 'ev-x-wanda', name: 'Wanda' }], welcomed: false })).toBe(true);
+    expect(shouldShowWelcome({ appEvents: [{ id: 'ev-x-wanda', name: 'Renna' }], welcomed: false })).toBe(true);
   });
 });
 

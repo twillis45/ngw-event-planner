@@ -107,7 +107,7 @@ instruction-first Command shipped in `HostShellV2.jsx` + `styles.css`. The displ
 controlled hand-holder vocabulary (`heroAskFor`, `HERO_NOUN` — "Confirm your caterer.", never a proper noun at
 display size); the countdown folds into the TRUTH line; the wave-6 status sentence is computed once — calm folds
 into the truth ("· on track"), non-calm keeps its full amber sentence. queue[0] renders as the ONE hero panel
-(dedup: ask owns the verb, panel names the record only when it adds info — birthday's panel has no title, Wanda's
+(dedup: ask owns the verb, panel names the record only when it adds info — birthday's panel has no title, Renna's
 says "Semper Catering Co"), with the horizon whisper as its footer ("then — the menu · vendors · 1 more").
 Positions 2+ are THEN-ROWS (whispers, truncated, tap-to-route); criticals and bundles keep card form; "+N — show
 the rest" expands to full cards where snooze lives. The queue stratum moved above the tracker (340-line splice —

@@ -63,7 +63,7 @@ const STATES = [
   // least one settle or fail — see the walk's tail.
   { id: 'ev-x-graduation',         label: 'Graduation (past)',                 weather: false, future: false,
     noSettle: 'a past event has no decisions left to make.' },
-  { id: 'ev-x-wanda',              label: 'Wanda far-out',                     weather: false, future: true },
+  { id: 'ev-x-wanda',              label: 'Renna far-out',                     weather: false, future: true },
 ];
 
 const LINT = [
@@ -314,7 +314,7 @@ for (const state of STATES) {
       test('an option-row hero NAMES THE ACT — measured on the card, not the source', async ({ page }) => {
         // The rendered half of heroNamesTheAct.test.js, and the half that matters.
         // That unit test asserted the SOURCE carried a gate, passed, and shipped a
-        // card that named the act nowhere — Wanda renders "our pick" with no
+        // card that named the act nowhere — Renna renders "our pick" with no
         // assurance sentence, so gating the lead on `proposedOpt` removed the only
         // line telling a host what tapping does.
         //

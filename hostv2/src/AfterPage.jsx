@@ -42,7 +42,7 @@ const rowIsEst = (r) => r.source === 'estimate' && !['crabs', 'lodging'].include
 // or what there is to say without a budget. One expression for both pages.
 // Headroom and overage are BOTH derived from `committed`, so when committed is
 // part guess so are they (app-wide estimate pass, 2026-07-29). ONE FIGURE WITH
-// THE TOTAL BELOW (Wanda audit P0-15): planHeadroomLine reads the figure the
+// THE TOTAL BELOW (Renna audit P0-15): planHeadroomLine reads the figure the
 // total row prints.
 const headroomLine = (money, spend, isPast) => (money.planned
   ? planHeadroomLine(money, isPast)
@@ -408,7 +408,7 @@ function LegacyAfter(p) {
             committed is part guess so are they (app-wide estimate pass,
             2026-07-29). Stating "$X of headroom" as a flat fact hid that
             the figure moves the moment a real price replaces a guess. */}
-        {/* ONE FIGURE WITH THE TOTAL BELOW (Wanda audit P0-15): it read
+        {/* ONE FIGURE WITH THE TOTAL BELOW (Renna audit P0-15): it read
             "$3,410 of headroom" from what is spoken for, over an
             "Expected total $5,263 · against $5,000". lib/budgetCopy
             planHeadroomLine reads the figure that row prints. */}

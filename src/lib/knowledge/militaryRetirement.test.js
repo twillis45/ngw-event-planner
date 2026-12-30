@@ -3,7 +3,7 @@ import {
   isGroundedMilitary, MILITARY_SOURCES, militaryDecisionsFor,
 } from './militaryRetirement';
 
-const wanda = { type: 'Retirement Party', secondaryType: 'Birthday', story: '30 years in the Army, turning 50', name: 'Wanda’s Retirement' };
+const wanda = { type: 'Retirement Party', secondaryType: 'Birthday', story: '30 years in the Army, turning 50', name: 'Renna’s Retirement' };
 const navyRet = { type: 'Retirement Party', story: '20 years in the Navy' };
 const civilianRet = { type: 'Retirement Party', story: '32 years at the library' };
 const vfwRet = { type: 'Retirement Party', name: 'Retirement at VFW Post 1847', story: 'thirty years of service' };

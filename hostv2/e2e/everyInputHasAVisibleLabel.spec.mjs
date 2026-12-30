@@ -1,6 +1,6 @@
 // ─── EVERY INPUT HAS A VISIBLE LABEL (cohesion G, UX_11 rule 2; owner 11/24/2026) ──
 //
-// Measured on the Wanda sample before the change (desktop, every rail door):
+// Measured on the Renna sample before the change (desktop, every rail door):
 // You & settings had 2 fields named only by their placeholders, Make it yours 6
 // (its words were a <div>, not a <label>), Venue 1, Ask No Guesswork 1, Guests
 // & invite 2, Split the costs 1, and each card in People you're hiring 8. A

@@ -124,7 +124,7 @@ function essenceOf(type) {
 }
 
 // identityStatement(event) → one factual sentence. e.g.
-// "This is a celebration of an achievement for Wanda." (assembled, not generated.)
+// "This is a celebration of an achievement for Renna." (assembled, not generated.)
 // NOT EVERY PARTY HONORS SOMEONE (11/15/2026, notEveryPartyHonorsSomeone
 // .test.js). A Friendsgiving, a game night or a board meeting has no honoree, so
 // the create screen stops asking "Who's it for?" and the reveal stops saying

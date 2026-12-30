@@ -1,8 +1,8 @@
-// The Wanda sample's two signed contracts each carry a real file, so the card's "Open the contract" works and the
+// The Renna sample's two signed contracts each carry a real file, so the card's "Open the contract" works and the
 // sample plan does not claim a contract is on file when none is stored (one file per signed vendor, served by the build).
 import { test, expect, settled, sheetSettled, openVendorCards } from './fixtures.mjs';
 
-test('every signed Wanda contract opens a file the build serves', async ({ page }) => {
+test('every signed Renna contract opens a file the build serves', async ({ page }) => {
   test.setTimeout(90_000);
   await page.addInitScript(() => {
     if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1');

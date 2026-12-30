@@ -35,9 +35,9 @@ describe('helperOnlyPeople', () => {
     expect(helperOnlyPeople(e)).toEqual([]);
   });
   test('a paid vendor is not a helper; an informal one with no guest record is', () => {
-    const e = ev({ timeline: [], vendors: [{ id: 'v1', name: 'Lone Star Catering', category: 'Catering' }, { id: 'v2', name: 'Vida Haynes (day-of helper)', category: 'Helper', isInformal: true }] });
+    const e = ev({ timeline: [], vendors: [{ id: 'v1', name: 'Lone Star Catering', category: 'Catering' }, { id: 'v2', name: 'Nessa Ostby (day-of helper)', category: 'Helper', isInformal: true }] });
     const out = helperOnlyPeople(e);
-    expect(out.map((p) => p.name)).toEqual(['Vida Haynes (day-of helper)']);
+    expect(out.map((p) => p.name)).toEqual(['Nessa Ostby (day-of helper)']);
   });
   test('no helpers, no event, a malformed event: an empty list, never a throw', () => {
     expect(helperOnlyPeople(ev({ timeline: [] }))).toEqual([]);

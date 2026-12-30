@@ -95,7 +95,7 @@ export function timePhrase(event) {
 
 // Place line: a real venue string, or "our place" for an at-home event. Empty when
 // the host hasn't said where yet (we won't guess — we just leave it off).
-// ONE PLACE LINE (Wanda audit P0-14, 11/22/2026): the invite printed the hall's
+// ONE PLACE LINE (Renna audit P0-14, 11/22/2026): the invite printed the hall's
 // name with no town while every other screen read formatVenueAddress. A named
 // place now carries the same line, in sentence form ("Freedom Hall at VFW Post
 // 1847, Upper Marlboro, MD"). A bare town is still not a place.
@@ -108,7 +108,7 @@ export function placePhrase(event) {
   const v = vf.name;
   if (!v) return '';
   // "Our place" stands in only for a GENERIC home phrase. A home she named
-  // ("Vida's place", "my mom's") is printed in her words: it says whose home
+  // ("Nessa's place", "my mom's") is printed in her words: it says whose home
   // it is, and it may not be hers (CI on #232, 11/22/2026).
   if (vf.isHome) return GENERIC_HOME.test(String(v).trim().replace(/\s+/g, ' ')) ? 'our place' : String(v).trim();
   return String(vf.displayLine || v).split(' · ').join(', ');
@@ -137,7 +137,7 @@ function dressLine(event) {
   return d ? `Dress: ${d}` : '';
 }
 
-// THE SECOND OCCASION, FROM HER OWN FIELDS (Wanda audit P1-8, 11/22/2026): a
+// THE SECOND OCCASION, FROM HER OWN FIELDS (Renna audit P1-8, 11/22/2026): a
 // retirement that is also her 50th read as a retirement only. A milestone
 // birthday the event records rides along; nothing is guessed.
 function alsoBirthday(event) {

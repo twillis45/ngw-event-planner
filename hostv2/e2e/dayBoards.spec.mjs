@@ -49,7 +49,7 @@ test('TD5 Live: the dial, what is done, the Done key and the next moments, measu
 test('TD9 If something goes wrong: each line is a card with the authority it is quoted from', async ({ page }) => {
   // the incident plan lives on the live day, under More for today
   await pinToday(page, '2026-12-19');
-  await bootNeu(page, { ...BASE, date: '2026-12-19', startTime: '8:00 AM' });
+  await bootNeu(page, { ...BASE, date: '2026-12-19', startTime: '8:00 AM', venueCity: 'Baltimore', venueState: 'MD' });   // a US town: the line says 911
   await goToStage(page, 'The Day'); await page.waitForTimeout(1200);
   await page.locator('[data-neu-live-more]').first().click(); await page.waitForTimeout(600);
   const sheetRow = page.locator('[data-neu-more-sheet]').getByRole('button', { name: /If something goes wrong|Everything|full list/i }).first();

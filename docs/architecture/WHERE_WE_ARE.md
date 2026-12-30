@@ -215,13 +215,13 @@ Still open:
 
 **A guest's invite no longer carries the host's private stay list, and the family link no longer prints money or guests' names.** Checklist rows now open where their act is done, and the crab order belongs to the Crab Feast alone. A seven-lane audit ranked what is left, with creation first.
 
-## November 22, 2026 (morning, later) — the last of the Wanda loose ends
+## November 22, 2026 (morning, later) — the last of the Renna loose ends
 
 **The ceremony items wait for the ceremony question.** Space takes the day-of contact the booked venue already lists. Picking the last open question keeps its Undo. A caterer's quote is not treated as groceries, and a caterer means no cooking steps. A host who cooks gets her guests' vegetarian main priced.
 
-## November 22, 2026 (morning) — Wanda's night as she wrote it, and every screen counting the same
+## November 22, 2026 (morning) — Renna's night as she wrote it, and every screen counting the same
 
-**A full walk through the Wanda sample found 39 problems, and they are fixed.**
+**A full walk through the Renna sample found 39 problems, and they are fixed.**
 - **No dead ends:** no question on the main screen is a dead end, and no reason line sits under the wrong question. One Undo takes back a pick and everything that followed from it.
 - **Her schedule wins:** the host's own run of show stays exactly as she wrote it. The app's ideas come as suggestions she can add.
 - **Asked once:** the official retirement ceremony is asked once. Surprises she marks are hidden from the family link.
@@ -455,11 +455,11 @@ until merged). The live site is unchanged at `d22a9683` (profile `services`).
 **Plan.** The plan grew to 109 h with a new cluster, C9 (paid-path security), which must merge before the `live` profile ships.
 
 **Where the records are.** Gate records are drafted in the workspace repo for the owner to post. The owner's checklist is `docs/audits/2026-11-03_OWNER_CHECKLIST_WEEK_OF_11-09.md`.
-## November 5, 2026 — Vida private executable preview and C7
+## November 5, 2026 — Nessa private executable preview and C7
 
 C7 integrated at `f6cc02e2` (lane37071605): actual WebKit81/81 and affected Chromium20/20 passed; no physical Safari or production gate claim. Previous integrated pre-push run passed all six checks, Jest642 suites/8,687 tests, one standing skip. C7 integration is being checked separately before push.
 
-Vida preview serves the actual HostV2 build at `f6cc02e21bbdc992a710aad672493d7fe7e16bef`, behind Basic authentication on all routes. Credentials and residential fixture remain outside the repository under private temporary runtime files. It is LOCAL DEVICE PERSISTENCE ONLY: API/Supabase/billing disabled, analytics opted out and external connections blocked by CSP. No actual invitations, emails, or payments sent. Seeded starter event is not proof of Creation. Rendered HTTPS preview verified at320/390/1440 without document overflow. Actual UI added ten synthetic guests and retained them after reload at all three widths. Private screenshots/logs are in `/tmp/ngw-vida-preview/`; no residential screenshots committed.
+Nessa preview serves the actual HostV2 build at `f6cc02e21bbdc992a710aad672493d7fe7e16bef`, behind Basic authentication on all routes. Credentials and residential fixture remain outside the repository under private temporary runtime files. It is LOCAL DEVICE PERSISTENCE ONLY: API/Supabase/billing disabled, analytics opted out and external connections blocked by CSP. No actual invitations, emails, or payments sent. Seeded starter event is not proof of Creation. Rendered HTTPS preview verified at320/390/1440 without document overflow. Actual UI added ten synthetic guests and retained them after reload at all three widths. Private screenshots/logs are in `/tmp/ngw-vida-preview/`; no residential screenshots committed.
 
 Real signup/cloud RSVP acceptance remains blocked on owner-designated backend/test-login access. Independent lane reproduced three canonical RSVP merge defects and is fixing them. Creation lane reproduced failure to recognize private residence as a home venue, defaulted event name, and missing host/team-game interpretation; fixes and checkpoint1 walkthrough remain pending. Do not treat this preview as completed end-to-end or provide a fake guest RSVP URL.
 

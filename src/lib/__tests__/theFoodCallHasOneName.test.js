@@ -19,7 +19,7 @@ const NOW = new Date('2026-11-24T10:00:00');
 const foodItem = (ev) => (deriveEventPhaseProgress(ev, NOW).items || []).find((i) => i.id === 'food');
 
 describe('the food call is asked by its own question everywhere', () => {
-  test('Wanda: the ledger row reads the call it counts — "How is the food handled? · 1 open"', () => {
+  test('Renna: the ledger row reads the call it counts — "How is the food handled? · 1 open"', () => {
     const food = foodItem(WANDA_GOLD_EVENT);
     expect(food).toBeTruthy();
     const call = getPlaybook(WANDA_GOLD_EVENT.type).decisions.find((d) => d.id === 'food_style');

@@ -1,11 +1,11 @@
 // ─── THE CHECKLIST: ONE NEXT STEP, GROUPED BY WHEN, OPENED IN PLACE ──────────
 //
 // Cohesion batch D (audit 11/24/2026 #10 P1 and #33 P2; owner D1–D5 approved
-// 11/24/2026, renders/cohesion-d on renders/cohesion-defg). The Wanda sample's
+// 11/24/2026, renders/cohesion-d on renders/cohesion-defg). The Renna sample's
 // checklist was 41 steps in one unlabeled list with ~126 buttons and no lit
 // next step; the host was asked to tell and confirm herself.
 //
-// On the Wanda sample (116 days out), at 390, 834, 1024 and 1440:
+// On the Renna sample (116 days out), at 390, 834, 1024 and 1440:
 //   1. exactly one lit action, on the "Up next" card;
 //   2. the steps sit in groups by when, in date order, each group's dates
 //      said once (no two group labels share a date);
@@ -14,7 +14,7 @@
 //      not check it off;
 //   5. the check is its own target, at least 44×44;
 //   6. a step the host holds reads "Yours", and nothing asks her to tell or
-//      confirm herself ("Mark Wanda confirmed", "Wanda — not told yet").
+//      confirm herself ("Mark Renna confirmed", "Renna — not told yet").
 //
 // SELF-PINNED (playwright.config.mjs): it walks its own four widths.
 import { test, expect, settled, sheetSettled, openSectionByName, openPartMore } from './fixtures.mjs';
@@ -111,7 +111,7 @@ test(`the checklist has one next step, groups by when and opens in place — ${w
   await expect(sheet.locator('[data-phase][data-open="false"]')).toHaveCount(0);
   const text = await sheet.innerText();
   expect(text).toMatch(/\bYours\b/);
-  expect(text).not.toMatch(/Mark Wanda confirmed/);
-  expect(text).not.toMatch(/Wanda — not told yet/);
+  expect(text).not.toMatch(/Mark Renna confirmed/);
+  expect(text).not.toMatch(/Renna — not told yet/);
   await ctx.close();
 });

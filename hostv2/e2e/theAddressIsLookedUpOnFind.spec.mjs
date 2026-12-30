@@ -167,6 +167,9 @@ for (const kind of ['venue', 'address']) {
       await field.press('Enter');
       await expect(searching).toHaveText(LOOKUP_SEARCHING);
       await expect(said).toHaveCount(1);
+      // on its own line under the input and Find: beside them it squeezes the field on a phone
+      const under = await searching.boundingBox(), box = await field.boundingBox();
+      expect(under.y).toBeGreaterThanOrEqual(box.y + box.height);
       if (RENDERS) await page.screenshot({ path: `${RENDERS}/searching-${kind}.png` });
       await find.click();
       await field.press('Enter');

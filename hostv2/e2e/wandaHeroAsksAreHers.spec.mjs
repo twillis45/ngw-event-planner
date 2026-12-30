@@ -1,6 +1,6 @@
-// ─── WANDA'S HERO: EVERY ASK IS HERS, ANSWERABLE, AND UNDONE IN ONE TAP ──────
+// ─── RENNA'S HERO: EVERY ASK IS HERS, ANSWERABLE, AND UNDONE IN ONE TAP ──────
 //
-// The Wanda audit (11/22/2026, `ev-x-wanda`, build 5c5a2815) walked her board
+// The Renna audit (11/22/2026, `ev-x-wanda`, build 5c5a2815) walked her board
 // the way she would and found four defects in the one loud ask:
 //
 //   P0-1  After Drop-off catering and "That's everyone — noted" the hero read
@@ -39,7 +39,7 @@ const stored = (page) => page.evaluate((k) => JSON.parse(localStorage.getItem(k)
 const tap = async (page, loc) => { await loc.scrollIntoViewIfNeeded(); await loc.click(); await page.waitForTimeout(700); };
 
 // The path the audit took: settle the food. Her guest rows already carry their
-// dietary needs (one reader, dietCountsFor, Wanda audit P0-13). Diets never settle allergies
+// dietary needs (one reader, dietCountsFor, Renna audit P0-13). Diets never settle allergies
 // (owner, 12/22/2026: two answers), so the seed carries her own allergy answer (what "Those are all of them — noted" writes: allergiesNoted plus Chaplain Ellis's Gluten-free in dietaryNotedTags)
 // and the allergy ask the audit met next is not asked again (#222).
 const dropOffThenNoted = async (page) => {

@@ -19,7 +19,7 @@ WHAT FAMILY NEVER SEES: guest names or contact details, diets, any money
 
 THE CHECKLIST AND THE RUN OF SHOW ARE THE HOST'S OWN WORDS, so they are
   scrubbed before they leave (audit lane E, P0-2: the page printed "$5,000",
-  "rooms at 4604 for Marcus's family + Mom" and "Marcus (brother)" under a
+  "rooms at 7319 for Marcus's family + Mom" and "Marcus (brother)" under a
   footer promising neither money nor names). A line keeps only its part
   before the first clause that mentions money, a person on the event other
   than the honoree, or a private house address from the stay list; a line
@@ -69,7 +69,7 @@ def _shown(r) -> bool:
 # ── WHAT A HOST LINE MAY NOT CARRY ────────────────────────────────────────────
 _MONEY = re.compile(r"\$|\bbudget|\bdeposit|\bdollars?\b|\busd\b|\bprices?\b|\bpriced\b|\bcosts?\b"
                     r"|\bpaid\b|/\s*head\b|\bper (?:head|person)\b|\b\d+(?:\.\d+)?\s?k\b", re.I)
-# A capitalized word in a person's entry, possessive cut ("Wanda’s" -> "Wanda").
+# A capitalized word in a person's entry, possessive cut ("Renna’s" -> "Renna").
 _WORD = re.compile(r"\b[A-Z][a-z]+(?:-[A-Z][a-z]+)?")
 # Words that sit in guest-list entries but name no one.
 _NOT_A_NAME = {"The", "And", "Mom", "Dad", "Mother", "Father", "Family", "Friend", "Friends", "Crew", "Unit",

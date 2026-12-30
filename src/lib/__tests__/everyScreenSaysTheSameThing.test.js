@@ -2,7 +2,7 @@
 //
 // Owner rule, verbatim: "Single sources not duplicative sources."
 //
-// The Wanda audit (11/22/2026) found the same fact printed differently on two
+// The Renna audit (11/22/2026) found the same fact printed differently on two
 // screens fifteen times. Each was fixed by giving the fact ONE reader
 // (plusOneCount, vendorCounts, dietCountsFor, menuChoicesTally, budgetFor,
 // catererPriceOf, guestCountFor, hostNameFor, formatVenueAddress, eventDates).
@@ -70,7 +70,7 @@ const clone = (o) => JSON.parse(JSON.stringify(o));
 const WANDA = ALL_SAMPLES.find((e) => e && e.id === 'ev-x-wanda');
 
 // ── ~20 generated variants: the shapes the samples under-cover ──────────────
-// Built on Wanda (a rows-only budget, a quoted caterer, informal helpers, a
+// Built on Renna (a rows-only budget, a quoted caterer, informal helpers, a
 // count-mode event with plus-one rows) and on a plain Birthday.
 const BDAY = {
   type: 'Birthday', name: 'Variant Birthday', date: dayOut(60), startTime: '18:00', startTimeSource: 'host',
@@ -83,7 +83,7 @@ const ROSTER_GUESTS = [
   { id: 'r3', name: 'Marcus Bell', rsvp: 'Maybe', plusOne: '+1', kids: 1 },
   { id: 'r4', name: 'Aunt Cee', rsvp: 'No', kids: 3 },                // declined, with kids
   { id: 'r5', name: 'Cousin Jerome', rsvp: 'Pending' },
-  { id: 'r6', name: 'Vida Haynes', rsvp: 'Yes', needs: 'Vegetarian' },  // veg recorded in needs only
+  { id: 'r6', name: 'Nessa Ostby', rsvp: 'Yes', needs: 'Vegetarian' },  // veg recorded in needs only
 ];
 const v = (id, base, patch) => ({ ...clone(base), id, rsvpCode: id, name: `Variant ${id}`, ...patch });
 
@@ -123,7 +123,7 @@ const VARIANTS = [
   v('var-plusone-needs', BDAY, { guests: [{ id: 'p1', name: 'Pat Lin', rsvp: 'Yes', plusOne: 'Chris', plusOneNeeds: 'Vegetarian' }] }),
   v('var-veg-and-vegan', BDAY, { guestMode: 'roster', guests: [{ id: 'vv', name: 'Pat Lin', rsvp: 'Yes', needs: 'Vegetarian, Vegan' }] }),
   // Host
-  v('var-host-field', BDAY, { host: 'Wanda Mundy' }),
+  v('var-host-field', BDAY, { host: 'Renna Quill' }),
   v('var-wanda-roster', WANDA, { guestMode: 'roster' }),
   v('var-wanda-total', WANDA, { totalBudget: 5000 }),
 ];
@@ -513,7 +513,7 @@ agree('menu · hero "N open" = menuChoicesTally openNow', {}, (ev) => {
 // D-12 (fixed): the board's below-fold row "Food, drinks & supplies — the menu ·
 // N to decide" counted openFoodChoices (every open call, parked ones too)
 // while the hero above it counted the calls due now (menuChoicesTally.openNow).
-// Wanda: hero "1 open", row "3 to decide". The row's words now come from
+// Renna: hero "1 open", row "3 to decide". The row's words now come from
 // menuBoardRowSub, which reads the hero's tally; parked calls say "later".
 agree('menu · board row "the menu · N to decide" = hero "N open"', {}, (ev) => {
   if (!isPre(ev)) return;
@@ -546,7 +546,7 @@ agree('helpers · the host is never listed as her own helper', {}, (ev) => {
 });
 
 // D-13: the invite card's "Hosted by" reads hostName || hostNames and skips
-// `host`, the field Wanda's event (and any parse that stores `host`) carries;
+// `host`, the field Renna's event (and any parse that stores `host`) carries;
 // hostNameFor, which every other screen reads, includes it. Fixed: the card
 // reads hostNameFor.
 agree('host · invite card "Hosted by" = hostNameFor', {}, (ev) => {

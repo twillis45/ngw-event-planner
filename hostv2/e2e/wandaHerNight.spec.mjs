@@ -1,4 +1,4 @@
-// ─── WANDA'S OWN NIGHT (audit of ev-x-wanda, 11/22/2026) ─────────────────────
+// ─── RENNA'S OWN NIGHT (audit of ev-x-wanda, 11/22/2026) ─────────────────────
 //
 // Driven on the sample itself, at the phone width the audit used. Engine proof
 // for each finding: src/lib/__tests__/wandaScheduleVenueInvite.test.js; the
@@ -47,7 +47,7 @@ test('P0-4: her rows stand as written, with no presumed ceremony and no "Host" s
   await openAgenda(page);
   const agenda = (await page.locator('.agenda').innerText()).replace(/\s+/g, ' ');
   expect(agenda).toMatch(/Army retirement presentation — Marcus \(brother\)/);
-  expect(agenda).toMatch(/Wardrobe change — Wanda returns in the gold dress/);
+  expect(agenda).toMatch(/Wardrobe change — Renna returns in the gold dress/);
   expect(agenda).toMatch(/6:30 PM/);
   expect(agenda).not.toMatch(/Colors/);
   expect(agenda).not.toMatch(/· Host\b/);
@@ -101,8 +101,8 @@ test('P0-5: Travel & stays opens her stays', async ({ page }) => {
   await settled(page);
   expect(page.url()).not.toMatch(/demo=lodging/);
   const stays = page.locator('[data-lodging-stays]');
-  await expect(stays).toContainText('4604 Grazin Way, Upper Marlboro, MD');
-  await expect(stays).toContainText('Wanda’s Mom (Gloria)');
+  await expect(stays).toContainText('7319 Lanternfern Way, Upper Marlboro, MD');
+  await expect(stays).toContainText('Renna’s Mom (Gloria)');
   expect(await bodyText(page)).not.toMatch(/Santa Fe example/);
 });
 

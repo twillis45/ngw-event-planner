@@ -9,7 +9,7 @@
 //
 //   1. A NON-PLACE WORD CAN NEVER BECOME A TOWN. Admission is membership in the
 //      curated lib/usCities.js whitelist, so "Memory", "Grand Ballroom",
-//      "Aisha's" and "Vida" cannot resolve no matter how they are phrased.
+//      "Aisha's" and "Nessa" cannot resolve no matter how they are phrased.
 //   2. A STATE IS NEVER INFERRED. resolveSpokenCity returns state: null for
 //      every input, always — including names that appear exactly once in the
 //      list ("Arlington" → Arlington, TX only, because Arlington, VA is not in
@@ -56,7 +56,7 @@ describe('resolveSpokenCity — what may become a town', () => {
   test('junk in the town slot resolves to nothing', () => {
     const JUNK = [
       'Memory', 'Honor', 'Celebration', 'Grand Ballroom', 'The Clubhouse',
-      "Aisha's", "Wanda's", 'Vida', 'Wanda', 'Marcus', 'Linda Stewart',
+      "Aisha's", "Renna's", 'Nessa', 'Renna', 'Marcus', 'Linda Stewart',
       'June', 'August', 'Saturday', 'Sunday', 'Tomorrow',
       'Cookout', 'Reunion', 'Graduation', 'Backyard', 'Zoom', 'Hilton', 'Marriott',
       'Fellowship Hall', 'VFW Post', 'Anytown', 'Narnia', 'Springfeild',
@@ -123,10 +123,10 @@ describe('parseSmartEventText — the town reaches the parse result', () => {
       'Reunion in Memory of Dad for 40',
       'Reception in Grand Ballroom for 60',
       "Baby shower in Aisha's honor for 25",
-      'Retirement party in Honor of Wanda for 60',
+      'Retirement party in Honor of Renna for 60',
       'Reunion in June for 30',
-      'Reunion in Vida for 20',
-      'Birthday celebration for Vida, 20 people, $2500 budget',
+      'Reunion in Nessa for 20',
+      'Birthday celebration for Nessa, 20 people, $2500 budget',
       'Zoom baby shower for 20',
       'Cookout for 8 people at my place',
       'Crab feast for 20 in the backyard',

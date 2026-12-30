@@ -25,7 +25,7 @@ HOME = {"name": "Reed Cookout", "date": "2027-06-12", "hostName": "Dana Reed",
 
 
 def test_the_family_page_names_the_host_from_any_spelling():
-    assert fv.family_projection(wanda())["hostName"] == "Wanda Mundy"
+    assert fv.family_projection(wanda())["hostName"] == "Renna Quill"
     assert fv.family_projection(HALL)["hostName"] == "Dana Reed"
 
 

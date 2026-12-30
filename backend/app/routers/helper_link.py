@@ -234,7 +234,7 @@ def _jobs_by_helper(data: dict) -> dict:
 
 
 # THE ROLE, NOT "HELPER" (audit 2, lane E P2-3). A friend added on the vendor
-# list as "Vida Haynes (day-of helper)" under the category "Helper" read only
+# list as "Nessa Ostby (day-of helper)" under the category "Helper" read only
 # "Helper". A generic category gives way to the role she wrote in the name.
 # Mirrors src/lib/helperResponsibility.js helperRoleOf.
 _GENERIC_HELP = re.compile(r"^(help|helper|helpers|helping out|volunteer|volunteers)$", re.I)

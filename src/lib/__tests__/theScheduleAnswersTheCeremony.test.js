@@ -1,6 +1,6 @@
-// ─── HER SCHEDULE ANSWERS "WHEN IS THE CEREMONY?" (Wanda audit P1-1, 11/22/2026) ───
+// ─── HER SCHEDULE ANSWERS "WHEN IS THE CEREMONY?" (Renna audit P1-1, 11/22/2026) ───
 //
-// Wanda's run of show puts "Army retirement presentation — Marcus (brother)"
+// Renna's run of show puts "Army retirement presentation — Marcus (brother)"
 // at 7:45 PM, between doors at 6:30 and the dance floor at 9:00. The board
 // still asked "Ceremony Timing — When does the ceremony happen?": a question
 // her own rows answer, in words that are not hers. A call the event's own
@@ -22,7 +22,7 @@ const HERE = { officialCeremony: 'this-party' };
 const NO_ROS = { ...WANDA, ...HERE, ros: [] };
 
 describe('her run of show settles the ceremony timing', () => {
-  it('Wanda is a two-milestone event (the question exists to be answered)', () => {
+  it('Renna is a two-milestone event (the question exists to be answered)', () => {
     expect(timing(NO_ROS)).not.toBeNull();
   });
 
@@ -56,7 +56,7 @@ describe('her run of show settles the ceremony timing', () => {
 });
 
 describe('when it is asked, it is asked in the event’s words', () => {
-  it('Wanda without a schedule is asked about the retirement presentation', () => {
+  it('Renna without a schedule is asked about the retirement presentation', () => {
     expect(ceremonyName(NO_ROS)).toBe('retirement presentation');
     const stage = buildBlockerStage(timing(NO_ROS));
     expect(stage.nextDecision).toBe('When does the retirement presentation happen?');

@@ -63,7 +63,7 @@ export { invitesOut };
 // name, category or type. Booked means isVendorBooked on event.vendors, the
 // record every booking proof reads. The booking-verb rule below and the steps
 // that list their roles (`books` on a playbook task) both read this table.
-// The third column rules a vendor OUT of the role (Wanda audit P0-11): a
+// The third column rules a vendor OUT of the role (Renna audit P0-11): a
 // photobooth is its own role, and neither a booth nor a photoshoot is the
 // event's photographer.
 export const BOOKING_ROLES = [
@@ -76,7 +76,7 @@ export const BOOKING_ROLES = [
   [/officiant/, /offici/],
   [/\bplanner\b|coordinator/, /planner|coordinat/],
 ];
-// HIRED vendors only (hiredVendors, Wanda audit P0-10): a friend helping is not a booking.
+// HIRED vendors only (hiredVendors, Renna audit P0-10): a friend helping is not a booking.
 const vendorBookedAs = (event, vendRe, notRe) => hiredVendors(event || {})
   .some((v) => {
     if (!v || !isVendorBooked(v)) return false;
@@ -218,7 +218,7 @@ export const STEP_FACTS = Object.freeze({
     } catch (_e) { return false; }
   },
 });
-// `roles:<key>+<key>` — a booked vendor PER role (Wanda audit P0-11), each
+// `roles:<key>+<key>` — a booked vendor PER role (Renna audit P0-11), each
 // fitted to its own role and none ruled out of it (BOOKING_ROLES).
 function rolesBooked(e, keys) {
   const named = keys.map(_roleByKey);

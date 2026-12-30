@@ -4,7 +4,7 @@
 // ribbon of the plan's parts, a full-width board, a focused first screen that
 // ends at "The rest of your plan", and a docked bar (Create · Plan · The Day ·
 // After · All sections · Search) take their place. Landscape keeps today's
-// layout, rail included. Measured on the Wanda sample at 11" and 13", both
+// layout, rail included. Measured on the Renna sample at 11" and 13", both
 // themes. Reverses the 7/22 648px cap and the 8/17 "question fills the
 // screen" for portrait tablets only.
 // ?shell=old&parts=old: this is the old board's tall-iPad layout (ribbon, docked
@@ -50,7 +50,7 @@ for (const theme of ['dark', 'light']) {
         expect(await visible(page, '.srail'), 'rail').toBe(!bar);
         expect(await visible(page, '[data-tt-bar]'), 'bar').toBe(bar);
         expect(await visible(page, '.ev-eyebrow'), 'eyebrow').toBe(false);
-        await expect(page.locator('[data-tt-title]')).toContainText('Wanda’s 50th');
+        await expect(page.locator('[data-tt-title]')).toContainText('Renna’s 50th');
         await expect(page.locator('[data-tt-head] [data-sample-event]')).toBeVisible();
         await page.locator('[data-tt-title]').click();
         await sheetSettled(page);
@@ -73,7 +73,7 @@ for (const theme of ['dark', 'light']) {
             eprog: [...document.querySelectorAll('.eprog')].filter((e) => e.getBoundingClientRect().height > 0).length,
           };
         });
-        // Wanda: date & time, place, address and guests are handled.
+        // Renna: date & time, place, address and guests are handled.
         expect(m.done).toEqual(['datetime', 'location', 'venueaddress', 'headcount']);
         expect(m.now).toEqual(['food']);
         expect(m.now[0]).toBe(m.heroPart);
@@ -223,7 +223,7 @@ for (const theme of ['dark', 'light']) {
         expect(m.sentence, 'the sentence became rows').toBe(false);
         expect(m.vg.rows).toBe(of(m.v)); expect(m.vg.head).toContain(`${of(m.v)} not confirmed`);
         expect(m.hg.rows).toBe(of(m.h)); expect(m.hg.head).toContain(`${of(m.h)} not confirmed`);
-        // Wanda: six vendors still to confirm, and three helpers (six jobs held by three people; owner ruling 12/16/2026, 0b17a9b21; the board 12/23/2026).
+        // Renna: six vendors still to confirm, and three helpers (six jobs held by three people; owner ruling 12/16/2026, 0b17a9b21; the board 12/23/2026).
         expect(m.vg.rows).toBe(6); expect(m.hg.rows).toBe(3);
         await ctx.close();
       });
@@ -285,7 +285,7 @@ for (const theme of ['dark', 'light']) {
       // 768x1024 IS THE ONE SIZE THAT DOES NOT FIT, AND THIS SAYS BY HOW MUCH.
       // With the gaps at their 24px floor, the ask at 40px and Where you stand
       // at its tightest, the fold control still ends ~30px under the bar's top
-      // edge on Wanda (measured 29 dark, 31 light). Where you stand itself fits.
+      // edge on Renna (measured 29 dark, 31 light). Where you stand itself fits.
       // Reported to the owner rather than hidden; the bound stops it growing.
       const over = KNOWN_OVER[`${vp.width}x${vp.height}`] || 0;
       if (over) test.info().annotations.push({ type: 'known overflow', description: `fold control ${Math.round(m.fold - m.barTop)}px under the bar top (owner call)` });
@@ -342,8 +342,8 @@ const wxBoot = async (browser, ev, sky) => {
   await settled(page); await page.waitForTimeout(1200);
   return { ctx, page };
 };
-const WX_EV = { id: 'cust-tall-wx', name: 'Vida’s Friendsgiving', type: 'Friendsgiving', date: dateIn(3), startTime: '16:00', startTimeSource: 'host',
-  createdAt: new Date(Date.now() - 20 * 864e5).toISOString(), venue: 'Vida’s place', venueCity: 'Oxon Hill', venueState: 'MD', indoorOutdoor: 'indoor',
+const WX_EV = { id: 'cust-tall-wx', name: 'Nessa’s Friendsgiving', type: 'Friendsgiving', date: dateIn(3), startTime: '16:00', startTimeSource: 'host',
+  createdAt: new Date(Date.now() - 20 * 864e5).toISOString(), venue: 'Nessa’s place', venueCity: 'Oxon Hill', venueState: 'MD', indoorOutdoor: 'indoor',
   guestMode: 'count', guestCount: 15, guests: [], vendors: [], budget: [], timeline: [] };
 const SNOW = { pop: 0.6, weather: [{ main: 'Snow', description: 'snow', icon: '13d' }], temp: { min: 25, max: 33 } };
 const floatingWx = (page) => page.evaluate(() => [...document.querySelectorAll('.wxpill')]

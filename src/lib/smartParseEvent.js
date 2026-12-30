@@ -1215,7 +1215,7 @@ export function parseSmartEventText(text, opts = {}) {
   // So: scan the comma-separated segments for a City, ST pair anywhere in the
   // text. This invents NOTHING — every candidate goes through the same strict
   // parseVenueLocation gate, which requires a real state and refuses digits, so
-  // "Linda Stewart, 10 of us" and "Vida Haynes, 10 people" are rejected on the
+  // "Linda Stewart, 10 of us" and "Nessa Ostby, 10 people" are rejected on the
   // way past. Runs only when the prepositional forms found nothing.
   const locLoose = locSaid || (() => {
     const re = /([A-Z][\w.'’-]*(?:\s+[A-Z][\w.'’-]*){0,3})\s*,\s*([A-Za-z][\w.'’-]*(?:\s+[A-Za-z][\w.'’-]*){0,3})/g;

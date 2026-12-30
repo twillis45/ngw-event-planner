@@ -1,5 +1,5 @@
 // ─── CONTACT AND WEBSITE FOR EVERY NAMED BUSINESS (owner 12/13/2026: "contact website information for any referenced org company") ───
-// Only what the host stored, plus an airline's own site for the eight airlines the flights card offers. Nothing is looked up or
+// Only what the host stored, plus an airline's own site for the seven airlines the flights card offers. Nothing is looked up or
 // guessed, a phone number is never invented, and only http(s) addresses become links.
 import { contactLinks, airlineSite } from '../contactLinks';
 
@@ -25,10 +25,11 @@ test('a malformed email or an empty record gives nothing', () => {
   expect(contactLinks(null)).toEqual([]);
   expect(contactLinks({})).toEqual([]);
 });
-test('the eight airlines on the flights card have their own site; any other name has none', () => {
+test('the seven airlines on the flights card have their own site; any other name has none', () => {
   expect(airlineSite('Delta')).toEqual({ kind: 'website', label: 'delta.com', href: 'https://www.delta.com' });
   expect(airlineSite('alaska')).toMatchObject({ label: 'alaskaair.com' });
-  for (const a of ['American', 'United', 'Southwest', 'JetBlue', 'Spirit', 'Frontier']) expect(airlineSite(a)).toBeTruthy();
+  for (const a of ['American', 'United', 'Southwest', 'JetBlue', 'Frontier']) expect(airlineSite(a)).toBeTruthy();
+  expect(airlineSite('Spirit')).toBeNull();   // ceased operations 5/2/2026
   expect(airlineSite('Another airline')).toBeNull();
   expect(airlineSite('')).toBeNull();
 });
