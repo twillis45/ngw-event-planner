@@ -30225,8 +30225,9 @@ export default function HostShellV2() {
               // an overage (safe cuts / tradeoffs / protected), never invented $.
               let recovery = null;
               try { recovery = buildBudgetRecoveryPlan(event, foodPP.priceFactor); } catch { recovery = null; }
+              const mf = moneyFigures(money);
               const overNow = !!(recovery && recovery.status === 'recovery_available');
-              const cutWays = withPickedWays(((recovery && recovery.suggestions) || []).slice(0, 4).map((s, i) => ({ ...s, id: s.id || 'cut-' + i })), myWayPicks, event.foodSkip, 4);
+              const cutWays = withPickedWays(((recovery && recovery.suggestions) || []).slice(0, 4).map((s, i) => ({ ...s, id: s.id || 'cut-' + i })), myWayPicks, event.foodSkip, 4, mf.planned);
               let swapPick = null;
               try { swapPick = recovery && recovery.status === 'recovery_available' ? pickDroppableBudgetRow(event, foodPP.priceFactor) : null; } catch { swapPick = null; }
               // ONE BASIS: EXPECTED (owner ruling 11/22/2026, audit 2 D-03): the
@@ -30234,7 +30235,6 @@ export default function HostShellV2() {
               // Each money number has one name and one value (lib/moneyFigures,
               // cause 3; budget audit A–E): the star is the ROOM in the budget,
               // by its kind, and the parts below add up to what it is measured on.
-              const mf = moneyFigures(money);
               const left = mf.headroom;
               // One opener for the payment form; the depth look sets it under the cost list (owner 12/11 "update the old style too").
               const startPay = () => { const planCat = hostRows.find(c => c.source === 'estimate' && !['Lodging', 'Crab order'].includes(c.label)); setPaymentEntry({ eventId: event.id, rowId: manualRows[0] ? manualRows[0].id : planCat ? 'est:' + planCat.label : 'new', category: '', amount: '', error: '' }); };
@@ -30656,8 +30656,8 @@ export default function HostShellV2() {
                   {(overNow || (neuMode && cutWays.length > 0)) && (
                     <div style={{ marginTop: 'var(--sp-3)' }}>
                       <div className="shelf-label" style={{ margin: '0 0 var(--sp-1)', color: 'var(--warn)' }}>{neuMode ? 'Find a way back under' : 'A way back under'}</div>
-                      {recovery.headline && <p className="grounding" style={{ margin: '0 0 6px' }}>{recovery.headline}</p>}
-                      {neuMode && <CutRows suggestions={cutWays} over={Number(recovery.overBudgetAmount) || 0}
+                      {recovery && recovery.headline && <p className="grounding" style={{ margin: '0 0 6px' }}>{recovery.headline}</p>}
+                      {neuMode && <CutRows suggestions={cutWays} over={Number(recovery && recovery.overBudgetAmount) || 0}
                         skipped={event.foodSkip} onPick={pickWay}
                         renderGo={(s) => (s.route ? <button type="button" className="mini neu-cut-go" onClick={() => openWay(s)}>{ctaLabelFor(s.actionLabel, s.route, event)}</button> : null)} />}
                       {!neuMode && (recovery.suggestions || []).slice(0, 4).map((s, i) => (

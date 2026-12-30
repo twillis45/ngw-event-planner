@@ -340,7 +340,7 @@ function MoneyWell({ mf, rows, owed, a, foot = null, event = null }) {
   const offered = over && rec && rec.status === 'recovery_available' && Array.isArray(rec.suggestions)
     ? rec.suggestions.filter((c) => c && (c.estimatedSavings > 0 || String(c.id || '').startsWith('vendor-talk-'))) : [];
   // A picked way stays on screen though the plan no longer offers it (owner 12/29 "skip it with undo").
-  const ways = withPickedWays(offered, a.wayPicks, event.foodSkip, 3);
+  const ways = withPickedWays(offered, a.wayPicks, event.foodSkip, 3, mf.planned);
   // MN11 (canvas): a way that is a list line is a key you pick (it skips that line; again brings it back); any other opens its own place.
   const isOn = (c) => !!(c.skipId && (event.foodSkip || {})[c.skipId]);
   const picks = ways.filter(isOn);
@@ -349,14 +349,16 @@ function MoneyWell({ mf, rows, owed, a, foot = null, event = null }) {
   const wayGo = (c) => { const r = c.route || {}; if (r.vendorId && a.openVendor) return a.openVendor(r.vendorId); return a.openWay(c); };
   const pickWay = (c, i) => (c.skipId ? a.pickWay(c, i) : wayGo(c));
   const anyPick = ways.some((c) => c.skipId);
-  const tally = <p className="neu-wq-tally" data-money-tally aria-live="polite">{picks.length ? 'Picked: −' + formatMoney(savedBy) + ' · ' + (over ? 'still ' + formatMoney(overBy) + ' over' : 'back under your budget') : 'Pick what to trim — the tally shows what is still over.'}</p>;
+  const tally = <p className="neu-wq-tally" data-money-tally aria-live="polite">{picks.length ? 'Picked: −' + formatMoney(savedBy) + ' · ' + (over ? 'still ' + formatMoney(overBy) + ' over' : 'back under your budget') : 'Pick what to skip. You’ll see what’s still over.'}</p>;
   // Both layouts' key, the words' wrapper aside.
   const wayKey = (c, i, words) => (
     <li key={c.id}>
       <button type="button" className="neu-wq-way" data-pick-many={c.skipId ? '' : undefined} onClick={() => pickWay(c, i)} data-way={c.id} title={c.label + (c.why ? ' — ' + c.why : '')} aria-pressed={c.skipId ? isOn(c) : undefined}>
-        <i className="neu-wq-wled" aria-hidden="true" />
+        {/* a key that picks wears the light; one that opens a page wears the page's arrow (review 12/29) */}
+        {c.skipId ? <i className="neu-wq-wled" aria-hidden="true" /> : null}
         <span className="neu-wq-wt">{words}<small>{c.why}</small></span>
         <b>{c.estimatedSavings > 0 ? '−' + formatMoney(Math.round(c.estimatedSavings)) : ''}</b>
+        {c.skipId ? null : chevron}
       </button>
     </li>
   );

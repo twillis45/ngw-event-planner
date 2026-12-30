@@ -96,7 +96,7 @@ export function CutRows({ suggestions, over, skipped, onPick, renderGo }) {
           {'Picked: −' + fmt(total)} · {over > 0 ? `still about ${fmt(left)} over` : 'back under'}
         </p>
       ) : null}
-      <p className="neu-cut-note">Savings are estimates from your plan.</p>
+      <p className="neu-cut-note">Savings are estimates from your plan.{suggestions.some((s) => s.skipId) ? ' Skipping an item takes it off your list. Tap it again to bring it back.' : ''}</p>
     </div>
   );
 }

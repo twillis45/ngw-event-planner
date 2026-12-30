@@ -188,6 +188,10 @@
   /* in the narrow column the figure sits under the name, so the name keeps the whole width and no word is split */
   [data-neu][data-neu] .neu-wq-wayscol .neu-wq-way{ display:grid; grid-template-columns:auto minmax(0, 1fr); align-items:center; column-gap:var(--neu-sp-gapTight); row-gap:var(--neu-sp-gapRow); padding:var(--neu-sp-gap); min-height:var(--neu-sz-tapMin); }
   [data-neu][data-neu] .neu-wq-wayscol .neu-wq-way > b{ grid-column:2; justify-self:start; }
+  /* a key that opens a page has no light: its words take the light's place and the arrow ends the key */
+  [data-neu][data-neu] .neu-wq-wayscol .neu-wq-way:not([aria-pressed]){ grid-template-columns:minmax(0, 1fr) auto; }
+  [data-neu][data-neu] .neu-wq-wayscol .neu-wq-way:not([aria-pressed]) > b{ grid-column:1; }
+  [data-neu][data-neu] .neu-wq-wayscol .neu-wq-way:not([aria-pressed]) > .neu-wr-chev{ grid-column:2; grid-row:1 / span 2; }
   [data-neu][data-neu] .neu-wq-wayscol .neu-wq-wt{ overflow-wrap:break-word; }
   /* the whole name, on as many lines as it takes: never an ellipsis (owner 12/26/2026, "Go with all five") */
   [data-neu][data-neu] .neu-wq-wayscol .neu-wq-wn{ display:block; }

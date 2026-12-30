@@ -55,8 +55,10 @@ const COMMITTED_VENDOR = (v) => vendorIsCommitted(v)
 const skipOf = (i) => (countsOnList(i) && !i.added ? { skipId: i.id } : {});
 
 // The ways a surface shows: a pick that is still skipped keeps its place (the plan
-// no longer offers it), the plan's own fill what is left of `limit`.
-export function withPickedWays(fresh, picks, foodSkip, limit) {
+// no longer offers it), the plan's own fill what is left of `limit`. With no budget
+// there is nothing to get back under, so none.
+export function withPickedWays(fresh, picks, foodSkip, limit, budget) {
+  if (!(Number(budget) > 0)) return [];
   const pinned = (picks || []).filter((p) => foodSkip && foodSkip[p.skipId]).sort((a, b) => a.at - b.at);
   const out = fresh.filter((c) => !pinned.some((p) => p.id === c.id)).slice(0, Math.max(0, limit - pinned.length));
   pinned.forEach((p) => out.splice(Math.min(p.at, out.length), 0, p));
@@ -162,8 +164,10 @@ export function buildBudgetRecoveryPlan(event, priceFactor) {
         id: `supply-${i.id}`,
         ...skipOf(i),
         class: 'safe_cut',
-        label: `Trim "${i.short || i.item || i.id}" from the supplies run`,
-        why: 'Not bought yet and fully in your hands — a smaller run changes nothing already committed.',
+        // A way that skips takes the whole line off, so it says the list's word (review 12/29).
+        ...(skipOf(i).skipId
+          ? { label: `Skip "${i.short || i.item || i.id}"`, why: 'Not bought yet. It comes off your list and out of the total.' }
+          : { label: `Trim "${i.short || i.item || i.id}" from the supplies run`, why: 'Not bought yet and fully in your hands — a smaller run changes nothing already committed.' }),
         estimatedSavings: i.saving,
         savingsConfidence: 'estimate-range',
         source: 'playbookFoodPlan (unbought supplies line)',
@@ -194,10 +198,13 @@ export function buildBudgetRecoveryPlan(event, priceFactor) {
         id: `food-${i.id}`,
         ...skipOf(i),
         class: 'tradeoff',
-        label: `Trim or swap "${i.short || i.item || i.id}" on the menu`,
-        why: boughtCount > 0
-          ? `Not bought yet. The menu already has ${boughtCount} item${boughtCount === 1 ? '' : 's'} covered — fewer options is the tradeoff, not an empty table.`
-          : 'Not bought yet. Trimming food thins the menu — a real tradeoff for your guests, so weigh it before skipping for now.',
+        ...(skipOf(i).skipId
+          ? { label: `Skip "${i.short || i.item || i.id}"`, why: boughtCount > 0
+            ? `Not bought yet. One less thing on the menu; ${boughtCount} other ${boughtCount === 1 ? 'item is' : 'items are'} already bought.`
+            : 'Not bought yet. One less thing on the menu, so weigh it first.' }
+          : { label: `Trim or swap "${i.short || i.item || i.id}" on the menu`, why: boughtCount > 0
+            ? `Not bought yet. The menu already has ${boughtCount} item${boughtCount === 1 ? '' : 's'} covered — fewer options is the tradeoff, not an empty table.`
+            : 'Not bought yet. Trimming food thins the menu — a real tradeoff for your guests, so weigh it before skipping for now.' }),
         estimatedSavings: i.saving,
         savingsConfidence: 'estimate-range',
         source: 'playbookFoodPlan (unbought line)',
