@@ -61,7 +61,7 @@ export function guestOptions(guests) {
 }
 
 export default function BringerPicker({ guests, extra, value, onChange, onCommit, onCancel, id, label, autoFocus = false, placeholder = 'A name, as you were told it', style,
-  className, fieldStyle, noneLabel = 'Not named yet', otherLabel = 'Someone not on the list…', pickLabel = 'Pick from the guest list', textLabel, groups, hints, byId = false, guestId, onGuestId }) {
+  className, fieldStyle, noneLabel = 'Not named yet', otherLabel = 'Someone not on the list…', pickLabel = 'Pick from the guest list', textLabel, groups, hints, byId = false, guestId, onGuestId, helpingIds }) {
   // byId (the helper form): each guest is their own option, valued by id, and `onGuestId` reports which guest was picked (null for a
   // name that is not a guest). Bringing leaves it off and is unchanged.
   const grouped = bringerGroups(guests, extra);
@@ -103,7 +103,7 @@ export default function BringerPicker({ guests, extra, value, onChange, onCommit
       onChange={(e) => {
         const next = e.target.value;
         if (next === OTHER) { toOther.current = true; setTyping(true); onChange(''); if (onGuestId) onGuestId(null); return; }
-        if (byId && next.startsWith('g:')) { const o = gopts.find((x) => 'g:' + x.id === next); onChange(o ? o.name : ''); if (onGuestId) onGuestId(o ? o.id : null); return; }
+        if (byId && next.startsWith('g:')) { const o = gopts.find((x) => 'g:' + x.id === next); onChange(o ? o.name : ''); if (onGuestId) onGuestId(o ? o.id : null); if (onCommit) onCommit(o ? o.name : '', o ? o.id : null); return; }
         if (onGuestId) onGuestId(null);
         onChange(next);
         if (onCommit) onCommit(next);
@@ -111,10 +111,14 @@ export default function BringerPicker({ guests, extra, value, onChange, onCommit
       onBlur={() => { if (!toOther.current && onCommit) onCommit(current); }}
       onKeyDown={(e) => { if (e.key === 'Escape' && onCancel) onCancel(); }}>
       <option value="">{noneLabel}</option>
-      {groups
-        ? [[groups.guests, byId ? gopts : grouped.guests, byId ? gopt : opt], [groups.extra, grouped.extra, opt]].filter(([, l]) => l.length).map(([head, l, f]) => (
-          <optgroup key={head} label={head}>{l.map(f)}</optgroup>))
-        : names.map(opt)}
+      {groups && helpingIds
+        // "Who's got it" (owner approved 12/28): the people already helping come first, guests among them, then the other guests.
+        ? [[groups.extra, [...gopts.filter((o) => helpingIds.includes(String(o.id))).map(gopt), ...grouped.extra.map(opt)]], [groups.guests, gopts.filter((o) => !helpingIds.includes(String(o.id))).map(gopt)]]
+          .filter(([, l]) => l.length).map(([head, l]) => <optgroup key={head} label={head}>{l}</optgroup>)
+        : groups
+          ? [[groups.guests, byId ? gopts : grouped.guests, byId ? gopt : opt], [groups.extra, grouped.extra, opt]].filter(([, l]) => l.length).map(([head, l, f]) => (
+            <optgroup key={head} label={head}>{l.map(f)}</optgroup>))
+          : names.map(opt)}
       <option value={OTHER}>{otherLabel}</option>
     </select>
   );

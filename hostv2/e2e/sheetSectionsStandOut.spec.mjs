@@ -3,7 +3,7 @@
 // 390px before: section titles 11.5px under 15–16px rows, 38px above a title
 // against 33px between rows (16px on Guests), no divider; and row totals broke
 // at the edge ("$8–" / "$12", "still need" / "8").
-import { test, expect, settled, sheetSettled, dateIn, openSectionByName, openPartMore, openMoneySheet, withGuestsOld } from './fixtures.mjs';
+import { test, expect, settled, sheetSettled, dateIn, openSectionByName, openMoneySheet, withGuestsOld } from './fixtures.mjs';
 
 const seed = (page) => page.addInitScript((e) => {
   if (sessionStorage.getItem('seeded')) return;
@@ -31,7 +31,6 @@ const open = async (page, name) => {
   // Space and Money are part pages (flip triage C3): the sheet these rules
   // measure is their ⋯ "Everything on one page", one tap down. No-ops under
   // ?parts=old, where the door opened the sheet.
-  if (name === 'Space, seats') await openPartMore(page, 'space', 'Everything on one page');
   if (name === 'Your money') await openMoneySheet(page);
   await sheetSettled(page);
   await settled(page);
@@ -62,7 +61,8 @@ const titles = (page) => page.evaluate(() => {
   return out;
 });
 
-for (const name of ['Space, seats', 'Guests', 'Your money']) {
+// Removed: ruled, row-sized section titles for 'Space & seats'; obsolete per HELPERS-proposed.png (owner approved 12/29 EST).
+for (const name of ['Guests', 'Your money']) {
   test(`${name}: every section title is row-sized, ruled, with a real gap above it`, async ({ page }) => {
     await open(page, name);
     const heads = await titles(page);
@@ -75,11 +75,11 @@ for (const name of ['Space, seats', 'Guests', 'Your money']) {
   });
 }
 
-test('What to bring: every total stays on one line', async ({ page }) => {
-  await open(page, 'Space, seats');
-  const broken = await page.evaluate(() => [...document.querySelectorAll('.sheet .fstat-v')]
+test('Gear: every price and word at the end of a row stays on one line', async ({ page }) => {
+  await open(page, 'Gear');
+  await expect(page.locator('[data-view="space"] [data-gear]').first()).toBeVisible();
+  const broken = await page.evaluate(() => [...document.querySelectorAll('[data-view="space"] .hp-row .val')]
     .filter((v) => v.getBoundingClientRect().height)
-    // two lines never overlap vertically; the value's chevron icon sits a few px off the text's top, in the same line, so a different top is not a second line
     .filter((v) => { const r = document.createRange(); r.selectNodeContents(v); const rs = [...r.getClientRects()]; return rs.some((x) => rs.some((y) => x.top >= y.bottom - 1)); })
     .map((v) => v.textContent.trim()));
   expect(broken).toEqual([]);

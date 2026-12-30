@@ -87,7 +87,7 @@ for (const shell of ['new', 'old']) {
       await expect(sheet.locator('[data-food-section="list"]')).toBeVisible();
       // Back out to the board: the list's Back is the Food page (part pages,
       // the default since #417), whose Back is the board.
-      const layers = page.locator('.sheet[role="dialog"]:visible, [data-parts-kit]:visible');
+      const layers = page.locator('.sheet[role="dialog"]:visible, [data-parts-kit]:visible, [data-view="space"]:visible');
       for (let i = 0; i < 4 && await layers.count(); i++) {
         await page.keyboard.press('Escape');
         await page.waitForTimeout(400);
@@ -100,7 +100,7 @@ for (const shell of ['new', 'old']) {
         await rentals.click();
         // Its own place: the Space part page (part pages are the default
         // since #417), or the Space sheet under ?parts=old.
-        await expect(page.locator('[data-parts-kit="space"]:visible, .sheet[role="dialog"]:has(#sheet-title:text-is("Space, seats & helpers"))').first()).toBeVisible();
+        await expect(page.locator('[data-view="space"]:visible').first()).toBeVisible();
       }
     });
   });

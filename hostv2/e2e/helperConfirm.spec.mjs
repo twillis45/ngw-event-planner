@@ -7,7 +7,7 @@
 // and left this surface inert, which just moved the dead end: this panel is
 // where a host READS who owes what, and it was the one place they could not
 // act on it.
-import { test, expect, settled, sheetSettled, openSectionByName } from './fixtures.mjs';
+import { test, expect, settled, openSectionByName } from './fixtures.mjs';
 
 const boot = async (page) => {
   await page.addInitScript(() => {
@@ -20,17 +20,10 @@ const boot = async (page) => {
   await settled(page);
 };
 
-// The helpers panel. On the Space part page (the default since 12/1/2026) each
-// helper is a row that opens the sheet's own helper section, one tap down, and
-// the chip is there. The old part page (?parts=old) opened on that section.
+// The helpers panel is the Helpers screen (owner approved 12/28/2026).
 const openHelpers = async (page) => {
-  await openSectionByName(page, 'Space, seats');
+  await openSectionByName(page, 'Helpers');
   await settled(page);
-  const kit = page.locator('[data-parts-kit]');
-  if (await kit.count()) {
-    await kit.locator('[data-part-rows="helpers"] [data-row^="helper-"]').first().click();
-    await sheetSettled(page);
-  }
 };
 
 // Give someone a job, so the panel has something to show. Assigning is the
@@ -51,10 +44,26 @@ const assignSomething = async (page) => {
   return who;
 };
 
-// UPDATED 12/18/2026 (Space sheet "People and things"): the sheet's helper chips (".helper-confirm", "Not confirmed" -> "Confirmed") are now a row in
-// Waiting on with one key, "They confirmed", that writes helperConfirmed through the same writer; a confirmed helper moves to Done, where Undo reopens it.
-const waitKey = (page) => page.locator('.sheet').last().locator('[data-wait-row="helper"] button.nsp-key').first();
-const doneRow = (page) => page.locator('.sheet').last().locator('[data-wait-done]');
+// UPDATED 12/28/2026 (owner approved): a helper is a row on Helpers; opening it gives the switch Not confirmed / Confirmed, which writes
+// helperConfirmed through the same writer. A confirmed helper stands in the Confirmed group, and the switch takes it back.
+const personRow = (page, list, who) => page.locator('[data-hp-list="' + list + '"] [data-hp-person]').filter({ hasText: who }).first();
+const openPerson = async (page, list, who) => {
+  const row = personRow(page, list, who);
+  await expect(row, 'the helpers screen shows no ' + list + ' row for them').toBeVisible();
+  if (!(await page.locator('[data-hp-detail]').count()) || page.viewportSize().width >= 601) await row.click();
+  await expect(page.locator('[data-hp-detail]')).toBeVisible();
+};
+// Confirming the last one finishes Helpers, so she moves on (owner 12/5/2026: a finished section goes to the next).
+const movedOnAndBack = async (page) => {
+  await expect(page.getByText('Helpers is done.').first()).toBeVisible();
+  await openHelpers(page);
+};
+const confirm = async (page, who) => {
+  await openPerson(page, 'waiting', who);
+  await page.locator('[data-hp-set="yes"]').click();
+  await settled(page);
+  await movedOnAndBack(page);
+};
 
 test('a helper row can be confirmed from the panel that shows it', async ({ page }) => {
   await boot(page);
@@ -63,19 +72,17 @@ test('a helper row can be confirmed from the panel that shows it', async ({ page
 
   await openHelpers(page);
 
-  const key = waitKey(page);
-  await expect(key, 'the helpers panel shows no confirmable row').toBeVisible();
+  // PREMISE: they start unconfirmed. Without this the toggle assertion could pass on a row that was already confirmed and never moved.
+  await openPerson(page, 'waiting', who);
+  await expect(page.locator('[data-hp-set="no"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('[data-hp-set="yes"]')).toHaveText('Confirmed');
+  // the control says what it does and about whom
+  await expect(page.locator('[data-hp-detail] [role="group"]')).toHaveAttribute('aria-label', new RegExp('^Has ' + who.split(/\s+/)[0].replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ' confirmed\\?$', 'i'));
 
-  // PREMISE: it starts unconfirmed (it is in Waiting on). Without this the toggle assertion could
-  // pass on a row that was already confirmed and never moved.
-  await expect(key).toHaveText('They confirmed');
-  const name = await key.getAttribute('aria-label');
-  expect(name, 'the control does not say what it does or to whom').toMatch(/confirmed/i);
-  expect(name).toMatch(new RegExp(who.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'));
-
-  await key.click();
+  await page.locator('[data-hp-set="yes"]').click();
   await settled(page);
-  await expect(doneRow(page)).toContainText('1 confirmed');
+  await movedOnAndBack(page);
+  await expect(page.locator('[data-hp-list="confirmed"] [data-hp-person]')).toHaveCount(1);
 });
 
 test('and unconfirmed again — a promise can be withdrawn', async ({ page }) => {
@@ -86,14 +93,13 @@ test('and unconfirmed again — a promise can be withdrawn', async ({ page }) =>
   if (!who) test.skip(true, 'no assignable people');
   await openHelpers(page);
 
-  await waitKey(page).click();
-  await settled(page);
-  await expect(doneRow(page)).toContainText('1 confirmed');
+  await confirm(page, who);
+  await expect(page.locator('[data-hp-list="confirmed"] [data-hp-person]')).toHaveCount(1);
 
-  await doneRow(page).click();
-  await page.locator('.sheet').last().getByRole('button', { name: /^Reopen: / }).click();
+  await page.locator('[data-hp-set="no"]').click();
   await settled(page);
-  await expect(waitKey(page)).toHaveText('They confirmed');
+  await expect(personRow(page, 'waiting', who)).toBeVisible();
+  await expect(page.locator('[data-hp-set="no"]')).toHaveAttribute('aria-pressed', 'true');
 });
 
 test('the confirmation survives a reload — it is event state', async ({ page }) => {
@@ -101,11 +107,10 @@ test('the confirmation survives a reload — it is event state', async ({ page }
   const who = await assignSomething(page);
   if (!who) test.skip(true, 'no assignable people');
   await openHelpers(page);
-  await waitKey(page).click();
-  await settled(page);
+  await confirm(page, who);
 
   await page.reload();
   await settled(page);
   await openHelpers(page);
-  await expect(doneRow(page)).toContainText('1 confirmed');
+  await expect(page.locator('[data-hp-list="confirmed"] [data-hp-person]')).toHaveCount(1);
 });

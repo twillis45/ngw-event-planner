@@ -41,20 +41,21 @@ describe('two-pane flows B in the depth look', () => {
     expect(JSX).not.toMatch(/\p{Extended_Pictographic}/u);
     const glyphs = read('glyphs.jsx');
     for (const name of [...JSX.matchAll(/name="([a-z]+)"/g)].map((m) => m[1])) expect(glyphs, 'glyph ' + name).toMatch(new RegExp('\\b' + name + ':'));
-    for (const name of ['plus', 'star', 'more', 'chevron']) expect(JSX, name).toContain('name="' + name + '"');
+    for (const name of ['star', 'more', 'chevron']) expect(JSX, name).toContain('name="' + name + '"');
   });
   it('every screen is a module-level component, so a tap never remounts the pane it is in', () => {
-    for (const fn of ['BxFrame', 'BxPane', 'BxHead', 'BxMore', 'BxRow', 'BxLit', 'RiskCard', 'NeuBxRisks', 'Puck', 'Floor', 'NeuBxSeats', 'Face', 'NeuBxSpace', 'NeuBxVenue']) expect(JSX).toMatch(new RegExp('^(?:export )?function ' + fn + '\\(', 'm'));
+    for (const fn of ['BxFrame', 'BxPane', 'BxHead', 'BxMore', 'BxRow', 'BxLit', 'RiskCard', 'NeuBxRisks', 'Puck', 'Floor', 'NeuBxSeats', 'NeuBxVenue']) expect(JSX).toMatch(new RegExp('^(?:export )?function ' + fn + '\\(', 'm'));
     const inner = JSX.split('\n').filter((l) => /^\s+(?:const|let)\s+[A-Z]\w*\s*=\s*\(?[^=]*=>\s*\(?\s*</.test(l));
     expect(inner, 'a component defined inside a render').toEqual([]);
   });
   it('each page reaches its two-pane only through the wide-screen hook, and never without ?neu=1', () => {
     expect(JSX).toMatch(/neuIsOn\(\) && window\.matchMedia\(BX_QUERY\)\.matches/);
-    for (const [f, comp] of [['RisksPartPage.jsx', 'NeuBxRisks'], ['SeatingPartPage.jsx', 'NeuBxSeats'], ['SpacePartPage.jsx', 'NeuBxSpace'], ['NeuVenuePage.jsx', 'NeuBxVenue']]) {
+    for (const [f, comp] of [['RisksPartPage.jsx', 'NeuBxRisks'], ['SeatingPartPage.jsx', 'NeuBxSeats'], ['NeuVenuePage.jsx', 'NeuBxVenue']]) {
       const src = read(f);
       expect(src, f).toContain('useBxWide()');
       expect(src, f).toMatch(new RegExp('bx\\b[^\\n]*' + comp));
     }
+    expect(read('SpacePartPage.jsx')).toContain('data-neu-gear-pair');
     expect(read('HostShellV2.jsx')).toMatch(/!\(bxWide && partOf\(sheet\.from\) === 'risks'\)/);
   });
   it('the spec is registered as self-pinned (its own viewports)', () => {

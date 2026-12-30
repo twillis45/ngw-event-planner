@@ -17,10 +17,10 @@ const T = {
   'budget': ['button[aria-label^="Budget $"]', 'input[aria-label*="budget" i]'],
   'stage:after:album': ['[aria-label="Photo album link"]'],
   'meaning:hashtag': ['[data-event-hashtag] input'],
-  'space:parking': ['[data-place-note-edit] input'],
-  'space:loadIn': ['[data-place-note-edit] input'],
-  'space:contact': ['[data-place-note-edit] input'],
-  'space:rules': ['[data-place-note-edit] input'],
+  'about-place:parking': ['[data-place-note-edit] input'],
+  'about-place:loadIn': ['[data-place-note-edit] input'],
+  'about-place:contact': ['[data-place-note-edit] input'],
+  'about-place:rules': ['[data-place-note-edit] input'],
 };
 export const landingKey = (r) => (r ? r.kind + (r.field && T[r.kind + ':' + r.field] ? ':' + r.field : '') + (r.focus != null && typeof r.focus === 'string' && T[r.kind + ':' + r.focus] ? ':' + r.focus : '') : '');
 export const landingSelectors = (r) => {

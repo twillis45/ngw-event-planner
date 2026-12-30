@@ -194,7 +194,7 @@
     "hostv2/src/GuestAskV2.jsx": 1,
     "hostv2/src/GuestInboxHost.jsx": 4,
     "hostv2/src/GuestPhotosV2.jsx": 1,
-    "hostv2/src/HostShellV2.jsx": 70,
+    "hostv2/src/HostShellV2.jsx": 69,
     "hostv2/src/HostUpdates.jsx": 2,
     "hostv2/src/InviteV2.jsx": 8,
     "hostv2/src/LodgingCockpit.jsx": 15,

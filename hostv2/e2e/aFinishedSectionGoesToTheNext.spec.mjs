@@ -137,7 +137,7 @@ for (const vp of SIZES) {
     });
 
     // VENUE FINISHES ON ANOTHER SECTION'S SHEET (owner, 12/7/2026: "Option A").
-    // Venue's last step, the space and access, is answered on Space, seats &
+    // Venue's last step, the space and access, is answered on Space & seats &
     // helpers ("Check the space"). That sheet belongs to another section, so a
     // record on it keeps the sheet (the Your money ruling) and Venue never moved
     // on. Now closing that sheet, once it finished the page under it, moves her
@@ -149,7 +149,8 @@ for (const vp of SIZES) {
       await page.locator('[data-part-action]').click();
       const sheet = page.locator('.sheet[role="dialog"]').last();
       await expect(sheet).toBeVisible();
-      await sheet.getByRole('button', { name: /^About the place/ }).click();   // Parking & access sits inside this fold now
+      // UPDATED 12/28/2026: that sheet is About the place itself, already open; Parking & access is in it.
+      await expect(sheet.locator('[data-about-place]')).toHaveCount(1);
       await sheet.getByRole('button', { name: 'Add note for Parking & access' }).click();
       await sheet.getByRole('textbox', { name: 'Parking & access' }).fill('Street parking on Oak St; the driveway is for loading.');
       await sheet.getByRole('button', { name: 'Save', exact: true }).click();

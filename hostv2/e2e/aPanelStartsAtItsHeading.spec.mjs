@@ -16,7 +16,7 @@ test.use({ guestsOld: true });
 
 const DOORS = [
   'Venue', 'Guests & invite', 'Food & supplies', 'Your money', 'People you’re hiring',
-  'Space, seats & helpers', 'Who sits where', 'Your checklist', 'Calendar', 'Calls to make',
+  'Gear', 'Who sits where', 'Your checklist', 'Calendar', 'Calls to make',
   'What could go wrong', 'Messages', 'Make it yours', 'You & settings',
 ];
 

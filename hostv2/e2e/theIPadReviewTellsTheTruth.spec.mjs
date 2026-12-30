@@ -9,7 +9,7 @@
 //    whether it is booked. The sidebar was wrong. Now every row with a page
 //    reads that page's own path (partPathFor), and "Your plan · N of M handled"
 //    counts the rows that show a status.
-// 2. People you're hiring, Space, seats & helpers and Who sits where showed no
+// 2. People you're hiring, Space & seats and Who sits where showed no
 //    status at all. The rule now: a row has a status exactly when its page has a
 //    Start to finish (or it is a plan part with no page yet); a tool or a place
 //    (Calendar, Messages, Co-hosts, the pass, settings) has none.
@@ -29,6 +29,7 @@
 // One made-up plan: a watch party for 13 guests, two days out.
 import { PNG } from 'pngjs';
 import { test, expect, settled, dateIn, openSectionByName, openJumpTo, passRow, openShellMenu } from './fixtures.mjs';
+import { openGear } from './spaceSheetFixture.mjs';
 
 const g = (i, extra) => ({ id: 'wg' + i, name: 'Guest ' + (i + 1), email: 'wg' + i + '@example.com', rsvp: 'Yes', ...extra });
 const WATCH = {
@@ -62,7 +63,7 @@ const PAGES = [
   { k: 'food', name: 'Food & supplies', part: 'food' },
   { k: 'budget', name: 'Your money', part: 'money' },
   { k: 'vendors', name: 'People you’re hiring', part: 'vendors' },
-  { k: 'space', name: 'Space, seats & helpers', part: 'space' },
+  // Removed: Space's row status against "Start to finish"; Gear has no such path, item 2 still checks the row has a status (owner approved 12/29 EST).
   { k: 'seating', name: 'Who sits where', part: 'seating' },
 ];
 // Rows that are tools or places: no status.
@@ -182,19 +183,22 @@ test.describe('the iPad review tells the truth', () => {
     }
   });
 
-  test('3 and 4. Space names whole things and says What to bring once', async ({ page }) => {
-    const kit = await openPage(page, 'Space, seats & helpers', 'space');
-    const rows = await kit.locator('[data-part-rows="bring"] .nm').evaluateAll((els) => els.map((el) => (el.firstChild && el.firstChild.textContent) || ''));
-    // PREMISE: the watch party's list is on the page.
+  // UPDATED 12/28/2026 (owner approved): the bring list is Gear's groups. 
+  // Removed: the "What to bring" heading; HELPERS.md problem 3, one of five names for one list (owner approved 12/29 EST).
+  test('3 and 4. Gear names whole things and says Still to get once', async ({ page }) => {
+    const gear = await openGear(page);
+    const rows = await gear.locator('[data-gear-list]:not([data-gear-list="borrowed"]) button.hp-row .nm').evaluateAll((els) => els.map((el) => (el.firstChild && el.firstChild.textContent) || ''));
+    // PREMISE: the watch party's list is on the screen.
     expect(rows.length).toBeGreaterThan(2);
-    expect(rows).toEqual(expect.arrayContaining(['Rent folding chairs', 'Have the second screen']));
+    // UPDATED 12/28/2026: the name is the thing; the verb stands under it (the approved Gear picture).
+    expect(rows).toEqual(expect.arrayContaining(['Folding chairs', 'Second screen']));
+    await expect(gear.locator('button.hp-row', { hasText: 'Folding chairs' }).locator('small')).toHaveText(/^Rent · Need \d+$/);
     for (const r of rows) expect(r, 'a supply name ends on a describing word').not.toMatch(/\b(folding|cocktail|second|extra)$/i);
     for (const r of rows) expect(r).not.toMatch(/^Have these /);
-    await expect(kit.locator('[data-part-hero] .fig')).toHaveText(/^\d+ still to get$|^All covered$/);
-    await expect(kit.locator('[data-part-hero] .lbl')).toHaveCount(0);
-    await expect(kit.locator('[data-part-guide]')).toHaveCount(0);
-    await expect(kit.getByText(/Still to get:/)).toHaveCount(0);
-    await expect(kit.locator('h2.psh', { hasText: 'What to bring' })).toHaveCount(1);
+    await expect(gear.locator('[data-gear-stat="toget"]')).toHaveCount(1);
+    await expect(gear.locator('[data-gear-group="toget"]')).toHaveCount(rows.length ? await gear.locator('[data-gear-list="toget"]').count() : 0);
+    await expect(gear.locator('[data-part-guide]')).toHaveCount(0);
+    await expect(gear.getByText(/Still to get:/)).toHaveCount(0);
   });
 
   test('4. People you’re hiring says "No one hired yet" once', async ({ page }) => {

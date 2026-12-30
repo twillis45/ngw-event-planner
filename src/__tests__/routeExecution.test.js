@@ -163,10 +163,10 @@ describe('every raiseAll route executes routeSheet and lands row-level', () => {
      'helpers', 'vendor-reconfirm', 'day-of'].forEach((id) => {
       expect(surfacesSeen.has(id)).toBe(true);
     });
-    // And the helpers 'space' route (the wave-6 bug) must actually be emitted —
+    // And the helpers route (the wave-6 bug; its own screen since 12/28) must actually be emitted —
     // otherwise the fix at ~2391 is untested by execution.
     const dbRoutes = raiseAll(FIXTURES.find((f) => f.key === 'test-day-before-vendors').ev);
-    expect(dbRoutes.some((r) => String(r.route.focusField || '') === 'space')).toBe(true);
+    expect(dbRoutes.some((r) => String(r.route.focusField || '') === 'helpers')).toBe(true);
   });
 
   test('every emitted route resolves to a real sheet/stage, never a tab-top', () => {
@@ -240,7 +240,7 @@ describe('ROUTESHEET_TABS is bound to the resolver, not hand-mirrored', () => {
 // load-in / contact / rules NOTE — before this branch they fell into the
 // Event-Details→Venue catch (right neighborhood, field dropped). The focus value
 // is the place-row key the shell's inline note editor opens on.
-describe('place-note focusFields land on the space sheet row', () => {
+describe('place-note focusFields land on About the place', () => {
   const CASES = [
     ['parking-notes', 'parking'],
     ['loadin-notes', 'loadIn'],
@@ -248,8 +248,8 @@ describe('place-note focusFields land on the space sheet row', () => {
     ['house-rules', 'rules'],
   ];
   CASES.forEach(([ff, focus]) => {
-    test(`${ff} → space · ${focus}`, () => {
-      expect(resolveRoute({ tab: 'Event Details', focusField: ff })).toEqual({ kind: 'space', focus });
+    test(`${ff} → about-place · ${focus}`, () => {
+      expect(resolveRoute({ tab: 'Event Details', focusField: ff })).toEqual({ kind: 'about-place', focus });
     });
   });
   test('a bare Event Details route still lands on the Venue anchor', () => {

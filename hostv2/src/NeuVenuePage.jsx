@@ -21,6 +21,9 @@ const lightOf = (st) => (st === 'done' ? 'done' : st === 'now' ? 'now' : 'open')
 // A row's state word is the status vocabulary's own (statusLegend STATUS): the light's state, said in words, so color is never the only signal.
 const wordOf = (st) => STATUS[st === 'done' ? 'done' : st === 'now' ? 'next' : 'open'].word;
 
+/** What About the place holds: a trip asks none of the place notes (lib/placeIntelligence). */
+export const aboutPlaceSub = (event) => (/trip/i.test(String((event && event.type) || '')) ? 'Indoors or outside, destination event' : 'Indoors or outside, parking, load-in, rules, travel');
+
 /** The lights under the Back link: one per step of the venue path, the step it is on, and how many are done. */
 /* `said`: the card under the line opens with the line's own words (the rail leaves the line off then; src/neuScreenName.js data-sn-said) */
 export function NeuVenueKick({ steps, label, said }) {
@@ -178,6 +181,8 @@ export default function NeuVenuePage({ event, save, engine, a, common, s, path, 
     return { key: st.k, st: lightOf(st.state), word: wordOf(st.state), t: st.label, sub, go };
   });
   const stayRow = a.stay ? { key: 'stay', st: a.stayName ? 'done' : 'open', word: wordOf(a.stayName ? 'done' : 'open'), t: a.stayLocked ? (trip ? 'Where you are staying — with the Pass' : 'Where everyone stays — with the Pass') : (trip ? 'Where you are staying' : 'Where everyone stays'), sub: a.stayLocked ? undefined : a.stayName || a.stayDoor || undefined, go: a.stay } : null;
+  // ABOUT THE PLACE (GEAR.md, 12/28/2026): always there, place named or not, parked or not; the same editors, in a Venue sheet.
+  const aboutRow = { key: 'about', st: 'open', t: 'About the place', sub: aboutPlaceSub(event), go: () => a.space() };
   const after = (<>
     {body}
     {ask}
@@ -185,6 +190,7 @@ export default function NeuVenuePage({ event, save, engine, a, common, s, path, 
     {rows && s.place.items.length > 0 && vf.display && (ask || !vDone) && cur !== 'address' && !(ask && cur === 'space' && vf.isHome && !trip) ? <NeuVenueChecks items={s.place.items} keys={s.place.keys} go={a.space} /> : null}
     {rows && !ask && vf.isHome && !trip ? <NeuVenueNotes event={event} go={a.space} /> : null}
     {rows && ask && cur === 'booked' ? <NeuDateRows rows={[...stepRows, stayRow]} /> : rows && ask && stayRow ? <NeuDateRows rows={[stayRow]} /> : null}
+    <NeuDateRows rows={[aboutRow]} />
   </>);
   const page = (
     <PartPage {...common} part="venue" sub="" question={null} kicker={<NeuVenueKick steps={kickSteps} label={kickLabel} said />} hero={hero} guide={guide}

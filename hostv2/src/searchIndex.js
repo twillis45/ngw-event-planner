@@ -11,7 +11,8 @@ import { sectionOfPart } from './partPathFor.js';
 // The words a door was found by before search read the tiles (the old hand-typed notes), kept so "spread", "decisions" and "seating"
 // still land where they did. One table, keyed by the door's section, not a second list of places.
 export const DOOR_SYNONYMS = {
-  venue: 'venue place',
+  venue: 'venue place parking load-in indoors outside destination',
+  space: 'space rentals supplies borrowed tables chairs gear',
   food: 'menu shopping drinks supplies rentals the spread',
   lodging: 'where everyone stays',
   budget: 'budget',

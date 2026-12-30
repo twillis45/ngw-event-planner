@@ -379,7 +379,7 @@
    "id": "venue-space",
    "part": "venue",
    "home": "path",
-   "where": "'The space and access' step and 'The space' rows open Space, seats & helpers",
+   "where": "'The space and access' step and 'The space' rows open About the place under Venue",
    "anchor": {
     "file": "src/HostShellV2.jsx",
     "contains": "PLACE_NOTE_FIELD"
@@ -1765,136 +1765,136 @@
    "id": "space-place",
    "part": "space",
    "home": "row",
-   "where": "The place checks: Venue owns them (spec §7); 'The place' row and step open Venue",
+   "where": "The place checks: Venue owns them; its 'About the place' row holds the editors (GEAR.md)",
    "anchor": {
-    "file": "src/HostShellV2.jsx",
-    "contains": "eyebrow=\"The place\""
+    "file": "src/AboutPlace.jsx",
+    "contains": "data-place-row"
    },
    "reach": {
-    "file": "src/SpacePartPage.jsx",
-    "contains": "key: 'place', label: 'The place'"
+    "file": "src/NeuVenuePage.jsx",
+    "contains": "key: 'about'"
    }
   },
   {
    "id": "space-indoors",
    "part": "space",
    "home": "more",
-   "where": "Indoors / Outside / Both and the outdoors guess: ⋯ 'Indoors or outside', one tap down",
+   "where": "Indoors / Outside / Both and the outdoors guess: Venue, About the place",
    "anchor": {
-    "file": "src/HostShellV2.jsx",
-    "contains": "Indoors — no rain backup needed."
+    "file": "src/AboutPlace.jsx",
+    "contains": "data-indoor-outdoor"
    },
    "reach": {
-    "file": "src/SpacePartPage.jsx",
-    "contains": "key: 'indoors'"
+    "file": "src/HostShellV2.jsx",
+    "contains": "kind: 'about-place'"
    }
   },
   {
    "id": "space-destination",
    "part": "space",
    "home": "more",
-   "where": "Destination event: ⋯ 'Destination event', one tap down",
+   "where": "Destination event: Venue, About the place",
    "anchor": {
-    "file": "src/HostShellV2.jsx",
-    "contains": "Destination event <span"
+    "file": "src/AboutPlace.jsx",
+    "contains": "data-space-destination"
    },
    "reach": {
-    "file": "src/SpacePartPage.jsx",
-    "contains": "key: 'destination'"
+    "file": "src/HostShellV2.jsx",
+    "contains": "kind: 'about-place'"
    }
   },
   {
    "id": "space-dates",
    "part": "space",
    "home": "row",
-   "where": "Dates · Change: the Dates row opens the Date & time page",
+   "where": "Dates: the Date & time tile (Gear no longer repeats the row)",
    "anchor": {
-    "file": "src/HostShellV2.jsx",
-    "contains": "aria-label=\"Change the dates in Date & time\""
+    "file": "src/DatePartPage.jsx",
+    "contains": "export default function"
    },
    "reach": {
-    "file": "src/SpacePartPage.jsx",
-    "contains": "key: 'dates'"
+    "file": "src/PartsKitV2.jsx",
+    "contains": "<DatePartPage key={event.id}"
    }
   },
   {
    "id": "space-days",
    "part": "space",
    "home": "row",
-   "where": "Your days (a span of nights): its row",
+   "where": "Your days (a span of nights): its row on Date & time, and its own tile",
    "anchor": {
-    "file": "src/HostShellV2.jsx",
-    "contains": "data-space-days"
+    "file": "src/DatePartPage.jsx",
+    "contains": "label: 'Your days'"
    },
    "reach": {
-    "file": "src/SpacePartPage.jsx",
-    "contains": "key: 'days'"
+    "file": "src/DatePartPage.jsx",
+    "contains": "go: a.days"
    }
   },
   {
    "id": "space-place-notes",
    "part": "space",
    "home": "oneTapDown",
-   "where": "Address, parking, load-in, venue contact and house rules notes: Venue's space rows open the Space sheet's place rows",
+   "where": "Parking, load-in, venue contact and house rules notes: Venue, About the place",
    "anchor": {
-    "file": "src/HostShellV2.jsx",
-    "contains": "aria-label={'Add note for ' + s.label}"
+    "file": "src/AboutPlace.jsx",
+    "contains": "aria-label={'Add note for ' + r.label}"
    },
    "reach": {
     "file": "src/HostShellV2.jsx",
-    "contains": "space: legacy('space')"
+    "contains": "kind: 'about-place'"
    }
   },
   {
    "id": "space-rain",
    "part": "space",
    "home": "row",
-   "where": "The rain row: 'If it rains' opens the rain sheet (backup, notes for guests, helpers and vendors, watch the sky)",
+   "where": "'If it rains' (backup, notes, watch the sky): Venue, About the place",
    "anchor": {
     "file": "src/HostShellV2.jsx",
     "contains": "onClick={() => setSheet({ kind: 'rain' })}"
    },
    "reach": {
-    "file": "src/SpacePartPage.jsx",
-    "contains": "key: 'rain'"
+    "file": "src/AboutPlace.jsx",
+    "contains": "data-about-rain"
    }
   },
   {
    "id": "space-tables",
    "part": "space",
    "home": "row",
-   "where": "Seating basis and tables: Who sits where owns the count; the Tables row and step open it",
+   "where": "Seating basis and tables: Who sits where owns the count; Gear's 'Tables and seats' row opens it",
    "anchor": {
-    "file": "src/HostShellV2.jsx",
-    "contains": "data-seat-check"
+    "file": "src/SeatingPartPage.jsx",
+    "contains": "export default function"
    },
    "reach": {
     "file": "src/SpacePartPage.jsx",
-    "contains": "key: 'tables'"
+    "contains": "data-gear-tables"
    }
   },
   {
    "id": "space-bring",
    "part": "space",
    "home": "row",
-   "where": "What to bring: a row per item with covered / who brings N / $lo–$hi est. / still need N (lib/bringRows)",
+   "where": "Gear items grouped: Someone is bringing it / Still to get / Covered",
    "anchor": {
-    "file": "src/HostShellV2.jsx",
-    "contains": "What to bring</div>"
+    "file": "../src/lib/gear.js",
+    "contains": "export function gearGroups"
    },
    "reach": {
     "file": "src/SpacePartPage.jsx",
-    "contains": "data=\"bring\""
+    "contains": "data-gear-list"
    }
   },
   {
    "id": "space-bring-have",
    "part": "space",
    "home": "oneTapDown",
-   "where": "You have / helper brings: the item's row opens the sheet unfolded on it",
+   "where": "You have / who's got it: the item's own sheet or pane",
    "anchor": {
-    "file": "src/HostShellV2.jsx",
-    "contains": "aria-label={'How many ' + (it.short || it.item) + ' you have'}"
+    "file": "src/SpacePartPage.jsx",
+    "contains": "you have, of "
    },
    "reach": {
     "file": "src/HostShellV2.jsx",
@@ -1905,28 +1905,28 @@
    "id": "space-games",
    "part": "space",
    "home": "oneTapDown",
-   "where": "The game library: the item's row, one tap down",
+   "where": "The game library: inside the game item",
    "anchor": {
-    "file": "src/HostShellV2.jsx",
+    "file": "src/SpacePartPage.jsx",
     "contains": "Add a game you have — e.g. Codenames"
    },
    "reach": {
     "file": "src/SpacePartPage.jsx",
-    "contains": "bringOpen(r.key)"
+    "contains": "data-gear-games"
    }
   },
   {
    "id": "space-rentals",
    "part": "space",
    "home": "oneTapDown",
-   "where": "Find rentals nearby and buy links: the item's row, one tap down",
+   "where": "Find rentals nearby and buy links: inside the item",
    "anchor": {
-    "file": "src/HostShellV2.jsx",
+    "file": "src/SpacePartPage.jsx",
     "contains": "Find rentals nearby"
    },
    "reach": {
     "file": "src/SpacePartPage.jsx",
-    "contains": "bringOpen(r.key)"
+    "contains": "data-gear-links"
    }
   },
   {
@@ -1935,96 +1935,96 @@
    "home": "row",
    "where": "Where the counts come from: the guest count, prices labelled our estimate",
    "anchor": {
-    "file": "src/HostShellV2.jsx",
-    "contains": "est.' : 'still need ' + remaining"
+    "file": "src/SpacePartPage.jsx",
+    "contains": "prices are our estimate"
    },
    "reach": {
     "file": "src/SpacePartPage.jsx",
-    "contains": "prices are our estimate"
+    "contains": "data-bring-source"
    }
   },
   {
    "id": "space-borrowed",
    "part": "space",
    "home": "path",
-   "where": "Borrowed · X of N back, Mark returned, add What / From whom: the Borrowed row and step open the list",
+   "where": "Borrowed: its own group on Gear; It’s back on the item; add from +",
    "anchor": {
-    "file": "src/HostShellV2.jsx",
-    "contains": "Borrowed · {b.back} of {b.total} back"
+    "file": "../src/lib/borrowedList.js",
+    "contains": "export function borrowedList"
    },
    "reach": {
     "file": "src/SpacePartPage.jsx",
-    "contains": "data=\"borrowed\""
+    "contains": "data-borrowed-add"
    }
   },
   {
    "id": "space-helpers",
    "part": "space",
    "home": "row",
-   "where": "Who's helping · N and each job's status",
+   "where": "Who’s helping and each job's status: the Helpers screen",
    "anchor": {
-    "file": "src/HostShellV2.jsx",
-    "contains": "Who’s helping{helpers.length"
+    "file": "src/HelpersPartPage.jsx",
+    "contains": "data-hp-group"
    },
    "reach": {
-    "file": "src/SpacePartPage.jsx",
-    "contains": "data=\"helpers\""
+    "file": "src/HelpersPartPage.jsx",
+    "contains": "data-hp-jobs"
    }
   },
   {
    "id": "space-helper-confirm",
    "part": "space",
    "home": "path",
-   "where": "Confirm a helper: the helpers step's button marks the next one confirmed (the sheet's chip)",
+   "where": "Confirm a bringer: on the person (Helpers) or on the item (Gear)",
    "anchor": {
-    "file": "src/HostShellV2.jsx",
-    "contains": "onClick={() => confirmHelper(h.itemId, h.helperName)}"
+    "file": "src/HelpersPartPage.jsx",
+    "contains": "a.confirmHelpers"
    },
    "reach": {
     "file": "src/SpacePartPage.jsx",
-    "contains": "a.confirmHelper(path.action.itemId, path.action.name)"
+    "contains": "a.confirmHelpers([r.key]"
    }
   },
   {
    "id": "space-helper-add",
    "part": "space",
    "home": "oneTapDown",
-   "where": "Add a helper (a timeline row with an owner): the 'Add a helper' row, one tap down",
+   "where": "Add a helper: Helpers' +",
    "anchor": {
-    "file": "src/HostShellV2.jsx",
-    "contains": "Add this helper"
+    "file": "src/HelpersPartPage.jsx",
+    "contains": "data-hp-add"
    },
    "reach": {
-    "file": "src/SpacePartPage.jsx",
-    "contains": "key: 'add-helper'"
+    "file": "src/HelpersPartPage.jsx",
+    "contains": "setSheet('add')"
    }
   },
   {
    "id": "space-helper-messages",
    "part": "space",
    "home": "more",
-   "where": "Draft helper messages: ⋯",
+   "where": "Draft helper messages: Helpers",
    "anchor": {
     "file": "src/HostShellV2.jsx",
     "contains": "Draft helper messages"
    },
    "reach": {
-    "file": "src/SpacePartPage.jsx",
-    "contains": "key: 'messages'"
+    "file": "src/HelpersPartPage.jsx",
+    "contains": "Draft helper messages"
    }
   },
   {
    "id": "space-decor",
    "part": "space",
    "home": "row",
-   "where": "Decor, cleanup and rentals · on your shopping list (flag only): its row",
+   "where": "Decor, cleanup and rentals (flag only): Gear's ⋯",
    "anchor": {
-    "file": "src/HostShellV2.jsx",
-    "contains": "Decor, cleanup and rentals · on your shopping list"
+    "file": "src/SpacePartPage.jsx",
+    "contains": "Decor, cleanup and rentals"
    },
    "reach": {
     "file": "src/SpacePartPage.jsx",
-    "contains": "key: 'decor'"
+    "contains": "data-gear-decor"
    }
   },
   {
@@ -2033,12 +2033,12 @@
    "home": "row",
    "where": "The empty state",
    "anchor": {
-    "file": "src/HostShellV2.jsx",
+    "file": "src/SpacePartPage.jsx",
     "contains": "Nothing to set up or borrow for this one."
    },
    "reach": {
     "file": "src/SpacePartPage.jsx",
-    "contains": "Nothing to set up or borrow for this one."
+    "contains": "data-space-empty"
    }
   },
   {

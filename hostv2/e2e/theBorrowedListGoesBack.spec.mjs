@@ -1,7 +1,7 @@
 // ─── THE BORROWED LIST GOES BACK (owner pick B, 11/21/2026) ──────────────────
 //
 // Retirement's "Return every borrowed platter, urn, and folding chair…" opens
-// "Borrowed · N of M back" on Space, seats & helpers. What a helper brings on
+// "Borrowed · N of M back" on Space & seats. What a helper brings on
 // What to bring is on it already; Add it (What + From whom) adds the rest;
 // Mark returned records each; "Still to go back" names who is owed what; the
 // row checks off once everything is back.
@@ -34,25 +34,30 @@ test('the return row opens the borrowed list; add, mark returned, and the row ch
   await sheetSettled(page);
   await (await checklistStepAction(page, 'Open the borrowed list')).click();
   await sheetSettled(page);
-  // UPDATED 12/18/2026 (Space sheet "People and things"): the borrowed items are rows in Waiting on, each with its "It's back" key; Add it is
-  // under Set up > Add something borrowed; "Borrowed · N of M back" and the "Still to go back" sentence are replaced by the rows and the Done row.
-  const sheet = partSurface(page);
-  const wait = sheet.locator('[data-space-waiting]');
-  await expect(wait.locator('[data-wait-row="borrowed"]').first()).toBeInViewport();   // the sheet lands on the borrowed rows
-  await expect(wait.locator('[data-wait-row="borrowed"]')).toHaveCount(1);
-  await expect(wait).toContainText('Three platters');
-  await sheet.locator('[data-borrowed-add]').click();
-  const form = sheet.locator('[data-borrowed-form]');
+  // UPDATED 12/28/2026 (owner approved: Gear): the borrowed things are Gear's Borrowed group, each opening to "It’s back"; + adds one; the
+  // row reads Back or Not back. The route opens Gear on the borrowed thing itself.
+  const view = page.locator('[data-view="space"]');
+  const rows = view.locator('[data-gear-list="borrowed"] [data-gear]');
+  const done = async () => { const d = page.locator('.gk-sheet').getByRole('button', { name: 'Done', exact: true }); if (await d.count()) await d.click(); };
+  await expect(page.locator('[data-gear-loan="b1"]'), 'the screen lands on the borrowed thing').toBeVisible();
+  await done();
+  await expect(rows).toHaveCount(1);
+  await expect(rows.first()).toContainText('Three platters');
+  await view.locator('[data-borrowed-add]').click();
+  const form = page.locator('[data-borrowed-form]');
   await form.getByLabel('What was borrowed').fill('Coffee urn');
-  await form.getByLabel('Borrowed from whom').fill('Aunt Rose');
-  await form.getByRole('button', { name: 'Add it' }).click();
-  await expect(wait.locator('[data-wait-row="borrowed"]')).toHaveCount(2);
-  await expect(wait).toContainText('from Aunt Rose');
+  await form.getByLabel('Borrowed from: name').fill('Aunt Rose');
   for (const el of await form.locator('input, button').all()) expect((await el.boundingBox()).height).toBeGreaterThanOrEqual(44);
-  await wait.getByRole('button', { name: 'Mark returned: Three platters' }).click();
-  await wait.getByRole('button', { name: 'Mark returned: Coffee urn' }).click();
-  await expect(wait.locator('[data-wait-row="borrowed"]')).toHaveCount(0);
-  await expect(sheet.locator('[data-wait-done]')).toContainText('2 back');
+  await form.getByRole('button', { name: 'Add it' }).click();
+  await expect(rows).toHaveCount(2);
+  await expect(view.locator('[data-gear-list="borrowed"]')).toContainText('from Aunt Rose');
+  for (const what of ['Three platters', 'Coffee urn']) {
+    await rows.filter({ hasText: what }).click();
+    await page.locator('[data-gear-key="back"]').click();
+    await done();
+  }
+  await expect(rows.filter({ hasText: 'Not back' })).toHaveCount(0);
+  await expect(rows.filter({ hasText: 'Back' })).toHaveCount(2);
   await expect.poll(async () => (await stored(page)).borrowed.map((b) => [b.what, b.from, b.returned]))
     .toEqual([['Three platters', 'Grandma June', true], ['Coffee urn', 'Aunt Rose', true]]);
   await openSectionByName(page, 'Your checklist');

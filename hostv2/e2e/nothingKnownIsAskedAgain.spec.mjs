@@ -14,6 +14,7 @@
 // Jest twins: src/lib/__tests__/nothingKnownIsAskedAgain.test.js and
 // whatSheSaidIsWrittenDown.test.js.
 import { test, expect, settled, sheetSettled, openSectionByName, openAllPhases, partSurface, partTitle } from './fixtures.mjs';
+import { openAboutPlace } from './spaceSheetFixture.mjs';
 
 const create = async (page, sentence) => {
   await page.addInitScript(() => { if (!sessionStorage.getItem('fresh')) { try { localStorage.clear(); } catch { /* private */ } sessionStorage.setItem('fresh', '1'); } });
@@ -113,12 +114,11 @@ test('a gender reveal in our backyard is outside, not indoors', async ({ page })
   expect(c.settled).not.toMatch(/Indoor \(home or rented room\)/);
 });
 
-test('the reunion’s indoor/outdoor call reads the Space sheet’s answer', async ({ page }) => {
+test('the reunion’s indoor/outdoor call reads the About the place answer', async ({ page }) => {
   test.setTimeout(120000);
   await create(page, 'Family reunion on Saturday July 17, 2027 for 60 guests');
-  await openSectionByName(page, 'Space, seats');
-  await onePage(page, 'space', 'indoors', 'Space, seats & helpers');   // ⋯ > "Indoors or outside"
-  await partSurface(page).locator('[data-indoor-outdoor="outdoor"]').first().click();
+  const about = await openAboutPlace(page);   // UPDATED 12/28/2026: "Indoors or outside" is in Venue → About the place
+  await about.locator('[data-indoor-outdoor="outdoor"]').first().click();
   await page.waitForTimeout(400);
   const c = await calls(page);
   expect(c.asks).not.toMatch(/Indoor or outdoor/i);

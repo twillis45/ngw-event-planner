@@ -243,10 +243,10 @@ export function railMonths(items, today, eventDate) {
 }
 /** A section's one-word key label (canvas YP1: "Food", "Hiring", "Seats"). The full label stays the key's name for
  *  screen readers; this is only what fits on a square key. Unknown labels keep their first part.
- *  "Space & helpers", not "Space" (owner 12/10: "user doesn't know where helpers section is"). */
+ *  "Gear" is its own word (GEAR.md, 12/28/2026); the helpers have their own door, "Helpers" (owner 12/19/2026; it was "Space & helpers" so the key said where helpers were). */
 const KEY_WORDS = {
   'Guests & invite': 'Guests', 'People you’re hiring': 'Hiring',
-  'Space, seats & helpers': 'Space & helpers', 'Who sits where': 'Seats', 'Your checklist': 'Checklist', 'Your money': 'Money',
+  'Gear': 'Gear', 'Who sits where': 'Seats', 'Your checklist': 'Checklist', 'Your money': 'Money',
   'Calls to make': 'Calls', 'What could go wrong': 'Risks', 'Split the costs': 'Split', 'Share with family': 'Family',
   'You & settings': 'Settings', 'Who pays for what': 'Who pays', 'Your days': 'Days', 'The crab order': 'Crab order',
   'The One-Event Pass': 'Pass', 'Feeling stuck?': 'Stuck?', [ASK_LABEL]: 'Ask', 'Date & time': 'Date', 'Where you’re going': 'Going',

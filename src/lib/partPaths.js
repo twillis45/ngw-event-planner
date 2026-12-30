@@ -459,7 +459,7 @@ const kindOf = (ev, a) => safe(() => resolveRoute(actionRoute(ev, a)), null);
  * that loop over parts (the hero's heroWorkKey) read this, never a hand copy.
  * Order is the hero's: the first part whose step the action lands on wins.
  */
-export const ENGINE_STEP_PARTS = ['food', 'venue', 'vendors', 'calls', 'date', 'space', 'seating', 'money'];
+export const ENGINE_STEP_PARTS = ['food', 'venue', 'vendors', 'calls', 'date', 'space', 'helpers', 'seating', 'money'];
 // 'after' answers engineStepFor too (the gift log and album routes), but it has
 // no shell page path (shellPagePath), so a loop that reads a page's lit key skips it.
 export const ENGINE_STEP_PARTS_NO_PAGE = ['after'];
@@ -504,7 +504,7 @@ export function engineStepFor(part, a, ev, plan) {
   if (part === 'venue') {
     const vf = venueFor(ev);
     if (a.blockerType === 'venue-selection' || kind === 'venue') return vf.display ? 'address' : 'where';
-    if (kind === 'space' || kind === 'rain') return 'space';
+    if (kind === 'space' || kind === 'about-place' || kind === 'rain') return 'space';
     if (kind === 'vendors' && r.focus) {
       const v = ((ev && ev.vendors) || []).find((x) => x && x.id === r.focus);
       if (v && /venue/i.test(String(v.category || '')) && !/deposit|balance|pay/i.test(String(a.title || ''))) return 'booked';
@@ -527,8 +527,8 @@ export function engineStepFor(part, a, ev, plan) {
     if (idn) return idn.source === 'blocker' ? null : 'now';
     return kind === 'decisions' ? 'now' : null;
   }
-  // Date & time, Space, seats & helpers, Who sits where (Wave 2 group B, lib/partPathsB).
-  if (part === 'date' || part === 'space' || part === 'seating') {
+  // Date & time, Space & gear, Helpers, Who sits where (Wave 2 group B, lib/partPathsB).
+  if (part === 'date' || part === 'space' || part === 'helpers' || part === 'seating') {
     const ff = String(safe(() => actionRoute(ev, a).focusField, '') || '');
     return groupBStepFor(part, { r, ff, idn });
   }
