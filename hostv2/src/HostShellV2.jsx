@@ -3821,14 +3821,22 @@ export default function HostShellV2() {
     patchEvent(restoreLinePatch(b.event, event, id));
   };
   // A LINE TAKEN BACK STAYS TAKEN BACK (REVIEW-eggs2, 12/29/2026): however the open line stops being bought (Uncheck, the swipe,
-  // Undo), its box empties and no waiting save runs, or leaving the box paid it again.
+  // Undo), its box empties and no waiting save runs, or leaving the box paid it again. Bought again (Undo), an empty box takes
+  // back the amount she paid. "Not bought" by swipe drops an amount not yet saved (dropDraft): saving it first left it paid.
+  const dropDraft = useRef(false);
   const keepDraft = useRef(null);
   const openGot = useRef({ id: null, got: false });
   const foodTuneGot = !!(event.foodGot || {})[foodTune];
   useEffect(() => {
     const was = openGot.current; const kept = keepDraft.current;
     openGot.current = { id: foodTune, got: foodTuneGot }; keepDraft.current = null;
-    if (was.id !== foodTune || !was.got || foodTuneGot || kept === foodTune) return;
+    if (was.id !== foodTune || was.got === foodTuneGot) return;
+    if (foodTuneGot) {
+      const nx = ((foodPlan && foodPlan.list) || []).find((x) => x && x.id === foodTune);
+      if (nx && nx.locked != null && (event.foodReal || {})[foodTune] === true) setTuneCost((v) => v || paidText(nx.locked));
+      return;
+    }
+    if (kept === foodTune) return;
     clearTimeout(paidTimer.current); lineBefore.current = null; setTuneCost('');
   }, [foodTune, foodTuneGot]);
   const openLineWithItsPrice = (id) => {
@@ -27489,7 +27497,9 @@ export default function HostShellV2() {
                             // The pane's box is settled first, as its keys do (leave): a finger swipe does not leave a box by itself.
                             if (at === 'pane') {
                               const box = document.activeElement;
-                              if (box && box.matches('.fo-pane .fo-paid')) box.blur(); else commitPaid();
+                              const inBox = !!box && box.matches('.fo-pane .fo-paid');
+                              if (out === 'unbought') { clearTimeout(paidTimer.current); dropDraft.current = true; if (inBox) box.blur(); dropDraft.current = false; }
+                              else if (inBox) box.blur(); else commitPaid();
                             }
                             // Leaving the line from its own pane closes it, as the pane's Skip does.
                             if (at === 'pane' && (out === 'skip' || out === 'remove')) setFoodTune(null);
@@ -27572,6 +27582,7 @@ export default function HostShellV2() {
                         };
                         const commitPaid = () => {
                           clearTimeout(paidTimer.current);
+                          if (dropDraft.current) return true;
                           const read = typedMoney(tuneCost);
                           if (read === null) { putLineBack(it.id); toast(MONEY_HINT); return false; }
                           if (read === '') return true;
