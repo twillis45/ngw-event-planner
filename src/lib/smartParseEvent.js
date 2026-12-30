@@ -169,6 +169,12 @@ function setSideEventsAside(text, setAside) {
   return text.replace(_SIDE_EVENT, (m) => { setAside.push(m.replace(/^(?:\s*(?:and|with|plus)\b|[\s,;&+])+/i, '').trim()); return ' '; });
 }
 
+// ── A PARTY AT A HOTEL IS NOT A STAY (GAPS-workflow #5) ─────────────────────
+// "At a hotel in Atlanta" and "shuttle from the hotel" marked guests as staying overnight. A hotel that is the
+// venue is taken out before the stay words are read; "staying at the hotel" and a room block still count.
+const _HOTEL_VENUE = /(\bstay\w*\s+|\bsleep\w*\s+|\brooms?\s+)?(?:\b(?:at|in)\s+(?:a|an|the|our)\s+hotel\b(?!\s+(?:block|room))|\bhotel\s+(?:ballroom|restaurant|banquet(?:\s+(?:room|hall))?|rooftop|bar|lounge)\b|\bshuttles?\s+(?:to|from)\s+(?:and\s+from\s+)?(?:the\s+)?hotel\b)/gi;
+const withoutVenueHotel = (s) => s.replace(_HOTEL_VENUE, (m, stays) => (stays ? m : ' '));
+
 export function parseSmartEventText(text, opts = {}) {
   // Read and deliberately not used; unusedClauses lists each one.
   const setAside = [];
@@ -1725,7 +1731,7 @@ export function parseSmartEventText(text, opts = {}) {
   // 'place-named' guess — so Where everyone stays never appeared. Lodging she
   // named, in a town she named, is her own statement. Never for a private home
   // (a sleepover at her house), and never the venue's own name ("…Hotel").
-  const _tNoVenue = [namedAt, venueAt, venuePhrase].filter(Boolean).reduce((acc, n) => acc.split(n).join(' '), t);
+  const _tNoVenue = withoutVenueHotel([namedAt, venueAt, venuePhrase].filter(Boolean).reduce((acc, n) => acc.split(n).join(' '), t));
   // A named venue counts as the place too ("…at the Majestic Garden Hotel …
   // family staying overnight there" names no town, only the party hotel).
   const lodgingSaid = !home && (!!placeName || !!namedAt || !!venueAt)
@@ -1775,7 +1781,7 @@ export function parseSmartEventText(text, opts = {}) {
   // "…at Anaheim Majestic Garden Hotel" lit "Staying overnight" because the
   // venue's own name holds the word. The venue name she gave is read for stay
   // words without itself; "everyone staying at the hotel" still counts.
-  const tStay = [namedAt, venueAt, venuePhrase].filter(Boolean).reduce((acc, n) => acc.split(n).join(' '), t);
+  const tStay = withoutVenueHotel([namedAt, venueAt, venuePhrase].filter(Boolean).reduce((acc, n) => acc.split(n).join(' '), t));
   const saidOvernight = /\bovernight\b|\b(?:\d+|one|two|three|four|five|six|seven|a\s+couple(?:\s+of)?|a\s+few|several|for\s+the)\s+nights?\b|\bsleep\s*overs?\b|\bslumber\s+part(?:y|ies)\b|\bstaycation\b|\bstay(?:ing|cation)?\s+over\b|\bhotels?\b|\bairbnb\b|\bvrbo\b|\brentals?\b|\blodging\b|\broom\s+block\b|\bcabins?\b/i.test(tStay);
   const overnight = (endDate || saidOvernight) ? true : null;
   // SAID beats DERIVED when both are true (2026-08-06). This read `endDate ?
@@ -1956,7 +1962,7 @@ export function parseSmartEventText(text, opts = {}) {
     // Rental platforms and dwelling words: a kitchen comes with the building.
     if (/\bairbnb\b|\bvrbo\b|\bhomeaway\b|\bhouse\s+rental\b|\brental\s+house\b|\bbeach\s+house\b|\blake\s+house\b|\bcabins?\b|\bvillas?\b|\bcondos?\b|\bcottages?\b/i.test(t)) return 'rental';
     // A room block IS a hotel — that is what a block is (lodgingIntel says so).
-    if (/\bhotels?\b|\bmotels?\b|\broom\s+block\b/i.test(t)) return 'hotel';
+    if (/\bhotels?\b|\bmotels?\b|\broom\s+block\b/i.test(withoutVenueHotel(t))) return 'hotel';
     return null;
   })();
 
