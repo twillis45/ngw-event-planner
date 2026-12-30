@@ -7186,7 +7186,8 @@ export default function HostShellV2() {
   // aria-labelledby, so a collapsed rail (label display:none) still names it.
   // The comma between them is one hidden span in the sidebar (side-comma), for
   // the ear only; the tag's own text stays the bare state, as Your plan reads it.
-  const shellStateTag = (s0, id) => s0 && <span className={'yp-st is-' + s0} data-yp-state={s0} id={id}>{SHELL_STATE[s0]}</span>;
+  // `word`: a row lit amber for what is left before the day says so, whatever its own state (the word is the mark's; owner 12/29/2026).
+  const shellStateTag = (s0, id, word) => s0 && <span className={'yp-st is-' + s0} data-yp-state={s0} id={id}>{word || SHELL_STATE[s0]}</span>;
   // The sidebar's date line: the day, and how far off it is.
   const shellSideWhen = (() => {
     if (!event.date) return '';
@@ -14393,7 +14394,7 @@ export default function HostShellV2() {
                     </span>
                     {neuMode && shellOn && <span className="neu-yp-key" aria-hidden="true">{key || keyWord(r.label)}</span>}
                     {PLAN_NEXT_MARK && railNextK === r.k && <span className="yp-nx" data-yp-nx>Next</span>}
-                    {shellOn && shellStateTag(shellRowState(r.k), 'side-st-' + r.k)}
+                    {shellOn && shellStateTag(shellRowState(r.k), 'side-st-' + r.k, beforeDayNeeds.has(r.k) ? STATUS.needs.word : null)}
                   </button>
                 );
             };

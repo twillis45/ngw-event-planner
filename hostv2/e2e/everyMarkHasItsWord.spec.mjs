@@ -63,7 +63,7 @@ for (const vp of [{ width: 820, height: 1180 }, { width: 1194, height: 834 }, { 
       const word = w && w.getClientRects().length && w.scrollWidth <= w.clientWidth + 1 ? w.textContent : sum && / done/.test(b.textContent) ? 'done' : null;
       // the time stays on one line: the column is as wide as its longest time
       const at = b.querySelector('.neu-vpd-row-at'); let lines = 1;
-      if (at && at.firstChild && at.firstChild.nodeType === 3) { const range = document.createRange(); range.selectNodeContents(at.firstChild); lines = range.getClientRects().length; }
+      if (at && at.firstChild && at.firstChild.nodeType === 3) { const range = document.createRange(); range.selectNodeContents(at.firstChild); lines = range.getClientRects().length; if (at.scrollWidth > at.clientWidth + 1) lines = 2; }
       return { mark, word, lines };
     }));
     expect(rows.filter((r) => r.lines > 1), 'times that wrap').toEqual([]);
