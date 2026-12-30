@@ -15,6 +15,7 @@
 // seam readers so a clause one of them read is no longer reported as dropped.
 //
 // PURE: text in, a value out.
+import { CELIAC_US } from './dietOptions';
 
 const NUMBER_WORDS = { one: 1, a: 1, an: 1, single: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, twelve: 12 };
 const NUM = '(\\d+|one|a|an|single|two|three|four|five|six|seven|eight|nine|ten|twelve)';
@@ -163,7 +164,7 @@ const ALLERGENS = [
   ['Soy allergy', /soy/],
   ['Fish allergy', /fish/],   // after Shellfish: the first match wins
   ['Sesame allergy', /sesame/],
-  ['Gluten-free', /gluten|celiac/],
+  ['Gluten-free', new RegExp(`gluten|${CELIAC_US}`)],
   ['Milk allergy', /dairy|lactose|milk/],   // said as "… allergy", so never the diet
 ];
 /** "one guest has a nut allergy" → { 'Nut allergy': 1 }. null when none. */

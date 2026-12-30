@@ -26,14 +26,18 @@ def _list(src, name):
 
 def _answer_tags():
     body = re.search(r"const ANSWER_TAGS = Object\.freeze\(\{(.*?)\}\)", ROWS, re.S).group(1)
-    return {a or b: tag for a, b, tag in re.findall(r"(?:'([^']*)'|(\w+)): '([^']*)'", body)}
+    said = {a or b: tag for a, b, tag in re.findall(r"(?:'([^']*)'|(\w+)): '([^']*)'", body)}
+    # The celiac entries are built from the one list, not written in the table.
+    words = _list(OPTIONS, "CELIAC_WORDS")
+    return {**said, **{w: "Gluten-free" for w in [*words, f"{words[0]} disease"]}}
 
 
 def test_the_server_vocabulary_is_the_apps():
+    assert list(O.CELIAC_WORDS) == _list(OPTIONS, "CELIAC_WORDS")
     assert list(O.DIET_TAGS) == _list(ROWS, "DIET_TAGS")
     assert set(O.ALLERGY_TAGS) == set(_list(ROWS, "ALLERGY_TAGS"))
     assert O.ANSWER_TAGS == _answer_tags()
-    assert [t for t, _ in O.PHRASE_TAGS] == re.findall(r"^  \['([^']+)', /", ROWS, re.M)
+    assert [t for t, _ in O.PHRASE_TAGS] == re.findall(r"^  \['([^']+)', (?:/|new RegExp\()", ROWS, re.M)
 
 
 @pytest.mark.parametrize("answer", _list(OPTIONS, "ALLERGENS"))

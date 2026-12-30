@@ -55,7 +55,7 @@ from ..db import get_pool
 from ..auth import require_planner
 from ..config import APP_BASE_URL
 from ..email_frame import clock12, frame, hue_for, paragraphs_html, when_fact, where_fact
-from ..outward import (BRIEF_ASK, _CELIAC_KEY, _other_allergies, _person_tags, allergy_choices_of, brief_allergy_extras, event_days, host_food_notes, host_name_for, outward_refusal,
+from ..outward import (BRIEF_ASK, _CELIAC_KEY, _other_allergies, _person_tags, allergy_choices_of, brief_allergy_extras, event_days, host_food_notes, host_name_for, is_celiac_word, outward_refusal,
                        place_parts, real_host_name, time_line)
 from ..email_pictures import with_picture
 from ..emailer import send_thread_email
@@ -577,7 +577,7 @@ def helper_allergy_note(data: dict, asker: str = "me") -> str:
     ticks = [] if data.get("allergiesAskAgain") else allergy_choices_of(data)
     words.update(_DIET_ALLERGEN[c] for c in ticks if c in _DIET_ALLERGEN)
     # A count named "Celiac" is gluten, said once: it is no second allergy.
-    celiac_keys = {k for k in dc if re.fullmatch(r"\s*(celiac|coeliac)\s*", str(k), re.I)}
+    celiac_keys = {k for k in dc if is_celiac_word(k)}
     celiac = 0
     for k in celiac_keys:
         try:
