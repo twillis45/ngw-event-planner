@@ -215,3 +215,12 @@ test('the "Keep it on track" keys show their name and word at rest: 1440x900', a
   expect(got.length, 'keys in that row').toBeGreaterThan(1);
   expect(got.filter((x) => x.hidden.length), 'keys whose name or word is out of view').toEqual([]);
 });
+
+// owner 12/30/2026 ("Do status dots fit tiles?"): the sidebar's word sits directly under the name, in the taller row too
+test('every sidebar key has its word directly under the name: 1440', async ({ page }) => {
+  await open(page, DESK, 'dark'); await settled(page);
+  const gaps = await page.locator('.srail .srail-g:has(.srail-prog) > .srail-row:has(.yp-st)').evaluateAll((rows) => rows.map((r) => ({
+    k: r.querySelector('.neu-yp-key').textContent, gap: Math.round(r.querySelector('.yp-st').getBoundingClientRect().top - r.querySelector('.neu-yp-key').getBoundingClientRect().bottom) })));
+  expect(gaps.length).toBeGreaterThan(6);
+  expect(gaps.filter((x) => x.gap > 2), 'words that float below their name').toEqual([]);
+});
