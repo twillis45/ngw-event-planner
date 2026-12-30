@@ -38,7 +38,7 @@ const CHILDCARE_CATEGORIES = [{
   pattern: /childcare|child care|babysitt|kids'? (table|activity|zone|corner|room|area|plan|entertainment)|what do the (kids|children)|the little ones|kids'? supervision|kids activities?/i,
   antiPattern: /kids'? menu|kids'? meal|kids eat/i,
   factor: 'Kids & supervision safety',
-  guideline: 'Plan real supervision for the children. Child care experts recommend one adult for no more than 3 infants under 12 months, 4 at 13 to 35 months, 7 at age 3, 8 at ages 4 and 5, 10 at ages 6 to 8, and 12 at ages 9 to 12. A defined kids\' zone with an assigned watcher (and no pool/road/fire access unattended) keeps it safe while the grown-ups host.',
+  guideline: 'Plan real supervision for the children. For child care centers, experts recommend one adult for no more than 3 infants under 12 months, 4 at 13 to 35 months, 7 at age 3, 8 at ages 4 and 5, 10 at ages 6 to 8, and 12 at ages 9 to 12. For child care in a home, the numbers are lower for the youngest: 2 under age 2, and 3 at age 2. These are child care numbers, not party rules, so use them as a guide. A defined kids\' zone with an assigned watcher (and no pool/road/fire access unattended) keeps it safe while the grown-ups host.',
   tier: 'childcare-standard', sources: ['childcaregov-ratios'],
 }];
 export function detectChildcareCategory(d){ if(!d) return null; const h=`${d.id||''} ${d.label||''}`; for(const c of CHILDCARE_CATEGORIES){ if(c.pattern.test(h)&&!(c.antiPattern&&c.antiPattern.test(h))) return c; } return null; }

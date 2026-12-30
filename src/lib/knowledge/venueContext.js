@@ -45,7 +45,7 @@ const VENUE_CATEGORIES = [
     pattern: /\bgenerator\b|\bpower\b|electrical|\boutlets?\b|\btent\b|pop-?up canop|amplified (sound|music|power)|outdoor.*(sound|power|dj)/i,
     antiPattern: /powdered|empower|horsepower/i,
     factor: 'Power & electrical load (outdoor / tent)',
-    guideline: 'Total the wattage of everything that plugs in (lights, sound/DJ, warmers, fridges) and add a 20% margin. Run a generator outside only, at least 20 feet from the house, with the exhaust pointed away from buildings, and give a tent with guests in it the same distance. Never run one indoors, in a garage or on a porch: carbon monoxide has no smell and can kill in minutes.',
+    guideline: 'Total the wattage of everything that plugs in (lights, sound/DJ, warmers, fridges) and add a 20% margin. The U.S. Consumer Product Safety Commission says to run a generator outside only, at least 20 feet from the house, away from windows, doors and vents, with the exhaust pointed away from buildings. Our own advice: keep it that far from a tent with guests, too. Never run one indoors, in a garage or on a porch: carbon monoxide has no smell and can kill in minutes.',
     tier: 'planning-standard',
     sources: ['unitedrentals-power', 'cpsc-generator-co'],
   },

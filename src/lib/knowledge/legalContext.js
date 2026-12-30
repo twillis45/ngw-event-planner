@@ -41,7 +41,7 @@ export const LEGAL_SOURCES = {
     url: 'https://www.tampa.gov/sites/default/files/document/2026/special-events-insurance-requirements-04.2026.pdf',
     fetched: '2026-12-30',
     sourceClass: 'independent',
-    claim: 'Tampa only: event organizers, vendors and permit holders who submit a Certificate of Insurance must show commercial general liability of $1,000,000 per occurrence and $2,000,000 in aggregate, with the City of Tampa as additional insured. Liquor liability is required when alcohol is sold, served or distributed on city property.',
+    claim: 'Tampa\'s parks department only, at the special events it permits: event organizers, vendors and permit holders who submit a Certificate of Insurance must show commercial general liability of $1,000,000 per occurrence and $2,000,000 in aggregate, with the City of Tampa as additional insured. Liquor liability is required when alcohol is sold, served or distributed on city property.',
   },
   // --- Added 2026-12-10: birthday age-band and Couples Trip sources (re-read page by page; step 1, no playbook edits) ---
   'niaaa-social-host-2019': {
@@ -79,7 +79,7 @@ const LEGAL_CATEGORIES = [
     pattern: /\bcaterer\b|catering (company|service|order)|\bcater\b.*(hire|book|full)|hire.*(bartender|caterer|chef|dj|photographer|staff|vendor|help|cleaner)|book.*(caterer|vendor|photographer|dj|band|florist)|bring in help|drop.?off catering|full.?service cater|professional cater|\bvendor\b|day-of (helper|coordinator)|bartender \+|\bhelp\?/i,
     antiPattern: /potluck|host cooks everything|\bdiy\b|do it yourself|host-?made|host makes|host cooks/i,
     factor: 'Vendor liability — certificate of insurance (COI)',
-    guideline: 'A paid vendor should carry their own liability insurance — ask for a Certificate of Insurance (COI) before you pay a deposit. Ask your venue and city what they need, because each sets its own amount. Tampa, for example, asks event vendors for $1 million per occurrence, and New York City Parks asks events of more than 500 people for $2 million, each naming the city as an additional insured. It shifts the risk off the host if a vendor causes injury or damage.',
+    guideline: 'A paid vendor should carry their own liability insurance — ask for a Certificate of Insurance (COI) before you pay a deposit. Ask your venue and city what they need, because each sets its own amount. Tampa\'s parks department, for example, asks vendors at the events it permits for $1 million per occurrence, and New York City Parks asks events of more than 500 people for $2 million, each naming the city as an additional insured. It shifts the risk off the host if a vendor causes injury or damage.',
     tier: 'legal-standard',
     sources: ['nyc-special-events-coi', 'tampa-special-events-coi-2026'],
   },

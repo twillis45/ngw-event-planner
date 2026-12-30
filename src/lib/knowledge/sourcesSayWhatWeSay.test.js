@@ -70,3 +70,24 @@ test('permits, insurance, access, seating, capacity, noise and allergies: the re
   expect(resolveDietary({ id: 'd', label: 'Allergies' }).sources).toEqual(['fda-allergens', 'fare-teal-thanksgiving', 'eatright-allergy-party-2024']);
   expect(DIETARY_SOURCES['fda-allergens'].claim).not.toMatch(/kosher|menu/i);
 });
+
+// Second read, December 30, 2026: a rule is shown with who it applies to.
+test('kids: the host line says center rules, home rules, and not party rules', () => {
+  const g = resolveChildcare({ id: 'kids', label: 'Kids activity / zone' }).guideline;
+  expect(g).toContain('For child care centers, experts recommend');
+  expect(g).toContain('2 under age 2, and 3 at age 2');
+  expect(g).toContain('not party rules');
+});
+
+test('vendor insurance: Tampa is its parks department, at the events it permits', () => {
+  for (const t of [resolveLegal({ id: 'v', label: 'Book the caterer' }).guideline, LEGAL_SOURCES['tampa-special-events-coi-2026'].claim]) {
+    expect(t).toMatch(/Tampa.s parks department/);
+    expect(t).toMatch(/events it permits/);
+  }
+});
+
+test('generator: the tent distance is ours, the house distance is the federal agency\u2019s', () => {
+  const g = resolveVenue({ id: 'tent', label: 'Tent and generator' }).guideline;
+  expect(g).toMatch(/Consumer Product Safety Commission says.*20 feet from the house/);
+  expect(g).toMatch(/Our own advice: keep it that far from a tent with guests, too\./);
+});
