@@ -89,7 +89,7 @@ function Tile({ n, label, light, stat }) {
 function Counts({ groups, total, wide }) {
   const tiles = (
     <div className="hp-stats neu-gp-stats">
-      <Tile stat="waiting" n={groups.waiting.length} label="Not confirmed" light={groups.waiting.length ? 'is-now' : 'is-open'} />
+      <Tile stat="waiting" n={groups.waiting.length} label="Not confirmed" light={groups.waiting.length ? 'is-now' : 'is-open'} />{' '}
       <Tile stat="cant" n={groups.cant.length} label="Can’t do it" light={groups.cant.length ? 'is-needs' : 'is-open'} />
     </div>
   );
@@ -98,7 +98,7 @@ function Counts({ groups, total, wide }) {
   if (!wide || !neuIsOn()) {
     return (<div data-hp-counts>
       <p className="hp-cl neu-g-cl">{'Confirmed, of ' + total}</p>
-      <p className="hp-cn neu-g-cn" role="heading" aria-level={2}>{n}</p>
+      <p className="hp-cn neu-g-cn" role="heading" aria-level={2}>{n}</p>{' '}
       {tiles}
     </div>);
   }

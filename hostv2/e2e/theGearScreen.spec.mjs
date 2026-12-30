@@ -2,7 +2,7 @@
 // "Space & gear" is now "Gear": what someone is bringing, what is still to get, what is covered, what was borrowed. A phone is a
 // list, then a sheet with Done; from 601 wide, two panes. The place moved to Venue (About the place). Made-up plans; nothing is sent.
 import { test, expect, openSectionByName, partTitle } from './fixtures.mjs';
-import { bootSpace, PLAN, stored } from './spaceSheetFixture.mjs';
+import { bootSpace, openGear, PLAN, stored } from './spaceSheetFixture.mjs';
 
 const EV = PLAN({
   id: 'e2e-gear-screen', name: 'Winter cookout', type: 'Cookout',
@@ -95,4 +95,15 @@ test('a wide screen: two panes, ↑ ↓ move and N adds', async ({ page }) => {
   await expect(name).not.toHaveText(first);
   await page.keyboard.press('n');
   await expect(page.locator('[data-borrowed-form]')).toBeVisible();
+});
+
+// The Tables and seats row broke one word to a line in the narrow list pane (seen on the 820 picture, 12/30/2026).
+test('Tables and seats keeps its name in two lines at most · 820', async ({ page }) => {
+  await bootSpace(page, { vp: { width: 820, height: 1180 } });
+  await openGear(page);
+  const small = page.locator('[data-gear-tables] .nm small');
+  await expect(small).toBeVisible();
+  const lines = await page.locator('[data-gear-tables] .nm').evaluate((el) => { const r = document.createRange(); r.selectNodeContents(el);
+    return new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size; });
+  expect(lines, 'the name and its sub-line, each on one line or the sub-line on two').toBeLessThanOrEqual(3);
 });
