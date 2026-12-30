@@ -2,7 +2,7 @@
 // Six faults, one rule: beside the sidebar, what belongs to a panel is drawn inside it, on the sidebar's lines. Measured on the boot sample
 // (made-up people, nothing sent) from 1024x768 (the iPad on its side draws the same sidebar) to 3440x1440, dark and light. A card's words and the
 // closing editor are checked on a phone and an upright iPad too (review 12/30/2026: phone and iPad come first). SELF-PINNED (playwright.config.mjs).
-import { test, expect, settled, openSectionByName, toFoodSheet, sheetSettled, openMoneySheet } from './fixtures.mjs';
+import { test, expect, settled, openSectionByName, toFoodSheet, sheetSettled, openMoneySheet, dateIn } from './fixtures.mjs';
 
 const DARK = [[1024, 768], [1180, 820], [1280, 720], [1440, 900], [1920, 1080], [2560, 1440], [3440, 1440]].map((s) => [s, 'dark']);
 const SIZES = [...DARK, [[1180, 820], 'light'], [[2560, 1440], 'light']];
@@ -151,18 +151,46 @@ const jobLines = (page) => page.locator('[data-helping-line]').evaluateAll((els)
   more: e.scrollHeight > e.clientHeight + 1,
 })));
 
+// A made-up plan with every guest question answered (while one is up, a tap on a name does not open her on the wide screen).
+const JOBS = ['Confirm the speaker lineup and the speaking order with the director, a colleague and the family', 'Collect tribute photos and build the slideshow before the doors open',
+  'Set out the memory table, the banner and every place card', 'Give the caterer the final headcount and the meal counts', 'Meet the guests at the door and show them to their tables', 'Gather the group gift and the cards for the send-off'];
+const HELPED = { id: 'e2e-two-lines', name: 'Winter cookout', type: 'Cookout', createdAt: '2026-10-01', date: dateIn(14), startTime: '14:00', startTimeSource: 'host', venue: 'Home', venueKind: 'home', venueCity: 'Austin', venueState: 'TX',
+  rsvpDeadline: dateIn(7), guestMode: 'list', guestEstimate: 10, guestCountSource: 'host', plusOnePolicy: 'plus_one_ok', kidsPolicy: 'adults_only', dietaryNoted: true, allergiesNoted: true, invitesSentAt: '2026-12-01T10:00:00Z',
+  vendors: [], totalBudget: 600, budget: [], foodChoices: {}, timeline: [...JOBS.map((task, i) => ({ id: 't' + i, task, owner: 'Dana Ortiz' })), ...JOBS.map((task, i) => ({ id: 's' + i, task: 'Also: ' + task, owner: 'Sam Whitfield' }))],   // Sam helps and is not on the list
+  guests: ['Dana Ortiz', 'Priya Nair', 'Ana Ruiz', 'Leo Cruz', 'Marcus Bell', 'Noah Lund', 'Zoe Tan', 'Mia Fox', 'Eli Park', 'Ivy Reed'].map((name, i) => ({ id: 'g' + i, name, rsvp: i ? 'Yes' : '', email: 'g' + i + '@example.com', phone: '555-010' + i })) };
 for (const [size, theme] of SIZES.filter(([[w]]) => w >= 1280)) {
   test(`a helper's jobs stop at two lines and the name opens them all, ${size.join('x')} ${theme}`, async ({ page }) => {
-    await boot(page, size, theme); await open(page, 'Guests');
-    const line = page.locator('[data-helping-line]').first(); await expect(line).toBeVisible();
-    const rows = await jobLines(page);
-    expect(Math.max(...rows.map((r) => r.lines)), 'lines on the longest row').toBe(2);
-    expect(rows.some((r) => r.more), 'premise: one row has more jobs than two lines hold').toBe(true);
-    const all = (await line.textContent()).replace(/^(Helping|Bringing) · /, '');
-    await line.click();
-    const said = page.getByText('Helping with: ' + all, { exact: true });
-    await expect(said, 'the opened name says every job').toBeVisible();
-    expect(await said.evaluate((e) => e.scrollHeight <= e.clientHeight + 1 && e.scrollWidth <= e.clientWidth + 1), 'and none of it is cut').toBe(true);
+    await page.setViewportSize({ width: size[0], height: size[1] }); await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
+    await page.addInitScript((e) => {
+      if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1'); sessionStorage.setItem('ngw-neu-calm-seen', '1');
+      localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e])); localStorage.setItem('ngw-hostv2-last-event', e.id);
+      localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
+    }, HELPED);
+    await page.goto(`?neu=1&theme=${theme}`); await settled(page);
+    const go = page.locator('[data-neu-calm-go]'); if (await go.count()) await go.first().click();
+    await open(page, 'Guests');
+    const twoLines = async (row, what) => {
+      const line = row.locator('[data-helping-line]'); await expect(line, what).toBeVisible();
+      const m = await line.evaluate((e) => ({ lines: Math.round(e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight === 'normal' ? getComputedStyle(e).fontSize * 1.2 : getComputedStyle(e).lineHeight)), more: e.scrollHeight > e.clientHeight + 1 }));
+      expect(m.lines, what + ': lines').toBe(2);
+      expect(m.more, what + ': premise, more jobs than two lines hold').toBe(true);
+      return (await line.textContent()).replace(/^(Helping|Bringing) · /, '');
+    };
+    const allSaid = async (said, all, what) => {
+      await expect(said.first(), what).toBeVisible();
+      expect((await said.allTextContents()).join(', '), what + ': every job').toBe(all);
+      expect(await said.evaluateAll((els) => els.filter((e) => e.scrollWidth > e.clientWidth + 1 && e.clientWidth > 0).length), what + ': none cut').toBe(0);
+      await said.last().scrollIntoViewIfNeeded(); await expect(said.last(), what).toBeInViewport();
+    };
+    // the helper who is not a guest: the row opens in place
+    const sam = page.locator('[data-helper-only-row]');
+    const samAll = await twoLines(sam, 'the helper off the list');
+    await sam.click(); await allSaid(page.locator('[data-helper-only-detail] li > span'), samAll, 'the helper’s opened name');
+    // a guest: the rows are drawn under a reply key; the name opens beside the list
+    await page.locator('[data-reply-key="pending"]').click();
+    const dana = page.locator('[data-guest="g0"]');
+    const all = await twoLines(dana, 'the guest’s row');
+    await dana.click(); await allSaid(page.locator('[data-helping-list] li > span'), all, 'the guest’s opened name');
   });
 }
 
