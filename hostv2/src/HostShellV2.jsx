@@ -30739,7 +30739,8 @@ export default function HostShellV2() {
                     ) : null}
                   </div>
                   <label className="field-label" htmlFor="roster-add">Add guest names, one per line</label>
-                  <textarea id="roster-add" ref={(el) => growToLines(el)} className="field" style={{ maxWidth: 'none', minHeight: 74, resize: 'vertical', fontSize: 'var(--t-input)', fontWeight: 500 }}
+                  <textarea id="roster-add" className="field" style={{ maxWidth: 'none', minHeight: 74, resize: 'vertical', fontSize: 'var(--t-input)', fontWeight: 500 }}
+                    ref={(el) => growToLines(el)}
                     /* ── A PLACEHOLDER MUST NOT READ AS TYPED TEXT ──────────────────
                        Board 2026-08-07, unanimous across two panels. This held
                        'Denise & Ray\nThe Okafors\nUncle Joe' at the field's own
