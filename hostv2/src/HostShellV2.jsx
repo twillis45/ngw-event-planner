@@ -29247,7 +29247,7 @@ export default function HostShellV2() {
                           )}
                             </div>
                             <div className="vc-sub">
-                            <div className="vc-cat">{[(plan && kind.name) || v.category || 'Vendor', v.arrivalTime ? (plan ? 'rides from ' : 'arrives ') + fmt12h(v.arrivalTime) : null,
+                            <div className="vc-cat">{[plan ? (v.name ? kind.name : null) : v.category || 'Vendor', v.arrivalTime ? (plan ? 'rides from ' : 'arrives ') + fmt12h(v.arrivalTime) : null,
                               // How this vendor prices (host report): a per-head figure for a caterer/bar
                               // ("$20/head"), "flat rate" / "per item" for the rest — from the one pricing-basis source.
                               Number(v.cost) > 0 ? vendorPricingHint(v, guestCountFor(event).count || 0) : null,

@@ -21,6 +21,8 @@ export default function RidesCard({ v, kind, event, writeVendor, setStatus, open
     </div>
     <div className="vd-group" data-vgroup="day" data-vtab="day">
       <div className="shelf-label vd-group-label"><span>Getting home</span></div>
+      {/* one child, so the card's row ordering leaves the fields first and the links under them */}
+      <div data-vride-fields>
       {field('rideWho', 'Who needs a ride')}
       {field('ridePickup', 'Pickup spot')}
       <label className="vd-field" htmlFor={'v-arrive-' + v.id}><span className="of vd-label">{kind.time.label}</span>
@@ -31,6 +33,7 @@ export default function RidesCard({ v, kind, event, writeVendor, setStatus, open
         <button type="button" className="mini" data-vride-board onClick={openBoard}>Open the ride board</button>
       </div>
       <button type="button" className="mini" data-vride-line onClick={() => openDraft('A line for your guests', draftRideLine(event, v))}>A line for your guests</button>
+      </div>
     </div>
     <div className="vd-group" data-vgroup="money" data-vtab="money">
       <div className="shelf-label vd-group-label"><span>Who pays</span></div>

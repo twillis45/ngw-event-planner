@@ -14,7 +14,7 @@ export const PERSON_PARTS = ['find', 'name', 'what', 'informal', 'status', 'next
 const PLACE_PARTS = PERSON_PARTS.filter((p) => p !== 'informal' && p !== 'surprise');
 const ERRAND_PARTS = ['find', 'name', 'what', 'status', 'next', 'reach', 'note', 'said'];
 const PAPER_PARTS = ['name', 'what', 'status', 'next', 'reach', 'note'];
-const RIDE_PARTS = ['status', 'informal', 'rideWho', 'ridePickup', 'time', 'ridePays', 'openApp', 'rideBoard', 'rideLine'];
+const RIDE_PARTS = ['status', 'rideWho', 'ridePickup', 'time', 'ridePays', 'openApp', 'rideBoard', 'rideLine'];
 
 const FULL_MONEY = ['cost', 'deposit', 'balance', 'payDue'];
 const ALL_PAPERS = ['insurance', 'contract', 'promises'];

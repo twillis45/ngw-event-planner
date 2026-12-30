@@ -132,7 +132,8 @@ export function HiringFocus({ v, step, row, a, said, onBack, strip, owed, onPast
   const name = String(v.name || vendorKind(v).name || v.category || 'This vendor').trim();
   const cost = Number(v.cost) || 0;
   const dep = Number(v.depositAmt) || 0;
-  const arrives = v.arrivalTime ? 'arrives ' + clock(v.arrivalTime) : '';
+  const plan = vendorKind(v).card === 'plan';
+  const arrives = v.arrivalTime ? (plan ? 'rides from ' : 'arrives ') + clock(v.arrivalTime) : '';
   const head = (
     <div className="neu-hr-head">
       <span className="neu-hr-tile" aria-hidden="true">{initials(name)}</span>
@@ -140,6 +141,15 @@ export function HiringFocus({ v, step, row, a, said, onBack, strip, owed, onPast
     </div>
   );
   const open = (section) => () => a.openVendor(v.id, section || null);
+  // Rides home has no one to reach, pay or hear from: one line and the door to its card.
+  if (plan) return (<div className="neu-hr-focus" data-hr-focus={v.id} data-hr-focus-step={step}>
+    {strip}
+    {head}
+    <div className="neu-hr-card" data-hr-card-kind="plan">
+      <span className="neu-hr-title">{v.status === 'Confirmed' ? 'Rides home are planned' : 'No plan for rides home yet'}</span>
+      <button type="button" className="neu-hr-lit" onClick={open(null)}>Open rides home</button>
+    </div>
+  </div>);
   let card = null;
   if (step === 'paid' && owed) {
     // HR2: the deposit owed, the agreed price and what is left, the playbook's range; the hold marks it paid.
@@ -207,7 +217,6 @@ export function HiringFocus({ v, step, row, a, said, onBack, strip, owed, onPast
     const bal = vendorBalance(v);
     const words = step === 'paid' ? ['Pay ' + possessive(name) + ' balance', 'Open ' + possessive(name) + ' card', 'payment'] : step === 'paperwork' ? ['Get ' + possessive(name) + ' insurance', 'Open their paperwork', 'coi']
       : step === 'confirmed' ? ['Waiting for ' + name + ' to confirm', 'Open ' + possessive(name) + ' card', null]
-      : vendorKind(v).card === 'plan' ? ['No plan for rides home yet', 'Open rides home', null]
       : [name + ' isn’t booked yet', 'Open ' + possessive(name) + ' card', null];
     card = (
       <div className="neu-hr-card" data-hr-card-kind={step}>
