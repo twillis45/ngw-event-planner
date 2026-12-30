@@ -10,7 +10,7 @@
 // exact words, which carry the "heard means she said it" rulings of 2026-08-06
 // and 2026-09-17: "· heard" only for her own words, "· from your dates" for a
 // span, nothing for a guess.
-import { twoEventsIn } from '@app/lib/smartParseEvent';
+import { twoEventsIn, OWN_GATHERINGS } from '@app/lib/smartParseEvent';
 import { passedOnly } from '@app/lib/griefWords.mjs';
 import { aOccasion } from '@app/lib/occasionWords';
 import { griefGatheringFor } from '@app/lib/eventTaxonomyAdapter';
@@ -62,10 +62,10 @@ export function planQuestions(text) {
 }
 
 // What the Create page calls the occasion. The plan's type is unchanged: after "Yes" a Repast reads "Memorial"
-// unless she said "repast", and the after party she chose reads as that.
+// unless she said "repast", and the after or welcome party she chose reads as that.
 export function occasionShown(type, text, answers = {}) {
   if (type === 'Repast' && answers.memorial === true && !/\brepast/i.test(text)) return 'Memorial';
-  if (type === 'Get-Together' && answers.plan === 'after-party') return 'After-party';
+  if (type === 'Get-Together' && OWN_GATHERINGS[answers.plan]) return OWN_GATHERINGS[answers.plan].shown;
   return type;
 }
 const theUsual = (type) => `the usual for ${aOccasion(type)}`;

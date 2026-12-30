@@ -145,18 +145,26 @@ const _A_DAY = '(?:(?:(?:sun|mon|tues?|wednes|thurs?|fri|satur)(?:day)?|sat)\\b\
   + '(?:(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\\.?\\s+\\d{1,2}(?:st|nd|rd|th)?(?:,?\\s*20\\d\\d)?'
   + '|\\d{1,2}\\/\\d{1,2}(?:\\/\\d{2,4})?|the\\s+\\d{1,2}(?:st|nd|rd|th))';
 const _WEEKDAY = '(?:sun|mon|tues|wednes|thurs|fri|satur)day';
-const _AN_OCCASION = 'party|dinner|brunch|lunch|bbq|cookout|wedding|shower|reunion|birthday|gathering|reception';
 const _NOT_THE_PARTY = '(?:rain\\s*date|(?:deadline\\s+to\\s+)?(?:rsvps?|repl(?:y|ies)|respon(?:d|ses?)|let\\s+(?:me|us)\\s+know|(?:your\\s+)?answers?(?=(?:\\s+(?:is|are|needed|due))*\\s+by)|(?:text|call|email)\\s+(?:me|us)(?=(?:\\s+back)?\\s+by))'
-  + '(?:\\s+(?:back|are|is|needed|due|deadline|by|before|no\\s+later\\s+than|midnight|noon|to\\s+(?!(?:(?:the|our|my)\\s+)?(?:' + _AN_OCCASION + ')\\b)[\\w\'’.-]+(?:\\s+(?!(?:by|before|no|on|' + _AN_OCCASION + ')\\b)[\\w\'’.-]+(?=\\s+(?:(?:by|before|no)\\b|' + _A_DAY + '|' + _WEEKDAY + ')))?|\\d{1,2}(?::\\d\\d)?\\s*(?:am|pm)))*)';
+  + '(?:\\s+(?:back|are|is|needed|due|deadline|by|before|no\\s+later\\s+than|midnight|noon|to\\s+(?:(?:the|our|my)\\s+)?[\\w\'’.-]+(?:\\s+(?!(?:by|before|no|on)\\b)[\\w\'’.-]+){0,2}(?=\\s+(?:(?:by|before|no)\\b|' + _A_DAY + '|' + _WEEKDAY + '))|\\d{1,2}(?::\\d\\d)?\\s*(?:am|pm)))*)';
 const _OTHER_DATE = [
   new RegExp(`\\b${_NOT_THE_PARTY}\\s*(?::|=|is\\b|of\\b)?\\s*(?:${_A_DAY}|${_WEEKDAY})`, 'gi'),
   new RegExp(`\\b${_A_DAY}\\s+(?:(?:is|as)\\s+)?(?:the\\s+)?rain\\s*date\\b`, 'gi'),
 ];
 // "The night before my son's wedding June 12": that day is the wedding's, never hers.
 const _DAY_OF_THE_WEDDING = new RegExp(`(\\b(?:night|day|evening|morning)\\s+(?:before|after)\\s+(?:(?:the|our|my|his|her|their)\\s+)?(?:[\\w]+['’]s\\s+)?)(wedding(?:\\s+is)?(?:\\s+on)?\\s*,?\\s*(?:${_A_DAY}|${_WEEKDAY}))`, 'gi');
+// "RSVP to the graduation June 12" says when the graduation is; "… by June 1" says when to answer. The app's own
+// occasion words decide what an occasion is.
+function namesTheParty(phrase) {
+  const to = /\bto\s+(.+)$/i.exec(phrase);
+  if (!to || /\b(?:by|before|no\s+later)\b/i.test(phrase)) return false;
+  const words = to[1].split(/\s+/);
+  return words.some((w, i) => !!resolveCanonicalType(w) || !!resolveCanonicalType(words.slice(i, i + 2).join(' '))
+    || new RegExp(`^(?:${GENERIC_GATHERING_WORDS.source})$`, 'i').test(w));
+}
 function setOtherDatesAside(text, setAside) {
   const rest = text.replace(_DAY_OF_THE_WEDDING, (m, lead, day) => { setAside.push(day.trim()); return `${lead}wedding`; });
-  return _OTHER_DATE.reduce((s, re) => s.replace(re, (m) => { setAside.push(m.trim()); return ' '; }), rest);
+  return _OTHER_DATE.reduce((s, re) => s.replace(re, (m) => { if (namesTheParty(m)) return m; setAside.push(m.trim()); return ' '; }), rest);
 }
 
 // ── A WEDDING IS NOT ITS SIDE EVENT (GAPS-workflow #3) ──────────────────────
@@ -259,6 +267,13 @@ const withoutVenueHotel = (s) => s.replace(_HOTEL_VENUE, (m, stays, at, all) => 
   // A holiday weekend is a date, unless friends are going away for it.
   && !(/^day\s+weekend/i.test(stays) && !/\b(?:friends|girls|guys)\b/i.test(all)) ? m : ' '));
 
+// Events around a wedding that are their own gathering, never the birthday a bare "party" would make them; each
+// with the words the Create page and the plan's name use.
+export const OWN_GATHERINGS = {
+  'after-party': { shown: 'After-party', name: 'After-Party' },
+  'welcome party': { shown: 'Welcome party', name: 'Welcome Party' },
+  'welcome drinks': { shown: 'Welcome drinks', name: 'Welcome Drinks' },
+};
 // Her sentence without what belongs to the event she is not planning: what the plan is named from.
 export function sentenceAsRead(text, opts = {}) {
   return setSideEventsAside(setOtherDatesAside(String(text || ''), []), [], opts.plan);
@@ -329,8 +344,7 @@ export function parseSmartEventText(text, opts = {}) {
   const _saidNthBirthday = /\b\d{1,3}(?:st|nd|rd|th)\s+birthday\b/i.test(tType);
   const _resolved = _resolveType(tType);
   const _isFormatType = (x) => /cookout|bbq|barbecue|dinner|picnic|brunch|pool|happy hour|potluck|get-together|crab|boil|fish fry|game night/i.test(String(x || ''));
-  // She chose the after party: it is its own gathering, not the birthday a bare "party" would make it.
-  const type = opts.plan === 'after-party' ? 'Get-Together' : (_saidNthBirthday && _isFormatType(_resolved) ? 'Birthday' : _resolved) || (_possMilestone ? 'Birthday' : null);
+  const type = OWN_GATHERINGS[opts.plan] ? 'Get-Together' : (_saidNthBirthday && _isFormatType(_resolved) ? 'Birthday' : _resolved) || (_possMilestone ? 'Birthday' : null);
   // The generic word she actually used ("party", "fiesta", "celebration"), so a
   // guess is declared in her words, not ours (run 2, R2-8).
   const _typeWord = (() => { const m = t.match(new RegExp(GENERIC_GATHERING_WORDS.source, 'i')); return m ? m[0] : null; })();
@@ -355,7 +369,7 @@ export function parseSmartEventText(text, opts = {}) {
   // A private copy drifted within one commit of being written.
   const _GENERIC_PARTY_WORDS = new RegExp(GENERIC_GATHERING_WORDS.source + '|\\bparties\\b', 'gi');
   let typeBasis = null;
-  if (opts.plan === 'after-party') typeBasis = 'named';
+  if (OWN_GATHERINGS[opts.plan]) typeBasis = 'named';
   else if (type) {
     let specific = null;
     try { specific = _resolveType(tType.replace(_GENERIC_PARTY_WORDS, ' ')); } catch { specific = null; }

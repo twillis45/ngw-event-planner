@@ -7,7 +7,7 @@
 // Saving, analytics, the reveal and the notices stay in each shell.
 import { occasionShortName } from './occasionWords';
 import { eventNameFrom } from './eventName';
-import { sentenceAsRead } from './smartParseEvent';
+import { sentenceAsRead, OWN_GATHERINGS } from './smartParseEvent';
 import { griefGatheringFor } from './eventTaxonomyAdapter';
 import { griefOccasion, mourningIn } from './griefWords.mjs';
 import { hostNameFor } from './hostNameFor';
@@ -129,9 +129,8 @@ export function eventFromSentence({ text, parsed, said = {}, profile = null, cus
   // name is how the one mourning flag travels when no plan fits (lib/solemn).
   const answers = said.answers || {};   // to the two Create questions (lib createRows planQuestions)
   const mourned = griefGatheringFor(smartText, answers.memorial) ? mourningIn(smartText, answers.memorial) : null;
-  const milestoneName = (mourned && griefOccasion(smartText, answers.memorial)) || (answers.plan === 'after-party' ? 'After-Party' : cap
-    ? occasions.map((o) => (/birthday|anniversary/i.test(o) ? cap + ' ' + o : o))
-    : occasions.join(' & '));
+  const milestoneName = (mourned && griefOccasion(smartText, answers.memorial)) || (OWN_GATHERINGS[answers.plan] ? OWN_GATHERINGS[answers.plan].name
+    : (cap ? occasions.map((o) => (/birthday|anniversary/i.test(o) ? cap + ' ' + o : o)) : occasions).join(' & '));
   const ev = {
     id: newId, rsvpCode,
     // "Match my event" for NEW events only (owner, 11/24/2026): the invite's

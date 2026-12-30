@@ -168,3 +168,27 @@ describe('round 4, the rest', () => {
   });
   it('a holiday weekend with friends is a stay', () => expect(read('Labor Day weekend at a hotel in Miami, 6 friends').overnight).toBe(true));
 });
+
+// Round 5.
+describe('two occasions keep their "&" in the built name', () => {
+  it.each([
+    ['50th birthday and housewarming June 12 for 40', 'Housewarming & 50th Birthday'],
+    ['50th birthday and graduation party June 12', 'Graduation & 50th Birthday'],
+  ])('%s', (s, name) => expect(build(s).name).toContain(name));
+});
+
+describe('the welcome party is its own gathering, like the after party', () => {
+  it.each(['welcome party', 'welcome drinks'])('%s', (plan) => {
+    const s = `Our wedding is June 12 so the ${plan} is June 11 with 40`;
+    expect(read(s, { plan }).type).toBe('Get-Together');
+    expect(build(s, { plan }).name).toMatch(/Welcome (Party|Drinks)/);
+  });
+});
+
+describe('"RSVP to the graduation June 12" is the party, not a reply date', () => {
+  it.each(['RSVP to the graduation June 12', 'RSVP to Dana graduation June 12', 'RSVP to Dana baptism June 12', 'RSVP to the baby shower June 12'])('%s', (s) => expect(read(s).date).toBe('2027-06-12'));
+  it.each(['RSVP to Mary Ann Smith June 1, party June 12', 'RSVP to the graduation by June 1, party June 12'])('%s', (s) => {
+    expect(read(s).date).toBe('2027-06-12');
+    expect(unusedClauses(s, { now }).join(' ')).toContain('June 1');
+  });
+});
