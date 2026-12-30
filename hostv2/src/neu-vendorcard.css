@@ -117,6 +117,8 @@
 [data-neu][data-neu][data-neu] .vd-reply-discard{ flex:0 0 auto; box-shadow:none; background:none; color:var(--neu-c-ink2); text-decoration:underline; text-underline-offset:3px; }
 
 /* REVIEW-vendor 12/30/2026: a vendor draft's own Mail or Messages link is the lit button; rides keys and fields do not touch. */
-[data-neu][data-neu] a.cta.clink{ box-shadow:var(--neu-lit); color:var(--neu-c-ink); text-decoration:none; }
+[data-neu][data-neu][data-neu][data-neu] a.cta.clink{ box-shadow:var(--neu-key-lit-now); color:var(--neu-c-ink); text-decoration:none; }
 [data-neu] .vc-sub .vc-pill{ white-space:nowrap; }
 [data-neu] [data-vride-fields] > .mini, [data-neu] [data-vtab="money"] .actions-row + .vd-field{ margin-top:var(--sp-2); }
+
+[data-neu] [data-vride-held]{ margin-top:var(--sp-3); }
