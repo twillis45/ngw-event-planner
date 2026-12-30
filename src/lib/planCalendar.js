@@ -30,7 +30,7 @@ import { moneyDatesFor } from './moneyDates';
 import { isPairTrip, isHostBookedRental } from './lodgingIntel';
 import { wasInvited } from './replyNudge';
 import { stepIsDone } from './taskEngine';
-import { recordHandoff } from './sendLedger';
+import { recordHandoff, sendStateFor, wentOut } from './sendLedger';
 import { settleClaim, sendFact, sendValuePatch } from './statusBasis';
 
 const DAY = (iso) => {
@@ -296,7 +296,7 @@ function hostWork(ev, start, today, now) {
       label: `Send: nudge the ${waiting.length} who haven’t replied`, done: false, overdue: false });
   }
   const ledger = ev.sendLedger && typeof ev.sendLedger === 'object' ? ev.sendLedger : {};
-  if (!ledger[GUEST_BRIEF]) {
+  if (!wentOut(sendStateFor(ledger, GUEST_BRIEF))) {
     const at = localISO(plus(start, -2));
     out.push({ id: DETAILS_SEND_ID, date: at, kind: 'send', route: { tab: 'Guests', focusField: 'draft-guest-brief' },
       label: 'Send: the day’s details', done: false, overdue: at < today });

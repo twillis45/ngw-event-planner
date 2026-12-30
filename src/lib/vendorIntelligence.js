@@ -471,7 +471,7 @@ export function getVendorChallengeSummary(vendor, event) {
   // ── Financial ──
   let financial;
   if (cost === 0 && !isCommitted) financial = { level: 'not_tracked', note: 'No cost set yet.' };
-  else if (payOverdue) financial = { level: 'critical', note: `Final payment ${-payDays}d late.` };
+  else if (payOverdue) financial = { level: 'critical', note: `Final payment is ${-payDays} day${payDays === -1 ? '' : 's'} late.` };
   else if (isConfirmed && balancePaid) financial = { level: 'safe', note: 'Paid in full.' };
   else if (isConfirmed && depositPaid && payDays !== null && payDays >= 0 && payDays <= 7) financial = { level: 'attention', note: `Final payment due in ${payDays}d.` };
   // SSOT #1 / R2 — an outstanding balance that NOBODY IS WATCHING is not "safe".
@@ -498,7 +498,7 @@ export function getVendorChallengeSummary(vendor, event) {
     documents = { level: 'critical', note: coi.status === 'expired'
       ? `Insurance ${coi.label.toLowerCase()} — venue will turn them away.`
       : coi.dueInDays !== null && coi.dueInDays <= 0
-        ? 'Certificate of insurance late — venue may hold them at the door.'
+        ? 'Certificate of insurance is late. The venue may hold them at the door.'
         : 'Insurance certificate not on file before the 30-day venue deadline.' };
   } else if (isConfirmed && !contractSigned) {
     documents = { level: 'attention', note: 'Contract not on file.' };

@@ -86,6 +86,9 @@ export function recordEmailSend(ledger, title, status, extra) {
   };
 }
 
+/** It left her hands: handed off by any way but Copy, or taken by the mail service. */
+export const wentOut = (e) => !!e && e.channel !== 'copy' && (e.status === 'handed_off' || e.status === 'accepted');
+
 /** The entry for a draft, or null — never a fabricated not_sent object. */
 export function sendStateFor(ledger, title) {
   const e = ledger && ledger[sendKey(title)];

@@ -313,7 +313,7 @@ export function deriveVendorNextAccountabilityAction(vendor, event, promises = [
   }
   const verb =
     pick === missed   ? 'Resolve missed promise:'
-    : pick === overdueP ? 'Follow up, late:'
+    : pick === overdueP ? 'Late, follow up on:'
     : pick === dueSoonP ? 'Confirm due soon:'
     : 'Attach proof for:';
   return {

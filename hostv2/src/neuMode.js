@@ -140,8 +140,11 @@ export function lateOpens(items, today) {
   return late.length > 0 && late.every((i) => i.kind === 'call') ? 'decisions' : 'tasks';
 }
 // The asks (decisions, bookings) the plan's order carries as late that the Calendar does not: the one place that counts them.
+export function queueLateAsks(queue, event) {
+  return (Array.isArray(queue) ? queue : []).filter((a) => a && a.dueInDays != null && actionIsLate(a, event));
+}
 export function queueLate(queue, event) {
-  return (Array.isArray(queue) ? queue : []).filter((a) => a && a.dueInDays != null && actionIsLate(a, event)).length;
+  return queueLateAsks(queue, event).length;
 }
 // The late count Today's tile, the parts counter and the idle face print: the Calendar's late rows, else the plan's late asks.
 export function lateCount(items, queue, event, today) {

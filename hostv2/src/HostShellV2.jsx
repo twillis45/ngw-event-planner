@@ -584,7 +584,7 @@ import { questionsWaiting, questionsWaitingLine, photosWaitingLine } from '@app/
 // The host's word for the day's plan (owner: "Host doesn't use run of show language", 11/24/2026).
 import { SCHEDULE, THE_SCHEDULE, SCHEDULE_WORD } from '@app/lib/scheduleWords';
 import { randomId } from '@app/lib/eventIds';
-import { neuOn, planLights, keyWord, wxShort, lateItems, lateOpens, queueLate, lateCount, partsStanding, heldToday } from './neuMode.js';
+import { neuOn, planLights, keyWord, wxShort, lateItems, lateOpens, queueLate, queueLateAsks, lateCount, partsStanding, heldToday } from './neuMode.js';
 import { planDoorGroups, planGroups, planLegendEntries, planLegendFull, planLegendWords, PLAN_STATES, PLAN_NEXT_MARK, heroDoorId } from './planDoors.js';
 import { PASS_DOOR, SIDEBAR_DOORS } from './planDoorIds.js';
 import NeuShellRail from './NeuShellRail.jsx';
@@ -8347,13 +8347,15 @@ export default function HostShellV2() {
   // reads a stale answer as a fresh one). Those two exceptions are exactly the
   // kind of thing a second hand-written copy forgets.
   // "N LATE": the Calendar's Late list, on its oldest row. When the Calendar holds no late row the number is the plan's late asks
-  // (neuMode.queueLate), which only the plan's own list holds.
+  // (neuMode.queueLateAsks), so the tap opens the first one's own route. The one opener: the rails and Today's session use it.
   const openLate = () => {
-    if (lateItems(calendarItems(event).items, localISO(getToday())).length) setSheet({ kind: 'calendar', late: Date.now() });
-    else setSheet({ kind: 'tasks' });
+    if (lateItems(calendarItems(event).items, localISO(getToday())).length) { setSheet({ kind: 'calendar', late: Date.now() }); return; }
+    const ask = queueLateAsks(queue, event)[0];
+    if (ask && ask.route && routeSheet(ask.route)) return;
+    setSheet({ kind: 'tasks' });
   };
   const goToSection = (kind) => {
-    if (kind === 'late') { openLate(); return; }
+    if (kind === 'late' || kind === 'late-ask') { openLate(); return; }
     if (kind === 'lodging') { goToLodgingCockpit(); return; }
     if (kind === 'ask') { setAskQ(''); setAskResult(null); setAskLLM(null); setAskThread([]); setAskReply(''); }
     // 'days' is the span-gated "Your days" door (sectionDirectory) — a second
@@ -13601,8 +13603,10 @@ export default function HostShellV2() {
       const items = calendarItems(event).items;
       // late: the rail's own count, else the late rows the plan's order lists (the same number the rail's today bead says)
       const late = lateCount(items, queue, event, today);
-      // lateTo: where `late` opens (neuMode.lateOpens: 'late' is the Calendar's Late list). 'decisions' (Calls to make) only when the Calendar's late rows are all calls (neuMode.lateOpens reads lateItems, the list calendarLate counts); otherwise 'tasks'. NOT the same list when `late` falls back to queueLate (calendarLate is 0): that count is the plan's late asks (e.g. unbooked key vendors), lateTo is 'tasks' and the checklist does not hold them. Pre-existing gap, not changed here.
-      return { n: items.filter((i) => heldToday(i, today) && i.kind !== 'event' && !i.done && !i.setAside).length, late, lateTo: lateOpens(items, today) };
+      // lateTo: where `late` opens. The Calendar's late rows: neuMode.lateOpens ('late' the Late list, 'decisions' when all are calls, else
+      // 'tasks'). None there, so the count is the plan's late asks: 'late-ask', which openLate takes to the first one.
+      const lateTo = lateItems(items, today).length ? lateOpens(items, today) : queueLate(queue, event) ? 'late-ask' : 'tasks';
+      return { n: items.filter((i) => heldToday(i, today) && i.kind !== 'event' && !i.done && !i.setAside).length, late, lateTo };
     } catch { return null; }
   };
   const waitingStanding = () => {
@@ -14049,7 +14053,11 @@ export default function HostShellV2() {
     nextAsk: heroAskText, queue, onDate: setTodayKey
   };
   // THE DOORS A <Ref> MAY USE (src/Ref.jsx): this component's own goToSection and routeSheet, and the one label source (sectionGroups) for where each goes. No second router.
-  const refDoorRow = (k) => shellDoors().flatMap((g) => g.rows).find((r) => r.k === (k === 'late' ? 'calendar' : k)) || null;   // 'late' is the Calendar, on its Late list
+  // 'late' is the Calendar, on its Late list; 'late-ask' is the plan's first late ask, named by its own title.
+  const refDoorRow = (k) => {
+    if (k === 'late-ask') { const ask = queueLateAsks(queue, event)[0]; return ask ? { k, label: thenTitle(ask) } : null; }
+    return shellDoors().flatMap((g) => g.rows).find((r) => r.k === (k === 'late' ? 'calendar' : k)) || null;
+  };
   const refDoors = {
     has: (k) => !!refDoorRow(k), labelOf: (k) => (refDoorRow(k) || {}).label || '', open: (k) => goToSection(k),
     canRoute: (r) => { try { const x = resolveRoute(r); return !!(x && refDoorRow(x.kind)); } catch { return false; } },
