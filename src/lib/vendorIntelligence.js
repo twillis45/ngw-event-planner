@@ -1180,8 +1180,8 @@ export function getVendorPlanningState(vendor, event) {
 
   if (vendorKind(vendor).card === 'plan') {
     return [
-      { key: 'selected', label: 'Plan set', status: isConfirmed ? 'done' : 'missing', value: isConfirmed ? 'Set' : 'Not yet' },
-      { key: 'arrival', label: 'Rides home from', status: arrivalTime ? 'done' : 'pending', value: arrivalTime || 'Not set' },
+      { key: 'selected', label: 'Plan set', status: isConfirmed ? 'done' : 'missing', value: isConfirmed ? 'Set' : '' },
+      { key: 'arrival', label: 'Rides home from', status: arrivalTime ? 'done' : 'pending', value: arrivalTime || '' },
     ];
   }
 

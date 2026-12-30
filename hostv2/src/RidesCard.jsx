@@ -8,21 +8,21 @@ import { draftRideLine } from '@app/lib/doItForMe';
 const PAYS = [['guests', 'Guests pay'], ['host', 'I’m paying']];
 
 export default function RidesCard({ v, kind, event, writeVendor, setStatus, openDraft, openBoard }) {
-  const set = !!(v.status === 'Confirmed');
-  const field = (key, label, hint) => (
+  const set = v.status === 'Confirmed';
+  const field = (key, label) => (
     <label className="vd-field" htmlFor={'v-' + key + '-' + v.id}><span className="of vd-label">{label}</span>
-      <input id={'v-' + key + '-' + v.id} className="field vd-input" data-vride={key} placeholder={hint} value={v[key] || ''}
+      <input id={'v-' + key + '-' + v.id} className="field vd-input" data-vride={key} value={v[key] || ''}
         onChange={(e) => writeVendor(v.id, { [key]: e.target.value }, null)} /></label>
   );
   return (<>
     <div className="vd-group" data-vgroup="stands" data-vtab="status">
       <div className="shelf-label vd-group-label"><span>Where it stands</span></div>
-      <button type="button" className="chip" data-vaction="booking" aria-pressed={set} onClick={() => setStatus(v, set ? 'Considering' : 'Confirmed')}>Plan set</button>
+      <button type="button" className="chip" data-vaction="booking" aria-pressed={v.status === 'Confirmed'} onClick={() => setStatus(v, set ? 'Considering' : 'Confirmed')}>Plan set</button>
     </div>
     <div className="vd-group" data-vgroup="day" data-vtab="day">
       <div className="shelf-label vd-group-label"><span>Getting home</span></div>
-      {field('rideWho', 'Who needs a ride', 'Names, or how many')}
-      {field('ridePickup', 'Pickup spot', 'The front porch, the corner')}
+      {field('rideWho', 'Who needs a ride')}
+      {field('ridePickup', 'Pickup spot')}
       <label className="vd-field" htmlFor={'v-arrive-' + v.id}><span className="of vd-label">{kind.time.label}</span>
         <input data-vaction="arrival" id={'v-arrive-' + v.id} className="field vd-input" type="time" value={clock24(v.arrivalTime)}
           onChange={(e) => writeVendor(v.id, { arrivalTime: e.target.value }, null)} /></label>

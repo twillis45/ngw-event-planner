@@ -29213,8 +29213,10 @@ export default function HostShellV2() {
                     // THE FOUR TABS (owner 12/10, HR workflow, HR5-HR8; depth look only). A friend helping out has no money or
                     // paperwork (standing rule 2026-08-07), so theirs is two tabs. Until the host picks one, the card opens on
                     // the tab the vendor's own next action points at (the same sourceCategory the "Next:" line reads).
-                    const vTabKeys = plan ? ['status', 'day', 'money'] : v.isInformal ? ['status', 'day'] : ['status', 'day', 'money', ...(['insurance', 'contract', 'promises'].some(show) ? ['papers'] : [])];
-                    const vTabNow = (() => { const t = vendorTab[v.id] || VENDOR_SOURCE_TAB[na && na.sourceCategory] || 'status'; return vTabKeys.includes(t) ? t : 'status'; })();
+                    const vTabKeys = v.isInformal ? ['status', 'day'] : ['status', 'day', 'money', 'papers'];
+                    // A plan has no paperwork tab, and neither has a kind with no papers on file or to ask for.
+                    const vTabs = plan ? ['status', 'day', 'money'] : vTabKeys.filter((k) => k !== 'papers' || ['insurance', 'contract', 'promises'].some(show));
+                    const vTabNow = (() => { const t = vendorTab[v.id] || VENDOR_SOURCE_TAB[na && na.sourceCategory] || 'status'; return vTabs.includes(t) ? t : 'status'; })();
 
                     return (
                       <div key={v.id} data-vid={v.id} className={'vcard' + (isOpen ? ' open' : '')}
@@ -29334,7 +29336,7 @@ export default function HostShellV2() {
                               The chosen tab is remembered per vendor; the groups below each carry the tab they belong to. */}
                           {neuMode && isOpen && (
                             <div className="neu-vc-tabs" role="tablist" aria-label={'About ' + (v.name || 'this vendor')} data-vendor-tabs>
-                              {VENDOR_TABS.filter(([k]) => vTabKeys.includes(k)).map(([k, lbl]) => (
+                              {VENDOR_TABS.filter(([k]) => vTabs.includes(k)).map(([k, lbl]) => (
                                 <button key={k} type="button" role="tab" className="neu-vc-tab" data-vtabkey={k}
                                   aria-selected={vTabNow === k} tabIndex={vTabNow === k ? 0 : -1}
                                   onClick={ev => { ev.stopPropagation(); setVendorTab(m => ({ ...m, [v.id]: k })); }}>{lbl}</button>
