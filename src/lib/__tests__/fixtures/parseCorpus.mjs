@@ -61,6 +61,9 @@ export function corpusNow() {
 // a typo'd field name in an `expect` block — an expectation on a field that
 // does not exist would otherwise pass forever by comparing undefined.
 export const PARSER_FIELDS = [
+  // `moneyAsk` and `setAside` added 2026-12-30: a guest's share the create page asks about, and what was read
+  // and deliberately not used (creationADollarIsNotAlwaysTheBudget.test.js).
+  'moneyAsk', 'setAside',
   // `typeRoutedFrom` added 2026-12-10: the type the sentence named before a plan
   // declared for two moved it ("couples trip for 8" -> Group Trip), null otherwise;
   // the default event name reads it so the name follows the plan.

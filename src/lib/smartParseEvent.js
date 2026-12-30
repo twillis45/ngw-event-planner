@@ -446,11 +446,36 @@ export function parseSmartEventText(text, opts = {}) {
   // dollar sign. Tied forms first; a bare number after "budget" must not be counting people or time, and a
   // bare year before "budget" is a date.
   const _BUDGET_SAID = 'budget(?:\\s*(?::|=|\\b(?:of|is|would|will|should|be|around|about|roughly|under|up\\s+to|max(?:imum)?|at|for\\s+(?:this|it))\\b))*';
+  // ── A PRICE IS NOT THE BUDGET (GAPS-workflow #1, owner 12/29/2026) ─────
+  // "$500 deposit", "venue is $6,000" and "$75 a household" were saved as the whole budget. A dollar figure with
+  // no "budget" beside it is one price when she says what it buys; a guest's share is asked about, never guessed.
+  const _ITEM = 'deposit|venue|hall|room|rental|tent|dj|band|caterer|catering|cake|photographer|florist|flowers|gift|ticket|fee|retainer';
+  const _ONE_PRICE_BEFORE = new RegExp(`\\b(?:${_ITEM})s?\\s*(?:(?:is|are|was|will\\s+be|costs?|runs?|of|at|for)\\b|:|=)\\s*$`, 'i');
+  const _ONE_PRICE_AFTER = new RegExp(`^\\s*(?:(?:non-?refundable\\s+)?(?:deposit|down\\b|gift|tickets?|fee|retainer)`
+    + `|(?:per|a|an|each)\\s+(?:household|family|couple|table|plate|hour|night|ticket)`
+    + `|for\\s+(?:the\\s+)?(?:${_ITEM}))\\b`, 'i');
+  const _PER_HEAD = /^\s*(?:(?:a|per)\s+(?:person|head|guest|adult)|each\b|pp\b)/i;
+  const _SHARE_BEFORE = /\b(?:(?:every(?:one|body)|each(?:\s+(?:person|guest|of\s+us))?|guests|people|we\s+all)\s+(?:will\s+)?(?:pays?|chips?\s+in|puts?\s+in|contributes?|owes?)|chip(?:ping)?\s+in|dues(?:\s+(?:are|is|of)|\s*:)?)\s*$/i;
+  const _SHARE_AFTER = /^\s*(?:a\s+share|apiece|per\s+share|in\s+dues)\b/i;
+  let moneyAsk = null;
+  // Read and deliberately not used; unusedClauses lists each one.
+  const setAside = [];
+  const _loose = [...t.matchAll(new RegExp(`\\$\\s*${_NUM}\\s*${_MULT}\\b`, 'gi'))];
+  const _priced = _loose.map((m) => {
+    const before = t.slice(0, m.index);
+    const after = t.slice(m.index + m[0].length);
+    const lead = _ONE_PRICE_BEFORE.exec(before);
+    const tail = _ONE_PRICE_AFTER.exec(after);
+    if (lead || tail) setAside.push(((lead ? lead[0] : '') + m[0] + (tail ? tail[0] : '')).trim());
+    if (lead || tail) return { m, kind: 'price' };
+    if (!_PER_HEAD.test(after) && (_SHARE_BEFORE.test(before) || _SHARE_AFTER.test(after))) return { m, kind: 'share' };
+    return { m, kind: 'budget' };
+  });
   const bm = t.match(new RegExp(`${_BUDGET_SAID}\\s*\\$\\s*${_NUM}\\s*${_MULT}\\b`, 'i'))
     || t.match(new RegExp(`\\$\\s*${_NUM_END}\\s*${_MULT}\\s*budget\\b`, 'i'))
     || t.match(new RegExp(`${_BUDGET_SAID}\\s*\\b${_NUM}(?![\\d,.])\\s*${_MULT}\\b(?!\\s*(?:${COUNT_NOUNS}|couples|nights?|days?|weeks?|months?)\\b)`, 'i'))
     || t.match(new RegExp(`\\b(?!20\\d\\d\\b)${_NUM_END}\\s*${_MULT}\\s*budget\\b`, 'i'))
-    || t.match(new RegExp(`\\$\\s*${_NUM}\\s*${_MULT}\\b`, 'i'))
+    || (_priced.find((x) => x.kind === 'budget') || {}).m
     || t.match(new RegExp(`budget\\s*(?:of|:)?\\s*\\$?\\s*${_NUM}\\s*${_MULT}\\b`, 'i'))
     || t.match(new RegExp(`\\b${_NUM}\\s*${_MULT}\\s*budget\\b`, 'i'))
     || t.match(new RegExp(
@@ -461,11 +486,13 @@ export function parseSmartEventText(text, opts = {}) {
     // NOT get the same treatment — "the 5k" is a road race, and this parser has
     // already shipped one wrong budget.
     || t.match(new RegExp(`\\b${_NUM}\\s*(grand)\\b`, 'i'));
+  const _dollars = (m) => Math.round(parseFloat(m[1].replace(/,/g, '')) * (m[2] ? 1000 : 1));
   if (bm) {
-    let n = parseFloat(bm[1].replace(/,/g, ''));
-    if (bm[2]) n *= 1000;
-    n = Math.round(n);
+    const n = _dollars(bm);
     if (Number.isFinite(n) && n > 0) budget = n;
+  } else {
+    const share = _priced.find((x) => x.kind === 'share');
+    if (share) moneyAsk = { amount: _dollars(share.m) };
   }
 
   // ── Date ────────────────────────────────────────────────────────────────
@@ -2263,7 +2290,7 @@ export function parseSmartEventText(text, opts = {}) {
 
   return {
     hostName,
-    type: typeOut, typeRoutedFrom, typeBasis: typeBasisOut, typeHeard, secondaryType, theme, themeBasis, guests, guestPairs, budget, date, dateBasis, weekdayClash, impossibleDate, endDate, datesToConfirm, monthYear, milestone, nights, lodgingKind,
+    type: typeOut, typeRoutedFrom, typeBasis: typeBasisOut, typeHeard, secondaryType, theme, themeBasis, guests, guestPairs, budget, moneyAsk, setAside, date, dateBasis, weekdayClash, impossibleDate, endDate, datesToConfirm, monthYear, milestone, nights, lodgingKind,
     // The trip's night the host named by its holiday, and that holiday (null when none).
     celebrationNight: _nyeNight, celebrationOccasion: _nyeNight ? 'New Year’s Eve' : null,
     isDestination, destinationBasis, travelMode, overnight, overnightBasis, timeOfDay,
@@ -2394,10 +2421,15 @@ export function unusedClauses(text, opts = {}) {
   const asked = p.weekdayClash && p.weekdayClash.said.slice(0, 3).toLowerCase();
   const isAsked = (w) => w.startsWith(asked) && new RegExp(`^(?:${DAY_WORDS})$`).test(w);
   const beside = new RegExp(`^(?:${PARTS_OF_DAY}|which)$`);
-  const out = asked ? raw.filter((c) => {
+  const kept = asked ? raw.filter((c) => {
     const words = String(c).toLowerCase().split(/[^a-z']+/).filter((w) => w && !_FILLER.has(w));
     return !words.some(isAsked) || words.some((w) => !isAsked(w) && !beside.test(w));
   }) : raw;
+  const out = [...kept];
+  // What the parser set aside on purpose is listed even when its clause also carried something used.
+  for (const phrase of p.setAside || []) {
+    if (!out.some((c) => String(c).toLowerCase().includes(phrase.toLowerCase()))) out.push(phrase);
+  }
   const said = (phrase) => out.some((c) => String(c).toLowerCase().includes(phrase.replace(/^(?:the|at)\s+/, '').toLowerCase()));
   const m = String(text || '').match(/\bin\s+(the\s+[A-Z][\w.]*(?:\s*[/&]\s*[A-Z][\w.]*)*\s+area)\b/);
   if (m && !p.venueCity && !p.venueState) {
@@ -2452,7 +2484,7 @@ function _deriver(opts = {}) {
   return (s) => {
     let p;
     // The which-day question is asked, not derived: it is left out, so it cannot change what counts as read.
-    try { const { weekdayClash: _asked, ...rest } = parseSmartEventText(s, opts); p = rest; } catch { return null; }
+    try { const { weekdayClash: _asked, setAside: _set, ...rest } = parseSmartEventText(s, opts); p = rest; } catch { return null; }
     if (!alsoDerives.length) return p;
     const out = { ...p };
     alsoDerives.forEach((fn, i) => {

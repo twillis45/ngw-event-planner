@@ -25,7 +25,7 @@ import { devicePassPriceCents } from '@app/lib/passPrice';
 import { exampleSentenceFor } from '@app/lib/acquisition';
 import { likelyAttendancePhrase } from '@app/lib/attendanceModel';
 import { landingStage } from '@app/lib/landingStage';
-import { heardRows, dayQuestion } from './createRows.js';
+import { heardRows, dayQuestion, moneyQuestion } from './createRows.js';
 import { noMatchLine } from '@app/lib/occasionSearch';
 import { Glyph } from './glyphs';
 import { speechCtor, MIC_DEBUG, micCheckLine } from '@app/lib/voiceInput';
@@ -75,6 +75,8 @@ export default function CreatePage({ c }) {
   // WHICH DAY (owner, 12/25/2026): asked after the occasion, until she answers or picks a date in the Date row.
   const clash = !empty && effType && !fDate && !dayAnswer && !blocked ? parsed.weekdayClash : null;
   const ask = clash ? dayQuestion(clash) : null;
+
+  const money = !empty && effType && fBudget == null ? moneyQuestion(parsed.moneyAsk, effGuests) : null;
 
   const rows = empty ? [] : heardRows({
     parsed, effType, effGuests, fGuests, effDate, effEndDate, effName, effCityText, effBudget, fBudget,
@@ -418,6 +420,16 @@ export default function CreatePage({ c }) {
             <div className="chips hc-row">
               {ask.days.map(d => (
                 <button key={d.iso} type="button" className="chip" onClick={() => answerDay(d.iso)}>{d.label}</button>
+              ))}
+            </div>
+          </div>
+        )}
+        {money && (
+          <div className="create-ask" data-whole-or-share>
+            <h2 className="create-h">{money.heading}</h2>
+            <div className="chips hc-row">
+              {money.answers.map(a => (
+                <button key={a.label} type="button" className="chip" onClick={() => setFBudget(a.budget)}>{a.label}</button>
               ))}
             </div>
           </div>

@@ -33,6 +33,14 @@ export function dayQuestion(clash, now = new Date()) {
   };
 }
 
+// A guest's share (owner, 12/29/2026: ask, never guess). Each answer says the budget it sets.
+export function moneyQuestion(ask, guests) {
+  if (!ask) return null;
+  const answers = [{ label: 'The whole budget', budget: ask.amount }];
+  if (guests) answers.push({ label: 'Each person’s share', budget: ask.amount * guests });
+  return { heading: `Is $${ask.amount.toLocaleString('en-US')} the whole budget, or each person’s share?`, answers };
+}
+
 export function heardRows(a) {
   const {
     parsed = {}, effType, effGuests, fGuests, effDate, effEndDate, effName, effCityText, effBudget, fBudget,
@@ -79,7 +87,8 @@ export function heardRows(a) {
   }
 
   // Budget — "· heard" only when her sentence named it.
-  add('budget', 'Budget', effBudget ? '$' + Number(effBudget).toLocaleString('en-US') + (fBudget == null && p.budget != null ? ' · heard' : '') : 'Add', { unset: !effBudget });
+  if (p.moneyAsk && fBudget == null) add('budget', 'Budget', '$' + p.moneyAsk.amount.toLocaleString('en-US') + ' · whole or each?', { unset: true });
+  else add('budget', 'Budget', effBudget ? '$' + Number(effBudget).toLocaleString('en-US') + (fBudget == null && p.budget != null ? ' · heard' : '') : 'Add', { unset: !effBudget });
 
   // Travel — a tap cycles it, as the chip did.
   const heardTravel = p.destinationBasis === 'travel-language' || p.destinationBasis === 'stay-language';
