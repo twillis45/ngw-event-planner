@@ -47,6 +47,14 @@ export const SOURCE_HOST = 'host';
 
 const num = (v) => (Number.isFinite(Number(v)) ? Number(v) : 0);
 
+/** The typed number a longer list has replaced, else 0. */
+export function listOverTyped(event) {
+  const ev = event || {};
+  if (ev.guestMode === 'count' || ev.guestCountLocked === true || ev.headcountLocked === true) return 0;
+  const typed = num(ev.guestCount) || num(ev.guestEstimate);
+  return typed > 0 && rosterPeople(ev.guests) > typed ? typed : 0;
+}
+
 /**
  * The headcount and whose it is.
  *
@@ -64,7 +72,10 @@ export function guestCountFor(event) {
   const locked = num(ev.guestCount);
   const estimate = num(ev.guestEstimate);
   const roster = rosterPeople(ev.guests);
-  const count = locked || estimate || roster || null;
+  // A list longer than the typed number is the count (owner-approved 12/29/2026: Guests read "Planning for 24" over 45
+  // names while Food and Money were sized for 45). A headcount plan and a locked count keep the typed number.
+  const listed = listOverTyped(ev) > 0;
+  const count = listed ? roster : locked || estimate || roster || null;
 
   // A LOCKED COUNT AND A ROSTER ARE THE HOST'S BY CONSTRUCTION. `guestCount` is
   // only ever written by the count editor and the lock control, and a roster is
@@ -73,7 +84,7 @@ export function guestCountFor(event) {
   // be allowed to cast doubt on either of the other two.
   const source = (() => {
     if (count == null) return null;
-    if (locked || (!estimate && roster)) return SOURCE_HOST;
+    if (listed || locked || (!estimate && roster)) return SOURCE_HOST;
     const s = String(ev.guestCountSource || '');
     return s === SOURCE_PLAYBOOK_TYPICAL ? SOURCE_PLAYBOOK_TYPICAL
       : s === SOURCE_HOST ? SOURCE_HOST

@@ -35,7 +35,7 @@ test('the reply-by date is on the calendar, with how many are still out', () => 
 test('a vendor’s deposit and balance are on their due dates, until paid', () => {
   expect(of(EV, 'money').map((m) => [m.date, m.label, m.detail])).toEqual([
     ['2026-12-04', 'Deposit due · Sweet Crumb Catering', '$400'],
-    ['2026-12-18', 'Balance due · Sweet Crumb Catering', '$650'],
+    ['2026-12-18', 'Balance due after the deposit · Sweet Crumb Catering', '$650'],
   ]);
   const paid = { ...EV, vendors: [{ ...EV.vendors[0], depositPaid: true, balancePaid: true }] };
   expect(of(paid, 'money')).toHaveLength(0);

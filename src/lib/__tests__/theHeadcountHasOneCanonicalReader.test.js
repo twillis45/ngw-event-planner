@@ -62,6 +62,7 @@ const NEED = {
 const READERS = Object.freeze({
   // ── Canonical authorities. Raw by definition; they are the floor. ─────────
   'src/lib/guestCountFor.js': { need: NEED.AUTHORITY, why: 'the resolution order itself: guestCount || guestEstimate || roster, plus whose it is' },
+  'src/lib/guestTally.js': { need: NEED.SIZING, why: 'reachedPatch compares the list with the typed count sizing uses, to record that a list reached it' },
   'src/lib/playbooks/index.js': { need: NEED.AUTHORITY, why: 'holds attendanceBand, guestCountOf and the food/supply sizing the rest of the app reads' },
 
   // ── Applicability. The value is never used as truth. ─────────────────────
@@ -73,18 +74,14 @@ const READERS = Object.freeze({
   'src/lib/intelEval.js': { need: NEED.APPLICABILITY, why: 'evaluation harness over fixture events' },
 
   // ── Planning. Sizing before RSVPs land is the product, not a leak. ───────
-  'src/lib/lodgingIntel.js': { need: NEED.PLANNING, why: 'sizes the house search; the access count is separately provenance-gated via accessNeedsFor' },
   'src/lib/inviteStay.js': { need: NEED.PLANNING, why: 'isPairTrip: is this a plan for two, to pick the stay wording and withhold room-block terms from guests; the number is never printed. Moved here from lodgingIntel.js unchanged' },
-  'src/lib/crabPlan.js': { need: NEED.PLANNING, why: 'coverage advice only — cost is qty × host-entered pricePerUnit, never count-derived' },
   'src/lib/placeIntelligence.js': { need: NEED.PLANNING, why: 'a >=50 threshold for venue advice' },
 
   // ── Display. ─────────────────────────────────────────────────────────────
   'src/lib/guestPath.js': { need: NEED.DISPLAY, why: 'the Guests path shows "Locked at N": the count the host locked (guestCount under guestMode count), not a planning number; its answers line uses guestCountFor' },
   // ── Raw intake, specifically. ────────────────────────────────────────────
-  'src/lib/hostIntel.js': { need: NEED.RAW_INTAKE, why: 'compares what was PLANNED against what happened on past events — the planned number is the subject' },
 
   // ── Sizing / money, labeled. ─────────────────────────────────────────────
-  'src/lib/vendorPlan.js': { need: NEED.SIZING, why: 'vendor cost ESTIMATES, labeled as estimates; no commitment is written from them' },
 
   // ── Outward or money, gated in-file. ─────────────────────────────────────
   'src/lib/vendorAccountability/conflicts.js': { need: NEED.GATED, why: 'the estimate term is gated on guestCountFor().fromHost so an invented count cannot be written onto a caterer (Sprint 0.5)' },
@@ -150,7 +147,7 @@ describe('the raw headcount field has one classified set of readers', () => {
     // Guard against a dead ratchet: a regex that silently stopped matching
     // would make the two tests above pass forever while the field went
     // unguarded. The same guard the spacing and parity ratchets carry.
-    expect(found().length).toBeGreaterThan(15);
+    expect(found().length).toBeGreaterThan(14); // was 15: four readers moved to guestCountFor (12/29/2026)
     expect(found()).toContain('src/lib/guestCountFor.js');
   });
 

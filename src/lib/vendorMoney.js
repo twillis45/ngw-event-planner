@@ -82,6 +82,18 @@ export function vendorBalance(vendor) {
   return Math.max(0, num(vendor.cost) - vendorPaid(vendor));
 }
 
+/** What stays owed once the deposit is in, asked before it is marked paid (the hiring card says both numbers). */
+export function vendorBalanceAfterDeposit(vendor) {
+  if (!vendor) return 0;
+  return Math.max(0, num(vendor.cost) - num(vendor.depositAmt));
+}
+
+/** Is a payment still to be asked for? Not once it is marked paid, nor once what is paid covers a known price; with no price yet the due date still stands. */
+export function vendorOwes(vendor) {
+  if (!vendor || vendor.balancePaid) return false;
+  return num(vendor.cost) <= 0 || vendorBalance(vendor) > 0;
+}
+
 /**
  * Total still owed across every COMMITTED vendor on the event.
  * This is the number the host budget was missing entirely.

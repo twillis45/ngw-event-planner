@@ -650,7 +650,7 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
   const guests = useMemo(() => (Array.isArray(ev.guests) ? ev.guests : []), [ev]);
   const named = guests.length;
   const coming = confirmedRsvpCovers(ev);
-  const planned = Number(guestCountFor(ev).count) || null;
+  const planned = guestCountFor(ev).count;
   // Names stay on the page once there are any, even after the count is locked
   // (locking writes guestMode 'count', as hostv2's lock does).
   // The plan as the path reads it: one source, shared with hostv2 (lib/guestPath).

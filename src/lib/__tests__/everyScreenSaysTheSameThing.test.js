@@ -381,8 +381,9 @@ agree('dates · invite text and invite card name the same start time', {}, (ev) 
 // not moved by sampleDateRebase, so the Team Retreat's day sheet runs on
 // October 15, 2026 for an event the eyebrow dates February 20, 2027.
 const D06 = 'D-06 run-of-show days not rebased';
+const NO_END = 'runs three days with no end date';
 agree('dates · a run-of-show row\'s calendar day falls inside the event', {
-  'ev-x-team-retreat': D06, 'ev-dmv-home-gathering': D06,
+  'ev-x-team-retreat': NO_END,
 }, (ev) => {
   if (!ev.date) return;
   const rows = safe(() => pb.effectiveRos(ev)) || [];

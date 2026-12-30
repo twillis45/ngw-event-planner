@@ -10,7 +10,7 @@
 
 import { seasonShown } from '../season';
 import { rsvpState, rsvpIsSettled, notRepliedYet } from '../rsvp';
-import { guestCountFor, guestCountIsConfirmed, lockedHeadcount } from '../guestCountFor';
+import { guestCountFor, guestCountIsConfirmed, lockedHeadcount, listOverTyped } from '../guestCountFor';
 import { coiHoldsStep } from '../vendorIntelligence';
 import { vendorUnit } from '../vendorUnit';
 import { plusOneCount } from '../plusOneCount';
@@ -807,7 +807,9 @@ export function attendanceBand(event) {
   // in her voice.
   const _substituted = _prov.fromHost ? '' : ' — not a number you gave, we filled that in from what this kind of event usually runs';
   const travelCommitted = event.isDestination === true;
-  const locked = event.guestCountLocked === true || event.headcountLocked === true || travelCommitted;
+  // A list that reached this count and then emptied stays at it (listReachedCount): it was full, not never started.
+  const reached = event.guestMode !== 'count' && Number(event.listReachedCount) >= n;
+  const locked = event.guestCountLocked === true || event.headcountLocked === true || travelCommitted || reached;
   const exp = locked ? null : expectedFromPlanned(n, event.type, getPlaybook(event.type));
   if (!exp || exp.low >= exp.high) {
     return {
@@ -844,12 +846,13 @@ export function attendanceBandLabel(band) {
 
 // NAMING THE FIRST GUEST DOES NOT SHRINK THE FOOD (batch 2 item 23, owner 12/29): 20 typed bought for 21, and one name
 // dropped it to 20. While the list is shorter than the typed count, the typed count is sized as it was with no names
-// (attendanceBand of the same event without them: locked and destination counts stay exact there). Null otherwise.
+// (attendanceBand of the same event without them: locked and destination counts stay exact there). Null otherwise,
+// and null once the list has reached that count (listReachedCount, lib/guestTally reachedPatch).
 function shortListBand(event) {
   const explicit = Number(event.guestCount) || Number(event.guestEstimate) || 0;
   // "Short" is in people, not rows, and everyone named counts toward reaching it (lib/guestTally listedPeople).
   const listed = Array.isArray(event.guests) && event.guestMode !== 'count' && event.guests.length > 0;
-  if (!(listed && listedPeople(event.guests) < explicit)) return null;
+  if (!(listed && listedPeople(event.guests) < explicit) || Number(event.listReachedCount) >= explicit) return null;
   const typed = attendanceBand({ ...event, guests: [] });
   return typed.applicable ? typed : null;
 }
@@ -914,9 +917,11 @@ export function eventSizing(event, playbook) {
 export function sizingRange(event, playbook) {
   if (!event) return null;
   const { band, ceiling, floor, plannedOverRoster } = eventSizing(event, playbook);
-  if (plannedOverRoster) {
+  // A list past the typed number with nobody replied: the band starts at 0, a reply status and not a turnout ("0–45 guests"),
+  // so the low end is the one the price uses (owner-approved 12/29/2026).
+  if (plannedOverRoster || (band.band && !(band.low > 0) && listOverTyped(event) > 0)) {
     const spread = floor < ceiling;
-    return { label: attendanceBandLabel({ applicable: true, band: spread, low: floor, high: ceiling }), low: floor, high: ceiling, spread, plannedOverRoster: true, basis: band.basis };
+    return { label: attendanceBandLabel({ applicable: true, band: spread, low: floor, high: ceiling }), low: floor, high: ceiling, spread, plannedOverRoster, basis: band.basis };
   }
   const label = attendanceBandLabel(band);
   if (!label) return null;
@@ -1221,6 +1226,9 @@ export function openFoodChoices(event, plan) {
     && picks[c.id] == null && !decisionSettledByData(event, c));
 }
 export { isDietaryChoice };
+/** THE MENU CALLS among the open ones: not how the food happens, not diets or allergies. The food reason said "5 menu choices left"
+ *  over a menu step reading "3 to decide" (12/29/2026); both read this. */
+export const menuCallsIn = (open, approachId) => (open || []).filter((c) => c && c.id !== approachId && !isDietaryChoice(c));
 
 // ─── THE MENU COUNT IS ONE COUNT (Wanda audit P0-12, 11/22/2026) ─────────────
 // The Plan tab counted the host's picks over every authored choice ("4 open",
@@ -5290,7 +5298,7 @@ export function playbookDecisionBoard(event, asOf, profile) {
     event.hostCapacity || (profile && profile.hostCapacity) || null,
     playbookHostDifficulty(event),
     active.length,
-    Number(event.guestCount || event.guestEstimate || (gc && gc.count) || 0) || 0,
+    Number(guestCountFor(event).count || (gc && gc.count) || 0) || 0,
     dte, // Wave-2t3: the RUNWAY (days to event) — the 5th, dominant pacing signal
   );
   // Wave-2r ADAPTIVITY DEPTH — a seasoned planner doesn't just show a nervous first-timer
@@ -5593,7 +5601,7 @@ export function playbookDecisionOptions(event, id) {
     // one option. It was written out by hand in both places until 2026-09-24.
     if (standsDown(event, g.standsDownWhen)) return false;
     if (g.minGuests) {
-      const n = Number(event.guestCount) || Number(event.guestEstimate) || 0;
+      const n = guestCountFor(event).count || 0;
       if (n && n < g.minGuests) return false;
     }
     return true;
@@ -7073,11 +7081,14 @@ export function playbookFoodPlan(event, opts = {}) {
   // Booked outranks quoted; a price she types on the line still wins (locked).
   const _quote = _usesCaterer ? catererPriceOf(event) : null;
   if (_usesCaterer && (_cateringRate || _quote)) {
+    const _planned = guestCountFor(event).count || 0;
     const [cgLow, cgHigh] = _cateringRate || [0, 0];
     const _qName = _quote ? (vendorDisplayName(_quote.vendor) || String(_quote.vendor.name || 'Your caterer')) : '';
     list.unshift({
       id: 'fa-catering', group: 'Food', short: _quote ? `Catering (the food) · ${_qName} ${_quote.booked ? 'booked' : 'quote'}` : 'Catering (the food)',
-      item: _quote ? `Catering — ${_qName}${_quote.booked ? ', booked' : '’s quote'}` : 'Catering — the caterer provides the food', owner: '', qty: guests, unit: shortUnit('guest', guests),
+      item: _quote ? `Catering — ${_qName}${_quote.booked ? ', booked' : '’s quote'}` : 'Catering — the caterer provides the food', owner: '', qty: guests,
+      // The price buys for the turnout; where that is past the planned number, the line says both ("21 guests (20 planned, 1 extra)").
+      unit: shortUnit('guest', guests) + (_planned > 0 && guests > _planned ? ` (${_planned} planned, ${guests - _planned} extra)` : ''),
       essential: true, where: ['Caterer'], qtyOverridden: false, baseQty: guests,
       low: _quote ? _quote.cost : Math.round(guests * cgLow * pf), high: _quote ? _quote.cost : Math.round(guests * cgHigh * pf),
       ...(_quote ? { quotedBy: { id: _quote.vendor.id, name: _qName, status: String(_quote.vendor.status || '') } } : null),

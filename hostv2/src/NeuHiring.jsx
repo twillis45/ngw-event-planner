@@ -9,6 +9,7 @@
 // partPathFor; money is the vendor's own fields. The DIY choice is `event.vendorDiy`, written by the shell (`a.setDiy`).
 import { useState } from 'react';
 import { clock12 } from '@app/lib/clock';
+import { vendorBalance, vendorBalanceAfterDeposit } from '@app/lib/vendorMoney';
 import HoldToConfirm from './HoldToConfirm.jsx';
 import NeuItemSheet from './NeuItemSheet.jsx';
 import { parseVendorReply, isAiProxyConfigured } from '@app/lib/aiProxy';
@@ -53,16 +54,16 @@ export function HiringRoles({ rows, extras, helping, said, a, onSuggest, conflic
             <div key={r.category} className={'neu-hr-role' + (lit ? ' is-lit' : '') + (r.booked ? ' is-booked' : '') + (r.diy ? ' is-diy' : '')} data-hr-role={r.category}>
               <span className={'neu-hr-light' + (r.tone ? ' is-' + r.tone : lit ? ' is-now' : '')} aria-hidden="true" />
               <span className="neu-hr-rolename">
-                {r.booked
+                {r.booked || r.named
                   ? <button type="button" className="neu-hr-rolelink" data-hr-card={r.vendorId} onClick={() => a.openVendor(r.vendorId, null)}>{r.category}{chev}</button>
                   : <span className="neu-hr-t">{r.category}</span>}
                 <small>{r.sub}</small>
               </span>
               <div className="neu-hr-switch" role="group" aria-label={r.category + ': hire someone or do it yourself'}>
                 <button type="button" className="neu-hr-key" data-hr-hire aria-pressed={r.booked}
-                  onClick={() => { if (!r.booked) a.hireRole(r.category); else a.openVendor(r.vendorId, null); }}>Hire</button>
+                  onClick={() => { if (!r.vendorId) a.hireRole(r.category); else a.openVendor(r.vendorId, null); }}>Hire</button>
                 <button type="button" className="neu-hr-key" data-hr-diy aria-pressed={r.diy} disabled={r.booked}
-                  aria-disabled={r.booked || undefined} onClick={() => a.setDiy(r.category, !r.diy)}>DIY</button>
+                  aria-disabled={r.booked || undefined} onClick={() => (r.named ? a.openVendor(r.vendorId, null) : a.setDiy(r.category, !r.diy))}>DIY</button>
               </div>
             </div>
           );
@@ -140,7 +141,7 @@ export function HiringFocus({ v, step, row, a, said, onBack, strip, owed, onPast
   let card = null;
   if (step === 'paid' && owed) {
     // HR2: the deposit owed, the agreed price and what is left, the playbook's range; the hold marks it paid.
-    const left = Math.max(0, cost - dep);
+    const left = vendorBalanceAfterDeposit(v);
     const range = row && Number.isFinite(row.estimateLow) && Number.isFinite(row.estimateHigh) ? 'The playbook’s range is ' + money(row.estimateLow) + (row.estimateHigh !== row.estimateLow ? '–' + money(row.estimateHigh).slice(1) : '') + '.' : '';
     // The board (HR2) says "due on the day" where the card holds no date: a balance is paid when they arrive unless the card says otherwise.
     const due = v.payDueDate ? ' due ' + dayWords(v.payDueDate) : ' due on the day';
@@ -188,7 +189,7 @@ export function HiringFocus({ v, step, row, a, said, onBack, strip, owed, onPast
     );
   } else if (step === 'done') {
     // HR4: confirmed. The balance is only said when the vendor's own numbers leave one.
-    const left = Math.max(0, cost - (v.balancePaid ? cost : (v.depositPaid ? dep : 0)));
+    const left = vendorBalance(v);
     card = (
       <div className="neu-hr-card is-done" data-hr-card-kind="confirmed">
         <span className="neu-hr-donemark" aria-hidden="true" />
@@ -201,7 +202,7 @@ export function HiringFocus({ v, step, row, a, said, onBack, strip, owed, onPast
   } else {
     // Booked, insurance, confirm: the step's own page is the vendor's card, at the right place.
     // A 'paid' step with no deposit owed is the engine's own ask about the balance: said from the vendor's own numbers, at the money.
-    const bal = Math.max(0, cost - (v.balancePaid ? cost : (v.depositPaid ? dep : 0)));
+    const bal = vendorBalance(v);
     const words = step === 'paid' ? ['Pay ' + name + '’s balance', 'Open ' + name + '’s card', 'payment'] : step === 'paperwork' ? ['Get ' + name + '’s insurance', 'Open their paperwork', 'coi']
       : step === 'confirmed' ? ['Waiting for ' + name + ' to confirm', 'Open ' + name + '’s card', null]
       : [name + ' isn’t booked yet', 'Open ' + name + '’s card', null];

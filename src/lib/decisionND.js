@@ -15,7 +15,7 @@
 //   NormalizedDecision = { id, options:[{value,label,note?}], proposed:{value,why}|null,
 //                          selected?:string|null, why?:string }
 import { daysUntil } from './dates';
-import { playbookDecisionOptions, foodApproach, openFoodChoices, getPlaybook, decisionSettledByData, playbookDecisionBoard } from './playbooks';
+import { playbookDecisionOptions, foodApproach, openFoodChoices, getPlaybook, decisionSettledByData, playbookDecisionBoard, isDietaryChoice } from './playbooks';
 import { venueKindOf } from './knownFacts';
 import { normalizeAsk, questionFrom } from './askVoice';
 import { decisionApproach } from './doItForMe';
@@ -47,7 +47,9 @@ export function boardDecisionND(event, dec) {
     // copy of the fallback, so fixing one would have left this one lying.
     // `why` here stays available on the row below; it is only barred from
     // standing in as the reason for the PROPOSAL.
-    proposed: proposed ? { value: proposed, why: dopts.defaultWhy || null } : null,
+    // defaultWhy argues for the DEFAULT; said under another pick it contradicted the pick (12/29/2026: "Host-cooked is
+    // the default" under a lit "Drop-off catering"). No reason is the honest line then.
+    proposed: proposed ? { value: proposed, why: proposed === dopts.default ? dopts.defaultWhy || null : null } : null,
     why: dopts.why || null,
     // A plan for now when only the host knows the fact (lib/litPick), else absent.
     meanwhile: dopts.meanwhile || null,
@@ -135,10 +137,13 @@ export function foodDecisionND(event, guests, boardRows, claimed) {
   const picks = (event && event.foodChoices) || {};
   const call = foodCallOf(event);
   const approachSettled = (id) => (id ? picks[id] != null || isHeld(event, id) || !!(call && call.id === id && decisionSettledByData(event, call)) : picks.sourcing != null);
+  // An item that counts only allergy or diet calls asks them, whether or not the approach is answered: the allergy step
+  // was filed under "Who's making the food?" (12/29/2026).
+  const dietOnly = Array.isArray(claimed) && claimed.length > 0 && claimed.every((id) => isDietaryChoice({ id }));
   try {
     const fa = foodApproach(event);
     const leverId = (fa && fa.decisionId) || (call && call.id) || null;
-    if (approachSettled(leverId)) {
+    if (dietOnly || approachSettled(leverId)) {
       const next = nextOpenFoodChoiceRow(event, boardRows, claimed);
       const nd = next ? boardDecisionND(event, next) : null;
       if (nd) return { ...nd, selected: null, ask: next.ask || null, label: next.label || null };

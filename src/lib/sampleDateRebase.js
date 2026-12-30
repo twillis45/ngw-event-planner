@@ -41,6 +41,9 @@ export const SAMPLE_ANCHOR = '2026-07-17';
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 const ISO_INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:?\d{2})?$/;
 
+// A local date and time, no zone ("2026-06-27 09:00", "2026-09-22T06:00:00", "2026-09-11 16:00 (Fri check-in)"): the day moves, the rest stays.
+const ISO_LOCAL = /^(\d{4}-\d{2}-\d{2})([ T]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?: \([^)]*\))?)$/;
+
 const DAY_MS = 86400000;
 
 // Both endpoints read at UTC NOON. Every real zone lies within UTC-12..UTC+14, so
@@ -72,6 +75,8 @@ export function shiftIso(value, days) {
     // date in UTC — and that is the distinction, not a preference for one.
     return d.toISOString().slice(0, 10);
   }
+  const local = ISO_LOCAL.exec(value);
+  if (local) return shiftIso(local[1], days) + local[2];
   if (ISO_INSTANT.test(value)) {
     const t = Date.parse(value);
     if (!Number.isFinite(t)) return value;

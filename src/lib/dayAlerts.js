@@ -22,6 +22,7 @@ import { notRepliedYet } from './rsvp';
 import { personNeeds } from './dietRows';
 import { doneOf } from './cueDone';
 import { guestTally } from './guestTally';
+import { vendorOwes } from './vendorMoney';
 
 // Time-string → minutes-since-midnight. Contract (exported so both shells and
 // tests read the same parser): 24-hour "HH:MM" → h*60+m; falsy input → null;
@@ -114,7 +115,7 @@ export function computeDayAlerts(event, opts = {}) {
   if (pending.length)
     push({ id: 'approvals', tier: 'warning', headline: `${pending.length} approval${pending.length > 1 ? 's' : ''} waiting on a reply`, move: `Nudge them so the day-of plan can lock.`, navTo: 'Communication' });
 
-  (event.vendors || []).filter(v => isToday(v.payDueDate) && !v.balancePaid && v.name).forEach(v =>
+  (event.vendors || []).filter(v => isToday(v.payDueDate) && vendorOwes(v) && v.name).forEach(v =>
     push({ id: `pay-${v.id}`, tier: 'warning', headline: `Payment due today: ${v.name}`, move: `Send the balance so they're squared away.`, navTo: 'Vendors' })
   );
 

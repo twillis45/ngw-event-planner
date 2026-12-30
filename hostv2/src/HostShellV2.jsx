@@ -36,7 +36,7 @@ import { AskColumn, Eyebrow, BigValue, BigValueInput, GuideLine, Grounding, CtaR
 import { PeopleHero, AttendanceDecision, StillUnknown, OneMove, GetResponses, PeopleRail, SectionHead } from './PeopleSurface';
 import { eventPlan, applicableReadinessAxes } from '@app/CommandCenter';
 import { replyLinkUrl, emailInviteTo, invitesReachedEdit, inviteSentFields, emailNudgeTo, nudgedEdit, linkSharedFields, markedSentFields } from '@app/lib/inviteSend';
-import { countEdit, modeEdit, addNamesEdit, rsvpEdit, removeGuestEdit, replyByEdit, lockCountEdit, lockHeadcountEdit, reopenCountEdit, guestFieldEdit, guestsFieldEdit, mealEdit, kidsAddedLine, toldEdit, MEAL_PICKS, guestListCsv, replyAlertsEdit, sameGuestEdit } from '@app/lib/guestEdits';
+import { countEdit, modeEdit, addNamesEdit, rsvpEdit, removeGuestEdit, replyByEdit, lockCountEdit, lockHeadcountEdit, reopenCountEdit, guestFieldEdit, guestsFieldEdit, mealEdit, kidsAddedLine, toldEdit, MEAL_PICKS, guestListCsv, replyAlertsEdit, sameGuestEdit, lockCountChoices } from '@app/lib/guestEdits';
 import { guestMeal, plusOneMeal } from '@app/lib/guestMeal';
 import { saveCustomEvents, patchSavedEvent, exportCustomEvents, listBackups, restoreBackup, importCustomEvents, durabilityStatus, readCustomEvents } from '@app/lib/customEventStore';
 import { buildCrabProcurement } from '@app/lib/procurement';
@@ -247,8 +247,8 @@ import { MONEY_HINT, typedMoney } from '@app/lib/vendorMoney';
 import { itemKind } from '@app/lib/itemKind';
 import { packsToCover, storeSearchTerm } from '@app/lib/knowledge/storeUnitMap';
 import { budgetFor, budgetTotal } from '@app/lib/budgetFor';
-import { guestCountNotice, guestCountFor, lockedHeadcount } from '@app/lib/guestCountFor';
-import { guestTally, rosterPeople } from '@app/lib/guestTally';
+import { guestCountNotice, guestCountFor, lockedHeadcount, listOverTyped } from '@app/lib/guestCountFor';
+import { guestTally, rosterPeople, reachedPatch } from '@app/lib/guestTally';
 import { bringRowFor } from '@app/lib/bringRows';
 import { plusOneCount, plusOneLabel } from '@app/lib/plusOneCount';
 import { serviceStyle } from '@app/lib/serviceStyle';
@@ -882,13 +882,7 @@ const stayRowsFor = (ev) => (Array.isArray(ev && ev.lodging) ? ev.lodging : [])
   .filter((r) => r && typeof r === 'object' && (String(r.address || '').trim() || String(r.who || '').trim()))
   .map((r, i) => ({ id: r.id || 'stay-' + i, address: String(r.address || '').trim(), who: String(r.who || '').trim(), notes: String(r.notes || '').trim() }));
 
-const fmt12h = (t) => {
-  const m = /^(\d{1,2}):(\d{2})$/.exec(String(t || '').trim());
-  if (!m) return String(t || '').trim();
-  const h = Number(m[1]);
-  if (h > 23) return String(t).trim();
-  return (h % 12 || 12) + ':' + m[2] + (h >= 12 ? ' PM' : ' AM');
-};
+const fmt12h = (t) => clock12(t) || String(t || '').trim(); // the one clock reader (lib/clock)
 
 // ── A SECTION ON ITS OWN PANEL (owner ruling 25, 11/21/2026: "W1"; dark too
 // since 11/22/2026) ──
@@ -11560,7 +11554,7 @@ export default function HostShellV2() {
     const ask = sameGuestAskLine(event.guests, gs);
     // A guest who deleted her reply is said plainly, never folded into "replies came in".
     const gone = withdrawn ? (withdrawn === 1 ? 'A guest deleted their reply' : withdrawn + ' guests deleted their replies') + ', so their answers are off your list.' : '';
-    patchEvent({ guests: gs, kidsCount },
+    patchEvent({ guests: gs, kidsCount, ...reachedPatch(event, gs) },
       (n ? n + (n === 1 ? ' reply' : ' replies') + ' came in from your invite link' + (yesCount ? ' — ' + yesCount + ' yes' : '') + '. The count just updated.' + (gone ? ' ' : '') : '') + gone + ask,
       { noUndo: true, cloud: true, ...(ask ? { action: { label: 'Check', fn: () => setSheet({ kind: 'guests' }) } } : {}) }); // real replies arriving isn't a host edit to undo; they came from the account, so they go back to it
   };
@@ -12006,7 +12000,8 @@ export default function HostShellV2() {
     // The write runs THROUGH onSettled, so the ask it sets down rides on its
     // own Undo (batch 11; settleCountRow in ./setDown.js says why).
     const matchYes = () => settleCountRow({ write: () => patchEvent({ catererCount: yes }, CATERING_COUNT_SET(yes)), close: () => setChoiceOpen(null), onSettled });
-    const holdGuests = () => settleCountRow({ write: () => patchEvent({ catererCount: guests }, CATERING_COUNT_SET(guests)), close: () => setChoiceOpen(null), onSettled });
+    const holdGuests = (n) => () => settleCountRow({ write: () => patchEvent({ catererCount: n }, CATERING_COUNT_SET(n)), close: () => setChoiceOpen(null), onSettled });
+    const typedFirst = listOverTyped(event);
     // `lit` (the hero's own ask): lib/litPick litCountPick, the one reader. The covered number lights only when it is a fact she gave us (guests replied, or the number is her own); else the safe key lights.
     const hers = guestCountFor(event).fromHost;
     const replied = coversWithWord(event).word === 'confirmed';
@@ -12014,7 +12009,8 @@ export default function HostShellV2() {
     // Both number rows are shown only while the two numbers differ: "as planned" at the same number is the same tap. "Check the list first" opens the guests sheet and settles nothing (never through onSettled).
     const rows = [
       ...(yes > 0 ? [['yes', 'Set it at ' + yes + ' — ' + countYesWords({ replied, hers }), matchYes]] : []),
-      ...(guests > 0 && guests !== yes ? [['planned', 'Set it at ' + guests + ' — as planned', holdGuests]] : []),
+      ...(guests > 0 && guests !== yes ? [['planned', 'Set it at ' + guests + (typedFirst ? ' — everyone on your list' : ' — as planned'), holdGuests(guests)]] : []),
+      ...(typedFirst && typedFirst !== yes ? [['typed', 'Set it at ' + typedFirst + ' — the number you first typed', holdGuests(typedFirst)]] : []),
       ...(pick === 'list' ? [['list', 'Check the list first', () => setSheet({ kind: 'guests' })]] : []),
     ].sort((x, y) => (y[0] === pick) - (x[0] === pick));
     return (
@@ -12463,7 +12459,6 @@ export default function HostShellV2() {
     if (kind === 'name') return <EventNameField mode="invite" name={event.name} label="The event’s name" saveLabel="Save the name" onSave={renameTo} lit={lit} isPlain={(v) => isPlaceholderName({ ...event, name: v })} />;
     if (kind === 'lockcount') {
       const yes = confirmedHeads;   // COVERS, not rows — see confirmedHeads
-      const planned = guests || 0;
       const confirmedAt = event.guestMode === 'count' ? Number(event.guestCount) || 0 : 0;
       if (confirmedAt > 0) {
         return (
@@ -12477,11 +12472,12 @@ export default function HostShellV2() {
       // The lit key (the hero's own ask): the confirmed yeses, else the number planned around (lib/litPick litCountPick).
       const hersN = guestCountFor(event).fromHost;
       const repliedN = coversWithWord(event).word === 'confirmed';
-      const litCount = lit ? litCountPick(yes, planned, { replied: repliedN, hers: hersN }) : null;
+      const litCount = lit ? litCountPick(yes, guests || 0, { replied: repliedN, hers: hersN }) : null;
+      const lockWords = { yes: countYesWords({ replied: repliedN, hers: hersN }), list: 'everyone on your list', typed: 'the number you first typed', planned: 'as planned' };
       // The keys, in the order they read; the lit one stands FIRST in the column (UX_12 §1.2), the quiet ones under it.
       const keys = [
-        ...(yes > 0 ? [['yes', 'Set it at ' + yes + ' — ' + countYesWords({ replied: repliedN, hers: hersN }), () => { const ed = lockCountEdit(yes, 'yes', event); patchEvent(ed.patch, ed.msg); }]] : []),
-        ...(planned > 0 && planned !== yes ? [['planned', 'Set it at ' + planned + ' — as planned', () => { const ed = lockCountEdit(planned, 'planned', event); patchEvent(ed.patch, ed.msg); }]] : []),
+        // 'list' here is "Check the list first", so the list's own number goes by 'planned' (lib/litPick lights that id).
+        ...lockCountChoices(event, yes).map(({ id, n }) => [id === 'list' ? 'planned' : id, 'Set it at ' + n + ' — ' + lockWords[id], () => { const ed = lockCountEdit(n, id, event); patchEvent(ed.patch, ed.msg); }]),
         ['list', 'Check the list first', () => setSheet({ kind: 'guests' })],
       ].sort((x, y) => (y[0] === litCount) - (x[0] === litCount));
       return (
@@ -31636,7 +31632,7 @@ export default function HostShellV2() {
                     return (
                       <div className="card" role="group" aria-label={'Is ' + row.name + ' ' + who.name + '?'} key={'same-' + row.id}>
                         <p className="grounding">A reply came in signed “{row.name}”. Is that {who.name}?</p>
-                        <button className="mini" onClick={() => { const gs = confirmSameGuest(event.guests, row.id); patchEvent({ guests: gs, kidsCount: kidsCountAfterRoster(event, gs) }, 'The reply is on ' + who.name + '’s row now.'); }}>Same person</button>{' '}
+                        <button className="mini" onClick={() => { const gs = confirmSameGuest(event.guests, row.id); patchEvent({ guests: gs, kidsCount: kidsCountAfterRoster(event, gs), ...reachedPatch(event, gs) }, 'The reply is on ' + who.name + '’s row now.'); }}>Same person</button>{' '}
                         <button className="mini" onClick={() => patchEvent({ guests: keepSeparateGuest(event.guests, row.id) }, row.name + ' stays on the list as a separate guest.')}>Different people</button>
                       </div>
                     );
