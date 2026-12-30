@@ -28,6 +28,9 @@ const initials = (who) => String(who || '').trim().split(/\s+/).filter(Boolean).
 
 // `still` (the live day, canvas TD5): the dial sits on the moment that is on; it does not turn, and the Earlier /
 // Later row is not drawn. Done under it is what moves the day.
+// A moment's name: its words up to the first ":" or ";", the rest is its guide.
+export const momentName = (cue) => { const seg = String((cue && cue.segment) || 'This moment').trim(); return (seg.match(/^(.{3,42}?)\s*[:;]\s+/) || [null, seg])[1]; };
+
 export default function NeuDayDial({ ros, dayIdx, setDayIdx, done, nowMin, minsOf, live, fmt12h, still = false, startMin = null, trip = false }) {
   const list = (Array.isArray(ros) ? ros : []).filter(Boolean);
   const dial = useRef(null);
@@ -67,8 +70,7 @@ export default function NeuDayDial({ ros, dayIdx, setDayIdx, done, nowMin, minsO
   const active = Math.max(0, Math.min(list.length - 1, dayIdx || 0));
   const dots = dialDots(list, { active, done: done || {}, nowMin, minsOf, live });
   const cur = list[active];
-  const seg = String(cur.segment || 'This moment').trim();
-  const name = (seg.match(/^(.{3,42}?)\s*[:;]\s+/) || [null, seg])[1];
+  const name = momentName(cur);
   const owner = cur.owner && !/^(you|host|me)$/i.test(String(cur.owner).trim()) ? String(cur.owner) : 'You';
   const when = cur.time ? fmt12h(cur.time) : 'Penciled';
   const go = (i) => setDayIdx(Math.max(0, Math.min(list.length - 1, i)));

@@ -23,10 +23,11 @@
   [data-neu][data-neu] .neu-vp-stand{ display:inline-flex; flex:none; min-height:var(--neu-sz-keyRow); padding:0 var(--neu-sp-gap); border-radius:var(--neu-r-row); font-size:var(--neu-ty-sub); font-weight:500; }
   /* The dial, the one lit key and a note: centred under the head, at the board's sizes. */
   [data-neu] .neu-vp-main .neu-live{ align-items:center; margin:var(--neu-sp-gap) 0 var(--neu-sp-gap); }
+  [data-neu] .neu-vp-main > .neu-live-back{ display:flex; margin-inline:auto; }
   [data-neu] .neu-vp-stage{ margin-bottom:var(--neu-sp-gapWide); }
   /* the hour numbers stand outside the ring: room for them under it, so the key never covers the 10p */
   [data-neu] .neu-vp-main .neu-dial-wrap{ align-self:stretch; width:100%; padding-bottom:var(--neu-sp-pad); }
-  [data-neu] .neu-vp-main .neu-dial{ width:min(var(--neu-sz-dialUp), 100%); }
+  [data-neu] .neu-vp-main .neu-dial{ width:min(var(--neu-sz-dialUp), 100%, 100dvh - var(--neu-sz-dialRest)); }
   [data-neu][data-neu][data-neu] .neu-vp-main .neu-live-done{ width:min(var(--neu-sz-ctaWide), 100%); min-height:var(--neu-sz-cta); }
   /* The list is the way round the day now, so what it already says is not said twice. */
   [data-neu] .neu-vp-main .neu-live-count, [data-neu] .neu-vp-main .neu-dial-turn, [data-neu] .neu-vp-main .neu-live-row{ display:none; }
@@ -44,11 +45,23 @@
   [data-neu] .neu-vp-main .neu-live-done{ align-self:center; }
 }
 
+/* A phone on its side has no height for a key under the dial: a whole small dial, the moment's name and Done beside it (owner approved 12/29/2026). */
+[data-neu] .neu-live-name{ display:none; }
+@media (min-width:768px) and (max-width:1023.98px) and (orientation:landscape) and (max-height:499px){
+  [data-neu] .neu-vp-main .neu-live{ display:grid; grid-template-columns:auto minmax(0, 1fr); grid-template-rows:auto auto 1fr; align-items:start; column-gap:var(--neu-sp-gap); margin-block:var(--neu-sp-gapTight) 0; }
+  [data-neu] .neu-vp-main .neu-dial-wrap{ grid-column:1; grid-row:1 / span 4; width:auto; margin:0; padding:var(--neu-sz-dialTickOut); }
+  [data-neu] .neu-vp-main .neu-dial{ width:var(--neu-sz-dialSide); }
+  [data-neu] .neu-vp-main .neu-live-name, [data-neu] .neu-vp-main .neu-live-done, [data-neu] .neu-vp-main .neu-live-more, [data-neu] .neu-vp-main .neu-live .neu-live-back{ grid-column:2; }
+  [data-neu] .neu-vp-main .neu-live-name{ display:block; margin:0; font-size:var(--neu-ty-lead); font-weight:600; line-height:1.3; color:var(--neu-c-ink); }
+  /* the face this small says what and when; the name is beside it and who runs each moment is on the rows */
+  [data-neu][data-neu][data-neu] .neu-vp-main .neu-dial-well .neu-dial-t, [data-neu][data-neu][data-neu] .neu-vp-main .neu-dial-well .neu-dial-who{ display:none; }
+}
+
 /* ── A laptop or a landscape iPad: the day beside the dial. ── */
 @media (min-width:1024px){
   [data-neu] .neu-vp-stage{ display:grid; grid-template-columns:minmax(0, 1fr) var(--neu-sz-aside); column-gap:var(--neu-sp-stage); align-items:start; }
   [data-neu] .neu-vp-main{ min-width:0; display:flex; flex-direction:column; }
-  [data-neu] .neu-vp-main .neu-dial{ width:min(var(--neu-sz-dialMid), 100%); }
+  [data-neu] .neu-vp-main .neu-dial{ width:min(var(--neu-sz-dialMid), 100%, 100dvh - var(--neu-sz-dialRest)); }
   [data-neu] .neu-vp-main .neu-live{ margin-top:var(--neu-sp-gapWide); }
   [data-neu] .neu-vp-enter{ display:flex; align-items:center; justify-content:center; gap:var(--neu-sp-gapTight); margin:0; font-size:var(--neu-ty-small); color:var(--neu-c-faint); }
   [data-neu] .neu-vp-enter kbd{ display:inline-flex; align-items:center; justify-content:center; box-sizing:border-box; min-width:var(--neu-sz-tokenSm); height:var(--neu-sz-tokenBadge); border-radius:var(--neu-r-field); font:inherit; color:var(--neu-c-ink2); box-shadow:inset 0 0 0 1px var(--neu-c-line); }
@@ -59,8 +72,13 @@
   [data-neu] .neu-vp-item.is-done{ display:block; }
   [data-neu] .neu-vp-sum-li{ display:none; }
 }
+/* An opened morning's stage stands inside the morning's own padding: under 1180 beside the sidebar two columns leave the dial under 180, so the day goes below it. */
+@media (min-width:1024px) and (max-width:1179.98px){
+  [data-neu] [data-neu-day-morning] .neu-vp-stage{ grid-template-columns:minmax(0, 1fr); row-gap:var(--neu-sp-gapWide); }
+  [data-neu] [data-neu-day-morning] .neu-vp-day{ position:static; max-height:none; }
+}
 @media (min-width:1280px){
-  [data-neu] .neu-vp-main .neu-dial{ width:min(var(--neu-sz-dial), 100%); }
+  [data-neu] .neu-vp-main .neu-dial{ width:min(var(--neu-sz-dial), 100%, 100dvh - var(--neu-sz-dialRest)); }
 }
 
 /* A moment of the day: raised and tappable; done carved, with its tick; the one the dial is on bold. */

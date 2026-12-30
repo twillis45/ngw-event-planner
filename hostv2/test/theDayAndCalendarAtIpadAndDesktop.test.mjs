@@ -58,8 +58,8 @@ describe('the Day and the Calendar on an iPad or a desktop', () => {
     expect(CAL).toMatch(/^function Cols\(/m);
     expect(CAL).toMatch(/^function useWide\(/m);
   });
-  it('they are reached only behind ?neu=1: the stage only on the live day, the plan face only on a tablet before the day, the plates only wide', () => {
-    expect(DAY).toContain('if (!neuLive) return (<>{eyebrowEl}{clockEl}</>);');
+  it('they are reached only behind ?neu=1: the stage only on the live day or an opened morning moment (owner 12/30/2026), the plan face only on a tablet before the day, the plates only wide', () => {
+    expect(DAY).toContain('if (!neuLive && !neuOpened) return (<>{eyebrowEl}{clockEl}</>);');
     expect(DAY).toContain('window.innerWidth < 768) return null;');
     expect(DAY).toContain('if (typeof window === \'undefined\' || window.innerWidth < 1024) return;');
     expect(CAL).toContain('<Cols on={neuCal && wide}>');

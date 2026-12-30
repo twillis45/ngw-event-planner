@@ -7,7 +7,7 @@
 // comes in as props (dayState's reads, the run-of-show writers, the day crew,
 // the weather card the day-before plan shares).
 
-import NeuDayDial from './NeuDayDial.jsx';
+import NeuDayDial, { momentName } from './NeuDayDial.jsx';
 import { STATUS } from './statusLegend.js';
 import { REMINDERS_LABEL } from './RemindersSheet.jsx';
 import { clock12, clock24 } from '@app/lib/clock';
@@ -107,6 +107,9 @@ export default function DayPage(props) {
   // THE MORNING AS ITS OWN COMPONENT (canvas TD4; owner 12/16/2026): NeuDayMorning draws the head, the chips, the weather card, the list and the lit key;
   // once a moment is opened (morningOpen) the dial view below takes over, as before.
   const neuMorningPage = neuMorning && !morningOpen;
+  // THE OPENED MOMENT IS THE LIVE DAY'S OWN STAGE (owner 12/30/2026, iPad sideways: "It's there but doesn't fit the viewport"): the one-line head, the dial and its
+  // Done key lead the page; the chips, the weather and the list follow it instead of standing on top of it.
+  const neuOpened = neuMorning && !!nowCue && morningOpen;
   // AS IT RAN (canvas TD11): after the day, the count of moments checked off leads, in plain words, with one lit key
   // to After ("How it landed"). The walk-through and the dial stay below to look back through.
   const neuPast = neuDay && !!isPast && Array.isArray(ros) && ros.filter(Boolean).length > 1;
@@ -562,6 +565,8 @@ export default function DayPage(props) {
           {behindN > 0 && <span className="neu-live-behind" data-neu-live-behind>{behindN} behind</span>}</p>
         <NeuDayDial trip={/trip|couple/i.test(String(event.type || ''))} ros={ros} dayIdx={shown} setDayIdx={setLiveIdx} done={event.rosDone || {}}
           nowMin={nowMin} minsOf={cueMins} startMin={parseStartMinutes(event.startTime)} live fmt12h={fmt12h} still={stageWide} />
+        {/* on a phone on its side the dial is too small for the name, so it stands beside it; everywhere else the face says it (neu-vp-day.css) */}
+        <p className="neu-live-name" data-neu-live-name>{momentName(ros.filter(Boolean)[shown])}</p>
         {shown !== nowIdx && <button type="button" className="neu-key neu-live-back" data-neu-live-back onClick={() => setLiveIdx(null)}>Back to now</button>}
         <button type="button" className="cta neu-live-done" data-neu-live-done onClick={markNowDone}>{cueDoneLabel({ solemn, last: openCues.length === 1 })}</button>
         {cuesAfterNow.slice(0, 2).map((c, i) => (
@@ -722,7 +727,7 @@ export default function DayPage(props) {
                 const clockText = (() => { const h = Math.floor(nowMin / 60); const m = nowMin % 60; return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h >= 12 ? 'PM' : 'AM'}`; })();
                 const clockEl = <div className="clock">{clockText}</div>;
                 if (neuMorningPage) return null;   // the morning draws its own head (NeuDayMorning)
-                if (!neuLive) return (<>{eyebrowEl}{clockEl}</>);
+                if (!neuLive && !neuOpened) return (<>{eyebrowEl}{clockEl}</>);
                 // TD5-D / -IL / -IP: on a laptop or an iPad the live day is a stage, the head and the dial and the one key on one
                 // side, the whole day on the other (the phone shows only the first: the rest is CSS-hidden under 768px).
                 const nowIdx = neuNowIdx();
@@ -732,13 +737,14 @@ export default function DayPage(props) {
                     <div className="neu-vp-main">
                       <div className="neu-vp-top" data-neu-vp-top>
                         {eyebrowEl}
-                        <button type="button" className="neu-key neu-vp-stand" data-neu-stand-up onClick={() => setBoard(true)}><Glyph name="board" size={15} />Stand it up</button>
+                        {neuLive && <button type="button" className="neu-key neu-vp-stand" data-neu-stand-up onClick={() => setBoard(true)}><Glyph name="board" size={15} />Stand it up</button>}
                         {clockEl}
                       </div>
                       {neuLiveEl()}
-                      <p className="neu-vp-enter" data-neu-vp-enter aria-hidden="true"><kbd><Glyph name="enter" size={13} /></kbd> marks it done</p>
+                      {neuOpened && <button type="button" className="neu-key neu-live-back" data-neu-morning-back onClick={() => { setMorningOpen(false); setLiveIdx(null); }}>Back to the morning</button>}
+                      {neuLive && <p className="neu-vp-enter" data-neu-vp-enter aria-hidden="true"><kbd><Glyph name="enter" size={13} /></kbd> marks it done</p>}
                     </div>
-                    <NeuDayList ros={ros} done={event.rosDone || {}} shown={shownIdx} nowIdx={nowIdx} nowMin={nowMin} minsOf={cueMins} fmt12h={fmt12h} onPick={(i) => setLiveIdx(i === nowIdx ? null : i)} />
+                    <NeuDayList ros={ros} done={event.rosDone || {}} shown={shownIdx} nowIdx={neuLive ? nowIdx : -1} nowMin={nowMin} minsOf={cueMins} fmt12h={fmt12h} onPick={(i) => setLiveIdx(i === nowIdx ? null : i)} />
                     {board && <NeuBoard ros={ros} done={event.rosDone || {}} nowMin={nowMin} minsOf={cueMins} fmt12h={fmt12h}
                       eventName={event.name || 'Your event'} dateLabel={new Date(event.date + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}
                       clock={clockText} hostName={(profile && (profile.name || profile.firstName)) || event.honoree || ''} overlaps={rosOverlaps || 0}
@@ -764,7 +770,9 @@ export default function DayPage(props) {
                     const at = ros.findIndex((r) => r && (r === nowCue || (nowCue.id && r.id === nowCue.id)));
                     setLiveIdx(at >= 0 ? at : null);
                     setMorningOpen(true);
-                    requestAnimationFrame(() => requestAnimationFrame(() => { const el = document.querySelector('[data-neu-dial]'); if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }));
+                    // From 768px the stage is the first screen, so the page goes to its top; a phone centers the dial. At once, never smooth: the screen
+                    // name's own pass (neuScreenName puts each scroller back where it stood) stopped a smooth scroll partway.
+                    requestAnimationFrame(() => requestAnimationFrame(() => { const el = document.querySelector('[data-neu-dial]'); const app = el && el.closest('.app'); if (stageWide && app) app.scrollTo(0, 0); else if (el) el.scrollIntoView({ block: 'center' }); }));
                   }}
                   moreOpen={neuMore}
                   onMore={() => setNeuMore((v) => !v)}
@@ -846,13 +854,8 @@ export default function DayPage(props) {
                   <h2>{DAY_COMPLETE_COPY.headline}</h2>
                   <p className="meta">{DAY_COMPLETE_COPY.body}</p>
                 </div>
-              ) : neuMorning && nowCue && morningOpen ? (
-                <>
-                  {neuLiveEl()}
-                  <button type="button" className="neu-key neu-live-back" data-neu-morning-back onClick={() => { setMorningOpen(false); setLiveIdx(null); }}>Back to the morning</button>
-                </>
               ) : neuMorning && nowCue ? (
-                null   // the morning's lit key is NeuDayMorning's own (canvas TD4)
+                null   // the morning's lit key is NeuDayMorning's own (canvas TD4); an opened moment is the stage above
               ) : nowCue && !neuLive && (
                 // "Green means live" — ported from legacy's day-of spine (App.js
                 // ~34667: live-bordered card, tinted background, glow) so the
