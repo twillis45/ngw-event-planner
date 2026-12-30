@@ -9876,7 +9876,7 @@ html:root .cta.cta:disabled, html:root[data-theme] .hero.elegant .cta.cta:disabl
    the switch, and on the phone, none of it matches. */
 :root{ --rail-w-side:260px; }
 .stagewrap[data-shell="side"]:not([data-railmin="1"]){ --rail-w:var(--rail-w-side); }
-.stagewrap[data-shell="side"]{ --shell-list-w:400px; }
+:root{ --shell-list-w:400px; }   /* the list column beside a pane: Next step's, the shopping list's */
 /* A PHONE HELD SIDEWAYS (owner, 12/4/2026, option A): 640-1023 wide and
    wider than tall wears the same sidebar, packed for a short screen so the
    parts start on its first screen. 220 wide, so the pane keeps 447-712. The

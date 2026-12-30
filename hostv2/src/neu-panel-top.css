@@ -193,9 +193,9 @@
 .stagewrap[data-neu][data-neu][data-neu][data-rail="1"]:not([data-parts-beside]) > .sheet:not(:has([data-neu-cal-cols])) > .sheet-body{ flex:1 1 auto !important; margin:0 !important; max-width:none !important; width:auto !important; align-self:stretch; box-sizing:border-box; padding:var(--neu-sp-pad) !important; border-radius:var(--neu-r-tray) !important; box-shadow:var(--neu-raise) !important; background:var(--neu-c-page) !important; }
 /* With an item open beside the list, the plate above is padded by --neu-col-x, so the list and its total end where the pane
    begins and not behind it (owner 12/29/2026). One more [data-neu] than the line above, so its max-width wins. */
-.stagewrap[data-neu][data-neu][data-neu][data-neu][data-rail="1"]:not([data-parts-beside]) > .sheet:has(.fo-pane) > .sheet-body{ max-width:calc(var(--shop-list-w) - var(--neu-col-x)) !important; }
-.stagewrap[data-neu][data-neu][data-neu][data-neu][data-rail="1"]:not([data-parts-beside]) > .sheet:has(.fo-pane) > .ftotal{ width:calc(var(--shop-list-w) - var(--neu-col-x) - 2 * var(--sp-4)) !important; }
-.sheet:has(.fo-pane) > .sheet-line{ max-width:calc(var(--shop-list-w) - var(--neu-col-x)); box-sizing:border-box; align-self:flex-start; }
+.stagewrap[data-neu][data-neu][data-neu][data-neu][data-rail="1"]:not([data-parts-beside]) > .sheet:has(.fo-pane) > .sheet-body{ max-width:calc(var(--shell-list-w) - var(--neu-col-x)) !important; }
+.stagewrap[data-neu][data-neu][data-neu][data-neu][data-rail="1"]:not([data-parts-beside]) > .sheet:has(.fo-pane) > .ftotal{ width:calc(var(--shell-list-w) - var(--neu-col-x) - 2 * var(--sp-4)) !important; }
+.sheet:has(.fo-pane) > .sheet-line{ max-width:calc(var(--shell-list-w) - var(--neu-col-x)); box-sizing:border-box; align-self:flex-start; }
 .stagewrap[data-neu][data-neu][data-rail="1"] > .sheet > .sheet-body > .sheet-head{ padding-top:0 !important; margin-top:0 !important; }
 /* the Calendar is a screen on the stage (neu-vp-ch.css): its two plates and the banner under them take the same frame */
 .stagewrap[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-rail="1"] .sheet > .sheet-body:has(> [data-calendar] [data-neu-cal-cols]){ padding-inline:var(--neu-col-x); }

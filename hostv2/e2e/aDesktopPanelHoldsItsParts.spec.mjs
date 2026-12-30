@@ -2,7 +2,7 @@
 // Six faults, one rule: beside the sidebar, what belongs to a panel is drawn inside it, on the sidebar's lines. Measured on the boot sample
 // (made-up people, nothing sent) from 1280x720 to 3440x1440, dark and light. A card's words and the closing editor are checked on a phone and an
 // iPad too (review 12/30/2026: phone and iPad come first). SELF-PINNED (playwright.config.mjs).
-import { test, expect, settled, openSectionByName, toFoodSheet, sheetSettled } from './fixtures.mjs';
+import { test, expect, settled, openSectionByName, toFoodSheet, sheetSettled, openMoneySheet } from './fixtures.mjs';
 
 const DESKTOP = [[1280, 720], [1440, 900], [1920, 1080], [2560, 1440], [3440, 1440]].map((s) => [s, 'dark']);
 const SIZES = [...DESKTOP, [[1440, 900], 'light'], [[2560, 1440], 'light']];
@@ -25,6 +25,12 @@ const box = (loc) => loc.evaluate((e) => { const r = e.getBoundingClientRect(); 
 const room = (outer, inner) => Math.min(inner.left - outer.left, inner.top - outer.top, outer.right - inner.right, outer.bottom - inner.bottom);
 const token = (page, name) => page.locator('.stagewrap').evaluate((e, n) => parseFloat(getComputedStyle(e).getPropertyValue(n)), name);
 
+// The old money sheet (the records that disagree, the budget editor): a row on the desktop's part page; on a phone, the page's ⋯.
+const toMoneySheet = async (page) => {
+  if (page.viewportSize().width < 600) await openMoneySheet(page);
+  else await page.getByRole('button', { name: /^Your budget/ }).last().click();
+};
+
 // A card that is only words (the next payment, the records that disagree) keeps them off its edge.
 const cardsKeepTheirWords = async (page) => {
   await open(page, 'Your money');
@@ -35,7 +41,7 @@ const cardsKeepTheirWords = async (page) => {
     for (const kid of await card.locator(':scope > *').all()) expect(room(outer, await box(kid)), what).toBeGreaterThanOrEqual(gap);
   };
   await check(page.locator('.gk-card[data-engine-step="owed"]'), 'the next payment’s words are inside its card');
-  await page.getByRole('button', { name: /^Your budget/ }).last().click();
+  await toMoneySheet(page);
   await check(page.locator('.sheet-body .card[role="note"]'), 'the payment records are inside their card');
 };
 
@@ -48,7 +54,7 @@ const planWithClosesTheEditor = async (page) => {
 };
 const openEditor = async (page) => {
   await open(page, 'Your money');
-  await page.getByRole('button', { name: /^Your budget/ }).last().click();
+  await toMoneySheet(page);
   await page.locator('[data-budget-fold]').click();
   await expect(page.locator('[data-neu-budget-dial]')).toBeVisible();
   await page.waitForTimeout(800);

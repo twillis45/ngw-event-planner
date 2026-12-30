@@ -1,6 +1,11 @@
-/* ─── ON A DESKTOP, A PANEL HOLDS ITS OWN PARTS (desktop walk, batch 2, 12/29/2026) ──
-   Beside the sidebar from 1280 up: every plate, a sheet's foot, the pay sheet, a card of words and a receipt stay inside one box on the
-   sidebar's lines (neu-panel-top.css). Below 1280 (phone, iPad) nothing here applies. Measured by e2e/aDesktopPanelHoldsItsParts.spec.mjs. */
+/* ─── A PANEL HOLDS ITS OWN PARTS (desktop walk, batch 2, 12/29/2026) ──
+   A card of words keeps them off its edge at every size. Beside the sidebar from 1280 up: every plate, a sheet's foot, the pay sheet and a
+   receipt stay inside one box on the sidebar's lines (neu-panel-top.css). Measured by e2e/aDesktopPanelHoldsItsParts.spec.mjs. */
+
+/* a card that is only words (the one-line reason above a page, the next payment, the records that disagree) */
+[data-neu] :is(.partpage, .sheet-body) :is(.card[role="note"], .gk-card.enginepick){ box-sizing:border-box; padding:var(--neu-sp-gap) var(--sp-4); }
+[data-neu] :is(.partpage, .sheet-body) .gk-card.enginepick .fine{ margin:0; }
+
 @media (min-width:1280px){
   /* the stage is the window's height: the older centered-card cap (styles.css, :has(> .sheet)) left the page under it showing */
   .stagewrap[data-neu][data-neu][data-shell="side"][data-rail="1"]:has(> .sheet){ max-height:none; }
@@ -12,21 +17,14 @@
     content:''; position:absolute; inset:var(--neu-panel-top); pointer-events:none;
     border-radius:var(--neu-r-tray); box-shadow:var(--neu-raise); background:var(--neu-c-page);
   }
-  .stagewrap[data-neu][data-shell="side"][data-rail="1"] > .sheet:has(.fo-pane):has(> .ftotal)::before{ right:auto; width:var(--shell-list-w); }
   .stagewrap[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] > .sheet:has(> .ftotal) > .sheet-body{ box-shadow:none !important; background:transparent !important; }
   .stagewrap[data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] > .sheet > .ftotal.sheet-foot{ margin:0 var(--neu-sp-pad) var(--neu-sp-pad); max-width:none; }
-
-  .stagewrap[data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] > .sheet:has(.fo-pane) > .ftotal.sheet-foot{ box-sizing:border-box; width:calc(var(--shell-list-w) - 2 * var(--neu-sp-pad)); }
 
   /* Log a payment takes the plate's own box: the sidebar's top and bottom lines, a gutter beside it. Absolute, so the sheet is its box whether
      or not the sheet is animating (a fixed sheet fell back to the whole window under reduced motion, under the sidebar). */
   .stagewrap[data-neu][data-shell="side"][data-rail="1"] > .sheet .paid-entry{
     position:absolute; inset:var(--neu-panel-top); margin:0; padding:var(--neu-sp-pad); border-radius:var(--neu-r-tray); box-shadow:var(--neu-raise);
   }
-
-  /* a card that is only words (the next payment, the records that disagree) keeps them off its edge */
-  .stagewrap[data-neu][data-shell="side"][data-rail="1"] :is(.partpage, .sheet-body) :is(.card[role="note"], .gk-card.enginepick){ box-sizing:border-box; padding:var(--neu-sp-gap) var(--sp-4); }
-  .stagewrap[data-neu][data-shell="side"][data-rail="1"] :is(.partpage, .sheet-body) .gk-card.enginepick .fine{ margin:0; }
 
   /* the budget dial scrolls itself into view: stop short enough to keep the fold's Done and the title, and let no panel paint over the plate's edge */
   .stagewrap[data-neu][data-shell="side"][data-rail="1"] .sheet-body:has([data-neu-budget-dial]){ scroll-padding-top:calc(var(--neu-sp-pad) + var(--neu-sz-tap) + var(--sp-2)); }
@@ -35,6 +33,4 @@
   /* a receipt is as wide as its words, not as the plate (its Undo stays on its own line, owner's rule) */
   .stagewrap[data-neu][data-neu][data-shell="side"][data-rail="1"] .sheet-line .toast.on{ width:fit-content; max-width:var(--toast-max); margin-inline:auto; }
 
-  /* a helper's jobs are said whole where the desktop has the height for them (phone and iPad keep one line) */
-  .stagewrap[data-neu][data-neu][data-shell="side"][data-rail="1"] .row.guest .nm small[data-helping-line]{ white-space:normal; overflow:visible; }
 }
