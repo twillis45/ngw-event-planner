@@ -39,10 +39,13 @@ test('the alert, the run-through and the checklist row print the same past count
   const alert = computeDayAlerts(e).find((a) => a.id === 'overdue-tasks');
   expect(alert.headline).toBe(`${past} steps past their window`);
   const tasks = buildDayBeforePlan(e).sections.find((s) => s.key === 'tasks');
-  expect(tasks.open).toBe(left);
+  // Owner 12/30/2026: the day-before plan does not count a step owed after the day ('h'); "left" there is every other open step.
+  const after = e.timeline.filter((s) => !s.done && s.leadDays > 0).length;
+  expect(after).toBe(1);
+  expect(tasks.open).toBe(left - after);
   expect(tasks.past).toBe(past);
   expect(tasks.late).toBe(late);
-  expect(tasks.detail).toBe(`${left} left, ${late} late, ${past - late} due now. Knock out what matters, let the rest go.`);
+  expect(tasks.detail).toBe(`${left - after} left, ${late} late, ${past - late} due now. Knock out what matters, let the rest go.`);
   const tl = getEventReadiness(e).timeline;
   // What's counted says late the way the Calendar does (12/19/2026): the late verdict, then the rest as due now. Together they are the alert's past count.
   expect(tl.note).toBe(`${late} late · ${past - late} due now`);
