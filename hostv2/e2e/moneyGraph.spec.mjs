@@ -497,7 +497,7 @@ for (const theme of ['dark', 'light']) test(`MN11 the picked tally says what is 
   const over = money(/should cost: (\$[\d,]+)/.exec(legend)[1]) - ONE_VENDOR.totalBudget;
   const t = await page.evaluate(() => { const e = document.querySelector('[data-money-tally]'); const c = document.querySelector('[data-money-wayscol]').getBoundingClientRect(); const b = e.getBoundingClientRect(); return { txt: e.innerText.trim(), inCol: b.left >= c.left - 0.5 && b.right <= c.right + 0.5 }; });
   const f = (n) => '$' + Math.abs(n).toLocaleString('en-US');
-  expect(t.txt).toBe(`Picked: \u2212${f(saving)} \u00b7 ${over > 0 ? `still ${f(over)} over` : 'back under your budget'}`);
+  expect(t.txt).toBe(`Skipped: \u2212${f(saving)} \u00b7 ${over > 0 ? `now ${f(over)} over` : 'back under your budget'}`);
   expect(t.inCol, 'inside the keys column').toBe(true);
 });
 

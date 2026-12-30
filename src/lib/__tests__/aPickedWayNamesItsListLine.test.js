@@ -59,3 +59,9 @@ test('a way that skips says Skip; one that does not keeps its words', () => {
   const added = buildBudgetRecoveryPlan({ ...EV, foodAdd: [{ id: 'add-1', name: 'Test cake', item: 'Test cake', cost: 5000, group: 'Food' }] }).suggestions.find((c) => c.id === 'food-add-1');
   expect(added.label).toBe('Trim or swap "Test cake" on the menu');
 });
+
+test('a skipped way says it is skipped; unskipped it offers to again', () => {
+  const picks = [{ id: 'a', skipId: 'x', at: 0, label: 'Skip "Test pie"', why: 'Not bought yet.', estimatedSavings: 18 }];
+  expect(withPickedWays([], picks, { x: true }, 3, 100)).toEqual([{ ...picks[0], label: 'Skipped "Test pie"', why: 'Off your list and out of the total. Tap to bring it back.' }]);
+  expect(withPickedWays(picks, picks, {}, 3, 100)).toEqual(picks);
+});

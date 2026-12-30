@@ -26,7 +26,7 @@ const figures = async (page) => {
 const tallyIsTrue = async (page) => {
   const { budget, expected } = await figures(page);
   const text = await page.locator('[data-money-tally]').innerText();
-  if (expected > budget) expect(text).toContain('still $' + (expected - budget).toLocaleString('en-US') + ' over');
+  if (expected > budget) expect(text).toContain('now $' + (expected - budget).toLocaleString('en-US') + ' over');
   else expect(text).toContain('back under your budget');
 };
 const LINE = '[data-money-wayscol], [data-money-ways]';
@@ -52,6 +52,10 @@ for (const vp of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
       await way.scrollIntoViewIfNeeded(); await way.click();
       await expect.poll(() => skips(page)).toEqual([item]);
       await expect(key).toHaveAttribute('aria-pressed', 'true');
+      // the key now says what happened to the line, not what would (owner's wording, 12/29); the amount stands
+      await expect(key.locator('.neu-wq-wt')).toContainText(/^Skipped ".+"\s*Off your list and out of the total\. Tap to bring it back\.$/);
+      await expect(key.locator('b')).toHaveText(/^−\$[\d,]+$/);
+      await expect(page.locator('[data-money-tally]')).toHaveText(/^Skipped: −\$[\d,]+ · now \$[\d,]+ over$/);
       // the part page draws the shell's saved line, with its Undo (the app's one pattern)
       await expect(page.locator('[data-done][role="status"]')).toContainText('skipped and out of the total');
       expect((await figures(page)).expected).toBeLessThan(before.expected);
@@ -108,7 +112,9 @@ test('the money sheet’s rows are the same pick: skip, pressed, back again', as
   await key.scrollIntoViewIfNeeded(); await key.click();
   await expect.poll(() => skips(page)).toEqual([id.replace(/^(food|supply)-/, '')]);
   await expect(key).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('[data-neu-cut-run]')).toContainText('Picked: −$');
+  await expect(key.locator('.neu-cut-t')).toHaveText(/^Skipped ".+"$/);
+  await expect(key.locator('.neu-cut-why')).toHaveText('Off your list and out of the total. Tap to bring it back.');
+  await expect(page.locator('[data-neu-cut-run]')).toHaveText(/^Skipped: −\$[\d,]+ · (now about \$[\d,]+ over|back under your budget)$/);
   await key.click();
   await expect.poll(() => skips(page)).toEqual([]);
 });

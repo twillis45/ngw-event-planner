@@ -44,7 +44,7 @@ for (const vp of [{ name: '390x844', width: 390, height: 844 }, { name: '820x118
     const way = page.locator('[data-money-ways] .neu-wq-way[data-way="' + wayId + '"]');
     await priced.click();
     await expect(way).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.locator('[data-money-tally]')).toHaveText(/^Picked: −\$[\d,]+ · (still \$[\d,]+ over|back under your budget)$/);
+    await expect(page.locator('[data-money-tally]')).toHaveText(/^Skipped: −\$[\d,]+ · (now \$[\d,]+ over|back under your budget)$/);
     await way.click();
     await expect(way).toHaveAttribute('aria-pressed', 'false');
 
