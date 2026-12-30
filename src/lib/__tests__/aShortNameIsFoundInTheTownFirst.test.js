@@ -2,7 +2,7 @@
 // Event town Washington, DC; "Hamilton" did not find "The Hamilton, 600 14th Street NW". Measured on public Nominatim:
 // q=Hamilton answers with counties; bounded to DC it answers hotels and parks; bounded "The Hamilton" answers the
 // restaurant. Every lookup here is mocked: no live call.
-import { findPlaces, nominatimTurn, REVERSE_GAP_MS } from '../addressLookup';
+import { findPlaces, REVERSE_GAP_MS } from '../addressLookup';
 import { knownTown } from '../addressSuggest';
 
 const DC = { venueCity: 'Washington', venueState: 'DC' };
@@ -20,11 +20,12 @@ function world(over = {}) {
     const u = new URL(url), q = u.searchParams.get('q'), bounded = u.searchParams.get('bounded') === '1';
     const key = bounded ? (/^the /i.test(q) ? 'the' : 'bare') : q === 'Washington, DC' ? 'town' : u.searchParams.get('countrycodes') ? 'us' : 'any';
     asked.push({ key, q, at: t, viewbox: u.searchParams.get('viewbox') });
-    if (answers[key] === 'down') return { ok: false, status: 429 };
+    if (answers[key] === 'down') return { ok: false, status: 500 };
+    if (answers[key] === 'stop') return { ok: false, status: 429 };
     return { ok: true, json: async () => answers[key] };
   };
-  const ask = (q, ev = DC, extra = {}) => findPlaces(q, { town: knownTown(ev), state: 'DC', fetchImpl, boxes, pace, ...extra });
-  const boxes = new Map();
+  const ask = (q, ev = DC, extra = {}) => findPlaces(q, { town: knownTown(ev), state: 'DC', fetchImpl, cache, pace, ...extra });
+  const cache = new Map();
   return { ask, asked, pace };
 }
 const names = (sugs) => sugs.map((s) => s.name);
@@ -36,34 +37,84 @@ test('the town is read from the event, and only when it says which town it is', 
   expect(knownTown(null)).toBeNull();
 });
 
-test('"Hamilton" puts The Hamilton in the event town first, then the town matches, then the wider search', async () => {
+test('"Hamilton" puts The Hamilton in the event town first; a town with that name asks no wider', async () => {
   const { ask, asked, pace } = world();
-  expect(names(await ask('Hamilton'))).toEqual(['The Hamilton', 'Hamilton Hotel', 'Hamilton Park', 'Hamilton County']);
-  expect(asked.map((a) => a.key)).toEqual(['town', 'bare', 'the', 'us']);
+  expect(names(await ask('Hamilton'))).toEqual(['The Hamilton', 'Hamilton Hotel', 'Hamilton Park']);
+  expect(asked.map((a) => a.key)).toEqual(['town', 'bare', 'the']);
   expect(asked[1].viewbox).toBe('-77.11,38.99,-76.90,38.79');
   asked.slice(1).forEach((a, i) => expect(a.at - asked[i].at).toBeGreaterThanOrEqual(REVERSE_GAP_MS));
   expect(pace.state.lastAt).toBe(asked[asked.length - 1].at);   // a /reverse after a pick waits from the last search
 });
 
-test('the town box is looked up once', async () => {
+test('with no same-named place in town, the wider search follows the town matches', async () => {
+  const { ask, asked } = world({ the: [] });
+  expect(names(await ask('Hamilton'))).toEqual(['Hamilton Hotel', 'Hamilton Park', 'Hamilton County']);
+  expect(asked.map((a) => a.key)).toEqual(['town', 'bare', 'the', 'us']);
+});
+
+test('answers are kept for the session: the same words ask nothing again, and another name asks no town box', async () => {
   const { ask, asked } = world();
-  await ask('Hamilton');
-  await ask('Hamilton');
+  const first = await ask('Hamilton');
+  expect(await ask('HAMILTON ')).toEqual(first);
+  expect(asked).toHaveLength(3);
+  await ask('Lincoln');
   expect(asked.filter((a) => a.key === 'town')).toHaveLength(1);
 });
 
+test('a 429 ends the search: nothing more is sent, and what was found stands', async () => {
+  const box = world({ town: 'stop' });
+  await expect(box.ask('Hamilton')).rejects.toThrow();
+  expect(box.asked).toHaveLength(1);
+  const the = world({ the: 'stop' });
+  expect(names(await the.ask('Hamilton'))).toEqual(['Hamilton Hotel', 'Hamilton Park']);
+  expect(the.asked.map((a) => a.key)).toEqual(['town', 'bare', 'the']);
+});
+
+test('a search that is no longer wanted sends nothing more', async () => {
+  const { ask, asked } = world();
+  let wanted = true;
+  const p = ask('Hamilton', DC, { alive: () => { const w = wanted; if (asked.length) wanted = false; return w && !asked.length; } });
+  await expect(p).rejects.toThrow();
+  expect(asked).toHaveLength(1);
+});
+
+test('a request that never answers is given up on', async () => {
+  const signals = [];
+  const fetchImpl = (url, o) => { signals.push(o && o.signal); return new Promise(() => {}); };
+  await expect(findPlaces('Hamilton', { fetchImpl, cache: new Map(), pace: { state: { lastAt: 0 } }, timeoutMs: 20 })).rejects.toThrow(/timed out/);
+  expect(signals[0].aborted).toBe(true);
+});
+
+test('two searches half a second apart still send one request a second', async () => {
+  jest.useFakeTimers();
+  try {
+    const at = [];
+    const fetchImpl = async () => { at.push(Date.now()); return { ok: true, json: async () => BOX }; };   // four asks each
+    const town = knownTown(DC);
+    const pace = { state: { lastAt: 0 } };
+    const run = async (ms) => { for (let t = 0; t < ms; t += 100) { for (let i = 0; i < 20; i += 1) await null; jest.advanceTimersByTime(100); } };
+    const a = findPlaces('One name', { town, fetchImpl, cache: new Map(), pace });
+    await run(500);
+    const b = findPlaces('Another name', { town, fetchImpl, cache: new Map(), pace });
+    await run(12000);
+    await Promise.all([a, b]);
+    expect(at).toHaveLength(8);
+    at.slice(1).forEach((t, i) => expect(t - at[i]).toBeGreaterThanOrEqual(REVERSE_GAP_MS));
+  } finally { jest.useRealTimers(); }
+});
+
 test('"The " is not tried when the town has that name, for a street, or for a name that has it', async () => {
-  for (const [q, over] of [['Hamilton', { bare: [row('Hamilton', 5)] }], ['600 14th Street', {}], ['The Hamilton', {}]]) {
+  for (const [q, over, total] of [['Hamilton', { bare: [row('Hamilton', 5)] }, 2], ['600 14th Street', {}, 3], ['The Hamilton', {}, 2]]) {
     const { ask, asked } = world(over);
     await ask(q);
     expect(asked.filter((a) => a.key === (q === 'The Hamilton' ? 'the' : 'bare'))).toHaveLength(1);
-    expect(asked).toHaveLength(3);
+    expect(asked).toHaveLength(total);
   }
 });
 
 test('a place both searches return is offered once', async () => {
-  const { ask } = world({ us: [THE, COUNTY] });
-  expect(names(await ask('Hamilton')).filter((n) => n === 'The Hamilton')).toHaveLength(1);
+  const { ask } = world({ the: [], us: [HOTEL, COUNTY] });
+  expect(names(await ask('Hamilton')).filter((n) => n === 'Hamilton Hotel')).toHaveLength(1);
 });
 
 test('two addresses the map names and pins alike are both offered', async () => {
@@ -83,10 +134,11 @@ test('a town search that fails costs nothing: the wider search still answers, an
   expect(names(await ask('Hamilton'))).toEqual(['Hamilton County']);
   await ask('Hamilton');
   expect(asked.filter((a) => a.key === 'town')).toHaveLength(2);
+  expect(asked.filter((a) => a.key === 'us')).toHaveLength(1);   // the answer that came is kept
 });
 
 test('a wider search that fails keeps the town matches; with none, the lookup failed', async () => {
-  expect(names(await world({ us: 'down' }).ask('Hamilton'))).toContain('The Hamilton');
+  expect(names(await world({ the: [], us: 'down' }).ask('Hamilton'))).toContain('Hamilton Hotel');
   await expect(world({ us: 'down', bare: [], the: [] }).ask('Hamilton')).rejects.toThrow();
 });
 

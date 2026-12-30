@@ -454,7 +454,7 @@ import { CATERED_COURSE_ID } from '@app/lib/playbooks/cateredCourse';
 import { SPONSOR_TYPES, sponsorsOf, sponsorTotals, addSponsor, markSponsor, draftSponsorAsk, draftSponsorReport } from '@app/lib/sponsors';
 import { detectCoupleNames } from '@app/lib/guestSplit';
 import { knownStateCode, knownTown, preferState, keepPickAfterEdit } from '@app/lib/addressSuggest';
-import { findPlaces, latestOnly, LOOKUP_FAILED, LOOKUP_EMPTY, pickWithZip } from '@app/lib/addressLookup';
+import { findPlaces, within, REQUEST_TIMEOUT_MS, latestOnly, LOOKUP_FAILED, LOOKUP_EMPTY, LOOKUP_SEARCHING, pickWithZip } from '@app/lib/addressLookup';
 import { aOccasion } from '@app/lib/occasionWords';
 import { stepToggleEdit } from '@app/lib/stepToggle';
 import { voiceDraft, voicesFor, draftAudience } from '@app/lib/draftVoice';
@@ -1101,22 +1101,22 @@ function LodgeDeck({ options, guests, isRec, write }) {
 // short to ask is neither), so the input can say so (lib/addressLookup, owner
 // report 12/7/2026).
 const lookupPlan = { event: null };   // the plan on screen, noted by the shell: every address input searches by it
-export async function lookupAddresses(query) {
+export async function lookupAddresses(query, { alive } = {}) {
   const answered = (sugs) => ({ sugs, failed: false, empty: sugs.length === 0 });
   const q = String(query || '').trim();
   if (q.length < 3) return { sugs: [], failed: false };
   try {
     if (window.google && window.google.maps && window.google.maps.places) {
-      return await new Promise(res => {
+      return await within(REQUEST_TIMEOUT_MS, () => new Promise(res => {
         const svc = new window.google.maps.places.AutocompleteService();
         svc.getPlacePredictions({ input: q }, preds => {
           res(answered((preds || []).slice(0, 5).map(p => ({ label: p.description, city: '' }))));
         });
-      });
+      }));
     }
     // Each result is read whole (street, town, state, ZIP, coordinates); the event's town is searched
     // first and the host's state leads (lib/addressLookup findPlaces). Anything but an answer throws.
-    return answered(await findPlaces(q, { town: knownTown(lookupPlan.event), state: knownStateCode(lookupPlan.event) }));
+    return answered(await findPlaces(q, { town: knownTown(lookupPlan.event), state: knownStateCode(lookupPlan.event), alive }));
   } catch { return { sugs: [], failed: true }; }
 }
 export async function fetchAddressSuggestions(query) { return (await lookupAddresses(query)).sugs; }
@@ -1133,40 +1133,61 @@ const AddressAnswer = ({ children, ...rest }) => (
   <button type="button" className="decopt" {...rest}><span className="decopt-main"><span className="decopt-name">{children}</span></span></button>
 );
 
+// ONE LOOKUP'S STATE for every address input: the answer, "Searching…" while it runs (a second Find for the same words
+// is not sent), and only the latest search lands or goes on asking.
+const NO_ANSWER = { sugs: [], failed: false, empty: false, searching: false };
+function useLookup() {
+  const [answer, setAnswer] = useState(NO_ANSWER);
+  const latest = useRef(latestOnly());
+  const running = useRef(null);   // the words being searched
+  const clear = () => { latest.current.next(); running.current = null; setAnswer(NO_ANSWER); };
+  const find = async (words) => {
+    const q = String(words || '').trim();
+    if (running.current === q) return;
+    clear();
+    if (q.length < 3) return;
+    running.current = q;
+    const id = latest.current.next();
+    setAnswer({ ...NO_ANSWER, searching: true });
+    const r = await lookupAddresses(q, { alive: () => latest.current.isLatest(id) });
+    if (!latest.current.isLatest(id)) return;
+    running.current = null;
+    setAnswer({ ...NO_ANSWER, ...r });
+  };
+  return { ...answer, clear, find };
+}
+// The status region stays mounted, so a screen reader hears the words arrive; the line on screen is the same words.
+const LookupSearching = ({ on, style }) => (
+  <>
+    <span className="sr-only" role="status">{on ? LOOKUP_SEARCHING : ''}</span>
+    {on && <p className="grounding" data-lookup-searching aria-hidden="true" style={style}>{LOOKUP_SEARCHING}</p>}
+  </>
+);
+
 // Reusable address input with its OWN suggestion list. Each
 // instance keeps its own suggestions, so several address fields on one screen
 // never share a dropdown. Controlled: pass value + onChange; onPick fires with
 // the chosen {label, city} (defaults to onChange(label)).
 function AddressField({ value, onChange, onPick, onEnter, placeholder, ariaLabel, className, style, inputStyle }) {
-  const [sugs, setSugs] = useState([]);
-  const [failed, setFailed] = useState(false);
-  const [empty, setEmpty] = useState(false);   // the lookup answered and found nothing
-  const latest = useRef(latestOnly());   // a slower, earlier answer never overwrites a newer list
+  const { sugs, failed, empty, searching, clear, find } = useLookup();
   const picked = useRef(null);           // the line a pick put in the box: Enter on it is not a new search
-  const clear = () => { latest.current.next(); setSugs([]); setFailed(false); setEmpty(false); };
-  const find = async () => {
-    const id = latest.current.next();
-    setFailed(false); setEmpty(false);
-    const r = await lookupAddresses(value);
-    if (!latest.current.isLatest(id)) return;
-    setSugs(r.sugs); setFailed(r.failed); setEmpty(!!r.empty);
-  };
   return (
-    <div data-pick-field data-lookup-row={sugs.length > 0 || failed || empty ? '' : undefined} style={{ position: 'relative', display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: 'var(--sp-2)', flex: 1, ...style }}>
+    <div data-pick-field data-lookup-row={sugs.length > 0 || failed || empty || searching ? '' : undefined} style={{ position: 'relative', display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: 'var(--sp-2)', flex: 1, ...style }}>
         <input className={className || 'field'} style={{ flex: 1, minWidth: 0, ...inputStyle }} value={value} placeholder={placeholder}
           aria-label={ariaLabel} autoComplete="off"
           onChange={e => { picked.current = null; clear(); onChange(e.target.value); }}
           onKeyDown={e => {
             if (e.key !== 'Enter') return;
-            if (picked.current !== e.target.value) { e.preventDefault(); find(); } else if (onEnter) { onEnter(e.target.value); clear(); }
+            if (picked.current !== e.target.value) { e.preventDefault(); find(value); } else if (onEnter) { onEnter(e.target.value); clear(); }
           }} />
-        <FindKey onFind={find} />
+        <FindKey onFind={() => find(value)} />
+      <LookupSearching on={searching} style={{ flexBasis: '100%', margin: 'var(--sp-1) 0 0' }} />
       {failed && sugs.length === 0 && <p className="grounding" data-lookup-failed style={{ flexBasis: '100%', margin: 'var(--sp-1) 0 0' }}>{LOOKUP_FAILED}</p>}
       {empty && sugs.length === 0 && <p className="grounding" data-lookup-empty style={{ flexBasis: '100%', margin: 'var(--sp-1) 0 0' }}>{LOOKUP_EMPTY}</p>}
       {sugs.length > 0 && (
         <div style={{ display: 'grid', flexBasis: '100%', gap: 'var(--sp-2)', marginTop: 6 }}>
           {sugs.map((sg, si) => (
-            <AddressAnswer key={si} onClick={() => { picked.current = sg.label; onPick ? onPick(sg) : onChange(sg.label); setSugs([]); }}>{sg.label}</AddressAnswer>
+            <AddressAnswer key={si} onClick={() => { picked.current = sg.label; onPick ? onPick(sg) : onChange(sg.label); clear(); }}>{sg.label}</AddressAnswer>
           ))}
         </div>
       )}
@@ -2051,10 +2072,7 @@ export default function HostShellV2() {
   // or stray digits. Same gate the address row uses.
   const validPlace = isRealPlace; // lib/typedPlaceEdit: one gate for a real place
   const [cityDraft, setCityDraft] = useState('');
-  const [addrSugs, setAddrSugs] = useState([]);
-  const [addrFailed, setAddrFailed] = useState(false);
-  const [addrEmpty, setAddrEmpty] = useState(false);   // the lookup answered and found nothing
-  const addrLatest = useRef(latestOnly());
+  const { sugs: addrSugs, failed: addrFailed, empty: addrEmpty, searching: addrSearching, clear: clearAddrSugs, find: findAddrs } = useLookup();
   const [pendingCity, setPendingCity] = useState('');
   // The suggestion the host picked, held until Save writes its parts.
   const [pendingPick, setPendingPick] = useState(null);
@@ -2070,24 +2088,14 @@ export default function HostShellV2() {
       }
     } catch {}
   }, []);
-  // An edit drops the old answers (and any still on the way); only Find asks for new ones.
-  const clearAddrSugs = () => { addrLatest.current.next(); setAddrSugs([]); setAddrFailed(false); setAddrEmpty(false); };
-  const findAddr = async () => {
-    const query = venueDraft.trim();
-    clearAddrSugs();
-    if (query.length < 3) return;
-    // ONE fetcher (it was a second hand copy of fetchAddressSuggestions), and
-    // it knows the town and state this event is in. Only the latest answer lands.
-    const id = addrLatest.current.next();
-    const r = await lookupAddresses(query);
-    if (!addrLatest.current.isLatest(id)) return;
-    setAddrSugs(r.sugs); setAddrFailed(r.failed); setAddrEmpty(!!r.empty);
-  };
+  // An edit drops the old answers (and any still on the way); only Find asks for new ones. ONE fetcher for every address
+  // input (lookupAddresses, through useLookup), and it knows the town and state this event is in.
+  const findAddr = () => findAddrs(venueDraft);
   const pickAddr = (sug) => {
     setVenueDraft(sug.line || sug.label);
     setPendingCity(sug.city || '');
     setPendingPick(sug);   // a pick with no street keeps its town, state and ZIP too (typedPlaceEdit)
-    setAddrSugs([]);
+    clearAddrSugs();
     // No postcode in the result: one /reverse for it. The line she sees follows only while it is still the one the pick put there.
     pickWithZip(sug).then((full) => {
       if (full === sug) return;
@@ -2115,7 +2123,7 @@ export default function HostShellV2() {
       const msg = after.zip ? `Address on the plan: ${after.fullAddress}.` : `Address on the plan: ${after.fullAddress}. The lookup had no ZIP for it.`;
       patchEvent({ ...patch, ...(venueParked(event) ? unparkVenuePatch(event) : {}) }, msg);
     }
-    setVenueErr(null); setVenueDraft(''); setPendingCity(''); setPendingPick(null); setAddrSugs([]);
+    setVenueErr(null); setVenueDraft(''); setPendingCity(''); setPendingPick(null); clearAddrSugs();
   };
   // ── ONE VENUE CAPTURE, FOUR DOORS (board wave 2, 2026-08-07) ───────────────
   // The identical control was hand-inlined at FOUR call sites: the hero's wired
@@ -2164,6 +2172,7 @@ export default function HostShellV2() {
         </label>
         <FindKey onFind={findAddr} />
         {/* The lookup answers directly under its input and ABOVE Save (owner 12/25/2026: under Save, the keyboard hid them). */}
+        <LookupSearching on={addrSearching} style={{ margin: 'var(--sp-1) 0 0' }} />
         {(addrSugs.length > 0 || addrFailed || addrEmpty) && (
           <div data-lookup-row>
           {addrFailed && addrSugs.length === 0 && <p className="grounding" data-lookup-failed style={{ margin: 'var(--sp-1) 0 0' }}>{LOOKUP_FAILED}</p>}

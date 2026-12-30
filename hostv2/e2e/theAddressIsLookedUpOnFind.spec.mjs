@@ -6,7 +6,7 @@ import { test, expect, openSectionByName, openPartMore } from './fixtures.mjs';
 import { VP, open, COOKOUT } from './zzHeroHonestyKit.mjs';
 import { loadRootLib } from './rootLibKit.mjs';
 
-const { LOOKUP_EMPTY } = await loadRootLib('addressLookup.js', { bundle: true });
+const { LOOKUP_EMPTY, LOOKUP_SEARCHING } = await loadRootLib('addressLookup.js', { bundle: true });
 
 const RENDERS = process.env.KB_RENDERS || '';
 const g = (n) => ({ id: 'g' + n, name: 'Guest Number' + n, rsvp: 'Maybe', email: 'g' + n + '@example.com' });
@@ -125,9 +125,9 @@ for (const [w, h] of [[390, 844], [360, 740], [820, 1180], [1180, 820], [1440, 9
       await field.fill('Hamilton');
       await field.press('Enter');
       const answers = page.locator('[data-venue-suggestion]').filter({ visible: true });
-      await expect(answers).toHaveCount(4, { timeout: 10000 });
+      await expect(answers).toHaveCount(3, { timeout: 10000 });
       await expect(answers.first()).toContainText('The Hamilton');
-      expect(asked).toEqual(['Washington, DC', 'Hamilton', 'The Hamilton', 'Hamilton']);
+      expect(asked).toEqual(['Washington, DC', 'Hamilton', 'The Hamilton']);
       await answers.last().scrollIntoViewIfNeeded();
       if (RENDERS) await page.screenshot({ path: `${RENDERS}/town-${w}x${h}.png` });
     } finally { await ctx.close(); }
@@ -142,6 +142,70 @@ test('the "Add the address" field searches the event town too', async ({ page })
   await expect.poll(() => asked.length, { timeout: 10000 }).toBeGreaterThan(0);
   expect(new URL(asked[0]).searchParams.get('q')).toBe('Washington, DC');
 });
+
+// "SEARCHING…" WHILE IT RUNS (review of 12/30/2026): a town search is a few requests a second apart. The line shows, a second
+// Find for the same words sends nothing, and it goes when the answers land. Both kinds of address input.
+for (const kind of ['venue', 'address']) {
+  test(`the ${kind} input says it is searching, and a repeat Find asks nothing more`, async ({ browser, page: plain }) => {
+    let release; const held = new Promise((r) => { release = r; });
+    const asked = [];
+    const slow = async (r) => { asked.push(r.request().url()); await held; await r.fulfill({ json: [row('8100')] }); };
+    let ctx, page, field, find;
+    if (kind === 'venue') {
+      ({ ctx, page, field, find } = await start(browser));
+      await page.route('https://nominatim.openstreetmap.org/**', slow);
+    } else {
+      page = plain;
+      ({ box: field } = await addressBox(page, []));
+      await page.route('https://nominatim.openstreetmap.org/**', slow);
+      find = page.locator('[data-address-find]').filter({ visible: true }).first();
+    }
+    try {
+      const searching = page.locator('[data-lookup-searching]').filter({ visible: true });
+      const said = page.getByRole('status').filter({ hasText: LOOKUP_SEARCHING });
+      await field.fill('8100 Example Way');
+      await field.press('Enter');
+      await expect(searching).toHaveText(LOOKUP_SEARCHING);
+      await expect(said).toHaveCount(1);
+      if (RENDERS) await page.screenshot({ path: `${RENDERS}/searching-${kind}.png` });
+      await find.click();
+      await field.press('Enter');
+      await page.waitForTimeout(1500);
+      expect(asked).toHaveLength(1);
+      release();
+      await expect(searching).toHaveCount(0);
+      await expect(said).toHaveCount(0);
+      await expect(page.getByRole('button', { name: /8100 Example Way/ }).first()).toBeVisible();
+    } finally { if (ctx) await ctx.close(); }
+  });
+}
+
+// TEN ROWS ON A PHONE: five from the town and five from the wider search. The last row and Save are reached by scrolling.
+for (const [w, h] of [[360, 740], [390, 844], [412, 915]]) {
+  test(`ten answers: the last one and Save are reached (${w}x${h})`, async ({ browser }) => {
+    const { ctx, page } = await open(browser, { vp: VP.P, ev: PLAN({ venueCity: 'Washington', venueState: 'DC' }), today: '2026-12-14', skipCalm: true });
+    try {
+      await page.route('https://nominatim.openstreetmap.org/**', (r) => {
+        const u = new URL(r.request().url()), q = u.searchParams.get('q');
+        if (q === 'Washington, DC') return r.fulfill({ json: [{ boundingbox: ['38.79', '38.99', '-77.11', '-76.90'] }] });
+        const five = (at) => [1, 2, 3, 4, 5].map((n) => named('Hamilton Court ' + at + n, at + n));
+        if (u.searchParams.get('bounded')) return r.fulfill({ json: /^The /.test(q) ? [] : five('1') });
+        return r.fulfill({ json: five('9') });
+      });
+      await page.setViewportSize({ width: w, height: h });
+      const field = page.locator('input[data-venue-field]').filter({ visible: true }).first();
+      await field.fill('Hamilton');
+      await field.press('Enter');
+      const answers = page.locator('[data-venue-suggestion]').filter({ visible: true });
+      await expect(answers).toHaveCount(10, { timeout: 10000 });
+      // Reached means on screen and on top: what is under its middle is the control itself, not the tab bar.
+      const onTop = (loc) => loc.evaluate((el) => { el.scrollIntoView({ block: 'center' }); const b = el.getBoundingClientRect(); return el.contains(document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2)); });
+      expect(await onTop(answers.last())).toBe(true);
+      if (RENDERS) await page.screenshot({ path: `${RENDERS}/ten-${w}x${h}.png` });
+      expect(await onTop(page.getByRole('button', { name: 'Save', exact: true }).filter({ visible: true }).first())).toBe(true);
+    } finally { await ctx.close(); }
+  });
+}
 
 for (const theme of ['dark', 'light']) {
   test(`the answers read as keys to press, and the source line names the source only (${theme})`, async ({ browser }) => {
