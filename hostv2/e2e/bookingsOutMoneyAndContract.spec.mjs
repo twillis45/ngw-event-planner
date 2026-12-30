@@ -57,4 +57,5 @@ test('no cell label on the money sheet is cut off', async ({ page }) => {
     return r.getBoundingClientRect().right > e.closest('.neu-mh-cell').getBoundingClientRect().right + 0.5;
   }).map((e) => e.textContent));
   expect(cut).toEqual([]);
+  await expect(page.locator('.neu-mh-cell small').first()).toHaveCSS('font-size', TOK.type.note + 'px');
 });
