@@ -171,7 +171,7 @@ import { engineStepFor, ENGINE_STEP_PARTS, goWithLabel, foodDoorKind, NOTHING_PR
 import { isContainerLabel, workWords } from '@app/lib/partPath';
 import { DAY_COMPLETE_COPY } from '@app/lib/dayOfCopy';
 import { identityStatement } from '@app/lib/eventIdentity';
-import { getToday, daysUntil, daysUntilEnd, eventDateStatus, rsvpDeadlineFor, taskTimeStatus, isDuringEvent, dayIndexOf, spanNights, spanEnd, targetMonthLabel, saturdaysOfMonth, localISO, usShortDate } from '@app/lib/dates';
+import { getToday, daysUntil, daysUntilEnd, eventDateStatus, rsvpDeadlineFor, taskTimeStatus, isDuringEvent, dayIndexOf, spanNights, spanEnd, targetMonthLabel, saturdaysOfMonth, localISO, usShortDate, isoDatesInWords } from '@app/lib/dates';
 import { dayOfHero, dayRunAfter } from '@app/lib/dayOfHero';
 import { dayState } from '@app/lib/dayState';
 import { todaysRos, editWithinRun, dayOfList, dayOfTickEdit, addMomentEdit, vendorArrivalEdit } from '@app/lib/dayOfEdits';
@@ -30051,7 +30051,7 @@ export default function HostShellV2() {
                                     <div className="v-meta vd-extract-label" style={{ fontWeight: 650 }}>Action items</div>
                                     {ex.action_items.map((a, ai) => (
                                       <div key={ai} className="v-meta vd-extract-row" data-priority={a.priority === 'high' ? 'high' : undefined} style={{ color: a.priority === 'high' ? 'var(--danger)' : 'var(--ink-soft)' }}>
-                                        {a.task}{a.due_date ? ` — ${a.due_date}` : ''}
+                                        {isoDatesInWords(a.task)}{a.due_date ? ` — ${isoDatesInWords(a.due_date)}` : ''}
                                       </div>
                                     ))}
                                   </div>
@@ -30060,15 +30060,12 @@ export default function HostShellV2() {
                                   <div className="vd-extract-sec" style={{ marginBottom: 'var(--sp-2)' }}>
                                     <div className="v-meta vd-extract-label" style={{ fontWeight: 650 }}>Key dates</div>
                                     {ex.key_dates.map((d, di) => (
-                                      <div key={di} className="v-meta vd-extract-row">{d.label}: {d.date}</div>
+                                      <div key={di} className="v-meta vd-extract-row">{isoDatesInWords(d.label)}: {isoDatesInWords(d.date)}</div>
                                     ))}
                                   </div>
                                 )}
                                 {ex.cancellation_policy && (
-                                  <p className="v-meta vd-extract-row" style={{ margin: '0 0 var(--sp-2)' }}>{ex.cancellation_policy}</p>
-                                )}
-                                {ex.disclaimer && (
-                                  <p className="v-meta vd-extract-note" style={{ margin: 0, fontStyle: 'normal' }}>{ex.disclaimer}</p>
+                                  <p className="v-meta vd-extract-row" style={{ margin: '0 0 var(--sp-2)' }}>{isoDatesInWords(ex.cancellation_policy)}</p>
                                 )}
                               </div>
                             );
