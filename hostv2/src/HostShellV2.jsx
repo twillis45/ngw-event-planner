@@ -60,7 +60,7 @@ import { METRO_MARKETS, METRO_TIER_LABEL, getMetroFactor, getRushFactor } from '
 import { whyOff, WhyOff } from './whyOff.jsx';
 import VenueSiteRow from './VenueSiteRow.jsx';
 import { trapTab } from './trapTab.js';
-import { parseVendorReply, isAiProxyConfigured, extractDocumentAI, callAiFeature } from '@app/lib/aiProxy';
+import { parseVendorReply, isAiProxyConfigured, extractDocumentAI, callAiFeature, AI_DOWN } from '@app/lib/aiProxy';
 import { buildReplyDiff, buildPatch, replyLogEntry } from '@app/lib/vendorReplyParse';
 import { positiveAttention } from '@app/lib/positiveAttention';
 import { isSolemnEvent } from '@app/lib/solemn';
@@ -639,7 +639,7 @@ function VendorReplyParserV2({ vendor, event, writeVendor, signedIn, onSignIn })
       // A 401 from the AI service (#139): say it in the button's own words and
       // lead to sign-in; the pasted text stays (owner call A's rule, 11/16).
       const m = (e && e.message) || '';
-      setErr(/sign in/i.test(m) ? 'signed-out' : (m || 'Could not read that message — try again.'));
+      setErr(/sign in/i.test(m) ? 'signed-out' : (m || AI_DOWN));
     }
     finally { setBusy(false); }
   };
@@ -29991,7 +29991,7 @@ export default function HostShellV2() {
                                           const out = await extractDocumentAI({ documentUrl: link.url, vendorName: v.name, eventName: event.name });
                                           setContractExtracted(m => ({ ...m, [v.id]: out.extracted }));
                                         } catch (e) {
-                                          setContractExtractErr(m => ({ ...m, [v.id]: (e && e.message) || 'Analysis failed — try again.' }));
+                                          setContractExtractErr(m => ({ ...m, [v.id]: (e && e.message) || AI_DOWN }));
                                         } finally {
                                           setContractExtracting(m => ({ ...m, [v.id]: false }));
                                         }
