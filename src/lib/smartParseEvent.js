@@ -155,10 +155,24 @@ function setOtherDatesAside(text, setAside) {
   return _OTHER_DATE.reduce((s, re) => s.replace(re, (m) => { setAside.push(m.trim()); return ' '; }), text);
 }
 
+// ── A WEDDING IS NOT ITS SIDE EVENT (GAPS-workflow #3) ──────────────────────
+// "Wedding …, rehearsal dinner June 11" planned a Dinner Party. When she names the wedding itself, the events
+// around it are set aside. "Rehearsal dinner for Sam's wedding" names the dinner, and stays one.
+const _LEADS_AWAY = /\b(?:for|before|after|at|to|of|from)\s+(?:(?:the|our|my|his|her|their|a|an|[\w]+['’]s)\s+)?$/i;
+const _WEDDING_EVENT = /\bwedding\b(?!['’]s|\s+(?:rehearsal|shower|brunch|anniversary|after[- ]?party|welcome)\b)/gi;
+const _SIDE_EVENT = new RegExp('(?:\\b(?:and|with|plus)\\s+|[,;&+]\\s*)?(?:(?:a|an|the)\\s+)?'
+  + '\\b(?:rehearsal\\s+dinner|welcome\\s+(?:dinner|party|drinks)|(?:(?:farewell|send-?off|day-after|sunday)\\s+)?brunch|after[- ]?party)\\b'
+  + '(?!\\s+(?:wedding|reception|menu)\\b)(?:(?!\\bwedding\\b|\\band\\b)[^,;.])*', 'gi');
+function setSideEventsAside(text, setAside) {
+  const named = [...text.matchAll(_WEDDING_EVENT)].some((m) => !_LEADS_AWAY.test(text.slice(0, m.index)));
+  if (!named) return text;
+  return text.replace(_SIDE_EVENT, (m) => { setAside.push(m.replace(/^(?:\s*(?:and|with|plus)\b|[\s,;&+])+/i, '').trim()); return ' '; });
+}
+
 export function parseSmartEventText(text, opts = {}) {
   // Read and deliberately not used; unusedClauses lists each one.
   const setAside = [];
-  const t = setOtherDatesAside(String(text || ''), setAside);
+  const t = setSideEventsAside(setOtherDatesAside(String(text || ''), setAside), setAside);
   const now = opts.now instanceof Date && !isNaN(opts.now) ? opts.now : new Date();
 
   // ── Type ────────────────────────────────────────────────────────────────
