@@ -1,6 +1,6 @@
 // ─── THE CALENDAR SHOWS THE PLAN (owner, 11/16/2026: week and month toggle) ─
 // The checklist laid out by date: each step on the event date plus its lead,
-// the event day marked, an overdue step says so. Week is a list; Month is a
+// the event day marked, a late step says so. Week is a list; Month is a
 // grid whose days open below it. The choice of view is remembered.
 import { test, expect, settled, openSectionByName, dateIn } from './fixtures.mjs';
 
@@ -36,8 +36,9 @@ test('week and month: the steps on their days, the event marked, the view rememb
   const inThisWeek = await week.locator(`[data-date="${turkeyDay}"]`).count();
   if (!inThisWeek) await cal.getByRole('button', { name: 'Previous week' }).click();
   const turkey = week.locator(`[data-date="${turkeyDay}"] .cal-item`, { hasText: 'Order the turkey' });
-  await expect(turkey).toContainText('Overdue');
-  await expect(turkey.locator('.cal-tag [data-glyph="clock"]')).toHaveCount(1);   // "Overdue" keeps its word and gains a clock (glyph audit W1)
+  await expect(turkey).toContainText('Late');
+  await expect(cal).not.toContainText(/Overdue|Past due/);
+  await expect(turkey.locator('.cal-tag [data-glyph="clock"]')).toHaveCount(1);   // "Late" keeps its word and gains a clock (glyph audit W1)
 
   // MONTH: the event day is marked; tapping it lists the event and the step due then.
   // The toggle SHOWS which view is on (live look, 11/16: both looked the same).

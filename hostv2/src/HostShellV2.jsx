@@ -585,12 +585,12 @@ import { questionsWaiting, questionsWaitingLine, photosWaitingLine } from '@app/
 // The host's word for the day's plan (owner: "Host doesn't use run of show language", 11/24/2026).
 import { SCHEDULE, THE_SCHEDULE, SCHEDULE_WORD } from '@app/lib/scheduleWords';
 import { randomId } from '@app/lib/eventIds';
-import { neuOn, planLights, keyWord, wxShort, lateItems, lateOpens, queueLate, lateCount, partsStanding, heldToday } from './neuMode.js';
+import { neuOn, planLights, keyWord, wxShort, lateItems, lateWhere, queueLate, queueLateAsks, lateCount, partsStanding, heldToday } from './neuMode.js';
 import { planDoorGroups, planGroups, planLegendEntries, planLegendFull, planLegendWords, PLAN_STATES, PLAN_NEXT_MARK, heroDoorId } from './planDoors.js';
 import { PASS_DOOR, SIDEBAR_DOORS } from './planDoorIds.js';
 import NeuShellRail from './NeuShellRail.jsx';
 import { NeuDnProgress, NeuDnKicker, NeuDnKeys, NeuDnTiles } from './NeuDeskNext.jsx';
-import { calendarItems } from '@app/lib/planCalendar';
+import { calendarItems, GUEST_BRIEF } from '@app/lib/planCalendar';
 import { useBxWide } from './NeuBxB.jsx';
 import { useIpadP, useOnePane } from './NeuIpadP.jsx';
 import NeuInviteStep from './NeuInviteStep.jsx';
@@ -6928,8 +6928,8 @@ export default function HostShellV2() {
   const shellRibbon = tallRibbon || (shellOn ? planRibbon(phaseCues, askMode ? queue[0] : null) : null);
   // The late count and the lit ask, read once, for the one parts counter (neuMode.partsStanding) and the aside's "Nothing else is waiting".
   const partsLate = (() => { try { return lateCount(calendarItems(event).items, queue, event, localISO(getToday())); } catch { return 0; } })();
-  // Where that late count lives, from the same Calendar list (neuMode.lateOpens): the aside names it in its words, the tile opens it.
-  const partsLateTo = (() => { try { return lateOpens(calendarItems(event).items, localISO(getToday())); } catch { return 'tasks'; } })();
+  // Where that late count lives (neuMode.lateWhere): the aside names it in its words, the tile opens it.
+  const partsLateTo = (() => { try { return lateWhere(calendarItems(event).items, queue, event, localISO(getToday())); } catch { return 'tasks'; } })();
   const partsStands = shellRibbon ? partsStanding(shellRibbon, { late: partsLate, ask: askMode }) : null;
   // The part the hero question is about, as the ribbon marks it (NOW).
   const tallNowPart = (tallRibbon && (tallRibbon.parts.find((p) => p.now) || {}).id) || undefined;
@@ -8366,7 +8366,16 @@ export default function HostShellV2() {
   // and so does `ask` (it clears the previous question, or the host opens it and
   // reads a stale answer as a fresh one). Those two exceptions are exactly the
   // kind of thing a second hand-written copy forgets.
+  // "N LATE": the Calendar's Late list, on its oldest row. When the Calendar holds no late row the number is the plan's late asks
+  // (neuMode.queueLateAsks), so the tap opens the first one's own route. The one opener: the rails and Today's session use it.
+  const openLate = () => {
+    if (lateItems(calendarItems(event).items, localISO(getToday())).length) { setSheet({ kind: 'calendar', late: Date.now() }); return; }
+    const ask = queueLateAsks(queue, event)[0];
+    if (ask && ask.route && routeSheet(ask.route)) return;
+    setSheet({ kind: 'tasks' });
+  };
   const goToSection = (kind) => {
+    if (kind === 'late' || kind === 'late-ask') { openLate(); return; }
     if (kind === 'lodging') { goToLodgingCockpit(); return; }
     if (kind === 'ask') { setAskQ(''); setAskResult(null); setAskLLM(null); setAskThread([]); setAskReply(''); }
     // 'days' is the span-gated "Your days" door (sectionDirectory) — a second
@@ -8933,6 +8942,8 @@ export default function HostShellV2() {
     if (r.kind === 'draft') {
       // The sponsor ask (owner pick, 11/21/2026): the existing draft sheet.
       if (r.focus === 'sponsor-ask') { openDraft('The sponsor ask', draftSponsorAsk(event, profile)); return true; }
+      // The day's details (the Calendar's suggested send): "Send the details"' own draft.
+      if (r.focus === 'guest-brief') { openInviteDraft(GUEST_BRIEF, draftGuestBrief); return true; }
       if (r.focus !== 'trip-details') return false;
       openDraft(TRIP_DETAILS_DRAFT, draftTripDetails(event, profile), null, { postsToInvite: true });
       return true;
@@ -13617,8 +13628,9 @@ export default function HostShellV2() {
       const items = calendarItems(event).items;
       // late: the rail's own count, else the late rows the plan's order lists (the same number the rail's today bead says)
       const late = lateCount(items, queue, event, today);
-      // lateTo: where `late` opens. 'decisions' (Calls to make) only when the Calendar's late rows are all calls (neuMode.lateOpens reads lateItems, the list calendarLate counts); otherwise 'tasks'. NOT the same list when `late` falls back to queueLate (calendarLate is 0): that count is the plan's late asks (e.g. unbooked key vendors), lateTo is 'tasks' and the checklist does not hold them. Pre-existing gap, not changed here.
-      return { n: items.filter((i) => heldToday(i, today) && i.kind !== 'event' && !i.done && !i.setAside).length, late, lateTo: lateOpens(items, today) };
+      // lateTo: where `late` opens (the idle line's reader too); openLate takes 'late-ask' to the ask itself.
+      const lateTo = lateWhere(items, queue, event, today);
+      return { n: items.filter((i) => heldToday(i, today) && i.kind !== 'event' && !i.done && !i.setAside).length, late, lateTo };
     } catch { return null; }
   };
   const waitingStanding = () => {
@@ -13636,6 +13648,12 @@ export default function HostShellV2() {
   const thenList = () => (queue || []).slice(1).map((a) => (a && !a.route && actionRoute(event, a) ? { ...a, route: actionRoute(event, a) } : a))
     .filter((a) => a && a.level !== 'critical' && !!resolveRoute(actionRoute(event, a)) && !(!vf.isSet && asksForTheVenue(a)));
   const thenTitle = (a) => String(a.title || '').replace(/\s+—\s.*$/, '').replace(/\.+$/, '');
+  // The idle line over late rows: where they are, or, for the plan's late asks (no list holds them), the first one's name.
+  const idleLateLine = () => {
+    if (partsLateTo !== 'late-ask') return `${partsLate} late, in ${partsLateTo === 'decisions' ? 'Calls to make' : partsLateTo === 'late' ? 'your Calendar' : 'your checklist'}.`;
+    const name = thenTitle(queueLateAsks(queue, event)[0] || {});
+    return `${partsLate === 1 ? '1 late:' : `${partsLate} late. First:`} ${name}${/[?!]$/.test(name) ? '' : '.'}`;
+  };
   // ONE NUMBER (click audit 12/18/2026): every open call, the one "Resolve N decisions" and the Calls page say; a lone call is the card itself.
   const restOfCalls = () => {
     const q0 = (queue || [])[0];
@@ -14065,7 +14083,11 @@ export default function HostShellV2() {
     nextAsk: heroAskText, queue, onDate: setTodayKey
   };
   // THE DOORS A <Ref> MAY USE (src/Ref.jsx): this component's own goToSection and routeSheet, and the one label source (sectionGroups) for where each goes. No second router.
-  const refDoorRow = (k) => shellDoors().flatMap((g) => g.rows).find((r) => r.k === k) || null;
+  // 'late' is the Calendar, on its Late list; 'late-ask' is the plan's first late ask, named by its own title.
+  const refDoorRow = (k) => {
+    if (k === 'late-ask') { const ask = queueLateAsks(queue, event)[0]; return ask ? { k, label: thenTitle(ask) } : null; }
+    return shellDoors().flatMap((g) => g.rows).find((r) => r.k === (k === 'late' ? 'calendar' : k)) || null;
+  };
   const refDoors = {
     has: (k) => !!refDoorRow(k), labelOf: (k) => (refDoorRow(k) || {}).label || '', open: (k) => goToSection(k),
     canRoute: (r) => { try { const x = resolveRoute(r); return !!(x && refDoorRow(x.kind)); } catch { return false; } },
@@ -14724,7 +14746,7 @@ export default function HostShellV2() {
                   screen is the detail, "Then, in order" is the list. */}
               {/* THE CALENDAR BESIDE THE QUESTION (canvas NV1-D / NV1-IL / NV1-IP): on an iPad or a desktop, the third column (below the
                   hero on an iPad held upright) is the Calendar's own rail, so what is due and when costs no click. ?neu=1 only. */}
-              {neuMode && planView === 'next' && (shellSide || (shellTabs && bp !== 'mobile')) && <NeuShellRail event={event} onOpen={(d) => { const day = typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : null; setSheet(day ? { kind: 'calendar', date: day } : { kind: 'calendar' }); if (day) focusLanding(['[data-calendar] [data-cal-picked] button.cal-open']); }} lateAlso={queueLate(queue, event)} />}
+              {neuMode && planView === 'next' && (shellSide || (shellTabs && bp !== 'mobile')) && <NeuShellRail event={event} onOpen={(d) => { const day = typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : null; setSheet(day ? { kind: 'calendar', date: day } : { kind: 'calendar' }); if (day) focusLanding(['[data-calendar] [data-cal-picked] button.cal-open']); }} onLate={openLate} lateAlso={queueLate(queue, event)} />}
               {/* THE DESKTOP'S NEXT STEP (canvas NV1-D / NV1-IL; NeuDeskNext.jsx): the plan's parts as a bar above the plate, and the tile of
                   what is waiting on others under it. The plan's own ribbon and its who-is-confirmed groups, never a second count. */}
               {dnSpot && (
@@ -14764,7 +14786,7 @@ export default function HostShellV2() {
                       })}
                     </div>
                   );
-                  return <p className="shell-pane-empty" data-shell-empty>{dayHero ? 'Nothing else on today’s schedule.' : (partsLate > 0 ? `${partsLate} late, in ${partsLateTo === 'decisions' ? 'Calls to make' : 'your checklist'}.` : 'Nothing else is waiting.')}</p>;
+                  return <p className="shell-pane-empty" data-shell-empty>{dayHero ? 'Nothing else on today’s schedule.' : (partsLate > 0 ? idleLateLine() : 'Nothing else is waiting.')}</p>;
                 })()}
               </>)}
               {/* Event switching lives in the app-bar switcher (events sheet) —
@@ -16928,7 +16950,7 @@ export default function HostShellV2() {
                 // Kept SHORT because this is a single clipped row — driven
                 // 2026-07-29, "1 already past" ellipsised to "1 already p…".
                 const when = overdue > 0
-                  ? `${overdue} past due`      // never "nothing due" over an overdue row
+                  ? `${overdue} late`      // never "nothing due" over a late row
                   : soonest == null
                     ? null                     // no dates → the count alone, as before
                     : soonest === 0 ? '1 due today'
@@ -17528,7 +17550,7 @@ export default function HostShellV2() {
                         // 'overdue' bucket. taskTimeStatus stays only as the 'due'/'due-soon'
                         // DISPLAY tint. A snoozed / unreachable step keeps u.overdue=false, so
                         // it falls through to its dated "by <date>" copy, never "past due".
-                        return (u.overdue ? 'past due'
+                        return (u.overdue ? 'late'
                           : u.timeBucket === 'due' ? 'due today'
                             : u.timeBucket === 'due-soon' ? 'due soon'
                               : (u.due ? 'by ' + new Date(u.due + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : 'when you get to it')) + ' ↓';
@@ -19248,7 +19270,7 @@ export default function HostShellV2() {
                   // the state is still explained; only the accusing badge goes.
                   const lateChip = (r.status !== 'overdue' || solemn) ? null : (runningOnOurPick
                     ? <span className="tag plan" style={{ color: 'var(--warn)', background: 'var(--warn-tint)' }}>{PAST_WINDOW}</span>
-                    : <span className="tag plan" style={{ color: 'var(--danger)', background: 'var(--danger-tint)' }}>overdue</span>);
+                    : <span className="tag plan" style={{ color: 'var(--danger)', background: 'var(--danger-tint)' }}>{PAST_WINDOW}</span>);
                   const lateLine = (r.status === 'overdue' && r.assurance) ? r.assurance : r.because;
                   // Wave-2a per-row consumers: the rank's work, the difm propose/ask
                   // note (only when modelled), the heart accent, and the pin control.
@@ -19859,7 +19881,7 @@ export default function HostShellV2() {
             )}
             {sheet.kind === 'remind' && <RemindersSheet event={event} showSource={partsNew} />}
             {sheet.kind === 'calendar' && (
-              <CalendarSheet event={event} forecast={dayWx && forecastLine(dayWx) ? { date: dayWx.date, line: forecastLine(dayWx), kind: skyKind(dayWx) } : null} onOpenChecklist={(taskId) => routeSheet(typeof taskId === 'string' && taskId ? { tab: 'Planning', taskId } : { tab: 'Planning' })} onOpenRoute={(route) => routeSheet(route)} startDate={sheet.date || null}
+              <CalendarSheet event={event} forecast={dayWx && forecastLine(dayWx) ? { date: dayWx.date, line: forecastLine(dayWx), kind: skyKind(dayWx) } : null} onOpenChecklist={(taskId) => routeSheet(typeof taskId === 'string' && taskId ? { tab: 'Planning', taskId } : { tab: 'Planning' })} onOpenRoute={(route) => routeSheet(route)} startDate={sheet.date || null} startLate={sheet.late || null}
                 onToggleStep={toggleTask}
                 onOpenDate={() => setSheet({ kind: 'date' })}
                 questionsWaiting={guestQuestionsWaiting}
@@ -31087,7 +31109,7 @@ export default function HostShellV2() {
                 qr:      { label: 'Show QR code', onClick: showQr },
                 preview: { label: 'Preview on this device', onClick: () => { try { window.open(inviteLinkUrl(), '_blank', 'noopener'); } catch {} } },
                 copy:    { label: 'Copy the invite', onClick: () => openInviteDraft('Your invite', draftInvite, { sendsInvite: true }) },
-                brief:   { label: 'Send the details', onClick: () => openInviteDraft('The guest brief', draftGuestBrief) },
+                brief:   { label: 'Send the details', onClick: () => openInviteDraft(GUEST_BRIEF, draftGuestBrief) },
                 update:  { label: 'Update everyone', onClick: () => { try { openDraft('Update to everyone', draftGuestUpdate(event, {}, profile)); } catch { toast('Couldn\u2019t draft it.'); } } },
                 // WAS "Nudge the quiet ones", which promised the app would go
                 // and nudge them. It cannot: this bulk draft has no recipient

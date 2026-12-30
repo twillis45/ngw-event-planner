@@ -32,10 +32,10 @@ import { buildMessageTimeline, filterTimeline } from '@app/lib/messageTimeline';
 import { readProfile, readAcct, retryPlanSave, useSendReady, NotReady } from './sendKit.jsx';
 import { updatesNotReady } from './linkNotReady.js';
 import { recordHandoff } from '@app/lib/sendLedger';
+import { GUEST_BRIEF } from '@app/lib/planCalendar';
 
 // What the old draft sheet called this draft; a hand-off is recorded under it.
 const UPDATE_TITLE = 'Update to everyone';
-const BRIEF_TITLE = 'The guest brief';
 import { useKitHost } from './kitHost.js';
 import TextQueue from './TextQueue.jsx';
 import { lateChange, lateChangeRecipients, lateChangeText, changeTextedEdit, isChangeTexted, allToldEdit } from '@app/lib/lateChange';
@@ -343,7 +343,7 @@ function DetailsSheet({ ev, save, onDone }) {
   // What leaves: her words with the checked link where its place is held.
   const out = withLink(body, link.url);
   const ok = ready && !!out.trim() && !others.length && !out.includes(LINK_PLACEHOLDER);
-  const handedOff = (channel) => { if (save) save({ patch: { sendLedger: recordHandoff(ev.sendLedger, BRIEF_TITLE, channel, new Date().toISOString(), { kind: 'guests' }) }, msg: null }); };
+  const handedOff = (channel) => { if (save) save({ patch: { sendLedger: recordHandoff(ev.sendLedger, GUEST_BRIEF, channel, new Date().toISOString(), { kind: 'guests' }) }, msg: null }); };
   const copy = () => {
     const yes = () => { setDone('Copied. Nothing was sent.'); handedOff('copy'); };
     const no = () => setDone('Couldn’t copy here. Select the words and copy them.');

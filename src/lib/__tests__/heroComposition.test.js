@@ -344,11 +344,11 @@ describe('re-sit — the sheet rows use the hero’s theory', () => {
 
   it('no row hard-codes the danger chip any more — all four sites read lateChip', () => {
     // Three render branches (settle / editor / routed) each stamped their own
-    // --danger "overdue". A per-site literal is how the theory diverged in the first place.
+    // --danger "late" (then "overdue"). A per-site literal is how the theory diverged in the first place.
     // 2026-08-18: a FOURTH site joined — the accordion's collapsed decision row
     // (one call expanded at a time) — and it reads the same lateChip/lateLine
     // pair, which is precisely the contract this test exists to hold.
-    const hardCoded = (src.match(/background: 'var\(--danger-tint\)' \}\}>overdue<\/span>/g) || []).length;
+    const hardCoded = (src.match(/background: 'var\(--danger-tint\)' \}\}>\{PAST_WINDOW\}<\/span>/g) || []).length;
     expect(hardCoded).toBe(1); // the single definition inside lateChip, nowhere else
     expect((src.match(/\{lateChip\}/g) || []).length).toBe(4);
     expect((src.match(/\{lateLine && <span className="v-meta">/g) || []).length).toBe(4);
@@ -357,12 +357,13 @@ describe('re-sit — the sheet rows use the hero’s theory', () => {
   it('danger is reserved for a call nothing is holding', () => {
     const block = src.slice(src.indexOf('const lateChip'), src.indexOf('const lateLine'));
     // The PAIRING is the ruling: warn tint carries "past its window" (something is
-    // holding it), danger carries "overdue" (nothing is). Unchanged. After the
+    // holding it), danger carries the same word (nothing is); one word since 12/29/2026. After the
     // 2026-07-31 vocabulary consolidation the warn branch renders the shared
     // PAST_WINDOW constant instead of its own copy of the literal, so the match
     // is on the token — and the constant's VALUE is pinned just below.
     expect(block).toMatch(/runningOnOurPick[\s\S]*--warn-tint[\s\S]*\{PAST_WINDOW\}/);
-    expect(block).toMatch(/--danger-tint[\s\S]*overdue/);
+    expect(block).toMatch(/--danger-tint[\s\S]*\{PAST_WINDOW\}<\/span>/);
+    expect(block).not.toMatch(/>\s*overdue\s*</i);
     expect(PAST_WINDOW).toBe('late');   // host words since 12/3/2026 (Guests audit F-15)
   });
 

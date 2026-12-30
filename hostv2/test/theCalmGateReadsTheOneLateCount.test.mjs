@@ -3,7 +3,7 @@
 // (calendarLate). One reader now: lateItems() is the list, calendarLate() its length, and the gate reads the same list.
 import { test, expect } from 'vitest';
 import fs from 'node:fs';
-import { calendarLate, lateItems, queueLate } from '../src/neuMode.js';
+import { calendarLate, lateItems, queueLate, lateWhere } from '../src/neuMode.js';
 
 const items = [
   { id: 'task-a', date: '2026-12-01', kind: 'task', label: 'Book the DJ', done: false, overdue: true },
@@ -30,4 +30,14 @@ test('the shell\'s calm gate reads the Calendar late list, not a second rule ove
   expect(gate).toMatch(/overdueCount:\s*lateRows\.length/);
   expect(src).not.toMatch(/const overdueShown = /);
   expect(src).not.toMatch(/queue\.filter\(\(a\) => a && a\.dueInDays != null && Number\(a\.dueInDays\) < 0\)/);
+});
+
+test('one reader of where the late count lives: the Calendar\'s rows, else the first late ask', () => {
+  const ask = [{ dueInDays: -2 }];
+  expect(lateWhere([items[0]], ask, {}, '2026-12-14')).toBe('tasks');
+  expect(lateWhere([], ask, {}, '2026-12-14')).toBe('late-ask');
+  expect(lateWhere([], [], {}, '2026-12-14')).toBe('tasks');
+  const src = fs.readFileSync(new URL('../src/HostShellV2.jsx', import.meta.url), 'utf8');
+  expect(src.match(/lateWhere\(/g), 'the idle line and Today\'s session both read it').toHaveLength(2);
+  expect(src).not.toMatch(/lateOpens\(/);
 });

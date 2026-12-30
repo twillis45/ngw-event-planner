@@ -223,7 +223,7 @@ export function getVendorCOIState(vendor, event) {
   let level, label;
   if (status === 'requested') {
     level = overdue ? 'critical' : 'attention';
-    label = overdue ? 'Overdue — chase it' : 'Requested — awaiting';
+    label = overdue ? 'Late — chase it' : 'Requested — awaiting';
   } else if (!explicit && req.level === 'recommended') {
     // COI-LOGIC-1: "working on-site" is a recommendation, not a venue mandate —
     // it never escalates to a critical dock-blocker on its own, and the label
@@ -472,7 +472,7 @@ export function getVendorChallengeSummary(vendor, event) {
   // ── Financial ──
   let financial;
   if (cost === 0 && !isCommitted) financial = { level: 'not_tracked', note: 'No cost set yet.' };
-  else if (payOverdue) financial = { level: 'critical', note: `Final payment overdue by ${-payDays}d.` };
+  else if (payOverdue) financial = { level: 'critical', note: `Final payment is ${-payDays} day${payDays === -1 ? '' : 's'} late.` };
   else if (isConfirmed && balancePaid) financial = { level: 'safe', note: 'Paid in full.' };
   else if (isConfirmed && depositPaid && payDays !== null && payDays >= 0 && payDays <= 7) financial = { level: 'attention', note: `Final payment due in ${payDays}d.` };
   // SSOT #1 / R2 — an outstanding balance that NOBODY IS WATCHING is not "safe".
@@ -499,7 +499,7 @@ export function getVendorChallengeSummary(vendor, event) {
     documents = { level: 'critical', note: coi.status === 'expired'
       ? `Insurance ${coi.label.toLowerCase()} — venue will turn them away.`
       : coi.dueInDays !== null && coi.dueInDays <= 0
-        ? 'Certificate of insurance overdue — venue may hold them at the door.'
+        ? 'Certificate of insurance is late. The venue may hold them at the door.'
         : 'Insurance certificate not on file before the 30-day venue deadline.' };
   } else if (isConfirmed && !contractSigned) {
     documents = { level: 'attention', note: 'Contract not on file.' };
@@ -1316,7 +1316,7 @@ export function getVendorCloseoutState(vendor, event) {
       key: 'finalPayment',
       label: 'Final payment',
       status: balancePaid ? 'done' : (eventPast ? 'missing' : 'pending'),
-      value: balancePaid ? 'Paid' : (eventPast ? 'Overdue' : 'Pending event close'),
+      value: balancePaid ? 'Paid' : (eventPast ? 'Late' : 'Pending event close'),
     },
     {
       key: 'gratuity',

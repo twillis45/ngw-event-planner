@@ -8356,6 +8356,8 @@ html[data-kb] .create-submitbar{ bottom:calc(env(safe-area-inset-bottom, 0px) - 
 /* Calendar steps act (gap 2): the check circle, the name that opens its sheet, the chevron. */
 /* The check is a 44px tap target (UX_03 rule 2, cohesion rule 9) that draws a 24px circle. Its left edge stays 12px inside the rows panel, which clips (the clip rule: iPad Safari landscape). */
 .cal-check{ flex:none; width:44px; height:44px; margin:-12px -4px -12px -4px; padding:0; border:0; border-radius:50%; background:transparent; cursor:pointer; display:grid; place-items:center; }
+/* The landing ring is drawn on a script's focus, which is not :focus-visible: the corner is rounded here. */
+.cal-open[data-landed]{ border-radius:var(--r-md); }
 .cal-open{ all:unset; cursor:pointer; color:inherit; min-height:44px; display:inline-flex; flex-direction:column; justify-content:center; }
 .cal-trow .cal-open{ flex:1; min-width:0; }
 .cal-open:focus-visible, .cal-check:focus-visible{ outline:2px solid var(--sel-line); outline-offset:2px; border-radius:6px; }

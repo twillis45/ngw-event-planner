@@ -173,7 +173,7 @@ test('R1 a late LEAD with nothing late after it drops "Everything else can wait.
     expect(c.waitShown, 'the aside lists a late row (the lead), so the line is not said').toBe(false);
   } finally { await ctx.close(); }
 });
-// ── R2b: ONE late count. The tile, the rail, the checklist's pill and the Calendar's Past due all say the same N (independent score 12/15: 11 over 31) ──
+// ── R2b: ONE late count. The tile, the rail, the checklist's pill and the Calendar's Late list all say the same N (independent score 12/15: 11 over 31) ──
 // LATE AND DUE NOW ARE SAID APART (owner 12/26/2026, ruling 2: keep the app's "4 late · 6 due now"; the split is lib/openSteps, 12/19/2026). Expected values come
 // from the seed: the past steps are the open ones whose lead date has passed on the pinned day; a step whose date fell before the plan was made is "due now",
 // the rest are late. (The cookout has no timeline; its one late row is the engine's decision.)
@@ -208,7 +208,7 @@ for (const k of ['couples', 'wedding', 'elopement', 'group']) for (const v of ['
       for (const s of said) if (s.dueNow != null) expect(s.dueNow, `"${s.dueNow} due now" (${s.where}) against the seed's ${dueNow}`).toBe(dueNow);
       await openSectionByName(page, 'Calendar'); await settled(page);
       const lbl = await page.locator('[data-cal-late] .cal-group-label').first().innerText();
-      expect(Number((lbl.match(/(\d+)/) || [])[1]), 'the Calendar\'s Past due: ' + lbl).toBe(want);
+      expect(lbl.trim(), 'the Calendar\'s Late list: ' + lbl).toBe(`Late · ${want}`);
     } finally { await ctx.close(); }
   });
 }

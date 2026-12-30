@@ -21,7 +21,7 @@ import { daysUntil } from '@app/lib/dates';
 
 // `lateAlso`: late rows the plan's order carries that the calendar does not (a decision, a booking). A quiet today never
 // says "Nothing due today" over a late row, so it says how many are late (audit R2, 12/14/2026).
-export default function NeuCalendarRail({ items, today, eventDate, dayName, onOpen, startLabel = null, lateAlso = 0 }) {
+export default function NeuCalendarRail({ items, today, eventDate, dayName, onOpen, onLate = null, startLabel = null, lateAlso = 0 }) {
   const beads = railBeads(items, today, eventDate);
   // PINCH TO MONTHS (canvas CA3; owner's list 12/9 "pinch to months"): two fingers pinching in fold the rail to weeks
   // under their months; spreading goes back to days. The Months / Days key does the same for one finger and keyboards.
@@ -52,7 +52,8 @@ export default function NeuCalendarRail({ items, today, eventDate, dayName, onOp
   // still set the order and a nearer day still gets a little more room, but after the first paint each row is
   // measured: it sits at least 12px under the one above and never more than 56px of empty space below it.
   const [fit, setFit] = useState(null);
-  const sig = beads.map((b) => b.kind + (b.date || '') + b.count + (b.first || '')).join('|');
+  // The late count is part of it: today's row grows by the "N late" key when one appears, so the rows are measured again.
+  const sig = beads.map((b) => b.kind + (b.date || '') + b.count + (b.first || '') + (b.kind === 'today' ? b.late || lateAlso : '')).join('|');
   useLayoutEffect(() => {
     const el = box.current;
     if (!el) return;
@@ -157,17 +158,28 @@ export default function NeuCalendarRail({ items, today, eventDate, dayName, onOp
         const [t, sub, more] = word(b);
         // A BEAD WITH NO DATE IS A TALLY, NOT A KEY (dead-ends round 2, item 4, 12/15/2026): "4 steps done" has nothing to open, and a disabled
         // key with no reason is a dead end. It is drawn as the same row without the button, so nothing on screen promises a press.
-        const Bead = b.date ? 'button' : 'div';
-        return (
-          <Bead key={b.kind + (b.date || '')} {...(b.date ? { type: 'button', onClick: () => { setAt(k); onOpen(b.date); } } : {})} className={'neu-rail-b is-' + b.kind + (k === focusK ? ' is-focus' : '')} data-neu-rail-b
-            style={{ top: ys[k] }}>
+        // "N LATE" IS ITS OWN KEY (owner report 12/29/2026: it opened today, which held nothing). Today's row still opens today; the
+        // count opens the late rows. A button cannot sit in a button, so the row is then a plain box holding the two.
+        const lateN = b.kind === 'today' && onLate ? b.late || lateAlso : 0;
+        const Bead = b.date && !lateN ? 'button' : 'div';
+        const open = { type: 'button', onClick: () => { setAt(k); onOpen(b.date); } };
+        const body = (
+          <>
             <span className="neu-rail-dot" aria-hidden="true" />
             <span className="neu-rail-txt">
               <span className="neu-rail-t">{t}</span>
               {sub && <span className="neu-rail-sub">{sub}</span>}
               {more && <span className="neu-rail-more">{more}</span>}
-              {b.kind === 'today' && (b.late || lateAlso) > 0 && <span className="neu-rail-late">{b.late || lateAlso} late</span>}
             </span>
+          </>
+        );
+        return (
+          <Bead key={b.kind + (b.date || '')} {...(Bead === 'button' ? open : {})} className={'neu-rail-b is-' + b.kind + (k === focusK ? ' is-focus' : '') + (lateN ? ' has-late' : '')} data-neu-rail-b
+            style={{ top: ys[k] }}>
+            {lateN ? <>
+              <button {...open} className="neu-rail-day">{body}</button>
+              <button type="button" className="neu-rail-late" data-neu-rail-late onClick={onLate}>{lateN} late</button>
+            </> : body}
           </Bead>
         );
       })}

@@ -83,7 +83,7 @@ const OPERATOR_LABELS = {
   'AT RISK': 'Action needed',
   'ATTENTION': 'Review',
   'ON TRACK': 'On track',
-  'OVERDUE': 'Overdue',
+  'OVERDUE': 'Late',
   'DUE': 'Due',
   'AWAITING': 'Awaiting',
   'PENDING': 'Awaiting',
