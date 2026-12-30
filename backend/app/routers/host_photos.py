@@ -33,7 +33,7 @@ from PIL import Image
 from ..auth import require_planner
 from ..db import get_pool
 from .guest_photos import (BUCKET, PhotoRefused, _storage_base, _storage_configured,
-                           _storage_headers, _storage_remove, clean_photo)
+                           _storage_headers, _storage_remove, clean_photo, on_decoder)
 from .rsvp import _resolve_event
 
 router = APIRouter(tags=["host-photo"])
@@ -54,6 +54,10 @@ def photo_version(data: bytes) -> str:
 
 def square(clean_jpeg: bytes) -> bytes:
     """A centered square of an already-cleaned photo, at most EDGE on a side."""
+    return on_decoder(_square, clean_jpeg)
+
+
+def _square(clean_jpeg: bytes) -> bytes:
     img = Image.open(io.BytesIO(clean_jpeg)).convert("RGB")
     side = min(img.size)
     left, top = (img.width - side) // 2, (img.height - side) // 2
