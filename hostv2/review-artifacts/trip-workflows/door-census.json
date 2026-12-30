@@ -255,7 +255,7 @@
    },
    {
     "k": "lodging",
-    "label": "Travel & stays",
+    "label": "Travel & where everyone stays",
     "screen": "LodgingCockpit.jsx (stay cockpit)",
     "kind": "own"
    },
@@ -333,7 +333,7 @@
    },
    {
     "k": "food",
-    "label": "Food & supplies",
+    "label": "Food, drinks & supplies",
     "screen": "Food page (PartsKitV2) with tripMeals / tripFood",
     "kind": "shared",
     "note": "meals-out vs house modes are trip-built; shopping list is the party’s"
@@ -404,7 +404,7 @@
    },
    {
     "k": "lodging",
-    "label": "Travel & stays",
+    "label": "Travel & where everyone stays",
     "screen": "LodgingCockpit.jsx (stay cockpit)",
     "kind": "own"
    },
@@ -482,7 +482,7 @@
    },
    {
     "k": "food",
-    "label": "Food & supplies",
+    "label": "Food, drinks & supplies",
     "screen": "Food page (PartsKitV2) with tripMeals / tripFood",
     "kind": "shared",
     "note": "meals-out vs house modes are trip-built; shopping list is the party’s"
@@ -553,7 +553,7 @@
    },
    {
     "k": "lodging",
-    "label": "Travel & stays",
+    "label": "Travel & where everyone stays",
     "screen": "LodgingCockpit.jsx (stay cockpit)",
     "kind": "own"
    },
@@ -631,7 +631,7 @@
    },
    {
     "k": "food",
-    "label": "Food & supplies",
+    "label": "Food, drinks & supplies",
     "screen": "Food page (PartsKitV2) with tripMeals / tripFood",
     "kind": "shared",
     "note": "meals-out vs house modes are trip-built; shopping list is the party’s"
@@ -702,7 +702,7 @@
    },
    {
     "k": "lodging",
-    "label": "Travel & stays",
+    "label": "Travel & where everyone stays",
     "screen": "LodgingCockpit.jsx (stay cockpit)",
     "kind": "own"
    },
@@ -780,7 +780,7 @@
    },
    {
     "k": "food",
-    "label": "Food & supplies",
+    "label": "Food, drinks & supplies",
     "screen": "Food page (PartsKitV2) with tripMeals / tripFood",
     "kind": "shared",
     "note": "meals-out vs house modes are trip-built; shopping list is the party’s"
@@ -851,7 +851,7 @@
    },
    {
     "k": "lodging",
-    "label": "Travel & stays",
+    "label": "Travel & where everyone stays",
     "screen": "LodgingCockpit.jsx (stay cockpit)",
     "kind": "own"
    },
@@ -929,7 +929,7 @@
    },
    {
     "k": "food",
-    "label": "Food & supplies",
+    "label": "Food, drinks & supplies",
     "screen": "Food page (PartsKitV2) with tripMeals / tripFood",
     "kind": "shared",
     "note": "meals-out vs house modes are trip-built; shopping list is the party’s"
@@ -1000,7 +1000,7 @@
    },
    {
     "k": "lodging",
-    "label": "Travel & stays",
+    "label": "Travel & where everyone stays",
     "screen": "LodgingCockpit.jsx (stay cockpit)",
     "kind": "own"
    },
