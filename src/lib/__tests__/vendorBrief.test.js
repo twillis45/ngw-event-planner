@@ -176,12 +176,14 @@ describe('host name, headcount and day-of contact (board 2026-11-12)', () => {
       const key = getVendorCategoryKey({ category: label });
       // Grazing Table has no CATEGORY_MAP entry (a known gap there), and it is food.
       const expectFood = FOOD_KEYS.has(key) || label === 'Grazing Table';
-      const expectCount = expectFood || key === 'rentals';
+      // THE COUNT follows the owner's ruling of 11/15/2026, "every vendor gets the host's guest count" (audit 6.13,
+      // batch 8): vendorKinds getsHeadCount. Only a kind that is no worker at the party gets none.
+      const expectCount = !['Lodging / Concierge', 'Fundraising Platform'].includes(label);
       return briefFeedsGuests(label) !== expectFood || briefShowsHeadcount(label) !== expectCount;
     });
     expect(disagree).toEqual([]);
     expect(briefShowsHeadcount('Catering')).toBe(true);
-    expect(briefShowsHeadcount('DJ')).toBe(false);
+    expect(briefShowsHeadcount('DJ')).toBe(true);
     expect(briefShowsHeadcount('Rentals')).toBe(true);
     expect(briefFeedsGuests('Rentals')).toBe(false);
   });

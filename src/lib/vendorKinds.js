@@ -130,8 +130,14 @@ export function arrivalTimeOf(vendor) {
   if (!at) return '';
   const { time } = vendorKind(vendor);
   const arrives = time && time.arrives;
-  return arrives === true || (arrives === 'unlessPickup' && orderWay(vendor) !== 'pickup') ? at : '';
+  if (arrives === true) return at;
+  if (arrives !== 'unlessPickup') return '';
+  // An order comes to her only when she recorded a delivery (owner, 12/30/2026); a cake is brought unless she collects it.
+  const way = orderWay(vendor);
+  return (vendorKind(vendor).key === 'order' ? way === 'delivery' : way !== 'pickup') ? at : '';
 }
+/** WHO GETS THE GUEST COUNT, one rule (6.13; owner 11/15/2026: every vendor): the kind row's `tells`. */
+export const getsHeadCount = (vendorOrCategory) => vendorKind(vendorOrCategory).tells.includes('guestCount');
 /** The word in front of a saved time on a card or row: the kind's own label, "arrives" where it has none. */
 export function timeWordOf(vendor) {
   const k = vendorKind(vendor || {});

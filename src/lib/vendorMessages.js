@@ -16,8 +16,16 @@ import { vendorBalance, vendorPaid } from './vendorMoney';
 import { vendorGreetingName } from './vendorDetailsMessage';
 import { vendorDisplayName } from './vendorDisplayName';
 import { daysUntil } from './dates';
+import { vendorChange } from './vendorChange';
 
 const str = (x) => String(x == null ? '' : x).trim();
+
+/** The picker's names (GAPS6 part 5 headings). */
+export const MOMENT_WORDS = {
+  ask: 'Ask the price and date', noAnswer: 'No answer yet', askPrice: 'Ask about their price', yes: 'Say yes', no: 'Say no thank you',
+  paid: 'I paid the deposit', time: 'Ask for the time', changed: 'Something changed', balance: 'Ask about the balance', where: 'Where are you?',
+  problem: 'Something isn’t right', cancel: 'Cancel them', noShow: 'They didn’t come', weekBefore: 'The week before', thanks: 'Thank you',
+};
 
 export const MOMENTS = ['ask', 'noAnswer', 'askPrice', 'yes', 'no', 'paid', 'time', 'changed', 'balance', 'where', 'problem', 'cancel', 'noShow', 'weekBefore', 'thanks'];
 
@@ -95,6 +103,7 @@ export function vendorQuestionsFor(kind, moment) {
 export function momentFor(event, vendor) {
   const v = vendor || {};
   const date = event && event.date;
+  if (vendorChange(event, v) && !(date && daysUntil(date) < 0)) return 'changed';
   if (isVendorBooked(v)) {
     if (date && daysUntil(date) < 0) return 'thanks';
     if (!str(v.arrivalTime) && vendorKind(v).time && vendorKind(v).time.question) return 'time';
@@ -125,6 +134,26 @@ function facts(event, profile) {
   };
 }
 
+// When each moment can be true. The words themselves refuse the rest (a missing price, deposit or change).
+const BEFORE_YES = ['ask', 'noAnswer', 'askPrice', 'yes', 'no'];
+function fits(moment, event, vendor) {
+  const until = event && event.date ? daysUntil(event.date) : null;
+  const booked = isVendorBooked(vendor);
+  if (BEFORE_YES.includes(moment)) return !booked && !(until < 0) && (moment !== 'noAnswer' || !!vendor.markedSentAt);
+  if (moment === 'thanks') return booked && until !== null && until < 0;
+  if (moment === 'where') return booked && until === 0;
+  if (moment === 'noShow') return booked && until !== null && until <= 0;
+  if (moment === 'cancel' || moment === 'weekBefore' || moment === 'time') return booked && !(until < 0);
+  if (moment === 'problem') return booked;
+  return true;
+}
+
+/** The moments the picker offers for this vendor, in order. */
+export function momentsFor(event, vendor, profile) {
+  const v = vendor || {};
+  return MOMENTS.filter((m) => fits(m, event, v) && !!vendorDraft(event, v, profile, m));
+}
+
 /** { subject, body, notice } for one kind and moment, or null when there is nothing true to say. */
 export function vendorMessage({ kind: given, moment, event, vendor, profile, questions, was } = {}) {
   const v = vendor || {};
@@ -148,6 +177,8 @@ export function vendorMessage({ kind: given, moment, event, vendor, profile, que
   const bullets = (list) => list.map((q) => '• ' + q);
   const sign = f.host ? ['', 'Thank you,', f.host] : ['', f.bye];
   const note = (subject, lines, tail = sign) => ({ subject, body: [hi, '', ...lines.filter((x) => x !== null), ...tail].join('\n'), notice: f.count ? guestCountNotice(event) : null });
+  // Beside the words, never in them: what she paid and their terms (6.4), or who else she has (6.3).
+  const beside = (msg, lines) => ({ ...msg, notice: lines.filter(Boolean).join(' ') });
   const ask = questions || (vendorQuestionsFor(kind, m) || {}).ask || [];
   const forNumber = (q) => (f.count ? q : q.replace(' for our number', ''));
 
@@ -205,12 +236,14 @@ export function vendorMessage({ kind: given, moment, event, vendor, profile, que
     return note('Something isn’t right', [w.thing ? `Something isn’t right with ${w.thing} for ${about}.` : `Something isn’t right for ${about}.`, 'What can you do about it, and by when?']);
   }
   if (m === 'cancel') {
-    return note(f.date ? `Canceling ${f.date}` : 'Canceling', [`I need to cancel our booking for ${about}.${paid ? ` I paid you ${formatMoney(paid, { estimate: true })}.` : ''}`,
-      paid ? 'Could you tell me what I still owe, what comes back to me, and when?' : 'Could you tell me what I owe, if anything?', 'Please write back so I know you have this.']);
+    return beside(note(f.date ? `Canceling ${f.date}` : 'Canceling', [`I need to cancel our booking for ${about}.${paid ? ` I paid you ${formatMoney(paid, { estimate: true })}.` : ''}`,
+      paid ? 'Could you tell me what I still owe, what comes back to me, and when?' : 'Could you tell me what I owe, if anything?', 'Please write back so I know you have this.']),
+    ['Read what you signed first. It may say how to cancel and what you owe.', paid ? `You have paid ${formatMoney(paid, { estimate: true })}.` : '', str(v.cancelTerms) ? `Their cancel terms: ${str(v.cancelTerms)}` : '']);
   }
   if (m === 'noShow') {
     const due = arrival ? `You were due at ${arrival}${on} for ${f.what}` : `You were due${on} for ${f.what}`;
-    return note(f.date ? `${f.date}: nobody came` : 'Nobody came', [`${due}, and nobody came.`, paid ? `I paid you ${formatMoney(paid, { estimate: true })}. Please tell me when it will be returned.` : null, 'Please call me or write back by tomorrow.'], f.host ? ['', f.host] : []);
+    const said = note(f.date ? `${f.date}: nobody came` : 'Nobody came', [`${due}, and nobody came.`, paid ? `I paid you ${formatMoney(paid, { estimate: true })}. Please tell me when it will be returned.` : null, 'Please call me or write back by tomorrow.'], f.host ? ['', f.host] : []);
+    return str(v.backup) ? beside(said, [`Your backup: ${str(v.backup)}`]) : said;
   }
   if (m === 'weekBefore') {
     const label = row.time && row.time.label;
@@ -231,6 +264,6 @@ export function vendorMessage({ kind: given, moment, event, vendor, profile, que
 // The shell's one door. A kind that gets no hiring messages (rides, an order, a shop, paper) keeps its own note.
 const OWN = { time: draftVendorReconfirm, weekBefore: draftVendorReconfirm };
 export function vendorDraft(event, vendor, profile, moment) {
-  if (!NO_HIRING.has(vendorKind(vendor || {}).key)) return vendorMessage({ event, vendor, profile, moment });
+  if (!NO_HIRING.has(vendorKind(vendor || {}).key)) return vendorMessage({ event, vendor, profile, moment, was: vendorChange(event, vendor) });
   return moment === 'balance' ? null : (OWN[moment] || draftVendorOutreach)(event, vendor, profile);   // no balance note for these
 }
