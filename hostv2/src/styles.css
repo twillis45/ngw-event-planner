@@ -1074,6 +1074,14 @@ h2.ask .ask-keep{ white-space:nowrap; }
    <=2 except where noted); no new atoms, no new geometry. */
 .decopts{ display:flex; flex-direction:column; gap:8px; margin-top:var(--sp-2); }
 .decopts-chosen{ margin:0; }
+/* A SIDEWAYS PHONE HAS ROOM FOR ONE ACT UNDER THE HEADLINE: the lit key stands before our pick there, whole, its words wrapping
+   (667x375 and 740x360 cut "Go with …" below the fold; 12/29/2026). */
+@media (orientation:landscape) and (max-height:380px){
+  .board[data-shell-view="next"] .decopts > .decopt-acts{ order:-1; }
+  .stagewrap .board[data-shell-view="next"] .decopts > .decopt-acts{ grid-template-columns:minmax(0, 1fr) !important; min-width:0; }
+  .stagewrap .board[data-shell-view="next"] .decopts .decopt-acts .cta.decopt-go.decopt-go{ width:100% !important; min-width:0 !important; max-width:100% !important; justify-self:stretch !important; margin:0 !important; box-sizing:border-box; white-space:normal !important; }
+  .stagewrap .board[data-shell-view="next"] .decopts .decopt.decopt.pick[data-told]{ padding-block:0; min-height:0; }
+}
 /* ALIGNED TO THE .cta FAMILY (host ruling 2026-07-31, "align all"). Two values
    were out of step with every other action control in the app:
      radius     — var(--r-md) 12px, where the .cta family unified on

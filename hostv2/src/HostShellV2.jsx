@@ -3527,12 +3527,13 @@ export default function HostShellV2() {
     // WHERE "GO WITH …" SHOWS, OUR PICK IS TOLD, NOT TAPPED (owner 12/28/2026, "Are they both buttons?"): the button is
     // the one control for that act, so the card is a flat note: name, "our pick", its reason once.
     const toldPick = () => {
-      const reason = proposedOpt.note || nd.proposed.why;
+      // Its note and our reason are two sentences where a choice has both (the old card carried both); the same one is said once.
+      const reasons = [...new Set([proposedOpt.note, nd.proposed.why].filter(Boolean))];
       return (
         <div className="decopt pick" role="note" data-told>
           <span className="decopt-main">
             <span className="decopt-name">{proposedOpt.label}</span>
-            {reason && <span className="decopt-note">{reason}</span>}
+            {reasons.map((r) => <span key={r} className="decopt-note">{r}</span>)}
           </span>
           <span className="decopt-right"><span className="decopt-badge">our pick</span></span>
         </div>
@@ -12754,10 +12755,10 @@ export default function HostShellV2() {
       const foodGuide = fnd.proposed ? fnd.proposed.why : fnd.why;
       // Our pick's own card already says this sentence (its note, or on the told card the reason itself): once is enough.
       const picked = fnd.proposed && (fnd.options || []).find((o) => o.value === fnd.proposed.value);
-      const cardSays = picked && (picked.note || (lit ? fnd.proposed.why : null));
+      const cardSays = picked ? [picked.note, lit ? fnd.proposed.why : null] : [];
       return (
         <AskColumn style={{ gap: 'var(--sp-3)' }}>
-          {foodGuide && foodGuide !== cardSays && <GuideLine gap={0}>{foodGuide}</GuideLine>}
+          {foodGuide && !cardSays.includes(foodGuide) && <GuideLine gap={0}>{foodGuide}</GuideLine>}
           {/* The guide line above already says the ask-mode why; the panel
               does not print it a second time (audit 2 lane A P2-2). */}
           {renderDecision(foodGuide ? { ...fnd, why: null } : fnd, { lit })}
@@ -13254,8 +13255,14 @@ export default function HostShellV2() {
       return new Map((dayBefore.sections || []).filter((x) => x && m[x.key] && Number(x.open) > 0).map((x) => [m[x.key], words[x.key](Number(x.open))]));
     } catch { return new Map(); }
   })();
-  // A part needs her while its sidebar row is amber for it: its section has something before the day. The current part keeps blue.
-  const barNeeds = ((shellRibbon && shellRibbon.parts) || []).filter((p) => !p.handled && !p.now && beforeDayNeeds.has(shellSectionOf(p.id) || p.id))
+  // ONE SOURCE FOR A PART'S COLOR (owner 12/29/2026): a segment on the bar wears its sidebar row's state, the day-before amber included.
+  // The one exception is the current part, which the bar keeps in the accent (every bar is the accent) while its row says "Needs you".
+  const barTone = (p) => {
+    const k = shellSectionOf(p.id);
+    const s0 = k ? shellRowState(k) : shellLooseState(p);
+    return (k && beforeDayNeeds.has(k)) || s0 === 'now' ? 'needs' : s0 || 'open';
+  };
+  const barNeeds = ((shellRibbon && shellRibbon.parts) || []).filter((p) => !p.now && barTone(p) === 'needs')
     .map((p) => ({ id: p.id, name: partTitle(event, p.id) }));
 
   // ── Create: build a REAL event object and hand it to the engine ──
@@ -14366,6 +14373,7 @@ export default function HostShellV2() {
                 return (
                   <button key={r.k} className={'srail-row' + (here ? ' on' : '') + (r.k === PASS_DOOR ? ' srail-pass' : '')}
                     data-side-section={shellOn ? r.k : undefined} data-shell-row={shellOn ? '' : undefined}
+                    data-before-day={beforeDayNeeds.has(r.k) ? '' : undefined}
                     aria-current={here ? 'page' : undefined}
                     /* Named on the BUTTON, not only by the label span: collapsed,
                        that span is display:none and leaves the a11y tree with it,
@@ -14820,7 +14828,7 @@ export default function HostShellV2() {
               {/* THE DESKTOP'S NEXT STEP (canvas NV1-D / NV1-IL; NeuDeskNext.jsx): the plan's parts as a bar above the plate, and the tile of
                   what is waiting on others under it. The plan's own ribbon and its who-is-confirmed groups, never a second count. */}
               {dnSpot && (
-                <NeuDnProgress ribbon={partsStands ? shellRibbon : null} needs={barNeeds} open={handledOpen} onToggle={() => setHandledOpen((o) => !o)} />
+                <NeuDnProgress ribbon={partsStands ? shellRibbon : null} needs={barNeeds} toneOf={barTone} rowOf={(id) => shellSectionOf(id) || 'part:' + id} open={handledOpen} onToggle={() => setHandledOpen((o) => !o)} />
               )}
               {dnSpot && (
                 <NeuDnTiles session={sessionStanding()} waiting={waitingStanding()} />

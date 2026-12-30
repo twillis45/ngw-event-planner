@@ -30,6 +30,13 @@ const SELF_PINNED = [
   '**/onlyAPaidPriceIsSpent.spec.mjs',
   // Its own viewports, 390x844 to 2560x1440 (the opened line at the store; owner 12/29/2026, the eggs panel and "Swipe on panel too").
   '**/theEggsPanel.spec.mjs',
+  // Their own viewports (batch 2 screens, 12/28-29/2026).
+  '**/aHeadlineNeverSplitsAWord.spec.mjs',
+  '**/aPartThatNeedsYouIsAmberOnTheBar.spec.mjs',
+  '**/theNextStepChoicesSayWhatTheyMean.spec.mjs',
+  '**/theStepItIsOnHasRoundCorners.spec.mjs',
+  '**/theTopKeyCoversNothing.spec.mjs',
+  '**/theVendorBalanceIsNeverCut.spec.mjs',
   // Its own viewports, 390x844 and 1194x834 (the food total is the shopping list; owner 12/29/2026 "Yes mock up").
   '**/theFoodTotalIsTheList.spec.mjs',
   '**/everyLateRowCanBeFinished.spec.mjs', // its own viewports, 390x844 and 1440x900 ("1 late" can be finished; owner 12/29/2026)
