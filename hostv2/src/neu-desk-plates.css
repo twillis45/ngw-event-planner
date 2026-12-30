@@ -11,8 +11,8 @@
   .stagewrap[data-neu][data-neu][data-shell="side"][data-rail="1"]:has(> .sheet){ max-height:none; }
 
   /* a sheet with a foot (the shopping total): one plate behind the list and the foot, so the foot is inside it */
-  /* the list and the foot are positioned, so they paint over the plate that comes before them: no stacking number needed */
-  .stagewrap[data-neu][data-shell="side"][data-rail="1"] > .sheet:has(> .ftotal) > :is(.sheet-body, .ftotal){ position:relative; }
+  /* the list, the receipt's line and the foot are positioned, so they paint over the plate that comes before them: no stacking number needed */
+  .stagewrap[data-neu][data-shell="side"][data-rail="1"] > .sheet:has(> .ftotal) > :is(.sheet-body, .sheet-line, .ftotal){ position:relative; }
   .stagewrap[data-neu][data-shell="side"][data-rail="1"] > .sheet:has(> .ftotal)::before{
     content:''; position:absolute; inset:var(--neu-panel-top) var(--neu-col-x); pointer-events:none;
     border-radius:var(--neu-r-tray); box-shadow:var(--neu-raise); background:var(--neu-c-page);
