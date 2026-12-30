@@ -32,3 +32,9 @@ describe('late on the day', () => {
     expect(day).toMatch(/data-vendor-late/);
   });
 });
+
+describe('her own mail', () => {
+  it('takes the subject once: the draft’s first line is the subject, not also the body', () => {
+    expect(read('HostShellV2.jsx')).toMatch(/contactHref\('email', vendorWho\.email, inviteSubjectAndBody\(shownDraft\(\), /);
+  });
+});

@@ -25226,7 +25226,7 @@ export default function HostShellV2() {
                 || (!!(sheet.sendsInvite || sheet.sendsNudge) && draftListLead);
               // HER OWN MAIL AND MESSAGES LEAD ON A VENDOR DRAFT (owner, GAPS6): the app's send is the quiet one there.
               const vendorWho = sheet.vendorId ? contactOf(event, { kind: 'vendor', id: sheet.vendorId }) : null;
-              const ownMail = vendorWho ? contactHref('email', vendorWho.email, { subject: sheet.subject || sheet.title || '', body: shownDraft() }) : null;
+              const ownMail = vendorWho ? contactHref('email', vendorWho.email, inviteSubjectAndBody(shownDraft(), sheet.subject || sheet.title || '')) : null;
               const ownText = vendorWho ? contactHref('text', vendorWho.phone) : null;
               const ownLead = !!(ownMail || ownText);
               const shareLit = canShareDraft && !appLead && !ownLead;
