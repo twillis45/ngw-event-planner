@@ -76,7 +76,7 @@ export default function CreatePage({ c }) {
   const clash = !empty && effType && !fDate && !dayAnswer && !blocked ? parsed.weekdayClash : null;
   const ask = clash ? dayQuestion(clash) : null;
 
-  const money = !empty && effType && fBudget == null ? moneyQuestion(parsed.moneyAsk, effGuests) : null;
+  const share = !empty && effType && fBudget == null ? moneyQuestion(parsed.moneyAsk, effGuests) : null;
 
   const rows = empty ? [] : heardRows({
     parsed, effType, effGuests, fGuests, effDate, effEndDate, effName, effCityText, effBudget, fBudget,
@@ -424,11 +424,11 @@ export default function CreatePage({ c }) {
             </div>
           </div>
         )}
-        {money && (
+        {share && (
           <div className="create-ask" data-whole-or-share>
-            <h2 className="create-h">{money.heading}</h2>
+            <h2 className="create-h">{share.heading}</h2>
             <div className="chips hc-row">
-              {money.answers.map(a => (
+              {share.answers.map(a => (
                 <button key={a.label} type="button" className="chip" onClick={() => setFBudget(a.budget)}>{a.label}</button>
               ))}
             </div>
