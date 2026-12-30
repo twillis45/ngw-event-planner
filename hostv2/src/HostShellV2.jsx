@@ -1153,10 +1153,10 @@ function useLookup() {
   return { ...answer, clear, find };
 }
 // The status region stays mounted, so a screen reader hears the words arrive; the line on screen is the same words.
-const LookupSearching = ({ on, style }) => (
+const LookupSearching = ({ busy, style }) => (
   <>
-    <span className="sr-only" role="status">{on ? LOOKUP_SEARCHING : ''}</span>
-    {on && <p className="grounding" data-lookup-searching aria-hidden="true" style={style}>{LOOKUP_SEARCHING}</p>}
+    <span className="sr-only" role="status">{busy ? LOOKUP_SEARCHING : ''}</span>
+    {busy && <p className="grounding" data-lookup-searching aria-hidden="true" style={style}>{LOOKUP_SEARCHING}</p>}
   </>
 );
 
@@ -1177,7 +1177,7 @@ function AddressField({ value, onChange, onPick, onEnter, placeholder, ariaLabel
             if (picked.current !== e.target.value) { e.preventDefault(); find(value); } else if (onEnter) { onEnter(e.target.value); clear(); }
           }} />
         <FindKey onFind={() => find(value)} />
-      <LookupSearching on={searching} style={{ flexBasis: '100%', margin: 'var(--sp-1) 0 0' }} />
+      <LookupSearching busy={searching} style={{ flexBasis: '100%', margin: 'var(--sp-1) 0 0' }} />
       {failed && sugs.length === 0 && <p className="grounding" data-lookup-failed style={{ flexBasis: '100%', margin: 'var(--sp-1) 0 0' }}>{LOOKUP_FAILED}</p>}
       {empty && sugs.length === 0 && <p className="grounding" data-lookup-empty style={{ flexBasis: '100%', margin: 'var(--sp-1) 0 0' }}>{LOOKUP_EMPTY}</p>}
       {sugs.length > 0 && (
@@ -2172,7 +2172,7 @@ export default function HostShellV2() {
         </label>
         <FindKey onFind={findAddr} />
         {/* The lookup answers directly under its input and ABOVE Save (owner 12/25/2026: under Save, the keyboard hid them). */}
-        <LookupSearching on={addrSearching} style={{ margin: 'var(--sp-1) 0 0' }} />
+        <LookupSearching busy={addrSearching} style={{ margin: 'var(--sp-1) 0 0' }} />
         {(addrSugs.length > 0 || addrFailed || addrEmpty) && (
           <div data-lookup-row>
           {addrFailed && addrSugs.length === 0 && <p className="grounding" data-lookup-failed style={{ margin: 'var(--sp-1) 0 0' }}>{LOOKUP_FAILED}</p>}
