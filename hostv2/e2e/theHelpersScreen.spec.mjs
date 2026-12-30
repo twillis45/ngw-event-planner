@@ -185,3 +185,22 @@ test('a person can be given another job from their own detail, with the same job
   await expect.poll(async () => ((await stored(page)).foodOwner || {}).p_cornbread).toBe('Jordan Ellis');
   await expect(page.locator('[data-hp-job]').filter({ hasText: 'Cornbread' })).toHaveCount(1);
 });
+
+// Owner, 12/29/2026: helper jobs on two lines then "...", with all of them on opening the name.
+const FIVE = ['Bake two sweet potato pies for the table', 'Set up the folding tables and chairs', 'Mashed potatoes for everyone', 'Bring ice and the big cooler', 'Run the grill through dinner'];
+const BUSY = PLAN({ ...EV, timeline: ['Jordan Ellis', 'Sam Okafor'].flatMap((owner, p) => FIVE.map((task, i) => ({ id: 'j' + p + i, task, owner, week: 'Day of' }))), helperConfirmed: {} });
+for (const vp of [[390, 844], [820, 1180], [1180, 820], [1440, 900]]) {
+  test(`a helper’s jobs stop at two lines, all of them on opening the name · ${vp[0]}`, async ({ page }) => {
+    await open(page, vp, 'light', BUSY);
+    for (const name of ['Jordan Ellis', 'Sam Okafor']) {
+      const sub = await row(page, name).locator('.nm small').evaluate((el) => ({ h: el.getBoundingClientRect().height, lh: parseFloat(getComputedStyle(el).lineHeight) }));
+      expect(sub.lh, 'the line height is a number').toBeGreaterThan(0);
+      expect(Math.round(sub.h / sub.lh), name + ': lines of jobs').toBeLessThanOrEqual(2);
+    }
+    const tag = row(page, 'Sam Okafor').getByText('not a guest');
+    await expect(tag).toBeVisible();
+    expect(await tag.evaluate((el) => el.scrollWidth <= el.clientWidth + 1 && el.getBoundingClientRect().right <= el.closest('button').getBoundingClientRect().right), '"not a guest" is not cut').toBe(true);
+    await row(page, 'Jordan Ellis').click();
+    for (const job of FIVE) await expect(page.locator('[data-hp-job]').filter({ hasText: job })).toBeVisible();
+  });
+}

@@ -69,7 +69,17 @@ const twoPanes = async (page, frame, vp, { allow = [] } = {}) => {
   expect(a.bottom, 'the panes fit the screen').toBeLessThanOrEqual(vp.height);
   const css = await panes.nth(0).evaluate((el) => { const c = getComputedStyle(el); return { r: c.borderTopLeftRadius, p: c.paddingTop, bg: c.backgroundColor, sh: c.boxShadow }; });
   expect(css.r).toBe(px(TOK.radius.hero));
-  expect(css.p).toBe(px(TOK.space.pad));
+  // UPDATED 12/30/2026: the pane that carries the screen's name (owner 12/18/2026, option B; neu-panel-top.css) starts one name line lower.
+  for (const i of [0, 1]) {
+    const s = await panes.nth(i).evaluate((el) => {
+      const c = getComputedStyle(el); const probe = document.createElement('div'); probe.style.cssText = 'position:absolute;height:var(--neu-sn-h)';
+      el.appendChild(probe); const snH = probe.getBoundingClientRect().height; probe.remove();
+      return { pt: parseFloat(c.paddingTop), sides: [c.paddingRight, c.paddingBottom, c.paddingLeft], host: el.hasAttribute('data-sn-host'), snPt: parseFloat(c.getPropertyValue('--sn-pt')), snH };
+    });
+    expect(s.sides, 'side and bottom padding, pane ' + (i + 1)).toEqual(Array(3).fill(px(TOK.space.pad)));
+    if (s.host) expect(s.snPt, 'the pane\u2019s own padding under the name').toBe(TOK.space.pad);
+    expect(s.pt, 'top padding, pane ' + (i + 1)).toBe(TOK.space.pad + (s.host ? s.snH : 0));
+  }
   expect(css.sh, 'raised, not flat').not.toBe('none');
   await noSideScroll(page);
   const small = await page.locator(frame).evaluate((root) => [...root.querySelectorAll('button, a[href], input, textarea, select')]

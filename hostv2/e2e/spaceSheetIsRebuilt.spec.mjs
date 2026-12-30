@@ -36,7 +36,7 @@ const read = (view) => view.evaluate((root) => {
   const hero = column.querySelector('[data-gear-counts]');
   const heroes = root.querySelectorAll('[data-gear-counts]').length;
   const own = (el) => [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
-  const texts = [...column.querySelectorAll('*')].filter((el) => vis(el) && own(el) && !(hero && hero.contains(el)) && !el.closest('.sr-only, .hp-paneacts'));
+  const texts = [...column.querySelectorAll('*')].filter((el) => vis(el) && own(el) && !(hero && hero.contains(el)) && !el.closest('.sr-only, .hp-paneacts, [data-screen-name]'));
   const sizes = [...new Set(texts.map((el) => parseFloat(getComputedStyle(el).fontSize).toFixed(1)))].sort((a, b) => b - a);
   const weights = [...new Set(texts.map((el) => String(Math.round(parseInt(getComputedStyle(el).fontWeight, 10) / 100) * 100)))];
   const heroText = hero ? [...hero.querySelectorAll('*')].filter((el) => vis(el) && own(el)) : [];

@@ -54,7 +54,17 @@ for (const [width, height] of [[188, 400], [320, 700], [360, 780], [390, 844], [
     const check = async (where) => { const sets = await keySets(page); seen.push(...sets.found.flat()); level(sets, where); };
     await check('first screen');
     const plan = page.locator('.shell-tabs .shell-tab:visible', { hasText: 'Your plan' }).or(page.locator('[data-shell-place="plan"]:visible, [data-rail-stage="plan"]:visible')).first();
-    if (await plan.count()) { await plan.click(); await expect(page.locator('.board[data-shell-view="plan"] .yp-row').first()).toBeVisible(); await settled(page); await check('Your plan'); }
+    if (await plan.count()) { await plan.click(); await expect(page.locator('.board[data-shell-view="plan"] .yp-row').first()).toBeVisible(); await settled(page); await check('Your plan');
+      // UPDATED 12/30/2026: "Space & helpers", the key that wrapped, is now "Gear" and "Helpers" (owner 12/28). With no key wrapped, one plan key
+      // wears those words again so two lines are still measured beside one.
+      if (!seen.some((x) => x.kind !== 'other' && x.lines > 1)) {
+        await page.locator('.board[data-shell-view="plan"] .yp-row').first().evaluate((key) => {
+          const walk = document.createTreeWalker(key, NodeFilter.SHOW_TEXT);
+          for (let n = walk.nextNode(); n; n = walk.nextNode()) if (n.data.trim()) { n.data = 'Space & helpers'; return; }
+        });
+        await check('Your plan, a two-line name');
+      }
+    }
     const door = page.locator('[data-settings-key]:visible').first();
     if (await door.count()) await door.click(); else await openMenuDoor(page, 'You & settings');
     await expect(page.locator('[data-set-key]').first()).toBeVisible();

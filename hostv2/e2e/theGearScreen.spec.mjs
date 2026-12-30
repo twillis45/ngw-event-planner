@@ -98,12 +98,14 @@ test('a wide screen: two panes, ↑ ↓ move and N adds', async ({ page }) => {
 });
 
 // The Tables and seats row broke one word to a line in the narrow list pane (seen on the 820 picture, 12/30/2026).
-test('Tables and seats keeps its name in two lines at most · 820', async ({ page }) => {
+test('Tables and seats: the name on one line, its sub-line on two at most · 820', async ({ page }) => {
   await bootSpace(page, { vp: { width: 820, height: 1180 } });
   await openGear(page);
-  const small = page.locator('[data-gear-tables] .nm small');
-  await expect(small).toBeVisible();
-  const lines = await page.locator('[data-gear-tables] .nm').evaluate((el) => { const r = document.createRange(); r.selectNodeContents(el);
-    return new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size; });
-  expect(lines, 'the name and its sub-line, each on one line or the sub-line on two').toBeLessThanOrEqual(3);
+  await expect(page.locator('[data-gear-tables] .nm small')).toBeVisible();
+  const lines = await page.locator('[data-gear-tables] .nm').evaluate((el) => {
+    const count = (n) => { const r = document.createRange(); r.selectNodeContents(n); return new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size; };
+    return { name: count(el.firstChild), sub: count(el.querySelector('small')) };
+  });
+  expect(lines.name, 'the name').toBe(1);
+  expect(lines.sub, 'the sub-line').toBeLessThanOrEqual(2);
 });
