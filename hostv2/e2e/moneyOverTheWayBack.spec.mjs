@@ -39,7 +39,7 @@ for (const vp of [{ name: '390x844', width: 390, height: 844 }, { name: '820x118
     const priced = page.locator('[data-money-ways] .neu-wq-way[aria-pressed]', { hasText: /−\$\d/ }).first();
     await priced.scrollIntoViewIfNeeded();
     await expect(priced).toHaveAttribute('aria-pressed', 'false');
-    await expect(page.locator('[data-money-tally]')).toContainText('Pick what to trim');
+    await expect(page.locator('[data-money-tally]')).toContainText('Pick what to skip. You’ll see what’s still over.');
     const wayId = await priced.getAttribute('data-way');
     const way = page.locator('[data-money-ways] .neu-wq-way[data-way="' + wayId + '"]');
     await priced.click();

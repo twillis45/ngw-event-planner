@@ -30,6 +30,15 @@ const tallyIsTrue = async (page) => {
   else expect(text).toContain('back under your budget');
 };
 const LINE = '[data-money-wayscol], [data-money-ways]';
+// inside the window as it stands, on top, and over neither Back nor the page title: nothing here scrolls (a click would)
+const seenNow = (loc) => loc.evaluate((el) => {
+  const r = el.getBoundingClientRect(); if (!(r.height > 0 && r.top >= 0 && r.bottom <= innerHeight)) return 'outside the window: ' + Math.round(r.top);
+  const at = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); if (at !== el && !el.contains(at)) return 'covered';
+  const line = el.closest('[data-done]').getBoundingClientRect();
+  for (const s of document.querySelectorAll('[data-part-back], .ltrow h1.lt')) { const b = s.getBoundingClientRect();
+    if (b.height && b.bottom > 0 && b.top < innerHeight && b.left < line.right && b.right > line.left && b.top < line.bottom - 1 && b.bottom > line.top + 1) return 'the line is over ' + (s.textContent || '').trim(); }
+  return 'seen';
+});
 
 for (const vp of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
   test.describe('at ' + vp.width, () => {
@@ -47,7 +56,9 @@ for (const vp of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
       await expect(page.locator('[data-done][role="status"]')).toContainText('skipped and out of the total');
       expect((await figures(page)).expected).toBeLessThan(before.expected);
       await tallyIsTrue(page);
-      await page.locator('[data-done][role="status"] button', { hasText: 'Undo' }).click();
+      const undo = page.locator('[data-done][role="status"] button', { hasText: 'Undo' });
+      await expect.poll(() => seenNow(undo), { message: 'the Undo is on screen where she tapped' }).toBe('seen');
+      await undo.click();
       await expect.poll(() => skips(page)).toEqual([]);
       await expect(key).toHaveAttribute('aria-pressed', 'false');
       expect((await figures(page)).expected).toBe(before.expected);
@@ -62,6 +73,10 @@ for (const vp of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
       await seed(page, PLAN, vp);
       const key = page.locator(LINE).first().locator('.neu-wq-way[data-way^="vendor-"]').first();
       await expect(key).not.toHaveAttribute('aria-pressed', /.*/);
+      // a key that opens a page wears the page's arrow and no pick light; a key that picks, the light and no arrow
+      const looks = await page.locator(LINE).first().locator('.neu-wq-way').evaluateAll((els) => els.map((e) => [e.hasAttribute('aria-pressed'), !!e.querySelector('.neu-wq-wled'), !!e.querySelector('.neu-wr-chev')]));
+      expect(looks.filter(([picks]) => picks).length).toBeGreaterThan(0);
+      for (const [picks, light, arrow] of looks) expect([picks, light, arrow]).toEqual([picks, picks, !picks]);
       await key.scrollIntoViewIfNeeded(); await key.click();
       await expect(page.locator('[data-vaction="send-details"]')).toContainText('Sam Example Photo');
       expect(await skips(page)).toEqual([]);
@@ -96,4 +111,29 @@ test('the money sheet’s rows are the same pick: skip, pressed, back again', as
   await expect(page.locator('[data-neu-cut-run]')).toContainText('Picked: −$');
   await key.click();
   await expect.poll(() => skips(page)).toEqual([]);
+});
+
+// The saved line is pinned on every part page, not Money alone. Money's is real (above); here a line of the page's own shape is placed and the page scrolled to its end.
+for (const [door, part] of [[/The spread|Food/, 'food'], [/Venue/, 'venue'], [/Your money/, 'money'], [/Date/, 'date']]) {
+  test('the saved line stays on screen down the ' + part + ' page (phone)', async ({ page }) => {
+    await seed(page, PLAN, { width: 390, height: 640 });
+    await page.goto('?elegant=1&parts=new&shell=new&neu=1'); await settled(page); await openSectionByName(page, door, { settle: 700 });
+    const kit = page.locator('[data-parts-kit="' + part + '"]'); await expect(kit).toBeVisible();
+    const fold = kit.locator('[data-path-fold] button');
+    if (await fold.count() && (await fold.getAttribute('aria-expanded')) !== 'true') await fold.click();
+    const moved = await kit.locator('.partpage').evaluate((p) => {
+      const line = document.createElement('p'); line.className = 'done'; line.setAttribute('data-done', ''); line.innerHTML = 'Test line saved. <button class="link">Undo</button>';
+      p.insertBefore(line, p.firstElementChild);
+      let s = p; while (s && !(s.scrollHeight > s.clientHeight + 1 && /(auto|scroll)/.test(getComputedStyle(s).overflowY))) s = s.parentElement;
+      const sc = s || document.scrollingElement; sc.scrollTop = sc.scrollHeight; return sc.scrollTop;
+    });
+    expect(moved, 'the page is long enough to scroll the line away').toBeGreaterThan(0);
+    await expect.poll(() => seenNow(kit.locator('[data-done] button'))).toBe('seen');
+  });
+}
+
+test('the money sheet says what a skip does, only when a row can be skipped', async ({ page }) => {
+  await seed(page, PLAN, { width: 390, height: 844 });
+  await page.goto('?elegant=1&parts=old&neu=1'); await settled(page); await openSectionByName(page, 'Your money'); await page.waitForTimeout(800);
+  await expect(page.locator('[data-neu-cuts]')).toContainText('Savings are estimates from your plan. Skipping an item takes it off your list. Tap it again to bring it back.');
 });

@@ -25,6 +25,7 @@ const base = { id: 'e2e-mg', name: 'Test Cookout', type: 'Cookout', date: quietD
 const V = [{ id: 'v1', name: 'Sam Example Photo', category: 'Photographer', status: 'Booked', cost: 250, depositPaid: true, depositAmt: 100 }, { id: 'v2', name: 'DJ Example', category: 'DJ', status: 'Booked', cost: 400, depositPaid: true, depositAmt: 200 }];
 const SCEN = { under: { ...base, totalBudget: 2000, vendors: V }, over: { ...base, totalBudget: 600, vendors: V } };
 const money = (s) => Number(String(s).replace(/[^\d.]/g, ''));
+const ONE_VENDOR = { ...SCEN.over, vendors: [V[0]] };   // two hired vendors fill all three ways, leaving no list line to pick
 
 // everything measured is read from the page; the figures are compared with the figures the screen itself prints
 const read = () => {
@@ -207,8 +208,8 @@ test('MN7 the spent line keeps its cents, and says only the spent figure', async
   expect(t).toContain('$374.30');
 });
 
-test('MN11 over budget: the flexible line and the way-back keys stand beside the well, the legend under', async ({ page }) => {
-  await open(page, 390, 'dark', SCEN.over);
+for (const [who, plan] of [['two vendors', SCEN.over], ['one vendor', ONE_VENDOR]]) test(`MN11 over budget, ${who}: the flexible line and the way-back keys stand beside the well, the legend under`, async ({ page }) => {
+  await open(page, 390, 'dark', plan);
   const wq = await box(page, '[data-money-wq]');
   const flex = await box(page, '[data-money-flex]');
   expect(flex, 'the flexible line').not.toBeNull();
@@ -223,6 +224,7 @@ test('MN11 over budget: the flexible line and the way-back keys stand beside the
   // owner 12/29 "skip it with undo": only a way that skips a list line is picked, so the tally is there exactly when one is offered, and with the keys
   const [pickable, tallies] = await page.evaluate(() => [document.querySelectorAll('[data-money-wayscol] .neu-wq-way[aria-pressed]').length, document.querySelectorAll('[data-money-wayscol] [data-money-tally]').length]);
   expect(tallies).toBe(pickable > 0 ? 1 : 0);
+  if (plan === ONE_VENDOR) expect(tallies, 'a list line is offered, so the tally stands with the keys').toBe(1);
   const hint = await box(page, '[data-money-waysfoot]');
   expect(hint.txt).toContain('Open the list');
   expect(hint.txt).toContain('Hatched: the part past your line.');
@@ -484,7 +486,6 @@ for (const w of [1024, 1280]) for (const theme of ['dark', 'light']) for (const 
 });
 
 // The picked tally (re-score 3): picking a list line skips it (owner 12/29 "skip it with undo"), and the tally says that key's saving and what the page's own figures are then still over.
-const ONE_VENDOR = { ...SCEN.over, vendors: [V[0]] };   // two hired vendors fill all three ways, leaving no list line to pick
 for (const theme of ['dark', 'light']) test(`MN11 the picked tally says what is picked and what is still over (${theme})`, async ({ page }) => {
   await open(page, 390, theme, ONE_VENDOR);
   const way = page.locator('[data-money-wayscol] .neu-wq-way[aria-pressed]').first();

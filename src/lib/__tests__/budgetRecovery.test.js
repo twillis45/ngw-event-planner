@@ -41,7 +41,7 @@ test('5+6 · unbought food line is a TRADEOFF with tradeoff copy; bought food ne
   expect(food.length).toBeGreaterThan(0);
   food.forEach(f => {
     expect(f.class).toBe('tradeoff');
-    expect(f.why).toMatch(/tradeoff|spread/i);
+    expect(f.why).toMatch(/one less thing on the menu/i);
   });
   const id = food[0].id.replace(/^food-/, '');
   const bought = buildBudgetRecoveryPlan(baseEvent({ foodGot: { [id]: true } }));
