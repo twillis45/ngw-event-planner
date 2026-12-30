@@ -529,9 +529,9 @@ export default function CalendarSheet({ event, forecast = null, onOpenChecklist,
   // here, oldest first, with its date, in Week and Month, drawn as any row is: ticked or opened where it is shown (12/29/2026).
   const late = useMemo(() => lateItems(items, today), [items, today]);
   const lateShown = lateOpen ?? late.length <= LATE_SHOWN;
-  // "N LATE" LANDS ON THE OLDEST LATE ROW (owner report 12/29/2026: it opened today, which held nothing). It shows the list, open,
+  // "N LATE" LANDS ON THE OLDEST LATE ROW (owner report 12/29/2026: it opened today, which held nothing). It shows the list, open and whole,
   // and puts the focus on its first row. Not saved as her view.
-  const jumpLate = () => { setView('month'); setLateOpen(true); focusLanding(['[data-calendar] [data-cal-late] button.cal-open']); };
+  const jumpLate = () => { setView('month'); setLateOpen(true); setLateAll(true); focusLanding(['[data-calendar] [data-cal-late] button.cal-open']); };
   useEffect(() => { if (startLate) jumpLate(); // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [startLate]);
 

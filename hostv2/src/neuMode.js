@@ -130,14 +130,13 @@ export { lateItems };
 export function calendarLate(items, today) {
   return lateItems(items, today).length;
 }
-// Where the tile's late number opens. A vendor, money, reply or send row is in neither list below, so any of those opens the Calendar's Late
-// list ('late'), which holds them all. A call the checklist has no step for is a Calendar row of kind 'call' (planCalendar), and "Your checklist"
-// lists none of them (owner 12/22/2026: "Yes, retarget it"), so when EVERY late row is such a call the number opens Calls to make ('decisions',
-// sectionDirectory), where each is a row marked late and the lead resolves in two taps. Any step among them (a mixed list) keeps the checklist, which holds the step.
+// Where the tile's late number opens (owner 12/26/2026): steps alone, "Your checklist" ('tasks'); calls alone, Calls to make ('decisions',
+// sectionDirectory; a call the checklist has no step for is a Calendar row of kind 'call', and each is a row marked late there); anything
+// else, a mix of the two included, the Calendar's Late list ('late'), the one list that holds every late row.
 export function lateOpens(items, today) {
   const late = lateItems(items, today);
-  if (late.some((i) => i.kind !== 'call' && i.kind !== 'task')) return 'late';
-  return late.length > 0 && late.every((i) => i.kind === 'call') ? 'decisions' : 'tasks';
+  if (late.every((i) => i.kind === 'task')) return 'tasks';
+  return late.every((i) => i.kind === 'call') ? 'decisions' : 'late';
 }
 // WHERE THAT LATE COUNT LIVES, for the idle line and Today's session: the Calendar's late rows (lateOpens: 'late', 'decisions' or
 // 'tasks'); none there, so the count is the plan's late asks ('late-ask', the first of queueLateAsks); nothing late, 'tasks'.
