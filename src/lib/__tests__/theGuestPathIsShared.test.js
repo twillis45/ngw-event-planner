@@ -47,6 +47,16 @@ describe('a question left for later (owner 12/30/2026)', () => {
   });
 });
 
+describe('the count row with no reply-by date', () => {
+  const row = (ev) => guestPath(guestPathState(ev)).steps.find((x) => x.k === 'count').val;
+  test('says there is none, never "After the reply-by date"', () => {
+    expect(row({ ...BASE, guestAsksLater: ['replyBy'] })).toBe('No reply-by date yet');
+  });
+  test('names the day once there is one', () => {
+    expect(row({ ...BASE, rsvpDeadline: '2099-12-07' })).toBe('After Dec 7');
+  });
+});
+
 describe('the questions and the path come from one place', () => {
   test('a new plan by name asks the rules, then the reply-by date', () => {
     expect(guestQuestions(BASE)).toEqual(['plus', 'kids', 'replyBy']);

@@ -30,7 +30,7 @@ export const GUESTS_PART = {
     { k: 'invite', label: 'Your invite', when: (s) => !s.pair, now: (s) => !s.sent || s.lateCount > 0, value: (s) => s.sentLabel || (s.sent ? 'Not marked sent' : 'Not sent yet') },   // out only by a reply: no send is recorded, so none is claimed (12/29/2026)
     { k: 'replies', label: 'Replies', when: (s) => !s.pair, now: (s) => !!s.toNudge || !s.replyByPassed, value: (s) => (s.sent ? s.replied + ' of ' + s.invited + ' replied' : 'After the invite') },   // "of 5 replied": the plate's other "of 5" counts steps (owner 12/15/2026)
     { k: 'count', label: 'The count', when: (s) => !s.pair, now: (s) => s.replyByPassed && !s.locked, done: (s) => !!s.locked,
-      value: (s) => (s.locked ? 'Locked at ' + s.locked : s.replyByPassed ? 'Not locked' : s.deadline ? 'After ' + day(s.deadline) : 'After the reply-by date') },
+      value: (s) => (s.locked ? 'Locked at ' + s.locked : s.replyByPassed ? 'Not locked' : s.deadline ? 'After ' + day(s.deadline) : 'No reply-by date yet') },
   ],
   order: ['answers', 'names', 'invite', 'count', 'replies'],
   action: (s, current, planLabel) => (current === 'answers' ? (s.qs[0] === 'count' ? { step: 'answers', kind: 'plan', label: planLabel } : null)

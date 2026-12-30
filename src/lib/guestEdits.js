@@ -1,7 +1,6 @@
 import { asksLater } from './guestPath';
 import { localISO } from './dates';
 import { addDaysISO } from './dateChips';
-||||||| 749311c5f
 import { guestCountFor, listOverTyped } from './guestCountFor';
 // ─── GUEST EDITS — built once, saved by both host shells (11/25/2026) ────────
 // hostv4's Guests page changes a plan exactly the way hostv2's does, so each
