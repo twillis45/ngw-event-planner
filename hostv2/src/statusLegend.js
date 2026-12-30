@@ -16,6 +16,13 @@ export const STATUS = Object.freeze({
   done: Object.freeze({ key: 'done', word: 'Done', color: 'green', token: '--neu-status-done', ring: '--neu-status-done', ink: '--neu-status-done-ink' }),
 });
 
+// THE ONE STATE A PLAN TILE WEARS: its mark, its look and its word all come from this. A tile with something left before the day
+// (`beforeDay`) needs you, whatever its own steps say (owner 12/30/2026: a green check stood over "Needs you").
+export const tileState = (state, beforeDay) => (state && beforeDay ? 'now' : state);
+// WHICH STATES A PLAN TILE SAYS IN SIGHT (owner 12/30/2026, "drop Open and Done"): the hollow ring and the check already say those two;
+// every state keeps its spoken word. "Needs you" and a count of what is left add something, so they stay.
+export const tileShowsWord = (state) => state === 'now';
+
 // What each mark on the Calendar's month grid means. `status` ties a mark to the shared state it shows; a mark with none
 // (a step still due, "+N", today, the day) is structure, drawn in the plate's own ink.
 export const CALENDAR_KEY = Object.freeze([

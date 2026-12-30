@@ -1,6 +1,7 @@
 // A WORD BESIDE EVERY MARK: THE ONLY ONES WITHOUT (owner 12/29/2026, "Build B, with a word beside every mark"; owner 12/30/2026, "Yes, skip the word"
 // for step trackers and checkbox/tick rows). wordlessMarkExceptions.json is that list, each entry naming its file and the ruling. It only shrinks:
 // the ids allowed are written here, an entry whose mark has left its file must go, and a second mark of the same kind in a file fails.
+// The plan tiles draw no "Open" or "Done" (owner 12/30/2026; statusLegend tileShowsWord), though each still speaks it.
 // The words themselves are measured in the browser: e2e/everyMarkHasItsWord.spec.mjs.
 import { describe, test, expect } from 'vitest';
 import fs from 'node:fs';

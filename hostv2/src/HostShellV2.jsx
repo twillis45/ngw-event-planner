@@ -44,7 +44,7 @@ import { saveCustomEvents, patchSavedEvent, exportCustomEvents, listBackups, res
 import { buildCrabProcurement } from '@app/lib/procurement';
 import { buildAssembleRevealStages, unresolvedBlockerStages } from '@app/lib/assembleRevealEngines';
 import { buildExperienceContext } from '@app/lib/experienceContext';
-import { STATUS } from './statusLegend';
+import { STATUS, tileState, tileShowsWord } from './statusLegend';
 import { deriveHelperResponsibilities, helperStatusLine, guestHelperRoles, helperPeople as helpersByPerson, helperCountWord, helperNoun } from '@app/lib/helperResponsibility';
 import { buildCrabPlan, crabSex, defaultCountPerUnit, lineCrabCount, recommendCrabOrder } from '@app/lib/crabPlan';
 import { buildVendorPlan, vendorFitsRole } from '@app/lib/vendorPlan';
@@ -7211,8 +7211,9 @@ export default function HostShellV2() {
   // aria-labelledby, so a collapsed rail (label display:none) still names it.
   // The comma between them is one hidden span in the sidebar (side-comma), for
   // the ear only; the tag's own text stays the bare state, as Your plan reads it.
-  // `word`: a row lit amber for what is left before the day says so, whatever its own state (the word is the mark's; owner 12/29/2026).
-  const shellStateTag = (s0, id, word) => s0 && <span className={'yp-st is-' + s0} data-yp-state={s0} id={id}>{word || SHELL_STATE[s0]}</span>;
+  // `s0` is the tile's one state (tileState), so the mark and the word cannot differ. `onTile`: the tag is on a plan tile, where a quiet
+  // word (tileShowsWord) is left for the ear alone.
+  const shellStateTag = (s0, id, onTile) => s0 && <span className={'yp-st is-' + s0 + (onTile && !tileShowsWord(s0) ? ' sr-only' : '')} data-yp-state={s0} id={id}>{SHELL_STATE[s0]}</span>;
   // The sidebar's date line: the day, and how far off it is.
   const shellSideWhen = (() => {
     if (!event.date) return '';
@@ -13289,7 +13290,7 @@ export default function HostShellV2() {
   const barTone = (p) => {
     const k = shellSectionOf(p.id);
     const s0 = k ? shellRowState(k) : shellLooseState(p);
-    return (k && beforeDayNeeds.has(k)) || s0 === 'now' ? 'needs' : s0 || 'open';
+    return (k && beforeDayNeeds.has(k)) || tileState(s0) === 'now' ? 'needs' : s0 || 'open';
   };
   const barNeeds = ((shellRibbon && shellRibbon.parts) || []).filter((p) => !p.now && barTone(p) === 'needs')
     .map((p) => ({ id: p.id, name: partTitle(event, p.id) }));
@@ -14436,7 +14437,7 @@ export default function HostShellV2() {
                     </span>
                     {neuMode && shellOn && <span className="neu-yp-key" aria-hidden="true">{key || keyWord(r.label)}</span>}
                     {PLAN_NEXT_MARK && railNextK === r.k && <span className="yp-nx" data-yp-nx>Next</span>}
-                    {shellOn && shellStateTag(shellRowState(r.k), 'side-st-' + r.k, beforeDayNeeds.has(r.k) ? STATUS.needs.word : null)}
+                    {shellOn && shellStateTag(tileState(shellRowState(r.k), beforeDayNeeds.has(r.k)), 'side-st-' + r.k, railTiles)}
                   </button>
                 );
             };
@@ -14452,7 +14453,7 @@ export default function HostShellV2() {
                 <span className="srail-l" id={'side-l-part-' + p.id}>{partTitle(event, p.id)}</span>
                 {neuMode && <span className="neu-yp-key" aria-hidden="true">{key || keyWord(partTitle(event, p.id))}</span>}
                 {PLAN_NEXT_MARK && railNextK === 'part:' + p.id && <span className="yp-nx" data-yp-nx>Next</span>}
-                {shellStateTag(shellLooseState(p), 'side-st-part-' + p.id)}
+                {shellStateTag(shellLooseState(p), 'side-st-part-' + p.id, railTiles)}
               </button>
               );
             };
@@ -14979,7 +14980,7 @@ export default function HostShellV2() {
                   // The plate's key does what its words say: "Shop the list" lands on the item; the plate's rows still open the page.
                   const onLit = row.k === 'food' && shopWords() && litKeyFor(pp) === shopWords() ? () => shopFirstLine(openShopping) : undefined;
                   return (
-                    <NeuDeskPlate key={row.k} openK={row.k} title={row.label} kicker={row.state ? SHELL_STATE[row.state] : null} lede={lede}
+                    <NeuDeskPlate key={row.k} openK={row.k} title={row.label} kicker={row.state ? SHELL_STATE[tileState(row.state, beforeDayNeeds.has(row.k))] : null} lede={lede}
                       steps={steps} sections={sections} keyLabel={'Open ' + row.label} litLabel={litKeyFor(pp)} onKey={row.open} onLit={onLit}>{body}</NeuDeskPlate>
                   );
                 })();
@@ -15032,20 +15033,20 @@ export default function HostShellV2() {
                                   {sectionIcon(p.id === 'datetime' || p.id === 'date' ? 'calendar' : 'tasks')}
                                   <span className="yp-name">{partTitle(event, p.id)}{when && (p.id === 'datetime' || p.id === 'date') ? <small>{when}</small> : null}</span><span className="neu-yp-key" aria-hidden="true">{d.key}</span>
                                   {PLAN_NEXT_MARK && heroK === 'part:' + p.id && <span className="yp-nx" data-yp-nx>Next</span>}
-                                  {shellLooseState(p) ? <span className="neu-yp-word" aria-hidden="true">{SHELL_STATE[shellLooseState(p)]}</span> : null}
+                                  {tileShowsWord(shellLooseState(p)) ? <span className="neu-yp-word" aria-hidden="true">{SHELL_STATE[shellLooseState(p)]}</span> : null}
                                   {st(shellLooseState(p))}
                                   <Glyph name="chevron" size={12} className="chev" />
                                 </button>
                               ); }
                               const r = d.row;
-                              const s0 = shellRowState(r.k);
+                              const s0 = tileState(shellRowState(r.k), beforeDayNeeds.has(r.k));
                               return (
                                 <button key={r.k} type="button" className="yp-row" data-yp-section={r.k} data-yp-next={heroK === r.k ? '' : undefined} data-before-day={beforeDayNeeds.has(r.k) ? '' : undefined} data-yp-open={deskSel && deskK === r.k ? '' : undefined} data-yp-sel={selK === r.k ? '' : undefined} aria-current={selK === r.k ? 'true' : undefined} aria-pressed={deskSel ? deskK === r.k : undefined} onClick={deskTap(r.k, () => goToSection(r.k))}>
                                   {sectionIcon(r.k)}
                                   <span className="yp-name">{r.label}<small>{beforeDayNeeds.get(r.k) ? 'Before the day: ' + beforeDayNeeds.get(r.k) : r.sub}</small></span><span className="neu-yp-key" aria-hidden="true">{d.key}</span>
                                   {PLAN_NEXT_MARK && heroK === r.k && <span className="yp-nx" data-yp-nx>Next</span>}
                                   {/* a key that says why already has its words beside the mark; a second line would not fit a board key */}
-                                  {s0 && !beforeDayNeeds.get(r.k) ? <span className="neu-yp-word" aria-hidden="true">{SHELL_STATE[s0]}</span> : null}
+                                  {tileShowsWord(s0) && !beforeDayNeeds.get(r.k) ? <span className="neu-yp-word" aria-hidden="true">{SHELL_STATE[s0]}</span> : null}
                                   {beforeDayNeeds.get(r.k) ? <span className="neu-yp-why" aria-hidden="true">{beforeDayNeeds.get(r.k)}</span> : null}
                                   {st(s0)}
                                   <Glyph name="chevron" size={12} className="chev" />

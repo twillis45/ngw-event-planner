@@ -1,4 +1,5 @@
 /* ─── THE STATUS MARK, ONE RECIPE (owner 12/29/2026, mockup B: "Build B, with a word beside every mark"; replaces the 12/15 dome ruling) ───
+   Owner 12/30/2026: the plan tiles draw no "Open" or "Done" (the ring and the check say them there; each tile still speaks its state).
    A well carved into the plate, color on the floor, no gloss, no glow: done = green check, on now = blue ring and dot, needs you = plain amber,
    late or broken = amber "!", to do = empty well with a faint hairline. The recipe is built once, in theme.js, from neuTokens.dot: --neu-dot-<state>
    (color, from statusLegend.js STATUS), --neu-dot-<state>-shadow (the carve) and --neu-dot-<state>-face (the glyph). A selector below only says
