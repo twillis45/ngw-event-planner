@@ -12636,7 +12636,7 @@ function NewEventModal({ onClose, onCreate, onOpenEvent = () => {}, onOpenAddCli
               {!PROFESSIONAL_TYPES.has(form.type) && !hostMode && (
                 <div style={{ marginTop: 16 }}>
                   <label style={ui.label} htmlFor="ce-honoree">Guest of honor <span style={ui.opt}>· optional</span></label>
-                  <input id="ce-honoree" data-testid="ce-honoree" style={ui.field(false)} placeholder="Who are we celebrating? e.g. Wanda Mundy" value={form.honoree || ''} onChange={e => upd('honoree', e.target.value)} />
+                  <input id="ce-honoree" data-testid="ce-honoree" style={ui.field(false)} placeholder="Who are we celebrating? e.g. Renna Quill" value={form.honoree || ''} onChange={e => upd('honoree', e.target.value)} />
                   {/* The honoree's loves (board 2026-06-12, Weiss): delightful, not
                       form-y — these make it THEIR party, and flow to the day-of song
                       dedication + the bar brief. */}

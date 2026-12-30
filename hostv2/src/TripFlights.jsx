@@ -7,6 +7,7 @@ import { useState } from 'react';
 import CityField from './CityField.jsx';
 import { airportPicks } from '@app/lib/airports';
 import { withTripRow, tripPrepaid, tripMoney } from '@app/lib/tripBudget';
+import { AIRLINE_CHOICES as AIRLINES } from '@app/lib/companyContacts';
 import { tripInsuranceRange } from '@app/lib/budgetEstimator';
 import { moneyDisclosure } from '@app/lib/budgetEstimator/moneyProvenance';
 import { formatCurrency } from '@app/lib/currency';
@@ -29,7 +30,6 @@ export default function TripFlights(props) {
 function TripFlightsCard({ event, patch }) {
   const f = (event.flights && typeof event.flights === 'object') ? event.flights : {};
   const [total, setTotal] = useState(f.totalCost ? String(f.totalCost) : '');
-  const AIRLINES = ['American', 'Delta', 'United', 'Southwest', 'JetBlue', 'Spirit', 'Frontier', 'Alaska'];
   const [airline, setAirline] = useState(f.airline || '');
   const [code, setCode] = useState(f.confirmation || '');
   const [note, setNote] = useState(f.note || '');

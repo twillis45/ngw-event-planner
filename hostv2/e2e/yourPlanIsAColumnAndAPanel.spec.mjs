@@ -76,7 +76,7 @@ for (const [w, h] of [[1440, 900], [1920, 1080]]) {
   });
 }
 
-// Wanda's and the crab feast's bar box end-aligns its children, which once left
+// Renna's and the crab feast's bar box end-aligns its children, which once left
 // the panel's bar 0 wide (owner: "Make sure the progress bar is correct").
 for (const id of ['ev-x-wanda', 'my-crab-feast']) {
   test(`1440, ${id}: the bar spans the panel and fills to its count`, async ({ page }) => {

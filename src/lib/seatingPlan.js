@@ -180,7 +180,7 @@ export function confirmedGuests(guests) {
  * brings. A party stays ONE assignment unit (they sit together), but it is
  * several people, kids included (owner, 12/28/2026) — one row = one chair undercounted every couple at every table
  * until the 2026-07-27 audit, and a "+3 (Nia + 2 boys)" row read as two chairs
- * until the Wanda audit (P0-8). plusOneCount is the one reader.
+ * until the Renna audit (P0-8). plusOneCount is the one reader.
  */
 export function seatsFor(g) {
   return 1 + plusOneCount(g) + Math.max(0, Math.round(Number(g && g.kids) || 0));
@@ -385,7 +385,7 @@ export function buildSeatingPlan(event) {
 }
 
 // ── "EVERYONE HAS A SEAT" IS ONE CLAIM, READ HERE (UX_11 rule 12) ───────────
-// Cohesion audit #6 (11/24/2026): Wanda's plan read "17 of 17 · Everyone's in a
+// Cohesion audit #6 (11/24/2026): Renna's plan read "17 of 17 · Everyone's in a
 // seat" in green, and the board's What's counted said "Seating · Everyone has a
 // seat", on a plan for 75. `allSeated` is true of the ROSTER (every confirmed
 // row has a table); "everyone" is a claim about the people the plan is for.

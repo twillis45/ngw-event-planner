@@ -53,7 +53,7 @@ believes when they see it. The row already renders `t.owner` today -- line
 `hostv2/src/HostShellV2.jsx:15546` joins `[due, week, t.owner]` into the meta
 line, and `:15630` does the same in the done fold. So the display half of this
 feature has been shipped for months and is simply never fed. That is the whole
-problem in one fact: the app is already prepared to show "Wanda" on a row and
+problem in one fact: the app is already prepared to show "Renna" on a row and
 has never had a way for the host to mean anything by it.
 
 Is there an honest version that sends nothing? Yes -- but only because this
@@ -207,7 +207,7 @@ this product, because a person's job list is what an area amounts to.
 
 ### 7. "Grandmother" -- the first-timer canary (archetype; DECISIVE on clause 3)
 
-I was asked one question. If it says Wanda's name on it, does Wanda know?
+I was asked one question. If it says Renna's name on it, does Renna know?
 
 If the answer is no, then I have to be TOLD no, on the screen, in the moment,
 in words I do not have to interpret. Not a gray chip. Not a subtle color. Words.
@@ -217,7 +217,7 @@ something has meant my whole life.
 
 I looked at what the app says elsewhere and it is better than I expected. The
 message state line says "Handed off by text -- 6d ago" and never "Sent"
-(`sendLedger.js:96-104`), and the invite copy at `HostShellV2.jsx:4604-4606`
+(`sendLedger.js:96-104`), and the invite copy at `HostShellV2.jsx:7319-4606`
 says "Replies are not collected yet" when they are not. Somebody here already
 decided not to fib to me. So I know it can be done.
 
@@ -226,7 +226,7 @@ thing to do about it, and the next thing is telling that person. The engine
 already has the sentence -- `Confirm with ${name}` at
 `helperResponsibility.js:71`. Put that sentence in front of me, not in a panel I
 have to find. And the chip on the row must not be a bare name; a bare name reads
-as settled. If it says "Wanda -- not told yet," I understand exactly where I
+as settled. If it says "Renna -- not told yet," I understand exactly where I
 stand, and I will not be surprised on the day.
 
 One more thing. If I assign it and then the app decides that job is not needed
@@ -243,7 +243,7 @@ Three findings, all concrete.
 
 **Naming.** The owner today is rendered as a bare string inside a joined meta
 line -- `[due, due ? null : t.week, t.owner].filter(Boolean).join(' . ')` at
-`:15546`. To a screen reader that is a run-on: "Due in 4 days, Wanda." Wanda is
+`:15546`. To a screen reader that is a run-on: "Due in 4 days, Renna." Renna is
 what? The relationship between the name and the row is carried entirely by
 position and by the host's assumption. Every other stateful chip on this row has
 the same problem -- the inferred tag at `:15518` and the urgency chip at `:15520`
@@ -350,12 +350,12 @@ a polite live region and must speak the full new state, not "Saved."
    - LIVE DEFECT to fix in this slice: `deriveHelperResponsibilities` iterates
      `ev.timeline` at `:107` with no `retired` check, so a retired row's helper
      stays in the Helpers panel, stays in the deduped `helpers` list, and rides
-     into `startHelperMessages` drafts (`:4508`). A host would text Wanda about
+     into `startHelperMessages` drafts (`:4508`). A host would text Renna about
      a job the engine already stood down. Add `if (t.retired) continue;`.
    - Required host-facing consequence, Grandmother's condition: when a reconcile
      retires a row that had a non-host owner, `reconcileSummary`
      (`checklistReconcile.js:131-140`) gains one clause naming the person --
-     e.g. `1 no longer needed -- Wanda had that one, you may want to tell her.`
+     e.g. `1 no longer needed -- Renna had that one, you may want to tell her.`
      Silence here is the trap she named.
    - Also flagged, not fixed here: a retired row currently still renders in the
      open list carrying the `.got` class and the tag "done by your plan -- tap to

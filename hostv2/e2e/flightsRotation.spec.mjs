@@ -110,15 +110,15 @@ test('a typed total, the airline picked for it, and focus in the field survive a
   const fl = await boot(page, { ...IPAD_P, trip: withOptions(KEPT4) });
   await fl.getByRole('button', { name: 'Type another total' }).click(); await expect(fl).toHaveAttribute('data-flights-stage', 'link');
   await mark(page, '[data-neu-flights]'); await mark(page, '[data-flight-options] input');
-  await fl.getByLabel('Airline for this fare').selectOption('Spirit');
+  await fl.getByLabel('Airline for this fare').selectOption('Frontier');
   const field = fl.getByLabel('Total for this fare'); await field.tap(); await page.keyboard.type('650');
   for (const v of [IPAD_L, IPAD_P]) {
     await turn(page, v);
     expect(await marksKept(page, '[data-neu-flights]') && await marksKept(page, '[data-flight-options] input')).toBe(true);
-    await expect(field).toHaveValue('650'); await expect(fl.getByLabel('Airline for this fare')).toHaveValue('Spirit');
+    await expect(field).toHaveValue('650'); await expect(fl.getByLabel('Airline for this fare')).toHaveValue('Frontier');
     expect(await page.evaluate(() => document.activeElement && document.activeElement.getAttribute('aria-label')), 'focus stays in the field').toBe('Total for this fare');
     expect(await reachable(page, fl.getByRole('button', { name: 'Add to my fares' }))).toBe(true);
   }
   await fl.getByRole('button', { name: 'Add to my fares' }).click();
-  expect((await saved(page)).flights.options.at(-1)).toMatchObject({ airline: 'Spirit', total: 650 });
+  expect((await saved(page)).flights.options.at(-1)).toMatchObject({ airline: 'Frontier', total: 650 });
 });

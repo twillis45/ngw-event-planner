@@ -80,7 +80,7 @@ and must survive 320.
 │  PEOPLE                            │   caps eyebrow, letterspaced, 11px floor
 │  Know who's coming.                │   serif, 2 lines max
 │  Replies, needs and who's bringing │   sans deck, --muted
-│  whom for Wanda's 50th.            │
+│  whom for Renna's 50th.            │
 └────────────────────────────────────┘
         hard edge ────────────────────
 ```
@@ -548,7 +548,7 @@ comparisons and detailed information."*
 │  MAIN  (fluid, ≥ 720px)      │  ASIDE (340px, sticky)    │
 │                              │                           │
 │  B  attendance               │  ┌─── AT A GLANCE ─────┐  │
-│  C  one move                 │  │ Wanda's 50th        │  │
+│  C  one move                 │  │ Renna's 50th        │  │
 │  K  attention / consequence  │  │ Feb 22 · Maryland   │  │
 │  D  ask                      │  │                     │  │
 │  E  list                     │  │ Invited        75   │  │

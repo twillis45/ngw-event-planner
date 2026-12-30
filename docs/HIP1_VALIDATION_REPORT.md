@@ -609,7 +609,7 @@ Neighborhood Block Party, Community Picnic, Community Festival, Retirement Dinne
 
 ## 50th Birthday + Retirement Party — Flagship Case Specification
 
-For the system to handle Wanda's scenario correctly, it must:
+For the system to handle Renna's scenario correctly, it must:
 
 1. **At intake**: Detect "50th birthday + retirement" from either (a) two type fields or (b) free-text parsing of "50th birthday retirement party"
 2. **Apply**: 35-day lead time (retirement) not 21-day (birthday)

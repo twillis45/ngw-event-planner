@@ -41,7 +41,7 @@ for (const [w, h] of SIZES)
     await run('two days after', (page) => goToStage(page, 'After'), { ...BRUNCH, id: 'oc-after', date: '2026-11-22' });
     // without the sidebar the line holds with the reader's text a step larger (the line is rem-based) and with an event name that wraps
     if (w < 1024) {
-      const LONG = { ...BRUNCH, id: 'oc-long', date: '2027-03-20', name: 'Wanda and Marcus’s combined fiftieth birthday, thirtieth anniversary and Army retirement celebration' };
+      const LONG = { ...BRUNCH, id: 'oc-long', date: '2027-03-20', name: 'Renna and Marcus’s combined fiftieth birthday, thirtieth anniversary and Army retirement celebration' };
       const some = [['calls', (p) => openDoor(p, doors.find((d) => d.id === 'decisions'))], ['your plan', toPlan], ['the day', (p) => goToStage(p, 'The Day')], ['after', (p) => goToStage(p, 'After')]];
       for (const [name, fn] of some) { await run(`${name}, larger text`, fn, null, 24); await run(`${name}, long name`, fn, LONG); }
     }

@@ -58,7 +58,7 @@ const masthead = (page) => page.evaluate(() => {
 });
 
 test('(premise) the elegant masthead is on screen and carries the countdown', async ({ page }) => {
-  await boot(page, { ...base, id: 'mh-premise', name: 'Wanda turns 50', type: 'Birthday' });
+  await boot(page, { ...base, id: 'mh-premise', name: 'Renna turns 50', type: 'Birthday' });
   const m = await masthead(page);
   expect(m).toBeTruthy();
   expect(m.text).toMatch(/\d+\s+DAYS/);
@@ -83,8 +83,8 @@ test('A LONG NAME FITS IN TWO LINES — it was four', async ({ page }) => {
 
 test('THE TYPE SURVIVES WHEN THE NAME DOES NOT SAY IT', async ({ page }) => {
   // The half that matters. Dropping the type here would leave a host looking at
-  // "Wanda turns 50" with nothing on screen saying what kind of event it is.
-  await boot(page, { ...base, id: 'mh-keep', name: 'Wanda turns 50', type: 'Birthday' });
+  // "Renna turns 50" with nothing on screen saying what kind of event it is.
+  await boot(page, { ...base, id: 'mh-keep', name: 'Renna turns 50', type: 'Birthday' });
   const m = await masthead(page);
   expect(m.text).toMatch(/BIRTHDAY/);
   expect(m.lines).toBeLessThanOrEqual(2);

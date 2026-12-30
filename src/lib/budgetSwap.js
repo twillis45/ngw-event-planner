@@ -48,7 +48,7 @@ export function pickDroppableBudgetRow(event, priceFactor) {
   return candidates.length ? candidates[0] : null;
 }
 
-// ─── A CHEAPER BAR BEFORE NO BAR (Wanda audit P2-9, 11/22/2026) ──────────────
+// ─── A CHEAPER BAR BEFORE NO BAR (Renna audit P2-9, 11/22/2026) ──────────────
 // The one-line fix said "drop Open Bar (~$700)" on a plan whose own drinks call
 // offers a cash bar. When the row the fix would drop is the bar, and the drinks
 // call has a cash pick, this prices that pick the way the spread does (the

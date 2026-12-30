@@ -113,7 +113,7 @@ const hostileRoster = (n) => {
 };
 
 const base = (over) => ({
-  id: 'art', name: "Wanda's 50th", type: 'Birthday', date: dateIn(45),
+  id: 'art', name: "Renna's 50th", type: 'Birthday', date: dateIn(45),
   venueCity: 'Annapolis', state: 'MD', totalBudget: 12000, budget: [], vendors: [],
   accessNeeds: [{ kind: 'step-free', phrase: 'she uses a walker', source: 'host-said' }],
   ...over,

@@ -37,7 +37,7 @@ const events = () => {
   return out;
 };
 
-test('premise: the sweep reaches the samples, Wanda among them, and every playbook', () => {
+test('premise: the sweep reaches the samples, Renna among them, and every playbook', () => {
   const evs = events();
   expect(evs.some((e) => e.id === 'ev-x-wanda')).toBe(true);
   expect(evs.length).toBeGreaterThan(pbm.ALL_PLAYBOOKS.length * 3);
@@ -62,7 +62,7 @@ test('#4: the day-before "still to get" is the shopping list’s remainder, and 
     if (row.openGear && /everything’s bought|all in hand/i.test(row.detail)) bad.push(`${ev.id}: "${row.detail}" with ${row.openGear} rentals open`);
   }
   // The floor first (parent review, 11/24/2026): the skips above cannot turn
-  // this vacuous. Wanda, and at least one plan of every playbook, were checked.
+  // this vacuous. Renna, and at least one plan of every playbook, were checked.
   expect(checked.length).toBeGreaterThanOrEqual(pbm.ALL_PLAYBOOKS.length);
   expect(checked.some((e) => e.id === 'ev-x-wanda')).toBe(true);
   const types = new Set(checked.map((e) => e.type));
@@ -72,7 +72,7 @@ test('#4: the day-before "still to get" is the shopping list’s remainder, and 
   expect(rentalsSeen).toBeGreaterThan(0); // premise: some plans have rentals open
 });
 
-test('#4: on Wanda’s day the row reads the 31 on the list, not 37', () => {
+test('#4: on Renna’s day the row reads the 31 on the list, not 37', () => {
   const wanda = events().find((e) => e.id === 'ev-x-wanda');
   const row = buildDayBeforePlan(wanda).sections.find((s) => s.key === 'shopping');
   const plan = pbm.playbookFoodPlan(wanda);
@@ -97,7 +97,7 @@ test('#6: "everyone has a seat" is one claim, never below the plan’s floor', (
   expect(seen).toContain('ev-x-wanda');
 });
 
-test('#6: Wanda’s 17 seated on a plan for 75 is not everyone; a full small roster is', () => {
+test('#6: Renna’s 17 seated on a plan for 75 is not everyone; a full small roster is', () => {
   const wanda = events().find((e) => e.id === 'ev-x-wanda');
   const c = seatingClaim(wanda);
   expect([c.rosterSeated, c.everyoneSeated, c.plannedFor]).toEqual([true, false, 75]);

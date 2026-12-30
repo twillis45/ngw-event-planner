@@ -4,7 +4,7 @@
 // used. And "cookout in Maryland for 30" dropped the state the same way.
 import { parseSmartEventText, unusedClauses } from '../smartParseEvent';
 
-const GOLD01 = "Wanda's 50th birthday and 30-year Army retirement, about 75 guests in the Maryland/DC area, black and gold, formal Army recognition followed by a celebration, food, bar, DJ and photography, budget $5,000.";
+const GOLD01 = "Renna's 50th birthday and 30-year Army retirement, about 75 guests in the Maryland/DC area, black and gold, formal Army recognition followed by a celebration, food, bar, DJ and photography, budget $5,000.";
 
 test('a plainly named state is kept as the state', () => {
   const p = parseSmartEventText('cookout in Maryland for 30');

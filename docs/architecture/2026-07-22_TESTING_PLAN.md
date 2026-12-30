@@ -67,7 +67,7 @@ dev server), fresh context per test (never the user's browser/profile).
 **Seeded states** (the same roster the live drives used): Game Night T-2
 (outdoor, deterministic stubbed forecast via route interception), Dinner T-1
 (vendors **with a received-but-unverified COI** — the host's exact report
-state), Repast T-3 (solemn), Graduation (past), Wanda (far-out).
+state), Repast T-3 (solemn), Graduation (past), Renna (far-out).
 
 **Probes per state:**
 - **loop-advance** — tap the hero's first in-place settle (`.decopt`,

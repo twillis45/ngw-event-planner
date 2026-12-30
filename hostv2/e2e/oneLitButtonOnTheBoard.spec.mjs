@@ -59,7 +59,7 @@ const STATES = [
   { label: 'a plan with no budget', custom: { ...UNDER_WAY, id: 'board-lit-nobudget', budget: [], vendors: [] } },
   { label: 'Game Night T-2', id: 'test-two-days', patch: VENUE },
   { label: 'Dinner T-1, vendors', id: 'test-day-before-vendors' },
-  { label: 'Wanda far-out', id: 'ev-x-wanda' },
+  { label: 'Renna far-out', id: 'ev-x-wanda' },
   { label: 'Graduation (past)', id: 'ev-x-graduation' },
   { label: 'a destination trip with its dinner', custom: TRIP },
   // THE DAY OF (owner, 12/2/2026: "make the bar echo the day-of button too").
@@ -247,7 +247,7 @@ test(`the board shows at most one lit primary, and only in the hero — ${state.
 // ?shell=old: "under the pick row" is the old card's layout. The new shell puts
 // the same button in its action slot (theNewShellKeepsEveryFeature: "Next step:
 // the one question, one primary button…" and "deciding says so once with Undo").
-test('?shell=old, Wanda: "Go with …" under our pick settles it, and the lead says what the rows are', async ({ page }) => {
+test('?shell=old, Renna: "Go with …" under our pick settles it, and the lead says what the rows are', async ({ page }) => {
   test.setTimeout(60_000);
   await boot(page, { id: 'ev-x-wanda' }, 'light', '1', '&shell=old');
   const hero = page.locator('.hero .hero-card');

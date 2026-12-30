@@ -17,6 +17,7 @@
 import { venueFor } from '../venueFor';
 import { placeIsOutdoors } from '../placeIntelligence';
 import { FIRE_SAFETY_SOURCES } from './fireSafetyContext';
+import { emergencyCountry, EMERGENCY_WORDS } from './emergencyNumber';
 import { foodApproach } from '../playbooks';
 
 // Every id referenced by a line below resolves here — the same {org, url,
@@ -240,23 +241,27 @@ export function incidentPlanFor(event) {
   const kidsAround = ev.kidsPolicy !== 'adults_only';
   const addr = vfv.fullAddress || vfv.displayLine || '';
 
+  const where = emergencyCountry(ev);
+  const call = `call ${EMERGENCY_WORDS[where]}`;
+  const us = where === 'us';
+
   const lines = [];
   lines.push({
     key: 'call',
-    label: 'When it’s a 911 call',
-    text: `Active danger — a fight happening now, a weapon, someone collapsing — is a 911 call, not a judgment call.${addr ? ` The words you’d need: “${addr}.”` : ' Know the address words you’d say before the day.'}`,
+    label: us ? 'When it’s a 911 call' : 'When it’s an emergency call',
+    text: `Active danger — a fight happening now, a weapon, someone collapsing — ${us ? 'is a 911 call, not a judgment call' : `is not a judgment call: ${call}`}.${addr ? ` The words you’d need: “${addr}.”` : ' Know the address words you’d say before the day.'}`,
     sources: ['sfpd-911', 'nd-event-eap'],
   });
   lines.push({
     key: 'collapse',
     label: 'If someone collapses',
-    text: 'Call 911, then hands-only CPR: push hard and fast in the center of the chest — the AHA’s two steps, made for untrained bystanders. Most cardiac arrests happen in homes.',
+    text: `C${call.slice(1)}, then hands-only CPR: push hard and fast in the center of the chest — the AHA’s two steps, made for untrained bystanders. Most cardiac arrests happen in homes.`,
     sources: ['aha-hands-only'],
   });
   lines.push({
     key: 'outofhand',
     label: 'If someone gets out of hand',
-    text: 'Stay calm — your response sets the temperature. Don’t argue with provocations; give space; offer simple choices. Lower-risk than confronting: distract, or bring in their own friend. If it turns violent, that’s the 911 line above.',
+    text: `Stay calm — your response sets the temperature. Don’t argue with provocations; give space; offer simple choices. Lower-risk than confronting: distract, or bring in their own friend. If it turns violent, that’s the ${us ? '911' : 'emergency'} line above.`,
     sources: ['cpi-deescalation', 'rochester-5ds'],
   });
   lines.push({
@@ -276,7 +281,7 @@ export function incidentPlanFor(event) {
     lines.push({
       key: 'fire',
       label: 'Grease or grill fire',
-      text: 'Lid on, burner off — never water on a grease fire (NFPA’s own words). Any doubt: everyone away and 911 from outside. A burn cools under running water for 5–30 minutes — never ice, never butter; palm-size or bigger, or on the face or hands, is a 911 call.',
+      text: `Lid on, burner off — never water on a grease fire (NFPA’s own words). Any doubt: everyone away and ${us ? '911' : call} from outside. A burn cools under running water for 5–30 minutes — never ice, never butter; palm-size or bigger, or on the face or hands, ${us ? 'is a 911 call' : call}.`,
       sources: ['nfpa-cooking-tips', 'nih-burns'],
     });
   }
@@ -284,7 +289,7 @@ export function incidentPlanFor(event) {
     lines.push({
       key: 'heat',
       label: 'Heat',
-      text: 'Heavy sweating and clammy skin → cooler spot, wet cloths, sips of water. Hot red skin, confusion, or passing out is heat stroke: 911, and no fluids.',
+      text: `Heavy sweating and clammy skin → cooler spot, wet cloths, sips of water. Hot red skin, confusion, or passing out is heat stroke: ${us ? '911' : call}, and no fluids.`,
       sources: ['nws-heat'],
     });
   }
@@ -299,7 +304,7 @@ export function incidentPlanFor(event) {
   lines.push({
     key: 'sick',
     label: 'If someone is sick on alcohol',
-    text: 'Confusion, can’t be woken, vomiting, seizures, slow or gapped breathing, clammy or bluish skin — call 911; NIAAA says do NOT wait for every sign, and never assume they’ll sleep it off. Don’t leave them alone; vomiting → lean them forward; unconscious → on their side, ear toward the ground. Coffee, cold showers, and walking don’t reverse it.',
+    text: `Confusion, can’t be woken, vomiting, seizures, slow or gapped breathing, clammy or bluish skin — ${call}; NIAAA says do NOT wait for every sign, and never assume they’ll sleep it off. Don’t leave them alone; vomiting → lean them forward; unconscious → on their side, ear toward the ground. Coffee, cold showers, and walking don’t reverse it.`,
     sources: ['niaaa-overdose', 'mayo-alcohol-poisoning'],
   });
   lines.push({

@@ -3,7 +3,7 @@
 // this list EXACTLY per sheet and project, so a new violation fails and a
 // fixed one that is still listed fails too: each batch deletes its own lines
 // as it lands. Measured 11/24/2026 at mobile, desktop, tablet-tall and
-// landscape on Wanda's 50th (cohesion batch B); the clip rule also at
+// landscape on Renna's 50th (cohesion batch B); the clip rule also at
 // 1000x690 ("ipad-1000").
 //
 // Rule 9 (44x44) is clean on every sheet at every touch geometry since the

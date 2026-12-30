@@ -28,7 +28,7 @@ const attending = (event) =>
 
 /**
  * Vegetarians + vegans among the people actually coming.
- * Read through the ONE dietary count, dietCountsFor (Wanda audit follow-up,
+ * Read through the ONE dietary count, dietCountsFor (Renna audit follow-up,
  * 11/22/2026): the host's own tally wins for any tag she gave a number to
  * (zero included), and the guest rows fill in every other tag, in roster AND
  * headcount mode. This reader used to keep its own copy of that rule, reading

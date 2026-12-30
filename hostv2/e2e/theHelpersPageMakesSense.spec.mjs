@@ -24,11 +24,11 @@ const tk = (id, owner, extra = {}) => ({ id, task: 'Dish ' + id, owner, week: 'T
 const plan = (timeline, helperConfirmed = {}) => PLAN({ id: 'e2e-helpers', name: 'Winter Cookout', type: 'Cookout', date: '2026-12-26', honoree: 'Todd', guestMode: 'count', guestEstimate: 12, timeline, helperConfirmed, ...COVERED });
 const L7 = ['a', 'b', 'c', 'd', 'e', 'f', 'g'];
 const SEEDS = {
-  ONE: plan(L7.map((k) => tk(k, 'Vida Hanyes'))),
+  ONE: plan(L7.map((k) => tk(k, 'Nessa Ostby'))),
   MANY: plan([tk('a', 'Jordan Ellis'), tk('b', 'Rae Whitfield'), tk('c', 'Kim Park')]),
   MIXED: plan([tk('a', 'Jordan Ellis'), tk('b', 'Jordan Ellis'), tk('c', 'Rae Whitfield')], { a: true, b: true }),
   SPLIT: plan([tk('a', 'Kim Park'), tk('b', 'Kim Park'), tk('c', 'Jordan Ellis')], { a: true, c: true }),
-  ALLOK: plan(L7.map((k) => tk(k, 'Vida Hanyes')), Object.fromEntries(L7.map((k) => [k, true]))),
+  ALLOK: plan(L7.map((k) => tk(k, 'Nessa Ostby')), Object.fromEntries(L7.map((k) => [k, true]))),
 };
 const PEOPLE = { ONE: 1, MANY: 3, MIXED: 2, SPLIT: 2, ALLOK: 1 };
 const VPS = [{ name: '1440', width: 1440, height: 900 }, { name: '820', width: 820, height: 1180 }, { name: '390', width: 390, height: 844 }];
@@ -73,15 +73,15 @@ for (const vp of VPS) {
       await page.screenshot({ path: SHOTS + 'one-' + vp.name + '-' + theme + '.png' });
       expect(r.head, 'headline never says covered over an open helper').not.toMatch(/covered/i);
       expect(r.waiting).toBe('1');
-      expect(r.list, 'the person is drawn once').toEqual(['Vida Hanyes']);
-      expect(r.groups).toEqual({ waiting: ['Vida Hanyes'] });
+      expect(r.list, 'the person is drawn once').toEqual(['Nessa Ostby']);
+      expect(r.groups).toEqual({ waiting: ['Nessa Ostby'] });
       expect(r.bare, 'every number has a unit').toEqual([]);
       expect(r.valWrapped, 'the status word stays on one line').toEqual([]);
       expect(r.words, 'the status is said once, by the group').toEqual([]);
       expect(r.text).toMatch(/Not confirmed/);
       expect(r.lit, 'exactly one lit key, and it says how many').toEqual(['Message the 1 not confirmed']);
       expect(r.small, 'every control is 44px').toEqual([]);
-      await openPerson(page, 'Vida Hanyes');
+      await openPerson(page, 'Nessa Ostby');
       await expect(page.locator('[data-hp-job]'), 'their seven items').toHaveCount(7);
     });
   }
@@ -120,7 +120,7 @@ test('SPLIT, 1440: a person whose items differ says each item’s word', async (
 for (const vp of [VPS[0], VPS[2]]) {
   test(`one switch confirms every item, ${vp.name}; then the headline is true`, async ({ page }) => {
     await open(page, vp, 'ONE', 'dark');
-    await openPerson(page, 'Vida Hanyes');
+    await openPerson(page, 'Nessa Ostby');
     await page.locator('[data-hp-set="yes"]').click();
     await expect.poll(async () => Object.keys((await stored(page)).helperConfirmed || {}).length).toBe(7);
     // Confirming the last one finishes Helpers, so she moves on (owner 12/5/2026: a finished section goes to the next); back to Helpers for the checks.
@@ -129,7 +129,7 @@ for (const vp of [VPS[0], VPS[2]]) {
     await page.waitForTimeout(700);
     const r = await read(page);
     expect(r.waiting).toBe('0');
-    expect(r.groups).toEqual({ confirmed: ['Vida Hanyes'] });
+    expect(r.groups).toEqual({ confirmed: ['Nessa Ostby'] });
     expect(r.lit).toEqual([]);
   });
   test(`ALLOK, ${vp.name}: nobody waiting when everyone is confirmed`, async ({ page }) => {

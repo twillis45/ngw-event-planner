@@ -1,13 +1,13 @@
 """THE PUBLIC INVITE SENDS ONLY WHAT A GUEST'S PAGE SHOWS (audit lane E, P0-1).
 
 GET /api/public/invite/{code} is read by anyone holding the link. It used to
-pass the host's whole `lodging` value through, and on the Wanda sample that is
+pass the host's whole `lodging` value through, and on the Renna sample that is
 her list of who stays where: a private house address, family names and host
 notes. The invite page (hostv2/src/InviteV2.jsx) reads `lodging` only as the
 trip brief's hotel object (hotelName, rate, code, deadline, from).
 
 Two pins:
-  1. A Wanda-like event's payload carries none of her private data.
+  1. A Renna-like event's payload carries none of her private data.
   2. A census: every key, top-level and nested, is on an allowlist written out
      HERE, so a new field cannot reach strangers without someone editing this
      file on purpose.
@@ -73,10 +73,10 @@ def _public(data, host_photo=None):
 
 
 def _trip(ev):
-    """Wanda's event with every trip-brief field set, each carrying something private."""
+    """Renna's event with every trip-brief field set, each carrying something private."""
     ev.update({
         "airportOptions": [{"code": "BWI", "name": "Baltimore", "note": "closest", "bookedBy": "Marcus"}],
-        "itinerary": [{"day": 1, "slot": "evening", "title": "Welcome drinks", "owner": "Cory", "crewTime": "17:00"}],
+        "itinerary": [{"day": 1, "slot": "evening", "title": "Welcome drinks", "owner": "Rory", "crewTime": "17:00"}],
         "lodgingOptions": [{"id": "o1", "label": "Lake house", "sleeps": 8, "beds": 4, "totalPrice": 1200,
                             "url": "https://example.test/listing/1", "photos": ["https://example.test/photo/1.jpg"],
                             "notes": "Gloria hates the stairs", "hostContact": "555-0101", "status": "removed"}],

@@ -31,7 +31,7 @@ describe('type resolution', () => {
 
 describe('secondary type (dual / compound event) + theme', () => {
   test('a dual event captures BOTH occasions (host report — birthday was dropped)', () => {
-    const p = parseSmartEventText('50th birthday and 30 year Army retirement for Wanda', { now: NOW });
+    const p = parseSmartEventText('50th birthday and 30 year Army retirement for Renna', { now: NOW });
     const types = [p.type, p.secondaryType].filter(Boolean);
     expect(types.some((x) => /birthday/i.test(x))).toBe(true);
     expect(types.some((x) => /retirement/i.test(x))).toBe(true);
@@ -330,10 +330,10 @@ describe('a town listed without a preposition', () => {
   });
 
   test('the same shape for a lake area with a real state', () => {
-    const p = parseSmartEventText('birthday for Vida Haynes, 10 people, Deep Creek Lake, MD, June 17-21', NOW);
+    const p = parseSmartEventText('birthday for Nessa Ostby, 10 people, Deep Creek Lake, MD, June 17-21', NOW);
     expect(p.venueCity).toBe('Deep Creek Lake');
     expect(p.venueState).toBe('MD');
-    expect(p.honoree).toBe('Vida');
+    expect(p.honoree).toBe('Nessa');
   });
 
   // The strict gate is what makes the loose scan safe: a name followed by a

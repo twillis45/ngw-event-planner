@@ -19,9 +19,9 @@
 
 // Matched in order — first hit wins, so put the specific before the general.
 //
-// PROMPTS, NOT SOMEONE ELSE'S STORY (Wanda audit P1-9, 11/22/2026). The sets
+// PROMPTS, NOT SOMEONE ELSE'S STORY (Renna audit P1-9, 11/22/2026). The sets
 // still carried strangers' lives ("32 years at the library; she taught half
-// the county to read") — and on Wanda's Army retirement that sat in the field
+// the county to read") — and on Renna's Army retirement that sat in the field
 // beside her own "30 years in the Army". Each example now names what to write,
 // in the register of the event, and asserts nothing about anyone.
 const SETS = [
@@ -105,7 +105,7 @@ const GENERIC = {
 /**
  * heartFieldsFor(event) → { honoree, honoree_story, meaning_why, feeling_words, must_have_moment }
  *
- * WHAT SHE ALREADY SAID (Wanda audit P1-9, 11/22/2026). Creation stores the
+ * WHAT SHE ALREADY SAID (Renna audit P1-9, 11/22/2026). Creation stores the
  * story as `story` and the why as `meaning`; "Make it yours" read only
  * `honoree_story` and `meaning_why`, so it opened empty over an event that had
  * both. Her answer in the heart field wins; the creation words fill the gap.

@@ -4,7 +4,7 @@
 // enforced by a test, and the owner's standing rule is that fixes are
 // systemic: the test sweeps EVERY sheet, not the one screen a batch is about.
 // This opens the board and every section door on the sample plan that has
-// the most in it (Wanda's 50th: vendors, money, seating, lodging), plus an
+// the most in it (Renna's 50th: vendors, money, seating, lodging), plus an
 // opened vendor with its status picker up, and runs three probes on each:
 //
 //   rule 9  every tap at least 44x44 (touch projects only, UX_03 rule 2);

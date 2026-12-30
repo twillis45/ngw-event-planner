@@ -48,7 +48,7 @@ export const SHARED_SAFETY_RISKS = Object.freeze([
   {
     id: 'r_shared_heat', hazard: 'heat', target: 'day', severity: 'critical',
     trigger: 'A hot afternoon outside makes a guest sick',
-    mitigation: 'Plan shade, cold water and a cool place to sit, and check the forecast the week of. Confusion, hot red skin or passing out is heat stroke: call 911.',
+    mitigation: 'Plan shade, cold water and a cool place to sit, and check the forecast the week of. Confusion, hot red skin or passing out is heat stroke: call 911.', // said through emergencyNumber (playbooks/index.js)
   },
 ]);
 

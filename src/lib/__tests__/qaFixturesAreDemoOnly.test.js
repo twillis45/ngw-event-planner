@@ -8,7 +8,7 @@
 import { isQaFixture, listedSamples, QA_FIXTURE_PREFIX } from '../demoSeed';
 
 const pool = [
-  { id: 'ev-x-wanda', name: 'Wanda Gold' },
+  { id: 'ev-x-wanda', name: 'Renna Gold' },
   { id: 'test-day-of', name: 'Test — Cookout (day of)' },
   { id: 'test-roster-rsvp', name: 'Test — Reunion (roster, replies out)' },
   { id: 'demoqa-abc', name: 'Army Retirement Celebration at the VFW' },

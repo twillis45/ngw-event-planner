@@ -1,6 +1,6 @@
 // ─── THE RAIL IS THE LIST (cohesion F4, F5, #46, #47; owner 11/24/2026) ──────
 //
-// UX_11 rule 8 (one door, one name) and rule 9 (44 px). Measured on the Wanda
+// UX_11 rule 8 (one door, one name) and rule 9 (44 px). Measured on the Renna
 // sample before the change: every section sheet showed "‹ Sections" beside the
 // rail (1024 and wider) as a third door to the list, after the rail itself and
 // ☰. On touch it measured 67×16, and "Close" 64×28.

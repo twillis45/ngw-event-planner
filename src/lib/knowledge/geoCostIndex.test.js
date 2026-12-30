@@ -246,7 +246,7 @@ describe('the plan note says what actually happened to the price', () => {
     expect(n).toMatch(/adjusted for the South/i);
   });
 
-  test('it names what it adjusted: the food, not the vendors (Wanda audit P1-13)', () => {
+  test('it names what it adjusted: the food, not the vendors (Renna audit P1-13)', () => {
     // The Spread read "Adjusted for the South" while the vendor sheet read
     // "National baseline" for the same event. Both were true of different
     // things: the BLS factor moves grocery-priced lines, and vendor ranges

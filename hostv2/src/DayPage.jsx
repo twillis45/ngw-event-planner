@@ -1109,7 +1109,7 @@ export default function DayPage(props) {
                       does not offer to overwrite her sheet — the contract is the
                       point — it just stops the silence. */}
                   {(() => {
-                    // HERS WINS, BEATS SUGGESTED (owner, 11/22/2026; Wanda audit P0-4).
+                    // HERS WINS, BEATS SUGGESTED (owner, 11/22/2026; Renna audit P0-4).
                     // A run of show she brought is shown exactly as written; the
                     // playbook's beats she doesn't have yet are offered here, one
                     // tap each, and an added beat becomes one of her rows.
@@ -1271,7 +1271,7 @@ export default function DayPage(props) {
                           {neuDay && <i className={'neu-light ' + ((r.done || (r.id && (event.rosDone || {})[r.id])) ? 'is-done' : 'is-open')} aria-hidden="true" />}
                           <span className="d" style={{ minWidth: 54 }}>{r.time ? fmt12h(r.time) : (r.rel ? '·' : '—')}</span>
                           {/* An owner prints only when it names someone: the engine's
-                              literal "Host" on every row said nothing (Wanda audit P0-4). */}
+                              literal "Host" on every row said nothing (Renna audit P0-4). */}
                           <span style={{ flex: 1, minWidth: 0 }}>{r.segment}{r.vendorName ? ' — ' + r.vendorName : ''}{r.owner && r.owner !== r.vendorName && !/^(host|you|me)$/i.test(String(r.owner).trim()) ? <span className="neu-day-ag-owner" style={{ color: 'var(--carbon-muted)' }}> · {r.owner}</span> : null}
                             {!r.time && r.rel && <span style={{ color: 'var(--carbon-muted)' }}> · {r.rel}</span>}</span>
                           {/* HIDE MARKED SURPRISES (owner, 11/22/2026): a marked moment is

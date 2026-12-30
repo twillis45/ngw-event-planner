@@ -14,7 +14,7 @@ const BASE = { id: 'x', name: 'Winter Cookout', type: 'Cookout', date: '2026-12-
 const task = (id, owner, label) => ({ id, task: label || 'Job ' + id, owner });
 const stateOf = (ev) => helpersPathState(ev, { helpers: deriveHelperResponsibilities(ev).responsibilities });
 const spaceOf = (ev) => spacePathState(ev, { capacity: { items: [] } });
-const ONE = { ...BASE, timeline: ['a', 'b', 'c', 'd', 'e', 'f', 'g'].map((k) => task(k, 'Vida Hanyes', 'Dish ' + k)) };
+const ONE = { ...BASE, timeline: ['a', 'b', 'c', 'd', 'e', 'f', 'g'].map((k) => task(k, 'Nessa Ostby', 'Dish ' + k)) };
 const MANY = { ...BASE, timeline: [task('a', 'Jordan Ellis'), task('b', 'Rae Whitfield'), task('c', 'Kim Park')] };
 const MIXED = { ...BASE, timeline: [task('a', 'Jordan Ellis'), task('b', 'Jordan Ellis'), task('c', 'Rae Whitfield')], helperConfirmed: { a: true, b: true } };
 const SPLIT = { ...BASE, timeline: [task('a', 'Kim Park'), task('b', 'Kim Park'), task('c', 'Jordan Ellis')], helperConfirmed: { a: true, c: true } };
@@ -30,7 +30,7 @@ describe('one person with seven items is one helper', () => {
   it('the headline names what is open, never "covered"', () => expect(helpersHeadline(s.people)).toEqual({ text: '1 helper to confirm', done: false }));
   it('the key names the person and how many items it confirms, and carries all seven', () => {
     const k = confirmHelpersKey(s.people);
-    expect(k.label).toBe('Confirm Vida Hanyes’s 7 items');
+    expect(k.label).toBe('Confirm Nessa Ostby’s 7 items');
     expect(k.ids).toHaveLength(7);
   });
   it('the status is said once for the person', () => expect(helperRowWords(s.people).row(s.people[0])).toBe('Not confirmed'));

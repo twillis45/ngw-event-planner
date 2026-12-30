@@ -1,6 +1,6 @@
 """THE VENDOR BRIEF SAYS WHAT THE HOST'S APP KNOWS (audit 2, lane E P1-2, P0-4).
 
-On the Wanda sample the brief carried no dietary needs (it read only the
+On the Renna sample the brief carried no dietary needs (it read only the
 host's stored tallies, never her guests' replies), no day-of contact and no
 start time, and was signed "From the host" because the sample spells the host
 line `host`. Now:
@@ -29,7 +29,7 @@ def test_the_caterer_reads_the_diets_her_guests_replied_with():
     ev = wanda()
     ev["guests"].append({"id": "g10", "name": "Ana Ruiz", "rsvp": "Yes", "diets": ["Vegan"], "allergens": ["Shellfish"]})
     brief = _brief(ev)
-    # Vida's Vegetarian meal, Chaplain Ellis's Gluten-free, Ana's reply.
+    # Nessa's Vegetarian meal, Chaplain Ellis's Gluten-free, Ana's reply.
     assert brief["dietCounts"] == {"Vegetarian": 1, "Gluten-free": 1, "Vegan": 1, "Shellfish": 1}
     blob = json.dumps(brief, ensure_ascii=False)
     for name in GUEST_NAMES + ("Ana", "Ruiz"):
@@ -37,7 +37,7 @@ def test_the_caterer_reads_the_diets_her_guests_replied_with():
 
 
 def test_the_hosts_own_tally_still_wins_and_free_text_stays_home():
-    # The host's 0 wins for a true diet: Vida's Vegetarian is overridden by a
+    # The host's 0 wins for a true diet: Nessa's Vegetarian is overridden by a
     # host-set Vegan 0 even when a guest replied Vegan. Gluten-free was the
     # premise here until the owner's 12/6/2026 ruling made it an allergy (a
     # host's 0 cannot erase one), so this test predates it and uses Vegan now.
@@ -58,7 +58,7 @@ def test_a_host_zero_cannot_erase_a_guests_gluten_free():
 def test_the_brief_signs_with_the_host_and_carries_the_hour_and_the_days():
     ev = {**wanda(), "endDate": "2027-03-21"}
     brief = _brief(ev)
-    assert brief["hostName"] == "Wanda Mundy"
+    assert brief["hostName"] == "Renna Quill"
     assert brief["startTime"] == "18:30"
     assert brief["endDate"] == "2027-03-21"
     assert _brief({**ev, "startTimeSource": "derived"})["startTime"] == ""

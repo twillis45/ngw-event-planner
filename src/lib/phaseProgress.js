@@ -279,7 +279,7 @@ function preProgress(ev, phase, daysOut, now = new Date(), prices = null) {
   // is false for guestMode 'count' with nothing noted, and for a guest list
   // where nobody has recorded a need — both verified — so a host who really
   // does owe this answer is still asked for it.
-  // ONE COUNT (Wanda audit P0-12, 11/22/2026): the open calls and what the
+  // ONE COUNT (Renna audit P0-12, 11/22/2026): the open calls and what the
   // board parks for later come from menuChoicesTally, which the Plan tab's
   // "Your choices" row reads too. A booked vendor that answers a choice closes
   // it there (openFoodChoices, 11/16/2026); the board owns the deferral rule

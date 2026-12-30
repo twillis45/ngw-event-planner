@@ -19,6 +19,7 @@ import { isHostName, hostIsHonoree } from '../hostNameFor';
 import { cookDecisionFor, cookTasksFor, cookRisksFor, cookLeverOf } from './cookLever';
 import { aOccasion } from '../occasionWords';
 import { sharedSafetyRisksFor, inWarmMonths } from './sharedSafety';
+import { emergencyWords } from '../knowledge/emergencyNumber';
 import { sharedCommonRisksFor, VENUE_RUNS_THE_ROOM } from './sharedCommon';
 import { tripKind } from '../tripCopy';
 import { cashBarDecisionsFor, cashBarKeeps, aliasedChoices } from './cashBarCover';
@@ -223,7 +224,7 @@ const DECISION_INJECTORS = [
 // under-counting is the safe direction: it can only leave the "you're on your
 // own" copy standing, never assert help the host does not have.
 // The host is never her own helper, by word or by name (isHostName, the one
-// reader helperResponsibility also uses — Wanda audit P1-6).
+// reader helperResponsibility also uses — Renna audit P1-6).
 export function namedHelperCount(event) {
   const ev = event || {};
   const isNamedHelper = (v) => {
@@ -724,7 +725,7 @@ export function attendanceBand(event) {
       // A filled plusOne is real people riding this row's answer. The UI headers
       // counted them for years while this engine didn't — so the roster said 12
       // and the food sized 10 (audit 2026-07-27). "+3 (Nia + 2 boys)" is three,
-      // not one (Wanda audit P0-8): plusOneCount is the one reader.
+      // not one (Renna audit P0-8): plusOneCount is the one reader.
       const po = plusOneCount(g);
       if (s === 'yes') { confirmed += 1 + po; kidsConfirmed += gKids; }
       else if (s === 'maybe') { maybe += 1 + po; kidsOut += gKids; }
@@ -1053,7 +1054,7 @@ function dietaryResolved(event) {
 // What the guest rows already say, apart from anyone's note (the half of dietaryResolved the allergies keep: the one
 // thing that settled the Allergies call besides its own word before 12/22/2026 and still does; the diets' NOTE no longer does).
 function dietaryRecorded(event) {
-  // THE ROWS ARE READ IN EITHER MODE (Wanda audit P0-13, 11/22/2026).
+  // THE ROWS ARE READ IN EITHER MODE (Renna audit P0-13, 11/22/2026).
   // Headcount mode used to return before reading anything, so a count event
   // whose rows said "Vegetarian" and "Gluten-free" was asked "Who has a food
   // allergy?" with Vegetarian 0 while the estimate flagged the same two needs.
@@ -1113,7 +1114,7 @@ const FOOD_HANDLING_DECISION_IDS = new Set(['sourcing', 'food_style', 'food_sour
 const vendorStatusWord = (v) => String((v && v.status) || 'booked').trim().toLowerCase();
 // The caterer whose price stands for the food: a booked catering vendor with a
 // cost, else one marked Quoted with a cost. Considering, or no price, is not a
-// price (Wanda audit P0-15, 11/22/2026).
+// price (Renna audit P0-15, 11/22/2026).
 export function catererPriceOf(event) {
   const vs = ((event && Array.isArray(event.vendors)) ? event.vendors : [])
     .filter((v) => v && !v.isInformal && Number(v.cost) > 0 && normalizeCategory(String(v.category || '')) === 'catering');
@@ -1177,7 +1178,7 @@ export function decisionSettledByData(event, decision) {
   }
   const fact = settledFromFacts(event, decision);
   if (fact) return fact;
-  // THE HOST IS THE GUEST OF HONOR (Wanda audit P1-11, 11/22/2026). "Surprise
+  // THE HOST IS THE GUEST OF HONOR (Renna audit P1-11, 11/22/2026). "Surprise
   // or announced?" was asked of the honoree herself, and the plan staged a
   // surprise for her. Her own party is announced; nothing is asked.
   if (/surprise/i.test(String(decision.id || '')) && hostIsHonoree(event)) {
@@ -1232,7 +1233,7 @@ export { isDietaryChoice };
  *  over a menu step reading "3 to decide" (12/29/2026); both read this. */
 export const menuCallsIn = (open, approachId) => (open || []).filter((c) => c && c.id !== approachId && !isDietaryChoice(c));
 
-// ─── THE MENU COUNT IS ONE COUNT (Wanda audit P0-12, 11/22/2026) ─────────────
+// ─── THE MENU COUNT IS ONE COUNT (Renna audit P0-12, 11/22/2026) ─────────────
 // The Plan tab counted the host's picks over every authored choice ("4 open",
 // and it re-asked the booked hall's venue call) while the hero counted
 // openFoodChoices less what the board parks ("1 open"). Both read this now:
@@ -1305,7 +1306,7 @@ export function menuBoardRowSub(event, plan, asOf) {
   return `the menu · ${t.openNow.length} to decide${t.later > 0 ? ` · ${t.later} later` : ''}`;
 }
 
-// ─── "NOTED" SAYS ONLY WHAT IS TRUE (Wanda audit P1-14, 11/22/2026) ──────────
+// ─── "NOTED" SAYS ONLY WHAT IS TRUE (Renna audit P1-14, 11/22/2026) ──────────
 // The receipt for "That's everyone — noted" said "the menu is good to go."
 // while three menu calls were still open. It names what is left, from the same
 // list the menu hero counts (openFoodChoices), read as if the note had landed.
@@ -3327,7 +3328,7 @@ export function playbookRunOfShow(event) {
   }
   if (!rows.length) return null;
   // Anchor a "Guests arrive" hero segment unless an entry already lands there —
-  // or the program already opens the doors (Wanda audit P0-4: "Doors: guests
+  // or the program already opens the doors (Renna audit P0-4: "Doors: guests
   // in and settled" five minutes later printed the arrival twice).
   if (!rows.some((r) => r._min === baseMin || (r.type === 'event' && DOORS_BEAT.test(String(r.segment || ''))))) {
     rows.push({
@@ -3349,9 +3350,9 @@ export function playbookRunOfShow(event) {
 // run-of-show (Rule 5). Pure; derived rows are never auto-persisted — once the
 // host edits (which seeds + saves them), the saved schedule wins.
 //
-// ── HERS WINS, BEATS SUGGESTED (owner, 11/22/2026; Wanda audit P0-4) ────────
+// ── HERS WINS, BEATS SUGGESTED (owner, 11/22/2026; Renna audit P0-4) ────────
 // A stored schedule used to win only once the ROS editor set `rosEdited`. A run
-// of show the host brought with her — Wanda's eight rows: her brother's 7:45
+// of show the host brought with her — Renna's eight rows: her brother's 7:45
 // presentation, the secret singer, the gold-dress change — was silently
 // replaced by the playbook's day, with an Army ceremony it presumed and a 2:30
 // PM reheat beat before the hall opened. Now any stored row the playbook did
@@ -3375,7 +3376,7 @@ function asRosRow(r) {
   return (text === r.segment && time === r.time) ? r : { ...r, segment: text, time };
 }
 // When the place opens: a booked venue's own arrival time ("3:00 PM setup").
-// No beat is placed at the venue before it (Wanda audit: a 2:30 PM reheat at a
+// No beat is placed at the venue before it (Renna audit: a 2:30 PM reheat at a
 // hall that opens at 3). null when no booked venue says when.
 function venueOpensMin(event) {
   const v = bookedVendorIn(event, 'venue');
@@ -3696,7 +3697,7 @@ export function playbookCapacity(event) {
   const items = [];
   for (const r of playbook.rentalsGap) {
     // The same choice gate the spread and the checklist read: a caterer brings
-    // the warmers a host who cooks rents (Wanda audit P1-5, 11/22/2026).
+    // the warmers a host who cooks rents (Renna audit P1-5, 11/22/2026).
     if (r && r.whenChoice && !choiceShown(event, r.whenChoice)) continue;
     let factor = null, factorType = null;
     // Quantity comes from the ONE canonical source (resolveQuantity) so the
@@ -3887,7 +3888,8 @@ export function playbookRisks(event, domain) {
   // plan already shows names the same hazard.
   const shown = authoredRisks.filter((r) => r && choiceShown(event, r.whenChoice) && (!r.whenAnswered || standsDown(event, r.whenAnswered)));
   const facts = safetyFactsFor(event, pb);
-  const sharedRisks = sharedSafetyRisksFor(facts, shown.map((r) => r.hazard).filter(Boolean));
+  const sharedRisks = sharedSafetyRisksFor(facts, shown.map((r) => r.hazard).filter(Boolean))
+    .map((r) => ({ ...r, mitigation: r.mitigation.replace(/\b911\b/g, emergencyWords(event)) }));
   // THE SHARED COMMON RISKS (owner, 12/2/2026; playbooks/sharedCommon.js): one
   // copy per recurring problem, unless a shown risk carries its `topic`; a
   // dismissal of the playbook row it replaced still holds.
@@ -4784,7 +4786,7 @@ export function playbookDecisionBoard(event, asOf, profile) {
   const boardFacts = (() => {
     try { return decisionFactsFor(event, pb, asOf, profile); } catch (_e) { return {}; }
   })();
-  // ONE dietary rule for what the noted needs SETTLE (Wanda audit P1-3,
+  // ONE dietary rule for what the noted needs SETTLE (Renna audit P1-3,
   // 11/22/2026): the question is known by its id. The board locked on the broad
   // label match #218 retired elsewhere, so noting allergies filed Retirement's
   // invite call ("Invite + RSVP + dietary/allergy + accessibility ask") as
@@ -7084,7 +7086,7 @@ export function playbookFoodPlan(event, opts = {}) {
   // Food-approach: caterer chosen → inject the per-guest catering line (the homemade food rows
   // were dropped by hostCooksIt above). Same row shape as a host-added dish, so it flows into the
   // food total, the Food group, and effectiveItems like any other line. pf = regional factor.
-  // A QUOTE IS A PRICE (Wanda audit P0-15, 11/22/2026). With a caterer who has
+  // A QUOTE IS A PRICE (Renna audit P0-15, 11/22/2026). With a caterer who has
   // quoted or been booked at a real figure, that figure IS the food line — the
   // band was a stand-in for exactly this number. Hers, so no regional factor.
   // Booked outranks quoted; a price she types on the line still wins (locked).
@@ -7415,7 +7417,7 @@ export function playbookFoodPlan(event, opts = {}) {
     // cost so the UI shows each option's re-priced "~$X ribs".
     sourcing,
     sourcingKey,
-    // A caterer brings the proteins (the same gate hostCooksIt reads, Wanda
+    // A caterer brings the proteins (the same gate hostCooksIt reads, Renna
     // audit follow-up 11/22/2026): there is nothing for a sourcing tier to
     // re-price, so the "How it's sourced" card is not offered.
     sourcingTiers: _foodOffPlate ? [] : SOURCING_TIERS,

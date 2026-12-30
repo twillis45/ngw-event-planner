@@ -26,7 +26,7 @@ Three attempts. The first two failed for reasons worth keeping.
 > **Derive the image brief from the event's own facts, not from a mood.**
 
 For the standing review fixture those facts are, verbatim from the intake text:
-Wanda's 50th birthday **and** a 30-year Army retirement · **~75 guests** ·
+Renna's 50th birthday **and** a 30-year Army retirement · **~75 guests** ·
 **Maryland/DC** · **black and gold** · **formal Army recognition followed by a
 celebration** · **$5,000 budget**.
 

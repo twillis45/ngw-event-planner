@@ -9,8 +9,8 @@
 import { test, expect, settled } from './fixtures.mjs';
 
 const undated = {
-  id: 'e2e-honest-floor', name: 'Wanda’s Retirement & 50th Birthday', type: 'Retirement Party',
-  honoree: 'Wanda', guestEstimate: 75, guestCountSource: 'host', guestMode: 'count',
+  id: 'e2e-honest-floor', name: 'Renna’s Retirement & 50th Birthday', type: 'Retirement Party',
+  honoree: 'Renna', guestEstimate: 75, guestCountSource: 'host', guestMode: 'count',
   totalBudget: 5000, budget: [], vendors: [], guests: [],
 };
 
