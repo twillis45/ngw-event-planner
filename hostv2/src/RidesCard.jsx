@@ -11,7 +11,9 @@ import { contactHref } from './ContactLink.jsx';
 const PAYS = [['guests', 'Guests pay'], ['host', 'I’m paying']];
 
 export default function RidesCard({ v, kind, event, writeVendor, setStatus, openDraft, openBoard }) {
-  const set = isVendorConfirmed(v);
+  // An older record's Booked or Paid is this same standing, so one reader says it.
+  const standing = isVendorConfirmed(v) ? 'Confirmed' : 'Considering';
+  const set = standing === 'Confirmed';
   // Saved before this was a plan: drawn, never dropped (keep saved data).
   const paper = v.contractUrl || v.contractStoragePath || v.contractFileName;
   const held = [v.contactName && ['Contact', v.contactName], Number(v.depositAmt) > 0 && ['Deposit', '$' + Number(v.depositAmt).toLocaleString('en-US')],
@@ -25,7 +27,7 @@ export default function RidesCard({ v, kind, event, writeVendor, setStatus, open
   return (<>
     <div className="vd-group" data-vgroup="stands" data-vtab="status">
       <div className="shelf-label vd-group-label"><span>Where it stands</span></div>
-      <button type="button" className="chip" data-vaction="booking" aria-pressed={set} onClick={() => setStatus(v, set ? 'Considering' : 'Confirmed')}>{set ? 'Plan set' : 'Mark the plan set'}</button>
+      <button type="button" className="chip" data-vaction="booking" aria-pressed={standing === 'Confirmed'} onClick={() => setStatus(v, set ? 'Considering' : 'Confirmed')}>{set ? 'Plan set' : 'Mark the plan set'}</button>
       {(held.length > 0 || call || paper) && (
         <div data-vride-held>
           <span className="of vd-label">Also saved here</span>
