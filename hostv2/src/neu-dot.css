@@ -48,7 +48,6 @@
 [data-neu][data-neu][data-neu][data-neu] .shell-menu-dot{ background-color:var(--neu-dot-needs) !important; background-image:var(--neu-dot-bead) !important; box-shadow:var(--neu-dot-needs-shadow) !important; }
 [data-neu][data-neu][data-neu][data-neu] .neu-iv-here,
 [data-neu][data-neu][data-neu][data-neu] .trim-gap.inside b::before,
-[data-neu][data-neu][data-neu][data-neu] .vcard.open .vc-statuspick button.vc-pill:has(~ button.vc-pill[aria-pressed="true"])::before,
 [data-neu][data-neu][data-neu][data-neu] .gk.gk-v2 .acts .a.ok::before,
 [data-neu][data-neu][data-neu][data-neu] .store-busy-dot,
 [data-neu][data-neu][data-neu][data-neu] .busy-dot,
@@ -59,6 +58,9 @@
 [data-neu][data-neu][data-neu][data-neu] .neu-cut.is-safe::before,
 [data-neu][data-neu][data-neu][data-neu] .vcard.open .vc-statuspick button.vc-pill[aria-pressed="true"]:last-child::before,
 [data-neu][data-neu][data-neu][data-neu] .neu-sent-led{ background-color:var(--neu-dot-done) !important; background-image:var(--neu-dot-bead) !important; box-shadow:var(--neu-dot-done-shadow) !important; }
+/* The stages before the chosen one. ITS OWN RULE: inside a selector list, the build's minifier reads `:has(~ x)` as nesting and drops the neighbors
+   (test: e2e/everySelectorSurvivesTheBuild.spec.mjs). */
+[data-neu][data-neu][data-neu][data-neu] .vcard.open .vc-statuspick button.vc-pill:has(~ button.vc-pill[aria-pressed="true"])::before{ background-color:var(--neu-dot-done) !important; background-image:var(--neu-dot-bead) !important; box-shadow:var(--neu-dot-done-shadow) !important; }
 [data-neu][data-neu][data-neu][data-neu] .neu-dn-kicker::before,
 [data-neu][data-neu][data-neu][data-neu] .neu-fl-dot.is-on,
 [data-neu][data-neu][data-neu][data-neu] .neu-inv-led,

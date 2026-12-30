@@ -613,6 +613,8 @@ const SELF_PINNED = [
 const VIEWPORT_INDEPENDENT = [
   // Its own fixed markup: the audit's R7 rule, no app, no layout of ours.
   '**/neuAuditScrolledAway.spec.mjs',
+  // Reads the built stylesheets and the source ones from disk; opens no page (the minifier dropped selectors, 12/30/2026).
+  '**/everySelectorSurvivesTheBuild.spec.mjs',
   '**/crossDeviceSync.spec.mjs',
   // Same 5244 harness: a plan from the account can be deleted on any device.
   '**/aSyncedPlanCanBeDeleted.spec.mjs',
