@@ -24,3 +24,11 @@ describe('every vendor draft button reads the one list of words', () => {
     expect(shell).not.toMatch(/draftVendor(Outreach|Reconfirm|PaymentReminder)\(/);
   });
 });
+
+describe('late on the day', () => {
+  it('the alert offers the "Where are you?" text and "Running late"', () => {
+    const day = read('DayPage.jsx');
+    expect(day).toMatch(/moment: 'where'/);
+    expect(day).toMatch(/data-vendor-late/);
+  });
+});

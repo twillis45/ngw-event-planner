@@ -93,7 +93,10 @@ export function computeDayAlerts(event, opts = {}) {
       .forEach(v => {
         const vm = parseMin(v.arrivalTime);
         if (vm !== null && vm < nowMin - 10)
-          push({ id: `ov-${v.id}`, tier: 'critical', headline: `${v.name} hasn't arrived`, move: `Call ${v.name} now — they were due at ${fmtTime12(v.arrivalTime)}.`, navTo: 'Arrivals' });
+          push(v.arrivalStatus === 'delayed'
+            // SHE ALREADY KNOWS (GAPS6 row 1): marked late, the alert goes quiet and keeps the way to say they are here.
+            ? { id: `ov-${v.id}`, tier: 'warning', headline: `${v.name} is running late`, move: `They were due at ${fmtTime12(v.arrivalTime)}.`, navTo: 'Arrivals' }
+            : { id: `ov-${v.id}`, tier: 'critical', headline: `${v.name} hasn't arrived`, move: `Call ${v.name} now — they were due at ${fmtTime12(v.arrivalTime)}.`, navTo: 'Arrivals' });
       });
 
     // Confirmed-but-unconfirmed-arrival vendor with an arrival time still ahead —

@@ -22,6 +22,7 @@ import { Glyph } from './glyphs';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import ContactLink from './ContactLink.jsx';
 import ContactActions from './ContactActions.jsx';
+import { vendorMessage } from '@app/lib/vendorMessages';
 import { contactOf, vendorPhone } from '@app/lib/contactOf';
 import { ASK_COMPACT, CtaRow, Eyebrow, Grounding } from './parity/askKit';
 import { DAY_COMPLETE_COPY } from '@app/lib/dayOfCopy';
@@ -805,6 +806,10 @@ export default function DayPage(props) {
                 // CALL FROM THE ALERT (GAPS6): the row that names a vendor carries their keys.
                 const namedOf = arrivalOf || /^pay-(.+)$/.exec(String(a.id || ''));
                 const named = namedOf ? contactOf(event, { kind: 'vendor', id: namedOf[1] }) : null;
+                // LATE (GAPS6 row 1): past their time, the text asks where they are, and one tap records that they are late.
+                const lateRec = /^ov-/.test(String(a.id || '')) ? (event.vendors || []).find(x => x && x.id === arrivalOf[1]) : null;
+                const lateOpen = !!lateRec && lateRec.arrivalStatus !== 'delayed';
+                const where = lateOpen ? vendorMessage({ event, vendor: lateRec, profile, moment: 'where' }) : null;
                 return (
                 <div key={a.id} data-day-alert={a.id} style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-2)', alignItems: 'stretch', marginBottom: 'var(--sp-2)' }}>
                 <button onClick={() => alertSheet(a)}
@@ -839,7 +844,14 @@ export default function DayPage(props) {
                   <button className="mini" data-vendor-here style={{ flexShrink: 0, alignSelf: 'center', minHeight: 44 }}
                     onClick={() => { const ed = vendorArrivalEdit(event, arrivalOf[1], 'arrived'); if (ed) patchEvent(ed.patch, ed.msg); }}>They’re here</button>
                 )}
-                <ContactActions who={named} kinds={['call', 'text']} data-alert-contact style={{ flexBasis: '100%' }} />
+                {where ? (
+                  <div className="actions-row" data-alert-contact style={{ flexBasis: '100%' }}>
+                    <ContactLink kind="call" value={named.phone} />
+                    <ContactLink kind="text" value={named.phone} body={where.body} />
+                    <button type="button" className="mini" data-vendor-late
+                      onClick={() => { const ed = vendorArrivalEdit(event, arrivalOf[1], 'delayed'); if (ed) patchEvent(ed.patch, ed.msg); }}>Running late</button>
+                  </div>
+                ) : <ContactActions who={named} kinds={['call', 'text']} data-alert-contact style={{ flexBasis: '100%' }} />}
                 </div>
                 );
               })}
