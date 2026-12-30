@@ -457,3 +457,43 @@ def test_confirm_tells_the_host_with_the_servers_ids(monkeypatch):
     c = _client(monkeypatch, conn)
     assert c.post(f"/api/public/vendor-brief/{GOOD_CODE}/confirm", json=_confirm_body()).status_code == 200
     assert calls == [("e1", "vendor", "v1")]
+
+
+# ── Batch 8 (6.V4, 6.V5, 6.V6): parking, a change after "confirmed", link off ──
+def test_brief_carries_parking():
+    out = vb_mod.build_vendor_brief_payload({"id": "v1"}, "e1", {"parkingNotes": "Back lot"})
+    assert out["parkingNotes"] == "Back lot"
+
+
+def test_a_change_after_their_answer_retires_it():
+    from datetime import datetime, timezone
+    at = datetime(2026, 5, 1, tzinfo=timezone.utc)
+    assert vb_mod._answer_is_stale({"changedAt": "2026-06-01T00:00:00Z"}, at) is True
+    assert vb_mod._answer_is_stale({"changedAt": "2026-04-01T00:00:00Z"}, at) is False
+    assert vb_mod._answer_is_stale({}, at) is False
+
+
+def test_host_can_turn_a_link_off(monkeypatch):
+    conn = _Conn(event_row={"id": "e1", "data": {}})
+    ran = []
+
+    async def execute(q, *a):
+        ran.append((q, a))
+    conn.execute = execute
+
+    async def planner(*a):
+        return {"sub": "u"}
+
+    async def pool():
+        return _Pool(conn)
+
+    async def allow(*a):
+        return None
+    monkeypatch.setattr(vb_mod, "require_planner", planner)
+    monkeypatch.setattr(vb_mod, "get_pool", pool)
+    monkeypatch.setattr(vb_mod, "_assert_event_studio_read", allow)
+    app = FastAPI()
+    app.include_router(vb_mod.router)
+    res = TestClient(app).delete("/api/events/e1/vendor-brief-links/v1")
+    assert res.status_code == 200
+    assert "set revoked_at" in ran[0][0] and ran[0][1] == ("e1", "v1")
