@@ -30,8 +30,10 @@
 //    derived list that always has rows in it is a nag, and a host learns to stop
 //    reading a list that is never empty.
 import { isOrderVendor, orderWay } from './orderVendor';
+import { vendorKind } from './vendorKinds';
 import { isVendorBooked, hiredVendors } from './workstreams';
 import { getVendorCOIState, coiHoldsStep } from './vendorIntelligence';
+import { venueFor } from './venueFor';
 
 /**
  * Booked HIRED vendors only — an idea for a vendor owes the host nothing yet,
@@ -76,6 +78,9 @@ export function vendorObligations(event) {
       continue;
     }
 
+    const kind = vendorKind(v);
+    if (kind.card === 'plan') continue;   // rides home: a tick, nothing to collect or chase
+
     // ── COI ───────────────────────────────────────────────────────────────
     // The one obligation with a hard gate behind it: a venue can refuse a
     // vendor at the dock without a certificate on file, which turns a paid
@@ -101,7 +106,7 @@ export function vendorObligations(event) {
         id: `d_coi_${v.id || who}`,
         label: `Get the certificate of insurance from ${who}`,
         when: 'T-14d',
-        why: 'A venue can turn a vendor away at load-in without one on file.',
+        why: venueFor(event).isHome ? 'It’s your home, so this is your call.' : 'A venue can turn a vendor away at load-in without one on file.',
       });
     } else if (coiStatus === 'expired') {
       out.push({
@@ -137,7 +142,7 @@ export function vendorObligations(event) {
     // Not a day-of beat: this is the PREP act of agreeing a time in advance.
     // Only fires for a vendor already booked, because asking an unbooked
     // vendor when they arrive is noise.
-    if (!v.arrivalTime) {
+    if (!v.arrivalTime && kind.time && kind.time.question) {
       out.push({
         ...base,
         id: `d_arr_${v.id || who}`,

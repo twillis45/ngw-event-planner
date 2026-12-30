@@ -18,7 +18,8 @@ test('HR2 the deposit owed: the figure, the agreed price and balance, Call Text 
   await bootNeu(page, PLAN(TENT, 'e2e-hr2'), { section: /People you.re hiring/ });
   const kit = page.locator(KIT).first();
   await expect(kit.getByText('Party Rentals').first()).toBeVisible();
-  await expect(kit.getByText(/Tent \/ canopy \+ chairs · arrives 12:00 PM/)).toBeVisible();
+  // The row's own word (REVIEW-vendor-kinds-2 fix 3, 12/30/2026): a rental is dropped off.
+  await expect(kit.getByText(/Tent \/ canopy \+ chairs · drop-off 12:00 PM/)).toBeVisible();
   for (const k of ['Call', 'Text', 'Email']) await expect(kit.getByText(k, { exact: true }).first()).toBeVisible();
   await expect(kit.getByText('Deposit owed', { exact: true })).toBeVisible();
   await expect(kit.getByText('$100', { exact: true })).toBeVisible();

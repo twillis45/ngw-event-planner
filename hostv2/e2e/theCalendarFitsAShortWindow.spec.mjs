@@ -3,7 +3,7 @@
 // date got what was left: three weeks signed out, one row of letters with the subscription on. Now the two plates never go under the month and what its
 // marks mean; where the window cannot hold both, what stands under them scrolls into view.
 // On the bundle with accounts and an API (5277), so the card is measured signed out, signed in and with the subscription on; every request is answered here.
-import { test, expect, settled } from './fixtures.mjs';
+import { test, expect, settled, wheelAt } from './fixtures.mjs';
 import { LIVE } from './theDayParityFixture.mjs';
 import { previewUrl } from '../deployBase.mjs';
 
@@ -51,7 +51,7 @@ for (const [name, state] of Object.entries(STATES)) for (const vp of VPS) for (c
     await expect.poll(() => page.evaluate(cut)).toEqual([]);
     // a wheel over the card's own column reaches Done, whole, and Done still leaves
     const done = page.locator('[data-cal-done]');
-    await page.mouse.move(vp.width - 4, vp.height / 2); await page.mouse.wheel(0, 2000);
+    await wheelAt(page, vp.width - 4, vp.height / 2, 0, 2000);
     await expect(done).toBeInViewport({ ratio: 1 });
     await expect(page.locator('.cal-sub')).toBeInViewport({ ratio: 1 });
     await done.click();

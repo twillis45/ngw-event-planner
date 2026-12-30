@@ -27,7 +27,9 @@ test('a late vendor’s alert: "They’re here" marks them arrived and the alert
   await goToStage(page, 'The Day');
   await settled(page);
   const alert = page.locator('[data-day-alert="ov-v1"]');
-  await expect(alert).toContainText('Bay Catering hasn\'t arrived');
+  // The late row's words since the vendor batch (GAPS6 6.1, owner-approved 12/28/2026; src/lib/dayAlerts).
+  await expect(alert).toContainText('Bay Catering isn’t here yet');
+  await expect(alert).toContainText('Due at 9:30 AM.');
   await alert.locator('[data-vendor-here]').click();
   await settled(page);
   await expect(page.locator('[data-day-alert="ov-v1"]')).toHaveCount(0);

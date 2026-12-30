@@ -27,7 +27,7 @@
 // opened a mail client is a lie. Every function here is written to keep that
 // distinction: `source` is recorded, and an unknown source is never upgraded.
 
-import { isOrderVendor } from './orderVendor';
+import { owesNoPaperwork } from './vendorKinds';
 import { isVendorBooked } from './workstreams';
 
 /** How long silence is allowed to run before it is worth the host's attention.
@@ -185,7 +185,7 @@ export function silentVendors(event, now = new Date()) {
   return list
     .filter(Boolean)
     // An order is not chased (owner 12/11/2026: no "crazy communication" for a Pizza Hut order).
-    .filter((v) => !isOrderVendor(v))
+    .filter((v) => !owesNoPaperwork(v))
     .map((v) => ({ vendor: v, state: contactState(v, now) }))
     .filter((x) => x.state.silent)
     .sort((a, b) => b.state.daysSince - a.state.daysSince);
@@ -197,5 +197,5 @@ export function silentVendors(event, now = new Date()) {
  *  different fix. */
 export function uncontactedVendors(event) {
   const list = Array.isArray(event && event.vendors) ? event.vendors : [];
-  return list.filter((v) => v && String(v.name || '').trim() && !isOrderVendor(v) && !contactState(v).known);
+  return list.filter((v) => v && String(v.name || '').trim() && !owesNoPaperwork(v) && !contactState(v).known);
 }

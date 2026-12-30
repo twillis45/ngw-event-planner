@@ -95,11 +95,12 @@ export function contactLabel(kind, { name, several = false, composer = false } =
   return several && first ? k.word + ' ' + first : k.word;
 }
 
+// `lit` draws it as the sheet's one lit button (her own Mail or Messages on a vendor draft).
 // `draft` marks a link that carries a drafted message the caller built (the send
 // sheet's own text). `href` is its address when a library already built it (it may
 // name no one yet): a string draws the link, null hides it. `disabled` draws the same glyph and word as a button that does
 // nothing (a send sheet with no reply link yet), so the row does not change shape.
-export default function ContactLink({ kind, value, body, subject, href: given, draft, disabled, name, several, iconOnly, detail, className, ...rest }) {
+export default function ContactLink({ kind, value, body, subject, href: given, draft, disabled, name, several, iconOnly, detail, className, lit, ...rest }) {
   const k = CONTACT_KINDS[kind];
   const href = !k ? null : given !== undefined ? given : contactHref(kind, value, { body, subject });
   if (!href && !disabled) return null;
@@ -125,7 +126,7 @@ export default function ContactLink({ kind, value, body, subject, href: given, d
     );
   }
   return (
-    <a className={'mini clink' + (className ? ' ' + className : '')} href={href} aria-label={named && named !== word ? named : undefined} data-contact={kind} {...aim} {...rest}>
+    <a className={(lit ? 'cta clink' : 'mini clink') + (className ? ' ' + className : '')} href={href} aria-label={named && named !== word ? named : undefined} data-contact={kind} {...aim} {...rest}>
       <Glyph name={k.glyph} size={16} />
       <span>{word}</span>
       {detail ? <>{' '}<span className="clink-detail">{detail}</span></> : null}

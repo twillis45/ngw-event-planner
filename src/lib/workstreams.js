@@ -14,6 +14,7 @@
 // from event data — `dependencies` below is populated ONLY when already known
 // (currently: never, until that graph is authored), never invented here.
 
+import { vendorKind } from './vendorKinds';
 import { getVendorCOIState } from './vendorIntelligence';
 import { BOOKED_STATUSES, isVendorBooked, isHiredVendor, bookedVendorIn } from './bookedVendor';
 // Defined in the leaf bookedVendor.js (venueFor reads them and may not import this file's engine graph); re-exported so every importer is unchanged.
@@ -70,7 +71,7 @@ const WORKSTREAM_LABELS = {
 // "Inquired" got that note (owner's Group Trip review). Informal helpers (a
 // friend bringing the cooler) are never put through a paid-vendor reconfirm.
 export function isReconfirmable(vendor) {
-  return isHiredVendor(vendor) && !!String(vendor.name || '').trim() && isVendorBooked(vendor);
+  return isHiredVendor(vendor) && !!String(vendor.name || '').trim() && isVendorBooked(vendor) && vendorKind(vendor).card !== 'plan';
 }
 
 // ── WHO COUNTS AS A VENDOR, ONCE (Renna audit P0-9, 11/22/2026) ──────────────
@@ -84,7 +85,11 @@ export function isReconfirmable(vendor) {
 // host has not said who. Nobody is hired and nothing is unbooked, so the plan ledger (phaseProgress) never counted it;
 // the part's path did, and one tap on Add reopened a finished section. One predicate, read by both.
 export function isVendorNamed(vendor) {
-  return !!vendor && !!String(vendor.name || '').trim();
+  if (!vendor) return false;
+  if (String(vendor.name || '').trim()) return true;
+  // Rides home names no company (12/28/2026): it counts once the host has answered anything about it.
+  if (vendorKind(vendor).card !== 'plan') return false;
+  return vendor.status === 'Confirmed' || ['rideWho', 'ridePickup', 'ridePays', 'rideFrom', 'arrivalTime'].some((k) => String(vendor[k] || '').trim());
 }
 /** The hired vendors of an event (or of a vendor list). */
 export function hiredVendors(eventOrList) {

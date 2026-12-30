@@ -614,6 +614,12 @@ const HOME_NAME = new RegExp(
   '(?:my|our)\\s+' + HOME_WORD + '|' +
   'the\\s+(?:back\\s?yard|yard|house|home))$', 'i');
 export const isHomeVenueName = (v) => HOME_NAME.test(String(v || '').trim().replace(/\s+/g, ' '));
+
+/** Is this at a private home? Read for the insurance asks: a home has no venue wanting a certificate. */
+export const isPrivateHome = (event) => { if (!event) return false; const vf = venueFor(event); return !!vf.isHome || isHomeVenueName(vf.name); };
+const RE_VENUEREQ = /\bcoi\b|certificate of insurance|proof of insurance|insurance (is )?required|requires? (a )?(coi|insurance)/i;
+/** Do her own venue notes ask for insurance? The venue's words outrank the home rule. */
+export const venueAsksInsurance = (event) => RE_VENUEREQ.test([event && event.houseRules, event && event.venueNotes, event && event.venueRules].filter(Boolean).join(' · '));
 // What the OLD guess matched, kept only to recognize its mistakes on read.
 const OLD_HOME_GUESS = /backyard|house|home|yard|place|garden/i;
 

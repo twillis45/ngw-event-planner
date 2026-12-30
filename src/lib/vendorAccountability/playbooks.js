@@ -792,7 +792,7 @@ const BAR_BEVERAGE = {
   commonPromises: [
     { key: 'bar_type',            label: 'Bar type (open / cash / limited / dry)', daysBefore: 30, critical: true,  evidenceRequired: false, ownerHint: 'client'  },
     { key: 'liquor_license',      label: 'Liquor license / permit',         daysBefore: 21, critical: true,  evidenceRequired: true,  evidenceKind: 'document', ownerHint: 'vendor' },
-    { key: 'liquor_liability',    label: 'Host liquor liability insurance', daysBefore: 21, critical: true,  evidenceRequired: true,  evidenceKind: 'document', ownerHint: 'vendor' },
+    { key: 'liquor_liability',    insurance: true, label: 'Host liquor liability insurance', daysBefore: 21, critical: true,  evidenceRequired: true,  evidenceKind: 'document', ownerHint: 'vendor' },
     { key: 'alcohol_supply',      label: 'Who supplies the alcohol (vendor vs client + corkage)', daysBefore: 21, critical: true,  evidenceRequired: false, ownerHint: 'planner' },
     { key: 'final_guest_count',   label: 'Final guest count (drives quantities)', daysBefore: 7, critical: true,  evidenceRequired: true,  evidenceKind: 'count', ownerHint: 'planner' },
     { key: 'bartender_count',     label: 'Bartender count (≈1 per 50–75 guests)', daysBefore: 7, critical: true,  evidenceRequired: false, ownerHint: 'vendor' },

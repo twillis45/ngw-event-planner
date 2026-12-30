@@ -15,6 +15,8 @@ import { NeuBxVenue, useBxWide } from './NeuBxB.jsx';
 import { risksModel } from './RisksPartPage.jsx';
 import { RefOut } from './Ref.jsx';
 import { contactHref } from './ContactLink.jsx';
+import ContactActions from './ContactActions.jsx';
+import { contactOf } from '@app/lib/contactOf';
 
 const light = (st) => <i className={'neu-light ' + (st === 'done' ? 'is-done' : st === 'needs' ? 'is-needs' : st === 'now' ? 'is-now' : 'is-open')} aria-hidden="true" />;
 const lightOf = (st) => (st === 'done' ? 'done' : st === 'now' ? 'now' : 'open');
@@ -147,7 +149,8 @@ export default function NeuVenuePage({ event, save, engine, a, common, s, path, 
     hero = { figure: name || 'Venue' };
     const addressLine = vf.display ? (head.address ? <RefOut href={contactHref('map', head.address)} outside fit>{head.address}</RefOut> : vf.townLine && !name.includes(vf.townLine) ? vf.townLine : null) || null : null;
     // The finished page keeps the one address under the hero; its done card (partDone.js) no longer names the place a second time.
-    guide = vDone ? <>{addressLine}<DoneCard copy={vDone} part="venue" onBack={onBack} /></> : addressLine;
+    const keys = <ContactActions who={contactOf(event, { kind: 'venue' })} kinds={['call', 'text', 'email', 'web']} data-venue-contact />;
+    guide = <>{addressLine}{keys}{vDone ? <DoneCard copy={vDone} part="venue" onBack={onBack} /> : null}</>;
     if (!vDone && cur === 'address') {
       ask = (
         <NeuVenueAsk kicker="The address" q={vf.needsCityForWeather ? 'Which town?' : vf.isDescription && vf.placeKind && !['home', 'backyard'].includes(vf.placeKind) ? 'Which ' + vf.placeKind + '?' : 'What’s the address?'} why="Prices, weather and the rain plan read from it.">

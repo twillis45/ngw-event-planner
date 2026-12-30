@@ -5,6 +5,7 @@
 // only ever uses what the host already told us (name, type, date, time, place,
 // honoree, head count). An AI key can polish later; the honest baseline is here.
 
+import { vendorKind, vendorSearchWord, rideFrom } from './vendorKinds';
 import { eventClock, eventTimeLine } from './eventWhen';
 import { isSolemnEvent } from './solemn';
 import { personNeeds, hostAllergyNames, hostDietNames, CELIAC_TAG, allergyChoicesOf, briefAllergyExtras, hostFoodNotes, BRIEF_ASK } from './dietRows';
@@ -173,7 +174,7 @@ function headCount(event) {
 // WITHHOLDS, NEVER GUESSES DOWN. A vendor inquiry with no headcount is a normal
 // inquiry — the caterer asks. A vendor inquiry with OUR number in it is us
 // speaking for the host to a third party.
-const outwardHeadCount = (event) => (guestCountIsConfirmed(event) ? headCount(event) : null);
+export const outwardHeadCount = (event) => (guestCountIsConfirmed(event) ? headCount(event) : null);
 
 // Possessive that reads right: "Maya's" / "the family's". Falls back to the event
 // name when there's no honoree.
@@ -493,16 +494,17 @@ export function draftGuestBrief(event, profile, opts = {}) {
 
 // WHAT A VENDOR OR A VENUE IS TOLD IT IS. On a mourning day the saved type is only
 // the plan we lent it ("Repast", "Dinner Party"), so it is never the word used.
-const vendorKind = (event, fallback) => (isSolemnEvent(event) ? 'memorial gathering' : (event.type ? String(event.type) : fallback).toLowerCase());
-const planningLine = (event, kind) => (isSolemnEvent(event) ? `I’m arranging a ${kind}` : `I’m planning ${/^[aeiou]/i.test(kind) ? 'an' : 'a'} ${kind}`);
-const thanksLine = (event) => (isSolemnEvent(event) ? 'Thank you.' : 'Thanks so much!');
+export const eventWord = (event, fallback) => (isSolemnEvent(event) ? 'memorial gathering' : (event.type ? String(event.type) : fallback).toLowerCase());
+export const planningLine = (event, kind) => (isSolemnEvent(event) ? `I’m arranging a ${kind}` : `I’m planning ${/^[aeiou]/i.test(kind) ? 'an' : 'a'} ${kind}`);
+export const thanksLine = (event) => (isSolemnEvent(event) ? 'Thank you.' : 'Thanks so much!');
 
 // #2 — the vendor inquiry. Drafts the "are you available + what's your pricing" note
 // from the event facts. `vendor` is optional (category + name personalize it).
 export function draftVendorOutreach(event, vendor, profile) {
   if (!event) return { subject: '', body: '' };
+  if (vendor && vendorKind(vendor).card === 'plan') return draftRideLine(event, vendor);
   const cat = (vendor && vendor.category ? String(vendor.category) : 'help').toLowerCase();
-  const type = vendorKind(event, 'event');
+  const type = eventWord(event, 'event');
   const date = fmtLongDate(event.date);
   // OUTWARD: our own typical never goes to a vendor. See outwardHeadCount.
   const count = outwardHeadCount(event);
@@ -571,7 +573,7 @@ export function draftVendorOutreach(event, vendor, profile) {
  *  The anchor is eventGeoQuery's, the one place the list and weather read.
  *  null with no place to search near. */
 export function vendorSearchUrl(category, anchor) {
-  const what = String(category || '').replace(/\s*\(.*?\)\s*/g, ' ').split('/')[0].trim();
+  const what = vendorSearchWord(String(category || ''));
   const near = String(anchor || '').trim();
   if (!what || !near) return null;
   return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(what + ' near ' + near);
@@ -590,7 +592,7 @@ export function draftVenueInquiry(event, profile) {
   if (!event) return null;
   const vf = venueFor(event);
   if (vf.isHome || vf.isPublic) return null;
-  const type = vendorKind(event, 'event');
+  const type = eventWord(event, 'event');
   const date = fmtLongDate(event.date);
   const count = outwardHeadCount(event);
   const town = vf.city ? (vf.state ? `${vf.city}, ${vf.state}` : vf.city) : '';
@@ -1186,16 +1188,38 @@ export function draftVendorReconfirm(event, vendor, profile) {
   const place = placePhrase(event);
   const host = hostName(profile);
   const arrival = String((vendor && (vendor.arrivalTime || vendor.loadIn || vendor.arrival)) || '').trim();
+  const kind = vendorKind(vendor || {});
+  if (kind.card === 'plan') return draftRideLine(event, vendor);
   const greeting = name ? `Hi ${name},` : 'Hi there,';
-  let confirm = `Just confirming we’re all set for ${date || 'the event'}`;
-  if (place && place !== 'our place') confirm += ` at ${place}`;
-  confirm += '.';
-  const lines = [greeting, '', confirm];
+  const where = place && place !== 'our place' ? ` at ${place}` : '';
+  // With no time on the card the note ASKS for it, and never says all is set (12/28/2026).
+  const asking = !arrival && kind.time && kind.time.question;
+  const lines = [greeting, '', asking
+    ? `About ${date || 'the event'}${where}: ${kind.time.question}`
+    : `Just confirming we’re all set for ${date || 'the event'}${where}.`];
   if (arrival) lines.push(`Planned arrival/setup: ${arrival}.`);
   else if (time) lines.push(isSolemnEvent(event) ? `We begin at ${time}.` : `Things kick off ${time}.`);
-  lines.push(isSolemnEvent(event) ? 'Anything you need from us beforehand?' : 'Anything you need from us beforehand? Looking forward to it.', '', 'Thanks so much!');
+  // The closing: the question for her vendor when the time is known, and nothing cheerful on a mourning day.
+  const closing = [asking ? '' : 'Anything you need from us beforehand?', isSolemnEvent(event) ? '' : 'Looking forward to it.'].filter(Boolean).join(' ');
+  if (closing) lines.push(closing);
+  lines.push('', thanksLine(event));
   if (host) lines.push(host);
   return { subject: `Confirming ${date || 'our date'}${name ? ' — ' + name : ''}`, body: lines.join('\n').trim() };
+}
+
+// Rides home: the reader is the guest, not a vendor. Only what the host saved.
+export function draftRideLine(event, ride) {
+  if (!event) return { subject: '', body: '' };
+  const r = ride || {};
+  const spot = String(r.ridePickup || '').trim();
+  const from = clock12(rideFrom(r)) || '';
+  const pays = r.ridePays === 'host' ? 'I’m paying for rides.' : r.ridePays === 'guests' ? 'Please order your own ride.' : '';
+  const lines = ['Getting home:'];
+  if (spot) lines.push(`Pickup spot: ${spot}.`);
+  if (from) lines.push(`Rides home from ${from}.`);
+  lines.push(`You can try Uber or Lyft.${pays ? ' ' + pays : ''}`);
+  lines.push('Tell me if you need a ride.');
+  return { subject: 'Getting home', body: lines.join('\n') };
 }
 
 // hasToastMaterial — does the host's own words give us anything to shape a toast from?

@@ -22,6 +22,7 @@ import { mayBeOutdoors } from './placeIntelligence';
 import { daysUntil } from './dates';
 import { coiHoldsStep } from './vendorIntelligence';
 import { byGuestMode } from './guestMode';
+import { vendorKind } from './vendorKinds';
 
 const daysTo = (dateStr, now = new Date()) => {
   if (!dateStr) return null;
@@ -111,7 +112,7 @@ export function buildDayBeforePlan(event, now = new Date(), forecast = null) {
     !isVendorConfirmed(v)
     || (Number(v.depositAmt) > 0 && v.depositPaid !== true)
     || (v.coiStatus === 'required' && coiHoldsStep(v, ev))
-    || !String(v.arrivalTime || '').trim()
+    || (vendorKind(v).card !== 'plan' && !String(v.arrivalTime || '').trim())
     // THE RECONFIRM IS PART OF READY (owner screenshot 12/11/2026, "Does this
     // match real status"): the day before sits inside the 72-hour reconfirm
     // window, and the board showed "Reconfirm your vendors · 1 of 2 already

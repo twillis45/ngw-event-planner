@@ -46,7 +46,7 @@ describe('the four tabs (HR5–HR8)', () => {
 
 describe('money and the day keep what they had and add only the vendor\'s own figures (HR6, HR7)', () => {
   it('Money still has agreed to pay, deposit, balance worked out, pay-by date, the draft and the holds', () => {
-    for (const s of ['Agreed to pay ($)', 'Deposit ($)', 'data-vendor-balance', 'Pay it by', 'draftVendorPaymentReminder(event, v, profile)',
+    for (const s of ['Agreed to pay ($)', 'Deposit ($)', 'data-vendor-balance', 'Pay it by', "vendorDraft(event, v, profile, 'balance')",
       '<HoldToConfirm label="Mark deposit paid"', '<HoldToConfirm label="Mark paid in full"']) expect(shell).toContain(s);
   });
   it('the bar and its two lines read vendorPaid / vendorBalance and the vendor\'s own date, nothing estimated', () => {
@@ -59,8 +59,8 @@ describe('money and the day keep what they had and add only the vendor\'s own fi
     expect(shell).toContain('The playbook’s range is {txt}');
     expect(shell).not.toMatch(/writeVendor\([^)]*cost: *row\.estimate/);
   });
-  it('the day shows the app\'s own ask (draftVendorReconfirm) and opens the same draft sheet', () => {
-    expect(shell).toContain('draft = draftVendorReconfirm(event, v, profile)');
+  it('the day shows the app\'s own ask (vendorDraft) and opens the same draft sheet', () => {
+    expect(shell).toContain("draft = vendorDraft(event, v, profile, 'time')");
     expect(shell).toContain('data-vendor-draft="ask"');
     expect(shell).toContain("openDraft('Ask ' + v.name + ' for their arrival time', draft, null, { vendorId: v.id })");
   });
