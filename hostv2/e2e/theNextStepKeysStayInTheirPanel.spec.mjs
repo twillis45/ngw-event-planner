@@ -30,3 +30,28 @@ for (const [w, h] of [[1024, 768], [1024, 690], [740, 360], [667, 375]]) {
     await ctx.close();
   });
 }
+
+// THE LIT KEY IS SEEN WHOLE ON A SIDEWAYS PHONE (shell + screens landing): at rest, inside the screen and under nothing.
+for (const [w, h] of [[740, 360], [667, 375]]) {
+  test(`${w}x${h}: the lit key on Next step is whole at rest`, async ({ browser, baseURL }) => {
+    const ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: true, baseURL });
+    const page = await ctx.newPage();
+    await page.route('https://e2e-mock.invalid/**', (r) => r.fulfill({ status: 200, json: { ok: true } }));
+    await page.addInitScript(([e]) => {
+      sessionStorage.setItem('ngw-neu-calm-seen', '1'); localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e])); localStorage.setItem('ngw-hostv2-last-event', e.id);
+      localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
+    }, [EV]);
+    await page.goto('./?neu=1&noanalytics=1'); await settled(page);
+    const key = page.locator('.board .hero .escreen.on [data-pick-go]');
+    await expect(key).toBeVisible();
+    await page.waitForTimeout(800);
+    const m = await key.evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      const under = [[r.left + r.width / 2, r.top + 3], [r.left + r.width / 2, r.bottom - 3], [r.left + 8, r.top + r.height / 2], [r.right - 8, r.top + r.height / 2]]
+        .filter(([x, y]) => { const hit = document.elementFromPoint(x, y); return !(hit && (hit === el || el.contains(hit))); }).length;
+      return { in: r.top >= 0 && r.left >= 0 && r.bottom <= innerHeight + 1 && r.right <= innerWidth + 1, under };
+    });
+    expect(m, 'inside the screen, and no edge of it under something else').toEqual({ in: true, under: 0 });
+    await ctx.close();
+  });
+}
