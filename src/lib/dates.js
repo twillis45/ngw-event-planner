@@ -68,9 +68,9 @@ export const usShortDate = (iso, now) => {
 };
 
 /** A date a model wrote as 2027-01-15, alone or inside a sentence, as "January 15, 2027". Anything else is left as written. */
-export const isoDatesInWords = (text) => (typeof text !== 'string' ? text : text.replace(/(?<![\d-])(\d{4})-(\d\d)-(\d\d)(?![\d-])/g, (iso, y, m, d) => {
+export const isoDatesInWords = (text) => (typeof text !== 'string' ? text : text.replace(/(^|[^\d-])(\d{4})-(\d\d)-(\d\d)(?![\d-])/g, (hit, before, y, m, d) => {
   const dt = new Date(+y, +m - 1, +d);
-  return dt.getMonth() === +m - 1 && dt.getDate() === +d ? dt.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) : iso;
+  return dt.getMonth() === +m - 1 && dt.getDate() === +d ? before + dt.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) : hit;
 }));
 
 export const daysUntil = (d, now) => {

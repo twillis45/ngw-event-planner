@@ -2940,8 +2940,6 @@
   "neu-vendorcard.css | [data-neu][data-neu] .vd-extract-head | margin-bottom | 8px",
   "neu-vendorcard.css | [data-neu][data-neu] .vd-extract-label | font-size | 12px",
   "neu-vendorcard.css | [data-neu][data-neu] .vd-extract-label | margin | 4px",
-  "neu-vendorcard.css | [data-neu][data-neu] .vd-extract-note | font-size | 12px",
-  "neu-vendorcard.css | [data-neu][data-neu] .vd-extract-note | margin-top | 8px",
   "neu-vendorcard.css | [data-neu][data-neu] .vd-extract-row | font-size | 14px",
   "neu-vendorcard.css | [data-neu][data-neu] .vd-extract-row | min-height | 44px",
   "neu-vendorcard.css | [data-neu][data-neu] .vd-extract-row | padding | 8px",
