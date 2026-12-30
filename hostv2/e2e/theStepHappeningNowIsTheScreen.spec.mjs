@@ -20,7 +20,7 @@ const VIEWS = [['phone', 390, 844], ['iPad sideways', 1194, 834], ['iPad upright
 
 // A real checklist step can run about 170 characters.
 const LONG_STEP = 'Plate the fruit: wash the berries and pat them dry, slice the melon and pineapple, keep the cut apples in lemon water, and set the platters in the fridge until guests sit';
-const boot = async (page, { at = '13:10:00', width = 390, height = 844, theme = 'light', step = NOW_STEP } = {}) => {
+const boot = async (page, { at = '13:10:00', width = 390, height = 844, theme = 'light', step = NOW_STEP, extra = {} } = {}) => {
   await page.setViewportSize({ width, height });
   await page.clock.install({ time: new Date(DAY + 'T' + at) });
   await page.addInitScript(([e, t]) => {
@@ -28,7 +28,7 @@ const boot = async (page, { at = '13:10:00', width = 390, height = 844, theme = 
     localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e])); localStorage.setItem('ngw-hostv2-last-event', e.id);
     localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString());
     localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1'); localStorage.setItem('ngw-theme', t);
-  }, [{ ...EVENT, ros: EVENT.ros.map((r) => (r.id === 'b' ? { ...r, segment: step } : r)) }, theme]);
+  }, [{ ...EVENT, ros: EVENT.ros.map((r) => (r.id === 'b' ? { ...r, segment: step } : r)), ...extra }, theme]);
   await page.goto('?neu=1');
   await settled(page);
   // The day opens on The Day; Next step is one tap away (behind "Show places" on the upright iPad).
@@ -117,3 +117,50 @@ for (const [label, width, height] of [['phone', 390, 844], ['phone in Safari', 3
     expect(m.sideways).toBe(false);
   });
 }
+
+// THE RIGHT COLUMN ON THE DAY (owner 12/30/2026, "Add to right column"): on an iPad or wide, the column beside the question names what
+// is late and what is next today (the same run the middle column held: it is said in one column, not two). Never a bare "1 late",
+// never the step on the now card, and every row opens its step.
+const LATE = { createdAt: '2026-11-01T12:00:00Z', timeline: [
+  { id: 'l1', task: 'Press the tablecloths', leadDays: -5, done: false },
+  { id: 'l2', task: 'Order the candles', leadDays: -3, done: false },
+  { id: 'l3', task: NOW_STEP, leadDays: -2, done: false }] };
+const rail = (page) => page.locator('#neu-vp-rail');
+for (const theme of ['light', 'dark']) {
+  for (const [label, width, height] of [['iPad sideways', 1194, 834], ['iPad in a browser window', 1180, 650], ['wide', 2560, 1440]]) {
+    test(`the right column names what is late and next (${label}, ${theme})`, async ({ page }) => {
+      await boot(page, { at: '13:21:00', width, height, theme, extra: LATE });
+      const late = rail(page).locator('[data-rail-late-list] .ef-row .t');
+      for (const name of ['Press the tablecloths', 'Order the candles']) await expect(late.filter({ hasText: name })).toHaveCount(1);
+      await expect(rail(page).locator('[data-shell-run] .ef-row .t')).toHaveText(['Start the coffee', 'Cake']);
+      await expect(rail(page).getByText(NOW_STEP)).toHaveCount(0);
+      await expect(rail(page).getByText(/\d+ late/)).toHaveCount(0);
+      // Said in one column: the middle no longer lists the run.
+      await expect(board(page).locator('[data-shell-run]')).toHaveCount(1);
+      await expect(board(page).getByText('Then, today')).toHaveCount(1);
+      // The run is on the first screen however long the late list is, and the last late row can be scrolled to.
+      for (const row of await rail(page).locator('[data-shell-run] .ef-row').all()) await expect(row).toBeInViewport({ ratio: 1 });
+      const last = rail(page).locator('[data-rail-late-list] .ef-row').last();
+      await last.scrollIntoViewIfNeeded();
+      await expect(last).toBeInViewport({ ratio: 1 });
+    });
+  }
+}
+
+test('a late row in the right column opens its step', async ({ page }) => {
+  await boot(page, { at: '13:21:00', width: 1194, height: 834, extra: LATE });
+  await rail(page).locator('.ef-row', { hasText: 'Order the candles' }).click();
+  await expect(page.getByRole('dialog').filter({ hasText: 'Order the candles' }).first()).toBeVisible();
+});
+
+test('a timed row in the right column opens The Day', async ({ page }) => {
+  await boot(page, { at: '13:21:00', width: 1194, height: 834 });
+  await rail(page).locator('.ef-row', { hasText: 'Start the coffee' }).click();
+  await expect(page.locator('#card-dayof-cue')).toHaveCount(0);
+});
+
+test('a phone turned sideways has no right column, so the run stays in the middle', async ({ page }) => {
+  await boot(page, { at: '13:21:00', width: 844, height: 390, extra: LATE });
+  await expect(rail(page)).toBeHidden();
+  await expect(board(page).locator('[data-shell-run] .ef-row .t')).toHaveText(['Start the coffee', 'Cake']);
+});
