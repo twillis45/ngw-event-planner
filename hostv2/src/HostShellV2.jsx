@@ -13624,7 +13624,7 @@ export default function HostShellV2() {
     .filter((a) => a && a.level !== 'critical' && !!resolveRoute(actionRoute(event, a)) && !(!vf.isSet && asksForTheVenue(a)));
   const thenTitle = (a) => String(a.title || '').replace(/\s+—\s.*$/, '').replace(/\.+$/, '');
   // The idle line over late rows: where they are, or, for the plan's late asks (no list holds them), the first one's name.
-  const lateLine = () => {
+  const idleLateLine = () => {
     if (partsLateTo !== 'late-ask') return `${partsLate} late, in ${partsLateTo === 'decisions' ? 'Calls to make' : partsLateTo === 'late' ? 'your Calendar' : 'your checklist'}.`;
     const name = thenTitle(queueLateAsks(queue, event)[0] || {});
     return `${partsLate === 1 ? '1 late:' : `${partsLate} late. First:`} ${name}${/[?!]$/.test(name) ? '' : '.'}`;
@@ -14761,7 +14761,7 @@ export default function HostShellV2() {
                       })}
                     </div>
                   );
-                  return <p className="shell-pane-empty" data-shell-empty>{dayHero ? 'Nothing else on today’s schedule.' : (partsLate > 0 ? lateLine() : 'Nothing else is waiting.')}</p>;
+                  return <p className="shell-pane-empty" data-shell-empty>{dayHero ? 'Nothing else on today’s schedule.' : (partsLate > 0 ? idleLateLine() : 'Nothing else is waiting.')}</p>;
                 })()}
               </>)}
               {/* Event switching lives in the app-bar switcher (events sheet) —
