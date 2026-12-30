@@ -119,6 +119,25 @@ function _nextWeekdayDate(t, now) {
   return localISO(d);
 }
 
+// WHEN IT ENDS IS NOT WHEN IT STARTS (GAPS4 #1, 12/30/2026): "ends at 9pm" with no
+// other time was saved as a 9:00 PM start and went out on the invite. The words for
+// an end leave before the start is read. "3 to 7pm" is read as a range, below.
+const END_TIME = /\b(?:until|till?|(?:end|finish)(?:s|es|ing)?|(?:over|done|out|wrap(?:s|ped|ping)?(?:\s+up)?)(?=\s+(?:by|at|around|about)\b))(?:\s+(?:by|at|around|about))?\s+(?:noon|midday|midnight|\d{1,2}(?::\d{2})?(?:\s*[ap]\.?m\b\.?)?)(?![\d/:])/gi;
+// "I am hosting" is not the morning (GAPS4 #3).
+const startWords = (s) => s.replace(END_TIME, ' ').replace(/\bI\s+am\b/gi, 'I’m');
+
+// ONE PERSON'S FLIGHT IS NOT EVERYONE'S TRIP (GAPS4 #2, 12/30/2026): "at my house, my
+// aunt is flying in" told all 40 guests to book flights. One relative or friend, a
+// pair, or up to three guests; a family, "everyone" and larger numbers still count.
+const _KIN = '(?:step)?(?:aunt|auntie|uncle|mom|mother|dad|father|sister|brother|cousin|niece|nephew|son|daughter|grandma|grandmother|grandpa|grandfather|nana|husband|wife|partner|fianc[eé]e?|boss|roommate|neighbor|friend|parents|grandparents)(?:-in-law)?';
+const _ONE = `(?:(?:(?:my|our|his|her|their|a|an|one|the)\\s+)?(?:(?:best|good|old|older|oldest|younger|youngest|little|big|twin|great)\\s+)*${_KIN}(?:\\s+(?!group\\b|circle\\b|family\\b|and\\b)[\\w'’]+)?|s?he)`;
+const _FEW = '(?:one|two|three|[123]|a\\s+couple(?:\\s+of)?)\\s+(?:(?:of\\s+)?(?:my|our)\\s+)?(?:guests?|people|person|friends?|cousins?|aunts?|uncles?|sisters?|brothers?|relatives?)';
+const _COMES_IN = "(?:\\s+(?:is|are|will|be|who|has|have|to)|['’]s)*\\s+(?:(?:fly|flies|flying|flew|driv(?:e|es|ing)|coming|travell?(?:s|ing)?)\\s+(?:in|out|up|down|over)(?:\\s+from)?|travell?ing)\\b";
+const ONE_TRAVELER = new RegExp(`\\b(?:${_ONE}(?:\\s+(?:and|&)\\s+${_ONE})?|${_FEW})${_COMES_IN}`, 'gi');
+// A person by name only ("Rosa is flying in"); case matters here.
+const NAMED_TRAVELER = new RegExp(`\\b(?!(?:Every\\w*|Family|Group|Half|Most|Some|All|Crowd|People|Team|Staff|Crew|Company|Gang|Guests?|Party)\\b)[A-Z][a-z]+(?:\\s+is|['’]s)${_COMES_IN}`, 'g');
+const groupTravelWords = (s) => s.replace(ONE_TRAVELER, ' ').replace(NAMED_TRAVELER, ' ');
+
 export function parseSmartEventText(text, opts = {}) {
   const t = String(text || '');
   const now = opts.now instanceof Date && !isNaN(opts.now) ? opts.now : new Date();
@@ -1421,7 +1440,8 @@ export function parseSmartEventText(text, opts = {}) {
   // A place abroad she named ("Cancun, Mexico"): the town reader knows US towns only, so this reads the place she said
   // (lib/intlDestination) when no US place was found. Only ever what she wrote.
   const intl = (!loc && !area && !landmark) ? readIntlDestination(t) : null;
-  const travelSaid = TRAVEL_STRONG.test(t) || !!area || !!landmark || !!intl;
+  const tTravel = groupTravelWords(t);
+  const travelSaid = TRAVEL_STRONG.test(tTravel) || !!area || !!landmark || !!intl;
 
   // A bare place name after travel phrasing — "weekend trip to Asheville".
   // parseVenueLocation deliberately refuses a city with no state (a guessed
@@ -1639,7 +1659,7 @@ export function parseSmartEventText(text, opts = {}) {
   // it is a published fact about a place nobody lives. Reported as itself so
   // the chip can say what was actually heard.
   const destinationBasis = !isDestination ? null
-    : (landmark && !TRAVEL_STRONG.test(t) && !area) ? 'landmark-named'
+    : (landmark && !TRAVEL_STRONG.test(tTravel) && !area) ? 'landmark-named'
     : travelSaid ? 'travel-language'
     : lodgingSaid ? 'stay-language'
     : (homeCity ? 'place-differs-from-your-area' : 'place-named');
@@ -1655,8 +1675,8 @@ export function parseSmartEventText(text, opts = {}) {
 
   // Mode, strictly from what was said. Never inferred from distance: we hold no
   // city coordinates (usCitiesFull is names only), so any mileage would be made up.
-  const saidFly = /\bflights?\b|\b(?:fly|flies|flying|flew)\b|\bairports?\b|\blanding\b/i.test(t);
-  const saidDrive = /\bdriv(?:e|es|ing)\b|\broad\s+trip\b|\bcaravan\b|\bcarpool\b/i.test(t);
+  const saidFly = /\bflights?\b|\b(?:fly|flies|flying|flew)\b|\bairports?\b|\blanding\b/i.test(tTravel);
+  const saidDrive = /\bdriv(?:e|es|ing)\b|\broad\s+trip\b|\bcaravan\b|\bcarpool\b/i.test(tTravel);
   const travelMode = (saidFly && saidDrive) ? 'mixed' : saidFly ? 'fly' : saidDrive ? 'drive' : null;
 
   // "NIGHT" IS AN OVERNIGHT ONLY AS A DURATION (owner acceptance run, 11/5/2026).
@@ -1877,7 +1897,9 @@ export function parseSmartEventText(text, opts = {}) {
   // the BUCKET, never a clock: "afternoon", not "3:00 PM". eventWhen/startTime turn it into a
   // proposed hour later, which the host still owns. Order matters — check "late" and specific
   // words before the generic ones so "late morning" doesn't match "morning".
+  const tFull = t;
   const timeOfDay = (() => {
+    const t = startWords(tFull);
     if (/\blate night\b/i.test(t)) return 'late';
     if (/\bmorning\b|\bbrunch\b|\bam\b/i.test(t)) return 'morning';
     if (/\bafternoon\b|\bmidday\b|\bnoon\b/i.test(t)) return 'afternoon';
@@ -1907,7 +1929,6 @@ export function parseSmartEventText(text, opts = {}) {
   //   'said-with-bucket' — "afternoon at 1": the host's own bucket disambiguates.
   //   'said-hour-only'   — "at 1" alone: the NUMBER is hers, the half of the day
   //                        is a reading of it, so it is marked as the weakest.
-  const tFull = t;
   const startTimeParsed = (() => {
     // A HOUSE NUMBER IS NOT A TIME (owner's Vida run, 11/5/2026). "at 12 Sample
     // Rd" read as 12:00 PM, said-with-bucket, and reached every guest's invite.
@@ -1916,7 +1937,8 @@ export function parseSmartEventText(text, opts = {}) {
     // matched case-SENSITIVELY on purpose — that is what tells "at 7 Oak Lane"
     // (an address) from "at 7 at the lake" (a time); the time patterns below
     // stay case-insensitive. Only the time search sees the blanked copy.
-    const t = tFull.replace(/\b\d{1,5}\s+(?:[NSEW]\.?\s+)?(?:[A-Z][\w'’-]*\s+){1,3}(?:Rd|Road|St|Street|Ave|Avenue|Blvd|Boulevard|Dr|Drive|Ln|Lane|Ct|Court|Way|Pl|Place|Pkwy|Parkway|Ter|Terrace|Cir|Circle|Hwy|Highway|Trl|Trail|Loop|Row|Sq|Square|rd|road|st|street|ave|avenue|blvd|dr|drive|ln|lane|ct|court|way|pl|place)\b\.?/g, ' ');
+    const tNoStreet = tFull.replace(/\b\d{1,5}\s+(?:[NSEW]\.?\s+)?(?:[A-Z][\w'’-]*\s+){1,3}(?:Rd|Road|St|Street|Ave|Avenue|Blvd|Boulevard|Dr|Drive|Ln|Lane|Ct|Court|Way|Pl|Place|Pkwy|Parkway|Ter|Terrace|Cir|Circle|Hwy|Highway|Trl|Trail|Loop|Row|Sq|Square|rd|road|st|street|ave|avenue|blvd|dr|drive|ln|lane|ct|court|way|pl|place)\b\.?/g, ' ');
+    const t = startWords(tNoStreet);
     // "at 1", "at 1:30", "at 1pm", "1:30pm", "kickoff at 1", "doors at 6:30".
     // Anchored on a preposition/cue or an explicit meridiem so it cannot eat a
     // guest count ("for 20"), a budget ("$3,000") or a date ("Aug 2").
@@ -1954,7 +1976,7 @@ export function parseSmartEventText(text, opts = {}) {
     // the range ENDS in am/pm, so a count or an age span is never a time. The
     // start takes its own meridiem, else the end's — unless that would put it
     // after the end ("11-2pm" is 11 AM).
-    const range = t.match(/\b(\d{1,2})(?::(\d{2}))?\s*([ap])?\.?m?\.?\s*(?:-|–|—|to|until|till)\s*(\d{1,2})(?::(\d{2}))?\s*([ap])\.?m\.?\b/i);
+    const range = tNoStreet.match(/\b(\d{1,2})(?::(\d{2}))?\s*([ap])?\.?m?\.?\s*(?:-|–|—|to|until|till)\s*(\d{1,2})(?::(\d{2}))?\s*([ap])\.?m\.?\b/i);
     if (range) {
       const sh = parseInt(range[1], 10); const eh = parseInt(range[4], 10);
       const endMer = range[6].toLowerCase();

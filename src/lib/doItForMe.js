@@ -7,7 +7,7 @@
 
 import { eventClock, eventTimeLine } from './eventWhen';
 import { isSolemnEvent } from './solemn';
-import { personNeeds, hostAllergyNames, CELIAC_TAG, allergyChoicesOf, briefAllergyExtras, hostFoodNotes, BRIEF_ASK } from './dietRows';
+import { personNeeds, hostAllergyNames, hostDietNames, CELIAC_TAG, allergyChoicesOf, briefAllergyExtras, hostFoodNotes, BRIEF_ASK } from './dietRows';
 import { isCeliacWord } from './dietOptions';
 import { isVendorBooked } from './workstreams';
 import { vendorBalance } from './vendorMoney';
@@ -882,9 +882,13 @@ export function draftDietaryNote(event, profile, opts = {}) {
   const lines = [];
   // The host's own allergies (chips, counts) are needs too: a note that said "none" with a Nut allergy picked would be false.
   const hostA = hostAllergyNames(event);
-  if (withNeeds.length === 0 && hostA.length) {
+  // Her diets too (GAPS4 #4, 12/30/2026): four vegans counted, and the cook read "no special dietary needs".
+  const hostD = hostDietNames(event);
+  if (withNeeds.length === 0 && (hostA.length || hostD.length)) {
     lines.push(`Quick note for the food${coming ? ` — we’re expecting about ${coming}` : ''}.`);
-    lines.push(`Allergies to plan for: ${hostA.join(', ')}. I’ll let you know if that changes.`);
+    if (hostA.length) lines.push(`Allergies to plan for: ${hostA.join(', ')}.`);
+    if (hostD.length) lines.push(`Diets to plan for: ${hostD.join(', ')}.`);
+    lines[lines.length - 1] += ' I’ll let you know if that changes.';
   } else if (withNeeds.length === 0) {
     lines.push(`Quick note for the food${coming ? ` — we’re expecting about ${coming}` : ''}.`);
     lines.push('No special dietary needs to flag so far — I’ll let you know if that changes.');
@@ -892,6 +896,7 @@ export function draftDietaryNote(event, profile, opts = {}) {
     lines.push(`A few dietary notes for the food${coming ? ` (about ${coming} guests)` : ''}:`);
     for (const g of withNeeds) lines.push(`• ${g.name || 'A guest'}: ${g.text}`);
     if (hostA.length) lines.push(`• Allergies to plan for: ${hostA.join(', ')}`);
+    if (hostD.length) lines.push(`• Diets to plan for: ${hostD.join(', ')}`);
     lines.push('', 'Thanks so much for accommodating these!');
   }
   if (host) lines.push('', host);

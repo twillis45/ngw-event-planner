@@ -12,7 +12,7 @@
 // lib/outwardReady asks her for a real one before anything goes out.
 
 const STOP = /^(?:at|for|on|in|with|this|next|from|by|to|around|about|near|here|there|and|plus|w\/|@)$/i;
-const LEAD = /^(?:a|an|the|our|my|we're|were|we|i'm|im|i|having|hosting|throwing|planning|doing)$/i;
+const LEAD = /^(?:a|an|the|our|my|we're|were|we|i'm|im|i|am|are|having|hosting|throwing|planning|doing)$/i;
 const SMALL = /^(?:and|or|of|the|a|an|for|at|in|on|to|with|&)$/i;
 // Month and weekday words, whole or short. smartParseEvent's NOT_A_PLACE reads the two together.
 export const MONTH_WORDS = 'jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t|tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?';

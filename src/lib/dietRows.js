@@ -382,6 +382,13 @@ export const allergiesNamedBy = (event) => {
 };
 export const allergyChoicesOf = (event) => [...answerList(_fc(event).allergies), ...answerList(_fc(event).dietary).filter(isAllergyChoice)];
 /** Every diet or meal type the host ticked: the Dietary answer without its allergies. */
+/** The diets the HOST has recorded, with the count she gave: "Vegan (4)", or the name alone when only ticked. Allergies are hostAllergyNames. */
+export const hostDietNames = (event) => {
+  const host = (event && event.dietCounts && typeof event.dietCounts === 'object') ? event.dietCounts : {};
+  const allergies = hostAllergyNames(event);
+  const names = [...new Set([...Object.keys(host).filter((k) => Number(host[k]) > 0), ...dietChoicesOf(event)])].filter((k) => !allergies.includes(k));
+  return names.map((k) => (Number(host[k]) > 0 ? `${k} (${Number(host[k])})` : k));
+};
 export const dietChoicesOf = (event) => answerList(_fc(event).dietary).filter((o) => !isAllergyChoice(o));
 /**
  * The ONE dietary count every surface reads: the host's own tally wins for any

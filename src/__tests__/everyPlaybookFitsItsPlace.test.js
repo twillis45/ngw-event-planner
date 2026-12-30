@@ -248,6 +248,51 @@ const TAKES_LONGER = /a year out|most of a week|\d+ ?(wks|weeks|months) out|\bRF
 const twoDays = (type) => pb.playbookChecklist(eventAt(type, 'home', { date: '2027-01-01', createdAt: '2026-12-30T12:00:00' }), NOW).map((t) => ({ id: t.id.replace(/^pbt-e-/, ''), text: t.task }));
 const WORK = ['Board Meeting', 'Conference', 'Client Dinner', 'Team Retreat'];
 
+// ── what she says about the people, the hour and the money ──────────────────
+// Third pass (12/30/2026, GAPS4-factors.md): the place was one fact of many.
+const parse = (text) => { const made = eventFromSentence({ text, parsed: parseSmartEventText(text), said: {}, id: 'e', rsvpCode: 'r', now: NOW }); return { event: made.event || made, unused: clausesNotUsed(text) }; };
+const ENDS = { 'until 10pm': '22:00', '8pm until midnight': '00:00', 'ends at 9pm': '21:00', '3pm to 7pm': '19:00' };
+const clock24 = (t) => { const m = /^(\d{1,2}):(\d\d)\s*([AP])?/i.exec(String(t || '')); return m ? `${String((Number(m[1]) % (m[3] ? 12 : 24)) + (/p/i.test(m[3] || '') ? 12 : 0)).padStart(2, '0')}:${m[2]}` : ''; };
+// One phrase a fact. Kept means a field she can see changed, not only the name.
+const FACTS = ['8 kids', '10 toddlers', '10 teenagers', 'mostly seniors', 'no kids', 'she uses a walker', 'one guest is deaf', 'one guest is blind', 'one guest has a nut allergy', '2 vegans', 'kosher', 'halal food', 'no alcohol', 'BYOB', 'open bar', 'all day', '3 hours long', 'at 8am', 'outdoors', 'indoors', '$200 budget', 'budget is tight', 'my parents are paying', 'splitting the cost', 'cash bar', 'my sister is helping', 'hiring a caterer', 'I need a bartender', 'for myself', '3 staying overnight', 'family coming from Nigeria', 'in Miami, FL'];
+const NOT_A_FACT = ['id', 'name', 'createdFromText', 'timeline', 'createdAt', 'rsvpCode'];
+const factKept = (what, say = parse) => {
+  const plain = say(`Birthday, ${D}, 40 people`).event; const { event, unused } = say(`Birthday, ${D}, 40 people, ${what}`);
+  if (Object.keys(event).some((k) => !NOT_A_FACT.includes(k) && JSON.stringify(event[k]) !== JSON.stringify(plain[k]))) return false;
+  return unused.length ? 'dropped, and listed' : 'dropped, not listed';
+};
+const COUNTS = { 'Dinner for two': 2, 'Birthday, 20 adults and 5 kids': 25, 'Birthday, 30 adults and 10 kids': 40, 'Birthday for 12': 12, 'Birthday, 300 guests': 300 };
+
+// ── a fact on the plan has to reach a word she reads ────────────────────────
+// Words only: a quantity that scales is right, and is not what is asked here.
+const words = (e) => rowsOf(e).map((r) => `${r.on} ${r.text} ${r.note || ''} ${r.detail || ''}`).concat(['draftInvite', 'draftGuestBrief', 'draftRsvpChase', 'draftHelperBrief'].map((d) => drafts[d](e, { name: 'Sam' }).body), placeQuestionsFor(e).map((q) => q.question));
+const winter = { date: '2027-01-16', indoorOutdoor: 'outdoor', startTime: '15:00' };
+const MOVES = {
+  'she uses a walker': [{}, { accessNeeds: [{ kind: 'step-free', phrase: 'she uses a walker', source: 'host-said' }] }],
+  '8 kids': [{}, { kidsCount: 8 }],
+  'adults only': [{}, { kidsPolicy: 'adults_only' }],
+  'everyone pays in': [{}, { costSharing: { mode: 'pooled-dues', tiers: [{ label: 'Adults', amount: 40 }] } }],
+  '300 guests, not 2': [{ guestCount: 2 }, { guestCount: 300 }],
+  'outside in June': [{}, { indoorOutdoor: 'outdoor' }],
+  'outside in January, Anchorage not Miami': [{ ...winter, venueCity: 'Miami', venueState: 'FL' }, { ...winter, venueCity: 'Anchorage', venueState: 'AK' }],
+};
+const plainTown = (list) => JSON.stringify(list).replace(/Miami|Anchorage|, (FL|AK)\b/g, '');
+const COLD = /heaters?\b|(keep|stay|dress|get) (guests |everyone |people )?warm\b|warm place|blankets? (for|out)|\bsnow|cold weather|below freezing|bundle up/i;
+const wordsOf = (type, more) => words(eventAt(type, 'home', more));
+
+// ── a dry party ─────────────────────────────────────────────────────────────
+const DRY = /^(no alcohol|dry\b|zero-proof|family-friendly \/ dry|mocktails \+ soft drinks only)/i;
+const dryPick = (type) => { const d = (pb.getPlaybook(type).decisions || []).find((x) => x && x.drinksCall); const pick = d && optionsOf(d).map(String).find((o) => DRY.test(o)); return pick ? { foodChoices: { [d.id]: pick } } : null; };
+const POURED = /bartender|champagne(?! and grass)|\b(beer|wine|wines|mimosa|liquor|whites)\b(?! (vinegar|license))|signature[- ]cocktail|themed cocktail|cocktail pitcher/i;
+const dryRows = (type) => (dryPick(type) ? rowsOf(eventAt(type, 'home', dryPick(type))).filter((r) => ['step', 'day', 'buy', 'hire'].includes(r.on)) : []);
+
+// ── her own party ───────────────────────────────────────────────────────────
+const OWN = ['Birthday', 'Baby Shower', 'Bridal Shower', 'Graduation', 'Retirement Party', 'Sweet 16', 'Quinceañera', 'Housewarming', 'Engagement Party', 'Bachelorette Party', 'Vow Renewal', 'Wedding'];
+const ownWords = (type) => { const e = eventAt(type, 'home', { hostName: 'Sam', honoree: 'Sam', name: `Sam’s ${type}` }); return { invite: drafts.draftInvite(e, { name: 'Sam' }).body, 'thank-you': drafts.draftThankYou(e, { name: 'Sam' }).body }; };
+const dietNote = (diet) => drafts.draftDietaryNote(eventAt('Birthday', 'home', { dietCounts: { [diet]: 4 } }), { name: 'Sam' }).body;
+const DIETS = ['Vegetarian', 'Vegan', 'Gluten-free', 'Halal', 'Kosher', 'Nut allergy', 'Shellfish'];
+const smallHours = (type) => pb.effectiveRos(eventAt(type, 'home', { startTime: '08:00', startTimeSource: 'host' })).map((r) => ({ id: r.id.replace(/^pb-ros-e-/, ''), time: r.time || '' }));
+
 // ── the checks ──────────────────────────────────────────────────────────────
 const PLACE_WORDS = {
   'at my house': 'home', 'at a restaurant in Denver, CO': 'restaurant', 'at Coyote Grill': 'restaurant', 'at Olive Garden': 'restaurant',
@@ -322,6 +367,20 @@ const CHECKS = {
   })),
   'plan: two days out, no step that says it takes longer': (h, p, rows = twoDays) => perType((t) => rows(t).filter((r) => TAKES_LONGER.test(r.text)).map((r) => r.id)),
   'words: a work event is thanked like one': (h, p, note = drafts.draftThankYou) => collect(WORK.flatMap((t) => (note(eventAt(t, 'hall'), { name: 'Sam' }).body.toLowerCase().match(/celebrating|with love|party/g) || []).map((w) => [t, w]))),
+  'creation: an end time is not the start time': (h, p, say = parse) => perType((t) => Object.keys(ENDS).filter((end) => clock24(say(`${t}, ${D}, 40 people, ${end}`).event.startTime) === ENDS[end])),
+  'creation: "I am" is not the morning, or a name': (h, p, say = parse) => perType((t) => {
+    const { event } = say(`I am hosting a ${t} ${D} for 40 people`); const plain = say(`Hosting a ${t} ${D} for 40 people`).event;
+    return [event.timeOfDay !== plain.timeOfDay && 'read as morning', /^am\b/i.test(event.name) && 'named "Am"'];
+  }),
+  'creation: a guest flying in does not make a home party a trip': (h, p, say = parse) => perType((t) => [!TRIP_TYPES.includes(t) && say(`${t} at my house, ${D}, 40 people, my aunt is flying in`).event.isDestination === true && 'called a trip']),
+  'creation: what she said is kept': (h, p, kept = factKept) => over(FACTS, (what) => [kept(what)]),
+  'creation: the count in her words': (h, p, say = parse) => over(Object.keys(COUNTS), (what) => { const n = Number(say(`${what}, ${D}`).event.guestEstimate); return [n !== COUNTS[what] && `planned for ${n}`]; }),
+  'plan: a fact she gave reaches a word she reads': (h, p, read = wordsOf) => perType((t) => Object.keys(MOVES).filter((f) => plainTown(read(t, MOVES[f][0])) === plainTown(read(t, MOVES[f][1])))),
+  'plan: outside in January, someone says cold': (h, p, read = wordsOf) => perType((t) => [!read(t, { ...winter, venueCity: 'Anchorage', venueState: 'AK' }).some((w) => COLD.test(w)) && 'no word on the cold']),
+  'plan: a dry party has no bar': (h, p, rows = dryRows) => perType((t) => rows(t).filter((r) => POURED.test(r.text)).map((r) => `${r.on}:${r.id}`)),
+  'plan: an 8 AM party does not start its day before 5': (h, p, day = smallHours) => perType((t) => day(t).filter((r) => r.time >= '00:00' && r.time < '05:00').map((r) => r.id)),
+  'words: the cook is told the diets she recorded': (h, p, note = dietNote) => over(DIETS, (d) => [/no special dietary needs/i.test(note(d)) && 'told there are none']),
+  'words: her own party is not someone else’s': (h, p, w = ownWords) => collect(OWN.flatMap((t) => Object.entries(w(t)).filter(([, body]) => /Sam/.test(body.replace(/\n+(— )?Sam\s*$/, ''))).map(([k]) => [t, k]))),
 };
 
 // ── the known misses ────────────────────────────────────────────────────────
@@ -365,6 +424,17 @@ const CEILING = {
   'plan: packing up comes after the program': 5,
   'plan: two days out, no step that says it takes longer': 4,
   'words: a work event is thanked like one': 8,
+  'creation: an end time is not the start time': 0,
+  'creation: "I am" is not the morning, or a name': 0,
+  'creation: a guest flying in does not make a home party a trip': 0,
+  'creation: what she said is kept': 22,
+  'creation: the count in her words': 1,
+  'plan: a fact she gave reaches a word she reads': 191,
+  'plan: outside in January, someone says cold': 49,
+  'plan: a dry party has no bar': 32,
+  'plan: an 8 AM party does not start its day before 5': 68,
+  'words: the cook is told the diets she recorded': 0,
+  'words: her own party is not someone else’s': 23,
 };
 
 describe('every playbook, at every kind of place', () => {
@@ -431,12 +501,25 @@ describe('each check catches a planted fault', () => {
     'plan: packing up comes after the program': () => planWith('hall', (rows) => [{ on: 'day', id: 'planted', text: 'Tear down the tent', time: '08:00' }, ...rows]),
     'plan: two days out, no step that says it takes longer': () => [heard(), plans(), () => [{ id: 'planted', text: 'Book the band a year out' }]],
     'words: a work event is thanked like one': () => [heard(), plans(), () => ({ body: 'What a party' })],
+    'creation: an end time is not the start time': () => [heard(), plans(), () => ({ event: { startTime: '7:00 PM' } })],
+    'creation: "I am" is not the morning, or a name': () => [heard(), plans(), (x) => ({ event: { name: 'Am', timeOfDay: /^I am/.test(x) ? 'late' : '' } })],
+    'creation: a guest flying in does not make a home party a trip': () => [heard(), plans(), () => ({ event: { isDestination: true } })],
+    'creation: what she said is kept': () => [heard(), plans(), () => 'dropped, not listed'],
+    'creation: the count in her words': () => [heard(), plans(), () => ({ event: { guestEstimate: 7 } })],
+    'plan: a fact she gave reaches a word she reads': () => [heard(), plans(), () => ['the same words']],
+    'plan: a dry party has no bar': () => [heard(), plans(), () => [{ on: 'step', id: 'planted', text: 'Open the wine' }]],
+    'plan: an 8 AM party does not start its day before 5': () => [heard(), plans(), () => [{ id: 'planted', time: '03:00' }]],
+    'words: the cook is told the diets she recorded': () => [heard(), plans(), () => 'No special dietary needs to flag so far'],
+    'words: her own party is not someone else’s': () => [heard(), plans(), () => ({ invite: 'We’re celebrating Sam', 'thank-you': 'Sam’s party', recap: 'Sam’s day' })],
   };
-  // Every type already misses both halves of this one, so nothing worse can be planted: only "stale" can go red.
-  const ALL_MISS_ALREADY = ['plan: a no at the door changes something'];
+  // Every type already misses these, so nothing worse can be planted: only "stale" can go red.
+  const ALL_MISS_ALREADY = {
+    'plan: a no at the door changes something': TYPES.length * 2,
+    'plan: outside in January, someone says cold': TYPES.length,
+  };
   test('every check has a fault', () => {
-    expect([...Object.keys(FAULTS), ...ALL_MISS_ALREADY].sort()).toEqual(Object.keys(CHECKS).sort());
-    ALL_MISS_ALREADY.forEach((n) => expect(flat(KNOWN[n]).length).toBe(TYPES.length * 2));
+    expect([...Object.keys(FAULTS), ...Object.keys(ALL_MISS_ALREADY)].sort()).toEqual(Object.keys(CHECKS).sort());
+    Object.keys(ALL_MISS_ALREADY).forEach((n) => expect(flat(KNOWN[n]).length).toBe(ALL_MISS_ALREADY[n]));
   });
   test.each(Object.keys(FAULTS))('%s', (name) => {
     const [h, p, decide] = FAULTS[name]();
