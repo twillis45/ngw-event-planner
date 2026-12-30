@@ -54,7 +54,7 @@ describe('moneyFigures says which kind each figure is', () => {
 
   test('the sheet sentence and the bar print each figure by its kind', () => {
     const mf = moneyFigures(MID);
-    expect(moneyPartsLine(mf)).toMatch(/^\$510 expected: \$141\.50 spent, \$150 booked and \$\d+ still estimated\./);
-    expect(moneyBar(mf).key).toMatch(/^\$141\.50 spent · \$150 booked · \$\d+ still estimated · \$90 left$/);
+    expect(moneyPartsLine(mf)).toMatch(/^\$510 expected: \$141\.50 paid, \$150 booked but not paid and \$\d+ still estimated\./);
+    expect(moneyBar(mf).key).toMatch(/^\$141\.50 paid · \$150 booked but not paid · \$\d+ still estimated · \$90 left$/);
   });
 });

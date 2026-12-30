@@ -35,7 +35,7 @@ describe('budgetHeroCopy states', () => {
     // Owner ruling 11/22/2026 ("Expected spending"): judged on expected cost;
     // what is booked stays visible as the secondary clause.
     // Budget audit (12/5/2026, class D): one sentence whose parts add up.
-    expect(c.line).toBe('$800 expected: $800 spent.'); // rows' actual IS real spend
+    expect(c.line).toBe('$800 expected: $800 paid.'); // rows' actual IS real spend
   });
 
   test('4. near budget (inside the headroom threshold) → getting-close copy', () => {
@@ -64,7 +64,8 @@ describe('budgetHeroCopy states', () => {
       ],
     });
     expect(unpricedVendorCount(e)).toBe(1);
-    expect(budgetHeroCopy(e, 1).caveat).toBe('1 vendor is still unpriced, so this can change.');
+    // Words approved by the owner 12/26/2026 ("Use Opus wording").
+    expect(budgetHeroCopy(e, 1).caveat).toBe('1 vendor still needs a price, so this can change.');
     expect(budgetHeroCopy(ev({ totalBudget: 2000, budget: [{ id: 'r1', actual: 500 }] }), 1).caveat).toBeNull();
   });
 
@@ -89,8 +90,10 @@ describe('budgetHeroCopy states', () => {
       budgetHeroCopy(ev({ totalBudget: 2000, budget: [{ id: 'r', actual: 2500 }] }), 1),
     ];
     states.forEach(c => expect(c.title).not.toMatch(FORBIDDEN_TITLE));
-    // and estimates are never called paid
-    states.forEach(c => expect(c.title + ' ' + c.line).not.toMatch(/\bpaid\b/i));
+    // and estimates are never called paid: the one "paid" a state may print is the money really recorded on its
+    // rows ("$500 paid", the money line's word since 12/29/2026). A state with nothing recorded prints none.
+    const recorded = ['', '', '$500 paid', '$1,950 paid', '$2,500 paid'];
+    states.forEach((c, i) => expect((c.title + ' ' + c.line).replace(recorded[i], '')).not.toMatch(/\bpaid\b/i));
   });
 });
 
@@ -105,7 +108,7 @@ describe('Your money judges on expected cost', () => {
     expect(c.numbers.expected).toBeGreaterThan(1000);
     expect(c.state).toBe('over');
     expect(c.title).toMatch(/^Expected costs are \$[\d,]+ over your budget\.$/);
-    expect(c.line).toMatch(/^\$1,600 expected: \$200 spent and \$1,400 still estimated\./);
+    expect(c.line).toMatch(/^\$1,600 expected: \$200 paid and \$1,400 not booked yet\./);
   });
   test('expectedHeadroom is budget less expected, null with no budget', () => {
     expect(expectedHeadroom({ planned: 1000, expected: 1225 })).toBe(-225);

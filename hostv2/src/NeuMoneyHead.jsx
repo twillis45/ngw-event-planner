@@ -9,7 +9,7 @@ import { useState } from 'react';
 import { moneyText, moneyBar, MONEY_BAR_NOTE, headroomLabel } from '@app/lib/moneyFigures';
 import './neu-money-head.css';
 
-const TONE = { spent: 88, booked: 56, estimated: 22 };   // % of the muted ink, deep to light, like the well's bands
+const TONE = { spent: 88, booked: 56, notBooked: 38, estimated: 22 };   // % of the muted ink, deep to light, like the well's bands
 
 export default function NeuMoneyHead({ mf, lean, say, estimated, onBudget }) {
   const [open, setOpen] = useState(false);

@@ -91,7 +91,7 @@ const readMoney = async (page) => {
 };
 
 const sheetExpected = (t) => grab(t, /\$([\d,.]+) expected/);
-const sheetSpent = (t) => grab(t, /\$([\d,.]+) (?:actually )?spent/);
+const sheetSpent = (t) => grab(t, /\$([\d,.]+) paid/);
 
 for (const [w, h] of VIEWPORTS) for (const theme of ['dark', 'light']) {
   for (const key of ['mid', 'over']) {
@@ -121,9 +121,9 @@ for (const [w, h] of VIEWPORTS) for (const theme of ['dark', 'light']) {
       const total = sheet.keyParts.find((s) => /expected/.test(s));
       if (total) {
         expect.soft(grab(total, /\$([\d,.]+)/), 'C4 the bar names the expected cost').toBe(E);
-        expect.soft(part$(/spent|booked/), 'C4 spent + booked fit inside it').toBeLessThanOrEqual(E);
+        expect.soft(part$(/ paid$|booked/), 'C4 paid + booked fit inside it').toBeLessThanOrEqual(E);
       } else {
-        const sum = c2(part$(/spent/) + part$(/booked/) + part$(/estimated/));
+        const sum = c2(part$(/^\$[\d,.]+ paid$/) + part$(/booked/) + part$(/estimated/));
         // The still-estimated part is printed whole, and so is the expected
         // total it sits in: at most two roundings of 50¢ between them.
         const ests = sheet.keyParts.some((s) => /estimated/.test(s)) ? 2 : 0;
@@ -141,12 +141,16 @@ for (const [w, h] of VIEWPORTS) for (const theme of ['dark', 'light']) {
       expect.soft(grab(part.lead, /your \$([\d,.]+) budget/), 'C6 … against the budget').toBe(B);
 
       // C7 "spent" prints one value on every screen.
-      const spents = [['sheet', sheetSpent(sheet.text)], ['bar', grab(sheet.keyParts.join(' · '), /\$([\d,.]+) spent/)],
-        ['part page', grab(part.spentStep, /\$([\d,.]+)/)], ['Where you stand', grab(wys, /\$([\d,.]+) spent/)]].filter(([, v]) => v != null);
+      // The Where you stand tile must print the figure, under either word, or it drops out of the comparison unseen.
+      const wysSpent = grab(wys, /\$([\d,.]+) (?:spent|paid)/);
+      expect(wysSpent, `premise: Where you stand prints what is paid ("${wys}")`).not.toBeNull();
+      expect.soft(wys, 'Where you stand uses the money line’s word').toMatch(/\$[\d,.]+ paid\b/);
+      const spents = [['sheet', sheetSpent(sheet.text)], ['bar', grab(sheet.keyParts.join(' · '), /\$([\d,.]+) paid/)],
+        ['part page', grab(part.spentStep, /\$([\d,.]+)/)], ['Where you stand', wysSpent]].filter(([, v]) => v != null);
       expect.soft(new Set(spents.map(([, v]) => v)).size, `C7 spent: ${spents.map(([k, v]) => k + ' $' + v).join(' · ')}`).toBeLessThanOrEqual(1);
       if (key === 'mid') expect(spents.length, 'premise: spent is printed').toBeGreaterThan(1);
       // Rounded once, to the cent: the bar keeps the cents the sheet prints.
-      if (key === 'mid') expect.soft(sheet.keyParts.join(' · '), 'the bar keeps the receipt’s cents').toMatch(/\$[\d,]+\.\d\d spent/);
+      if (key === 'mid') expect.soft(sheet.keyParts.join(' · '), 'the bar keeps the receipt’s cents').toMatch(/\$[\d,]+\.\d\d paid/);
     });
   }
 

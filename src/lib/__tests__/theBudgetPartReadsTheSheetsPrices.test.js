@@ -12,8 +12,9 @@ const ev0 = { id: 'hc-budget', type: 'Birthday', date: '2026-12-20', guestEstima
 const got = {};
 ((playbookFoodPlan(ev0) || {}).list || []).forEach((i) => { got[i.id] = true; });
 const bought = { ...ev0, foodGot: got };
-const national = hostSpending(bought).committed;
-const local = hostSpending(bought, 0.6).committed;
+// The part reads EXPECTED (ruling 11/22); a tick with no price is no longer committed (12/16).
+const national = hostSpending(bought).expected;
+const local = hostSpending(bought, 0.6).expected;
 const ev = { ...bought, totalBudget: Math.round((national + local) / 2) };
 const budgetItem = (pp) => pp.items.find((i) => i.id === 'budget');
 

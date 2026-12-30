@@ -117,7 +117,7 @@ test('#20: "still unpriced" counts hired vendors only', () => {
   expect(seen).toContain('ev-x-wanda');
   const wanda = events().find((e) => e.id === 'ev-x-wanda');
   expect(unpricedVendorCount(wanda)).toBe(2);
-  expect(budgetHeroCopy(wanda).caveat).toMatch(/^2 vendors are still unpriced/);
+  expect(budgetHeroCopy(wanda).caveat).toMatch(/^2 vendors still need a price/);   // owner 12/26/2026, "Use Opus wording"
 });
 
 test('#5: no money figure is called "left to spend"', () => {

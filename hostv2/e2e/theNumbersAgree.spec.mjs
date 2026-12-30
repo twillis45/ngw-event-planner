@@ -257,13 +257,14 @@ const violationsOf = ({ screens, lit }, label) => {
   // 2. Money.
   const one = (re, what) => {
     const seen = {};
-    for (const [where, t] of every) for (const m of all(t, re)) (seen[dollars(m[1])] ||= new Set()).add(where);
+    for (const [where, t] of every) for (const m of all(t, typeof re === 'function' ? re(where) : re)) (seen[dollars(m[1])] ||= new Set()).add(where);
     const figs = Object.keys(seen);
     if (figs.length > 1) say(`${what} reads ${figs.map((f) => `$${Number(f).toLocaleString('en-US')} (${[...seen[f]].join(', ')})`).join(' and ')}`);
   };
-  // "Spoken for" is gone (budget audit, 12/5/2026): spent and booked are the
-  // words, and each prints one figure.
-  one(/(\$[\d,]+(?:\.\d\d)?) spent/g, '"spent"');
+  // "Spoken for" is gone (budget audit, 12/5/2026): paid (older screens: spent) and booked are the words, and each
+  // prints one figure, so the two words for paid are one check. A cost row's own "$52 paid · 2 prices to add" is that
+  // row's figure, not the plan's, and on People you're hiring "paid" is what the vendors have had, not the whole plan's.
+  one((where) => (where === 'People you’re hiring' ? /(\$[\d,]+(?:\.\d\d)?) spent/g : /(\$[\d,]+(?:\.\d\d)?) (?:spent|paid(?! ·))/g), '"spent" or "paid"');
   one(/(\$[\d,]+(?:\.\d\d)?) booked/g, '"booked"');
   for (const [where, t] of every) if (/spoken for, of|\$[\d,]+ spoken for/i.test(t)) say(`${where} prints "spoken for"`);
   one(/(\$[\d,]+) expected(?! over| under)/g, '"expected"');
@@ -309,7 +310,8 @@ const violationsOf = ({ screens, lit }, label) => {
   // hired count; the money caveat cannot name more unpriced vendors than that.
   // (The exact reader, hiredVendors, is pinned in
   // src/lib/__tests__/theNumbersAgreeAtTheSource.test.js.)
-  const unpriced = /(\d+) vendors? (?:are|is) still unpriced/.exec(S['Your money'] || '');
+  // Words approved by the owner 12/26/2026 ("Use Opus wording").
+  const unpriced = /(\d+) vendors? still needs? a price/.exec(S['Your money'] || '');
   const hired = /Booked so far \d+ of (\d+)/.exec(S['People you’re hiring'] || '');
   if (unpriced && hired && Number(unpriced[1]) > Number(hired[1])) {
     say(`Your money says "${unpriced[0]}" but the hiring screen counts ${hired[1]} hired`);

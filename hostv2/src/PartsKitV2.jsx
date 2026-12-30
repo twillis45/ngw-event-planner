@@ -15,11 +15,12 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useKitBox } from './GuestsKitV2.jsx';
 import PartPage, { PartRows, ChoiceQuestion, EngineBlock } from '@app/guestsKit/PartPage.jsx';
 import { useLayout } from '@app/guestsKit/layout.js';
+import { groupMoney } from '@app/lib/shoppingSpent';
 import { partPath, stepReading } from '@app/lib/partPath';
 import { NOTHING_PRICED, shortPick, engineChoice } from '@app/lib/partPaths';
 import NeuBringTokens from './NeuBringTokens.jsx';
 import NeuBoughtBar from './NeuBoughtBar.jsx';
-import { foodStepWhy, boughtMoney } from '@app/lib/foodStepWhy';
+import { foodStepWhy } from '@app/lib/foodStepWhy';
 import { noKitchenWords } from '@app/lib/stayTypes';
 import { foodPageSub } from '@app/lib/sectionDirectory';
 import { FOOD_LABEL } from '@app/lib/foodWords';
@@ -31,11 +32,11 @@ import { notedRepliesPatch } from '@app/lib/dietRows';
 import { repliesNotedReceipt } from '@app/lib/playbooks';
 import { contactHref } from './ContactLink.jsx';
 import NeuMenuCalls, { menuCallsOf, menuCallsKeyLabel, settleAllPatch, pickedCalls, tidyPick } from './NeuMenuCalls.jsx';
-import { moneyFigures, moneyBar, moneyText, headroomLabel } from '@app/lib/moneyFigures';
+import { moneyFigures, moneyBar, moneyText, headroomLabel, MONEY_LABELS } from '@app/lib/moneyFigures';
 import { sliceExtents } from '@app/lib/sliceFloor';
 import { sourcingTier } from '@app/lib/sourcing';
 import { settleChoicePatch } from '@app/lib/choiceProvenance';
-import { allInTotal, foodTotalReading, costRowIsEstimate, paidRowWords } from '@app/lib/planCosts';
+import { allInTotal, foodTotalReading, costRowIsEstimate, paidRowWords, unpricedRowWords } from '@app/lib/planCosts';
 import { foodLeadReading } from '@app/lib/tripFood';
 import { formatCurrency, formatMoney } from '@app/lib/currency';
 import { confirmVenue, venueKindsFor, venueKindQuestion } from '@app/lib/venueFor';
@@ -119,7 +120,7 @@ function FoodPage({ event, save, foodPlan, noKitchen, capacity, shop, engine: en
   // W4, W9 (canvas, ?neu=1, phone): the next step says what is true now, under the page's lead.
   const stepWhy = neuIsOn() && !noKitchen && !s.qs.length && !menuCalls
     ? foodStepWhy(path.current, s, items.map((it) => ({ item: it.item, low: it.low, high: it.high, skipped: it.skipped, got: !!got[it.id], locked: it.locked }))) : null;
-  const boughtCash = neuIsOn() ? boughtMoney(items.map((it) => ({ low: it.low, high: it.high, skipped: it.skipped, added: it.added, got: !!got[it.id], locked: it.locked, real: (event.foodReal || {})[it.id] === true }))) : null;
+  const boughtCash = neuIsOn() ? groupMoney(event, items) : null;   // the list's own count: paid is only what she typed (ruling 1, 12/16)
   // W4, W6, W9 (phone boards): the step is the page's Next-step plate, its key inside it (one lit key, so the docked key goes).
   const plate = neuIsOn() && layout === 'phone' && !noKitchen && !s.qs.length && !menuCalls && !reopen && !!path.action && ['diet', 'bring', 'list', 'bought'].includes(path.current) && pathStatus(path) !== 'done';
   // The sheet's own reading (lib/planCosts foodTotalReading): one figure, one sentence, gear on its own line.
@@ -393,7 +394,7 @@ function MoneyWell({ mf, rows, owed, a, foot = null, event = null }) {
       {/* THE WELL, OPTION Q (owner 12/10 9:41 PM): as wide as the card, the fill meets the walls and sits inside,
           greys deep at the bottom (the biggest line) and lighter as they rise, each layer named inside itself. */}
       {(() => { const wq = (
-      <div className="neu-wq" role="img" aria-label={'Your budget ' + moneyText(mf, 'planned') + '; ' + moneyText(mf, 'expected') + ' expected; ' + moneyText(mf, 'spent') + ' spent. ' + [...sorted].reverse().map((b) => b.label + ' ' + formatMoney(b.est)).join(', ')} data-money-wq>
+      <div className="neu-wq" role="img" aria-label={'Your budget ' + moneyText(mf, 'planned') + '; ' + moneyText(mf, 'expected') + ' expected; ' + moneyText(mf, 'spent') + ' ' + MONEY_LABELS.spent + '. ' + [...sorted].reverse().map((b) => b.label + ' ' + formatMoney(b.est)).join(', ')} data-money-wq>
         <div className="neu-wq-in">
           {sorted.map((b, i) => {
             const h = Math.round(heights[i] * 10) / 10;
@@ -476,7 +477,7 @@ function MoneyWell({ mf, rows, owed, a, foot = null, event = null }) {
 // function by the shell (it holds no hooks of its own), so that null reaches the plate as nothing rather than as an empty element.
 export function NeuMoneyPlateBody({ event, spend, costRows, a }) {
   const { s } = partPathFor('money', { event, spend, engine: null });
-  const mf = moneyFigures({ planned: s.budget, expected: s.expected, committed: s.committed, spent: s.spent });
+  const mf = moneyFigures({ planned: s.budget, expected: s.expected, committed: s.committed, spent: s.spent, booked: s.booked, notBooked: s.notBooked });
   const mb = moneyBar(mf);
   if (!(mb && (costRows || []).some((r) => Number(r.est) > 0))) return null;
   const sized = (() => { try { const r = sizingRange(event); return r && (r.spread || r.plannedOverRoster) ? r.label : null; } catch { return null; } })();
@@ -509,7 +510,7 @@ function MoneyPage({ event, spend, costRows, engine, a, common, hero, onBack = n
   // the sheet's bar, from moneyFigures. Its room was budget − committed, a left
   // of its own beside a headline of budget − expected, and its lead ("$142 spent
   // · $150 booked, not paid · of $600") added up to nothing on the page.
-  const mf = moneyFigures({ planned: s.budget, expected: s.expected, committed: s.committed, spent: s.spent });
+  const mf = moneyFigures({ planned: s.budget, expected: s.expected, committed: s.committed, spent: s.spent, booked: s.booked, notBooked: s.notBooked });
   const mb = moneyBar(mf);
   const bar = mb ? [...mb.segments.map((g) => [g.key, g.amount]), ['room', Math.max(0, mf.headroom)]].filter(([, n]) => n > 0) : [];
   // THE GUEST COUNT IT IS SIZED FOR (coordinator ruling 12/2/2026): the old
@@ -542,7 +543,7 @@ function MoneyPage({ event, spend, costRows, engine, a, common, hero, onBack = n
         {costRows.map((r, i) => {
           const est = costRowIsEstimate(r);
           return (<button key={'cost-' + i} className={'neu-costrow' + (est ? ' is-est' : '')} data-row={'cost-' + i} onClick={r.go || a.budget}>
-            <span className="neu-cr-t">{cap(r.label)}<small>{est ? <><i className="neu-cr-led" aria-hidden="true" />{r.fromList ? 'estimate · from your shopping list' : 'estimate'}</> : paidRowWords(r) || (r.fromList ? 'From your shopping list' : SOURCE[r.source] || '')}</small></span>
+            <span className="neu-cr-t">{cap(r.label)}<small>{est ? <><i className="neu-cr-led" aria-hidden="true" />{unpricedRowWords(r, formatMoney) || (r.fromList ? 'estimate · from your shopping list' : 'estimate')}</> : paidRowWords(r) || (r.fromList ? 'From your shopping list' : SOURCE[r.source] || '')}</small></span>
             <span className="neu-row-end"><span className="neu-cr-v">{formatMoney(r.est)}</span>{chevron}</span>
           </button>);
         })}
@@ -556,7 +557,7 @@ function MoneyPage({ event, spend, costRows, engine, a, common, hero, onBack = n
     {disagreeEl}
     {costsEl}
     {!neu && (costRows || []).length > 0 && <><h2 className="psh">Expected costs</h2>
-      <PartRows data="costs" rows={costRows.map((r, i) => ({ key: 'cost-' + i, label: cap(r.label), sub: paidRowWords(r) || (r.fromList ? 'From your shopping list' : SOURCE[r.source] || ''), val: formatMoney(r.est, { estimate: costRowIsEstimate(r) }) + (costRowIsEstimate(r) ? ' est.' : ''), go: r.go || a.budget }))} /></>}
+      <PartRows data="costs" rows={costRows.map((r, i) => ({ key: 'cost-' + i, label: cap(r.label), sub: unpricedRowWords(r, formatMoney) || paidRowWords(r) || (r.fromList ? 'From your shopping list' : SOURCE[r.source] || ''), val: formatMoney(r.est, { estimate: costRowIsEstimate(r) }) + (costRowIsEstimate(r) ? ' est.' : ''), go: r.go || a.budget }))} /></>}
     {sponsorsEl}
   </>);
   const tap = { budget: a.budget, cost: a.budget, spent: a.pay, owed: a.vendors };

@@ -5,6 +5,7 @@
 // records money going out has to move the one figure the page reads
 // (hostSpending → moneyPathState), and a step can't wear a done check beside
 // "Nothing yet". Made-up plans only.
+// Words approved by the owner 12/26/2026 ("Use Opus wording").
 import { hostSpending } from '../hostSpending';
 import { moneyPathState, MONEY_PART } from '../partPaths';
 import { partPath } from '../partPath';
@@ -58,28 +59,31 @@ describe('the shopping list', () => {
     expect(page(ev).spent).toBe(18);
   });
   // The owner's repro (12/2/2026): ticks on the list, "$80 in the cart", and
-  // Money at $0. Ruling: bought is spent; an estimate is labeled one.
-  test('a line ticked bought with no price typed is spent at its estimate, and says so', () => {
+  // Money at $0. Ruling 12/16/2026: only a price she paid is spent; a tick with
+  // none is counted as unpriced, at our estimate.
+  test('a line ticked bought with no price typed is unpriced, and says so', () => {
     const ev = { ...PLAN, foodGot: { [chips.id]: true } };
     const est = shoppingLineCost(chips);
     expect(est).toBeGreaterThan(0);
     const s = page(ev);
-    expect(s.spent).toBe(est);
-    expect(step(ev, 'spent')).toMatchObject({ val: formatCurrency(est) + ' so far', sub: 'est., from your shopping list' });
+    expect(s.spent).toBe(0);
+    expect(step(ev, 'spent')).toMatchObject({ val: '1 price to add', sub: 'about ' + formatCurrency(est) });
   });
   test('the list’s bar and Money read one sum; unticking takes it back out', () => {
-    const ticked = { ...PLAN, foodGot: { [cake.id]: true, [chips.id]: true } };
+    const priced = { foodLocked: { [cake.id]: 25, [chips.id]: 12 }, foodReal: { [cake.id]: true, [chips.id]: true } };
+    const ticked = { ...PLAN, ...priced, foodGot: { [cake.id]: true, [chips.id]: true } };
     const bar = shoppingSpent(ticked, playbookFoodPlan(ticked, { priceFactor: 1 }));
+    expect(bar.total).toBe(37);
     expect(page(ticked).spent).toBe(bar.total);
-    const one = { ...PLAN, foodGot: { [cake.id]: true, [chips.id]: false } };
-    expect(page(one).spent).toBe(shoppingLineCost(cake));
+    const one = { ...PLAN, ...priced, foodGot: { [cake.id]: true, [chips.id]: false } };
+    expect(page(one).spent).toBe(25);
     expect(page({ ...PLAN, foodGot: {} }).spent).toBe(0);
   });
-  test('a typed price replaces the estimate; part-estimated spent says how much', () => {
+  test('part priced: spent is the typed price, and the rest is counted', () => {
     const ev = { ...PLAN, foodGot: { [cake.id]: true, [chips.id]: true }, foodLocked: { [cake.id]: 25 }, foodReal: { [cake.id]: true } };
     const est = shoppingLineCost(chips);
-    expect(page(ev).spent).toBe(25 + est);
-    expect(step(ev, 'spent').sub).toBe(formatCurrency(est) + ' of it est., from your shopping list');
+    expect(page(ev).spent).toBe(25);
+    expect(step(ev, 'spent').sub).toBe('1 price to add · about ' + formatCurrency(est));
   });
 });
 
@@ -101,6 +105,7 @@ describe('expected, room left and spoken for', () => {
   const plan = playbookFoodPlan(PLAN, { priceFactor: 1 });
   const [cake] = plan.list.filter((i) => i.group !== 'Supplies');
   const ticked = { ...PLAN, foodGot: { [cake.id]: true } };
+  const bought = { ...ticked, foodLocked: { [cake.id]: 25 }, foodReal: { [cake.id]: true } };
   test('a list in use is the forecast: expected is the list’s own total, all of it est.', () => {
     const sh = shoppingSpent(ticked, playbookFoodPlan(ticked, { priceFactor: 1 }));
     const s = hostSpending(ticked, 1);
@@ -109,10 +114,10 @@ describe('expected, room left and spoken for', () => {
     expect(budgetHeroCopy(ticked, 1).state).not.toBe('waiting');
   });
   test('bought groceries are spent, not spoken for', () => {
-    const s = hostSpending(ticked, 1);
+    const s = hostSpending(bought, 1);
     expect(s.spent).toBeGreaterThan(0);
     expect(s.spokenFor).toBe(0);
-    const dj = { ...ticked, vendors: [{ id: 'dj', name: 'Sable & Sound', category: 'DJ', status: 'Contracted', cost: 200 }] };
+    const dj = { ...bought, vendors: [{ id: 'dj', name: 'Sable & Sound', category: 'DJ', status: 'Contracted', cost: 200 }] };
     expect(hostSpending(dj, 1).spokenFor).toBe(200);
   });
   test('an untouched list sized to the typical guess stays a preview', () => {
@@ -129,9 +134,9 @@ describe('expected, room left and spoken for', () => {
 test('the old sheet’s headline does not call bought groceries booked', () => {
   const plan = playbookFoodPlan(PLAN, { priceFactor: 1 });
   const [cake] = plan.list.filter((i) => i.group !== 'Supplies');
-  const c = budgetHeroCopy({ ...PLAN, totalBudget: 5000, foodGot: { [cake.id]: true } }, 1);
+  const c = budgetHeroCopy({ ...PLAN, totalBudget: 5000, foodGot: { [cake.id]: true }, foodLocked: { [cake.id]: 25 }, foodReal: { [cake.id]: true } }, 1);
   // Spent and still estimated, nothing booked (budget audit, 12/5/2026).
-  expect(c.line).toMatch(/^\$[\d,]+ expected: \$[\d,]+ spent and \$[\d,]+ still estimated\./);
+  expect(c.line).toMatch(/^\$[\d,]+ expected: \$[\d,]+ paid and \$[\d,]+ still estimated\./);
   expect(c.line).not.toMatch(/booked/);
 });
 

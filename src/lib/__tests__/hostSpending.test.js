@@ -81,16 +81,21 @@ describe('food flows into the spending source (the bug)', () => {
     expect(sp.expected).toBeGreaterThan(0);
   });
 
-  test('marking a food item GOT moves it from expected-only into spent and committed', () => {
+  // Owner ruling 12/16/2026: only a price she paid is spent, so these type one.
+  const paid = (item, price) => ({ foodGot: { [item.id]: true }, foodLocked: { [item.id]: price }, foodReal: { [item.id]: true } });
+
+  test('marking a priced food item GOT moves it from expected-only into spent and committed', () => {
     const plan = playbookFoodPlan(HOST(), { priceFactor: 1 });
     const foodItem = plan.list.find((i) => i.group !== 'Supplies' && !i.skipped && (i.low > 0 || i.high > 0));
     expect(foodItem).toBeTruthy();
     const itemCost = foodItem.locked != null ? foodItem.locked : mid(foodItem.low, foodItem.high);
 
     const before = hostSpending(HOST());
-    const after = hostSpending(HOST({ foodGot: { [foodItem.id]: true } }));
+    const after = hostSpending(HOST(paid(foodItem, itemCost)));
 
     expect(before.foodBought).toBe(0);
+    // With no price she paid, the tick spends nothing (ruling 12/16).
+    expect(hostSpending(HOST({ foodGot: { [foodItem.id]: true } })).spent).toBe(before.spent);
     expect(after.foodBought).toBe(itemCost);
     // A purchase becomes spent and committed; its forecast already counted it.
     expect(after.spent).toBe(before.spent + itemCost);
@@ -101,7 +106,7 @@ describe('food flows into the spending source (the bug)', () => {
   test('a locked $ on a got item is used instead of the range midpoint', () => {
     const plan = playbookFoodPlan(HOST(), { priceFactor: 1 });
     const foodItem = plan.list.find((i) => i.group !== 'Supplies' && !i.skipped && (i.low > 0 || i.high > 0));
-    const ev = HOST({ foodGot: { [foodItem.id]: true }, foodLocked: { [foodItem.id]: 99 } });
+    const ev = HOST(paid(foodItem, 99));
     expect(hostSpending(ev).foodBought).toBe(99);
   });
 
@@ -110,7 +115,7 @@ describe('food flows into the spending source (the bug)', () => {
     const foodItem = plan.list.find((i) => i.group !== 'Supplies' && !i.skipped && (i.low > 0 || i.high > 0));
     const itemCost = foodItem.locked != null ? foodItem.locked : mid(foodItem.low, foodItem.high);
     const ev = HOST({
-      foodGot: { [foodItem.id]: true },
+      ...paid(foodItem, itemCost),
       budget: [{ id: 'decor', category: 'Decor', budgeted: 100, actual: 40 }],
     });
     expect(hostSpending(ev).spent).toBe(40 + itemCost);

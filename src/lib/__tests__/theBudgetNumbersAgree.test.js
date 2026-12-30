@@ -93,7 +93,7 @@ describe('the bar is drawn from moneyFigures and says left = budget − expected
     expect(bar.segments.map((s) => s.key)).toEqual(['spent', 'booked', 'estimated']);
     expect(bar.segments.reduce((t, s) => t + s.amount, 0)).toBe(510);
     expect(bar.left).toBe(90);
-    expect(bar.key).toBe('$141.50 spent · $150 booked · $219 still estimated · $90 left');
+    expect(bar.key).toBe('$141.50 paid · $150 booked but not paid · $219 still estimated · $90 left');
     expect(bar.linePct).toBe(100);
   });
 
@@ -102,7 +102,7 @@ describe('the bar is drawn from moneyFigures and says left = budget − expected
     expect(bar.over).toBe(true);
     expect(bar.left).toBe(-68);
     expect(bar.linePct).toBeCloseTo((200 / 268) * 100, 5);
-    expect(bar.key).toBe('$268 expected (est.) · $0 spent · your budget $200 is the line');
+    expect(bar.key).toBe('$268 expected (est.) · $0 paid · your budget $200 is the line');
   });
 
   test('no budget, no bar', () => {
@@ -112,7 +112,7 @@ describe('the bar is drawn from moneyFigures and says left = budget − expected
 
 describe('one sentence for the parts (class D)', () => {
   test('the sheet names expected, its parts, and what is still to pay', () => {
-    expect(moneyPartsLine(moneyFigures(MID))).toBe('$510 expected: $141.50 spent, $150 booked and $219 still estimated. $369 still to pay.');
+    expect(moneyPartsLine(moneyFigures(MID))).toBe('$510 expected: $141.50 paid, $150 booked but not paid and $219 still estimated. $369 still to pay.');
   });
   test('parts that are zero are not listed', () => {
     expect(moneyPartsLine(moneyFigures({ planned: 200, expected: 268, committed: 0, spent: 0 }))).toBe('$268 expected: $268 still estimated. $268 still to pay.');

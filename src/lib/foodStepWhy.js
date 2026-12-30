@@ -24,15 +24,3 @@ export function foodStepWhy(step, s, items = []) {
   }
   return null;
 }
-
-/** W9: the money under the bought bar, by the shopping footer's rule (lib/shoppingPriceRule shoppingBar): `paid` is a bought line at her own figure (a typed or receipt amount, or a line she added); `left` is every other line, at its entered price or the middle of its range. null when no line has any price. */
-export function boughtMoney(items = []) {
-  const live = (items || []).filter((it) => it && !it.skipped);
-  const priced = live.some((it) => it.locked != null || Number(it.low) || Number(it.high));
-  if (!priced) return null;
-  const hers = (it) => !!it.got && (!!it.added || (it.locked != null && !!it.real));
-  const figure = (it) => (it.locked != null ? Number(it.locked) || 0 : it.added ? Number(it.low) || 0 : ((Number(it.low) || 0) + (Number(it.high) || 0)) / 2);
-  const paid = live.filter(hers).reduce((t, it) => t + figure(it), 0);
-  const left = live.filter((it) => !hers(it)).reduce((t, it) => t + figure(it), 0);
-  return { paid: Math.round(paid * 100) / 100, left: Math.round(left * 100) / 100 };
-}

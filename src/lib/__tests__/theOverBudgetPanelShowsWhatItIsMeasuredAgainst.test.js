@@ -8,13 +8,13 @@ import { budgetOverPanel, moneyPartLabel, moneyPartKind, openStepsNeedYou } from
 import { hostSpending } from '../hostSpending';
 import { openFoodChoices } from '../playbooks';
 
-const cat = (label, expected, extra = {}) => ({ label, source: 'estimate', expected, spent: 0, spentEstimated: 0, ...extra });
-// The owner's live figures: $224 expected, all estimate; $77 bought, all estimated.
+const cat = (label, expected, extra = {}) => ({ label, source: 'estimate', expected, spent: 0, ...extra });
+// The owner's live figures: $224 expected, all estimate; $77 of it paid.
 const LIVE = {
-  expected: 224, expectedEstimated: 224, spent: 77, spentEstimated: 77,
+  expected: 224, expectedEstimated: 224, spent: 77, committed: 77,
   categories: [
-    cat('Catering', 120, { spent: 60, spentEstimated: 60 }),
-    cat('Bar / Beverage', 40, { spent: 17, spentEstimated: 17 }),
+    cat('Catering', 120, { spent: 60 }),
+    cat('Bar / Beverage', 40, { spent: 17 }),
     cat('Supplies', 34),
     cat('Rentals', 30),
   ],
@@ -37,7 +37,7 @@ describe('when the plan is expected over the budget', () => {
     expect(p.bar.boughtPct).toBeCloseTo((77 / 224) * 100, 5);
     expect(p.bar.stillPct).toBeCloseTo(((224 - 77) / 224) * 100, 5);
     expect(p.bar.budgetPct).toBeCloseTo((200 / 224) * 100, 5);
-    expect(p.legend).toBe('$77 bought so far (est.)');
+    expect(p.legend).toBe('$77 paid so far');
   });
 
   test('the parts are hostSpending’s own, in host words, biggest first', () => {
@@ -52,25 +52,25 @@ describe('when the plan is expected over the budget', () => {
 });
 
 test('never invents a part: a part with nothing expected is not shown', () => {
-  const p = budgetOverPanel({ planned: 100, spend: { expected: 150, expectedEstimated: 0, spent: 0, spentEstimated: 0,
+  const p = budgetOverPanel({ planned: 100, spend: { expected: 150, expectedEstimated: 0, spent: 0,
     categories: [cat('Rentals', 150), cat('Supplies', 0, { spent: 0 })] } });
   expect(p.parts.map((x) => x.label)).toEqual(['Rentals']);
 });
 
 test('with no list part carrying expected cost, Change the budget is the main action', () => {
-  const p = budgetOverPanel({ planned: 500, spend: { expected: 900, expectedEstimated: 0, spent: 300, spentEstimated: 0,
-    categories: [{ label: 'DJ', source: 'vendor', expected: 900, spent: 300, spentEstimated: 0 }] } });
+  const p = budgetOverPanel({ planned: 500, spend: { expected: 900, expectedEstimated: 0, spent: 300,
+    categories: [{ label: 'DJ', source: 'vendor', expected: 900, spent: 300 }] } });
   expect(p.trimMain).toBe(false);
   expect(p.parts).toEqual([expect.objectContaining({ label: 'DJ', amount: 900, onList: false, kind: 'vendors' })]);
   // Nothing estimated: no est. mark anywhere.
   expect(p.sentence).toBe('The plan is expected to cost $900. Your budget is $500.');
-  expect(p.legend).toBe('$300 bought so far');
+  expect(p.legend).toBe('$300 paid so far');
 });
 
 test('a partly estimated figure says how much of it is an estimate', () => {
-  const p = budgetOverPanel({ planned: 200, spend: { ...LIVE, expectedEstimated: 150, spentEstimated: 20 } });
+  const p = budgetOverPanel({ planned: 200, spend: { ...LIVE, expectedEstimated: 150 } });
   expect(p.sentence).toBe('The plan is expected to cost $224 ($150 est.). Your budget is $200.');
-  expect(p.legend).toBe('$77 bought so far ($20 est.)');
+  expect(p.legend).toBe('$77 paid so far');
 });
 
 test('no panel when the plan is inside the budget, at it, or when no budget is set', () => {
@@ -124,18 +124,19 @@ describe('the open steps, named (replaces "dated work needs you now")', () => {
 
 describe('the plain sentence and the estimated parts (owner 12/11: "unclear — $ not shown")', () => {
   const MIXED = {
-    expected: 952, expectedEstimated: 160, spent: 0, spentEstimated: 0,
+    expected: 952, expectedEstimated: 160, spent: 0, committed: 792,
     categories: [
       { label: 'Pitmaster / BBQ caterer', source: 'vendor', expected: 792, spent: 0 },
       cat('Catering', 160),
     ],
   };
   const p = budgetOverPanel({ planned: 400, spend: MIXED });
-  test('says how much of the total is an estimate, in words', () => {
-    expect(p.plain).toBe('Your plan adds up to $952 — $160 of that is estimated. Your budget is $400.');
+  // Words approved by the owner 12/26/2026 ("Use Opus wording").
+  test('says what is booked and what is still estimated, in words', () => {
+    expect(p.plain).toBe('Your plan adds up to $952: $792 booked but not paid, $160 still estimated. Your budget is $400.');
   });
-  test('all estimate says so', () => {
-    expect(budgetOverPanel({ planned: 200, spend: LIVE }).plain).toBe('Your plan adds up to $224, all of it estimated. Your budget is $200.');
+  test('all estimated says so', () => {
+    expect(budgetOverPanel({ planned: 200, spend: { ...LIVE, spent: 0, committed: 0 } }).plain).toBe('Your plan adds up to $224, all of it estimated. Your budget is $200.');
   });
   test('each part says whether its figure is estimated', () => {
     expect(p.parts.map((x) => [x.label, x.amount, x.estimated])).toEqual([['Pitmaster / BBQ caterer', 792, false], ['Food', 160, true]]);
