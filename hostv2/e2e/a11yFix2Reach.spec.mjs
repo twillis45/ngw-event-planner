@@ -76,10 +76,11 @@ for (const vp of [{ width: 390, height: 844 }, { width: 320, height: 568 }, { wi
 // THE HOUR LABELS STAY ON THE PLATE, at every turn of the ring (owner 12/27/2026: "12p" was cut at the left at 195). The ring turns, so each
 // moment's turn is read in turn (a tap on the face moves on one). The preview day and the live day, whose ring sits still on the moment that is on.
 // Each size with the dial's own width on the preview and the live day: the numbers are never made room for by shrinking the dial (owner
-// 12/27/2026). A CENSUS, measured on c735bb971 (before the numbers were drawn in); it changes only when the dial's size is changed on purpose.
-const LABEL_SIZES = [[1440, 900, 300, 380], [1180, 820, 300, 330], [1024, 768, 300, 226], [932, 430, 300, 360], [844, 390, 300, 360], [820, 1180, 300, 360],
-  [812, 375, 300, 360], [740, 360, 300, 300], [667, 375, 300, 300], [600, 960, 300, 300], [568, 320, 300, 300], [390, 844, 300, 300], [360, 780, 281, 281],
-  [320, 568, 250, 250], [280, 653, 218, 218], [240, 520, 187, 187], [195, 422, 152, 152]];
+// 12/27/2026). A CENSUS; it changes only when the dial's size is changed on purpose. Preview sizes: measured on c735bb971. Live sizes: the owner's
+// middle dial (approved 12/30/2026; 1024 is the 12/26 stage's dialMid in its column). 0 = no dial is drawn (a small phone on its side).
+const LABEL_SIZES = [[1440, 900, 300, 380], [1180, 820, 300, 330], [1024, 768, 300, 303], [932, 430, 300, 150], [844, 390, 300, 150], [820, 1180, 300, 360],
+  [812, 375, 300, 150], [740, 360, 300, 0], [667, 375, 300, 0], [600, 960, 300, 224], [568, 320, 300, 0], [390, 844, 300, 224], [360, 780, 281, 180],
+  [320, 568, 250, 148], [280, 653, 218, 218], [240, 520, 187, 187], [195, 422, 152, 152]];
 for (const vp of LABEL_SIZES.map(([width, height, preview, live]) => ({ width, height, preview, live }))) {
   for (const [day, at] of [['preview', '2026-12-01T10:00:00'], ['live', TODAY + 'T15:41:00']]) {
     test('every dial hour label stays inside the plate at every turn, ' + day + ' day, at ' + vp.width, async ({ page }) => {
@@ -88,6 +89,13 @@ for (const vp of LABEL_SIZES.map(([width, height, preview, live]) => ({ width, h
       const go = page.locator('[data-neu-calm-go]'); if (await go.count()) await go.first().click();
       await goToStage(page, 'The Day');
       await expect(page.locator('[data-neu-dial]')).toBeVisible({ timeout: 15_000 });
+      if (!vp[day]) {   // no face, no bead, no hour number is drawn; the moment's name and its turn keys are
+        await expect(page.locator('.neu-dial')).toBeHidden();
+        expect(await page.locator('.neu-dial *').evaluateAll((els) => els.filter((e) => e.getClientRects().length).length), 'nothing of the dial is drawn').toBe(0);
+        await expect(page.locator('[data-neu-dial-name]')).toBeVisible();
+        for (const name of ['Earlier', 'Later']) await expect(page.getByRole('button', { name, exact: true })).toBeVisible();
+        return;
+      }
       await page.locator('.neu-dial').evaluate((n) => n.scrollIntoView({ block: 'center' }));
       await page.waitForTimeout(600);
       const bad = [];

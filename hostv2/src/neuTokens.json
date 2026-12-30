@@ -417,7 +417,7 @@
     "dialTickW": 28,
     "dialTickTight": -0.4,
     "dialMid": 330,
-    "dialUp": 360, "dialPhone": 180,
+    "dialUp": 360, "$dialPhone": "The live dial on a phone (owner 12/30/2026, the middle dial). Upright: the screen's height less dialPhoneRest (what the rest of the first screen takes), never under dialPhone nor over dialPhoneMax. dialSide: the dial on a phone on its side.", "dialPhone": 180, "dialPhoneMax": 224, "dialPhoneRest": 620, "dialSide": 150,
     "ctaWide": 380,
     "aside": 380,
     "track": 12,

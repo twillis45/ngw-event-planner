@@ -234,10 +234,11 @@
 /* THE HEAD IS ONE LINE: the date, Stand it up, the clock. */
 [data-neu] .neu-vp-top{ display:flex; align-items:center; gap:var(--neu-sp-gap); }
 [data-neu] .neu-vp-top .eyebrow{ flex:1 1 0; min-width:0; margin:0; font-size:var(--neu-ty-sub); font-weight:400; color:var(--neu-c-muted); }
-[data-neu] .neu-vp-top .clock{ margin:0; font-size:var(--neu-ty-readout); font-weight:600; letter-spacing:0; line-height:1.15; white-space:nowrap; color:var(--neu-c-ink); }
+[data-neu] .neu-vp-top .clock{ margin:0; font-size:var(--neu-ty-readout); font-variant-numeric:tabular-nums; font-weight:600; letter-spacing:0; line-height:1.15; white-space:nowrap; color:var(--neu-c-ink); }
 [data-neu] .neu-live-now, [data-neu] .neu-live-side{ display:flex; flex-direction:column; gap:var(--neu-sp-gap); min-width:0; }
 /* (inside a width query: this file is also imported by NeuDayDrafts, so it lands after neu-vp-day.css) */
 @media (max-width:767.98px){
+  [data-neu] .neu-vp-top{ align-items:baseline; }
   [data-neu] .neu-live, [data-neu] .neu-live-side{ gap:var(--neu-sp-gapTight); }
   [data-neu] .neu-live-side .neu-live-row{ padding-block:var(--neu-sp-gapRow); }
   [data-neu] .neu-live-side .neu-live-at{ width:auto; }
@@ -248,7 +249,8 @@
 /* THE SMALL FACE, from a 320px screen. Zoomed narrower than that the keys took the face's own width (71px at 195, its words cut): there the face keeps the
    whole width and the keys stand under it, as on the preview (12/29/2026). */
 @media (min-width:320px) and (max-width:767.98px){
-  [data-neu] .neu-live-now .neu-dial{ width:min(var(--neu-sz-dialPhone), 100%); }
+  /* as big as the screen's height leaves (owner 12/30/2026: the middle dial) */
+  [data-neu] .neu-live-now .neu-dial{ width:min(clamp(var(--neu-sz-dialPhone), calc(100svh - var(--neu-sz-dialPhoneRest)), var(--neu-sz-dialPhoneMax)), 100%); }
   /* THE FIRST SCREEN HOLDS IT ALL (390x844): the turn keys stand beside the face, not on a row of their own, and the rows are close. */
   [data-neu][data-neu] .neu-live-now .neu-dial-wrap{ display:grid; position:relative; grid-template-columns:var(--neu-sz-tap) minmax(0, 1fr) var(--neu-sz-tap); align-items:center; justify-items:center; row-gap:var(--neu-sp-gapTight); column-gap:0; }
   [data-neu] .neu-live-now .neu-dial{ grid-area:1 / 2; }
@@ -256,22 +258,31 @@
   [data-neu] .neu-live-now .neu-dial-turn{ display:contents; }
   [data-neu] .neu-live-now .neu-dial-turn > button:first-child{ grid-area:1 / 1; }
   [data-neu] .neu-live-now .neu-dial-turn > button:last-child{ grid-area:1 / 3; }
+  /* the keys stand at the dial's lower corners, clear of the hour numbers round the face */
+  [data-neu] .neu-live-now .neu-dial-turn > button{ align-self:end; }
   /* the count is heard, not drawn; at either end the line says why a key is off, and that stays in view */
   [data-neu] .neu-live-now .neu-dial-hint{ text-align:center; }
   [data-neu] .neu-live-now .neu-dial-hint:not([role="note"]){ position:absolute; left:0; bottom:0; width:1px; height:1px; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
   /* the smaller face: the name of who runs it keeps the width its initials took */
   [data-neu] .neu-live-now .neu-dial-av{ display:none; }
 }
-/* a narrow column (a small phone, a phone on its side beside the sidebar): the keys stand in the lower corners, clear of the hour numbers round the face */
+/* a narrow column (a small phone, a phone on its side beside the sidebar): the face leaves the corner keys their room */
 @media (min-width:320px) and (max-width:389.98px), (max-width:767.98px) and (orientation:landscape){
-  [data-neu] .neu-live-now .neu-dial-turn > button{ align-self:end; }
   [data-neu] .neu-live-now .neu-dial{ max-width:calc(100% - var(--neu-sp-pad)); }
+}
+/* a small phone on its side has no height for a face: the name stands between the turn keys (owner 12/30/2026) */
+@media (min-width:320px) and (max-width:767.98px) and (orientation:landscape) and (max-height:500px){
+  [data-neu][data-neu] .neu-live-now .neu-dial{ display:none; }
+  [data-neu][data-neu] .neu-live-now .neu-dial-name{ grid-area:1 / 2; }
+  [data-neu][data-neu] .neu-live-now .neu-dial-turn > button{ align-self:center; }
 }
 /* the hour numbers stand outside the ring: the name starts under them, never through them */
 [data-neu] .neu-live-now .neu-dial-wrap{ gap:var(--neu-sp-gapTight); }
 [data-neu] .neu-live-now .neu-dial{ margin-bottom:var(--neu-sp-pad); }
 [data-neu][data-neu][data-neu] .neu-live-now .neu-dial-well :is(.neu-dial-who, .neu-dial-who-t){ white-space:normal; overflow:visible; text-overflow:clip; max-width:100%; text-align:center; }
 [data-neu] .neu-live-side .neu-live-row{ min-height:var(--neu-sz-tapMin); }
+/* "Back to now" in the head adds no height, so turning the dial pushes nothing under the places bar (12/30/2026) */
+[data-neu][data-neu] .neu-vp-top .neu-live-back{ flex:none; align-self:flex-end; min-height:var(--neu-sz-tapMin); margin:calc(var(--neu-sp-gapKey) - var(--neu-sz-tapMin)) 0 calc(-1 * var(--neu-sp-gapKey)); }
 [data-neu][data-neu] .neu-live-side .neu-live-av{ color:var(--neu-c-ink); }   /* initials this small: the second ink measured 4.38 in light */
 [data-neu] .neu-dial-name{ display:flex; flex-direction:column; gap:var(--neu-sp-gapRow); align-self:stretch; margin:0; text-align:center; text-wrap:balance; }
 [data-neu][data-neu][data-neu] .neu-dial-name .neu-dial-t{ display:block; overflow:visible; -webkit-line-clamp:unset; line-clamp:unset; font-size:var(--neu-ty-ask); font-weight:600; line-height:1.25; color:var(--neu-c-ink); }

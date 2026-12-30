@@ -66,6 +66,8 @@ export default function DayPage(props) {
   // From 768px up the dial's own beads and its Earlier / Later row step aside (the beads were 5px marks, not controls): the
   // key and "The whole day" move the day.
   const stageWide = useMatch('(min-width:768px)');
+  // A PHONE, upright or on its side (owner 12/30/2026): the short date, "in N min" under a row's time, "Back to now" in the head.
+  const phoneDay = useMatch('(max-width:767.98px), (orientation:landscape) and (max-height:500px)');
   // THE LIVE DAY IS THE DIAL (canvas TD5; owner 12/9 9:26 PM "Yes … canvas parity in preview"): behind ?neu=1,
   // once the doors are open and a moment is on, the dial leads with the moment inside it, one lit Done key under
   // it and the next two moments; the rest of the day (the full list, the crew, If something goes wrong) folds
@@ -573,7 +575,7 @@ export default function DayPage(props) {
     // BEHIND (canvas TD6): a row whose time has passed says by how much, and a moment coming within the hour says when.
     // From the clock and the run of show, nothing else. No day-wide "behind" count (owner 12/26/2026).
     const minsTo = (c) => { const m = c && c.time ? cueMins(c.time) : null; return m == null || Number.isNaN(m) ? null : m - nowMin; };
-    const rowSub = (c) => { const d = minsTo(c); if (d == null) return null; if (d < 0) return { late: true, t: 'Behind · ' + (-d >= 60 ? Math.floor(-d / 60) + ' hr ' + (-d % 60) + ' min' : -d + ' min') }; if (d <= 60) return { late: false, t: 'Next · in ' + d + ' min' }; return null; };
+    const rowSub = (c) => { const d = minsTo(c); if (d == null) return null; if (d < 0) return { late: true, t: 'Behind · ' + (-d >= 60 ? Math.floor(-d / 60) + ' hr ' + (-d % 60) + ' min' : -d + ' min') }; if (d <= 60) return { late: false, t: 'Next · in ' + d + ' min', brief: 'in ' + d + ' min' }; return null; };
     const ids = ros.filter(Boolean).map((r) => r.id).filter(Boolean);
     const doneN = ids.filter((id) => (event.rosDone || {})[id]).length;
     const ini = (w) => String(w || '').trim().split(/\s+/).filter(Boolean).slice(0, 2).map((x) => x[0]).join('').toUpperCase();
@@ -588,16 +590,20 @@ export default function DayPage(props) {
               <p className="neu-vp-enter" data-neu-vp-enter aria-hidden="true"><kbd><Glyph name="enter" size={13} /></kbd> marks it done</p>
             </div>
           </NeuDayDial>
-          {shown !== nowIdx && <button type="button" className="neu-key neu-live-back" data-neu-live-back onClick={() => setLiveIdx(null)}>Back to now</button>}
+          {!phoneDay && backToNowEl()}
         </div>
         <div className="neu-live-side" data-neu-live-side>
-          {cuesAfterNow.slice(0, 2).map((c, i) => (
-            <div className="neu-live-row" key={c.id || i} data-neu-live-next>
-              <span className="neu-live-at">{c.time ? fmt12h(c.time) : ''}</span>
-              <span className="neu-live-what">{c.segment}{(() => { const sub = rowSub(c); return sub ? <small className={'neu-live-sub' + (sub.late ? ' is-late' : '')}>{sub.t}</small> : null; })()}</span>
-              {c.owner && !/^(you|host|me)$/i.test(String(c.owner).trim()) && <i className="neu-live-av" aria-label={String(c.owner)}>{ini(c.owner)}</i>}
-            </div>
-          ))}
+          {cuesAfterNow.slice(0, 2).map((c, i) => {
+            const sub = rowSub(c);
+            const subEl = sub ? <small className={'neu-live-sub' + (sub.late ? ' is-late' : '')}>{(phoneDay && sub.brief) || sub.t}</small> : null;
+            return (
+              <div className="neu-live-row" key={c.id || i} data-neu-live-next>
+                <span className="neu-live-at">{c.time ? fmt12h(c.time) : ''}{phoneDay && subEl}</span>
+                <span className="neu-live-what">{c.segment}{!phoneDay && subEl}</span>
+                {c.owner && !/^(you|host|me)$/i.test(String(c.owner).trim()) && <i className="neu-live-av" aria-label={String(c.owner)}>{ini(c.owner)}</i>}
+              </div>
+            );
+          })}
           <button type="button" className="neu-key neu-live-whole" data-neu-day-whole aria-haspopup="dialog" aria-expanded={neuWhole} onClick={() => setNeuWhole(true)}>
             <span className="neu-live-whole-t">The whole day</span>
             <span className="neu-live-whole-n" data-neu-live-count>{doneN} of {ids.length} done</span>
@@ -612,6 +618,8 @@ export default function DayPage(props) {
       </div>
     );
   };
+  // Drawn while the dial is turned away from the moment that is on: in the head on a phone, under the dial elsewhere.
+  const backToNowEl = () => (liveIdx != null && liveIdx !== neuNowIdx() ? <button type="button" className="neu-key neu-live-back" data-neu-live-back onClick={() => setLiveIdx(null)}>Back to now</button> : null);
   // THE WHOLE DAY, in the one sheet recipe (More for today's): a tap on a moment turns the dial to it.
   const neuWholeSheetEl = () => {
     const nowIdx = neuNowIdx();
@@ -771,6 +779,8 @@ export default function DayPage(props) {
                     {' · '}{new Date(event.date + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}
                   </div>
                 );
+                // on a phone the live head is one line: the short date and the clock
+                const shortDateEl = <div className="eyebrow">{new Date(event.date + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}</div>;
                 /* The REAL wall-clock — ticks every 30s; the day tells the host
                    where it is, the host never hunts for their place. */
                 const clockText = (() => { const h = Math.floor(nowMin / 60); const m = nowMin % 60; return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h >= 12 ? 'PM' : 'AM'}`; })();
@@ -783,7 +793,8 @@ export default function DayPage(props) {
                   <div className="neu-vp-stage" data-neu-vp-stage>
                     <div className="neu-vp-main">
                       <div className="neu-vp-top" data-neu-vp-top>
-                        {eyebrowEl}
+                        {phoneDay ? shortDateEl : eyebrowEl}
+                        {phoneDay && backToNowEl()}
                         <button type="button" className="neu-key neu-vp-stand" data-neu-stand-up onClick={() => setBoard(true)}><Glyph name="board" size={15} />Stand it up</button>
                         {clockEl}
                       </div>
@@ -814,7 +825,7 @@ export default function DayPage(props) {
                     const at = ros.findIndex((r) => r && (r === nowCue || (nowCue.id && r.id === nowCue.id)));
                     setLiveIdx(at >= 0 ? at : null);
                     setMorningOpen(true);
-                    requestAnimationFrame(() => requestAnimationFrame(() => { const el = document.querySelector('[data-neu-dial]'); if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }));
+                    requestAnimationFrame(() => requestAnimationFrame(() => { const w = document.querySelector('[data-neu-dial]'); const el = w && (w.getClientRects().length ? w : w.querySelector('.neu-dial')); if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }));
                   }}
                   moreOpen={neuMore}
                   onMore={() => setNeuMore((v) => !v)}

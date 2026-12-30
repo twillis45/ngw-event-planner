@@ -49,16 +49,22 @@
 
 /* A short screen on its side (a phone turned over): the name and the key are on the first screen, the face and the rest beside and under them. */
 @media (min-width:768px) and (orientation:landscape) and (max-height:500px){
-  [data-neu] .neu-vp-main .neu-live{ column-gap:var(--neu-sp-gap); }
-  [data-neu] .neu-vp-main .neu-live-side{ align-self:start; }
-  /* a narrow column: the time and the owner on one line, the moment's words across under them */
-  [data-neu] .neu-vp-main .neu-live-row{ flex-wrap:wrap; justify-content:space-between; }
-  [data-neu] .neu-vp-main .neu-live-what{ order:1; flex-basis:100%; }
+  /* a whole small dial on the left; the name, the key, "The whole day" and the next two beside it (owner 12/30/2026) */
+  [data-neu] .neu-vp-main .neu-live{ grid-template-columns:auto minmax(0, 1fr); grid-template-areas:none; grid-template-rows:auto auto 1fr; column-gap:var(--neu-sp-gap); }
+  [data-neu] .neu-vp-main :is(.neu-live-now, .neu-dial-wrap){ display:contents; }
+  [data-neu][data-neu] .neu-vp-main .neu-dial{ grid-column:1; grid-row:1 / -1; align-self:start; width:var(--neu-sz-dialSide); margin:var(--neu-sz-dialTickOut); }
+  [data-neu] .neu-vp-main .neu-dial-name{ grid-column:2; grid-row:1; }
+  [data-neu] .neu-vp-main .neu-live-foot{ grid-column:2; grid-row:2; }
+  [data-neu] .neu-vp-main .neu-live-side{ grid-area:auto; grid-column:2; grid-row:3; align-self:start; }
+  [data-neu] .neu-vp-main .neu-live-whole{ order:-1; }
+  [data-neu] .neu-vp-main .neu-live-row{ column-gap:var(--neu-sp-gapTight); }
+  [data-neu] .neu-vp-main .neu-live-at{ width:auto; }
+  [data-neu][data-neu][data-neu] .neu-vp-main .neu-dial-name .neu-dial-t{ font-size:var(--neu-ty-ask); }
+  /* the face this small says what and when; who runs each moment is on the rows */
+  [data-neu][data-neu][data-neu] .neu-vp-main .neu-dial-well .neu-dial-who{ display:none; }
   /* the confirmation has its own strip under the board, so it lies on neither the key, the face nor the next two */
   [data-neu]:has([data-neu-live-day]):has(> .toast) > .app{ height:auto !important; margin-bottom:calc(var(--neu-sz-tap) + var(--neu-sp-pad) + var(--neu-sp-gapTight)) !important; }
   [data-neu][data-neu]:has([data-neu-live-day]) > .toast{ flex-direction:row; align-items:center; right:var(--neu-sp-gapTight); bottom:var(--neu-sp-gapTight); max-width:var(--neu-sz-measure); }
-  [data-neu] .neu-vp-main .neu-dial-name{ order:-2; }
-  [data-neu] .neu-vp-main .neu-live-foot{ order:-1; }
   [data-neu] .neu-vp-main .neu-vp-enter{ display:none; }
 }
 /* From 768px the confirmation goes to the corner, so it never lies on the key (UX_12; the desktop toast recipe). */

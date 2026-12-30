@@ -48,11 +48,12 @@ for (const vp of SIZES) {
     const side = await box(page.locator('[data-neu-live-side]')); const now = await box(page.locator('[data-neu-live-now]'));
     if (vp.side === 'beside') expect(side.x, 'beside the moment').toBeGreaterThanOrEqual(now.r);
     else if (vp.side === 'under') expect(side.y, 'under the moment').toBeGreaterThanOrEqual(now.b);
-    else expect(side.x, 'a short screen: the next two beside the face').toBeGreaterThanOrEqual(now.r);
+    // a short screen: the moment's column is laid out by its parts (no box of its own), so the face is what they stand beside
+    else expect(side.x, 'a short screen: the next two beside the face').toBeGreaterThanOrEqual((await box(page.locator('[data-neu-live-day] .neu-dial'))).r);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'nothing runs off the side').toBe(true);
     // the hour numbers round the face stop short of the name
     const nm = await box(page.locator('[data-neu-dial-name]'));
-    const nearest = await page.locator('[data-neu-live-day] .neu-dial-tick b').evaluateAll((els, n) => Math.min(...els.filter((e) => e.textContent).map((e) => { const r = e.getBoundingClientRect(); return Math.max(n.y - r.bottom, r.top - n.b); })), nm);
+    const nearest = await page.locator('[data-neu-live-day] .neu-dial-tick b').evaluateAll((els, n) => Math.min(...els.filter((e) => e.textContent).map((e) => { const r = e.getBoundingClientRect(); return Math.max(n.y - r.bottom, r.top - n.b, n.x - r.right, r.left - n.r); })), nm);
     expect.soft(nearest, 'air between the hour numbers and the name').toBeGreaterThanOrEqual(TOK.space.gapTight);
     // a next moment is read across, never stacked a word to a line
     expect.soft(await page.locator('[data-neu-live-next]').evaluateAll((els) => els.filter((e) => e.querySelector('.neu-live-what').getBoundingClientRect().width < e.getBoundingClientRect().width / 2).length), 'the name has at least half its row').toBe(0);
@@ -116,8 +117,8 @@ for (const [width, height] of [[820, 1180], [1024, 1366], [1032, 1376]]) test('t
   expect(await cut(page.locator('.neu-vp-top .eyebrow')), 'the date is whole').toEqual([]);
 });
 
-// The hour numbers go round the face and the turn keys stand beside it: no number is drawn over a key at any turn, and the face is never squeezed by the keys (12/29/2026).
-for (const [width, height] of [[390, 844], [375, 667], [360, 780], [320, 568], [667, 375], [240, 520], [195, 422]]) test('the hour numbers clear the turn keys, ' + width + 'x' + height, async ({ page }) => {
+// (667x375 draws no face since 12/30/2026: theLiveDayDialIsTheMiddleSize holds it.) The hour numbers go round the face and the turn keys stand beside it: no number is drawn over a key at any turn, and the face is never squeezed by the keys (12/29/2026).
+for (const [width, height] of [[390, 844], [375, 667], [360, 780], [320, 568], [240, 520], [195, 422]]) test('the hour numbers clear the turn keys, ' + width + 'x' + height, async ({ page }) => {
   await bootDay(page, { width, height });
   const go = page.locator('[data-neu-calm-go]'); if (await go.count()) await go.first().click();
   await goToStage(page, 'The Day');
