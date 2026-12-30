@@ -59,7 +59,7 @@ export const CRAB_SERVING_GUIDE = Object.freeze({
     harbourHouse: 'Harbour House Crabs — https://www.ilovecrabs.com/faq/about-maryland-blue-crabs/crabfest-quantity',
     lintons: "Linton's Seafood — https://www.lintonseafood.com/jumbo-blue-crabs-bushel-maryland-steamed.html",
     marylandDNR: 'Maryland DNR crab measures conversion — https://dnr.maryland.gov/fisheries/documents/crab_measures_conversion-chart.pdf',
-    captainWhites: "Captain White's Seafood — https://captainwhitesseafood.com/products/male-blue-crabs (observed 2026-07-14)",
+    captainWhites: "Captain White's Seafood — https://captainwhitesseafood.com/pages/location-and-hours (opened 2026-12-30). The product page read 2026-07-14, the source of the 2–4 crabs figure, is gone (404 on 2026-12-30).",
   }),
 
   // ── The DMV vendors a DC host would actually call, researched 2026-07-14 ──────
@@ -67,7 +67,8 @@ export const CRAB_SERVING_GUIDE = Object.freeze({
   // nothing at all — which is itself the honest thing to tell a host.
   dmvVendors: Object.freeze({
     captainWhites: Object.freeze({
-      // Their own product pages, verbatim: "For adults 2-4 crabs per person is recommended."
+      // Their own product page, verbatim, read 7/14/2026 and gone by 12/30/2026:
+      // "For adults 2-4 crabs per person is recommended." No other page of theirs says it.
       perPerson: [2, 4], tier: 'cited',
       // The correction that matters: this playbook told hosts Captain White's was at the
       // Maine Ave Fish Market. It LEFT in November 2021 (Washingtonian 2021-11-04; DCist

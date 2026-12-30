@@ -113,11 +113,14 @@ export const COST_SOURCES = {
     fetched: '2026-11-25',
     claim: 'A 12-pack of soda runs $3.00-6.50 (average $4.50), which is $0.25-0.60 per can with an average of $0.38. Store brand $2.50-5.00; craft or specialty $6.00-14.00. By region: urban $4.50-6.50, suburban $3.50-5.50, rural $3.00-5.00; Northeast and South run $5.50-7.00 while the Midwest and West Coast sit at $3.50-5.50 on discount-chain competition. Promotions cut 10-25%.',
   },
+  // Was a LatestCost page that returns 404 (checked 12/30/2026). Replaced by
+  // store pages opened that day; the premium-brand figures it gave are gone.
   'bottledwater-case-2026': {
-    org: 'LatestCost pack-of-water pricing and 2026 bulk-beverage listings (listing - figures read from search results)',
-    url: 'https://latestcost.com/cost-pack-water-bottles/',
-    fetched: '2026-11-25',
-    claim: 'A 24-pack of 16.9oz bottled water runs $4-7 on sale and $6-9 at everyday pricing; 40-48 bottle packs $8-15, premium brands $20+. Per bottle that is $0.13-0.25 for basic brands in a larger pack, rising to $0.50-1.00+ for premium.',
+    org: 'Store pages for plain bottled water: Kroger 40- and 24-pack, Walmart Great Value 24-pack, Dollar General Dasani 24-pack (fetched)',
+    url: 'https://www.kroger.com/p/kroger-purified-bottled-water/0001111009855',
+    corroboratingUrl: 'https://www.walmart.com/ip/Great-Value-Purified-Drinking-Water-16-9-fl-oz-24-Count/13448854',
+    fetched: '2026-12-30',
+    claim: 'Plain 16.9oz bottled water, online shelf price: Kroger 40-pack $4.99 ($0.12 a bottle), Kroger 24-pack $4.19 ($0.17), Walmart Great Value 24-pack $3.97 ($0.17), Dollar General Dasani 24-pack $5.75 ($0.24, https://www.dollargeneral.com/p/dasani-purified-water-bottles-16-9-fl-oz-24-pack/049000031652). US; tax and deposits extra. No premium brand was priced.',
   },
   // ── CLEANUP KIT (registered 2026-08-15) ────────────────────────────────────
   // READ THE CONFIDENCE FIELD ON THESE CITATIONS. A cleanup kit is not a product

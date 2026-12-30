@@ -116,6 +116,7 @@ PUBLIC = {
         "portal_token in body is the credential",
     # ── main.py's own routes ────────────────────────────────────────────────
     "GET /health": "liveness probe — no data, no writes",
+    "GET /health/db": "database probe — reads one constant, answers ok or unreachable, kept 15s; no data, no writes",
     "GET /api/capabilities": "booleans only (is X configured) — never a secret",
     # Device notifications (033): the VAPID PUBLIC key is public by definition —
     # every browser that subscribes is handed it, and it signs nothing. 503 when

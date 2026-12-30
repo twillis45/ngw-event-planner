@@ -44,8 +44,12 @@ export const INCIDENT_SOURCES = {
   },
   'aha-hands-only': {
     org: 'American Heart Association — Hands-Only CPR',
-    url: 'https://cpr.heart.org/en/cpr-courses-and-kits/hands-only-cpr',
-    fetched: '2026-07-28',
+    // The course page this cited no longer shows the steps (12/30/2026).
+    url: 'https://cpr.heart.org/en/resources/what-is-cpr',
+    corroboratingUrl: 'https://cpr.heart.org/en/resources/cpr-facts-and-stats',
+    fetched: '2026-12-30',
+    lastVerified: '2026-12-30',
+    steward: 'unassigned',
     claim: 'If a teen or adult suddenly collapses: two steps — call 911, then push hard and fast in the center of the chest. Recommended for bystanders including the untrained. Most out-of-hospital cardiac arrests (73.4%) happen in homes; immediate bystander CPR can double or triple survival (AHA CPR Facts & Stats).',
   },
   'stroke-fast': {
@@ -160,6 +164,8 @@ export const INCIDENT_SOURCES = {
     org: 'NCSL — Social Host Liability for Underage Drinking (page dated 2014 — pattern only, never counts)',
     url: 'https://www.ncsl.org/financial-services/social-host-liability-for-underage-drinking-statutes',
     fetched: '2026-07-28',
+    lastVerified: '2026-12-30',
+    steward: 'unassigned',
     claim: 'Most states treat hosting minors who drink far more strictly than serving adults — many impose civil liability and criminal penalties on adults who host or permit underage drinking. The page’s state counts are from 2014; ship the pattern, not the numbers.',
   },
   'ncmec-missing-child': {
@@ -183,11 +189,14 @@ export const INCIDENT_SOURCES = {
     fetched: '2026-07-28',
     claim: 'Before a crowd event: set a clearly visible meeting spot with kids; teach them to stay put, call out, and ask a person WITH CHILDREN for help; put the host phone number on a sticker on younger kids.',
   },
-  'hillsborough-party-guide': {
-    org: 'Hillsborough (CA) Police Department — party guide',
-    url: 'https://www.hillsborough.net/395/Teenage-Party-Guide-for-Parents-Teens',
-    fetched: '2026-07-28',
-    claim: 'Police guidance for hosted parties: a guest list and real invitations — crashing not allowed; uncooperative guests are made to leave; be willing to call the police when they refuse; fixed start and end times.',
+  // Replaces a Hillsborough (CA) police page that is gone (12/30/2026).
+  'vaabc-party-host': {
+    org: 'Virginia Alcoholic Beverage Control Authority — Information for Parents (your responsibility as the party host)',
+    url: 'https://www.abc.virginia.gov/library/education/pdfs/publications-2021/parents-publication.pdf',
+    fetched: '2026-12-30',
+    lastVerified: '2026-12-30',
+    steward: 'unassigned',
+    claim: 'For a teen party (Virginia): make a guest list with a maximum number and an age limit; send invitations and allow no one without one; set start and end times; stay at the party; ask uninvited guests to leave at once and call the police to escort them out if necessary.',
   },
   'nyc311-noise': {
     org: 'NYC 311 / NYPD — noise from neighbor',

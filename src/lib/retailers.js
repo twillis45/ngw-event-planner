@@ -38,8 +38,9 @@ export const RETAILERS = [
   { id: 'walmart',       label: 'Walmart',      kinds: ['grocery', 'supplies'],           physical: true,  aliases: [/^walmart/i],              search: (q) => 'https://www.walmart.com/search?q=' + enc(q), area: null },
   { id: 'target',        label: 'Target',       kinds: ['grocery', 'supplies'],           physical: true,  aliases: [/^target\b/i],             search: (q) => 'https://www.target.com/s?searchTerm=' + enc(q), area: null },
   { id: 'amazon',        label: 'Amazon',       kinds: ['supplies'],                      physical: false, aliases: [/^amazon(?! fresh)/i],     search: (q) => 'https://www.amazon.com/s?k=' + enc(q), area: null },
-  // Amazon Fresh has one storefront page, no search form we shipped: the existing grocery order link.
-  { id: 'amazon-fresh',  label: 'Amazon Fresh', kinds: ['grocery'],                       physical: false, aliases: [/^amazon fresh/i],         search: () => 'https://www.amazon.com/alm/storefront', area: null },
+  // Amazon Fresh has one storefront page, no search form we shipped. The bare /alm/storefront
+  // address is "Page Not Found" (12/30/2026); /fresh forwards to the store, with its brand id.
+  { id: 'amazon-fresh',  label: 'Amazon Fresh', kinds: ['grocery'],                       physical: false, aliases: [/^amazon fresh/i],         search: () => 'https://www.amazon.com/fresh', area: null },
   { id: 'instacart',     label: 'Instacart',    kinds: ['grocery', 'alcohol', 'supplies'], physical: false, aliases: [/^instacart/i],            search: (q) => 'https://www.instacart.com/store/s?k=' + enc(q), area: null },
 ];
 

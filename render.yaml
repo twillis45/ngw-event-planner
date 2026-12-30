@@ -18,7 +18,7 @@ services:
     buildCommand: pip install -r requirements.txt
     startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /health
-    autoDeploy: true
+    autoDeployTrigger: checksPass   # deploy only after the GitHub checks pass
     envVars:
       # ── Secrets — you enter these in the Render dashboard (never in git) ──
       - key: DATABASE_URL            # Supabase → Settings → Database → Connection string (pooler)
@@ -138,6 +138,7 @@ services:
   - type: cron
     name: ngw-guest-photo-purge
     runtime: python
+    autoDeployTrigger: checksPass
     rootDir: backend
     plan: starter
     schedule: "17 8 * * *"
@@ -154,19 +155,22 @@ services:
       - key: PYTHON_VERSION
         value: 3.12.7
 
-  # ── The week-before reminder to hosts, daily (plan G87, owner 11/19/2026) ──
+  # ── The week-before reminder to hosts (plan G87, owner 11/19/2026) ──
   # "Plan reminders go to all with one-click unsubscribe." Emails each host
   # whose event is 7 days away (US Eastern date), once per event, with a "Stop
   # plan reminders" link (backend/app/host_reminders.py). Sends NOTHING until
   # migration 032 is applied. A NEW service: the owner approves it in Render on
-  # the next Blueprint sync. 14:23 UTC is 9:23 AM EST / 10:23 AM EDT, off the
-  # hour. Exits non-zero when it could send nothing at all.
+  # the next Blueprint sync. HOURLY from 14:23 to 23:23 UTC (PF9, 12/30/2026):
+  # a run sends at most 50 of each kind, and the hosts past that get the next
+  # hour instead of being dropped. 9:23 AM to 6:23 PM EST (10:23 to 7:23 EDT),
+  # all one Eastern date. Exits non-zero when it could send nothing at all.
   - type: cron
     name: ngw-host-reminders
     runtime: python
+    autoDeployTrigger: checksPass
     rootDir: backend
     plan: starter
-    schedule: "23 14 * * *"
+    schedule: "23 14-23 * * *"
     buildCommand: pip install -r requirements.txt
     startCommand: python scripts/send_host_reminders.py
     envVars:

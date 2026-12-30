@@ -5,8 +5,8 @@ promotions only to people who tick an unchecked opt-in at sign-up." Every send
 here goes through app/host_email.py, the gate for host-facing email.
 
 THE WEEK-BEFORE REMINDER
-  · WHEN: once a day (the `ngw-host-reminders` cron in render.yaml runs
-    scripts/send_host_reminders.py) for every event whose saved `date` is
+  · WHEN: hourly from 14:23 to 23:23 UTC (the `ngw-host-reminders` cron in
+    render.yaml runs scripts/send_host_reminders.py) for every event whose saved `date` is
     exactly 7 days after today. "Today" is the US Eastern date: neither the
     event nor the account stores a time zone (see routers/guest_photos.py, "The
     event stores no time zone"), so the host's own local date is not knowable
@@ -26,7 +26,9 @@ THE WEEK-BEFORE REMINDER
     progress line: the app's open-steps count is computed in the browser from
     rules the server does not have, so the email does not claim one.
   · CAPPED at MAX_PER_RUN sends a run, fail-soft per host, and the log carries
-    counts only — never an address.
+    counts only — never an address. A host past the cap has no sent row, so the
+    next hour's run takes them; after the 23:23 run nothing carries over to the
+    next day.
 
 PROMOTIONS: only the gate and one placeholder template. Nothing schedules or
 sends one; the owner has not written an offer.
@@ -57,7 +59,7 @@ DAYS_BEFORE = 7
 # (KIND), and says what is true: "6 days until …", never "One week".
 CATCH_UP_DAYS = DAYS_BEFORE - 1
 KIND = "week_before"
-MAX_PER_RUN = 50     # Resend's daily quota is shared with invites; a run never takes more than this
+MAX_PER_RUN = 50     # a run never takes more than this; Resend's daily quota is shared with invites
 
 
 # ── the app's rules, mirrored ────────────────────────────────────────────────

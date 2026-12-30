@@ -78,6 +78,7 @@ INTENTIONALLY_PUBLIC = {
     ("GET", "/api/public/email/stop/{token}"): "the emailed stop token (24 random bytes) is the credential; shows a button, changes nothing",
     ("POST", "/api/public/email/stop/{token}"): "the same stop token; stops that one address, same answer for any token (no oracle)",
     ("GET", "/health"): "liveness probe; ok, service name, deployed commit SHA and process start time, nothing else",
+    ("GET", "/health/db"): "database probe for an uptime monitor; ok or unreachable only, no error detail, answer kept 15s",
     ("GET", "/api/capabilities"): "capability probe; booleans only, never secrets",
     ("GET", "/public-key"): "push.py (/api/push/public-key): the VAPID PUBLIC key, handed to every subscribing browser by design; 503 when unset; no data, no writes",
     ("POST", "/api/resend-webhook"): "provider webhook: Svix signature and timestamp required; refused when RESEND_WEBHOOK_SECRET is unset",

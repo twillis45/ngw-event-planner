@@ -215,6 +215,14 @@ def test_the_cap_holds_per_run():
     assert len(conn.sent) == 2                                   # the rest are not recorded as sent
 
 
+def test_the_next_hour_takes_those_the_cap_left():
+    conn = Conn({f"e{i}": (plan(), f"h{i}@x.test") for i in range(5)})
+    out = Outbox()
+    for _hour in range(4):
+        run(conn, out, cap=2)
+    assert sorted(m["to"] for m in out.mail) == [f"h{i}@x.test" for i in range(5)]   # each once
+
+
 def test_one_failure_does_not_stop_the_run(caplog):
     conn = Conn({"e1": (plan(), "a@x.test"), "e2": (plan(), "b@x.test"), "e3": (plan(), "c@x.test")})
     out = Outbox(fail_for={"b@x.test"})
