@@ -29,7 +29,7 @@ export function griefIn(text) {
 // grill" are not this: "passed" needs a full stop or a time after it, and "lost"
 // needs a person who is not followed by 's.
 const AUX = "(?:['’]s|\\s+(?:has|had|have|just|recently|suddenly|unexpectedly|peacefully|sadly))*";
-const DIED = `${AUX}\\s+(?:died(?!\\s+(?:down|out|laughing|of\\s+laughter)\\b)|passed\\s+away|passed(?=\\s*(?:$|[,.;!–—-])|\\s+(?:last|this|yesterday|today|recently|suddenly|unexpectedly|peacefully|earlier|after|before|and|so|at\\s+\\d|a\\s+(?:few|couple|week|month|year)|(?:one|two|three|four|five|six|\\d+)\\s+\\w+\\s+ago|in\\s+(?:${DATE_WORDS}|\\d{4}|(?:his|her)\\s+sleep|hospice)|on\\s+(?:${DATE_WORDS}|the\\s+\\d))\\b|\\s+on(?:\\s*[,.;!]|$)))`;
+const DIED = `${AUX}\\s+(?:died(?!\\s+(?:down|out|laughing|of\\s+laughter)\\b)|passed\\s+away|passed(?=\\s*(?:$|[,.;!–—-])|\\s+(?:last|this|yesterday|today|recently|suddenly|unexpectedly|peacefully|earlier|after|before|and|so|at\\s+\\d|a\\s+(?:few|couple|week|month|year)|(?:one|two|three|four|five|six|\\d+)\\s+\\w+\\s+ago|in\\s+(?:${DATE_WORDS}|\\d{4}|(?:his|her)\\s+sleep|hospice)|(?:on\\s+)?(?:${DATE_WORDS})|on\\s+the\\s+\\d)\\b|\\s+on(?:\\s*[,.;!]|$)))`;
 const WHOSE = '(?:(?:my|our|his|her|their|a|an)\\s+)';
 const DEAR = '(?:(?:dear|beloved|sweet|precious|wonderful|great|older|younger|little|big|good)\\s+)*';
 const NAME = "[A-Z][a-z][a-zA-Z'-]*";
@@ -49,7 +49,8 @@ const LOSSES = [
 const A_TEST = /\b(?:exams?|tests?|boards|bar\s+exam|nclex|finals|licen[sc]e|certification)\b/i;
 // "My daughter passed! Party Saturday": a bare "passed" beside a party is good news.
 // "Celebration of life" is not that party: a mourning word anywhere settles it.
-const GOOD_NEWS = /\b(?:part(?:y|ies)|celebrat\w*|congrat\w*)\b/i;
+// "Party of 40" is a headcount.
+const GOOD_NEWS = /\b(?:part(?:y|ies)\b(?!\s+of\s+(?:(?:about|around|over|up\s+to|roughly|maybe|at\s+least)\s+)?(?:\d|(?:two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|a\s+hundred)\b))|celebrat\w*|congrat\w*)\b/i;
 const cap = (w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase();
 
 /** { word, index, person } when the sentence says someone died; null when not.
