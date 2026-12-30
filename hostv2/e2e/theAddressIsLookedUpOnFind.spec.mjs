@@ -70,8 +70,7 @@ test('Save keeps a typed place without ever asking', async ({ browser }) => {
 });
 
 // The plan whose venue has a name and no address shows the "Venue address" box (AddressField). The lookup answers `answer`.
-async function addressBox(page, answer) {
-  const e = { ...PLAN({ venue: 'Lake House' }), id: 'kb-find-old' };
+async function addressBox(page, answer, e = { ...PLAN({ venue: 'Lake House' }), id: 'kb-find-old' }) {
   await page.addInitScript((ev) => { if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1');
     localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([ev])); localStorage.setItem('ngw-hostv2-last-event', ev.id);
     localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1'); }, e);
@@ -103,6 +102,46 @@ test('Find with no match says so in that field too, and an edit clears the line'
   expect(asked, 'the US ask, then the worldwide one').toHaveLength(2);
   await box.pressSequentially('x');
   await expect(none).toHaveCount(0);
+});
+
+// A SHORT NAME IS FOUND IN THE EVENT'S TOWN (owner report, 12/30/2026). The town's box is asked once, then inside it the
+// name, then "The " and the name; the wider search follows.
+const named = (name, n) => ({ ...row(n), name, display_name: name + ', ' + n + ' Example Way, Washington, District of Columbia',
+  address: { house_number: n, road: 'Example Way', city: 'Washington', 'ISO3166-2-lvl4': 'US-DC', country_code: 'us' } });
+for (const [w, h] of [[390, 844], [360, 740], [820, 1180], [1180, 820], [1440, 900], [2560, 1440]]) {
+  test(`"Hamilton" in a plan in Washington, DC offers The Hamilton first (${w}x${h})`, async ({ browser }) => {
+    test.setTimeout(90000);
+    const { ctx, page } = await open(browser, { vp: VP.P, ev: PLAN({ venueCity: 'Washington', venueState: 'DC' }), today: '2026-12-14', skipCalm: true });
+    try {
+      const asked = [];
+      await page.route('https://nominatim.openstreetmap.org/**', (r) => {
+        const u = new URL(r.request().url()), q = u.searchParams.get('q');
+        asked.push(q);
+        if (q === 'Washington, DC') return r.fulfill({ json: [{ boundingbox: ['38.79', '38.99', '-77.11', '-76.90'] }] });
+        if (!u.searchParams.get('bounded')) return r.fulfill({ json: [named('Hamilton County', '7')] });
+        return r.fulfill({ json: q === 'The Hamilton' ? [named('The Hamilton', '600')] : [named('Hamilton Hotel', '1001'), named('Hamilton Park', '4')] });
+      });
+      await page.setViewportSize({ width: w, height: h });
+      const field = page.locator('input[data-venue-field]').filter({ visible: true }).first();
+      await field.fill('Hamilton');
+      await field.press('Enter');
+      const answers = page.locator('[data-venue-suggestion]').filter({ visible: true });
+      await expect(answers).toHaveCount(4, { timeout: 10000 });
+      await expect(answers.first()).toContainText('The Hamilton');
+      expect(asked).toEqual(['Washington, DC', 'Hamilton', 'The Hamilton', 'Hamilton']);
+      await answers.last().scrollIntoViewIfNeeded();
+      if (RENDERS) await page.screenshot({ path: `${RENDERS}/town-${w}x${h}.png` });
+    } finally { await ctx.close(); }
+  });
+}
+
+test('the "Add the address" field searches the event town too', async ({ page }) => {
+  const e = { ...PLAN({ venue: 'Lake House', venueCity: 'Washington', venueState: 'DC' }), id: 'kb-find-town' };
+  const { box, asked } = await addressBox(page, [], e);
+  await box.fill('Hamilton');
+  await box.press('Enter');
+  await expect.poll(() => asked.length, { timeout: 10000 }).toBeGreaterThan(0);
+  expect(new URL(asked[0]).searchParams.get('q')).toBe('Washington, DC');
 });
 
 for (const theme of ['dark', 'light']) {

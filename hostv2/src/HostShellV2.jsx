@@ -453,8 +453,8 @@ import { BAR_COVER_ID } from '@app/lib/playbooks/cashBarCover';
 import { CATERED_COURSE_ID } from '@app/lib/playbooks/cateredCourse';
 import { SPONSOR_TYPES, sponsorsOf, sponsorTotals, addSponsor, markSponsor, draftSponsorAsk, draftSponsorReport } from '@app/lib/sponsors';
 import { detectCoupleNames } from '@app/lib/guestSplit';
-import { knownStateCode, preferState, keepPickAfterEdit } from '@app/lib/addressSuggest';
-import { nominatimSuggestions, latestOnly, LOOKUP_FAILED, LOOKUP_EMPTY, pickWithZip, noteNominatimCall, nominatimTurn } from '@app/lib/addressLookup';
+import { knownStateCode, knownTown, preferState, keepPickAfterEdit } from '@app/lib/addressSuggest';
+import { searchPlaces, latestOnly, LOOKUP_FAILED, LOOKUP_EMPTY, pickWithZip } from '@app/lib/addressLookup';
 import { aOccasion } from '@app/lib/occasionWords';
 import { stepToggleEdit } from '@app/lib/stepToggle';
 import { voiceDraft, voicesFor, draftAudience } from '@app/lib/draftVoice';
@@ -1100,7 +1100,8 @@ function LodgeDeck({ options, guests, isRec, write }) {
 // network) is told apart from one that found nothing (`empty`; a query too
 // short to ask is neither), so the input can say so (lib/addressLookup, owner
 // report 12/7/2026).
-export async function lookupAddresses(query, { state } = {}) {
+const lookupPlan = { event: null };   // the plan on screen, noted by the shell: every address input searches by it
+export async function lookupAddresses(query) {
   const answered = (sugs) => ({ sugs, failed: false, empty: sugs.length === 0 });
   const q = String(query || '').trim();
   if (q.length < 3) return { sugs: [], failed: false };
@@ -1113,20 +1114,12 @@ export async function lookupAddresses(query, { state } = {}) {
         });
       });
     }
-    const base = 'https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=5&q=' + encodeURIComponent(q);
-    // Each result is read whole (street, town, state, ZIP, coordinates) and the host's state leads
-    // (lib/addressLookup). Anything but an answer throws. US first; when the US has nothing, the
-    // world (owner 12/10: "Nizuc", a resort in Mexico, found nothing and the field went quiet).
-    await nominatimTurn();   // one request a second, the worldwide ask included (lib/addressLookup)
-    noteNominatimCall();   // a /reverse after a pick keeps Nominatim's one request a second (lib/addressLookup)
-    const us = await nominatimSuggestions(await fetch(base + '&countrycodes=us'), state);
-    if (us.length) return answered(us);
-    await nominatimTurn();
-    noteNominatimCall();
-    return answered(await nominatimSuggestions(await fetch(base), state));
+    // Each result is read whole (street, town, state, ZIP, coordinates); the event's town is searched
+    // first and the host's state leads (lib/addressLookup searchPlaces). Anything but an answer throws.
+    return answered(await searchPlaces(q, { town: knownTown(lookupPlan.event), state: knownStateCode(lookupPlan.event) }));
   } catch { return { sugs: [], failed: true }; }
 }
-export async function fetchAddressSuggestions(query, opts) { return (await lookupAddresses(query, opts)).sugs; }
+export async function fetchAddressSuggestions(query) { return (await lookupAddresses(query)).sugs; }
 
 // A picked result with no postcode asks Nominatim's /reverse once and keeps the postcode it returns
 // (lib/addressLookup pickWithZip). The pick is held at once; the ZIP joins it when it lands, only while
@@ -2084,9 +2077,9 @@ export default function HostShellV2() {
     clearAddrSugs();
     if (query.length < 3) return;
     // ONE fetcher (it was a second hand copy of fetchAddressSuggestions), and
-    // it now knows the state this event is in. Only the latest answer lands.
+    // it knows the town and state this event is in. Only the latest answer lands.
     const id = addrLatest.current.next();
-    const r = await lookupAddresses(query, { state: knownStateCode(event) });
+    const r = await lookupAddresses(query);
     if (!addrLatest.current.isLatest(id)) return;
     setAddrSugs(r.sugs); setAddrFailed(r.failed); setAddrEmpty(!!r.empty);
   };
@@ -2453,6 +2446,7 @@ export default function HostShellV2() {
   // ONE READ OF A STEP'S DONE (12/25/2026): a ticked shop step whose lines are not bought reads open here, so every surface below
   // that reads `row.done` agrees with the list (lib/taskEngine stepIsDone is the engines' side of the same answer). Nothing is written.
   const event = useMemo(() => withDerivedDone({ ...(base || FALLBACK), ...(activeCustom ? {} : patch) }), [base, patch, activeCustom]);
+  lookupPlan.event = event;
   // ONE venue read for the whole shell (ratchet shrink 2026-07-27): every
   // venue/city/state/kind question below asks the constitution, never a raw
   // field — the CITY-LEAK gate and the at-home carve-out ride every consumer.
