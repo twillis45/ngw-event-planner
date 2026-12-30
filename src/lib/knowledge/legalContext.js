@@ -18,6 +18,8 @@ export const LEGAL_SOURCES = {
     org: 'Insurance Information Institute — Social Host Liability',
     url: 'https://www.iii.org/article/social-host-liability',
     fetched: '2026-07-16',
+    lastVerified: '2026-12-30',
+    steward: 'unassigned',
     claim: '43 US states impose social-host / dram-shop liability: a private host (homeowner or renter) can be held civilly liable when a guest they served alcohol — especially anyone under 21 — later harms someone. Reduce the risk by hiring a trained bartender who can refuse intoxicated or underage guests, hosting at a licensed venue, and confirming homeowner or event liability insurance actually covers it.',
   },
   'cornell-dramshop': {
