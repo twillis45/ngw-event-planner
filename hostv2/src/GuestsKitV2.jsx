@@ -49,20 +49,29 @@ export function useKitBox() {
       // (owner 12/26/2026: a part opened from its own tile started 336px in).
       const rail = r && getComputedStyle(r).display !== 'none' && !(w && w.getAttribute('data-shell') === 'pane') ? r.getBoundingClientRect() : null;
       // A scaled phone silhouette is the layer's own containing block: no inset.
-      const f = w && getComputedStyle(w).transform === 'none' ? w.getBoundingClientRect() : null;
+      // So is the stage while a keyboard is up (html[data-kb], styles.css: contain:layout): no inset, and the rail is read from the stage's edge.
+      const s = w ? getComputedStyle(w) : null;
+      const holds = !!s && /layout|paint|strict|content/.test(s.contain);
+      const f = w && !holds && s.transform === 'none' ? w.getBoundingClientRect() : null;
       const inset = f ? {
         top: Math.round(f.top + w.clientTop), bottom: Math.round(window.innerHeight - f.bottom + w.clientTop),
         right: Math.round(window.innerWidth - f.right + w.clientLeft),
       } : {};
       // The portrait shell's sidebar (?shell=new) sits off the page until its menu
       // opens it: off the page, it is no column.
-      const left = rail && rail.width > 0 && rail.left >= 0 ? Math.round(rail.right) : 0;
+      const left = rail && rail.width > 0 && rail.left >= 0 ? Math.round(rail.right - (holds ? w.getBoundingClientRect().left + w.clientLeft : 0)) : 0;
       const next = { ...(left ? { left } : {}), ...Object.fromEntries(Object.entries(inset).filter(([, v]) => v > 0)) };
-      setBox(Object.keys(next).length ? next : null);
+      // The same measure keeps the same object: a new one replays the part page's entrance (PartsKitV2).
+      setBox((was) => (JSON.stringify(was || {}) === JSON.stringify(next) ? was : Object.keys(next).length ? next : null));
     };
     read();
     window.addEventListener('resize', read);
-    return () => window.removeEventListener('resize', read);
+    // The stage changes height with no resize of the window when an iOS keyboard opens or closes (keyboardSight.js), so the stage
+    // itself is watched: a page opened over the keyboard kept its short measure once it closed (owner's iPad, 12/30/2026).
+    const stage = document.querySelector('.stagewrap');
+    const ro = stage && typeof ResizeObserver !== 'undefined' ? new ResizeObserver(read) : null;
+    if (ro) ro.observe(stage);
+    return () => { window.removeEventListener('resize', read); if (ro) ro.disconnect(); };
   }, []);
   return box;
 }
