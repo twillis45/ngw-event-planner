@@ -74,7 +74,8 @@
 [data-neu][data-neu] .neu-vpd-row.is-done{ background:var(--neu-c-well); box-shadow:var(--neu-carve); color:var(--neu-c-faint); }
 [data-neu][data-neu] .neu-vpd-row.is-here{ font-weight:700; }
 [data-neu] .neu-vpd-row .gl{ flex:none; }
-[data-neu] .neu-vpd-row .neu-light{ flex:none; }
+/* one column for the mark: a done row draws the check (dot.check.size), the others the smaller mark, centered in the same width */
+[data-neu][data-neu][data-neu][data-neu] .neu-vpd-row .neu-light{ flex:none; margin-inline:calc((var(--neu-dot-check-size) - var(--neu-dot-mark-size)) / 2); }
 [data-neu] .neu-vpd-row-at{ flex:none; white-space:nowrap; width:calc(var(--neu-sz-avatar) * 2); font-size:var(--neu-ty-small); color:var(--neu-c-muted); font-variant-numeric:tabular-nums; font-weight:400; }
 [data-neu] .neu-vpd-row.is-here .neu-vpd-row-at{ color:var(--neu-c-ink2); }
 /* the state's word under the time, beside the row's mark (owner 12/29/2026) */

@@ -66,9 +66,14 @@ for (const vp of [{ width: 820, height: 1180 }, { width: 1194, height: 834 }, { 
       // the time stays on one line: the column is as wide as its longest time
       const at = b.querySelector('.neu-vpd-row-at'); let lines = 1;
       if (at && at.firstChild && at.firstChild.nodeType === 3) { const range = document.createRange(); range.selectNodeContents(at.firstChild); lines = range.getClientRects().length; if (at.scrollWidth > at.clientWidth + 1) lines = 2; }
-      return { mark, word, lines };
+      const t = b.querySelector('.neu-vpd-row-t');
+      return { mark, word, lines, atX: at ? Math.round(at.getBoundingClientRect().left - b.getBoundingClientRect().left) : null, tX: Math.round(t.getBoundingClientRect().left - b.getBoundingClientRect().left) };
     }));
     expect(rows.filter((r) => r.lines > 1), 'times that wrap').toEqual([]);
+    // the mark has one column: the 18px drawn check and the 14px marks leave times and titles where they are (review 12/30/2026).
+    // Measured from each row's own left edge: upright the list runs in two columns.
+    expect([...new Set(rows.filter((r) => r.atX !== null).map((r) => r.atX))], 'times start in one column').toHaveLength(1);
+    expect([...new Set(rows.filter((r) => r.mark !== 'sum').map((r) => r.tX))], 'titles start in one column').toHaveLength(1);
     const WORD = { sum: 'done', 'is-done': 'Done', 'is-late': 'Late', 'is-now': 'On now', 'is-open': 'Open' };
     expect(rows.filter((r) => r.word !== WORD[r.mark]), 'rows whose word is not their mark\'s').toEqual([]);
     if (vp.width >= 1024) {
