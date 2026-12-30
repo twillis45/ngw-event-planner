@@ -378,7 +378,7 @@ export function vendorsPathState(ev) {
     // HIRED means booked (isVendorBooked) and named; a named vendor still deciding is one she is considering, and an
     // unnamed slot is an open role (12/29/2026: "1 hired · 1 of 4 covered" over one unnamed, deciding slot).
     const roleRows = rows.map((r) => {
-      const fits = all.filter((v) => v.id === r.vendorId || vendorFitsRole(v.category, r.category)).filter(isVendorNamed);
+      const fits = all.filter((v) => v.id === r.vendorId || vendorFitsRole(v.category, r.category, rows.map((x) => x.category))).filter(isVendorNamed);
       const booked = fits.find(isVendorBooked) || null;
       const on = booked || fits[0] || null;
       return { category: r.category, vendorId: on ? on.id : r.vendorId || null, hired: !!booked, named: !!on, diy: !on && !!flags[r.category] };

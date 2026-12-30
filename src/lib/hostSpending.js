@@ -76,11 +76,9 @@ function bookingsNotPriced(ev, unpricedBooked, stay) {
   const vendors = (Array.isArray(ev.vendors) ? ev.vendors : []).filter(Boolean);
   const lines = (Array.isArray(ev.budget) ? ev.budget : []).filter((b) => b && Number(b.budgeted) > 0);
   const inTotal = (v) => vendorIsCommitted(v) && (Number(v.cost) > 0 || (v.cost === 0 && v.costAgreed === true));
-  // A vendor whose category IS one of the roles prices that one only: a photographer does not price the videographer
-  // row, though the matcher reads both as photography.
-  const same = (a, b) => String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase();
-  const covers = (cat, r) => same(cat, r.category) || (vendorFitsRole(cat, r.category) && !rows.some((x) => same(cat, x.category)));
-  const fits = (v, r) => covers(v.category, r) || (v.id === r.vendorId && !rows.some((x) => same(v.category, x.category)));
+  const names = rows.map((r) => r.category);
+  const covers = (cat, r) => vendorFitsRole(cat, r.category, names);
+  const fits = (v, r) => covers(v.category, r);
   const unpriced = unpricedBooked.filter((u) => !vendors.some((v) => v.id === u.id && inTotal(v)));
   if (!rows.some((r) => r.required) && !unpriced.length) return [];
   const open = rows.filter((r) => !(ev.vendorDiy && ev.vendorDiy[r.category])

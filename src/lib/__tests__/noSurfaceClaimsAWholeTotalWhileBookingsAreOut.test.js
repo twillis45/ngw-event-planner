@@ -10,6 +10,7 @@ import { trimGap } from '../shoppingTrim';
 import { budgetOverPanel } from '../budgetOverPanel';
 import { buildBudgetRecoveryPlan } from '../budgetRecovery';
 import { buildVendorPlan } from '../vendorPlan';
+import { vendorsPathState } from '../partPaths';
 import { getVendorNextAction } from '../vendorIntelligence';
 import * as intel from '../vendorIntelligence';
 
@@ -136,6 +137,22 @@ test('the budget choices say they cover what is priced, never the plan', () => {
   const c = budgetChoices(wedding({ totalBudget: undefined }));
   expect(c).toBeTruthy();
   expect(JSON.stringify([c.choices, c.ask])).not.toMatch(/covers your plan|your plan’s \$/i);
+});
+
+// Money listed Videographer and sent her to Hiring, where a booked photographer filled the row and no key would take the
+// price (review round 2, 12/30/2026). One role match, so what Money lists is what Hiring holds open.
+test('a booked photographer leaves Videographer open on Hiring, as Money lists it', () => {
+  const ev = wedding({ vendors: [{ id: 'p', name: 'Example Photo', category: 'Photographer', status: 'Booked', cost: 2500 }] });
+  const listed = hostSpending(ev).leftOut;
+  expect(listed).toContain('Videographer');
+  const open = vendorsPathState(ev).roleCover.rows.filter((r) => !r.hired && !r.diy).map((r) => r.category);
+  expect(open).toEqual(listed);
+  expect(buildVendorPlan(ev).categories.find((c) => c.category === 'Videographer').vendorId).toBeFalsy();
+});
+
+test('with nothing priced, "will it cover it" does not say it covers $0', () => {
+  const ev = wedding({ guestCount: undefined });
+  expect(ask('will $30,000 cover it?', ev)).toBe('I can’t say yet. Nothing is priced yet.');
 });
 
 describe('a contract attached and not signed (review finding 5)', () => {

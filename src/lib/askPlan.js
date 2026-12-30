@@ -21,7 +21,7 @@ import { parseSmartEventText } from './smartParseEvent';
 // The caller passes a route the UI can deep-link to for each answer type.
 
 import { unpricedText } from './shoppingSpent';
-import { MONEY_LABELS, noPriceText } from './moneyFigures';
+import { MONEY_LABELS, noPriceText, NOTHING_PRICED } from './moneyFigures';
 const money$ = (n) => '$' + Math.round(Number(n) || 0).toLocaleString('en-US');
 // How much of the plan's figure is still our guess, and apart from it how many ticked things have no price she paid
 // (owner ruling 1, 12/16/2026; words 12/29/2026).
@@ -142,7 +142,9 @@ export function answerPlanQuestion(questionRaw, ctx = {}) {
     const basis = [`Your plan comes to about ${money$(committed)} so far — food, supplies, space, and anything you've priced, like vendors.`];
     basis.push(...moneyNotes(money));
     const out = (money.leftOut || []).length;
-    const answer = diff >= 0 && out
+    const answer = out && !(committed > 0)
+      ? `I can’t say yet. ${NOTHING_PRICED}`
+      : diff >= 0 && out
       ? `It covers the ${money$(committed)} priced so far. ${noPriceText(out)} yet, so I can’t say it covers everything.`
       : diff >= 0
       ? `${money$(amount)} covers what your plan comes to so far — you're about ${money$(diff)} under.`

@@ -1,5 +1,6 @@
 /* ─── YOUR MONEY, "NOT IN THIS TOTAL" (NeuNotInTotal.jsx; canvas MN9) ─── one headline range, one raised plate of four doors. */
 [data-neu] .neu-nit{ display:flex; flex-direction:column; gap:var(--sp-2); margin:var(--sp-4) 0 var(--sp-3); }
+[data-neu] .neu-nit-note{ margin:var(--sp-2) 0 0; font-size:var(--neu-ty-label); color:var(--neu-c-muted); }
 [data-neu] .neu-nit-lbl{ margin:0; font-size:13px; color:var(--neu-c-ink2); }
 [data-neu] .neu-nit-fig{ margin:0; font-size:38px; line-height:1; font-weight:800; letter-spacing:-.025em; color:var(--neu-c-ink); font-variant-numeric:tabular-nums; }
 [data-neu] .neu-nit-plate{ list-style:none; margin:var(--sp-2) 0 0; padding:10px 12px; border-radius:22px; background:var(--neu-c-page); box-shadow:var(--neu-raise); }

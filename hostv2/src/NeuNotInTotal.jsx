@@ -20,34 +20,36 @@ export default function NeuNotInTotal({ spend, go }) {
   const extras = !!(spend && spend.optionalLines > 0 && spend.optionalHigh > 0);
   if (!extras && !unpriced.length) return null;
   const range = formatMoney(spend.optionalLow) + '–' + formatMoney(spend.optionalHigh);
-  return (
+  const out = unpriced.length > 0;
+  const note = listedRolesNote(unpriced);
+  const rowsFor = () => ROWS(spend.optionalLines).map(([k, t, sub, to]) => (
+    <li key={k}>
+      <button type="button" className="neu-nit-row" data-notin-row={k} onClick={go[to] || undefined}>
+        <span className="neu-nit-t">{t}<small>{out && k === 'nice' ? spend.optionalLines + (spend.optionalLines === 1 ? ' extra' : ' extras') + ' you can skip' : sub}</small></span>
+        {out && k === 'nice' ? <span className="neu-row-end"><span className="neu-cr-v" data-notin-range>{range}</span>{CHEVRON}</span> : CHEVRON}
+      </button>
+    </li>
+  ));
+  return (<>
+    {/* Directly under the total, where "above" is next to what it means (review 12/30/2026). */}
+    {note ? <p className="neu-nit-note" data-notin-note>{note}</p> : null}
     <section className="neu-nit" data-money-notin aria-labelledby="neu-nit-h">
       <p className="neu-nit-lbl" id="neu-nit-h">Not in this total</p>
-      {unpriced.length > 0 && (<>
-        <p className="neu-nit-fig" data-notin-bookings>{notPricedText(unpriced.length)}</p>
+      {out ? (
+        // Bookings out: one plate, no headline figures, each amount beside its name. The page headline says the count.
         <ul className="neu-nit-plate">
           <li>
             <button type="button" className="neu-nit-row" data-notin-row="bookings" onClick={go.hiring || undefined}>
-              <span className="neu-nit-t">{unpriced.join(', ')}<small>Add each price in Hiring.</small></span>
+              <span className="neu-nit-t"><b data-notin-bookings>{notPricedText(unpriced.length)}</b><small>{unpriced.join(', ')}. Add each price in Hiring.</small></span>
               {CHEVRON}
             </button>
           </li>
+          {extras ? rowsFor() : null}
         </ul>
-        {listedRolesNote(unpriced) ? <p className="neu-nit-lbl" data-notin-note>{listedRolesNote(unpriced)}</p> : null}
-      </>)}
-      {extras && (<>
-      <p className="neu-nit-fig" data-notin-range>{range}</p>
-      <ul className="neu-nit-plate">
-        {ROWS(spend.optionalLines).map(([k, t, sub, to]) => (
-          <li key={k}>
-            <button type="button" className="neu-nit-row" data-notin-row={k} onClick={go[to] || undefined}>
-              <span className="neu-nit-t">{t}<small>{sub}</small></span>
-              {CHEVRON}
-            </button>
-          </li>
-        ))}
-      </ul>
+      ) : (<>
+        <p className="neu-nit-fig" data-notin-range>{range}</p>
+        <ul className="neu-nit-plate">{rowsFor()}</ul>
       </>)}
     </section>
-  );
+  </>);
 }

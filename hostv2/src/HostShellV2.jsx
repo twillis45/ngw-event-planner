@@ -29721,13 +29721,8 @@ export default function HostShellV2() {
                               {/* THE RANGE BESIDE THE PRICE YOU AGREED (owner 12/10, HR workflow, HR7; depth look only): the same playbook range the
                                   suggestion row shows, so a price can be read against it. It is the estimate and says so; it is never written into `cost`. */}
                               {neuMode && Number(v.cost) > 0 && (() => {
-                                const row = ((vendorPlan && vendorPlan.categories) || []).find(c => {
-                                  if (!c) return false;
-                                  const a = String(c.category || '').toLowerCase(), b = String(v.category || '').toLowerCase();
-                                  if (a === b) return true;
-                                  const na = normalizeCategory(a), nb = normalizeCategory(b);
-                                  return na === nb && na !== 'other';
-                                });
+                                const rows = ((vendorPlan && vendorPlan.categories) || []).filter(Boolean);
+                                const row = rows.find(c => vendorFitsRole(v.category, c.category, rows.map(x => x.category)));
                                 if (!row || row.estimateLow == null || row.estimateHigh == null) return null;
                                 const f = (n) => '$' + Number(n).toLocaleString('en-US');
                                 // A per-guest line (caterer, cake) is the authored per-guest band; the rest is the worked-out total.
@@ -29742,7 +29737,7 @@ export default function HostShellV2() {
                                   // must find the row authored 'Caterer / BBQ pitmaster', or the
                                   // estimate silently hides for every legacy-seeded vendor.
                                   // ONE role mapping (owner 12/10, HR workflow): vendorFitsRole, shared with buildVendorPlan.
-                                  .find(c => !!c && vendorFitsRole(v.category, c.category));
+                                  .find((c, _i, rows) => !!c && vendorFitsRole(v.category, c.category, rows.map(x => x && x.category)));
                                 const copy = row && row.estimateCopy;
                                 if (!copy || /from your quote/i.test(copy)) return null;
                                 return (
@@ -29939,7 +29934,7 @@ export default function HostShellV2() {
                               file, per the 2026-08-07 standing rule. */}
                           {(v.contractSigned === true || v.contract_signed === true || v.contractUrl || v.contractFileName || v.contractStoragePath || (!v.isInformal && !isOrderVendor(v) && Number(v.cost) > 0)) && (
                             <div data-vaction="contract" data-item id={'v-contract-' + v.id} className="line" style={{ alignItems: 'center', padding: 'var(--sp-1) 0', flexWrap: 'wrap', gap: 6 }}>
-                              <span className="of" style={{ flexShrink: 0 }}>signed contract</span>
+                              <span className="of" style={{ flexShrink: 0 }}>{v.contractSigned === true || v.contract_signed === true ? 'signed contract' : 'contract'}</span>
                               {(v.contractStoragePath || v.contractFileName || v.contractUrl) ? (
                                 // Already on file — the real stored file (or a link), with View / Remove.
                                 <>
@@ -30000,6 +29995,8 @@ export default function HostShellV2() {
                                         }
                                       }}>{contractExtracting[v.id] ? 'Analyzing…' : 'Analyze with AI'}</button>
                                   )}
+                                  {/* The one control that finishes "Get the contract signed" (review 12/30/2026). */}
+                                  {!(v.contractSigned === true || v.contract_signed === true) && <button data-contract-sign className="vd-link" onClick={() => writeVendor(v.id, { contractSigned: true }, 'Contract signed.')}>Mark contract signed</button>}
                                   <span className="vd-line-break" aria-hidden="true" /><button className="vd-link" onClick={() => writeVendor(v.id, { contractStoragePath: null, contractFileName: null, contractUrl: null }, 'Contract file removed.')}>Remove the contract file</button>
                                 </>
                               ) : isStorageConfigured() ? (
@@ -30018,7 +30015,7 @@ export default function HostShellV2() {
                                       const failed = (msg) => { setContractExtractErr(m => ({ ...m, [v.id]: msg })); toast(msg); };
                                       try {
                                         const r = await uploadFile({ file, eventId: event.id || 'unknown', category: inferCategory(file), userId: (session && session.user && session.user.id) || null });
-                                        if (r && r.ok) writeVendor(v.id, { contractStoragePath: r.path, contractFileName: file.name, contractUrl: r.url }, file.name + ' attached — the paper trail’s clean.');
+                                        if (r && r.ok) writeVendor(v.id, { contractStoragePath: r.path, contractFileName: file.name, contractUrl: r.url }, file.name + ' attached.');
                                         else failed((r && r.error) || 'The contract didn’t upload — try again.');
                                       } catch { failed('The contract didn’t upload — try again.'); }
                                       finally { setContractUploading(m => ({ ...m, [v.id]: false })); e.target.value = ''; }

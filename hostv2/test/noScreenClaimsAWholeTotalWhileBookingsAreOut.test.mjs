@@ -54,3 +54,13 @@ test('Hiring does not say the paperwork is all set over an unsigned contract', (
   expect(shell).toMatch(/paper \? 'Everyone’s locked in\.' : 'Everyone’s locked in — confirms, times, and paperwork all set\.'/);
   expect(shell).toContain("sourceCategory === 'documents'");
 });
+
+test('the contract row can mark the contract signed, and claims nothing before that', () => {
+  expect(shell).toMatch(/data-contract-sign[^\n]*writeVendor\(v\.id, \{ contractSigned: true \}/);
+  expect(shell).not.toContain('paper trail');
+});
+
+test('with bookings out, "Not in this total" is one plate, and its note sits under the total', () => {
+  expect(notin).toContain("' extras') + ' you can skip'");
+  expect(notin.indexOf('data-notin-note')).toBeLessThan(notin.indexOf('<section'));
+});
