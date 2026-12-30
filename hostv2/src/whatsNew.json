@@ -2,11 +2,31 @@
   {
     "date": "2026-12-30",
     "through": "v2026.12.30.3",
-    "headline": "Clearer marks, and money that says what’s missing",
+    "headline": "Money that says what’s missing, and clearer marks",
     "bullets": [
-      "Status marks now differ by shape, not just color: a check for done, a ring and dot for on now, an exclamation point for late. More of them have a word beside them.",
-      "When bookings still need a price, Your money says how many instead of telling you what’s left. Something you check off counts as spent only once its price is in. An attached contract stays “not marked signed” until you mark it.",
-      "When you describe an event and it could mean two things, like the whole budget or each person’s share, we ask. A rain date or a reply-by date is no longer taken for the day itself."
+      "Unless you’re already over budget, Your money no longer says what’s left while bookings still need a price. It says how many. Only what you’ve paid counts as spent, so an item you check off without a price shows as “1 price to add.”",
+      "Over budget? Pick a shopping item under the ways to get back under and it’s skipped, with Undo. It used to only add up the savings.",
+      "Each status mark has its own shape: a check for done, a ring and dot for on now, an exclamation point for late, plain amber for needs you. More of them have a word beside them."
+    ]
+  },
+  {
+    "date": "2026-12-30",
+    "through": "v2026.12.30.3",
+    "headline": "We ask when we’re not sure",
+    "bullets": [
+      "Say “everyone chips in $50” or name a wedding and its rehearsal dinner, and we ask which you meant. A rain date, a reply-by date or an end time is no longer taken for the start of your event.",
+      "A funeral, wake or memorial now starts a plan for the gathering, in quieter words. Its invite says “Please join us,” with no countdown.",
+      "Finding an address looks in your event’s town first, and says “Searching…” while it works."
+    ]
+  },
+  {
+    "date": "2026-12-30",
+    "through": "v2026.12.30.3",
+    "headline": "Nothing holds you up",
+    "bullets": [
+      "Not ready to answer a question on Guests? Tap “Decide later.” It waits under Your answers. On a phone or tablet, Return starts a new line, so you can add several names at once.",
+      "Late items in your calendar can be checked off or opened right there, oldest first. If you sent the day’s details another way, mark them sent.",
+      "If a contract is attached but not marked signed, the vendor’s page says so instead of saying there isn’t one."
     ]
   },
   {
@@ -161,7 +181,7 @@
     "bullets": [
       "Things you buy on your shopping list now have a Paid box right on the row. Type the amount and the item is checked off.",
       "Uncheck it and an amount you typed comes back out, with Undo.",
-      "The button for looking up local prices now says “Check a store near you”."
+      "The button for looking up local prices now says “See prices at a store near you”."
     ]
   },
   {
@@ -525,7 +545,7 @@
     "headline": "Late calls open Calls to make",
     "bullets": [
       "On a desktop, when every late item in Today\u2019s session is a call, tapping \u201cN late\u201d opens Calls to make, where each late call is marked and can be answered.",
-      "If a late step is among them, it still opens Your checklist."
+      "If steps and calls are both late, it opens your calendar’s Late list."
     ]
   },
   {
@@ -960,7 +980,7 @@
     "bullets": [
       "It opens with a plain line, like \u201c2 parts still open.\u201d Each open part comes first, with why it is open and what to do about it.",
       "Parts that are set sit below as keys. Tap one to open its section. The Checklist, Calls and People rows follow, and there is one Close.",
-      "Tapping the plan strip on your phone now opens Your plan with this open, and the Your plan heading in the sidebar takes you to Your plan."
+      "Tapping the plan strip on your phone now opens Your plan with this open. In the sidebar, tap Your plan."
     ]
   },
   {
@@ -1564,7 +1584,7 @@
     "through": "v2026.12.05.11",
     "headline": "Store prices are easier to find",
     "bullets": [
-      "On your shopping list, the button beside “Prices: typical” now says “Check a store near you.” It opens the same choice as before: typical prices, or prices from a store near you. Once you pick a store, the button says “Change.”"
+      "On your shopping list, the button beside “Prices: typical” now says “See prices at a store near you.” It opens the same choice as before: typical prices, or prices from a store near you. Once you pick a store, the button says “Change.”"
     ]
   },
   {
