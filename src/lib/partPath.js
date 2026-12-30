@@ -36,6 +36,8 @@
 // real next work was "Make the 3 menu calls"). A label that opens a place says where the host is going; the work is the
 // verb and the thing to decide or make. One test, read by the path below and by every ratchet and spec:
 // "Open X", "Continue", "Next", "Go", "View" and "Start" are containers. "Go with <the pick>" is the act (lib/partPaths goWithLabel).
+import { firstSentence } from './askVoice';
+
 const CONTAINER_LABEL = /^(?:open|continue|next|go(?!\s+with\b)|view|start)(?=\s|$)/i;
 /** True for a key label that names the place it opens instead of the work. */
 export const isContainerLabel = (label) => CONTAINER_LABEL.test(String(label || '').trim());
@@ -46,14 +48,18 @@ export const isContainerLabel = (label) => CONTAINER_LABEL.test(String(label || 
  */
 export const answerLabel = (n, noun, one) => (n === 1 ? 'Answer the ' + (one || noun + ' question') : 'Answer the ' + n + ' ' + noun + ' questions');
 
+// THE LONGEST SENTENCE A KEY HOLDS (12/30/2026: the Cancun flights key printed a whole refund rule).
+export const WORK_KEY_MAX = 60;
+
 /**
- * THE WORDS OF THE WORK, from a step's or cue's own sentence ("Add the location.", "Send the invite — then pick a card"): the first clause,
- * no closing period. One reader for every key that has no part act to borrow (a cue, an urgent step), so no screen hand-writes a label.
- * Null for an empty sentence or one that only names a place (then the caller keeps the part's own act).
+ * THE WORDS OF THE WORK, from a step's or cue's own sentence ("Add the location.", "Send the invite — then pick a card"): the first clause of
+ * the first sentence, no closing period. One reader for every key that has no part act to borrow (a cue, an urgent step), so no screen
+ * hand-writes a label. Null for an empty sentence, one that only names a place, or one past WORK_KEY_MAX, never a cut sentence (then the
+ * caller keeps the label it had).
  */
 export const workWords = (text) => {
-  const t = String(text || '').split(/\s+[—–]\s+|:\s+/)[0].replace(/[\s.!?]+$/, '').trim();
-  return t && !isContainerLabel(t) ? t : null;
+  const t = firstSentence(String(text || '').split(/\s+[—–]\s+|:\s+/)[0]).replace(/[\s.!?]+$/, '').trim();
+  return t && t.length <= WORK_KEY_MAX && !isContainerLabel(t) ? t : null;
 };
 
 /** The questions still to ask, in the part's order. */

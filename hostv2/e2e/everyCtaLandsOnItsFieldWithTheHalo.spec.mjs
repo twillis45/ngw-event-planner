@@ -9,13 +9,16 @@
 // Not real iPad Safari, not a real keyboard: Chromium with touch emulation (and WebKit where the project is installed; see the sweep doc).
 import { test, expect, settled, openSectionByName, openShellMenu } from './fixtures.mjs';
 import { seedPlan, measureLanding, VIEWPORTS, newPage, press, owed } from './focusLandingKit.mjs';
+import { loadRootLib } from './rootLibKit.mjs';
 
 const BARE = { id: 'bare1', name: 'Game night', type: 'Watch Party', createdAt: '2026-12-01', guestMode: 'count', guests: [], budget: [], timeline: [], vendors: [] };
 const CH = { trip_kind: 'A city trip or a road trip', budget: 'We have already agreed on a budget', travel_booking: 'We decide together who books what', flying: 'Yes, we are flying', abroad: 'Yes, outside the United States', insurance: 'We are skipping travel insurance', surprise: 'No, we are planning it together', access: 'No, neither of us does', older: 'No, neither of us is' };
 const FLIGHT_STEP = 't_flights_refund';
 
 // The Cancun Couples Trip, created the way a host creates it (typed in one sentence), so its checklist is the real playbook's.
-let CANCUN = null;
+let CANCUN = null, STAYED = null, WORK_KEY_MAX = 0;
+// Late for the flights step (due 4/25): earlier, the plan is rightly quiet.
+const CLOCK = '2027-05-01T10:00:00';
 test.beforeAll(async ({ browser }) => {
   test.setTimeout(180_000);
   if (process.env.CTA_BROWSER === 'webkit') return;   // the WebKit cells use the bare plan; typing the Cancun sentence in Playwright's WebKit stalled past 180 s
@@ -29,6 +32,9 @@ test.beforeAll(async ({ browser }) => {
   const ev = await page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events') || '[]').at(-1));
   // Every call answered and every step done but the flights one: the state the owner saw (the flights step leads, 6 days late).
   CANCUN = { ...ev, name: 'Cancun Couples Trip', totalBudget: '3000', foodChoices: CH, timeline: ev.timeline.map((t) => ({ ...t, done: !String(t.id).endsWith(FLIGHT_STEP) })) };
+  // With no stay, "Your stay" leads (owner 12/22/2026), so the flights cells hold a booked stay and the host's own start time.
+  STAYED = { ...CANCUN, venue: 'Hotel Example', venueKind: 'venue', startTimeSource: 'host', lodging: { hotelName: 'Hotel Example', code: 'EXAMPLE1' } };
+  ({ WORK_KEY_MAX } = await loadRootLib('partPath.js', { bundle: true }));
   await ctx.close();
 });
 
@@ -99,21 +105,25 @@ test('OWNER ITEM: the light-theme halo reaches 3:1 against its well', async ({ b
 });
 
 // ── 2. THE HERO: a short title, a button that names where the step's work is, and a Mark done that marks that step ──
+// The title is the hero's ask; the lit button is in the card, or in the top bar on an upright iPad (owner 12/26/2026).
+const heroTitle = (page) => page.locator('.hero h2.ask').first();
+const heroKey = (page) => page.locator('article.hero-card .cta:visible, [data-shell-cta] button:visible').first();
 for (const vp of VIEWPORTS)
   test(`the Next-step hero's title is the step, its button opens that step's screen, ${vp.name}`, async ({ browser }) => {
     test.setTimeout(90_000);
-    const { ctx, page } = await boot(browser, vp, CANCUN, '2027-04-20T10:00:00');
+    const { ctx, page } = await boot(browser, vp, STAYED, CLOCK);
     await goPlace(page, 'next');
     const card = page.locator('article.hero-card').first();
     await expect(card).toBeVisible();
-    const head = (await card.locator('h3').first().innerText()).trim();
+    const head = (await heroTitle(page).innerText()).trim();
     // a short step title: one sentence, no policy paragraph
     expect(head.length, 'headline: ' + head).toBeLessThanOrEqual(100);
     expect(head.replace(/\.$/, ''), 'headline holds more than one sentence: ' + head).not.toMatch(/[a-z)]\. [A-Z]/);
-    expect(head, 'the trip\'s first step is titled "Your stay" (owner 12/22/2026)').toBe('Your stay');
-    const go = card.locator('.cta').first();
+    const go = heroKey(page);
     const label = (await go.innerText()).trim();
-    expect(label).toMatch(/flight|airport|getting here/i);
+    expect(label).toMatch(/flight|airline|airport|getting here/i);
+    expect(label.length, 'button: ' + label).toBeLessThanOrEqual(WORK_KEY_MAX);
+    expect(label, 'button holds more than one sentence: ' + label).not.toMatch(/[a-z)]\. [A-Z]/);
     await press(go, vp);
     await page.waitForTimeout(1200);
     // the screen the step is about: the flights surface on Getting here
@@ -121,10 +131,18 @@ for (const vp of VIEWPORTS)
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
     await ctx.close();
   });
+for (const vp of VIEWPORTS)
+  test(`a trip with no stay asks "Your stay" first, ${vp.name}`, async ({ browser }) => {
+    test.setTimeout(90_000);
+    const { ctx, page } = await boot(browser, vp, CANCUN, '2027-04-20T10:00:00');
+    await goPlace(page, 'next');
+    await expect(page.locator('article.hero-card h3').first(), 'the trip\'s first step is titled "Your stay" (owner 12/22/2026)').toHaveText('Your stay');
+    await ctx.close();
+  });
 for (const vp of VIEWPORTS.slice(0, 2))
   test(`"Mark done" on the hero marks the step it shows and no other, ${vp.name}`, async ({ browser }) => {
     test.setTimeout(90_000);
-    const { ctx, page } = await boot(browser, vp, CANCUN, '2027-04-20T10:00:00');
+    const { ctx, page } = await boot(browser, vp, STAYED, CLOCK);
     await goPlace(page, 'next');
     const card = page.locator('article.hero-card').first();
     await press(card.locator('[data-mark-step-done]'), vp);
@@ -213,20 +231,19 @@ test('OWNER ITEM: every plan part is reachable at iPad landscape width', async (
 for (const [from, to] of [[IPAD_P, IPAD_L], [IPAD_L, IPAD_P]])
   test(`rotation: the hero stays where it was, ${from.name} -> ${to.name} -> back`, async ({ browser }) => {
     test.setTimeout(240_000);
-    const { ctx, page } = await boot(browser, from, CANCUN, '2027-04-20T10:00:00');
+    const { ctx, page } = await boot(browser, from, STAYED, CLOCK);
     await goPlace(page, 'next');
-    const card = page.locator('article.hero-card').first();
-    const head = (await card.locator('h3').first().innerText()).trim();
+    const head = (await heroTitle(page).innerText()).trim();
     for (const vp of [to, from]) {
       await rotate(page, vp);
-      await expect(card.locator('h3').first(), 'the hero card after rotating to ' + vp.name).toBeVisible();
-      expect((await card.locator('h3').first().innerText()).trim()).toBe(head);
-      const b = await card.locator('.cta').first().boundingBox();
+      await expect(heroTitle(page), 'the hero after rotating to ' + vp.name).toBeVisible();
+      expect((await heroTitle(page).innerText()).trim()).toBe(head);
+      const b = await heroKey(page).boundingBox();
       expect(b && b.height, 'CTA tap height at ' + vp.name).toBeGreaterThanOrEqual(44);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'horizontal overflow at ' + vp.name).toBe(true);
     }
     await rotate(page, to);
-    await press(card.locator('.cta').first(), to);   // pressed right after rotating
+    await press(heroKey(page), to);   // pressed right after rotating
     await page.waitForTimeout(1200);
     await expect(page.locator('h1, h2, #sheet-title').filter({ hasText: /Getting here/ }).first()).toBeVisible();
     await page.keyboard.press('Escape'); await page.waitForTimeout(400);

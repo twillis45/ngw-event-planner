@@ -43,8 +43,27 @@ describe('the one lit key is the part\'s own act for the engine\'s step', () => 
   });
 });
 
-import { workWords } from '../../src/lib/partPath.js';
+import { workWords, WORK_KEY_MAX } from '../../src/lib/partPath.js';
+import { firstSentence } from '../../src/lib/askVoice.js';
+import { ALL_PLAYBOOKS } from '@app/lib/playbooks';
 describe('the words of the work come from the step\'s own sentence', () => {
   it.each([['Add the location.', 'Add the location'], ['Send the invite — then pick a card', 'Send the invite'], ['Send thank-yous · 3 left', 'Send thank-yous · 3 left'],
     ['Open the food plan', null], ['', null], [null, null]])('%s', (t, w) => expect(workWords(t)).toBe(w));
+});
+
+// A KEY HOLDS ONE SHORT SENTENCE (12/30/2026): a playbook step carries its sources in the same string as its act, and the Cancun flights key
+// printed the whole refund rule. Past WORK_KEY_MAX there are no words for the key (never a cut sentence); the caller keeps the key it had.
+describe('the words of the work are one sentence that fits a key', () => {
+  it('stops at the first sentence', () => expect(workWords('Book with the airline directly if you can. For a ticket bought a week out, the airline must refund it.')).toBe('Book with the airline directly if you can'));
+  it('a first sentence longer than the cap is no key at all', () => {
+    const at = 'Book ' + 'x'.repeat(WORK_KEY_MAX - 5);
+    expect(workWords(at)).toBe(at);
+    expect(workWords(at + 'x')).toBeNull();
+  });
+  it('over every playbook step: the key is absent, or one sentence within the cap', () => {
+    const steps = ALL_PLAYBOOKS.flatMap((pb) => (pb.tasks || []).map((t) => ({ who: pb.type + '/' + t.id, text: String(t.label || t.task || t.title || '') }))).filter((s) => s.text);
+    const keys = steps.map((s) => ({ ...s, key: workWords(s.text) })).filter((s) => s.key);
+    expect(keys.length).toBeGreaterThan(100); // premise: the census reaches real keys
+    expect(keys.filter((s) => s.key.length > WORK_KEY_MAX || firstSentence(s.key) !== s.key).map((s) => `${s.who}: ${s.key}`)).toEqual([]);
+  });
 });
