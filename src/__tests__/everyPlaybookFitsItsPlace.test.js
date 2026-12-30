@@ -301,7 +301,10 @@ const PLACE_WORDS = {
 };
 const dayAfter = (rows) => rows.filter((r) => r.on === 'day');
 const CHECKS = {
-  'creation: the kind of party she typed': (h) => said(h, Object.keys(SAYS), ({ event }, t, s) => event.type !== t && !(s === 'weekend trip' && event.type === 'Group Trip') && `saved as ${event.type || 'nothing'}`),
+  'creation: the kind of party she typed': (h) => said(h, Object.keys(SAYS), ({ event }, t, s) => event.type !== t && !(s === 'weekend trip' && event.type === 'Group Trip')
+    // Every sentence here names more than two, and a plan declared for a pair then routes to its own group plan
+    // (ruling 12/10/2026, meta.moreThanTwoGoTo).
+    && event.type !== pb.getPlaybook(t)?.meta?.moreThanTwoGoTo && `saved as ${event.type || 'nothing'}`),
   'creation: the name keeps her words': (h) => said(h, ['plain'], ({ event }, t) => !String(event.name).includes(t.replace(/^The /, '')) && `named ${event.name}`),
   'creation: the place she said': (h) => {
     const one = said(h, Object.keys(PLACE_WORDS), ({ event, unused }, t, s) => {
