@@ -25,7 +25,7 @@ import { devicePassPriceCents } from '@app/lib/passPrice';
 import { exampleSentenceFor } from '@app/lib/acquisition';
 import { likelyAttendancePhrase } from '@app/lib/attendanceModel';
 import { landingStage } from '@app/lib/landingStage';
-import { heardRows, dayQuestion, moneyQuestion, planLine } from './createRows.js';
+import { heardRows, dayQuestion, moneyQuestion, planLine, occasionShown } from './createRows.js';
 import { noMatchLine } from '@app/lib/occasionSearch';
 import { Glyph } from './glyphs';
 import { speechCtor, MIC_DEBUG, micCheckLine } from '@app/lib/voiceInput';
@@ -88,7 +88,11 @@ export default function CreatePage({ c }) {
   useEffect(() => { if (eachTotal) setFBudget(eachTotal); }, [eachTotal, fBudget, setFBudget]);
   const share = !empty && effType && fBudget == null && !shareEach ? moneyQuestion(parsed.moneyAsk, herCount) : null;
 
+  const shown = occasionShown(effType, smartText, createAnswers);
+  // While "Is this a memorial?" is unanswered the page says nothing else about the loss or the guess.
+  const memorialOpen = asks.some(q => q.key === 'memorial') && createAnswers.memorial === undefined;
   const rows = empty ? [] : heardRows({
+    shown,
     parsed, effType, effGuests, fGuests, effDate, effEndDate, effName, effCityText, effBudget, fBudget, shareEach,
     effIsDestination, fIsDestination, effOvernight, fOvernight, saidOvernight, effTravelMode, fTravelMode, dateBlocking: blocked, dayAsked: !!clash,
   });
@@ -349,6 +353,7 @@ export default function CreatePage({ c }) {
   // are passed through clausesNotUsed, so a clause they consumed is never
   // listed as dropped (2026-10-18, Sprint 0 P1-3).
   if (!empty) { try { dropped = clausesNotUsed(smartText, createAnswers); } catch { dropped = []; } }
+  if (memorialOpen) dropped = dropped.filter((c) => !/\bpass(?:ed|ing)\b/i.test(c));
   const vendorLine = empty ? null : vendorRolesLine(heardVendorIntents(smartText));
 
   return (
@@ -434,12 +439,12 @@ export default function CreatePage({ c }) {
             </div>
           </div>
         )}
-        {!empty && asks.filter(q => createAnswers[q.key] === undefined).map(q => (
+        {!empty && asks.map(q => (   // stays up, her answer lit, so a wrong tap can be taken back
           <div key={q.key} className="create-ask" data-ask={q.key}>
             <h2 className="create-h">{q.heading}</h2>
             <div className="chips hc-row">
               {q.answers.map(a => (
-                <button key={a.label} type="button" className="chip" onClick={() => answerAsk(q.key, a.value)}>{a.label}</button>
+                <button key={a.label} type="button" className="chip" aria-pressed={createAnswers[q.key] === a.value} onClick={() => answerAsk(q.key, a.value)}>{a.label}</button>
               ))}
             </div>
           </div>
@@ -495,7 +500,7 @@ export default function CreatePage({ c }) {
               the risks and the food all follow from it.
             </p>
           )}
-          {parsed && parsed.typeBasis === 'generic' && effType && (
+          {parsed && parsed.typeBasis === 'generic' && effType && !memorialOpen && (
             <p className="grounding">
               Reading this as a <strong className="honey">{String(effType).toLowerCase()}</strong> because you said
               “{String(parsed.typeHeard || 'party').toLowerCase()}” — nothing named the kind of event. If that’s not it, change it above:
@@ -529,7 +534,7 @@ export default function CreatePage({ c }) {
             Put my plan together
           </button>
           <p className="grounding create-planline">
-            {effGuests ? planLine(effType, effGuests, fGuests == null && parsed.guests == null) : ''}
+            {effGuests ? planLine(shown, effGuests, fGuests == null && parsed.guests == null) : ''}
             {expectC ? ` — likely ${likelyAttendancePhrase(expectC)} make it.` : ''}
             {!effDate && parsed.impossibleDate ? ` “${parsed.impossibleDate.trim()}” isn’t a day on the calendar, so there’s no date yet — the plan will ask.` : !effDate ? ' No date yet is fine — the plan will ask.' : ''}
           </p>

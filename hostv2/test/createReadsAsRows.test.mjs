@@ -34,7 +34,7 @@ test('nothing heard: every fact asks, none is guessed', () => {
 
 test('a typical count says whose number it is', () => {
   const rows = heardRows(base({ effType: 'Graduation', effGuests: 35 }));
-  expect(row(rows, 'count').value).toBe('About 35 · the graduation typical');
+  expect(row(rows, 'count').value).toBe('About 35 · the usual for a graduation');
   const said = heardRows(base({ effType: 'Graduation', effGuests: 35, parsed: { guests: 35 } }));
   expect(row(said, 'count').value).toBe('About 35');
 });

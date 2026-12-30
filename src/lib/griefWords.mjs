@@ -78,7 +78,7 @@ export function lossIn(text, said) {
     // Someone else's relative ("her father", "Mom's friend") is not named for her.
     const theirs = w && /(?:\b(?:his|her|their)|['’]s)\s+$/i.test(s.slice(0, w.index)) || /\b(?:his|her|their)\s/i.test(m[0]);
     const person = name ? (isFamilyTitle(rel) || (/^[A-Z]/.test(rel) && isTitle(rel)) ? `${cap(rel)} ` : '') + name.replace(/^[a-z]/, (c) => c.toUpperCase())
-      : !theirs && isCallName(rel) ? cap(rel) : '';
+      : !theirs && rel && (isCallName(rel) || said === true) ? cap(rel) : '';   // "Yes": it is named for them
     return { word: m[0], index: m.index, person };
   }
   return null;

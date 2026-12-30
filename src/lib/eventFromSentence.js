@@ -7,6 +7,7 @@
 // Saving, analytics, the reveal and the notices stay in each shell.
 import { occasionShortName } from './occasionWords';
 import { eventNameFrom } from './eventName';
+import { sentenceAsRead } from './smartParseEvent';
 import { griefGatheringFor } from './eventTaxonomyAdapter';
 import { griefOccasion, mourningIn } from './griefWords.mjs';
 import { hostNameFor } from './hostNameFor';
@@ -128,9 +129,9 @@ export function eventFromSentence({ text, parsed, said = {}, profile = null, cus
   // name is how the one mourning flag travels when no plan fits (lib/solemn).
   const answers = said.answers || {};   // to the two Create questions (lib createRows planQuestions)
   const mourned = griefGatheringFor(smartText, answers.memorial) ? mourningIn(smartText, answers.memorial) : null;
-  const milestoneName = (mourned && griefOccasion(smartText, answers.memorial)) || (cap
+  const milestoneName = (mourned && griefOccasion(smartText, answers.memorial)) || (answers.plan === 'after-party' ? 'After-Party' : cap
     ? occasions.map((o) => (/birthday|anniversary/i.test(o) ? cap + ' ' + o : o))
-    : occasions).join(' & ');
+    : occasions.join(' & '));
   const ev = {
     id: newId, rsvpCode,
     // "Match my event" for NEW events only (owner, 11/24/2026): the invite's
@@ -147,7 +148,7 @@ export function eventFromSentence({ text, parsed, said = {}, profile = null, cus
     // honoree or her own name when she gave one, else the occasion phrase
     // her sentence opens with — never "My <Type>". A bare occasion is a
     // placeholder that lib/outwardReady asks her to replace before a send.
-    name: eventNameFrom({ sentence: mourned && mourned.onlyLoss ? '' : smartText, honoree: effName, hostName: mourned ? '' : parsed.hostName /* never "Vida’s Memorial" for a host */, milestoneName, date: effDate, endDate: effEndDate, phraseIsStale: !!parsed.typeRoutedFrom && effType !== parsed.typeRoutedFrom }).name,
+    name: eventNameFrom({ sentence: mourned && mourned.onlyLoss ? '' : answers.plan ? sentenceAsRead(smartText, answers) : smartText, honoree: effName, hostName: mourned ? '' : parsed.hostName /* never "Vida’s Memorial" for a host */, milestoneName, date: effDate, endDate: effEndDate, phraseIsStale: !!parsed.typeRoutedFrom && effType !== parsed.typeRoutedFrom }).name,
     honoree: effName || '',
     // …and when she did not name herself, the invitation is from the name
     // her profile already holds (hostNameFor), not a blank she is asked to fill.

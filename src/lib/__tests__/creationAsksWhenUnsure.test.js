@@ -4,10 +4,12 @@ import { eventFromSentence } from '../eventFromSentence';
 import { heardNotUsedFor } from '../heardClauses';
 import { passedOnly } from '../griefWords.mjs';
 import { isSolemnEvent } from '../solemn';
+import { griefGatheringFor } from '../eventTaxonomyAdapter';
 
 const now = new Date('2026-12-30T10:00:00');
 const read = (s, o) => parseSmartEventText(s, { now, ...o });
 const build = (text, answers) => eventFromSentence({ text, parsed: read(text, answers), said: { answers }, id: 'e', rsvpCode: 'r', now });
+const asksMemorial = (s) => passedOnly(s) && !!griefGatheringFor(s, true);
 
 describe('two events named', () => {
   it.each([
@@ -90,4 +92,79 @@ describe('round 3', () => {
   it.each(['RSVP to Dana party June 12', 'RSVP to birthday dinner June 12', 'Text me by June 1, party June 12'])('%s', (s) => expect(read(s).date).toBe('2027-06-12'));
   it.each(['Memorial Day weekend at a hotel in Atlanta', 'Party on the weekend at a hotel in Atlanta'])('not a stay: %s', (s) => expect(read(s).overnight).toBe(null));
   it('for the weekend still is one', () => expect(read('Party for the weekend at a hotel in Atlanta').overnight).toBe(true));
+});
+
+// Round 4.
+describe('the brunch gets nothing of the wedding’s', () => {
+  it.each([
+    ['Wedding at Ruby Hall June 12 for 100, brunch June 13 for 30', ''],
+    ['Wedding June 12 at Ruby Hall for 100, brunch June 13 at Olive Garden for 30', 'Olive Garden'],
+    ['Wedding June 12 at 4pm for 100, brunch June 13 for 30', ''],
+    ['Wedding June 12 in Austin for 100, brunch June 13 for 30', ''],
+    ['Wedding on June 12 with 100 guests, brunch June 13 with 30', ''],
+    ['Wedding June 12 for 100, $20,000, brunch at my house June 13', null],
+    ['Brunch June 13 for 30, wedding June 12 at Ruby Hall for 100', ''],
+  ])('%s', (s, venue) => {
+    const p = read(s, { plan: 'brunch' });
+    expect([p.type, p.date, p.budget]).toEqual(['Brunch', '2027-06-13', null]);
+    if (venue !== null) expect([p.guests, p.venue]).toEqual([30, venue]);
+    const ev = build(s, { plan: 'brunch' });
+    expect(JSON.stringify({ ...ev, createdFromText: '' })).not.toMatch(/Ruby Hall|Austin/);
+    expect(ev.name).not.toMatch(/wedding/i);
+    expect(unusedClauses(s, { now, plan: 'brunch' }).join(' | ')).toMatch(/wedding/i);
+  });
+  it('and the wedding gets nothing of a dinner named before it', () => {
+    expect(read('Rehearsal dinner June 11, 25 people, wedding June 12', { plan: 'wedding' }).guests).toBe(null);
+  });
+});
+
+describe('the memorial question is asked only where the answers differ', () => {
+  it.each([
+    'Birthday for my mom, my dad passed last year',
+    'Wedding June 12, my mom passed so keep it small',
+    'Graduation party, grandma passed in May',
+    'Reunion for 40, uncle Ray passed this spring',
+  ])('not asked: %s', (s) => expect(asksMemorial(s)).toBe(false));
+  it.each([
+    'My mom passed, small party at the house',
+    'My mom passed. Party Saturday',
+    'My dad passed last week, gathering at the house Saturday',
+    'My daughter passed, party Saturday',
+  ])('yes and no build different plans: %s', (s) => {
+    expect(asksMemorial(s)).toBe(true);
+    const of = (memorial) => { const e = build(s, { memorial }); return [e.type, e.name, isSolemnEvent(e)]; };
+    expect(of(true)).not.toEqual(of(false));
+  });
+  it('her daughter’s memorial is named for her', () => expect(build('My daughter passed, party Saturday', { memorial: true }).name).toBe('Daughter’s Memorial'));
+});
+
+describe('a reply date with a two-word name', () => {
+  it.each([
+    ['RSVP to Aunt Rosa June 1, party June 12', '2027-06-12'],
+    ['RSVP to Mike Jones May 1, birthday for Eli May 20', '2027-05-20'],
+    ['Reply to Dana Smith June 1. Cookout June 12', '2027-06-12'],
+  ])('%s', (s, date) => {
+    expect(read(s).date).toBe(date);
+    expect(unusedClauses(s, { now }).join(' ')).toMatch(/(June|May) 1\b/);
+  });
+});
+
+describe('round 4, the rest', () => {
+  it.each([
+    'Rehearsal dinner the day before my son’s wedding June 12, 25 people',
+    'Rehearsal dinner the night before the wedding, June 12',
+    'Rehearsal dinner the evening before the wedding June 12',
+  ])('the wedding’s day is not hers: %s', (s) => expect(read(s).date).toBe(null));
+  it.each([
+    'Wedding, no rehearsal dinner, 60 guests',
+    'Wedding, brunch instead of dinner',
+    'Bridal shower brunch, wedding is in June',
+  ])('not asked which: %s', (s) => expect(twoEventsIn(s)).toBe(null));
+  it('the after party is not a birthday', () => {
+    const s = 'Wedding June 12, the after-party June 12 at my house';
+    expect(twoEventsIn(s)).toEqual(['wedding', 'after-party']);
+    expect(read(s, { plan: 'after-party' }).type).toBe('Get-Together');
+    expect(build(s, { plan: 'after-party' }).name).toMatch(/After-Party/);
+  });
+  it('a holiday weekend with friends is a stay', () => expect(read('Labor Day weekend at a hotel in Miami, 6 friends').overnight).toBe(true));
 });

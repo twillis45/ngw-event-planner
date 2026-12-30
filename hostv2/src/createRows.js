@@ -12,7 +12,8 @@
 // span, nothing for a guess.
 import { twoEventsIn } from '@app/lib/smartParseEvent';
 import { passedOnly } from '@app/lib/griefWords.mjs';
-import { aOccasion, occasionNoun } from '@app/lib/occasionWords';
+import { aOccasion } from '@app/lib/occasionWords';
+import { griefGatheringFor } from '@app/lib/eventTaxonomyAdapter';
 import { readPlace } from '@app/lib/readPlace';
 import { weekdayName } from '@app/lib/weekdayClash';
 import { honoreeApplies } from '@app/lib/eventIdentity';
@@ -55,13 +56,23 @@ export function planQuestions(text) {
     const list = the.length > 2 ? `${the.slice(0, -1).join(', ')}, or ${the[the.length - 1]}` : the.join(' or ');
     out.push({ key: 'plan', heading: `Which are you planning: ${list}?`, answers: events.map((e) => ({ label: 'The ' + e, value: e })) });
   }
-  if (passedOnly(text)) out.push({ key: 'memorial', heading: 'Is this a memorial?', answers: [{ label: 'Yes', value: true }, { label: 'No', value: false }] });
+  // Only where "Yes" changes the plan: a birthday that mentions a death stays a birthday either way.
+  if (passedOnly(text) && griefGatheringFor(text, true)) out.push({ key: 'memorial', heading: 'Is this a memorial?', answers: [{ label: 'Yes', value: true }, { label: 'No', value: false }] });
   return out;
 }
 
+// What the Create page calls the occasion. The plan's type is unchanged: after "Yes" a Repast reads "Memorial"
+// unless she said "repast", and the after party she chose reads as that.
+export function occasionShown(type, text, answers = {}) {
+  if (type === 'Repast' && answers.memorial === true && !/\brepast/i.test(text)) return 'Memorial';
+  if (type === 'Get-Together' && answers.plan === 'after-party') return 'After-party';
+  return type;
+}
+const theUsual = (type) => `the usual for ${aOccasion(type)}`;
+
 // "Planning around 30, the usual for a cookout" (owner, 12/30/2026).
 export function planLine(type, guests, typical) {
-  return `Planning around ${guests}${typical ? `, the usual for ${aOccasion(type)}` : ''}`;
+  return `Planning around ${guests}${typical ? `, ${theUsual(type)}` : ''}`;
 }
 
 export function heardRows(a) {
@@ -74,12 +85,12 @@ export function heardRows(a) {
   const add = (key, label, value, extra = {}) => rows.push({ key, label, value, unset: false, bad: false, readOnly: false, edit: key, ...extra });
 
   // Occasion — the type's own name (11/20/2026), never shortened.
-  add('type', 'Occasion', effType || 'Pick one', { unset: !effType });
+  add('type', 'Occasion', a.shown || effType || 'Pick one', { unset: !effType });
 
   // Guests — whose number it is (2026-09-18): the playbook's typical says so.
   if (effGuests) {
     const typical = fGuests == null && p.guests == null;
-    add('count', 'Guests', 'About ' + effGuests + (typical && effType ? ' · the ' + occasionNoun(effType).replace(/ party$/, '') + ' typical' : ''));
+    add('count', 'Guests', 'About ' + effGuests + (typical && effType ? ' · ' + theUsual(a.shown || effType) : ''));
   } else add('count', 'Guests', 'Add', { unset: true });
 
   // Date — a day read off a bare weekday shows its weekday (11/22/2026); a past
