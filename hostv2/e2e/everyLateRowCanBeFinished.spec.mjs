@@ -120,3 +120,15 @@ for (const [name, ev, line] of [['one late ask', ASK_EV, /^1 late: 5 key vendors
     await expect(idle).not.toContainText('checklist');
   });
 }
+
+// THE DOOR OPENS WITHOUT AN ERROR SCREEN (review 12/30/2026: the landing called a setter of another component and the app fell over).
+test('opening Calendar from "N late" shows the late list and no error screen (1440)', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(String(e.message || e)));
+  await boot(page, { width: 1440, height: 900 });
+  await page.locator('[data-vp-rail] [data-neu-rail-late]').click();
+  await expect(lateList(page).or(page.locator('[data-app-failed]')).first()).toBeVisible();
+  await expect(page.locator('[data-app-failed]'), 'no error screen').toHaveCount(0);
+  await expect(lateList(page).locator('.cal-item')).toHaveCount(1);
+  expect(errors, 'no page error').toEqual([]);
+});
