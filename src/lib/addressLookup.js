@@ -96,7 +96,7 @@ const US_ONLY = '&countrycodes=us';
 const townBoxes = new Map();   // town query -> its viewbox, or '' when the map has none. A failed ask is not kept.
 
 const bare = (name) => String(name || '').trim().replace(/^the\s+/i, '').toLowerCase();
-const placeKey = (s) => [s.label, s.lat, s.lon].join('|');
+const placeKey = (s) => [s.line, s.lat, s.lon].join('|');   // the line that would be saved, and where it is
 const once = (sugs) => [...new Map(sugs.map((s) => [placeKey(s), s])).values()];
 
 async function searchTown(q, town, { ask, read, boxes }) {

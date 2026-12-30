@@ -66,6 +66,12 @@ test('a place both searches return is offered once', async () => {
   expect(names(await ask('Hamilton')).filter((n) => n === 'The Hamilton')).toHaveLength(1);
 });
 
+test('two addresses the map names and pins alike are both offered', async () => {
+  const twin = { ...COUNTY, address: { ...COUNTY.address, house_number: '9' } };
+  const { ask } = world({ us: [COUNTY, twin] });
+  expect(await ask('Hamilton', {})).toHaveLength(2);
+});
+
 test('with no town, the two wider asks are the whole search, as before', async () => {
   const { ask, asked } = world({ us: [] });
   await ask('Hamilton', {});
