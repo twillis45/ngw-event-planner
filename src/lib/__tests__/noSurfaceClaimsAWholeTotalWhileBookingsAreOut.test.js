@@ -153,6 +153,8 @@ test('a booked photographer leaves Videographer open on Hiring, as Money lists i
 test('with nothing priced, "will it cover it" does not say it covers $0', () => {
   const ev = wedding({ guestCount: undefined });
   expect(ask('will $30,000 cover it?', ev)).toBe('I can’t say yet. Nothing is priced yet.');
+  const said = answerPlanQuestion('will $30,000 cover it?', { event: ev, money: money(hostSpending(ev)) });
+  expect(said.basis.join(' ')).not.toMatch(/\$0\b/);
 });
 
 describe('a contract attached and not signed (review finding 5)', () => {

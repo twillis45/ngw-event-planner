@@ -29996,7 +29996,7 @@ export default function HostShellV2() {
                                       }}>{contractExtracting[v.id] ? 'Analyzing…' : 'Analyze with AI'}</button>
                                   )}
                                   {/* The one control that finishes "Get the contract signed" (review 12/30/2026). */}
-                                  {!(v.contractSigned === true || v.contract_signed === true) && <button data-contract-sign className="vd-link" onClick={() => writeVendor(v.id, { contractSigned: true }, 'Contract signed.')}>Mark contract signed</button>}
+                                  {!(v.contractSigned === true || v.contract_signed === true) && <button data-contract-sign className="vd-link" onClick={() => { setVendorTab(m => ({ ...m, [v.id]: 'papers' })); writeVendor(v.id, { contractSigned: true }, 'Contract signed.'); }}>Mark contract signed</button>}
                                   <span className="vd-line-break" aria-hidden="true" /><button className="vd-link" onClick={() => writeVendor(v.id, { contractStoragePath: null, contractFileName: null, contractUrl: null }, 'Contract file removed.')}>Remove the contract file</button>
                                 </>
                               ) : isStorageConfigured() ? (

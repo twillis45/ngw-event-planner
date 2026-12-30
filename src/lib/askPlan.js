@@ -139,7 +139,8 @@ export function answerPlanQuestion(questionRaw, ctx = {}) {
     const committed = Number(money.expected) > 0 ? Number(money.expected) : (Number(money.committed) || 0);
     const diff = amount - committed;
     // No "crab" (R2-17): this sentence was a crab feast's, on every event.
-    const basis = [`Your plan comes to about ${money$(committed)} so far — food, supplies, space, and anything you've priced, like vendors.`];
+    // A $0 plan is not a figure to state (review 12/30/2026): the answer says nothing is priced.
+    const basis = committed > 0 ? [`Your plan comes to about ${money$(committed)} so far — food, supplies, space, and anything you've priced, like vendors.`] : [];
     basis.push(...moneyNotes(money));
     const out = (money.leftOut || []).length;
     const answer = out && !(committed > 0)

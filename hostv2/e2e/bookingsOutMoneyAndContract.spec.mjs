@@ -24,6 +24,8 @@ test('Mark contract signed finishes the step', async ({ page }) => {
   await expect(card.locator('[data-vnext]')).toContainText('Get DJ Ray’s contract signed.');
   // The card opens on Paperwork, where the step's own tab is.
   await card.getByRole('button', { name: 'Mark contract signed' }).click();
+  // She stays where she tapped: the row she changed is still in front of her.
+  await expect(card.locator('#v-contract-v1')).toBeVisible();
   await expect(card.locator('#v-contract-v1')).toContainText('signed contract');
   await expect(card).not.toContainText('Get DJ Ray’s contract signed.');
   await expect(card.getByRole('button', { name: 'Mark contract signed' })).toHaveCount(0);
@@ -43,3 +45,16 @@ for (const [w, h] of [[1440, 900], [1920, 1080], [2560, 1440], [3440, 1440]]) {
     expect(gap).toBeGreaterThanOrEqual(TOK.space.gap);
   });
 }
+
+test('no cell label on the money sheet is cut off', async ({ page }) => {
+  await boot(page, W(), [360, 780]);
+  await openSectionByName(page, 'Your money');
+  await page.locator('[data-how]:visible').first().click();
+  await expect(page.locator('.neu-mh-cell small').first()).toBeVisible();
+  // A cut label's words run past their cell, whether they are clipped or not.
+  const cut = await page.locator('.neu-mh-cell small').evaluateAll((els) => els.filter((e) => {
+    const r = document.createRange(); r.selectNodeContents(e);
+    return r.getBoundingClientRect().right > e.closest('.neu-mh-cell').getBoundingClientRect().right + 0.5;
+  }).map((e) => e.textContent));
+  expect(cut).toEqual([]);
+});
