@@ -1,6 +1,6 @@
 // ─── SPACE, THE BOARDS: SS2 What to bring, SS4 one item (?neu=1) ─────────────────────────────────────────────────
 // The Space page shows one row, "What to bring · N still needed"; it opens the list (the board's copy: the item, "still need 11 · rent",
-// the price range as "$22–44 est.", the footer), an item opens its own view with the four ways to cover it, and "You have it" covers it
+// the price range as "$22–$44 est.", the footer), an item opens its own view with the four ways to cover it, and "You have it" covers it
 // (the sheet's own write) and returns to the list one shorter. Made-up cookout, 12 guests. Phone and tablet (past 1100px the
 // two-pane board has its own spec). Measured: controls 44px, text 4.5:1, nothing covered, no sideways scroll.
 // "A helper brings it", "Find rentals nearby" and "On your shopping list" open the places that already own them; their screens are not these boards.
@@ -27,7 +27,7 @@ test('SS2 the list and SS4 an item: the board\'s copy, the four ways, one tap co
   await expect(kit.locator('[data-gear-list="toget"] [data-gear]')).toHaveCount(left);
   const chairs = kit.locator('[data-gear-list="toget"] [data-gear]', { hasText: 'Folding chairs' });
   await expect(chairs.getByText('Rent · Need 11')).toBeVisible();
-  await expect(chairs.getByText('$22–44 est.')).toBeVisible();
+  await expect(chairs.getByText('$22–$44 est.')).toBeVisible();
   await expect(kit.locator('[data-bring-source]')).toContainText('Sized for 12 guests; prices are our estimate.');
   await tapTargets(page, KIT);
   await inkAndLight(page, KIT);

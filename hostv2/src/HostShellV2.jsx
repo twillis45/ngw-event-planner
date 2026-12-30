@@ -7813,8 +7813,8 @@ export default function HostShellV2() {
       toast('✓ ' + (fin ? fin.label : 'That section') + ' is done.', { label: 'Undo', fn: undo }, 'ok');
     };
     // FINISHED ON ANOTHER SECTION'S SHEET, MOVED ON WHEN IT CLOSES (owner,
-    // 12/7/2026, "Option A"). Venue's last step is answered on Space, seats &
-    // helpers. The record keeps that sheet open with its result (the rule
+    // 12/7/2026, "Option A"). Venue's last step is answered on another sheet
+    // (About the place). The record keeps that sheet open with its result (the rule
     // below); closing it, back onto the finished page, moves her on. A sheet of
     // the page's own section (Your money's) still closes back to its page.
     const under = underSheetRef.current;
@@ -7825,7 +7825,8 @@ export default function HostShellV2() {
       if (!under.kind) underSheetRef.current = { ...under, kind: sheet.kind || null, at: Date.now() };
     } else {
       underSheetRef.current = { k: onSection, status: onSectionStatus, kind: null, at: 0 };
-      const crossSection = under.kind && under.kind !== under.k && Object.prototype.hasOwnProperty.call(SECTION_PAGE, under.kind);
+      // About the place (Venue's own sheet since 12/28/2026) is where that last step is answered now, so it moves her on too.
+      const crossSection = under.kind && under.kind !== under.k && (under.kind === 'about-place' || Object.prototype.hasOwnProperty.call(SECTION_PAGE, under.kind));
       // Only her own edit on that sheet finished it: a synced change never moves her.
       const mine = lastUndoRef.current && lastUndoRef.current.eventId === eventId && lastUndoRef.current.at >= under.at;
       if (crossSection && mine && onSection && under.k === onSection && under.status !== 'done' && onSectionStatus === 'done') {
