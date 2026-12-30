@@ -33,11 +33,13 @@ export function dayQuestion(clash, now = new Date()) {
   };
 }
 
-// A guest's share (owner, 12/29/2026: ask, never guess). Each answer says the budget it sets.
+// A guest's share (owner, 12/29/2026: ask, never guess). Each answer says the budget it sets; `guests` is a count
+// she gave, never the typical one.
 export function moneyQuestion(ask, guests) {
   if (!ask) return null;
   const answers = [{ label: 'The whole budget', budget: ask.amount }];
-  if (guests) answers.push({ label: 'Each person’s share', budget: ask.amount * guests });
+  const total = guests ? ask.amount * guests : null;
+  answers.push({ label: total ? `Each person’s share, $${total.toLocaleString('en-US')} in all` : 'Each person’s share', budget: total, each: true });
   return { heading: `Is $${ask.amount.toLocaleString('en-US')} the whole budget, or each person’s share?`, answers };
 }
 
@@ -87,7 +89,7 @@ export function heardRows(a) {
   }
 
   // Budget — "· heard" only when her sentence named it.
-  if (p.moneyAsk && fBudget == null) add('budget', 'Budget', '$' + p.moneyAsk.amount.toLocaleString('en-US') + ' · whole or each?', { unset: true });
+  if (p.moneyAsk && fBudget == null) add('budget', 'Budget', '$' + p.moneyAsk.amount.toLocaleString('en-US') + (a.shareEach ? ' each' : ' · in all, or each?'), { unset: true });
   else add('budget', 'Budget', effBudget ? '$' + Number(effBudget).toLocaleString('en-US') + (fBudget == null && p.budget != null ? ' · heard' : '') : 'Add', { unset: !effBudget });
 
   // Travel — a tap cycles it, as the chip did.

@@ -29,7 +29,7 @@ export function griefIn(text) {
 // grill" are not this: "passed" needs a full stop or a time after it, and "lost"
 // needs a person who is not followed by 's.
 const AUX = "(?:['’]s|\\s+(?:has|had|have|just|recently|suddenly|unexpectedly|peacefully|sadly))*";
-const DIED = `${AUX}\\s+(?:died(?!\\s+(?:down|out|laughing|of\\s+laughter)\\b)|passed\\s+away|passed(?=\\s*(?:$|[,.;–—-])|\\s+(?:(?:last|this)(?!\\s+\\w+['’]s\\b)|yesterday|today|recently|suddenly|unexpectedly|peacefully|earlier|after|before|and|so|at\\s+\\d|a\\s+(?:few|couple|week|month|year)|(?:one|two|three|four|five|six|\\d+)\\s+\\w+\\s+ago|in\\s+(?:${DATE_WORDS}|\\d{4}|(?:his|her)\\s+sleep|hospice)|(?:on\\s+)?(?:${DATE_WORDS})|on\\s+the\\s+\\d)\\b(?!['’]s)|\\s+on(?:\\s*[,.;!]|$)))`;
+const DIED = `${AUX}\\s+(?:died(?!\\s+(?:down|out|laughing|of\\s+laughter)\\b)|passed\\s+away|passed(?=\\s*(?:$|[,.;–—-])|\\s+(?:(?:last|this)(?!\\s+\\w+['’]s\\b)|yesterday|today|recently|suddenly|unexpectedly|peacefully|earlier|after|before|and|so|at\\s+\\d+|a\\s+(?:few|couple|week|month|year)|(?:one|two|three|four|five|six|\\d+)\\s+\\w+\\s+ago|surrounded\\s+by|from\\s+cancer|in\\s+(?:${DATE_WORDS}|\\d{4}|(?:his|her)\\s+sleep|hospice)|(?:on\\s+)?(?:${DATE_WORDS})|on\\s+the\\s+\\d)\\b(?!['’]s)|\\s+on(?:\\s*[,.;!]|$)))`;
 const WHOSE = '(?:(?:my|our|his|her|their|a|an)\\s+)';
 const DEAR = '(?:(?:dear|beloved|sweet|precious|wonderful|great|older|younger|little|big|good)\\s+)*';
 const NAME = "[A-Z][a-z][a-zA-Z'-]*";
@@ -53,7 +53,7 @@ const A_TEST = /\b(?:exams?|tests?|boards|bar\s+exam|nclex|finals|licen[sc]e|cer
 // "Party of 40" and "a 40 person party" are headcounts; "party of the year" is not.
 const NOT_A_PARTY = /\bpart(?:y|ies)\s+of\s+(?!the\b|a\s+lifetime\b)|\b(?:person|people|guest)s?\s+party\b|\bno\s+party\b/gi;
 const GOOD_NEWS = /\b(?:party|parties|celebrat\w*|congrat\w*)\b/i;
-const ONLY_A_DEATH = /\b(?:peacefully|suddenly|unexpectedly|in\s+(?:his|her|their)\s+sleep|in\s+hospice|(?:remember(?:ing)?|celebrat(?:e|ing))\s+(?:him|her|them))\b/i;
+const ONLY_A_DEATH = /\b(?:peacefully|suddenly|unexpectedly|in\s+(?:his|her|their)\s+sleep|in\s+hospice|(?:remember(?:ing)?|celebrat(?:e|ing)|honou?r(?:ing)?)\s+(?:him|her|them)|in\s+(?:his|her)\s+honou?r|(?:his|her)\s+memory|long\s+(?:illness|battle)|surrounded\s+by\s+(?:family|loved\s+ones)|from\s+cancer|(?:passed|died)\s+at\s+(?:age\s+)?(?:[2-9]\d|1[3-9]|10\d)(?!\s*(?:am|pm|:)))\b/i;
 const isGoodNews = (s) => GOOD_NEWS.test(s.replace(NOT_A_PARTY, ' ')) && !griefIn(s) && !ONLY_A_DEATH.test(s);
 const cap = (w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase();
 

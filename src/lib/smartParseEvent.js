@@ -145,8 +145,8 @@ const _A_DAY = '(?:(?:(?:sun|mon|tues?|wednes|thurs?|fri|satur)(?:day)?|sat)\\b\
   + '(?:(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\\.?\\s+\\d{1,2}(?:st|nd|rd|th)?(?:,?\\s*20\\d\\d)?'
   + '|\\d{1,2}\\/\\d{1,2}(?:\\/\\d{2,4})?|the\\s+\\d{1,2}(?:st|nd|rd|th))';
 const _WEEKDAY = '(?:sun|mon|tues|wednes|thurs|fri|satur)day';
-const _NOT_THE_PARTY = '(?:rain\\s*date|rsvps?(?:\\s+deadline|\\s+(?:are\\s+|is\\s+)?(?:due\\s+)?by|\\s+due)?'
-  + '|repl(?:y|ies)\\s+(?:are\\s+|is\\s+)?(?:due\\s+)?by|respond\\s+by)';
+const _NOT_THE_PARTY = '(?:rain\\s*date|(?:deadline\\s+to\\s+)?(?:rsvps?|repl(?:y|ies)|respon(?:d|ses?)|let\\s+(?:me|us)\\s+know)'
+  + '(?:\\s+(?:are|is|needed|due|deadline|by|before|no\\s+later\\s+than|to\\s+[\\w\'’.-]+|\\d{1,2}(?::\\d\\d)?\\s*(?:am|pm)))*)';
 const _OTHER_DATE = [
   new RegExp(`\\b${_NOT_THE_PARTY}\\s*(?::|=|is\\b|of\\b)?\\s*(?:${_A_DAY}|${_WEEKDAY})`, 'gi'),
   new RegExp(`\\b${_A_DAY}\\s+(?:(?:is|as)\\s+)?(?:the\\s+)?rain\\s*date\\b`, 'gi'),
@@ -163,16 +163,43 @@ const _WEDDING_EVENT = /\bwedding\b(?!['’]s|\s+(?:rehearsal|shower|brunch|anni
 const _SIDE_EVENT = new RegExp('(?:\\b(?:and|with|plus)\\s+|[,;&+]\\s*)?(?:(?:a|an|the)\\s+)?'
   + '\\b(?:rehearsal\\s+dinner|welcome\\s+(?:dinner|party|drinks)|(?:(?:farewell|send-?off|day-after|sunday)\\s+)?brunch|after[- ]?party)\\b'
   + '(?!\\s+(?:wedding|reception|menu)\\b)(?:(?!\\bwedding\\b|\\band\\b)[^,;.])*', 'gi');
+// SHE IS PLANNING THE SIDE EVENT when it comes first with its own count, when she says she is hosting or planning
+// it, or when the wedding is someone else's (REVIEW-create #1). Then the wedding's day is set aside instead.
+const _SOMEONE_ELSES = /(?:\b(?:his|her|their)|[\w]+['’]s)\s+$/i;
+const _THE_WEDDING_IS_IT = /\bwedding\s+(?:is|will\s+be)\s+(?:(?:a|an)\s+)?$/i;
+const _HOSTING_A_SIDE = /\b(?:hosting|planning|throwing|organi[sz]ing)\s+(?:(?:the|a|an|our|my)\s+)?(?:rehearsal\s+dinner|welcome\s+(?:dinner|party|drinks)|(?:(?:farewell|send-?off|day-after|sunday)\s+)?brunch|after[- ]?party)\b/i;
+const _A_COUNT = /\bfor\s+\d{1,3}\b(?!\s*(?:am|pm|:|\/))|\b\d{1,3}\s+(?:guests|people|ppl)\b/i;
+const _WEDDING_AND_DAY = new RegExp(`\\bwedding(?:\\s+(?:is|will\\s+be))?(?:\\s+on)?\\s+(?:${_A_DAY}|${_WEEKDAY})`, 'gi');
+const theWeddingIsThat = (text) => [...text.matchAll(_SIDE_EVENT)].some((m) => _THE_WEDDING_IS_IT.test(text.slice(0, m.index)));
+const _bare = (m) => m.replace(/^(?:\s*(?:and|with|plus)\b|[\s,;&+])+/i, '').trim();
 function setSideEventsAside(text, setAside) {
-  const named = [...text.matchAll(_WEDDING_EVENT)].some((m) => !_LEADS_AWAY.test(text.slice(0, m.index)));
-  if (!named) return text;
-  return text.replace(_SIDE_EVENT, (m) => { setAside.push(m.replace(/^(?:\s*(?:and|with|plus)\b|[\s,;&+])+/i, '').trim()); return ' '; });
+  const weddings = [...text.matchAll(_WEDDING_EVENT)].filter((m) => {
+    const before = text.slice(0, m.index);
+    return !_LEADS_AWAY.test(before) && !_SOMEONE_ELSES.test(before);
+  });
+  const sides = [...text.matchAll(_SIDE_EVENT)].filter((m) => !_THE_WEDDING_IS_IT.test(text.slice(0, m.index)));
+  if (!sides.length) return text;
+  const first = sides[0];
+  const hers = _HOSTING_A_SIDE.test(text) || !weddings.length
+    || (first.index < weddings[0].index && _A_COUNT.test(first[0]));
+  if (hers) return text.replace(_WEDDING_AND_DAY, (m) => { setAside.push(m.trim()); return ' '; });
+  let rest = text;
+  const counts = [];
+  for (const m of [...sides].reverse()) {
+    rest = rest.slice(0, m.index) + ' ' + rest.slice(m.index + m[0].length);
+    setAside.unshift(_bare(m[0]));
+    const n = _A_COUNT.exec(m[0]);
+    if (n) counts.unshift(n[0]);
+  }
+  // The only count she gave is kept, even where it sits beside the side event.
+  return _A_COUNT.test(rest) || !counts.length ? rest : `${rest} ${counts[0]}`;
 }
 
 // ── A PARTY AT A HOTEL IS NOT A STAY (GAPS-workflow #5) ─────────────────────
 // "At a hotel in Atlanta" and "shuttle from the hotel" marked guests as staying overnight. A hotel that is the
 // venue is taken out before the stay words are read; "staying at the hotel" and a room block still count.
-const _HOTEL_VENUE = /(\bstay\w*\s+|\bsleep\w*\s+|\brooms?\s+)?(?:\b(?:at|in)\s+(?:a|an|the|our)\s+hotel\b(?!\s+(?:block|room))|\bhotel\s+(?:ballroom|restaurant|banquet(?:\s+(?:room|hall))?|rooftop|bar|lounge)\b|\bshuttles?\s+(?:to|from)\s+(?:and\s+from\s+)?(?:the\s+)?hotel\b)/gi;
+// A weekend there, or her people being there, is a stay; up to two words ("a nice", "the Hilton") may sit before "hotel".
+const _HOTEL_VENUE = /(\bstay\w*\s+|\bsleep\w*\s+|\brooms?\s+|\bweekend\s+|\b(?:family|guests|everyone|everybody)\s+(?:will\s+(?:all\s+)?be|are|is)\s+)?(?:\b(?:at|in)\s+(?:a|an|the|our)\s+(?:[\w'’-]+\s+){0,2}?hotel\b(?!\s+(?:block|room))|\b(?:by\s+(?:the\s+)?)?hotel\s+(?:ballroom|restaurant|banquet(?:\s+(?:room|hall))?|rooftop|bar|lounge|pool|courtyard|terrace)\b|\bshuttles?\s+(?:to|from)\s+(?:and\s+from\s+)?(?:the\s+)?hotel\b)/gi;
 const withoutVenueHotel = (s) => s.replace(_HOTEL_VENUE, (m, stays) => (stays ? m : ' '));
 
 export function parseSmartEventText(text, opts = {}) {
@@ -191,7 +218,8 @@ export function parseSmartEventText(text, opts = {}) {
     // An iPhone types ’ for ' (smart punctuation): "New Year’s Eve" must resolve as "New Year's Eve" (live Safari run 12/16/2026: it was a Birthday).
     const text = String(rawText || '').replace(/[‘’]/g, "'");
     let out = null;
-    try { const c = resolveCanonicalType(text); if (c && HOST_TYPES.includes(c)) out = c; } catch { out = null; }
+    // "Our wedding is a Sunday brunch" is the wedding, not a brunch.
+    try { const c = theWeddingIsThat(text) ? 'Wedding' : resolveCanonicalType(text); if (c && HOST_TYPES.includes(c)) out = c; } catch { out = null; }
     // A mourning gathering with no plan of its own stays unpicked; no other word in the sentence may choose one.
     if (!out && !griefGatheringFor(text)) {
       // WHOLE WORDS ONLY (clean-host run, 11/5/2026): a bare substring test made
@@ -403,7 +431,7 @@ export function parseSmartEventText(text, opts = {}) {
   }
 
   // "DINNER FOR TWO" IS TWO (GAPS4 #8). Only where nothing follows that "two" could be counting.
-  if (guests === null && /\bfor\s+two\b(?=\s*(?:$|[,.;!]|of\s+us\b|people\b|(?:on|at|in|this|next)\b|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+\d))/i.test(t)) guests = 2;
+  if (guests === null && /\bfor\s+two\b(?=\s*(?:$|[,.;!]|of\s+us\b|people\b|(?:on|at|in|this|next|tonight|tomorrow)\b|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+\d))/i.test(t) && !/\btwins\b/i.test(t)) guests = 2;
 
   // ── THE WHOLE PARTY, AND PARTS THAT ADD UP (12/28/2026) ──────────────────
   // "my 2 kids, 40 guests" read 2 and "3 kids plus 20 guests" read 3: the first number won.
@@ -415,7 +443,7 @@ export function parseSmartEventText(text, opts = {}) {
   const _item = `(?:\\bfor\\s+${_SAID_N}(?=\\s*(?:plus\\b|\\+))|${_SAID_N}\\s+(?:little\\s+)?(?:${COUNT_NOUNS}|adult|kid|child)\\b)`;
   const _join = `\\s*(?:,\\s*(?:and\\b|plus\\b)?|\\band\\b|&|\\+|\\bplus\\b)\\s*${_DET}`;
   //    "20 adults 5 kids" joins them with nothing at all, and only those two nouns are read that way.
-  const tParts = t.replace(/(\b\d{1,3}\s+adults)\s+(?=\d{1,3}\s+(?:kids|children)\b)/gi, '$1 and ');
+  const tParts = t.replace(/(\b\d{1,3}\s+(?:adults|kids|children))\s+(?=(?!\1)\d{1,3}\s+(?:adults|kids|children)\b)/gi, '$1 and ');
   //    A whole she named beside the parts, set off by a comma ("25 guests, 5 kids plus 20 adults"), is the
   //    party they make up, not one more part.
   const _WHOLE = /^(?:guests|people|ppl|attendees|headcount|head count|heads)$/i;
@@ -495,13 +523,16 @@ export function parseSmartEventText(text, opts = {}) {
   // "$500 deposit", "venue is $6,000" and "$75 a household" were saved as the whole budget. A dollar figure with
   // no "budget" beside it is one price when she says what it buys; a guest's share is asked about, never guessed.
   const _ITEM = 'deposit|venue|hall|room|rental|tent|dj|band|caterer|catering|cake|photographer|florist|flowers|gift|ticket|fee|retainer';
-  const _ONE_PRICE_BEFORE = new RegExp(`\\b(?:${_ITEM})s?\\s*(?:(?:is|are|was|will\\s+be|costs?|runs?|of|at|for)\\b|:|=)\\s*$`, 'i');
+  const _ONE_PRICE_BEFORE = new RegExp(`(?:\\b(?:${_ITEM})s?(?:\\s*(?:(?:is|are|was|will\\s+be|costs?|runs?|of|at|for)\\b|:|=)|\\s+(?:rental|fee|deposit|cost|price))|\\b(?:put|paid)\\s+down)\\s*$`, 'i');
   const _ONE_PRICE_AFTER = new RegExp(`^\\s*(?:(?:non-?refundable\\s+)?(?:deposit|down\\b|gift|tickets?|fee|retainer)`
     + `|(?:per|a|an|each)\\s+(?:household|family|couple|table|plate|hour|night|ticket)`
-    + `|for\\s+(?:the\\s+)?(?:${_ITEM}))\\b`, 'i');
+    + `|from\\s+(?:each|every)\\s+(?:household|family|couple|table)`
+    // "For the venue and food" is a total, not one price.
+    + `|for\\s+(?:the\\s+)?(?:${_ITEM})(?!\\s*(?:and\\b|&|\\+|plus\\b)(?!\\s*\\$)))\\b`, 'i');
   const _PER_HEAD = /^\s*(?:(?:a|per)\s+(?:person|head|guest|adult)|each\b|pp\b)/i;
-  const _SHARE_BEFORE = /\b(?:(?:every(?:one|body)|each(?:\s+(?:person|guest|of\s+us))?|guests|people|we\s+all)\s+(?:will\s+)?(?:pays?|chips?\s+in|puts?\s+in|contributes?|owes?)|chip(?:ping)?\s+in|dues(?:\s+(?:are|is|of)|\s*:)?)\s*$/i;
-  const _SHARE_AFTER = /^\s*(?:a\s+share|apiece|per\s+share|in\s+dues)\b/i;
+  // ASKED ONLY WHERE THE GUESTS PAY: "my parents are chipping in $5,000" is a gift, not a share.
+  const _SHARE_BEFORE = /\b(?:(?:every(?:one|body)|each(?:\s+(?:person|guest|of\s+us))?|guests|people|we\s+all)(?:\s+(?:will|is|are))?\s+(?:pays?|paying|(?:chips?|chipping|puts?|putting|pitch(?:es|ing)?)\s+in|contribut(?:es?|ing)|owes?)|dues(?:\s+(?:are|is|of)|\s*:)?)\s*$/i;
+  const _SHARE_AFTER = /^\s*(?:a\s+share|apiece|per\s+share|(?:in\s+)?dues|from\s+(?:every(?:one|body)|each(?:\s+(?:person|guest))?|all\s+guests))\b/i;
   let moneyAsk = null;
   const _loose = [...t.matchAll(new RegExp(`\\$\\s*${_NUM}\\s*${_MULT}\\b`, 'gi'))];
   const _priced = _loose.map((m) => {
@@ -932,6 +963,9 @@ export function parseSmartEventText(text, opts = {}) {
       && !/\bat\s+(?:my\s+|our\s+)?$/i.test(t.slice(0, m.index))
       // "at Dave & Buster's" is one place name, so its second half is nobody.
       && !/\bat\s+[A-Z][\w'’.-]*\s+(?:&|and)\s+$/.test(t.slice(0, m.index))
+      && !/\bat\s+(?:[A-Z][\w'’.-]*\s+){1,3}&\s+(?:[A-Z][\w'’.-]*\s+){0,2}$/.test(t.slice(0, m.index))
+      // "St. Mark's" is a church, never whose party it is.
+      && !/\b(?:St\.?|Saint)\s+$/.test(t.slice(0, m.index))
       && !/^(?:caterer|vendor|photographer|DJ)\s/i.test(m[1])) || null;
   const NOT_A_NAME = /^(?:turning|turns|turned|who|whose|and|or|is|was|will|for|at|in|on|to|with|from|after|before|during|since|because|when|while|until|this|that|next|last|the|a|an|his|her|their|our|my|birthday|bday|party|dinner|celebration|retirement|graduation|anniversary|shower|surprise|just|finally|today|tonight|tomorrow|weekend|monday|tuesday|wednesday|thursday|friday|saturday|sunday|january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sep|sept|oct|nov|dec|\d.*)$/i;
   // The capitalized names that follow a title: " Rose", " Ray Smith". A day, a date
@@ -1142,7 +1176,9 @@ export function parseSmartEventText(text, opts = {}) {
     name = name.charAt(0).toUpperCase() + name.slice(1);
     if (NOT_A_PLACE.test(name)) return '';
     // "at Vida's" is atPossessive's; "at Dave & Buster's" names a business.
-    if (/['’]s$/.test(name) && !/\s(?:&|and)\s/.test(name)) return '';
+    if (/['’]s$/.test(name) && !/\s(?:&|and)\s/.test(name) && !/^(?:the\s+)?(?:St\.?|Saint)\s/i.test(name)) return '';
+    // "Uncle Ray & Aunt Jo's" is two relatives' house, not a business.
+    if (/['’]s$/.test(name) && name.split(/\s+(?:&|and)\s+/i).some((part) => isFamilyTitle(part.split(/\s+/)[0]))) return '';
     const town = resolveSpokenCity(name);
     if (town && town.city && town.city.toLowerCase() === name.toLowerCase()) return '';
     return name;
@@ -2413,7 +2449,8 @@ export function parseSmartEventText(text, opts = {}) {
 // This matters because an over-eager version of this feature would be worse
 // than the bug: telling a host "I didn't catch 'about 45 people'" when it did
 // would destroy the trust the disclosure exists to protect.
-const _CLAUSE_SPLIT = /\s*(?:,|\band\b|;)\s*/i;
+// A comma inside "$6,000" is not a break.
+const _CLAUSE_SPLIT = /\s*(?:,(?!\d{3}(?!\d))|\band\b|;)\s*/i;
 
 // Words that carry no meaning alone, so a phrase made only of them is noise
 // rather than a fact we dropped.
@@ -2474,7 +2511,11 @@ export function unusedClauses(text, opts = {}) {
   const out = [...kept];
   // What the parser set aside on purpose is listed even when its clause also carried something used.
   for (const phrase of p.setAside || []) {
-    if (!out.some((c) => String(c).toLowerCase().includes(phrase.toLowerCase()))) out.push(phrase);
+    const low = phrase.toLowerCase();
+    if (out.some((c) => String(c).toLowerCase().includes(low))) continue;
+    // A piece of the phrase the clause test listed by itself says nothing more.
+    for (let i = out.length - 1; i >= 0; i -= 1) if (low.includes(String(out[i]).toLowerCase())) out.splice(i, 1);
+    out.push(phrase);
   }
   const said = (phrase) => out.some((c) => String(c).toLowerCase().includes(phrase.replace(/^(?:the|at)\s+/, '').toLowerCase()));
   const m = String(text || '').match(/\bin\s+(the\s+[A-Z][\w.]*(?:\s*[/&]\s*[A-Z][\w.]*)*\s+area)\b/);

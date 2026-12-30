@@ -204,7 +204,16 @@ export function clauseIsAcknowledged(event, clause) {
 export function heardNotUsedFor(event) {
   const text = String((event && event.createdFromText) || '').trim();
   if (!text) return [];
-  return clausesNotUsed(text).filter((c) => !clauseIsAcknowledged(event, c));
+  const out = clausesNotUsed(text);
+  // A SHARE SHE NEVER ANSWERED IS STILL OWED (REVIEW-create): no budget was saved, so the figure is listed.
+  let ask = null;
+  try { ask = event.budget ? null : parseSmartEventText(text).moneyAsk; } catch { ask = null; }
+  if (ask) {
+    const said = text.split(/[;.]|,(?!\d{3}(?!\d))/).map((c) => c.trim())
+      .find((c) => (c.match(/\$\s*[\d,]+/g) || []).some((m) => Number(m.replace(/\D/g, '')) === ask.amount));
+    if (said && !out.some((c) => c.includes(said))) out.push(said);
+  }
+  return out.filter((c) => !clauseIsAcknowledged(event, c));
 }
 
 /**
