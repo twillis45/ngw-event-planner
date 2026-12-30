@@ -114,10 +114,13 @@ test('the money sheet’s rows are the same pick: skip, pressed, back again', as
 });
 
 // The saved line is pinned on every part page, not Money alone. Money's is real (above); here a line of the page's own shape is placed and the page scrolled to its end.
-for (const [door, part] of [[/The spread|Food/, 'food'], [/Venue/, 'venue'], [/Your money/, 'money'], [/Date/, 'date']]) {
+for (const [door, part] of [[/The spread|Food/, 'food'], [/Venue/, 'venue'], [/Your money/, 'money'], ['Date & time', 'date']]) {
   test('the saved line stays on screen down the ' + part + ' page (phone)', async ({ page }) => {
     await seed(page, PLAN, { width: 390, height: 640 });
-    await page.goto('?elegant=1&parts=new&shell=new&neu=1'); await settled(page); await openSectionByName(page, door, { settle: 700 });
+    await page.goto('?elegant=1&parts=new&shell=new&neu=1'); await settled(page);
+    // the phone's door to the date is Your plan's own Date & time row
+    if (part === 'date') { await page.locator('[data-shell-tabs]').getByRole('button', { name: 'Your plan', exact: true }).click(); await page.locator('[data-your-plan] [data-yp-part="datetime"]').click(); }
+    else await openSectionByName(page, door, { settle: 700 });
     const kit = page.locator('[data-parts-kit="' + part + '"]'); await expect(kit).toBeVisible();
     const moved = await kit.locator('.partpage').evaluate((p) => {
       const line = document.createElement('p'); line.className = 'done'; line.setAttribute('data-done', ''); line.innerHTML = 'Test line saved. <button class="link">Undo</button>';

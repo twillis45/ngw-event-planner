@@ -40,7 +40,7 @@ describe('find a way back under (MN4, MN11)', () => {
   it('the cut rows are budgetRecovery’s own suggestions, and only a skipped list line adds to the total', () => {
     expect(SHELL).toContain('const cutWays = withPickedWays(((recovery && recovery.suggestions) || []).slice(0, 4)');
     expect(SHELL).toContain('<CutRows suggestions={cutWays}');
-    expect(SHELL).toContain('over={Number(recovery.overBudgetAmount) || 0}');
+    expect(SHELL).toContain('over={Number(recovery && recovery.overBudgetAmount) || 0}');
     expect(KIT).toContain('const isOn = (s) => !!(s.skipId && (skipped || {})[s.skipId]);');
     expect(KIT).toContain('suggestions.filter(isOn)');
     expect(KIT).toContain('Savings are estimates from your plan.');

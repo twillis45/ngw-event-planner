@@ -54,7 +54,8 @@ for (const vp of [{ name: '390x844', width: 390, height: 844 }, { name: '820x118
     const open = page.locator('[data-money-openlist]');
     await expect(open).toBeVisible();
     expect(await open.evaluate((el) => getComputedStyle(el).boxShadow)).not.toMatch(/rgba?\(77, ?163, ?255/);
-    await page.locator('[data-money-ways]').evaluate((el) => el.scrollIntoView({ block: 'start' }));
+    // below the pinned saved line: a line with Undo stays at the top of the page and what scrolls under it is not a covered control
+    await page.locator('[data-money-ways]').evaluate((el) => { const line = document.querySelector('.partpage > [data-done]'); el.style.scrollMarginTop = (line ? line.offsetHeight : 0) + 'px'; el.scrollIntoView({ block: 'start' }); });
     expect(await neuAudit(page, '[data-money-ways]'), 'neumorphism standards on the ways').toEqual([]);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   });
