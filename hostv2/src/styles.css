@@ -814,8 +814,9 @@ h2.ask .ask-keep{ white-space:nowrap; }
 /* THE HANDLE STAYS IN THE FIRST VIEWPORT UNDER ANYTHING (owner 12/26/2026): the reserve assumed little sits above the screen; a two-line
    weather alert there pushed the handle past the fold (795 in a 768 window, only on days whose name wraps it). Where a handle is drawn, the
    reserve is never less than what is measured above the screen (--first-screen-above, the shell) plus the handle's own box. */
-.hero.elegant{ --first-screen-reserve:72px; }
-.hero.elegant:has(.efold){ --first-screen-reserve:max(72px, calc(var(--first-screen-above, 0px) + var(--efold-lead) + var(--efold-pad) + var(--efold-grab-h))); }
+:root{ --first-screen-floor:72px; }
+.hero.elegant{ --first-screen-reserve:var(--first-screen-floor); }
+.hero.elegant:has(.efold){ --first-screen-reserve:max(var(--first-screen-floor), calc(var(--first-screen-above, 0px) + var(--efold-lead) + var(--efold-pad) + var(--efold-grab-h))); }
 /* HERO CENTERING DOCTRINE: the ask+action cluster centers in the space between the eyebrow and
    the foot progress, at ANY content length. .ecenter is invisible (display:contents) outside
    elegant; inside, it's a flex:1 column that justify-centers its content. */
@@ -1083,8 +1084,11 @@ h2.ask .ask-keep{ white-space:nowrap; }
    its real tradeoff note), the rest behind a disclosure. Ask-mode = equal rows, no badge. */
 .decopt.pick{ background:var(--steel-tint); border:1px solid var(--steel); box-shadow:0 9px 20px -9px var(--shadow-60), inset 0 1px 0 var(--hair-07); }
 /* was a raw hex rgb(44,49,56); --line is rgb(49,51,56) — nearest existing atom. */
-.decopt.pick:hover{ background:var(--line); }
+.decopt.pick:not([data-told]):hover{ background:var(--line); }
 .decopt.pick:active{ transform:translateY(3px); box-shadow:0 0 0 var(--key-edge), 0 3px 9px -5px var(--shadow-50), inset 0 1px 0 var(--hair-05); }
+/* the told pick (role="note", beside its "Go with …" button) is not a control: no lift, press or hover (the depth look flattens it, neu.css) */
+.stagewrap .decopt.decopt.pick[data-told], .stagewrap .decopt.decopt.pick[data-told]:hover, .stagewrap .decopt.decopt.pick[data-told]:active{
+  box-shadow:none; transform:none; cursor:default; align-items:flex-start; }
 .decopt-main{ display:flex; flex-direction:column; gap:3px; min-width:0; }
 /* decopt option name matches the Figma node (14px Semi Bold), pick included — was 15/16. */
 .decopt-name{ display:flex; align-items:center; gap:9px; font-size:14px; font-weight:650; }
@@ -3686,7 +3690,8 @@ button:disabled, .cta:disabled{ pointer-events:none; }
 .vc-top{display:flex; align-items:baseline; gap:var(--sp-2); min-width:0}
 .vc-top .vc-name{flex:1 1 auto; min-width:0}
 .vc-sub{display:flex; flex-wrap:wrap; align-items:center; column-gap:var(--sp-2); row-gap:var(--sp-1); margin-top:1px}
-.vc-sub .vc-cat{flex:0 1 auto; min-width:0; margin-top:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+/* the line carries the balance, so it wraps before it is cut ("$600 still t…" in the 1194 pane, 12/28/2026) */
+.vc-sub .vc-cat{flex:0 1 auto; min-width:0; margin-top:0}
 .vc-sub .vc-pill{margin-left:auto}
 /* THE OPENED VENDOR'S GROUPS (cohesion batch B, approved renders). */
 .vd-group{margin:0 0 var(--sp-4)}
@@ -3967,6 +3972,9 @@ button.vc-pill:focus-visible{outline:2px solid var(--steel-soft); outline-offset
 .hd-keys > .mini, .hd-keys > a.mini, .hd-keys > .clink{ flex:1 1 auto; min-height:var(--tap-min); justify-content:center; }
 /* THE VENUE KIND KEYS ("It's a private home / a venue / a public place"): the .mini floor above is gated on a phone or a coarse pointer, so a tablet window drew them 32 tall. They hold the floor at every width, on the one token. */
 .kind-keys > .mini{ min-height:var(--tap-min); }
+/* a kind key with its line under the label (Next step, owner 12/29/2026) */
+.kind-keys > .mini.kind-said{ display:flex; flex-direction:column; align-items:flex-start; max-width:100%; padding-block:var(--sp-2); white-space:normal; text-align:left; }
+.kind-said > small{ font-size:var(--t-row-sub); font-weight:400; color:var(--muted); }
 .helper-answer, .helper-send-error{ flex:0 0 100%; display:block; white-space:normal; }
 .helper-answer[data-answer="declined"], .helper-send-error{ color:var(--warn); }
 /* The host reads the helper's message before it goes (owner markup 12/11/2026). */
@@ -8675,6 +8683,15 @@ html[data-kb] .create-submitbar{ bottom:calc(env(safe-area-inset-bottom, 0px) - 
   .stagewrap--responsive-command[data-rail="1"][data-bp="tablet-land"] .board:has(> .keep-ask) .hero.elegant .decopt-acts{
     margin-top:0;
   }
+}
+/* A 1024x768 SCREEN UNDER A TWO-LINE WEATHER ALERT (batch 2 item 69): the three-answer card left the pull handle 26px under the fold
+   (Inter or system fonts; theHandleStaysUnderAWeatherAlert). Below 780 tall the question column's own air tightens; every tap keeps its size. */
+@media (max-height:780px){
+  .stagewrap--responsive-command[data-rail="1"][data-bp="tablet-land"] .hero.elegant .escreen.on > .ecenter{ padding-top:0; }
+  .stagewrap--responsive-command[data-rail="1"][data-bp="tablet-land"] .hero.elegant .escreen.on > .ecenter:has(> .eanswer .card) .ask{ margin-bottom:var(--sp-2); }
+  .stagewrap--responsive-command[data-rail="1"][data-bp="tablet-land"] .hero.elegant .escreen.on > .ecenter:has(> .eanswer .card) > .eanswer > .hero-card{ margin-top:var(--sp-2); }
+  /* The reserve is measured from the scroller's top, and the frame sets the scroller down: one step of slack keeps the whole handle in. */
+  .stagewrap--responsive-command[data-rail="1"][data-bp="tablet-land"] .hero.elegant:has(.efold){ --first-screen-reserve:max(var(--first-screen-floor), calc(var(--first-screen-above, 0px) + var(--efold-lead) + var(--efold-pad) + var(--efold-grab-h) + var(--sp-1))); }
 }
 /* ON A SHORT TOUCH SCREEN THE STAT CARD'S CHIPS ARE 46px, not 28 (the touch
    floor), three rows of them: the Where you stand card grows 62px and, as the

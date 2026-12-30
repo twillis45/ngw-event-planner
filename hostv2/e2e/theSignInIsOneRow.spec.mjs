@@ -24,7 +24,7 @@ const OLDER = {
   guestCountSource: 'host', budget: [], vendors: [], guests: [], timeline: [],
 };
 
-const boot = async (page, theme, { width, height }) => {
+const boot = async (page, theme, { width, height }, look = '') => {
   await page.setViewportSize({ width, height });
   await page.route(`${PROJECT}/**`, (route) => route.fulfill({ status: 200, contentType: 'application/json',
     body: route.request().url().includes('/auth/v1/') ? '{}' : '[]' }));
@@ -36,7 +36,7 @@ const boot = async (page, theme, { width, height }) => {
     localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
     localStorage.setItem('ngw-theme', th);
   }, [OLDER, theme]);
-  await page.goto(BASE + '?elegant=1');
+  await page.goto(BASE + '?elegant=1' + look);
   await expect(page.locator('[data-keep-ask]')).toBeVisible({ timeout: 20000 });
   await page.waitForTimeout(400);
 };
@@ -115,3 +115,34 @@ test.describe('the sign-in is one row', () => {
     await expect(page.locator('[data-keep-signin]')).toHaveText('Make a free account to keep your plan and send your invite.');
   });
 });
+
+// NOTHING COVERS "NOT SAVED YET." (live preview 749311c5f, 12/28/2026): on Your plan in the depth look the row shared
+// the keys' row, two keys wide since 12/13, and "Sign in to save" lay 62px over the words. Every tab, every phone width.
+for (const theme of ['light', 'dark']) for (const width of [360, 390, 412, 430]) {
+  test(`the depth look, ${theme} ${width}: the words, both buttons and both keys stand clear on every tab`, async ({ page }) => {
+    await boot(page, theme, { width, height: 844 }, '&neu=1');
+    // One thing first opens over the shell on a new plan, a beat after it settles: close it.
+    await page.locator('[data-neu-calm]').waitFor({ timeout: 8000 });
+    await page.locator('[data-neu-calm-go]').click();
+    await expect(page.locator('[data-neu-calm]')).toHaveCount(0);
+    for (const tab of ['next', 'plan']) {
+      await page.locator(`[data-shell-tab="${tab}"]`).click();
+      await page.evaluate(() => { document.getElementById('app').scrollTop = 0; });
+      await expect(page.locator('[data-keep-ask]'), tab).toBeVisible();
+      await page.waitForTimeout(400);
+      const g = await page.evaluate(() => {
+        const row = document.querySelector('[data-keep-ask]'); const t = row.querySelector('.keep-ask-t');
+        // The words as inked, not their box: a squeezed box stays inside the row while the words run out of it.
+        const range = document.createRange(); range.selectNodeContents(t);
+        const box = (r, n) => ({ n, l: r.left, r: r.right, t: r.top, b: r.bottom });
+        const parts = [box(range.getBoundingClientRect(), 'words'), ...[...row.querySelectorAll('button')].map((b) => box(b.getBoundingClientRect(), b.getAttribute('aria-label') || b.innerText.trim())),
+          ...[...document.querySelectorAll('[data-phone-search], [data-settings-key]')].filter((k) => k.getClientRects().length && !row.contains(k)).map((k) => box(k.getBoundingClientRect(), k.getAttribute('aria-label')))];
+        const over = [];
+        parts.forEach((a, i) => parts.slice(i + 1).forEach((c) => { const x = Math.min(a.r, c.r) - Math.max(a.l, c.l); const y = Math.min(a.b, c.b) - Math.max(a.t, c.t); if (x > 0.5 && y > 0.5) over.push(a.n + ' x ' + c.n + ' ' + Math.round(x)); }));
+        return { over, out: parts.filter((p) => p.l < -0.5 || p.r > document.documentElement.clientWidth + 0.5).map((p) => p.n), lines: new Set([...range.getClientRects()].map((r) => Math.round(r.top + r.height / 2))).size };
+      });
+      expect(g, tab).toEqual({ over: [], out: [], lines: 1 });
+      await page.screenshot({ path: `test-results/signin-row/${tab}-${theme}-${width}.png`, animations: 'disabled' });
+    }
+  });
+}

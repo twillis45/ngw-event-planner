@@ -43,7 +43,7 @@ const tap = async (page, loc) => { await loc.scrollIntoViewIfNeeded(); await loc
 // (owner, 12/22/2026: two answers), so the seed carries her own allergy answer (what "Those are all of them — noted" writes: allergiesNoted plus Chaplain Ellis's Gluten-free in dietaryNotedTags)
 // and the allergy ask the audit met next is not asked again (#222).
 const dropOffThenNoted = async (page) => {
-  await tap(page, card(page).locator('.decopt').filter({ hasText: 'Drop-off catering' }).first());
+  await tap(page, page.locator('.hero article.hero-card button.decopt, [data-pick-go]:visible').filter({ hasText: 'Drop-off catering' }).first());
   await expect(page.locator('.hero')).not.toContainText('How is the food handled?');
   await expect(page.locator('.hero')).not.toContainText('Who has a food allergy?');
 };
@@ -84,7 +84,7 @@ test('with no schedule of her own, it is asked in her words, with its three pick
 
 test('a reason prints only under the item it belongs to', async ({ page }) => {
   await boot(page);
-  await tap(page, card(page).locator('.decopt').filter({ hasText: 'Drop-off catering' }).first());
+  await tap(page, page.locator('.hero article.hero-card button.decopt, [data-pick-go]:visible').filter({ hasText: 'Drop-off catering' }).first());
   await expect(page.locator('.hero')).not.toContainText('How is the food handled?');
   // The engine's lead (the unbooked caterer) is not the ask that follows.
   expect(await heroText(page)).not.toMatch(/a caterer is not booked yet/);
@@ -94,7 +94,7 @@ test('…and after Host cooks, the caterer’s quote does not print under the ne
   await boot(page);
   // The other answers show as rows where they fit (11/30/2026); else behind Other ways.
   if (await card(page).locator('.decopt-disc').count()) await tap(page, card(page).locator('.decopt-disc').first());
-  await tap(page, card(page).locator('.decopt').filter({ hasText: 'Host cooks' }).first());
+  await tap(page, page.locator('.hero article.hero-card button.decopt, [data-pick-go]:visible').filter({ hasText: 'Host cooks' }).first());
   await expect(page.locator('.hero')).not.toContainText('How is the food handled?');
   expect(await heroText(page)).not.toMatch(/Currently quoted/);
 });
@@ -104,7 +104,7 @@ test('one Undo after a pick undoes the pick and the checklist that followed it',
   const before = await stored(page);
   // The other answers show as rows where they fit (11/30/2026); else behind Other ways.
   if (await card(page).locator('.decopt-disc').count()) await tap(page, card(page).locator('.decopt-disc').first());
-  await tap(page, card(page).locator('.decopt').filter({ hasText: 'Host cooks' }).first());
+  await tap(page, page.locator('.hero article.hero-card button.decopt, [data-pick-go]:visible').filter({ hasText: 'Host cooks' }).first());
   await page.waitForTimeout(800);
   const after = await stored(page);
   expect(after.foodChoices && after.foodChoices.food_style).toBe('Host cooks');

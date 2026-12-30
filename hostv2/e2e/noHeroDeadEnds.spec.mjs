@@ -45,7 +45,8 @@ for (const id of SAMPLES) {
       // the default shell (12/1/2026) draws its one lit button.
       if (!(await card.locator('button:visible').count()) && !(await page.locator('[data-shell-cta] button:visible').count())) misses.push(`step ${step}: no action — ${ask}`);
       // Walk on the way a host would: the hero's own pick, else note dietary needs.
-      const pick = card.locator('.decopt.pick, .decopt').first();
+      // Our pick is told beside its "Go with …" button (12/28/2026): the button, else the first answer.
+      const pick = page.locator('[data-pick-go]:visible, .hero article.hero-card button.decopt').first();
       const noted = page.locator('.hero button').filter({ hasText: /(That’s everyone|Those are all of them) — noted|Nobody has an allergy — noted/ /* the diets' key and the allergies' own key (12/22/2026) */ }).first();
       const next = (await pick.count()) ? pick : ((await noted.count()) ? noted : null);
       if (!next) break;

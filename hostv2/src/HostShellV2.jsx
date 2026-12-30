@@ -3520,6 +3520,20 @@ export default function HostShellV2() {
         </span>
       </button>
     );
+    // WHERE "GO WITH …" SHOWS, OUR PICK IS TOLD, NOT TAPPED (owner 12/28/2026, "Are they both buttons?"): the button is
+    // the one control for that act, so the card is a flat note: name, "our pick", its reason once.
+    const toldPick = () => {
+      const reason = proposedOpt.note || nd.proposed.why;
+      return (
+        <div className="decopt pick" role="note" data-told>
+          <span className="decopt-main">
+            <span className="decopt-name">{proposedOpt.label}</span>
+            {reason && <span className="decopt-note">{reason}</span>}
+          </span>
+          <span className="decopt-right"><span className="decopt-badge">our pick</span></span>
+        </div>
+      );
+    };
     // SETTLED — the host already picked (nd.selected). Show EVERY option (Figma 7:38 / 369:60
     // + the CTA-consistency fix): the chosen row highlighted with a "chosen" badge, all still
     // tappable to switch. No disclosure, no collapse — one consistent row treatment.
@@ -3594,7 +3608,7 @@ export default function HostShellV2() {
           : String(nd.id || '').endsWith(CATERED_COURSE_ID) ? 'that course comes off your shopping list.' : 'nothing else changes.'}</p>
         {proposedOpt ? (
           <>
-            {optRow(proposedOpt, true)}
+            {litPick ? toldPick() : optRow(proposedOpt, true)}
             {/* The lit act and "Other ways" share one row (F1): the primary and
                 its secondary, so the tall iPad's first screen still ends above
                 its bar. They wrap to two lines where the row is too narrow.
@@ -6819,7 +6833,9 @@ export default function HostShellV2() {
       if (!card) return;
       const first = (sel) => [...card.querySelectorAll(sel)].find((e) => e.getClientRects().length && !e.disabled);
       const el = first('input.field:not([type=checkbox]):not([type=radio]), textarea')
-        || first('.decopt.pick') || first('button.cta:not(.soft)') || first('.decopt');
+        || first('button.decopt.pick') || first('button.cta:not(.soft)')
+        // a told pick is not a thing to tap: its "Go with …" may sit in the shell's bar, outside the card
+        || (card.querySelector('[data-told]') ? document.querySelector('[data-pick-go]') : first('.decopt'));
       clear();
       if (el) el.setAttribute('data-cue', '');
     }, 450);
@@ -10157,6 +10173,9 @@ export default function HostShellV2() {
   };
   // The words on the Food page's shopping key, so the Next step key that says the same words lands the same way.
   const shopWords = () => { const r = shellPagePath('food'); return r && r.path.action && r.path.action.kind === 'shop' ? r.path.action.label : null; };
+  // "Shop the list", for every key that says it (the Food page's, the plate beside the sidebar): open the list, then the first line
+  // still to buy, landing on its store links (focusLanding, the one landing).
+  const shopFirstLine = (openList) => { openList(); const first = linesLeftToBuy(foodPlan, event)[0]; if (first && openListLine(first.id)) focusLanding(priceLinksSel()); };
   // A part of the plan's expected cost opens its own place: the list's parts
   // open the shopping list, the others the surface Your money's rows open.
   const goMoneyPart = (pt) => {
@@ -12295,8 +12314,8 @@ export default function HostShellV2() {
 
   // The kind of place, answered by a tap (VENUE_KINDS through venueKindsFor): the Venue page's keys on the new look, the mini keys elsewhere. The Venue sheet keeps its own buttons.
   const renderVenueKinds = () => (neuOn(window.location.search)
-    ? <div style={{ marginTop: 'var(--sp-3)' }}><NeuVenueKeys on={null} trip={isTripEvent(event)} kinds={venueKindsFor(event)} onPick={(k) => { const x = venueKindsFor(event).find((y) => y.value === k); patchEvent(confirmVenue(event, { kind: k }), isTripEvent(event) ? x.tripMsg : x.msg); }} /></div>
-    : <div className="kind-keys" style={{ display: 'flex', gap: 'var(--sp-2)', flexWrap: 'wrap' }}>{venueKindsFor(event).map((x) => <button key={x.value} className="mini" onClick={() => patchEvent(confirmVenue(event, { kind: x.value }), x.sheetMsg)}>{x.sheetLabel}</button>)}</div>);
+    ? <div style={{ marginTop: 'var(--sp-3)' }}><NeuVenueKeys subs on={null} trip={isTripEvent(event)} kinds={venueKindsFor(event)} onPick={(k) => { const x = venueKindsFor(event).find((y) => y.value === k); patchEvent(confirmVenue(event, { kind: k }), isTripEvent(event) ? x.tripMsg : x.msg); }} /></div>
+    : <div className="kind-keys" style={{ display: 'flex', gap: 'var(--sp-2)', flexWrap: 'wrap' }}>{venueKindsFor(event).map((x) => <button key={x.value} className="mini kind-said" onClick={() => patchEvent(confirmVenue(event, { kind: x.value }), x.sheetMsg)}>{x.sheetLabel}<small>{x.sub}</small></button>)}</div>);
   // `lit`: only the hero's own ask asks for the lit key (owner 12/24/2026, "Next step can be an input": an input ask's one primary is the lit key while Save waits, the reason printed). Expanded non-hero rows keep the mini key.  The old shell (?shell=old, frozen) keeps the mini Save: its full-width lit Save pushed the first screen past the fold above the pill (theNavigationPackage 4/7).
   const renderEditor = (a, { lit = false } = {}) => {
     const kind = wiredKind(a);
@@ -12725,9 +12744,12 @@ export default function HostShellV2() {
       // italic) — the proposed "why" when we have a pick, else the ask-mode why. Was missing on
       // :5129 after the #1 subhead suppression; this restores it via the kit GuideLine atom.
       const foodGuide = fnd.proposed ? fnd.proposed.why : fnd.why;
+      // Our pick's own card already says this sentence (its note, or on the told card the reason itself): once is enough.
+      const picked = fnd.proposed && (fnd.options || []).find((o) => o.value === fnd.proposed.value);
+      const cardSays = picked && (picked.note || (lit ? fnd.proposed.why : null));
       return (
         <AskColumn style={{ gap: 'var(--sp-3)' }}>
-          {foodGuide && <GuideLine gap={0}>{foodGuide}</GuideLine>}
+          {foodGuide && foodGuide !== cardSays && <GuideLine gap={0}>{foodGuide}</GuideLine>}
           {/* The guide line above already says the ask-mode why; the panel
               does not print it a second time (audit 2 lane A P2-2). */}
           {renderDecision(foodGuide ? { ...fnd, why: null } : fnd, { lit })}
@@ -13207,6 +13229,21 @@ export default function HostShellV2() {
     // dayWx: the live forecast row, so tomorrow's weather rides in the plan.
     try { return buildDayBeforePlan(event, new Date(), dayWx); } catch { return { applicable: false }; }
   }, [event, dayWx, todayKey]);
+  // THE DAY-BEFORE NEEDS, BY SECTION (owner 12/10 9:10, "should be indicated in plan above with status colors"): inside the 0–2 day
+  // window a section with something left wears amber on Your plan's key and on Next step's parts bar (item 46), from this one map.
+  const beforeDayNeeds = (() => {
+    const m = { tasks: 'tasks', count: 'guests', shopping: 'food', vendors: 'vendors', rain: 'rain', helpers: 'space' };
+    try {
+      if (!(dayBefore && dayBefore.applicable)) return new Map();
+      // WHAT IT NEEDS, IN WORDS (owner 12/10, "make sure all is systematic"): a light
+      // always says why. The key carries its count from the same day-before section.
+      const words = { tasks: (n) => n + (n === 1 ? ' step' : ' steps'), count: () => 'final count', shopping: (n) => n + ' to get', vendors: (n) => n + ' to confirm', rain: () => 'rain plan', helpers: (n) => n + ' to ask' };
+      return new Map((dayBefore.sections || []).filter((x) => x && m[x.key] && Number(x.open) > 0).map((x) => [m[x.key], words[x.key](Number(x.open))]));
+    } catch { return new Map(); }
+  })();
+  // A part needs her while its sidebar row is amber for it: its section has something before the day. The current part keeps blue.
+  const barNeeds = ((shellRibbon && shellRibbon.parts) || []).filter((p) => !p.handled && !p.now && beforeDayNeeds.has(shellSectionOf(p.id) || p.id))
+    .map((p) => ({ id: p.id, name: partTitle(event, p.id) }));
 
   // ── Create: build a REAL event object and hand it to the engine ──
   const assemble = () => {
@@ -14770,7 +14807,7 @@ export default function HostShellV2() {
               {/* THE DESKTOP'S NEXT STEP (canvas NV1-D / NV1-IL; NeuDeskNext.jsx): the plan's parts as a bar above the plate, and the tile of
                   what is waiting on others under it. The plan's own ribbon and its who-is-confirmed groups, never a second count. */}
               {dnSpot && (
-                <NeuDnProgress ribbon={partsStands ? shellRibbon : null} open={handledOpen} onToggle={() => setHandledOpen((o) => !o)} />
+                <NeuDnProgress ribbon={partsStands ? shellRibbon : null} needs={barNeeds} open={handledOpen} onToggle={() => setHandledOpen((o) => !o)} />
               )}
               {dnSpot && (
                 <NeuDnTiles session={sessionStanding()} waiting={waitingStanding()} />
@@ -14834,20 +14871,6 @@ export default function HostShellV2() {
                 // WHAT'S NEXT, ON THE KEYS (owner screenshot 12/10 5:51 AM: "what's next? wait, what's next?"): when no
                 // section is asking ("Needs you"), the next open section in the plan's own order (nextOpenSection, the
                 // same one finishing a section moves her on to) is the lit key. Never more than one.
-                // THE DAY-BEFORE PLAN, ON ITS KEYS (owner 12/10 9:10, "should be indicated in plan
-                // above with status colors"): inside the 0–2 day window, a section that still has
-                // something before the day wears the amber light on its key, read from the same
-                // day-before sections (lib/dayBefore), so the rows below are not a second list.
-                const beforeDayNeeds = (() => {
-                  const m = { tasks: 'tasks', count: 'guests', shopping: 'food', vendors: 'vendors', rain: 'rain', helpers: 'space' };
-                  try {
-                    if (!(dayBefore && dayBefore.applicable)) return new Map();
-                    // WHAT IT NEEDS, IN WORDS (owner 12/10, "make sure all is systematic"): a light
-                    // always says why. The key carries its count from the same day-before section.
-                    const words = { tasks: (n) => n + (n === 1 ? ' step' : ' steps'), count: () => 'final count', shopping: (n) => n + ' to get', vendors: (n) => n + ' to confirm', rain: () => 'rain plan', helpers: (n) => n + ' to ask' };
-                    return new Map((dayBefore.sections || []).filter((x) => x && m[x.key] && Number(x.open) > 0).map((x) => [m[x.key], words[x.key](Number(x.open))]));
-                  } catch { return new Map(); }
-                })();
                 const ypNextK = (() => { try { const rows = planRowsInOrder(); return rows.some((r) => r.status === 'now') ? null : nextOpenSection(rows, null); } catch { return null; } })();
                 // MASTER AND DETAIL (canvas YP1-D / YP1-IL, ?neu=1, a sidebar beside the board): a key SHOWS its section on the right plate and
                 // does not leave Your plan; the section opens from the plate's lit key or a second tap on the open key. The open key starts as
@@ -14902,9 +14925,11 @@ export default function HostShellV2() {
                   const body = row.k === 'budget'
                     ? NeuMoneyPlateBody({ event, spend, costRows: hostRowsGo(), a: { pay: payNow, vendors: () => setSheet({ kind: 'vendors', legacy: true }), budget: () => setSheet({ kind: 'budget', legacy: true }), recovery: null } })
                     : row.k === 'calendar' ? <NeuShellRail event={event} onOpen={(d) => { const day = typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : null; setSheet(day ? { kind: 'calendar', date: day } : { kind: 'calendar' }); if (day) focusLanding(['[data-calendar] [data-cal-picked] button.cal-open']); }} /> : null;
+                  // The plate's key does what its words say: "Shop the list" lands on the item; the plate's rows still open the page.
+                  const onLit = row.k === 'food' && shopWords() && litKeyFor(pp) === shopWords() ? () => shopFirstLine(openShopping) : undefined;
                   return (
                     <NeuDeskPlate key={row.k} openK={row.k} title={row.label} kicker={row.state ? SHELL_STATE[row.state] : null} lede={lede}
-                      steps={steps} sections={sections} keyLabel={'Open ' + row.label} litLabel={litKeyFor(pp)} onKey={row.open}>{body}</NeuDeskPlate>
+                      steps={steps} sections={sections} keyLabel={'Open ' + row.label} litLabel={litKeyFor(pp)} onKey={row.open} onLit={onLit}>{body}</NeuDeskPlate>
                   );
                 })();
                 // ONE Pass key: the More group's last door beside the sidebar (owner 12/26/2026), its own row everywhere else.
@@ -18655,8 +18680,7 @@ export default function HostShellV2() {
             actions={{
               // Food, drinks & supplies
               list: legacy('food'),
-              // "Shop the list" opens the first line still to buy and lands on its store links (focusLanding, the one landing).
-              shop: () => { legacy('food')(); const first = linesLeftToBuy(foodPlan, event)[0]; if (first && openListLine(first.id)) focusLanding(priceLinksSel()); },
+              shop: () => shopFirstLine(legacy('food')),
               estimate: () => { setEstOpen(true); legacy('food')(); },
               // Lands ON the open calls: the sheet opens at its end otherwise, past the question.
               choices: () => { setFoodSect(m => ({ ...m, choices: true })); legacy('food')(); [150, 450, 900, 1400].forEach((ms) => setTimeout(() => { try { const el = [...document.querySelectorAll('.sheet-body .sect-h')].find((h) => /^Your choices/.test(h.textContent || '')); if (el) el.scrollIntoView({ block: 'start' }); } catch { /* the sheet is still the right landing */ } }, ms)); },
@@ -32504,7 +32528,7 @@ export default function HostShellV2() {
           (lib/weather weatherAlertWords). An outdoor event with no rain plan: the row opens the rain plan. Otherwise it
           opens the weather's details in place. An upright iPad shows it only while it needs her. */}
       {neuMode && stage === 'plan' && (() => {
-        const words = weatherAlertWords(wxImpact ? { impact: wxImpact, wx, hasPlan: rainPlanStatus(event).hasPlan } : { hazard: travelWx });
+        const words = weatherAlertWords(wxImpact ? { impact: wxImpact, wx, plan: rainPlanStatus(event).plan } : { hazard: travelWx });
         if (!words || (quietPane && !words.needs)) return null;
         return placeWx(
           <WeatherAlert words={words} glyph={wxImpact ? skyKind(wx) : travelWx.glyph} travel={wxImpact ? null : travelWx.kind}

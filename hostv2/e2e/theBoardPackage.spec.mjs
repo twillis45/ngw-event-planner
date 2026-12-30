@@ -188,7 +188,7 @@ test('2: answering a call advances the hero to the next item under one quiet "�
   await toTheCall(page);
   const asked = await askText(page);
   const before = await storedChoices(page);
-  await hero(page).locator('.decopt.pick').first().click();
+  await page.locator('[data-pick-go]:visible').first().click();
   await page.waitForTimeout(900);
   const t = await hero(page).innerText();
   expect(t, 'never stops on a payoff while work is open').not.toMatch(/That’s decided|Those are decided|That’s settled|Those are settled/);
@@ -225,7 +225,7 @@ test('2: the decided line clears on her next action, and on its own after about 
   test.setTimeout(90_000);
   const { ctx, page } = await seededPhone(browser, GET_TOGETHER);
   await toTheCall(page);
-  await hero(page).locator('.decopt.pick').first().click();
+  await page.locator('[data-pick-go]:visible').first().click();
   await expect(hero(page).locator('[data-decided]')).toBeVisible();
   const kept = await storedChoices(page);
   // Her next action (a tap on the board that is not the Undo) clears it.
@@ -236,7 +236,7 @@ test('2: the decided line clears on her next action, and on its own after about 
   // ...and left alone, it is gone after about six seconds (not before five).
   const s2 = await seededPhone(browser, { ...GET_TOGETHER, id: 'ev-decided-timer' });
   await toTheCall(s2.page);
-  await hero(s2.page).locator('.decopt.pick').first().click();
+  await s2.page.locator('[data-pick-go]:visible').first().click();
   await expect(hero(s2.page).locator('[data-decided]')).toBeVisible();
   await s2.page.waitForTimeout(4500);
   await expect(hero(s2.page).locator('[data-decided]'), 'still up at 4.5s').toBeVisible();
@@ -464,7 +464,9 @@ test('5: one strong ring on the one field the hero asks for: two breaths, then s
   await page.locator('.escreen.on .hero-card input.field').first().fill('Springfield, VA');
   await page.locator('.escreen.on .hero-card').getByRole('button', { name: /^Save/ }).first().click();
   await expect.poll(() => cues(page).then((x) => x.length), { timeout: 8000 }).toBe(1);
-  expect((await cues(page))[0].inHero).toBe(true);
+  // In the hero card, or on the card's "Go with …", which the new shell draws in its action slot (a told pick is not cued, 12/28/2026).
+  const next = (await cues(page))[0];
+  expect(next.inHero || await page.locator('[data-pick-go][data-cue]').count() === 1, JSON.stringify(next)).toBe(true);
   // Never two.
   for (let i = 0; i < 6; i++) { expect((await cues(page)).length).toBeLessThanOrEqual(1); await page.waitForTimeout(300); }
   await ctx.close();

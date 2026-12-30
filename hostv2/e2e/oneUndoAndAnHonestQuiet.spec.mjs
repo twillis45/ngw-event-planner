@@ -30,6 +30,8 @@ const boot = async (page, ev) => {
   await page.waitForTimeout(600);
 };
 const hero = (page) => page.locator('.escreen.on');
+// Our pick on Next step is told, not tapped (12/28/2026): its "Go with …" button takes it.
+const goWith = (page) => page.locator('[data-pick-go]:visible');
 // The hero's lit button and an answer's Save are drawn into the new shell's
 // action slot (fixtures heroButtons); its rows and fields stay in the hero.
 const heroText = async (page) => ((await hero(page).count()) ? (await hero(page).first().innerText()) : (await page.locator('.hero').first().innerText()));
@@ -71,7 +73,7 @@ test('a newer edit retires the older Undo: one Undo, and it is the last edit\'s'
   const undos = await visibleUndos(page);
   expect(undos.length, `Undo buttons after the venue save: ${JSON.stringify(undos)}`).toBeLessThanOrEqual(1);
   expect(undos.filter((u) => /Budget/.test(u)), 'the budget toast Undo outlived the venue save').toEqual([]);
-  const pick = hero(page).locator('.decopt.pick');
+  const pick = goWith(page);
   if (await pick.count()) { await pick.first().click(); await page.waitForTimeout(1200); }
   const after = await visibleUndos(page);
   expect(after.length, `Undo buttons after the pick: ${JSON.stringify(after)}`).toBeLessThanOrEqual(1);
@@ -82,7 +84,7 @@ test('a newer edit retires the older Undo: one Undo, and it is the last edit\'s'
 test('a cleared bundle is not "every open call is made" while anything is open', async ({ page }) => {
   await boot(page, mk('ev-all-decided', 'Get-Together', 'Saturday Get-Together', 16));
   await budgetThenVenue(page);
-  const pick = hero(page).locator('.decopt.pick');
+  const pick = goWith(page);
   if (await pick.count()) { await pick.first().click(); await page.waitForTimeout(1400); }
   const t = await heroText(page);
   // Changed 11/24/2026 (owner, render 2: after a decision the hero advances).
@@ -112,10 +114,10 @@ for (const [type, name, n] of [['New Year’s Eve', 'NYE at ours', 30], ['Reunio
       const ask = await askText(page);
       seen.push(ask);
       if (seen.filter((a) => a === ask).length > 2) break;
-      const pick = hero(page).locator('.decopt.pick');
+      const pick = goWith(page);
       const cta = heroButtons(page, '.cta:not(.soft)');
       const use = hero(page).locator('button').filter({ hasText: /^Start at /i });
-      const opt = hero(page).locator('.decopt');
+      const opt = hero(page).locator('button.decopt');
       const inp = hero(page).locator('input:visible:not([type=date]):not([type=checkbox]):not([type=radio]), textarea:visible');
       if (await pick.count()) await pick.first().click();
       else if (await opt.count()) await opt.first().click();
@@ -145,9 +147,9 @@ test('the hero Undo on a food pick brings the ask back', async ({ page }) => {
   await budgetThenVenue(page);
   for (let k = 0; k < 4; k++) {
     const before = await askText(page);
-    const opt = hero(page).locator('.decopt');
-    if (!(await opt.count())) break;
-    const pick = hero(page).locator('.decopt.pick');
+    const opt = hero(page).locator('button.decopt');
+    if (!(await opt.count()) && !(await goWith(page).count())) break;
+    const pick = goWith(page);
     await ((await pick.count()) ? pick.first() : opt.first()).click();
     await page.waitForTimeout(1300);
     const undo = page.locator('.hero button, .escreen.on button').filter({ hasText: /^Undo$/ });
@@ -155,8 +157,8 @@ test('the hero Undo on a food pick brings the ask back', async ({ page }) => {
     await undo.first().click();
     await page.waitForTimeout(1300);
     expect(await askText(page), `Undo after "${before}"`).toBe(before);
-    const again = hero(page).locator('.decopt.pick');
-    await ((await again.count()) ? again.first() : hero(page).locator('.decopt').first()).click();
+    const again = goWith(page);
+    await ((await again.count()) ? again.first() : hero(page).locator('button.decopt').first()).click();
     await page.waitForTimeout(1300);
   }
 });

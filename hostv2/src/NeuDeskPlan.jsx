@@ -52,13 +52,14 @@ function useDrawnTabOrder() {
  * @param {string} [litLabel] the section's next work, from its own path (lib/partPath: the part's act for its lit step, "Make the 3 menu calls").
  *                            With it the key is THE lit key and says the work; without it (nothing open here) the key is a raised "Open", never lit
  * @param {Function} onKey    opens the section's full page
+ * @param {Function} [onLit]  what the lit key does when its words name an act of their own ("Shop the list"); else onKey
  * @param {*} [children]      a section with a picture of its own (Money's well, the Calendar's rail) draws it here
  */
-export default function NeuDeskPlate({ openK, title, kicker, lede, steps, sections, keyLabel, litLabel, onKey, children }) {
+export default function NeuDeskPlate({ openK, title, kicker, lede, steps, sections, keyLabel, litLabel, onKey, onLit = onKey, children }) {
   useDrawnTabOrder();
   const list = (steps || []).filter(Boolean);
   // EVERY ROW IS A DOOR (should-click audit, 12/15/2026): a row that counts something ("0 of 8", "6 left", "1 owed") opens the section it counts, through the
-  // same onKey the lit key runs. Before this the rows were plain text with a chevron-less look: the plate named things it would not open.
+  // same onKey the plate's key runs (the lit key may run its own act, onLit). Before this the rows were plain text with a chevron-less look: the plate named things it would not open.
   const door = (rows) => Object.fromEntries((rows || []).filter(Boolean).map((r) => [r.k, onKey]));
   return (
     <aside className="neu-dp-plate" data-dp-plate data-dp-open={openK} aria-label={title + ', detail'}>
@@ -69,7 +70,7 @@ export default function NeuDeskPlate({ openK, title, kicker, lede, steps, sectio
           {lede ? <p className="neu-dp-lede" data-dp-lede>{lede}</p> : null}
         </div>
         {litLabel
-          ? <button type="button" className="neu-af-cta neu-dp-key" data-dp-key data-dp-lit aria-label={litLabel + ', ' + title} onClick={onKey}><i className="neu-light is-now" aria-hidden="true" />{litLabel}<Glyph name="chevron" size={12} /></button>
+          ? <button type="button" className="neu-af-cta neu-dp-key" data-dp-key data-dp-lit aria-label={litLabel + ', ' + title} onClick={onLit}><i className="neu-light is-now" aria-hidden="true" />{litLabel}<Glyph name="chevron" size={12} /></button>
           : <button type="button" className="neu-af-key neu-dp-key" data-dp-key aria-label={keyLabel} onClick={onKey}>Open<Glyph name="chevron" size={12} /></button>}
       </header>
       <div className="neu-dp-body">

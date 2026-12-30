@@ -215,9 +215,12 @@
 .stagewrap[data-neu][data-neu][data-rail="1"] .app > .content:has(> .day-sec, > section.neu-af){ padding-top:0 !important; }
 /* part pages */
 .stagewrap[data-neu][data-neu][data-neu][data-rail="1"] .gk.gk-part .tablet .view:not(.neu-bx){ padding-inline:var(--neu-col-x) !important; padding-top:var(--neu-panel-top) !important; }
-/* Calls: the card in the first column, the open calls in the second */
-.stagewrap[data-neu][data-neu][data-neu][data-rail="1"] .gk.gk-part .neu-calls{ display:grid !important; grid-template-columns:var(--neu-col-tracks) !important; gap:var(--neu-sp-gapWide) !important; margin-top:0 !important; align-items:start; }
-.stagewrap[data-neu][data-neu][data-rail="1"] .gk.gk-part :is(.neu-calls-main, .neu-calls-side){ display:flex !important; }
+/* Calls: the card in the first column, the open calls in the second. They WRAP to one column where the pane cannot give each --neu-sz-callsSide
+   (a sheet open beside it, owner 12/29/2026: the headline broke inside its words); on one line the second takes all but a hair of the spare. */
+.stagewrap[data-neu][data-neu][data-neu][data-rail="1"] .gk.gk-part .neu-calls{ display:flex !important; flex-direction:row !important; flex-wrap:wrap; gap:var(--neu-sp-gapWide) !important; margin-top:0 !important; align-items:flex-start; }
+.stagewrap[data-neu][data-neu][data-rail="1"] .gk.gk-part :is(.neu-calls-main, .neu-calls-side){ display:flex !important; min-width:min(100%, var(--neu-sz-callsSide)); }
+.stagewrap[data-neu][data-neu][data-rail="1"] .gk.gk-part .neu-calls-main{ flex:1 0 var(--neu-col-first); }
+.stagewrap[data-neu][data-neu][data-rail="1"] .gk.gk-part .neu-calls-side{ flex:999 1 var(--neu-sz-callsSide); }
 /* Date & time and Make it yours: the headline and its card in one plate that fits them, the rows or the path beside it */
 .stagewrap[data-neu][data-neu][data-rail="1"] .gk.gk-part .partpage:is([data-part="date"], [data-part="meaning"]){ max-width:none !important; display:grid !important; grid-template-columns:var(--neu-col-tracks) !important; column-gap:var(--neu-sp-gapWide) !important; align-items:start; align-content:start; }
 .stagewrap[data-neu][data-neu][data-rail="1"] .gk.gk-part .partpage > .neu-col-first{ order:0; display:flex; flex-direction:column; gap:var(--neu-sp-gap); grid-column:1; min-width:0; box-sizing:border-box; padding:var(--neu-sp-pad); border-radius:var(--neu-r-tray); box-shadow:var(--neu-raise); }
