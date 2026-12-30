@@ -110,7 +110,6 @@ const named = (name, n) => ({ ...row(n), name, display_name: name + ', ' + n + '
   address: { house_number: n, road: 'Example Way', city: 'Washington', 'ISO3166-2-lvl4': 'US-DC', country_code: 'us' } });
 for (const [w, h] of [[390, 844], [360, 740], [820, 1180], [1180, 820], [1440, 900], [2560, 1440]]) {
   test(`"Hamilton" in a plan in Washington, DC offers The Hamilton first (${w}x${h})`, async ({ browser }) => {
-    test.setTimeout(90000);
     const { ctx, page } = await open(browser, { vp: VP.P, ev: PLAN({ venueCity: 'Washington', venueState: 'DC' }), today: '2026-12-14', skipCalm: true });
     try {
       const asked = [];
