@@ -51,7 +51,9 @@ export const INCIDENT_SOURCES = {
     org: 'American Stroke Association — Stroke Warning Signs',
     url: 'https://www.stroke.org/en/about-stroke/stroke-symptoms',
     fetched: '2026-07-28',
-    claim: 'F.A.S.T.: Face drooping, Arm weakness, Speech difficulty — Time to call 911, even if the symptoms pass. Note when symptoms started.',
+    lastVerified: '2026-12-30',
+    steward: 'unassigned',
+    claim: 'B.E. F.A.S.T.: sudden loss of Balance, Eye (vision) changes, Face drooping, Arm weakness, Speech difficulty — Time to call 911, even if the symptoms go away. Check the time so you know when the first symptoms appeared.',
   },
   'nih-choking': {
     org: 'MedlinePlus (NIH) — Choking first aid',
@@ -163,7 +165,16 @@ export const INCIDENT_SOURCES = {
     org: 'NCMEC — Is Your Child Missing?',
     url: 'https://www.missingkids.org/gethelpnow/isyourchildmissing',
     fetched: '2026-07-28',
-    claim: 'A missing child is an IMMEDIATE call to local law enforcement — no waiting period exists — then 1-800-THE-LOST. At a venue, notify security in parallel, never instead. Have ready: name, age, height, weight, clothing, last-seen time.',
+    lastVerified: '2026-12-30',
+    steward: 'unassigned',
+    claim: 'Call local law enforcement immediately, then the National Center for Missing & Exploited Children at 1-800-THE-LOST. In a store, notify the manager or security office first, then immediately call law enforcement. Have ready: name, date of birth, height, weight, anything distinctive such as eyeglasses, clothing, and when you noticed the child was missing.',
+  },
+  'usc-missing-child-reports': {
+    org: '34 U.S. Code § 41308 — State requirements for reporting missing children (Cornell Legal Information Institute)',
+    url: 'https://www.law.cornell.edu/uscode/text/34/41308',
+    fetched: '2026-12-30',
+    sourceClass: 'independent',
+    claim: 'Federal law tells each reporting state to ensure that no law enforcement agency in it keeps a policy requiring "any waiting period before accepting a missing child or unidentified person report," and that the report is entered into the national databases within 2 hours of receipt.',
   },
   'mkca-lost-child-prevention': {
     org: 'Canadian Centre for Child Protection — Lost Child prevention',
@@ -181,7 +192,9 @@ export const INCIDENT_SOURCES = {
     org: 'NYC 311 / NYPD — noise from neighbor',
     url: 'https://portal.311.nyc.gov/article/?kanumber=KA-01017',
     fetched: '2026-07-28',
-    claim: 'The line, drawn by a city: 911 is for party noise CAUSING DANGER — fighting, screaming, gunshots. Routine loud-party complaints are non-emergency; officers must witness the noise to act, so the productive host move is turning it down before they arrive. (Municipal quiet hours commonly start 10 PM; parties don\u2019t get variances \u2014 Everett, WA.)',
+    lastVerified: '2026-12-30',
+    steward: 'unassigned',
+    claim: 'New York City only: call 911 to report fighting, screaming, gunshots, or noise from a large party or crowd that is causing danger. Other party noise is a 311 complaint; police respond within 8 hours when they are not handling emergencies and can act if the noise is still happening when they arrive. Our advice, not the page’s: turn it down before they do.',
   },
   'msu-family-gatherings': {
     org: 'Michigan State University Extension — Family gatherings',
@@ -276,7 +289,7 @@ export function incidentPlanFor(event) {
     lines.push({
       key: 'fire',
       label: 'Grease or grill fire',
-      text: 'Lid on, burner off — never water on a grease fire (NFPA’s own words). Any doubt: everyone away and 911 from outside. A burn cools under running water for 5–30 minutes — never ice, never butter; palm-size or bigger, or on the face or hands, is a 911 call.',
+      text: 'Lid on, burner off — never throw water on the fire (NFPA’s own words). Any doubt: everyone away and 911 from outside. A burn cools under running water for 5–30 minutes — never ice, never butter; palm-size or bigger, or on the face or hands, is a 911 call.',
       sources: ['nfpa-cooking-tips', 'nih-burns'],
     });
   }

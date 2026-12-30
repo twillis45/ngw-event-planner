@@ -13,7 +13,9 @@ export const DIETARY_SOURCES = {
     org: 'U.S. FDA — Food Allergies / FASTER Act (major food allergens)',
     url: 'https://www.fda.gov/food/nutrition-food-labeling-and-critical-foods/food-allergies',
     fetched: '2026-07-16',
-    claim: 'The FDA recognizes NINE major food allergens — milk, eggs, fish, crustacean shellfish, tree nuts, peanuts, wheat, soybeans, and sesame (added January 2023 by the FASTER Act) — which account for most severe reactions. Collect guests\' allergies and dietary/religious needs (kosher, halal, vegan) BEFORE the menu locks, and keep an allergen-safe plate physically separated from the allergen through prep and service.',
+    lastVerified: '2026-12-30',
+    steward: 'unassigned',
+    claim: 'U.S. law names NINE major food allergens: milk, eggs, fish, crustacean shellfish, tree nuts, peanuts, wheat, soybeans, and sesame (added January 1, 2023 by the FASTER Act). When the first eight were named in 2004 they accounted for 90 percent of food allergies and serious allergic reactions in the U.S. The page covers labels and industry rules, not hosting.',
   },
   // Registered 11/15/2026 with the Friendsgiving playbook — the shared-table
   // practice the FDA list does not cover (who serves first, labels, utensils).
@@ -43,7 +45,7 @@ const DIETARY_CATEGORIES = [
     factor: 'Dietary & allergy safety',
     guideline: 'Collect allergies and dietary/religious needs (kosher, halal, vegan) BEFORE the menu locks — the FDA\'s nine major allergens (milk, egg, fish, shellfish, tree nut, peanut, wheat, soy, sesame) cause most severe reactions. Keep a separate plate for a guest with an allergy physically apart from the allergen through prep and serving, and never call a dish safe from a label alone; when in doubt, ask the guest directly.',
     tier: 'fda-standard',
-    sources: ['fda-allergens'],
+    sources: ['fda-allergens', 'fare-teal-thanksgiving', 'eatright-allergy-party-2024'],
   },
 ];
 
