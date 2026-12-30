@@ -47,6 +47,9 @@ const LOSSES = [
 ];
 // "Eli passed! NCLEX party": a bare "passed" beside a test is the test.
 const A_TEST = /\b(?:exams?|tests?|boards|bar\s+exam|nclex|finals|licen[sc]e|certification)\b/i;
+// "My daughter passed! Party Saturday": a bare "passed" beside a party is good news.
+// "Celebration of life" is not that party: a mourning word anywhere settles it.
+const GOOD_NEWS = /\b(?:part(?:y|ies)|celebrat\w*|congrat\w*)\b/i;
 const cap = (w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase();
 
 /** { word, index, person } when the sentence says someone died; null when not.
@@ -55,7 +58,7 @@ export function lossIn(text) {
   const s = String(text || '');
   for (const [says, who] of LOSSES) {
     const m = says.exec(s);
-    if (!m || (/\bpassed\b(?!\s+away)/i.test(m[0]) && A_TEST.test(s))) continue;
+    if (!m || (/\bpassed\b(?!\s+away)/i.test(m[0]) && (A_TEST.test(s) || (GOOD_NEWS.test(s) && !griefIn(s))))) continue;
     const w = who && who.exec(s);
     const [rel, name] = w ? [w[1] || '', w[2] || ''] : ['', ''];
     // Someone else's relative ("her father", "Mom's friend") is not named for her.
