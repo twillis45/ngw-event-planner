@@ -77,8 +77,9 @@ for (const vp of [{ width: 390, height: 844 }, { width: 320, height: 568 }, { wi
 // moment's turn is read in turn (a tap on the face moves on one). The preview day and the live day, whose ring sits still on the moment that is on.
 // Each size with the dial's own width on the preview and the live day: the numbers are never made room for by shrinking the dial (owner
 // 12/27/2026). A CENSUS, measured on c735bb971 (before the numbers were drawn in); it changes only when the dial's size is changed on purpose.
-const LABEL_SIZES = [[1440, 900, 300, 380], [1180, 820, 300, 330], [1024, 768, 300, 226], [932, 430, 300, 360], [844, 390, 300, 360], [820, 1180, 300, 360],
-  [812, 375, 300, 360], [740, 360, 300, 300], [667, 375, 300, 300], [600, 960, 300, 300], [568, 320, 300, 300], [390, 844, 300, 300], [360, 780, 281, 281],
+// 12/30/2026: the live dial on a phone on its side is 150 from 768 wide (932, 844, 812; was 360 and cut), the size the owner approved 12/29 (DAY-dial-middle).
+const LABEL_SIZES = [[1440, 900, 300, 380], [1180, 820, 300, 330], [1024, 768, 300, 226], [932, 430, 300, 150], [844, 390, 300, 150], [820, 1180, 300, 360],
+  [812, 375, 300, 150], [740, 360, 300, 300], [667, 375, 300, 300], [600, 960, 300, 300], [568, 320, 300, 300], [390, 844, 300, 300], [360, 780, 281, 281],
   [320, 568, 250, 250], [280, 653, 218, 218], [240, 520, 187, 187], [195, 422, 152, 152]];
 for (const vp of LABEL_SIZES.map(([width, height, preview, live]) => ({ width, height, preview, live }))) {
   for (const [day, at] of [['preview', '2026-12-01T10:00:00'], ['live', TODAY + 'T15:41:00']]) {
