@@ -394,7 +394,7 @@ import { contractUrlFor } from '@app/lib/contractLink';
 import { refundLine } from '@app/lib/refundRule';
 // The device's pass price (G86 price test): every place the pass's price shows reads it here.
 import { devicePassPriceCents, passPriceLabel, withPassPrice } from '@app/lib/passPrice';
-import { buildBudgetRecoveryPlan } from '@app/lib/budgetRecovery';
+import { buildBudgetRecoveryPlan, withPickedWays } from '@app/lib/budgetRecovery';
 import { pickDroppableBudgetRow, cheaperBarOption } from '@app/lib/budgetSwap';
 import { eventContextNudge } from '@app/lib/eventContextNudges';
 import { derivePlaceIntelligence, placeIsOutdoors, outdoorsGuess } from '@app/lib/placeIntelligence';
@@ -4010,8 +4010,8 @@ export default function HostShellV2() {
     // the state in, which is the exact moment this is for.
   }, [event.id, vf.city, vf.state, blsRegion]); // eslint-disable-line react-hooks/exhaustive-deps
   const [paymentEntry, setPaymentEntry] = useState(null);
-  // The cuts picked on Your money, in the depth look (canvas MN4/MN11): only a tally, never saved.
-  const [cutPicks, setCutPicks] = useState([]);
+  // The ways back under picked this visit (canvas MN4/MN11): where each sat, so a skipped one stays on screen. The skip itself is the plan's (foodSkip).
+  const [wayPicks, setWayPicks] = useState({ eventId: null, list: [] });
   const [receiptDraft, setReceiptDraft] = useState(''); // the list's one receipt total, while it is typed
   const [receiptRefused, setReceiptRefused] = useState(''); // why that total can't be shared, in plain words
   // The receipt sheet's draft (owner designs R1–R4, 12/5/2026): { open, key, from, receiptId, store, lineIds,
@@ -9965,6 +9965,23 @@ export default function HostShellV2() {
     if (!foodPlan || !foodPlan.hasRealCount) return null;
     try { return foodTotalReading({ event, foodPlan, capacity, allIn: allInTotal(foodPlan, capacity), plan: shopPlan, storeTotals: shopStoreTotals, fmt }); } catch { return null; }
   }, [event, foodPlan, capacity, shopPlan, shopStoreTotals]);
+  // THE LIST'S SKIP AND ITS WAY BACK, one writer each: the row, the swipe, the opened item and Money's ways all call these (patchEvent offers Undo).
+  const skipFoodLine = (it) => patchEvent({ foodSkip: { ...(event.foodSkip || {}), [it.id]: true } }, shopTrim ? trimSkipNote(it, shopStoreTotals) : (it.short || it.item) + ' skipped and out of the total.');
+  const restoreFoodLine = (it) => {
+    const m = { ...(event.foodSkip || {}) }; delete m[it.id];
+    patchEvent({ foodSkip: m }, (it.short || it.item) + ' is back in the total.');
+  };
+  // ── MONEY'S WAYS BACK UNDER (owner 12/29 "skip it with undo") ──
+  // A way that is a list line (skipId) skips or restores that line; any other opens its own place.
+  const myWayPicks = wayPicks.eventId === event.id ? wayPicks.list : [];
+  const openWay = (c) => { if (!routeSheet(c.route)) toast('In the app this opens: ' + (describeRoute(c.route, event) || 'the right spot')); };
+  const pickWay = (way, at) => {
+    const it = way.skipId && foodPlan && (foodPlan.list || []).find((x) => x && x.id === way.skipId);
+    if (!it) return openWay(way);
+    if ((event.foodSkip || {})[way.skipId]) return restoreFoodLine(it);
+    setWayPicks({ eventId: event.id, list: [...myWayPicks.filter((p) => p.id !== way.id), { ...way, at }] });
+    return skipFoodLine(it);
+  };
   // "Also to borrow or rent" opens What to bring, from the sheet and from the Food page.
   const openWhatToBring = (from) => { setSheet({ kind: 'space', legacy: true, focus: 'bring', from }); focusLanding(['[data-space-bring]']); };
   // ── THE DINNER INSIDE THE TRIP (owner decision 11/21/2026, "B with A's money") ──
@@ -18691,6 +18708,9 @@ export default function HostShellV2() {
               // the same recovery engine the over-budget card reads, and the shopping list opened to trim.
               recovery: (() => { try { return buildBudgetRecoveryPlan(event, foodPP.priceFactor); } catch { return null; } })(),
               trim: () => openShopping({ trim: true }),
+              wayPicks: myWayPicks,
+              pickWay,
+              openWay,
               split: over({ kind: 'split' }),
               sponsors: over({ kind: 'budget', focus: 'sponsors' }),
               // People you're hiring: a vendor's own card, at its section.
@@ -27488,10 +27508,7 @@ export default function HostShellV2() {
                         // Skipped rows stay visible; tapping one (either half) is the
                         // undo — the same single-toggle symmetry legacy's toggleSkip
                         // uses (App.js:11145).
-                        const restore = () => {
-                          const m = { ...(event.foodSkip || {}) }; delete m[it.id];
-                          patchEvent({ foodSkip: m }, name + ' is back in the total.');
-                        };
+                        const restore = () => restoreFoodLine(it);
                         const toggle = () => { if (Date.now() - swipedAt.current < 450) return; if (it.skipped) { restore(); return; } toggleGot(it, cost); };
                         // ── ONE SWIPE, ON THE ROW AND ON THE OPEN PANE (slice 4; owner 12/29/2026 "Swipe on panel too") ──
                         // Right = bought, or Not bought on a bought line; left = Skip (a plan line) or Remove (her own).
@@ -27531,7 +27548,7 @@ export default function HostShellV2() {
                             if (at === 'pane' && (out === 'skip' || out === 'remove')) setFoodTune(null);
                             if (out === 'bought') patchEvent({ foodGot: { ...(event.foodGot || {}), [it.id]: true } }, name + ' bought');
                             else if (out === 'unbought') toggleGot(it, cost);   // the same write as Uncheck
-                            else if (out === 'skip') patchEvent({ foodSkip: { ...(event.foodSkip || {}), [it.id]: true } }, shopTrim ? trimSkipNote(it, shopStoreTotals) : name + ' skipped and out of the total');
+                            else if (out === 'skip') skipFoodLine(it);
                             else patchEvent({ foodAdd: (event.foodAdd || []).filter((a) => a.id !== it.id) }, name + ' removed');
                           },
                           onPointerCancel: () => { swipeRef.current = null; setRowSwipe(null); },
@@ -27885,7 +27902,7 @@ export default function HostShellV2() {
                         const storeLabel = (w) => (shelf && priceStore && /grocery|supermarket/i.test(String(w)) ? priceStore.name : w);
                         const skipIt = () => {
                           setFoodTune(null);
-                          patchEvent({ foodSkip: { ...(event.foodSkip || {}), [it.id]: true } }, shopTrim ? trimSkipNote(it, shopStoreTotals) : name + ' skipped and out of the total.');
+                          skipFoodLine(it);
                         };
                         const removeIt = () => {
                           setFoodTune(null);
@@ -30318,6 +30335,9 @@ export default function HostShellV2() {
               // an overage (safe cuts / tradeoffs / protected), never invented $.
               let recovery = null;
               try { recovery = buildBudgetRecoveryPlan(event, foodPP.priceFactor); } catch { recovery = null; }
+              const mf = moneyFigures(money);
+              const overNow = !!(recovery && recovery.status === 'recovery_available');
+              const cutWays = withPickedWays(((recovery && recovery.suggestions) || []).slice(0, 4).map((s, i) => ({ ...s, id: s.id || 'cut-' + i })), myWayPicks, event.foodSkip, 4, mf.planned);
               let swapPick = null;
               try { swapPick = recovery && recovery.status === 'recovery_available' ? pickDroppableBudgetRow(event, foodPP.priceFactor) : null; } catch { swapPick = null; }
               // ONE BASIS: EXPECTED (owner ruling 11/22/2026, audit 2 D-03): the
@@ -30325,7 +30345,6 @@ export default function HostShellV2() {
               // Each money number has one name and one value (lib/moneyFigures,
               // cause 3; budget audit A–E): the star is the ROOM in the budget,
               // by its kind, and the parts below add up to what it is measured on.
-              const mf = moneyFigures(money);
               const left = mf.headroom;
               // One opener for the payment form; the depth look sets it under the cost list (owner 12/11 "update the old style too").
               const startPay = () => { const planCat = hostRows.find(c => c.source === 'estimate' && !['Lodging', 'Crab order'].includes(c.label)); setPaymentEntry({ eventId: event.id, rowId: manualRows[0] ? manualRows[0].id : planCat ? 'est:' + planCat.label : 'new', category: '', amount: '', error: '' }); };
@@ -30740,13 +30759,13 @@ export default function HostShellV2() {
                   )}
                   </Panel>
                   <Panel on={panels}>
-                  {recovery && recovery.status === 'recovery_available' && (
+                  {(overNow || (neuMode && cutWays.length > 0)) && (
                     <div style={{ marginTop: 'var(--sp-3)' }}>
                       <div className="shelf-label" style={{ margin: '0 0 var(--sp-1)', color: 'var(--warn)' }}>{neuMode ? 'Find a way back under' : 'A way back under'}</div>
-                      {recovery.headline && <p className="grounding" style={{ margin: '0 0 6px' }}>{recovery.headline}</p>}
-                      {neuMode && <CutRows suggestions={(recovery.suggestions || []).slice(0, 4).map((s, i) => ({ ...s, id: s.id || 'cut-' + i }))} over={Number(recovery.overBudgetAmount) || 0}
-                        picks={cutPicks} onPick={(id) => setCutPicks((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]))}
-                        renderGo={(s) => (s.route ? <button type="button" className="mini neu-cut-go" onClick={() => { if (!routeSheet(s.route)) toast('In the app this opens: ' + (describeRoute(s.route, event) || 'the right spot')); }}>{ctaLabelFor(s.actionLabel, s.route, event)}</button> : null)} />}
+                      {recovery && recovery.headline && <p className="grounding" style={{ margin: '0 0 var(--sp-1)' }}>{recovery.headline}</p>}
+                      {neuMode && <CutRows suggestions={cutWays} over={Number(recovery && recovery.overBudgetAmount) || 0}
+                        skipped={event.foodSkip} onPick={pickWay}
+                        renderGo={(s) => (s.route ? <button type="button" className="mini neu-cut-go" onClick={() => openWay(s)}>{ctaLabelFor(s.actionLabel, s.route, event)}</button> : null)} />}
                       {!neuMode && (recovery.suggestions || []).slice(0, 4).map((s, i) => (
                         <div key={s.id || i} className="line" style={{ alignItems: 'flex-start', flexWrap: 'wrap', gap: 6 }}>
                           <span style={{ fontSize: 'var(--t-body-s)', flex: '1 1 auto' }}>
