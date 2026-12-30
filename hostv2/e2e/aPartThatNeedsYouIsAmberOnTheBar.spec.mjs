@@ -49,6 +49,37 @@ for (const theme of ['light', 'dark']) for (const vp of VPS)
     await ctx.close();
   });
 
+// ONE SOURCE (owner 12/29/2026): a part's segment and its sidebar row show the same color, for every part and every state. The one
+// exception is the current part, which the bar draws in the accent (every bar is the accent) while its row says "Needs you".
+const PAIR_PLANS = [
+  ['two days out, rain plan owed', PLAN(2)],
+  ['two days out, all written', PLAN(2, { rainPlan: 'Move it indoors' })],
+  ['weeks off, little answered', PLAN(30, { foodChoices: {}, dietaryNoted: false, totalBudget: 0, guestEstimate: 0, guestCountSource: '' })],
+  ['weeks off, a guest list and a vendor', PLAN(30, { guestMode: 'list', guests: [{ id: 'g1', name: 'Guest One', rsvp: 'Pending', email: 'g1@example.com' }], vendors: [{ id: 'v1', name: 'Test Tents', category: 'Rentals', status: 'Hired', cost: 300 }] })],
+];
+const pairs = (page) => page.evaluate(() => {
+  const paint = (v) => { const e = document.createElement('i'); e.style.background = 'var(' + v + ')'; document.querySelector('[data-dn-prog]').appendChild(e); const c = getComputedStyle(e).backgroundColor; e.remove(); return c; };
+  const rowTone = (row) => (row.hasAttribute('data-before-day') || row.querySelector('.yp-st.is-now') ? 'needs' : row.querySelector('.yp-st.is-done') ? 'done' : row.querySelector('.yp-st.is-said') ? 'said' : 'open');
+  return { color: { needs: paint('--neu-status-needs'), done: paint('--neu-status-done'), open: paint('--neu-c-seg-open'), said: paint('--neu-c-seg-open'), now: paint('--neu-c-bar') },
+    parts: [...document.querySelectorAll('[data-dn-seg]')].map((s) => {
+      const k = s.dataset.row || '';
+      const row = document.querySelector(k.startsWith('part:') ? `.srail [data-yp-part="${k.slice(5)}"]` : `.srail [data-side-section="${k}"]`);
+      return { part: s.dataset.part, key: k, bar: s.dataset.state, row: row ? rowTone(row) : 'no row', painted: getComputedStyle(s).backgroundColor };
+    }) };
+});
+for (const theme of ['light', 'dark']) for (const vp of VPS) for (const [why, plan] of PAIR_PLANS)
+  test(`each segment wears its sidebar row's color: ${why}, ${theme} ${vp.name}`, async ({ browser }) => {
+    const { ctx, page } = await open(browser, vp, plan, theme);
+    const m = await pairs(page);
+    expect(m.parts.length).toBeGreaterThanOrEqual(5);
+    for (const p of m.parts) {
+      expect(p.row, p.part + ' has a sidebar row').not.toBe('no row');
+      if (p.bar !== 'now') expect(p.bar, p.part + ' and its row ' + p.key).toBe(p.row);
+      expect(p.painted, p.part + ' painted as ' + p.bar).toBe(m.color[p.bar]);
+    }
+    await ctx.close();
+  });
+
 for (const [why, plan] of [['the plan is written', PLAN(2, { rainPlan: 'Move it indoors' })], ['the day is weeks off', PLAN(30)]])
   test(`no amber on the rain part when ${why}`, async ({ browser }) => {
     const { ctx, page } = await open(browser, VPS[1], plan, 'dark');

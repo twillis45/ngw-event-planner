@@ -116,7 +116,7 @@ for (const vp of [PHONE, DESK]) test('the Next step lit answer’s focus ring cl
   await boot(page, { vp, theme: 'dark', plan: AHEAD() });
   await page.locator('[data-neu-calm-go]').click();
   await page.waitForTimeout(900);
-  const m = await ringContrast(page, page.locator('.decopt.pick').first(), 'lit answer');
+  const m = await ringContrast(page, page.locator('[data-pick-go]:visible, .decopt.pick:not([data-told])').first(), 'lit answer')   // the lit answer is "Go with" where it shows; this plan's ask has none, so its pick is the key;
   console.log('LITRING ' + vp.width + ' ' + m.kind + ' ' + m.vals.map((v) => v.k + ' ' + v.c.toFixed(2)).join(', '));
   expect(m.kind).not.toBe('none');
   expect(m.min).toBeGreaterThanOrEqual(3);

@@ -2,21 +2,21 @@
  "mobile390": {
   "dark": {
    "decisionCard": {
-    "contrast": 2.1,
+    "contrast": 1,
     "lip": {
-     "1": "#2F537A",
-     "0.5": "#2F537A",
-     "1.5": "#2F537A",
-     "2.5": "#1C1F22"
+     "1": "#212932",
+     "0.5": "#212A34",
+     "1.5": "#202731",
+     "2.5": "#20252D"
     },
     "rim": {
      "top": [
-      "#3A3E45",
-      "#222428"
+      "#3D3F42",
+      "#1E2024"
      ],
      "left": [
-      "#3A3E45",
-      "#222428"
+      "#1E2024",
+      "#1E2024"
      ]
     }
    },
@@ -59,26 +59,27 @@
     }
    }
   },
-  "recordedFrom": "the bafab878a build (before the rim fan), painted at DPR 4"
+  "recordedFrom": "the bafab878a build (before the rim fan), painted at DPR 4",
+  "decisionCardRecordedFrom": "\"Go with\", the lit key beside the told pick, painted at DPR 4 (12/29/2026)"
  },
  "desktop1440": {
   "dark": {
    "decisionCard": {
-    "contrast": 2.09,
+    "contrast": 1,
     "lip": {
-     "1": "#31547B",
-     "0.5": "#31547B",
-     "1.5": "#31547B",
-     "2.5": "#1E2024"
+     "1": "#212A34",
+     "0.5": "#222B36",
+     "1.5": "#212932",
+     "2.5": "#20262F"
     },
     "rim": {
      "top": [
-      "#3A3E45",
-      "#202326"
+      "#3D3F42",
+      "#1E2024"
      ],
      "left": [
-      "#3A3E45",
-      "#222529"
+      "#1E2024",
+      "#1E2024"
      ]
     }
    },
@@ -140,22 +141,23 @@
     }
    }
   },
-  "recordedFrom": "the bafab878a build (before the rim fan), painted at DPR 4"
+  "recordedFrom": "the bafab878a build (before the rim fan), painted at DPR 4",
+  "decisionCardRecordedFrom": "\"Go with\", the lit key beside the told pick, painted at DPR 4 (12/29/2026)"
  },
  "desktop820": {
   "dark": {
    "decisionCard": {
-    "contrast": 2.1,
+    "contrast": 2.09,
     "lip": {
-     "1": "#31547B",
-     "0.5": "#31547B",
-     "1.5": "#31547B",
-     "2.5": "#1E2023"
+     "1": "#335984",
+     "0.5": "#335A85",
+     "1.5": "#325983",
+     "2.5": "#20262E"
     },
     "rim": {
      "top": [
       "#3A3E45",
-      "#202326"
+      "#1F2226"
      ],
      "left": [
       "#3A3E45",
@@ -202,26 +204,27 @@
     }
    }
   },
-  "recordedFrom": "the bafab878a build (before the rim fan), painted at DPR 4"
+  "recordedFrom": "the bafab878a build (before the rim fan), painted at DPR 4",
+  "decisionCardRecordedFrom": "\"Go with\", the lit key beside the told pick, painted at DPR 4 (12/29/2026)"
  },
  "desktop1180": {
   "dark": {
    "decisionCard": {
-    "contrast": 2.1,
+    "contrast": 1,
     "lip": {
-     "1": "#30537B",
-     "0.5": "#30547B",
-     "1.5": "#30547B",
-     "2.5": "#1D2023"
+     "1": "#212934",
+     "0.5": "#222A35",
+     "1.5": "#202832",
+     "2.5": "#20262E"
     },
     "rim": {
      "top": [
-      "#3A3E45",
-      "#202327"
+      "#3D3F42",
+      "#1E2024"
      ],
      "left": [
-      "#3A3E45",
-      "#222529"
+      "#1E2024",
+      "#1E2024"
      ]
     }
    },
@@ -283,6 +286,7 @@
     }
    }
   },
-  "recordedFrom": "the bafab878a build (before the rim fan), painted at DPR 4"
+  "recordedFrom": "the bafab878a build (before the rim fan), painted at DPR 4",
+  "decisionCardRecordedFrom": "\"Go with\", the lit key beside the told pick, painted at DPR 4 (12/29/2026)"
  }
 }

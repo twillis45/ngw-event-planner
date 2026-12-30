@@ -271,7 +271,7 @@ const ASKS = {
   'start-time': { ev: Qv('start', { startTime: '', startTimeSource: '' }), want: 'Confirm the start time.', keys: ['input[type="time"]', 'button.cta'] },
   // The seed clears the allergies' OWN flag too: the diets' flag no longer opens the allergy ask (owner, 12/22/2026: allergies and diets are two answers).
   'food-allergy': { ev: Qv('allergy', { dietaryNoted: false, allergiesNoted: false }), want: 'Who has a food allergy?', keys: ['.cta'] },
-  'food-calls': { ev: Qv('foodcalls', { foodChoices: {} }), want: 'Make the food calls.', keys: ['.decopt'] },
+  'food-calls': { ev: Qv('foodcalls', { foodChoices: {} }), want: 'Make the food calls.', keys: ['.decopt', '[data-pick-go]'] },
 };
 const askToday = '2026-12-14';
 const measureAsk = (page, keys) => page.evaluate((keys) => {

@@ -73,7 +73,9 @@ const findLit = (page, scope) => page.evaluate(([scope, litSrc, safeSrc]) => {
   const els = [...document.querySelectorAll(scope)].filter((e) => e.getClientRects().length && !e.disabled);
   for (const e of els) { const t = (e.textContent || '') + ' ' + (e.getAttribute('aria-label') || ''); if (SAFE.test(t)) continue;
     e.scrollIntoView({ block: "center" }); const r = e.getBoundingClientRect(); const top = document.elementFromPoint(r.x + r.width / 2, r.y + r.height - 6); if (!top || !(e === top || e.contains(top))) continue;
-    if (LIT.test(getComputedStyle(e).boxShadow)) { document.querySelectorAll('[data-ll-key]').forEach((x) => x.removeAttribute('data-ll-key')); e.setAttribute('data-ll-key', '1'); return (e.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 40) || e.className; } }
+    // IN DARK "Go with" is the lit key with the neutral lip below 820 and from 1180 (no accent layer), so it is taken by its own name there and
+    // its painted lip and rim are still held to the baseline. In light it must carry the accent lip like every other key.
+    if (LIT.test(getComputedStyle(e).boxShadow) || (e.matches('[data-pick-go]') && document.documentElement.getAttribute('data-theme') === 'dark')) { document.querySelectorAll('[data-ll-key]').forEach((x) => x.removeAttribute('data-ll-key')); e.setAttribute('data-ll-key', '1'); return (e.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 40) || e.className; } }
   return null; }, [scope, LIT.source, SAFE.source]);
 
 // The lip, COMPOSITED: the accent layer's alpha (read from the key's computed box-shadow) laid over the face the key paints just above its bottom edge (a 4x
@@ -119,7 +121,7 @@ const collect = async (page, theme, wide) => {
   const openRow = async (k, done) => { await tab(page, 'plan', wide);
     for (let n = 0; n < 3; n++) { if (await page.locator(done).first().isVisible().catch(() => false)) break; await row(k).evaluate((el) => el.click()).catch(() => {}); await page.waitForTimeout(600); }
     await page.locator(done).first().waitFor({ timeout: 4000 }); await page.waitForTimeout(500); await freeze(page); };
-  await reach('decisionCard', async () => { await tab(page, 'next', wide); await page.waitForTimeout(300); await freeze(page); return lipFor('decisionCard', '.decopt.pick, .decopt'); });
+  await reach('decisionCard', async () => { await tab(page, 'next', wide); await page.waitForTimeout(300); await freeze(page); return lipFor('decisionCard', '[data-pick-go], .decopt'); });   // the lit key is "Go with": our pick is told, not tapped (12/29/2026)
   await reach('open', async () => { await tab(page, 'plan', wide); await page.waitForTimeout(400); await freeze(page); return lipFor('open', '.neu-af-cta.neu-dp-key, .neu-dp-key'); });
   await reach('backToPlan', async () => { await openRow('budget', '[data-part], .partpage, .gk'); await freeze(page); return lipFor('backToPlan', '.neu-handoff-go'); });
   await reach('openYourMoney', async () => { await closeSheet(page); await openRow('ask', '[data-ask-well], .neu-ak-q');
