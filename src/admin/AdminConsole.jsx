@@ -2317,11 +2317,11 @@ function KcrActions({ kcr, role, asOf, onChanged }) {
               confirm names exactly what goes live — same bar the revoke
               confirm sets. Native dialog on purpose: it matches revoke, and
               this is operator chrome, not product UI. */}
-          <B label="Publish" primary cap="publish" enabled={!gate.blocked}
+          <B label="Publish to export" primary cap="publish" enabled={!gate.blocked}
             on={() => {
-              const what = `Publish "${kcr.title || kcr.field || kcr.id}" to the live corpus?\n\nThis becomes the value every host's plan reads. Rollback exists, deletion does not.`;
+              const what = `Publish "${kcr.title || kcr.field || kcr.id}" to the export?\n\nHosts do not see it yet. It reaches their plans only after the export is downloaded, committed, baked and shipped. Rollback exists, deletion does not.`;
               if (!window.confirm(what)) return;
-              run((k) => publishKCR(k, { versionId: `${k.id}-v${(k.audit || []).length}`, prevVersion: k.correctionOf || k.publishedVersion || null, by: role, asOf }).kcr, 'Published');
+              run((k) => publishKCR(k, { versionId: `${k.id}-v${(k.audit || []).length}`, prevVersion: k.correctionOf || k.publishedVersion || null, by: role, asOf }).kcr, 'Published, not on host plans until the export ships');
             }} />
           <B label="Send back" cap="reject" on={() => run((k) => advanceKCR(k, 'archived', { by: role, note: 'withdrawn', asOf }), 'Withdrawn')} />
         </div>
