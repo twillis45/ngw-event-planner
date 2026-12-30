@@ -23,6 +23,16 @@ export function isAiProxyConfigured() {
 // Re-exported here because existing callers already import it from aiProxy.
 export { authHeaders };
 
+// THE SERVICE'S FAILURE, SAID ONCE (owner 12/30/2026). "Please try again" stood for an account with no credits, which no
+// retry fixes: a network error, a 5xx or an empty answer all say this. What the host can act on keeps its own words.
+export const AI_DOWN = 'AI is unavailable right now.';
+async function aiRefusal(res) {
+  if (res.status === 401) return new Error('Please sign in to use AI features.');
+  if (res.status !== 429) return new Error(AI_DOWN);
+  const said = await res.json().then((b) => (b && typeof b.detail === 'string' ? b.detail : ''), () => '');
+  return new Error(/tomorrow/i.test(said) ? said : 'You’re going a bit fast — please wait a moment and try again.');
+}
+
 // callAiFeature(feature, prompt, context?) → { ok, text, usage } | throws Error.
 // Honest failure surface: throws with a friendly message the UI can show.
 export async function callAiFeature(feature, prompt, context = null) {
@@ -36,14 +46,11 @@ export async function callAiFeature(feature, prompt, context = null) {
       body: JSON.stringify({ feature, prompt, context }),
     });
   } catch {
-    throw new Error('Could not reach the AI service. Please try again.');
+    throw new Error(AI_DOWN);
   }
-  if (res.status === 401) throw new Error('Please sign in to use AI features.');
-  if (res.status === 429) throw new Error('You’re going a bit fast — please wait a moment and try again.');
-  if (res.status === 503) throw new Error('AI is unavailable right now.');
-  if (!res.ok) throw new Error('AI service error — please try again.');
+  if (!res.ok) throw await aiRefusal(res);
   const data = await res.json().catch(() => null);
-  if (!data?.ok) throw new Error('AI returned no result.');
+  if (!data?.ok) throw new Error(AI_DOWN);
   return data; // { ok, feature, text, usage }
 }
 
@@ -83,14 +90,11 @@ export async function parseVendorReply(reply, vendorCtx = {}) {
       }),
     });
   } catch {
-    throw new Error('Could not reach the AI service. Please try again.');
+    throw new Error(AI_DOWN);
   }
-  if (res.status === 401) throw new Error('Please sign in to use AI features.');
-  if (res.status === 429) throw new Error('You’re going a bit fast — please wait a moment and try again.');
-  if (res.status === 503) throw new Error('AI is unavailable right now.');
-  if (!res.ok) throw new Error('AI service error — please try again.');
+  if (!res.ok) throw await aiRefusal(res);
   const data = await res.json().catch(() => null);
-  if (!data?.ok) throw new Error('AI returned no result.');
+  if (!data?.ok) throw new Error(AI_DOWN);
   return data; // { ok, fields, confidence, truncated, disclaimer }
 }
 
@@ -118,15 +122,13 @@ export async function extractDocumentAI({ documentUrl, vendorName, eventName, do
       }),
     });
   } catch {
-    throw new Error('Could not reach the AI service. Please try again.');
+    throw new Error(AI_DOWN);
   }
-  if (res.status === 401) throw new Error('Please sign in to use AI features.');
-  if (res.status === 403) throw new Error('That document isn’t on a file the AI can read — try re-attaching it.');
-  if (res.status === 429) throw new Error('You’re going a bit fast — please wait a moment and try again.');
-  if (res.status === 503) throw new Error('AI is unavailable right now.');
-  if (!res.ok) throw new Error('AI service error — please try again.');
+  // The server refuses the file itself (its type, size or address): not an outage.
+  if ([400, 403, 413, 415, 422].includes(res.status)) throw new Error('The AI couldn’t read that file. Try attaching a PDF or a photo of it.');
+  if (!res.ok) throw await aiRefusal(res);
   const data = await res.json().catch(() => null);
-  if (!data?.ok) throw new Error('AI returned no result.');
+  if (!data?.ok) throw new Error(AI_DOWN);
   return data;
 }
 
@@ -158,7 +160,7 @@ export async function parseReceiptPhoto({ base64, mediaType = 'image/jpeg', sign
     const said = body && (typeof body.reason === 'string' ? body.reason : typeof body.detail === 'string' ? body.detail : '');
     if (said) throw new Error(said);
     if (res.status === 429) throw new Error('You’re going a bit fast. Wait a moment and try again.');
-    throw new Error('We couldn’t read that photo. ' + typed);
+    throw new Error((res.status >= 500 ? AI_DOWN : 'We couldn’t read that photo.') + ' ' + typed);
   }
   let data;
   try { data = await res.json(); } catch { data = null; }
