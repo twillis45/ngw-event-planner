@@ -1,0 +1,149 @@
+{
+ "$why": "Status marks that stand without a state word. Shrink-only: test/theWordlessMarksAreOwned.test.mjs.",
+ "entries": [
+  {
+   "id": "plan-strip",
+   "file": "HoldToConfirm.jsx",
+   "kind": "step tracker",
+   "owner": "Todd Willis",
+   "ruling": "Owner 12/30/2026: \"Yes, skip the word\" (step trackers and checkbox/tick rows; REVIEW-marks items 3-8)",
+   "mark": "className={'neu-light is-' + l.light}",
+   "sites": 1
+  },
+  {
+   "id": "guest-step-lights",
+   "file": "NeuGuests.jsx",
+   "kind": "step tracker",
+   "owner": "Todd Willis",
+   "ruling": "Owner 12/30/2026: \"Yes, skip the word\" (step trackers and checkbox/tick rows; REVIEW-marks items 3-8)",
+   "mark": "data-step-light={s.k}",
+   "sites": 1
+  },
+  {
+   "id": "date-step-lights",
+   "file": "NeuDatePage.jsx",
+   "kind": "step tracker",
+   "owner": "Todd Willis",
+   "ruling": "Owner 12/30/2026: \"Yes, skip the word\" (step trackers and checkbox/tick rows; REVIEW-marks items 3-8)",
+   "mark": "className=\"neu-dt-lights\"",
+   "sites": 1
+  },
+  {
+   "id": "venue-step-lights",
+   "file": "NeuVenuePage.jsx",
+   "kind": "step tracker",
+   "owner": "Todd Willis",
+   "ruling": "Owner 12/30/2026: \"Yes, skip the word\" (step trackers and checkbox/tick rows; REVIEW-marks items 3-8)",
+   "mark": "className=\"neu-dt-lights\"",
+   "sites": 1
+  },
+  {
+   "id": "hiring-step-dots",
+   "file": "NeuHiring.jsx",
+   "kind": "step tracker",
+   "owner": "Todd Willis",
+   "ruling": "Owner 12/30/2026: \"Yes, skip the word\" (step trackers and checkbox/tick rows; REVIEW-marks items 3-8)",
+   "mark": "className={'neu-hr-dot is-' + st.state}",
+   "sites": 1
+  },
+  {
+   "id": "lodging-step-keys",
+   "file": "LodgingCockpit.jsx",
+   "kind": "step tracker",
+   "owner": "Todd Willis",
+   "ruling": "Owner 12/30/2026: \"Yes, skip the word\" (step trackers and checkbox/tick rows; REVIEW-marks items 3-8)",
+   "mark": "on ? 'is-now' : st.done ? 'is-done' : 'is-open'",
+   "sites": 1
+  },
+  {
+   "id": "day-start-to-finish",
+   "file": "DayPage.jsx",
+   "kind": "step tracker",
+   "owner": "Todd Willis",
+   "ruling": "Owner 12/30/2026: \"Yes, skip the word\" (step trackers and checkbox/tick rows; REVIEW-marks items 3-8)",
+   "mark": "st.state === 'done' ? 'is-done' : st.state === 'now' ? 'is-now' : 'is-open'",
+   "sites": 1
+  },
+  {
+   "id": "part-start-to-finish",
+   "file": "NeuVpParts.jsx",
+   "kind": "step tracker",
+   "owner": "Todd Willis",
+   "ruling": "Owner 12/30/2026: \"Yes, skip the word\" (step trackers and checkbox/tick rows; REVIEW-marks items 3-8)",
+   "mark": "{st.state ? markOf(st.state) : null}",
+   "sites": 1
+  },
+  {
+   "id": "after-step-rows",
+   "file": "NeuAfterPage.jsx",
+   "kind": "step tracker",
+   "owner": "Todd Willis",
+   "ruling": "Owner 12/30/2026: \"Yes, skip the word\" (step trackers and checkbox/tick rows; REVIEW-marks items 3-8)",
+   "mark": "st.done(s) ? 'is-done' : st === open ? 'is-now' : 'is-open'",
+   "sites": 1
+  },
+  {
+   "id": "day-of-kit-ticks",
+   "file": "DayPage.jsx",
+   "kind": "tick row",
+   "owner": "Todd Willis",
+   "ruling": "Owner 12/30/2026: \"Yes, skip the word\" (step trackers and checkbox/tick rows; REVIEW-marks items 3-8)",
+   "mark": "isChecked(p) ? 'is-done' : 'is-open'",
+   "sites": 1
+  },
+  {
+   "id": "day-agenda-ticks",
+   "file": "DayPage.jsx",
+   "kind": "tick row",
+   "owner": "Todd Willis",
+   "ruling": "Owner 12/30/2026: \"Yes, skip the word\" (step trackers and checkbox/tick rows; REVIEW-marks items 3-8)",
+   "mark": "(event.rosDone || {})[r.id])) ? 'is-done' : 'is-open'",
+   "sites": 1
+  },
+  {
+   "id": "day-morning-ticks",
+   "file": "NeuDayMorning.jsx",
+   "kind": "tick row",
+   "owner": "Todd Willis",
+   "ruling": "Owner 12/30/2026: \"Yes, skip the word\" (step trackers and checkbox/tick rows; REVIEW-marks items 3-8)",
+   "mark": "r.done ? 'is-done' : 'is-open'",
+   "sites": 1
+  },
+  {
+   "id": "weather-check-ticks",
+   "file": "HostShellV2.jsx",
+   "kind": "tick row",
+   "owner": "Todd Willis",
+   "ruling": "Owner 12/30/2026: \"Yes, skip the word\" (step trackers and checkbox/tick rows; REVIEW-marks items 3-8)",
+   "mark": "ticked[c.key] ? 'is-done' : 'is-open'",
+   "sites": 1
+  },
+  {
+   "id": "day-page-check-ticks",
+   "file": "DayPage.jsx",
+   "kind": "tick row",
+   "owner": "Todd Willis",
+   "ruling": "Owner 12/30/2026: \"Yes, skip the word\" (step trackers and checkbox/tick rows; REVIEW-marks items 3-8)",
+   "mark": "className=\"fcheck\"",
+   "sites": 3
+  },
+  {
+   "id": "shell-check-ticks",
+   "file": "HostShellV2.jsx",
+   "kind": "tick row",
+   "owner": "Todd Willis",
+   "ruling": "Owner 12/30/2026: \"Yes, skip the word\" (step trackers and checkbox/tick rows; REVIEW-marks items 3-8)",
+   "mark": "className=\"fcheck\"",
+   "sites": 4
+  },
+  {
+   "id": "day-then-row-ticks",
+   "file": "DayPage.jsx",
+   "kind": "tick row",
+   "owner": "Todd Willis",
+   "ruling": "Owner 12/30/2026: \"Yes, skip the word\" (step trackers and checkbox/tick rows; REVIEW-marks items 3-8)",
+   "mark": "<span className=\"dot\" aria-hidden=\"true\" />",
+   "sites": 1
+  }
+ ]
+}

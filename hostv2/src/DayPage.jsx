@@ -8,6 +8,7 @@
 // the weather card the day-before plan shares).
 
 import NeuDayDial from './NeuDayDial.jsx';
+import { STATUS } from './statusLegend.js';
 import { REMINDERS_LABEL } from './RemindersSheet.jsx';
 import { clock12, clock24 } from '@app/lib/clock';
 import { announce } from './neuAnnounce.js';
@@ -599,12 +600,12 @@ export default function DayPage(props) {
               const d = minsTo(r);
               const behind = !isNow && d != null && d < 0;
               return (
-                <button type="button" key={r.id || i} className={'neu-more-row' + (isNow ? ' is-now' : behind ? ' is-needs' : '')} data-neu-more-row
+                <button type="button" key={r.id || i} className={'neu-more-row' + (isNow ? ' is-now' : behind ? ' is-late' : '')} data-neu-more-row
                   onClick={() => { setLiveIdx(i); close(); }}>
                   <i className="neu-more-led" aria-hidden="true" />
                   <span className="neu-more-at">{r.time ? fmt12h(r.time) : ''}</span>
                   <span className="neu-more-what">{r.segment}
-                    {(isNow || behind) && <small className="neu-live-sub">{isNow ? 'On now' : 'Behind · ' + (-d >= 60 ? Math.floor(-d / 60) + ' hr ' + (-d % 60) + ' min' : -d + ' min')}</small>}
+                    <small className="neu-live-sub">{isNow ? 'On now' : behind ? 'Behind · ' + (-d >= 60 ? Math.floor(-d / 60) + ' hr ' + (-d % 60) + ' min' : -d + ' min') : STATUS.open.word}</small>
                   </span>
                 </button>
               );
@@ -920,9 +921,9 @@ export default function DayPage(props) {
                       <button className={'then-row' + (behind ? ' is-behind' : i === 0 ? ' is-next' : '')} key={r.id || i}
                         style={{ width: '100%', textAlign: 'left', background: 'none', border: 'none', borderBottom: '1px solid var(--carbon-line)', color: 'inherit', font: 'inherit', cursor: 'pointer' }}
                         onClick={() => { if (r.id) patchEvent({ rosDone: { ...(event.rosDone || {}), [r.id]: true } }, 'Recorded: ' + String(r.segment || '').slice(0, 44) + '…'); }}>
-                        <span className="dot" aria-hidden="true" />
+                        <span className="dot" data-then-coming aria-hidden="true" />
                         <span className="d" style={behind ? { color: 'var(--warn)', fontWeight: 800 } : i === 0 ? { color: 'var(--steel-soft)', fontWeight: 800 } : undefined}>
-                          {behind ? 'Behind · ' + fmt12h(r.time || '') : i === 0 ? 'Next · ' + fmt12h(r.time || '') : fmt12h(r.time)}
+                          {behind ? 'Behind · ' + fmt12h(r.time || '') : i === 0 ? 'Next · ' + fmt12h(r.time || '') : [STATUS.open.word, fmt12h(r.time)].filter(Boolean).join(' · ')}
                         </span>
                         <span>{r.segment}{r.vendorName ? ' — ' + r.vendorName : ''}{(() => {
                           const v = (event.vendors || []).find(x => x && (x.id === r.vendorId || (r.vendorName && x.name === r.vendorName)));

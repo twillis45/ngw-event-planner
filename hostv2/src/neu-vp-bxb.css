@@ -99,11 +99,12 @@
 [data-neu] .neu-bx-faces{ display:flex; flex-wrap:wrap; justify-content:space-around; gap:var(--neu-sp-gap); padding:var(--neu-sp-gapTight) var(--neu-sp-gapTight); border-radius:var(--neu-r-tray); background:var(--neu-c-well); box-shadow:var(--neu-carve); }
 [data-neu] .neu-bx-facebtn{ display:flex; flex-direction:column; align-items:center; gap:var(--neu-sp-gapRow); min-width:var(--neu-sz-tap); min-height:var(--neu-sz-tap); padding:0; border:0; background:none; font:inherit; color:var(--neu-c-muted); cursor:pointer; }
 [data-neu] .neu-bx-facel{ max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:var(--neu-ty-small); }
+[data-neu] .neu-bx-facew{ font-size:var(--neu-ty-small); color:var(--neu-c-ink2); }
 [data-neu] .neu-bx-face{ position:relative; display:flex; align-items:center; justify-content:center; flex:none; width:var(--neu-sz-token); height:var(--neu-sz-token); border-radius:var(--neu-r-pill); font-size:var(--neu-ty-body); font-weight:600; color:var(--neu-c-ink); background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); }
 [data-neu] .neu-bx-face.is-sm{ width:var(--neu-sz-tokenSm); height:var(--neu-sz-tokenSm); font-size:var(--neu-ty-small); }
 [data-neu] .neu-bx-face.is-add{ color:var(--neu-c-ink2); }
 [data-neu] .neu-bx-face.is-sm .neu-bx-face-l{ display:none; }
-[data-neu] .neu-bx-face-l{ position:absolute; top:var(--neu-sp-gapRow); right:var(--neu-sp-gapRow); }
+[data-neu] .neu-bx-face-l{ position:absolute; top:calc(var(--neu-sp-gapRow) * -1); right:calc(var(--neu-sp-gapRow) * -1); }
 [data-neu] .neu-bx-small{ flex:none; width:auto; padding:0 var(--neu-sp-gap); font-size:var(--neu-ty-label); }
 [data-neu] .neu-bx-plate{ display:flex; flex-direction:column; gap:var(--neu-sp-gapTight); padding:var(--neu-sp-gap); border-radius:var(--neu-r-tray); background:var(--neu-c-page); box-shadow:var(--neu-raise); }
 [data-neu] .neu-bx-person{ display:flex; align-items:center; gap:var(--neu-sp-gap); min-height:var(--neu-sz-rowTall); padding:0 var(--neu-sp-gap); }

@@ -32,9 +32,13 @@ const CHECKS = {
     const lit = [...m.querySelectorAll('button, a')].filter((e) => e.getClientRects().length && (e.classList.contains('is-lit') || getComputedStyle(e).backgroundImage === g)); return lit.length === 1 ? [] : ['lit keys: ' + lit.length]; },
   doors: () => { const m = document.querySelector('[data-neu-day-morning]'); const rows = [...m.querySelectorAll('[data-dayof-item]')].filter((e) => e.getClientRects().length); if (!rows.length) return ['no rows'];
     return rows.flatMap((e) => { const b = e.getBoundingClientRect(), o = []; if (!/^(BUTTON|A)$/.test(e.tagName)) o.push(e.dataset.dayofItem + ' is a ' + e.tagName); if (b.height < 43.5 || b.width < 43.5) o.push(e.dataset.dayofItem + ' ' + Math.round(b.width) + 'x' + Math.round(b.height)); return o; }); },
-  dots: () => { const STRIP = (s) => s.replace(/color\([^)]*\)|rgba?\([^)]*\)|oklab\([^)]*\)|oklch\([^)]*\)|hsla?\([^)]*\)|#[0-9a-fA-F]{3,8}\b/g, 'C').replace(/\s+/g, ' ').trim();
-    const d = [...document.querySelectorAll('[data-neu-day-morning] .neu-light')].filter((e) => e.getClientRects().length); if (d.length < 2) return ['dots: ' + d.length];
-    const h = new Set(d.map((e) => { const c = getComputedStyle(e); return STRIP(c.backgroundImage) + ' | ' + STRIP(c.boxShadow); })); return h.size === 1 ? [] : ['dot recipes: ' + h.size]; },
+  // ONE RECIPE (owner 12/29/2026, mockup B): every mark wears the face and the carve its own state is given (--neu-dot-<state>-*, src/theme.js; late is carved as needs)
+  dots: () => { const d = [...document.querySelectorAll('[data-neu-day-morning] .neu-light')].filter((e) => e.getClientRects().length); if (d.length < 2) return ['dots: ' + d.length];
+    return d.flatMap((e) => { const s = [...e.classList].find((c) => /^is-(done|needs|late|now|open)$/.test(c)); if (!s) return ['dot with no state: ' + e.className]; const k = s.slice(3), c = getComputedStyle(e), p = document.createElement('i');
+      // the LED inside a lit key is a light, not a status mark: the plain carve, no glyph (everyStatusMarkIsCarved's exception)
+      if (e.closest('.neu-af-cta, .neu-key.is-lit') && e.parentElement.matches('.neu-af-cta, .neu-key.is-lit')) return c.backgroundImage === 'none' && /inset/.test(c.boxShadow) ? [] : ['lit-key LED is painted by hand'];
+      p.style.cssText = 'background-image:var(--neu-dot-' + k + '-face);box-shadow:var(--neu-dot-' + (k === 'late' ? 'needs' : k) + '-shadow)'; e.parentElement.appendChild(p);
+      const want = getComputedStyle(p), bad = c.backgroundImage !== want.backgroundImage || c.boxShadow !== want.boxShadow || !/inset/.test(want.boxShadow); p.remove(); return bad ? ['dot off its recipe: ' + k] : []; }); },
   ink: () => { const m = document.querySelector('[data-neu-day-morning]'); const cv = document.createElement('canvas'); cv.width = cv.height = 1; const cx = cv.getContext('2d', { willReadFrequently: true });
     const rgb = (c) => { cx.clearRect(0, 0, 1, 1); cx.fillStyle = '#000'; cx.fillStyle = c; cx.fillRect(0, 0, 1, 1); const d = cx.getImageData(0, 0, 1, 1).data; return [d[0], d[1], d[2], d[3] / 255]; };
     const lin = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; const L = (c) => 0.2126 * lin(c[0]) + 0.7152 * lin(c[1]) + 0.0722 * lin(c[2]);
@@ -82,7 +86,7 @@ const FAULTS = {
   count: () => { const lc = document.querySelector('[data-neu-day-morning] [data-neu-day-lc]'); lc.textContent = '0 of 99'; },
   oneLit: () => { const k = document.querySelector('[data-neu-day-morning] [data-dayof-item]'); k.classList.add('is-lit'); },
   doors: () => { const r = document.querySelector('[data-neu-day-morning] [data-dayof-item]'); r.style.height = '30px'; r.style.minHeight = '0'; },
-  dots: () => { const d = document.querySelector('[data-neu-day-morning] .neu-light'); d.style.setProperty('background-image', 'none', 'important'); },
+  dots: () => { const d = document.querySelector('[data-neu-day-morning] .neu-light'); d.style.setProperty('background-image', 'none', 'important'); d.style.setProperty('box-shadow', 'none', 'important'); },
   ink: () => { document.querySelectorAll('[data-neu-day-morning] [data-dayof-item]').forEach((e) => { e.style.setProperty('color', getComputedStyle(e.parentElement).backgroundColor, 'important'); e.style.setProperty('opacity', '1'); }); const s = document.createElement('style'); s.textContent = '[data-neu-day-morning] [data-dayof-item] *{color:inherit !important}'; document.head.appendChild(s); },
   fits: () => { const d = document.createElement('div'); d.style.cssText = 'width:' + (innerWidth + 200) + 'px;height:4px'; document.body.appendChild(d); },
 };

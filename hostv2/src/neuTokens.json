@@ -352,6 +352,9 @@
     "masterD": 488,
     "masterIL": 338,
     "keyTile": 66,
+    "$keyTileWord": "A sidebar key with its word under the name: 6 inside, mark, name, word. 72 on every row hid the names under Keep it on track at 1440x900, so only the row holding a two-line name (Space & helpers) takes keyTileWordTwo.",
+    "keyTileWord": 60,
+    "keyTileWordTwo": 72,
     "keyMaster": 74,
     "$planCols": "Your plan's keys across, beside the sidebar: from 1280 wide (D) and from 1024 to 1279 (IL); owner 12/26/2026, \"Build the compact grid\". Strings: theme.js writes a number as px.",
     "planColsD": "6",
@@ -646,24 +649,63 @@
     "spill": { "blur": 0, "spread": 0, "mix": 0, "$why": "THE OUTWARD SPILL (variant B of owner 12/24/2026; Fable: the glow is a stroke, not light, zero spill onto the page). blur 0 = off = variant A (inward only, Opus). On: an outer layer of the bar color, blur px / spread px at mix %, painted on the control or its ::before. Variant B asks 6 to 10 px at about 40%." }
   },
   "dot": {
-    "$why": "THE STATUS DOT, ONE RECIPE (owner 12/15/2026 12:46, \"dots dont have the dome shape. tokenize single sources.\"; 12:47, amber and blue too). Every status dot is one convex bead: a specular highlight up and left (hlX/hlY, hlSpec % of the spec white, fading out by hlReach %), a darker rim (the rim ring of the gradient: from rimFrom % out, rimMix % of the deep shadow), a hairline edge of the status ring color (edge px), a small cast shadow (castY, castBlur px, castMix %) and a glow (glowBlur, glowSpread px; glowMix % per status, none on the open grey). The recipe takes ONLY a status color: done, needs, now, open (statusLegend.js STATUS names the token and its ring). theme.js builds --neu-dot-bead and --neu-dot-<state> / --neu-dot-<state>-shadow from this block; src/neu-dot.css paints every dot from those and from nothing else. test: e2e/everyStatusDotIsADome.spec.mjs.",
-    "hlX": 34,
-    "hlY": 28,
-    "hlSpec": 90,
-    "hlReach": 22,
-    "rimFrom": 52,
-    "rimMix": 45,
-    "edge": 1,
-    "castY": 1,
-    "castBlur": 2,
-    "castMix": 55,
-    "glowBlur": 6,
-    "glowSpread": 1,
-    "glowMix": { "done": 60, "needs": 70, "now": 75, "open": 0, "said": 0 },
-    "open": { "fillMix": 100, "ringMix": 100 },
-    "check": { "size": 18, "stroke": 2, "hlSpec": 0, "$hl": "The specular on the done check bead, % of the spec white (the dots use dot.hlSpec). 0 = no highlight blob: the check bead is flat-lit with the same rim, edge and glow (owner 12/16 03:16, \"remove the reflection\").", "$why": "The done check drawn on the done dome (owner 12/15/2026 19:28): the dome is size px across, the tick a stroke px wide in the plate's page tone. Same bead, same edge, same glow as every other dot." },
-    "minDelta": 0.08,
-    "$minDelta": "The least luminance the lit top-left third of a dot may have over its shaded bottom-right third, measured from pixels (0 to 1). e2e/everyStatusDotIsADome.spec.mjs fails any dot under it."
+    "$why": "THE STATUS MARK, ONE RECIPE (owner 12/29/2026, mockup B: 'Build B, with a word beside every mark'; replaces the 12/15 dome ruling). A well carved into the plate with the color on its floor, no gloss, no glow: done = green with a check, on now = blue with a ring and a dot, needs you = plain amber, late or broken = amber with '!', to do = an empty well with a faint hairline. theme.js builds --neu-dot-<state>-face / -shadow from this block; src/neu-dot.css paints every mark from those and from nothing else. test: e2e/everyStatusMarkIsCarved.spec.mjs.",
+    "mark": {
+      "$rule": "Every status mark is size across (owner 12/30/2026, \"14 px ok\"; it was 16). A tile's corner mark sits inset further in than its tile's own spacing, so a smaller mark keeps the 16px mark's center and comes no closer to the rounded edge.",
+      "size": 14,
+      "inset": 1
+    },
+    "carve": {
+      "$rim14": "1.4, measured: the amber ring token on a light tile read 2.73 from pixels at 1 and 2.996 at 1.35.",
+      "rim": 1.4,
+      "$ringMix": "The rim all round: mix % of the state color (to do: the steel) with the ink, so the mark's edge clears 3:1 on the plate and on a selected key.",
+      "ringMix": { "light": 44, "dark": 72 },
+      "$ringOwn": "A rim that is this color, unmixed: needs you and late wear the amber ring token (a mix with ink is brown in light), to do the plain steel.",
+      "ringOwn": { "needs": "warnRing", "open": "muted" },
+      "inX": 1.5,
+      "inBlur": 2.5,
+      "inShade": "#000000",
+      "inShadeMix": 42,
+      "litX": 1,
+      "litBlur": 2,
+      "litShade": "#FFFFFF",
+      "litMix": 24,
+      "lip": 1,
+      "lipBlur": 1.5,
+      "$rim": "The floor's lit edge: mix % of the state color with the named neu color; dir is the offset's sign (-1 = the bottom-right edge, 1 = the top-left).",
+      "dark": {
+        "mix": 70,
+        "with": "spec",
+        "dir": -1,
+        "lateInk": "page"
+      },
+      "light": {
+        "mix": 60,
+        "with": "ink",
+        "dir": 1,
+        "lateInk": "ink"
+      }
+    },
+    "glyph": {
+      "$why": "The glyphs on the floor, in an 18 box drawn over frac of the mark. ring / dot are the on-now mark's radii, % of the mark's half width.",
+      "box": 18,
+      "frac": 0.833,
+      "doneD": "M5.2 9.3l2.6 2.6 5-5.4",
+      "doneStroke": 2.1,
+      "lateD": "M9 4.6v5.2",
+      "lateStroke": 2.2,
+      "lateDotY": 13.1,
+      "lateDotR": 1.3,
+      "ring": 62,
+      "dot": 33
+    },
+    "check": {
+      "size": 18,
+      "stroke": 2,
+      "$why": "The check drawn as an svg on the done well (part list, thank-you run, The Day, shopping): size px across, tick stroke px."
+    },
+    "minDelta": 0.04,
+    "$minDelta": "How much darker the carved top-left third of a mark must read than its bottom-right third, from pixels (0 to 1). Measured 12/29: light done 0.069."
   },
   "status": {
     "$comment": "STATUS IS COLOUR AGAIN, FROM ONE PLACE (owner 12/9 8:24 PM: \"go with the before in app\"; 9:52 PM: \"make sure we tokenized status, I don't see done and amber updates everywhere\"). Three states, one token each, read by theme.js into --neu-status-*; every done, needs-you and now mark in neu.css reads these, never a colour of its own. Light theme: amber stays a light or a fill, never words ($light).",

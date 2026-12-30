@@ -65,6 +65,7 @@
 [data-neu] .neu-g-tok{ width:68px; display:flex; flex-direction:column; align-items:center; gap:6px; padding:0; border:0; background:none; font:inherit; color:var(--neu-c-ink); cursor:pointer; }
 [data-neu] .neu-g-disc{ position:relative; width:54px; height:54px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-size:15px; font-weight:700; background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); }
 [data-neu] .neu-g-tok:active .neu-g-disc{ box-shadow:var(--neu-press); }
+[data-neu] .neu-g-tokw{ font-size:var(--neu-ty-small); color:var(--neu-c-ink2); }
 [data-neu] .neu-g-toklab{ max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:12px; color:var(--neu-c-ink2); }
 /* a reply is how the token sits: raised = coming, sunken = no reply, outline = can't make it, an amber light = maybe */
 [data-neu] .neu-g-disc.r-pending{ box-shadow:var(--neu-press); font-weight:500; color:var(--neu-c-ink2); }

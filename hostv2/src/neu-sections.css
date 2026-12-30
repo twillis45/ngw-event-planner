@@ -20,7 +20,7 @@
 /* The key is not clamped (owner, live iOS Safari 12/16/2026: "Needs y…"): its entries are inline-flex pairs, and iOS Safari draws the clamp's ellipsis through one of them
    though all four fit. Four short no-break entries cannot run past two lines at 360, so there is nothing to cut. Test: e2e/thePlanLegendIsOneLine.spec.mjs (lines, box) and the Safari run in review-artifacts/ios-sim. */
 [data-neu][data-neu] .board[data-shell-view="plan"] .yp-legend{ display:block; overflow:visible; }
-/* The key's dots: one dome per STATUS word, painted by neu-dot.css (data-yp-legend-dot), sized as every status light is (--neu-led-size). The entry is a no-break pair so a wrap falls between entries, never between a dot and its word. */
+/* The key's dots: one carved mark per STATUS word, painted by neu-dot.css (data-yp-legend-dot), sized by its foot rule there (--neu-dot-mark-size). The entry is a no-break pair so a wrap falls between entries, never between a dot and its word. */
 [data-neu][data-neu] .board[data-shell-view="plan"] .yp-legend .yp-lg{ display:inline-flex; align-items:center; gap:var(--neu-sp-gapRow); white-space:nowrap; vertical-align:top; }
 [data-neu][data-neu] .board[data-shell-view="plan"] .yp-legend .yp-lgdot{ display:inline-block; flex:none; width:var(--neu-led-size); height:var(--neu-led-size); border-radius:50%; }
 [data-neu][data-neu] .board[data-shell-view="plan"] .yp-g{ order:2; margin-top:16px; }
@@ -53,6 +53,12 @@
 [data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row:has(.neu-yp-why){ gap:3px; padding-block:6px; }
 [data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-panel:has(.neu-yp-why) .yp-row{ justify-content:flex-start; gap:calc(var(--neu-sp-gapRow) / 2); padding-block:var(--neu-sp-gapRow); }
 [data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row .neu-yp-why{ margin-top:0; font-size:11px; }
+/* The key says its state in a word beside its mark (owner 12/29: "a word beside every mark"). */
+.neu-yp-word{ display:none; }
+[data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row .neu-yp-word{ display:block; max-width:100%; font-size:var(--neu-ty-small); line-height:1.2; font-weight:500; color:var(--neu-c-ink2); white-space:nowrap; }
+[data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-panel:has(.neu-yp-word) .yp-row{ justify-content:flex-start; gap:calc(var(--neu-sp-gapRow) / 4); padding-block:var(--neu-sp-keyInX); aspect-ratio:auto; min-height:var(--neu-sz-keyMaster); }
+/* Beside the sidebar and held upright a key is a board key of one height (size.keyMaster): the word takes its room from the gaps, not the key. */
+[data-neu][data-neu][data-neu][data-neu]:is([data-shell="side"], [data-shell="pane"]) .board[data-shell-view="plan"] .yp-panel:has(.neu-yp-word) .yp-row{ gap:calc(var(--neu-sp-gapRow) / 4) !important; padding-block:var(--neu-sp-revealInset) !important; }
 /* ─── RADIO LISTS, ONE RULE FOR EVERY CALL SITE (owner 12/11/2026) ─────────────
    "Innovative and minimalist." A choice row is a label with its note UNDER it, not
    a three-column row that wraps the label to three lines on a phone. The dot is a

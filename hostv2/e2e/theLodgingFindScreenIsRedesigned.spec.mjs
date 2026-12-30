@@ -16,7 +16,6 @@
 //  10  text clears 4.5:1, in both themes
 //  11  the lit status dots (done and here) clear 3:1 against their key
 // Red-proof (12/15/2026): this file was run on the unchanged origin/neu-preview build first and failed (see docs/audits/2026-12-15_LODGING_FIND.md).
-import fs from 'node:fs';
 import { test, expect } from './fixtures.mjs';
 import { dateIn, dateAfter } from './lodgingFixesSeed.mjs';
 
@@ -129,14 +128,15 @@ for (const theme of ['dark', 'light']) {
         for (const k of r) { expect(k.state, 'each holds a .neu-light with a state').toMatch(/^is-(done|now|open)$/); expect(k.w).toBeGreaterThanOrEqual(44); expect(k.h).toBeGreaterThanOrEqual(44); }
         expect(r.filter((k) => k.here).length, 'exactly one is here').toBe(1);
         expect(r.find((k) => k.here).state).toBe('is-now');
-        // The dome recipe (branch neu-dot-dome, e2e/everyStatusDotIsADome.spec.mjs) is not on this branch yet. When it lands, these dots must hash the
-        // same as it does: the dot's structure (background-image and box-shadow with every color stripped) is one string for all states.
-        if (fs.existsSync(new URL('./everyStatusDotIsADome.spec.mjs', import.meta.url))) {
-          const hashes = await inPage(page, `
-            const strip = (s) => String(s).replace(/color\\([^)]*\\)|rgba?\\([^)]*\\)|oklab\\([^)]*\\)|oklch\\([^)]*\\)|hsla?\\([^)]*\\)|#[0-9a-fA-F]{3,8}\\b/g, 'C').replace(/\\s+/g, ' ').trim();
-            return [...new Set([...document.querySelectorAll('[data-lc-step-key] .neu-light')].map((d) => { const cs = getComputedStyle(d); return strip(cs.backgroundImage) + ' | ' + strip(cs.boxShadow); }))];`);
-          expect(hashes.length, 'one recipe for every state: ' + JSON.stringify(hashes)).toBe(1);
-        }
+        // ONE RECIPE (e2e/everyStatusMarkIsCarved.spec.mjs; owner 12/29/2026, mockup B): each dot wears exactly the face and the carve its state
+        // is given by the recipe (--neu-dot-<state>-face / -shadow, src/theme.js), so no state is hand-painted on this screen.
+        const off = await inPage(page, `
+          return [...document.querySelectorAll('[data-lc-step-key] .neu-light')].map((d) => {
+            const s = [...d.classList].find((c) => /^is-/.test(c)).slice(3), cs = getComputedStyle(d), p = document.createElement('i');
+            p.style.cssText = 'background-image:var(--neu-dot-' + s + '-face);box-shadow:var(--neu-dot-' + s + '-shadow)'; d.parentElement.appendChild(p);
+            const want = getComputedStyle(p), r = { s, face: cs.backgroundImage === want.backgroundImage, carve: cs.boxShadow === want.boxShadow, inset: /inset/.test(want.boxShadow) }; p.remove(); return r;
+          }).filter((r) => !(r.face && r.carve && r.inset));`);
+        expect(off, 'one recipe for every state: ' + JSON.stringify(off)).toEqual([]);
       });
 
       test('6 the content uses at least 70 percent of the plate width', async ({ page }) => {

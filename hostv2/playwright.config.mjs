@@ -201,7 +201,9 @@ const SELF_PINNED = [
   '**/theCalendarHasALegend.spec.mjs',
   '**/theEventDayFitsItsMarks.spec.mjs',   // its own four viewports, light and dark (the event day's outline and its marks, owner 12/15/2026 12:55)
   // Its own viewports, 1440x900 and 390x844, light and dark (every status dot is a dome drawn from one recipe: tile dots, the lit key's bead, legend swatches, plate marks, the Calendar's key; ?neu=1, owner 12/15/2026).
-  '**/everyStatusDotIsADome.spec.mjs',
+  '**/everyStatusMarkIsCarved.spec.mjs',
+  // Its own viewports, 360 to 1920 (a word beside every mark, and the over-budget mark inside its plate; ?neu=1, owner 12/29/2026).
+  '**/everyMarkHasItsWord.spec.mjs',
   // Its own viewports, 390x844, 820x1180 and 1440x900, dark and light (motion round 1: one page-transition recipe, press on tiles, reduced motion; owner 12/15/2026 19:12).
   '**/pageTransitionsAreOneRecipe.spec.mjs',
   '**/motionR1Audit.spec.mjs',

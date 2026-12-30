@@ -1,4 +1,4 @@
-// ─── SHARED BY everyStatusDotIsADome.spec.mjs AND scripts/dotSideBySide.mjs: the seeded plan, how to reach each scene, and how to find every status dot ───
+// ─── SHARED BY everyStatusMarkIsCarved.spec.mjs AND scripts/dotSideBySide.mjs: the seeded plan, how to reach each scene, and how to find every status dot ───
 import fs from 'node:fs';
 import { expect, goToStage, openSectionByName } from './fixtures.mjs';
 import { bootDay } from './theDayParityFixture.mjs';
@@ -29,12 +29,28 @@ export const toPlan = async (page) => {
   await page.waitForTimeout(700);
 };
 
-// ─── HOW A DOT IS READ FROM PIXELS, AND WHAT IT MUST CLEAR (moved here from everyStatusDotIsADome.spec.mjs 12/25/2026 so a second spec reads a dot the same way) ───
+// ─── HOW A DOT IS READ FROM PIXELS, AND WHAT IT MUST CLEAR (moved here from everyStatusMarkIsCarved.spec.mjs 12/25/2026 so a second spec reads a dot the same way) ───
 // Owner 12/15/2026 12:46, "every status dot is a dome": a dot's BODY (mean of the disc inside 0.78R) and its EDGE (the rim ring) are read from a 4x pixel crop,
 // not from the token's flat color. The floors are held once, here: the rim reads 3:1 against its tile (WCAG 1.4.11), the body 3:1, the needs-you amber body 1.5
 // (a bead's lit and shaded halves average toward the tile; the rim carries the contrast).
 export const DOT_EDGE_MIN = 3;
 export const DOT_BODY_MIN = { needs: 1.5, other: 3 };
+// THE CARVE, FROM PIXELS: the floor's ring between the glyph and the rim (0.68R to 0.82R: a 1.4px rim on a 14px mark starts at 0.8R, and rim pixels are the
+// state's ring color, not the carve), its top-left third against its bottom-right third.
+export const carveFn = async ([b64, w, h]) => {
+  const bin = atob(b64); const u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+  const img = await createImageBitmap(new Blob([u8], { type: 'image/png' }));
+  const cv = document.createElement('canvas'); cv.width = img.width; cv.height = img.height; const cx = cv.getContext('2d', { willReadFrequently: true }); cx.drawImage(img, 0, 0);
+  const d = cx.getImageData(0, 0, img.width, img.height).data; const R = Math.min(img.width, img.height) / 2;
+  const lum = (i) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(d[i]) + 0.7152 * f(d[i + 1]) + 0.0722 * f(d[i + 2]); };
+  const tl = [0, 0], br = [0, 0];
+  for (let y = 0; y < img.height; y++) for (let x = 0; x < img.width; x++) {
+    const dx = x + 0.5 - img.width / 2, dy = y + 0.5 - img.height / 2, r = Math.hypot(dx, dy), t = ((dx + dy) / Math.SQRT2) / R;
+    if (r < 0.68 * R || r > 0.82 * R || Math.abs(t) < 0.45) continue;
+    const a = t < 0 ? tl : br; a[0] += lum((y * img.width + x) * 4); a[1]++;
+  }
+  return br[0] / br[1] - tl[0] / tl[1];
+};
 // The top-left third of the disc against its bottom-right third, the mean color, and the rim ring's mean color, from a 4x screenshot of the dot.
 export const pixelsFn = async ([b64, w, h]) => {
   const bin = atob(b64); const u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
@@ -90,20 +106,24 @@ export const collect = (extra = []) => {
     // a sheet or a plate can sit over a dot that is still in the page: only a dot the eye can reach (the topmost thing at its center) is read from pixels
     const hit = !!box && (() => { const t = document.elementFromPoint(box.x + box.w / 2, box.y + box.h / 2); return !!t && (t === el || el.contains(t)); })();
     if (box && !hit) box = null;
-    out.push({ kind, state, pseudo: pseudo || '', style: el.getAttribute('style') || '', bgImage: cs.backgroundImage, shadow: cs.boxShadow, tile: tileBg(el), box });
+    // a lit key's own LED (the light whose parent is the key) is not a status mark; every other light is, and must wear its glyph
+    const keyLed = el.matches('.neu-light.is-now') && !!el.parentElement && el.parentElement.matches('.neu-af-cta, .neu-key.is-lit');
+    out.push({ kind, state, keyLed, pseudo: pseudo || '', style: el.getAttribute('style') || '', bgImage: cs.backgroundImage, shadow: cs.boxShadow, tile: tileBg(el), box });
   };
   for (const row of document.querySelectorAll('.board[data-shell-view="plan"] .yp-row, .srail .srail-g:has(.srail-prog) > .srail-row')) {
     if (!vis(row)) continue; const s = tileState(row); if (s) push(row.closest('.srail') ? 'rail-tile' : 'plan-tile', s, row, '::after');
   }
-  const LIGHT = { 'is-done': 'done', 'is-needs': 'needs', 'is-late': 'needs', 'is-now': 'now', 'is-open': 'open' };
+  const LIGHT = { 'is-done': 'done', 'is-needs': 'needs', 'is-late': 'late', 'is-now': 'now', 'is-open': 'open' };
   for (const el of document.querySelectorAll('.neu-light')) { if (!vis(el)) continue; const c = Object.keys(LIGHT).find((k) => el.classList.contains(k)); if (c) push('light', LIGHT[c], el); }
   const LG = { 'is-now': 'needs', 'is-open': 'open', 'is-done': 'done' };
   for (const lg of document.querySelectorAll('.srail-lg')) { const c = Object.keys(LG).find((k) => lg.classList.contains(k)); const d = lg.querySelector('.srail-lgdot'); if (c && d && vis(d)) push('legend', LG[c], d); }
   for (const m of document.querySelectorAll('.mark.s-done, .row.step[data-late] .mark')) if (vis(m)) push('plate-mark', m.classList.contains('s-done') ? 'done' : 'needs', m);
   for (const m of document.querySelectorAll('.gk.gk-v2 .step .mark.s-now')) if (vis(m)) push('plate-mark', 'now', m, '::before');
   for (const x of extra) for (const el of document.querySelectorAll(x.sel)) if (vis(el)) push(x.kind, x.state, el, x.pseudo);
-  const tok = {}; for (const k of ['done', 'needs', 'now']) { const p = document.createElement('i'); p.style.cssText = 'position:fixed;background:var(--neu-status-' + k + ')'; document.body.appendChild(p); tok[k] = getComputedStyle(p).backgroundColor; p.remove(); }
+  const tok = {}; for (const k of ['done', 'needs', 'late', 'now']) { const p = document.createElement('i'); p.style.cssText = 'position:fixed;background:var(--neu-status-' + (k === 'late' ? 'needs' : k) + ')'; document.body.appendChild(p); tok[k] = getComputedStyle(p).backgroundColor; p.remove(); }
+  // what each state's face and carve compute to on this page, so a mark is compared with the recipe and not with a copy of it
+  const ref = {}; for (const k of ['done', 'needs', 'late', 'now', 'open']) { const p = document.createElement('i'); p.style.cssText = `position:fixed;background-image:var(--neu-dot-${k}-face);box-shadow:var(--neu-dot-${k === 'late' ? 'needs' : k}-shadow)`; document.body.appendChild(p); const c = getComputedStyle(p); ref[k] = { face: c.backgroundImage, shadow: c.boxShadow }; p.remove(); }
   const cs = getComputedStyle(document.querySelector('[data-neu]'));
-  return { dots: out, tok, minDelta: parseFloat(cs.getPropertyValue('--neu-dot-min-delta')) };
+  return { dots: out, tok, ref, size: parseFloat(cs.getPropertyValue('--neu-dot-mark-size')), minDelta: parseFloat(cs.getPropertyValue('--neu-dot-min-delta')) };
 };
 

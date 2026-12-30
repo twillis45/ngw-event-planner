@@ -7074,7 +7074,7 @@ export default function HostShellV2() {
   const shellSectionOf = sectionOfPart;
   const shellPartsOf = (k) => ((shellRibbon && shellRibbon.parts) || []).filter((p) => shellSectionOf(p.id) === k);
   const shellLooseParts = () => ((shellRibbon && shellRibbon.parts) || []).filter((p) => !shellSectionOf(p.id));
-  const SHELL_STATE = { now: 'Needs you', open: 'Open', done: 'Done' };
+  const SHELL_STATE = { now: STATUS.needs.word, open: STATUS.open.word, done: STATUS.done.word };
   // ONE STATUS RULE (owner's iPad review, 12/4/2026: the sidebar said Venue
   // "Done" over the page's "3 of 4 done"). A row whose section has a part page
   // takes its status from that page's own Start to finish (partPathFor, the
@@ -7191,7 +7191,8 @@ export default function HostShellV2() {
   // aria-labelledby, so a collapsed rail (label display:none) still names it.
   // The comma between them is one hidden span in the sidebar (side-comma), for
   // the ear only; the tag's own text stays the bare state, as Your plan reads it.
-  const shellStateTag = (s0, id) => s0 && <span className={'yp-st is-' + s0} data-yp-state={s0} id={id}>{SHELL_STATE[s0]}</span>;
+  // `word`: a row lit amber for what is left before the day says so, whatever its own state (the word is the mark's; owner 12/29/2026).
+  const shellStateTag = (s0, id, word) => s0 && <span className={'yp-st is-' + s0} data-yp-state={s0} id={id}>{word || SHELL_STATE[s0]}</span>;
   // The sidebar's date line: the day, and how far off it is.
   const shellSideWhen = (() => {
     if (!event.date) return '';
@@ -14398,7 +14399,7 @@ export default function HostShellV2() {
                     </span>
                     {neuMode && shellOn && <span className="neu-yp-key" aria-hidden="true">{key || keyWord(r.label)}</span>}
                     {PLAN_NEXT_MARK && railNextK === r.k && <span className="yp-nx" data-yp-nx>Next</span>}
-                    {shellOn && shellStateTag(shellRowState(r.k), 'side-st-' + r.k)}
+                    {shellOn && shellStateTag(shellRowState(r.k), 'side-st-' + r.k, beforeDayNeeds.has(r.k) ? STATUS.needs.word : null)}
                   </button>
                 );
             };
@@ -15007,6 +15008,7 @@ export default function HostShellV2() {
                                   {sectionIcon(p.id === 'datetime' || p.id === 'date' ? 'calendar' : 'tasks')}
                                   <span className="yp-name">{partTitle(event, p.id)}{when && (p.id === 'datetime' || p.id === 'date') ? <small>{when}</small> : null}</span><span className="neu-yp-key" aria-hidden="true">{d.key}</span>
                                   {PLAN_NEXT_MARK && heroK === 'part:' + p.id && <span className="yp-nx" data-yp-nx>Next</span>}
+                                  {shellLooseState(p) ? <span className="neu-yp-word" aria-hidden="true">{SHELL_STATE[shellLooseState(p)]}</span> : null}
                                   {st(shellLooseState(p))}
                                   <Glyph name="chevron" size={12} className="chev" />
                                 </button>
@@ -15018,6 +15020,8 @@ export default function HostShellV2() {
                                   {sectionIcon(r.k)}
                                   <span className="yp-name">{r.label}<small>{beforeDayNeeds.get(r.k) ? 'Before the day: ' + beforeDayNeeds.get(r.k) : r.sub}</small></span><span className="neu-yp-key" aria-hidden="true">{d.key}</span>
                                   {PLAN_NEXT_MARK && heroK === r.k && <span className="yp-nx" data-yp-nx>Next</span>}
+                                  {/* a key that says why already has its words beside the mark; a second line would not fit a board key */}
+                                  {s0 && !beforeDayNeeds.get(r.k) ? <span className="neu-yp-word" aria-hidden="true">{SHELL_STATE[s0]}</span> : null}
                                   {beforeDayNeeds.get(r.k) ? <span className="neu-yp-why" aria-hidden="true">{beforeDayNeeds.get(r.k)}</span> : null}
                                   {st(s0)}
                                   <Glyph name="chevron" size={12} className="chev" />
@@ -16833,7 +16837,7 @@ export default function HostShellV2() {
                               openThen(a, String(a.id || (i + 1)));
                             }}>
                             <span className="t">{t}</span>
-                            {reason && <span className="ef-why" data-reason={reason.type}>{reason.text}</span>}
+                            {reason && <span className="ef-why" data-reason={reason.type} data-late={reason.late ? '' : undefined}>{reason.text}</span>}
                             <span className="ef-r">{cnt != null && <span className="ef-cnt">{cnt}</span>}{goes && <Glyph name="chevron" size={12} className="ef-g" />}</span>
                           </button>
                         );
@@ -17146,7 +17150,7 @@ export default function HostShellV2() {
                           if (!cell && !d) return null;
                           return (
                             <>
-                              {cell && <span className="ef-why" data-reason={wr && wr.text ? wr.type : undefined}>{cell}</span>}
+                              {cell && <span className="ef-why" data-reason={wr && wr.text ? wr.type : undefined} data-late={wr && wr.late ? '' : undefined}>{cell}</span>}
                               {d && <Glyph name="chevron" size={12} className="ef-g" />}
                             </>
                           );

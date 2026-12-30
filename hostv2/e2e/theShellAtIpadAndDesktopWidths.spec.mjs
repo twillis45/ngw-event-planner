@@ -100,11 +100,11 @@ for (const vp of [D, IL]) {
     expect(await places.count()).toBe(4);
     for (let i = 0; i < 4; i++) expect(Math.round((await rect(places.nth(i))).h)).toBe(TOK.size.tap);
     expect(await css(page.locator('[data-shell-place="next"]'), 'boxShadow')).toContain('inset');
-    // the plan's parts are a three-across board of keys, 66px, a light each
+    // the plan's parts are a three-across board of keys, a mark and its word each, taller than the plain tile (size.keyTileWord)
     const keys = page.locator('.srail-g:has(.srail-prog) > .srail-row');
     expect(await keys.count()).toBeGreaterThanOrEqual(6);
     const first = await rect(keys.nth(0)), second = await rect(keys.nth(1)), third = await rect(keys.nth(2)), fourth = await rect(keys.nth(3));
-    expect(Math.round(first.h)).toBe(TOK.size.keyTile);
+    expect(Math.round(first.h)).toBe(TOK.size.keyTileWord);
     expect(Math.abs(first.y - second.y) + Math.abs(second.y - third.y), 'three across').toBeLessThan(2);
     expect(fourth.y, 'the fourth wraps').toBeGreaterThan(first.y + first.h);
     expect(await css(keys.nth(0), 'borderTopLeftRadius')).toBe(TOK.radius.keyBig + 'px');
@@ -128,7 +128,7 @@ for (const vp of [D, IL]) {
     expect(await covered(page, '.srail[data-shell-side]', { reach: true }), 'nothing covers the sidebar, scrolled to each key, and the pinned doors show at rest').toEqual([]);
     expect(await covered(page, '#neu-vp-rail'), 'nothing covers the rail').toEqual([]);
     // R2 (rhythm) is for blocks stacked down a screen; these keys sit in a grid, and R1 already reads the gap between neighbours
-    // owner 12/24/2026 ("loosen it to 6px"): the key tile is fixed at size.keyTile and its two-line label leaves 7.35px above the icon; the grid's authored inset is space.gapRow
+    // owner 12/24/2026 ("loosen it to 6px"): the grid's authored inset is space.gapRow; the key holds it with its two-line label and its word
     expect.soft((await neuAudit(page, '.srail[data-shell-side] .srail-g:has(.srail-prog)', { reach: true, minInside: TOK.space.gapRow })).filter((v) => !v.startsWith('R2')), 'neumorphism standards on the sidebar’s keys').toEqual([]);
     await page.screenshot({ path: SHOTS + 'next-' + vp.name + '.png' });
     // one tap from anywhere: a key opens its part, the rail's plus opens the Calendar

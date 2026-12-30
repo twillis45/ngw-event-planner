@@ -75,8 +75,10 @@
 [data-neu][data-neu] .neu-vpd-row.is-here{ font-weight:700; }
 [data-neu] .neu-vpd-row .gl{ flex:none; }
 [data-neu] .neu-vpd-row .neu-light{ flex:none; }
-[data-neu] .neu-vpd-row-at{ flex:none; width:calc(var(--neu-sz-avatar) + var(--neu-sp-gapTight) * 2); font-size:var(--neu-ty-small); color:var(--neu-c-muted); font-variant-numeric:tabular-nums; font-weight:400; }
+[data-neu] .neu-vpd-row-at{ flex:none; white-space:nowrap; width:calc(var(--neu-sz-avatar) * 2); font-size:var(--neu-ty-small); color:var(--neu-c-muted); font-variant-numeric:tabular-nums; font-weight:400; }
 [data-neu] .neu-vpd-row.is-here .neu-vpd-row-at{ color:var(--neu-c-ink2); }
+/* the state's word under the time, beside the row's mark (owner 12/29/2026) */
+[data-neu] .neu-vpd-now{ display:block; color:var(--neu-c-ink2); }
 [data-neu] .neu-vpd-row-t{ flex:1 1 0; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 [data-neu] .neu-vp-sum .neu-vpd-row-t{ color:var(--neu-c-ink2); }
 

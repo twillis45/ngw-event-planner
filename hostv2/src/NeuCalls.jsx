@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { STATUS } from './statusLegend.js';
 import { questionFrom } from '@app/lib/askVoice';
 import { isCall } from '@app/lib/partPaths';
 import { lateWords } from '@app/lib/taskLead';
@@ -92,12 +93,12 @@ function OpenCalls({ open, rowId, onSel, held }) {
       <ul className="neu-calls-rows">
         {open.map((r) => {
           const on = r.id === rowId;
-          const line = [callStatusLine(r), held && held(r.id) ? NOT_ANSWERED_YET : ''].filter(Boolean).join(' · ');
+          const line = [r.status === 'overdue' ? null : STATUS.open.word, callStatusLine(r), held && held(r.id) ? NOT_ANSWERED_YET : ''].filter(Boolean).join(' · ');
           return (
             <li key={r.id}>
               <button type="button" className="neu-key neu-calls-row" data-neu-call={r.id} data-state={r.status === 'overdue' ? 'late' : 'open'}
                 aria-current={on ? 'true' : undefined} onClick={() => onSel(r.id)}>
-                <i className={'neu-light ' + (r.status === 'overdue' ? 'is-needs' : 'is-open')} aria-hidden="true" />
+                <i className={'neu-light ' + (r.status === 'overdue' ? 'is-late' : 'is-open')} aria-hidden="true" />
                 <span className="neu-calls-rn"><b>{r.label}</b>{line && <small data-call-due data-late={r.status === 'overdue' ? '' : undefined}>{line}</small>}</span>
               </button>
             </li>

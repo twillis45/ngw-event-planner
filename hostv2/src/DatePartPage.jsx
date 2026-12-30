@@ -116,8 +116,8 @@ export default function DatePartPage({ event, engine, a, common, onBack = null }
     const kick = <NeuDateKick steps={stepsAll} />;
     const anyPoll = s.poll.shown;
     const pollRow = anyPoll ? { key: 'poll', st: s.poll.used ? 'done' : 'open', t: 'Dates to offer', sub: s.poll.asked ? s.poll.answered + ' of ' + s.poll.asked + ' have answered' : s.poll.ranges ? s.poll.ranges + (s.poll.ranges === 1 ? ' range on the invite' : ' ranges on the invite') : 'Let guests pick from up to three ranges', go: () => setView('poll') } : null;
-    const calendarRow = { key: 'calendar', st: 'open', t: 'Your calendar', sub: 'Every step, counted back from the day', go: a.calendar };
-    const daysRow = a.days ? { key: 'days', st: 'open', t: 'Your days', sub: 'The trip, day by day', go: a.days } : null;
+    const calendarRow = { key: 'calendar', t: 'Your calendar', sub: 'Every step, counted back from the day', go: a.calendar };
+    const daysRow = a.days ? { key: 'days', t: 'Your days', sub: 'The trip, day by day', go: a.days } : null;
     if (view === 'poll') {
       const asked = s.poll.asked;
       const heroPoll = { label: 'Dates to offer' + (asked ? ' · answered' : ''), figure: asked ? s.poll.answered + ' of ' + asked : s.poll.ranges ? s.poll.ranges + (s.poll.ranges === 1 ? ' range' : ' ranges') : 'Not asked yet' };
@@ -145,8 +145,8 @@ export default function DatePartPage({ event, engine, a, common, onBack = null }
     }
     const doorsRow = hasDay && s.timeDone && hasTime ? { key: 'doors', st: 'done', t: timeWord + ' at ' + t12, sub: (reason ? reason + '. ' : '') + 'You said it’s right.', go: () => setSheet('time') } : null;
     const dayRow = hasDay
-      ? { key: 'change-day', st: 'open', t: 'Change the day', sub: event.datesToConfirm ? DATES_OWED : 'Move everything to this date — with Undo', go: () => setSheet('day') }
-      : { key: 'more-days', st: 'open', t: 'More than one day?', sub: 'Which dates? From and To — the span line shows the nights', go: () => setSheet('range') };
+      ? { key: 'change-day', t: 'Change the day', sub: event.datesToConfirm ? DATES_OWED : 'Move everything to this date — with Undo', go: () => setSheet('day') }
+      : { key: 'more-days', t: 'More than one day?', sub: 'Which dates? From and To — the span line shows the nights', go: () => setSheet('range') };
     const rows = hasDay ? [doorsRow, dayRow, pollRow, calendarRow, daysRow] : [dayRow, { ...(pollRow || { key: 'poll', st: 'open', t: 'Not sure yet', go: () => setView('poll') }), t: 'Not sure yet', sub: 'Offer guests dates to choose from', go: () => setView('poll') }];
     const neuHero = hasDay ? { label: countdown(event.date), figure: s.span || shortDay(event.date) } : { label: null, figure: 'When is it?' };
     return (<>

@@ -150,7 +150,7 @@ for (const vp of [D, IL]) {
     expect(Math.round((await rect(rows.first())).h)).toBeGreaterThanOrEqual(TOK.size.rowList);
     expect(await css(then.locator('.ef-sect').first(), 'fontSize')).toBe(px(TOK.type.note));
     const led = await rows.first().evaluate((el) => { const s = getComputedStyle(el, '::before'); return { w: s.width, h: s.height, radius: s.borderTopLeftRadius, bg: s.backgroundColor }; });
-    expect(led.w).toBe(px(TOK.status.led.size)); expect(led.h).toBe(px(TOK.status.led.size));
+    expect(led.w).toBe(px(TOK.dot.mark.size)); expect(led.h).toBe(px(TOK.dot.mark.size));   // the row's light is a status mark (owner 12/29/2026)
     expect(await rows.first().locator('svg').count(), 'a chevron').toBeGreaterThan(0);
     // ── the order down the column, and the column's width ──
     const progR = await rect(prog), tileR = await rect(tile), thenR = await rect(then);

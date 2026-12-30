@@ -238,7 +238,7 @@ for (const theme of ['dark', 'light']) test(`over budget has its own tone in ${t
   // the state shows as amber text (dark) or, where light never colours text, an amber lamp beside it
   expect(Math.max(over.warm, over.lampWarm), 'over headline is amber: its text or its lamp').toBeGreaterThan(60);
   expect(Math.max(under.warm, under.lampWarm), 'under headline is not').toBeLessThan(30);
-  // THE LAMP IS A STATUS DOT, SO IT IS READ AS ONE (owner 12/15/2026 12:46, "every status dot is a dome"; everyStatusDotIsADome.spec.mjs). It was graded here as a flat
+  // THE LAMP IS A STATUS DOT, SO IT IS READ AS ONE (owner 12/15/2026 12:46, "every status dot is a dome"; everyStatusMarkIsCarved.spec.mjs). It was graded here as a flat
   // fill at 3:1 (the 12/13 premise, older than that ruling); a dome's body averages toward its tile, so its body clears DOT_BODY_MIN.needs and its rim DOT_EDGE_MIN,
   // both read from the pixels by the dot spec's own reader (dotDomeFixture.mjs). The 3 is not lowered: it is the rim's floor. The lower body floor is LIGHT amber only
   // (everyStatusDotIsSeen); the dark lamp body is held at DOT_BODY_MIN.other (3), as it was (Opus review of this commit, 12/25/2026).

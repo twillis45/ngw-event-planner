@@ -30,7 +30,7 @@ describe('said: the fifth status, one source', () => {
     expect(Object.keys(tokens.status.ink).sort()).toEqual(Object.keys(STATUS).sort());
     expect(Object.keys(tokens.status.inkOn).sort()).toEqual(Object.keys(STATUS).sort());
     expect(tokens.status.inkOn.said).toBe(false);
-    expect(tokens.dot.glowMix.said).toBe(0);
+    expect(STATUS.said.token, 'its mark is the empty well: no color of its own').toBeNull();
   });
   it('no screen shows it yet: the plan legend is still its four', () => {
     expect(PLAN_STATES.map((p) => p.status).filter(Boolean)).toEqual(['next', 'needs', 'open', 'done']);
