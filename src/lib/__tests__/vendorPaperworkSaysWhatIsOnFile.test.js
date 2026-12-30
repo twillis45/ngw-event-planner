@@ -13,8 +13,8 @@ test('an attached contract is never "not on file" or "not yet expected"', () => 
 
 test('money paid or a booking with nothing on file says so; an unbooked unpaid vendor expects none', () => {
   expect(note({ status: 'Contacted', depositPaid: true })).toBe('No contract on file.');
-  expect(note({ status: 'Booked' })).toBe('Contract not on file.');
-  expect(note({ status: 'Confirmed' })).toBe('Contract not on file.');
+  expect(note({ status: 'Booked' })).toBe('No contract on file.');
+  expect(note({ status: 'Confirmed' })).toBe('No contract on file.');
   expect(note({ status: 'Contacted' })).toBe('Contract not yet expected.');
 });
 

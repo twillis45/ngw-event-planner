@@ -59,10 +59,10 @@ export function budgetChoices(event, prices) {
   const high = est.highTotal;
   const typical = Math.round(((low + high) / 2) / 100) * 100;
   const p = prices || {};
-  let expected = null;
-  try { expected = hostSpending(ev, p.priceFactor == null ? 1 : p.priceFactor, p.itemFactors || {}).expected; } catch (_e) { expected = null; }
+  let expected = null; let notPriced = 0;
+  try { const sp = hostSpending(ev, p.priceFactor == null ? 1 : p.priceFactor, p.itemFactors || {}); expected = sp.expected; notPriced = (sp.leftOut || []).length; } catch (_e) { expected = null; }
   const cta = budgetProposalCta(expected, typical);
-  const ask = budgetAskCopy({ expected, typical, guests, named: guestsLabel, type: ev.type, mustMark });
+  const ask = budgetAskCopy({ expected, typical, guests, named: guestsLabel, type: ev.type, mustMark, notPriced });
   const per = (n) => (guests > 0 ? perHeadText(perHeadRange(n, n, guests), formatCurrency) : '');
   const seen = new Set();
   const tiers = [['low', low], ['mid', typical], ['high', high]]

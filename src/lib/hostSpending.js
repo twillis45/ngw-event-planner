@@ -63,21 +63,32 @@ export function stillEstimated(c) {
   return Math.max(0, n(c.expected) - n(c.spent));
 }
 
-// The names of the bookings with no price: a role on the Hiring list she is not doing herself (a home needs no venue), and
-// anyone booked outside that list. Empty unless a role the plan requires, or a booked vendor, is among them.
-function bookingsNotPriced(ev, unpricedBooked) {
+// THE HIDING RULE (owner ruling 12/29/2026; review 12/30/2026). A plan is a booking plan when its Hiring list has a role
+// it requires, or someone booked has no price. On such a plan every Hiring role stays listed until its price is IN THE
+// TOTAL (a committed vendor's price, a budget line she typed, a chosen stay) or she is doing it herself (a friend helping
+// counts; a home needs no venue). A quote is not in the total. Any other plan lists nothing, and "left" stands.
+function bookingsNotPriced(ev, unpricedBooked, stay) {
   let rows = [];
   try { const p = buildVendorPlan(ev); rows = p && p.relevant ? p.categories.filter(Boolean) : []; } catch (_e) { rows = []; }
   let home = false;
   try { home = !!venueFor(ev).isHome; } catch (_e) { home = false; }
+  rows = rows.filter((r) => !(home && /venue/i.test(r.category)));
   const vendors = (Array.isArray(ev.vendors) ? ev.vendors : []).filter(Boolean);
-  const priced = (v) => Number(v.cost) > 0 || (v.cost === 0 && v.costAgreed === true);
-  const fits = (v, r) => v.id === r.vendorId || vendorFitsRole(v.category, r.category);
-  const open = rows.filter((r) => !(ev.vendorDiy && ev.vendorDiy[r.category]) && !(home && /venue/i.test(r.category))
-    && !vendors.some((v) => fits(v, r) && (priced(v) || v.isInformal)));
-  const extra = unpricedBooked.filter((u) => !vendors.some((v) => v.id === u.id && (v.costAgreed === true || rows.some((r) => fits(v, r)))));
-  const needed = open.some((r) => r.required) || unpricedBooked.some((u) => !vendors.some((v) => v.id === u.id && v.costAgreed === true));
-  return needed ? [...open.map((r) => r.category), ...extra.map((u) => u.name)] : [];
+  const lines = (Array.isArray(ev.budget) ? ev.budget : []).filter((b) => b && Number(b.budgeted) > 0);
+  const inTotal = (v) => vendorIsCommitted(v) && (Number(v.cost) > 0 || (v.cost === 0 && v.costAgreed === true));
+  // A vendor whose category IS one of the roles prices that one only: a photographer does not price the videographer
+  // row, though the matcher reads both as photography.
+  const same = (a, b) => String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase();
+  const covers = (cat, r) => same(cat, r.category) || (vendorFitsRole(cat, r.category) && !rows.some((x) => same(cat, x.category)));
+  const fits = (v, r) => covers(v.category, r) || (v.id === r.vendorId && !rows.some((x) => same(v.category, x.category)));
+  const unpriced = unpricedBooked.filter((u) => !vendors.some((v) => v.id === u.id && inTotal(v)));
+  if (!rows.some((r) => r.required) && !unpriced.length) return [];
+  const open = rows.filter((r) => !(ev.vendorDiy && ev.vendorDiy[r.category])
+    && !vendors.some((v) => fits(v, r) && (inTotal(v) || v.isInformal))
+    && !lines.some((b) => covers(b.category, r))
+    && !(stay > 0 && /lodging/i.test(r.category)));
+  const extra = unpriced.filter((u) => !vendors.some((v) => v.id === u.id && open.some((r) => fits(v, r))));
+  return [...open.map((r) => r.category), ...extra.map((u) => u.name)];
 }
 
 export function hostSpending(event, priceFactor, itemFactors) {
@@ -242,12 +253,6 @@ export function hostSpending(event, priceFactor, itemFactors) {
     .filter((v) => v && !v.isInformal && vendorIsCommitted(v) && !(num(v.cost) > 0))
     .map((v) => ({ id: v.id, name: vendorDisplayName(v) }));
 
-  // ── BOOKINGS THE TOTAL DOES NOT HOLD (owner ruling 12/29/2026) ────────────
-  // A wedding read "$6,384 left" with its venue, photographer and band unpriced.
-  // Every booking the plan lists and has no price for, when one the plan needs
-  // (or one already booked) is among them; else empty, and "left" stands.
-  const leftOut = bookingsNotPriced(ev, unpricedBooked);
-
   // ── THE RENTAL HOUSE (review board 2026-07-28) ─────────────────────────────
   // The board's grep: `lodgingOptions` was read by NOTHING. A host could pick a
   // $6,400 house and the budget stayed at zero while a toast told her "the plan
@@ -260,6 +265,9 @@ export function hostSpending(event, priceFactor, itemFactors) {
   // out loud when it couldn't weigh a cost, and inventing one here would
   // contradict that to the penny.
   const lodgingCommitted_ = (() => { try { return Math.max(0, lodgingCommitted(ev)); } catch (_e) { return 0; } })();
+
+  // What the total does not hold (the hiding rule above).
+  const leftOut = bookingsNotPriced(ev, unpricedBooked, lodgingCommitted_);
 
   // C1: source precedence is per category, not an addition of overlapping totals.
   // Vendor payments own contract categories; contradictory manual records remain visible.
@@ -407,8 +415,8 @@ export function hostSpending(event, priceFactor, itemFactors) {
   // another until a source exists. Only when those prices are in the total.
   const priceSources = (hasFood || suppliesEstimate > 0) ? priceSourceNote(plan) : null;
 
-  // The total is only the lists' rows: it is then named for them.
-  const listOnly = categories.every(c => LIST_ROWS.includes(c.label));
+  // The total is only the lists' rows: it is then named for them. An empty total holds nothing, so it is not.
+  const listOnly = categories.length > 0 && categories.every(c => LIST_ROWS.includes(c.label));
 
   return { leftOut, listOnly, priceSources, expected, expectedEstimated, booked, notBooked, spokenFor, listFloor, categories, moneyDiscrepancies, optionalLow, optionalHigh, optionalEstimate, optionalLines, priceBasis, total: roundCurrency(total), spent, unpricedItems, unpricedPlanned, committed, uncommitted, vendorOwed, unpricedBooked, lodgingCommitted: lodgingCommitted_, foodEstimate, foodBought, hasFood, foodListApplies, foodUnpriced, mealsOut: { ...mealsOutPlan, estimate: mealsOutEstimate }, mealsUnpriced: num(mealsOutPlan.unpricedMeals), suppliesEstimate, suppliesBought, capacityEstimate, capacityBought, hasCapacity: !!(cap && hasRealCount && cap.hasCost), crabEstimate, crabBought };
 }

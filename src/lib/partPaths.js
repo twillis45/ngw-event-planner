@@ -5,7 +5,7 @@
 // to ask, the steps start to finish, and the one button for the step that is
 // now. Every value is read from the lib the old sheet already reads, so the
 // page and the sheet never disagree (UX_11 rule 12).
-import { moneyFigures, moneyText, expectedLabel, notPricedText } from './moneyFigures';
+import { moneyFigures, moneyText, expectedLabel, notPricedText, NOTHING_PRICED } from './moneyFigures';
 import { unpricedText } from './shoppingSpent';
 import { foodApproach, whoCooksCallId, openFoodChoices, dietaryNoted, allergiesNoted, isDietaryChoice, menuCallsIn, getPlaybook, playbookFoodPlan } from './playbooks';
 import { boardDecisionND } from './decisionND';
@@ -242,7 +242,7 @@ export function venuePathState(ev) {
 const money = (n) => formatCurrency(Math.round(Number(n) || 0));
 
 /** Said once on a page with nothing priced: Food's lead line and Money's hero. */
-export const NOTHING_PRICED = 'Nothing is priced yet.';
+export { NOTHING_PRICED };
 
 export const MONEY_PART = {
   key: 'money',

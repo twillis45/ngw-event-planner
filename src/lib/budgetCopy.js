@@ -16,7 +16,7 @@ import { aOccasion } from './occasionWords';
 import { perHeadRange, perHeadText } from './perHead';
 import { formatCurrency, roundCurrency } from './currency';
 import { isOwnEvidence } from './knowledge/lodgingBasisLadder';
-import { moneyFigures, moneyPartsLine, moneyText, expectedLabel, notPricedText } from './moneyFigures';
+import { moneyFigures, moneyPartsLine, moneyText, expectedLabel, notPricedText, noPriceText, NOTHING_PRICED } from './moneyFigures';
 
 export const NEAR_BUDGET_HEADROOM = 0.15; // <15% left = "getting close"
 
@@ -60,7 +60,7 @@ export function budgetHeroCopy(event, priceFactor, itemFactors) {
       return {
         state: 'unset',
         title: 'No budget yet.',
-        line: mf.notPriced ? `${expectedLabel(mf)}: about ${moneyText(mf, 'expected')}. ${notPricedText(mf.notPriced)}. Set a budget to watch the total.`
+        line: mf.notPriced ? `${expectedLabel(mf)}: about ${moneyText(mf, 'expected')}. ${notPricedText(mf.notPriced)}. Set a budget to compare.`
           : `The plan is expected to cost about ${moneyText(mf, 'expected')}. Set a budget to see what’s left.`,
         caveat: null, numbers: sp,
       };
@@ -243,7 +243,7 @@ export function budgetProposalCta(expected, suggested) {
  * The words and figures on the budget ask card.
  * → { headline, covers, perHead, tag, grounding }
  */
-export function budgetAskCopy({ expected, typical, guests, named, type, mustMark }) {
+export function budgetAskCopy({ expected, typical, guests, named, type, mustMark, notPriced }) {
   const t = Math.round(Number(typical)) || 0;
   const g = Number(guests) || 0;
   // The count as the plan names it ("5–7" while replies are owed), else the number.
@@ -260,10 +260,12 @@ export function budgetAskCopy({ expected, typical, guests, named, type, mustMark
   // on the owner.
   const occasion = `${who ? `for ${who} ` : ''}at ${aOccasion(type)}`;
   if (over) {
+    // With a booking out it covers only what is priced (owner ruling 12/29/2026).
+    const covers = notPriced ? 'covers what’s priced so far' : 'covers your plan';
     return {
       headline, covers: true, perHead,
-      tag: mustMark ? 'covers your plan · est.' : 'covers your plan',
-      grounding: `Your plan’s lines come to about ${fmt(Math.round(Number(expected)))}. The mid-range ${occasion} is ${fmt(t)}.`,
+      tag: mustMark ? `${covers} · est.` : covers,
+      grounding: `Your plan’s lines come to about ${fmt(Math.round(Number(expected)))}. The mid-range ${occasion} is ${fmt(t)}.${notPriced ? ` ${notPricedText(notPriced)}.` : ''}`,
     };
   }
   return {
@@ -395,6 +397,7 @@ export function planHeadroomLine(money, isPast) {
   // by its kind (an estimate whole dollars, paid money to the cent).
   const mf = moneyFigures(m);
   if (!isPast && mf.headroom == null) {
+    if (!(mf.expected > 0)) return `${notPricedText(mf.notPriced)}. ${NOTHING_PRICED}`;
     return `${expectedLabel(mf)}: ${moneyText(mf, 'expected')} of your ${moneyText(mf, 'planned')} budget. ${notPricedText(mf.notPriced)}.`;
   }
   const g = isPast ? gap : mf.headroom;
@@ -430,7 +433,7 @@ export function afterSpendVerdict(money) {
     return { state: 'over', line: `Expected to land ${fmt(-room)} over the ${fmt(planned)} you planned${spent > 0 ? ` — ${fmt(spent)} recorded spent so far` : ''}.` };
   }
   if (m.leftOut && m.leftOut.length) {
-    return { state: 'unrecorded', line: `${notPricedText(m.leftOut.length)}, so this is not the whole cost.` };
+    return { state: 'unrecorded', line: `${noPriceText(m.leftOut.length)} here, so this is not the whole cost.` };
   }
   if (!(spent > 0)) {
     return { state: 'unrecorded', line: `Nothing was recorded as spent against the ${fmt(planned)} you planned.` };

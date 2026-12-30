@@ -19,7 +19,7 @@
 import { unpricedText } from './shoppingSpent';
 import { expectedHeadroom } from './budgetCopy';
 import { stillEstimated } from './hostSpending';
-import { moneyFigures, moneyText, MONEY_LABELS } from './moneyFigures';
+import { moneyFigures, moneyText, MONEY_LABELS, bookingsOutText } from './moneyFigures';
 import { formatCurrency, formatMoney, roundCurrency } from './currency';
 import { sliceExtents } from './sliceFloor';
 
@@ -94,6 +94,7 @@ export function budgetOverPanel({ planned, spend } = {}) {
   const pct = (n) => Math.max(0, Math.min(100, (n / scale) * 100));
   const mf = moneyFigures({ ...spend, planned: budget });
   const total = moneyText(mf, 'expected');
+  const out = mf.notPriced ? ` ${bookingsOutText(mf.notPriced)}` : '';
   const parts = (Array.isArray(spend.categories) ? spend.categories : [])
     .filter((c) => c && num(c.expected) > 0)
     .map((c) => ({
@@ -109,9 +110,9 @@ export function budgetOverPanel({ planned, spend } = {}) {
     .sort((a, b) => b.amount - a.amount);
   return {
     over: -left, expected, budget, spent,
-    sentence: `The plan is expected to cost ${total}${estMark(expected, spend.expectedEstimated)}. Your budget is ${fmt(budget)}.`,
+    sentence: `The plan is expected to cost ${total}${estMark(expected, spend.expectedEstimated)}. Your budget is ${fmt(budget)}.${out}`,
     // Plain words (owner 12/11: "unclear — $ not shown"; the paid / booked words approved 12/26/2026).
-    plain: `Your plan adds up to ${total}${planParts(mf)}.${num(spend.unpricedItems) > 0 ? ` ${unpricedText(spend.unpricedItems)}.` : ''} Your budget is ${fmt(budget)}.`,
+    plain: `Your plan adds up to ${total}${planParts(mf)}.${num(spend.unpricedItems) > 0 ? ` ${unpricedText(spend.unpricedItems)}.` : ''} Your budget is ${fmt(budget)}.${out}`,
     head: `${moneyText(mf, 'headroom')} over, expected`,
     figures: `Expected ${total} / Budget ${fmt(budget)}`,
     legend: `${fmt(spent)} ${MONEY_LABELS.spent} so far`,

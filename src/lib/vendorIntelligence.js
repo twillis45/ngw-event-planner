@@ -504,7 +504,7 @@ export function getVendorChallengeSummary(vendor, event) {
         ? 'Certificate of insurance is late. The venue may hold them at the door.'
         : 'Insurance certificate not on file before the 30-day venue deadline.' };
   } else if (isConfirmed && !contractSigned) {
-    documents = { level: 'attention', note: contractFile ? 'Contract attached, not marked signed.' : 'Contract not on file.' };
+    documents = { level: 'attention', note: contractFile ? 'Contract attached, not marked signed.' : 'No contract on file.' };
   } else if (coi && coi.required && coi.level === 'attention') {
     documents = { level: 'attention', note: coi.status === 'received'
       ? 'Insurance certificate received but NOT yet verified valid (venue named + covers the event date).'
@@ -800,6 +800,16 @@ export function getVendorNextAction(vendor, event) {
         ctaCopy: 'Add contact', sourceCategory: 'communication' };
     }
     return null;
+  }
+
+  // Confirmed, attached and not signed: the signature is the step (review 12/30/2026).
+  if (isConfirmed && !contractSigned && hasContractFile(vendor)) {
+    return {
+      title: `Get ${vname}’s contract signed.`,
+      consequence: 'The contract is attached but not marked signed.',
+      ctaCopy: 'Mark contract signed',
+      sourceCategory: 'documents',
+    };
   }
 
   // Confirmed but no contract
@@ -1160,7 +1170,7 @@ export function getVendorPlanningState(vendor, event) {
       key: 'contract',
       label: 'Contract signed',
       status: contractSigned ? 'done' : (isConfirmed ? 'missing' : 'pending'),
-      value: contractSigned ? 'Signed' : (isConfirmed ? 'Not attached' : 'Awaiting booking'),
+      value: contractSigned ? 'Signed' : hasContractFile(vendor) ? 'Attached, not marked signed' : (isConfirmed ? 'Not attached' : 'Awaiting booking'),
       consequence: !contractSigned && isConfirmed ? 'Booking record is incomplete without a signed contract.' : undefined,
     },
     {
