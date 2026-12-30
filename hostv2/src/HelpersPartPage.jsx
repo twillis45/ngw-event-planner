@@ -139,13 +139,14 @@ function Detail({ p, event, a, onElse }) {
   const canSwitch = st === 'not-confirmed' || st === 'partial' || st === 'confirmed';
   const hostConfirmed = p.items.filter((i) => i.status === 'confirmed').map((i) => i.itemId);
   const on = p.standing.ok;
+  const said = on ? 'yes' : 'no';   // the switch is one of two, never a set
   const opening = a.helperOpening === p.id;
   return (
     <div className="hp-detail" data-hp-detail={p.id}>
       {canSwitch ? (<>
         <div className="seg neu-g-seg" role="group" aria-label={'Has ' + first + ' confirmed?'}>
-          <button type="button" data-hp-set="no" aria-pressed={!on} onClick={() => { if (on && hostConfirmed.length) a.reopenHelpers(hostConfirmed, p.name); }}>Not confirmed</button>
-          <button type="button" data-hp-set="yes" aria-pressed={on} onClick={() => { if (!on) a.confirmHelpers(p.open.map((j) => j.itemId), p.name); }}>Confirmed</button>
+          <button type="button" data-hp-set="no" aria-pressed={said === 'no'} onClick={() => { if (on && hostConfirmed.length) a.reopenHelpers(hostConfirmed, p.name); }}>Not confirmed</button>
+          <button type="button" data-hp-set="yes" aria-pressed={said === 'yes'} onClick={() => { if (!on) a.confirmHelpers(p.open.map((j) => j.itemId), p.name); }}>Confirmed</button>
         </div>
         <p className="fine" data-hp-mark-line>{'Mark it when ' + first + ' tells you. Nobody is messaged.'}</p>
       </>) : null}

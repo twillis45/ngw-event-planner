@@ -127,6 +127,7 @@ function ItemDetail({ r, raw, event, a, save }) {
   const [rentals, setRentals] = useState(false);
   useEffect(() => { setName(r.helper || ''); }, [r.helper]);
   const first = firstOf(r.helper);
+  const said = r.confirmed ? 'yes' : 'no';   // the switch is one of two, never a set
   const verb = verbAlone(r.verb || 'Get');
   const after = (t) => (verb ? verb + ' · ' + t : cap(t));
   const [gameWhy, setGameWhy] = useState('');
@@ -160,8 +161,8 @@ function ItemDetail({ r, raw, event, a, save }) {
         <BringerPicker id="gear-who" {...whoProps(a.who, name)} onChange={setName} label="Who’s got it" textLabel="Who’s got it: name" noneLabel="Nobody yet" onCommit={bring} /></div>
       {r.helper ? (<>
         <div className="seg neu-g-seg" role="group" aria-label={'Has ' + first + ' confirmed?'}>
-          <button type="button" data-gear-set="no" aria-pressed={!r.confirmed} onClick={() => { if (r.confirmed) a.reopenHelpers([r.key], r.helper); }}>Not confirmed</button>
-          <button type="button" data-gear-set="yes" aria-pressed={r.confirmed} onClick={() => { if (!r.confirmed) a.confirmHelpers([r.key], r.helper); }}>Confirmed</button>
+          <button type="button" data-gear-set="no" aria-pressed={said === 'no'} onClick={() => { if (r.confirmed) a.reopenHelpers([r.key], r.helper); }}>Not confirmed</button>
+          <button type="button" data-gear-set="yes" aria-pressed={said === 'yes'} onClick={() => { if (!r.confirmed) a.confirmHelpers([r.key], r.helper); }}>Confirmed</button>
         </div>
         <p className="fine" data-gear-mark-line>{'Mark it when ' + first + ' tells you. Nobody is messaged.'}</p>
         <Reach event={event} name={r.helper} />
