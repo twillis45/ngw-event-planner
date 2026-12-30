@@ -1,0 +1,38 @@
+/* ─── A PANEL HOLDS ITS OWN PARTS (desktop walk, batch 2, 12/29/2026) ──
+   A card of words keeps them off its edge at every size. Beside the sidebar from 1024 up (the iPad on its side and every desktop): every
+   plate, a sheet's foot, the pay sheet and a receipt stay inside one box on the sidebar's lines (neu-panel-top.css). Measured by e2e/aDesktopPanelHoldsItsParts.spec.mjs. */
+
+/* a card that is only words (the one-line reason above a page, the next payment, the records that disagree) */
+[data-neu] :is(.partpage, .sheet-body) :is(.card[role="note"], .gk-card.enginepick){ box-sizing:border-box; padding:var(--neu-sp-gap) var(--sp-4); }
+[data-neu] :is(.partpage, .sheet-body) .gk-card.enginepick .fine{ margin:0; }
+
+@media (min-width:1024px){
+  /* the stage is the window's height: the older centered-card cap (styles.css, :has(> .sheet)) left the page under it showing */
+  .stagewrap[data-neu][data-neu][data-shell="side"][data-rail="1"]:has(> .sheet){ max-height:none; }
+
+  /* a sheet with a foot (the shopping total): one plate behind the list and the foot, so the foot is inside it */
+  /* the list, the receipt's line and the foot are positioned, so they paint over the plate that comes before them: no stacking number needed */
+  .stagewrap[data-neu][data-shell="side"][data-rail="1"] > .sheet:has(> .ftotal) > :is(.sheet-body, .sheet-line, .ftotal){ position:relative; }
+  .stagewrap[data-neu][data-shell="side"][data-rail="1"] > .sheet:has(> .ftotal)::before{
+    content:''; position:absolute; inset:var(--neu-panel-top) var(--neu-col-x); pointer-events:none;
+    border-radius:var(--neu-r-tray); box-shadow:var(--neu-raise); background:var(--neu-c-page);
+  }
+  /* with an item open beside the list (1100 to 1279), the box ends where the list does (neu-panel-top.css), not under the pane */
+  .stagewrap[data-neu][data-shell="side"][data-rail="1"] > .sheet:has(.fo-pane):has(> .ftotal)::before{ right:auto; width:calc(var(--shell-list-w) - var(--neu-col-x)); }
+  .stagewrap[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] > .sheet:has(> .ftotal) > .sheet-body{ box-shadow:none !important; background:transparent !important; }
+  .stagewrap[data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] > .sheet > .ftotal.sheet-foot{ --shop-foot-x:var(--neu-sp-pad); margin:0 var(--shop-foot-x) var(--neu-sp-pad); max-width:none; }
+
+  /* Log a payment takes the plate's own box: the sidebar's top and bottom lines, a gutter beside it. Absolute, so the sheet is its box whether
+     or not the sheet is animating (a fixed sheet fell back to the whole window under reduced motion, under the sidebar). */
+  .stagewrap[data-neu][data-shell="side"][data-rail="1"] > .sheet .paid-entry{
+    position:absolute; inset:var(--neu-panel-top) var(--neu-col-x); margin:0; padding:var(--neu-sp-pad); border-radius:var(--neu-r-tray); box-shadow:var(--neu-raise);
+  }
+
+  /* the budget dial scrolls itself into view: stop short enough to keep the fold's Done and the title, and let no panel paint over the plate's edge */
+  .stagewrap[data-neu][data-shell="side"][data-rail="1"] .sheet-body:has([data-neu-budget-dial]){ scroll-padding-top:calc(var(--neu-sp-pad) + var(--neu-sz-tap) + var(--sp-2)); }
+  .stagewrap[data-neu][data-shell="side"][data-rail="1"] .sheet-body:has([data-neu-budget-dial]) > .panel{ background:transparent; }
+
+  /* a receipt is as wide as its words, not as the plate (its Undo stays on its own line, owner's rule) */
+  .stagewrap[data-neu][data-neu][data-shell="side"][data-rail="1"] .sheet-line .toast.on{ width:fit-content; max-width:var(--toast-max); margin-inline:auto; }
+
+}

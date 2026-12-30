@@ -30,6 +30,13 @@ const SELF_PINNED = [
   '**/onlyAPaidPriceIsSpent.spec.mjs',
   // Its own viewports, 390x844 to 2560x1440 (the opened line at the store; owner 12/29/2026, the eggs panel and "Swipe on panel too").
   '**/theEggsPanel.spec.mjs',
+  // Their own viewports (batch 2 screens, 12/28-29/2026).
+  '**/aHeadlineNeverSplitsAWord.spec.mjs',
+  '**/aPartThatNeedsYouIsAmberOnTheBar.spec.mjs',
+  '**/theNextStepChoicesSayWhatTheyMean.spec.mjs',
+  '**/theStepItIsOnHasRoundCorners.spec.mjs',
+  '**/theTopKeyCoversNothing.spec.mjs',
+  '**/theVendorBalanceIsNeverCut.spec.mjs',
   // Its own viewports, 390x844 and 1194x834 (the food total is the shopping list; owner 12/29/2026 "Yes mock up").
   '**/theFoodTotalIsTheList.spec.mjs',
   '**/everyLateRowCanBeFinished.spec.mjs', // its own viewports, 390x844 and 1440x900 ("1 late" can be finished; owner 12/29/2026)
@@ -50,6 +57,8 @@ const SELF_PINNED = [
   'everyLightKeepsItsTone.spec.mjs',   // opens at its own viewport (dotDomeFixture)
   // Its own viewports, 667x375 to 932x430, dark and light (a sideways phone shows whole things; 12/26/2026).
   '**/sidewaysShowsWholeThings.spec.mjs',
+  // Its own viewports, 1280x720 to 3440x1440, dark (on a desktop a panel holds its own parts; desktop walk 12/29/2026).
+  '**/aDesktopPanelHoldsItsParts.spec.mjs',
   // Its own viewports, 1024x768 to 1440x900, dark and light (Your plan beside the sidebar is a compact grid; owner 12/26/2026).
   '**/yourPlanCompactGrid.spec.mjs',
   // Its own viewports, 1024x690 to 1280x720, light and dark (a sideways iPad inside a browser window shows whole keys and words; owner 12/29/2026).
@@ -108,6 +117,8 @@ const SELF_PINNED = [
   '**/theLitKeyNamesTheWork.spec.mjs',
   // Its own viewports, 1440x900, 1180x820 and 390x844 (the plate's head never orphans its Next line or wraps its title when the lit key is long; owner 12/16/2026).
   '**/aPlateHeaderNeverOrphansItsNextLine.spec.mjs',
+  // Its own viewports, 390x844 to 1440x900 (Guests can always be passed; the add box stays whole with the keyboard up; owner 12/30/2026).
+  '**/theGuestsPageCanBePassed.spec.mjs',
   // Its own viewports, 390x844 and 1440x900 (the lit key's before/after crops; skipped unless KN_SHOTS is set).
   '**/theLitKeyCrops.spec.mjs',
   // Its own viewports, 390x844 and 1440x900 (a venue outside the US found by name, and a venue's website read and confirmed; the geocoder and the read endpoint are mocked; owner 12/15/2026).

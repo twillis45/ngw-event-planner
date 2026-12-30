@@ -108,6 +108,9 @@
 [data-neu] .neu-vp-row + .neu-vp-row, [data-neu] .neu-vp-grp + .neu-vp-grp{ border-top:1px solid var(--neu-c-line); }
 [data-neu] .neu-vp-grp > .neu-vp-row + .neu-vp-row{ border-top:1px solid var(--neu-c-line); }
 [data-neu] .neu-vp-row:focus-visible{ outline:2px solid var(--neu-c-focus); outline-offset:2px; border-radius:var(--neu-r-row); }
+/* the step it is on wears the selected ring, so it takes the row's corners, and the hairline under it goes */
+[data-neu] .neu-vp-row[aria-current="step"]{ border-radius:var(--neu-r-row); }
+[data-neu] .neu-vp-row[aria-current="step"] + .neu-vp-row{ border-top-color:transparent; }
 [data-neu] .neu-vp-rt{ display:flex; flex-direction:column; gap:var(--neu-sp-gapRow); flex:1 1 0; min-width:0; }
 [data-neu] .neu-vp-rn{ font-size:var(--neu-ty-body); line-height:1.3; color:var(--neu-c-ink2); }
 [data-neu] .neu-vp-rn.is-now{ font-weight:600; color:var(--neu-c-ink); }

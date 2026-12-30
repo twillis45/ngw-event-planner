@@ -8,7 +8,7 @@
 //   · it shrinks the layout viewport (Chrome on Android, via index.html's
 //     interactive-widget=resizes-content);
 //   · it lies OVER an unchanged layout (iOS). There the covered strip is written
-//     to --kb-cover and the stage stops above it (styles.css, html[data-kb]),
+//     as --kb-foot (where the visible area ends) and the stage stops there (styles.css, html[data-kb]),
 //     so iOS behaves like the first case.
 // While a text field is focused and the visible area has lost a keyboard's worth
 // of the height it has had at this width, <html data-kb> is set (the bottom bars step aside) and
@@ -126,12 +126,15 @@ export function watchKeyboardSight(win = typeof window === 'undefined' ? null : 
     const cover = up && vv() ? Math.max(0, root.clientHeight - (vv().offsetTop + h)) : 0;
     if (up) root.setAttribute(KEYBOARD_ATTR, String(tallest.get(width)));
     else { root.removeAttribute(KEYBOARD_ATTR); freeBars(); }
-    if (cover) root.style.setProperty('--kb-cover', `${cover}px`); else root.style.removeProperty('--kb-cover');
+    // The visible foot itself, not "the full height less the cover": a browser may shrink its height units with the keyboard, and the cover would come off twice.
+    if (cover) root.style.setProperty('--kb-foot', `${vv().offsetTop + h}px`); else root.style.removeProperty('--kb-foot');
+    // Watch the field's block and every box around it: a line that arrives above (the saved line after an add) or a list that grows
+    // moves the field inside its panel with no resize of the window (owner 12/30/2026, the iPad's add box).
     const block = up ? el.closest('[data-kb-block]') || el.parentElement : null;
-    if (grown && block !== watched) {
+    if (grown && (block !== watched || !up)) {
       grown.disconnect();
       watched = block;
-      if (block) grown.observe(block);
+      for (let n = block; n && n !== doc.body; n = n.parentElement) grown.observe(n);
     }
     if (up) later();
   }

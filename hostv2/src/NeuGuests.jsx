@@ -13,7 +13,9 @@
 import { plusOneCount } from '@app/lib/plusOneCount';
 import { useState } from 'react';
 import HoldToSend from './HoldToSend.jsx';
-import { modeEdit, plusOneEdit, kidsEdit, replyByEdit, replyByProblem, clearReplyByEdit, kidsCountEdit } from '@app/lib/guestEdits';
+import { modeEdit, plusOneEdit, kidsEdit, replyByEdit, replyByProblem, replyByBounds, askLaterEdit, clearReplyByEdit, kidsCountEdit } from '@app/lib/guestEdits';
+import { growToLines } from './growToLines.js';
+import { guestOpenQuestions } from '@app/lib/guestPath';
 import { proposeReplyBy } from '@app/lib/replyBy';
 import { guestCountFor, typicalCountLine, SOURCE_PLAYBOOK_TYPICAL } from '@app/lib/guestCountFor';
 import { rsvpState } from '@app/lib/rsvp';
@@ -28,6 +30,10 @@ import { questionsWaitingLine } from '@app/lib/guestInbox';
 import { daysSinceNudge, nudgedRecently, NUDGE_GAP_DAYS } from '@app/lib/replyNudge';
 
 const SEATS_SHOWN = 12;
+// The add key leaves the cursor in the box, so the keyboard stays up for the next name.
+const keepField = (e) => e.preventDefault();
+// A touch keyboard has no Shift+Return, so there Return starts the next line and the key adds (owner 12/30/2026: "Can't put multiple lines").
+const touchFirst = () => !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
 const shortDay = (iso) => { try { return new Date(String(iso).slice(0, 10) + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); } catch { return ''; } };
 const dayWords = (iso) => { try { return new Date(String(iso).slice(0, 10) + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }); } catch { return ''; } };
 export const firstOf = (n) => String(n || '').trim().split(/\s+/)[0] || '';
@@ -114,7 +120,7 @@ function ReplyByChoices({ ev, save, done }) {
       <label className="neu-g-choice neu-g-pickdate">
         <i className="neu-light is-open" aria-hidden="true" />
         <span className="neu-g-choice-l">Another date</span><span className="neu-g-choice-s">Pick one</span>
-        <input type="date" className="neu-g-date" aria-label="Reply-by date" value={picked} onChange={(e) => setPicked(e.target.value)} />
+        <input type="date" className="neu-g-date" aria-label="Reply-by date" {...replyByBounds(ev)} value={picked} onChange={(e) => setPicked(e.target.value)} />
       </label>
     </div>
     {picked && !problem && <button type="button" className="neu-g-wide" onClick={() => go(replyByEdit(picked))}>Use {dayWords(picked)}</button>}
@@ -144,29 +150,31 @@ function KidsCountChoices({ ev, save, done }) {
 export function GuestSentence({ ev, qs, count, setCount, save }) {
   const [focus, setFocus] = useState(null);
   const asked = (k) => qs.includes(k);
+  const openQs = guestOpenQuestions(ev);
+  const open = (k) => openQs.includes(k);   // no answer yet (asked now, or left for later): its key stays blank
   const active = focus || qs[0] || null;
   const done = () => setFocus(null);
   const c = guestCountFor(ev);
   const answered = {
-    count: !asked('count') && c.known ? String(c.count) : '',
-    mode: !asked('mode') && ev.guestMode ? (ev.guestMode === 'count' ? 'by headcount' : 'by name') : '',
-    plus: !asked('plus') && ev.plusOnePolicy ? (ev.plusOnePolicy === 'plus_one_ok' ? 'Plus-ones welcome' : 'no plus-ones') : '',
-    kids: !asked('kids') && ev.kidsPolicy ? (ev.kidsPolicy === 'kids_welcome' ? 'kids welcome' : 'adults only') : '',
+    count: !open('count') && c.known ? String(c.count) : '',
+    mode: !open('mode') && ev.guestMode ? (ev.guestMode === 'count' ? 'by headcount' : 'by name') : '',
+    plus: !open('plus') && ev.plusOnePolicy ? (ev.plusOnePolicy === 'plus_one_ok' ? 'Plus-ones welcome' : 'no plus-ones') : '',
+    kids: !open('kids') && ev.kidsPolicy ? (ev.kidsPolicy === 'kids_welcome' ? 'kids welcome' : 'adults only') : '',
     replyBy: String(ev.rsvpDeadline || '').trim() ? dayWords(ev.rsvpDeadline) : '',
   };
   // The count key shows the number she is stepping while it is the question.
   const countText = active === 'count' || asked('count') ? String(count) : answered.count;
-  const kidsN = ev.kidsCount != null && ev.guestMode === 'count' && ev.kidsPolicy === 'kids_welcome' && !asked('kidsCount') ? (Number(ev.kidsCount) ? ev.kidsCount + (Number(ev.kidsCount) === 1 ? ' kid' : ' kids') : 'no kids') : '';
+  const kidsN = ev.kidsCount != null && ev.guestMode === 'count' && ev.kidsPolicy === 'kids_welcome' && !open('kidsCount') ? (Number(ev.kidsCount) ? ev.kidsCount + (Number(ev.kidsCount) === 1 ? ' kid' : ' kids') : 'no kids') : '';
   const lit = (k) => active === k;
   const key = (k, text) => <SentenceKey k={k} text={text} lit={lit(k)} on={focus === k} onTap={() => setFocus(focus === k ? null : k)} />;
   // The reply-by key is left out when the party is too close to ask it and nothing is saved.
-  const showReplyBy = asked('replyBy') ? qs.includes('replyBy') : !!answered.replyBy;
+  const showReplyBy = open('replyBy') || !!answered.replyBy;
   const pick = (edit) => { if (save(edit) !== false) done(); };
   return (<>
     <div className="neu-g-sentence" data-neu-g-sentence>
       About {key('count', countText)} guests, {key('mode', answered.mode)}.{' '}
       {key('plus', answered.plus)}, {key('kids', answered.kids)}.
-      {(kidsN || asked('kidsCount')) && <> {key('kidsCount', kidsN)}.</>}
+      {(kidsN || open('kidsCount')) && <> {key('kidsCount', kidsN)}.</>}
       {showReplyBy && <> Replies by {key('replyBy', answered.replyBy)}</>}
     </div>
     <p className="neu-g-fine">{qs.length ? 'Each answer is a key. Tap one to change it. The lit one is the one left.' : 'Tap a key to change an answer. The lit one is the one you are changing.'}</p>
@@ -187,6 +195,7 @@ export function GuestSentence({ ev, qs, count, setCount, save }) {
     </div></>)}
     {active === 'kidsCount' && <KidsCountChoices ev={ev} save={save} done={done} />}
     {active === 'replyBy' && <ReplyByChoices ev={ev} save={save} done={done} />}
+    {asked(active) && <button type="button" className="neu-g-link" data-decide-later onClick={() => pick(askLaterEdit(ev, active))}>Decide later</button>}
   </>);
 }
 
@@ -294,8 +303,8 @@ function AddingNotes({ rows }) {
 }
 
 /** Your invite and Your answers: two rows to the pages behind them. In the body on a phone; in the wide pair they are the right plate's, under Updates and questions (NeuGuestsPair). */
-export function GuestPathRows({ onInvite, inviteVal, openAnswers, answersLine, answersFirst }) {
-  const answers = openAnswers ? <button type="button" className="neu-g-row" data-neu-g-answers onClick={openAnswers}><span className="neu-g-rowl">Your answers<small>{answersLine}</small></span>{chev}</button> : null;
+export function GuestPathRows({ onInvite, inviteVal, openAnswers, answersLine, answersVal, answersFirst }) {
+  const answers = openAnswers ? <button type="button" className="neu-g-row" data-neu-g-answers onClick={openAnswers}><span className="neu-g-rowl">Your answers<small>{answersLine}</small></span>{answersVal && <span className="neu-g-rowv">{answersVal}</span>}{chev}</button> : null;
   const invite = onInvite ? <button type="button" className="neu-g-row" data-step="invite" onClick={onInvite}><span className="neu-g-rowl">Your invite</span>{inviteVal && <span className="neu-g-rowv">{inviteVal}</span>}{chev}</button> : null;
   return answersFirst ? <>{answers}{invite}</> : <>{invite}{answers}</>;
 }
@@ -385,16 +394,18 @@ export default function NeuGuestsBody({ p }) {
           {showReplies && named > 0 && !selecting && <p className="neu-g-fine" data-neu-g-legend>Raised = coming · Sunken = no reply · Outline = can’t make it · Amber light = maybe</p>}
           {canAdd && !selecting && (
             <div className="neu-g-add">
-              <textarea id="addname" className="neu-g-addin" rows={1} placeholder="Name, then email or phone" aria-label="Add a guest" value={text} onChange={(e) => setText(e.target.value)}
-                onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && text.trim()) { e.preventDefault(); add(); } }} />
-              <button type="button" className="neu-g-addgo" aria-label="Add" disabled={!text.trim()} onClick={add}>＋</button>
+              <textarea id="addname" className="neu-g-addin" ref={(el) => growToLines(el)} rows={1} placeholder="Name, then email or phone" aria-label="Add a guest" value={text} onChange={(e) => setText(e.target.value)}
+                onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && text.trim() && !touchFirst()) { e.preventDefault(); add(); } }} />
+              {preview && preview.count > 1 && !p.keyAdds   /* the page's own key already says the number: one button for one job */
+                ? <button type="button" className="neu-g-addgo is-words" onMouseDown={keepField} onClick={add}>{'Add ' + preview.count + ' guests'}</button>
+                : <button type="button" className="neu-g-addgo" aria-label="Add" disabled={!text.trim()} onMouseDown={keepField} onClick={add}>＋</button>}
             </div>
           )}
           {canAdd && !selecting && <p className="neu-g-fine">{named ? 'Paste a whole list: one guest per line. A name alone is enough.' : 'Paste a whole list: one guest per line. Email or phone is how the invite reaches them; a name alone is enough.'}</p>}
           {hint && <p className="neu-g-fine" data-couples-hint>{hint}</p>}
           {couple && <p className="neu-g-note" data-couple>{coupleName ? '“' + coupleName + '” became two guests.' : 'Couples count as two people.'} <button type="button" className="neu-g-link" onClick={keepAsWritten}>Keep as written</button></p>}
         </>)}
-        {!asking && !p.inPair && <GuestPathRows answersFirst openAnswers={openAnswers} answersLine={answersLine} />}
+        {!asking && !p.inPair && <GuestPathRows answersFirst openAnswers={openAnswers} answersLine={answersLine} answersVal={p.answersVal} />}
       </>)}
       {!asking && !p.inPair && onInvite && <GuestPathRows onInvite={onInvite} inviteVal={inviteVal} />}
       {!asking && !p.inPair && <button type="button" className="neu-g-row" data-step="updates" onClick={onUpdates}><span className="neu-g-rowl">Updates and questions</span>{waiting > 0 ? <span className="neu-g-rowv" data-questions-waiting>{questionsWaitingLine(waiting)}</span> : change && <span className="neu-g-rowv" data-late-row>{change.short}</span>}{chev}</button>}

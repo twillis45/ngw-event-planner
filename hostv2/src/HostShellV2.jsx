@@ -325,6 +325,7 @@ import { priceLine, foundTotal, lockAfterAmount } from '@app/lib/priceLine';
 import { markSignal, lastSignalNote } from './offline/lastSignal';
 import { applyWaitingUpdate } from './offline/register';
 import { isEntryField } from './keyboardSight.js';
+import { growToLines } from './growToLines.js';
 import { buildReturnSnapshot, readReturnSnapshot, writeReturnSnapshot, deriveReturnNarration, narrationDuplicatesTelling } from '@app/lib/returnNarration';
 import { makeRecord, appendDecision, latestRationaleForSubject } from '@app/lib/decisionMemory';
 import { computeDayAlerts, parseMin } from '@app/lib/dayAlerts';
@@ -456,8 +457,8 @@ import { BAR_COVER_ID } from '@app/lib/playbooks/cashBarCover';
 import { CATERED_COURSE_ID } from '@app/lib/playbooks/cateredCourse';
 import { SPONSOR_TYPES, sponsorsOf, sponsorTotals, addSponsor, markSponsor, draftSponsorAsk, draftSponsorReport } from '@app/lib/sponsors';
 import { detectCoupleNames } from '@app/lib/guestSplit';
-import { knownStateCode, preferState, keepPickAfterEdit } from '@app/lib/addressSuggest';
-import { nominatimSuggestions, latestOnly, LOOKUP_FAILED, LOOKUP_EMPTY, pickWithZip, noteNominatimCall, nominatimTurn } from '@app/lib/addressLookup';
+import { knownStateCode, knownTown, preferState, keepPickAfterEdit } from '@app/lib/addressSuggest';
+import { findPlaces, within, REQUEST_TIMEOUT_MS, latestOnly, LOOKUP_FAILED, LOOKUP_EMPTY, LOOKUP_SEARCHING, pickWithZip } from '@app/lib/addressLookup';
 import { aOccasion } from '@app/lib/occasionWords';
 import { stepToggleEdit } from '@app/lib/stepToggle';
 import { voiceDraft, voicesFor, draftAudience } from '@app/lib/draftVoice';
@@ -1097,33 +1098,26 @@ function LodgeDeck({ options, guests, isRec, write }) {
 // network) is told apart from one that found nothing (`empty`; a query too
 // short to ask is neither), so the input can say so (lib/addressLookup, owner
 // report 12/7/2026).
-export async function lookupAddresses(query, { state } = {}) {
+const lookupPlan = { event: null };   // the plan on screen, noted by the shell: every address input searches by it
+export async function lookupAddresses(query, { alive } = {}) {
   const answered = (sugs) => ({ sugs, failed: false, empty: sugs.length === 0 });
   const q = String(query || '').trim();
   if (q.length < 3) return { sugs: [], failed: false };
   try {
     if (window.google && window.google.maps && window.google.maps.places) {
-      return await new Promise(res => {
+      return await within(REQUEST_TIMEOUT_MS, () => new Promise(res => {
         const svc = new window.google.maps.places.AutocompleteService();
         svc.getPlacePredictions({ input: q }, preds => {
           res(answered((preds || []).slice(0, 5).map(p => ({ label: p.description, city: '' }))));
         });
-      });
+      }));
     }
-    const base = 'https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=5&q=' + encodeURIComponent(q);
-    // Each result is read whole (street, town, state, ZIP, coordinates) and the host's state leads
-    // (lib/addressLookup). Anything but an answer throws. US first; when the US has nothing, the
-    // world (owner 12/10: "Nizuc", a resort in Mexico, found nothing and the field went quiet).
-    await nominatimTurn();   // one request a second, the worldwide ask included (lib/addressLookup)
-    noteNominatimCall();   // a /reverse after a pick keeps Nominatim's one request a second (lib/addressLookup)
-    const us = await nominatimSuggestions(await fetch(base + '&countrycodes=us'), state);
-    if (us.length) return answered(us);
-    await nominatimTurn();
-    noteNominatimCall();
-    return answered(await nominatimSuggestions(await fetch(base), state));
+    // Each result is read whole (street, town, state, ZIP, coordinates); the event's town is searched
+    // first and the host's state leads (lib/addressLookup findPlaces). Anything but an answer throws.
+    return answered(await findPlaces(q, { town: knownTown(lookupPlan.event), state: knownStateCode(lookupPlan.event), alive }));
   } catch { return { sugs: [], failed: true }; }
 }
-export async function fetchAddressSuggestions(query, opts) { return (await lookupAddresses(query, opts)).sugs; }
+export async function fetchAddressSuggestions(query) { return (await lookupAddresses(query)).sugs; }
 
 // A picked result with no postcode asks Nominatim's /reverse once and keeps the postcode it returns
 // (lib/addressLookup pickWithZip). The pick is held at once; the ZIP joins it when it lands, only while
@@ -1137,40 +1131,61 @@ const AddressAnswer = ({ children, ...rest }) => (
   <button type="button" className="decopt" {...rest}><span className="decopt-main"><span className="decopt-name">{children}</span></span></button>
 );
 
+// ONE LOOKUP'S STATE for every address input: the answer, "Searching…" while it runs (a second Find for the same words
+// is not sent), and only the latest search lands or goes on asking.
+const NO_ANSWER = { sugs: [], failed: false, empty: false, searching: false };
+function useLookup() {
+  const [answer, setAnswer] = useState(NO_ANSWER);
+  const latest = useRef(latestOnly());
+  const running = useRef(null);   // the words being searched
+  const clear = () => { latest.current.next(); running.current = null; setAnswer(NO_ANSWER); };
+  const find = async (words) => {
+    const q = String(words || '').trim();
+    if (running.current === q) return;
+    clear();
+    if (q.length < 3) return;
+    running.current = q;
+    const id = latest.current.next();
+    setAnswer({ ...NO_ANSWER, searching: true });
+    const r = await lookupAddresses(q, { alive: () => latest.current.isLatest(id) });
+    if (!latest.current.isLatest(id)) return;
+    running.current = null;
+    setAnswer({ ...NO_ANSWER, ...r });
+  };
+  return { ...answer, clear, find };
+}
+// The status region stays mounted, so a screen reader hears the words arrive; the line on screen is the same words.
+const LookupSearching = ({ busy, style }) => (
+  <>
+    <span className="sr-only" role="status">{busy ? LOOKUP_SEARCHING : ''}</span>
+    {busy && <p className="grounding" data-lookup-searching aria-hidden="true" style={style}>{LOOKUP_SEARCHING}</p>}
+  </>
+);
+
 // Reusable address input with its OWN suggestion list. Each
 // instance keeps its own suggestions, so several address fields on one screen
 // never share a dropdown. Controlled: pass value + onChange; onPick fires with
 // the chosen {label, city} (defaults to onChange(label)).
 function AddressField({ value, onChange, onPick, onEnter, placeholder, ariaLabel, className, style, inputStyle }) {
-  const [sugs, setSugs] = useState([]);
-  const [failed, setFailed] = useState(false);
-  const [empty, setEmpty] = useState(false);   // the lookup answered and found nothing
-  const latest = useRef(latestOnly());   // a slower, earlier answer never overwrites a newer list
+  const { sugs, failed, empty, searching, clear, find } = useLookup();
   const picked = useRef(null);           // the line a pick put in the box: Enter on it is not a new search
-  const clear = () => { latest.current.next(); setSugs([]); setFailed(false); setEmpty(false); };
-  const find = async () => {
-    const id = latest.current.next();
-    setFailed(false); setEmpty(false);
-    const r = await lookupAddresses(value);
-    if (!latest.current.isLatest(id)) return;
-    setSugs(r.sugs); setFailed(r.failed); setEmpty(!!r.empty);
-  };
   return (
-    <div data-pick-field data-lookup-row={sugs.length > 0 || failed || empty ? '' : undefined} style={{ position: 'relative', display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: 'var(--sp-2)', flex: 1, ...style }}>
+    <div data-pick-field data-lookup-row={sugs.length > 0 || failed || empty || searching ? '' : undefined} style={{ position: 'relative', display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: 'var(--sp-2)', flex: 1, ...style }}>
         <input className={className || 'field'} style={{ flex: 1, minWidth: 0, ...inputStyle }} value={value} placeholder={placeholder}
           aria-label={ariaLabel} autoComplete="off"
           onChange={e => { picked.current = null; clear(); onChange(e.target.value); }}
           onKeyDown={e => {
             if (e.key !== 'Enter') return;
-            if (picked.current !== e.target.value) { e.preventDefault(); find(); } else if (onEnter) { onEnter(e.target.value); clear(); }
+            if (picked.current !== e.target.value) { e.preventDefault(); find(value); } else if (onEnter) { onEnter(e.target.value); clear(); }
           }} />
-        <FindKey onFind={find} />
+        <FindKey onFind={() => find(value)} />
+      <LookupSearching busy={searching} style={{ flexBasis: '100%', margin: 'var(--sp-1) 0 0' }} />
       {failed && sugs.length === 0 && <p className="grounding" data-lookup-failed style={{ flexBasis: '100%', margin: 'var(--sp-1) 0 0' }}>{LOOKUP_FAILED}</p>}
       {empty && sugs.length === 0 && <p className="grounding" data-lookup-empty style={{ flexBasis: '100%', margin: 'var(--sp-1) 0 0' }}>{LOOKUP_EMPTY}</p>}
       {sugs.length > 0 && (
         <div style={{ display: 'grid', flexBasis: '100%', gap: 'var(--sp-2)', marginTop: 6 }}>
           {sugs.map((sg, si) => (
-            <AddressAnswer key={si} onClick={() => { picked.current = sg.label; onPick ? onPick(sg) : onChange(sg.label); setSugs([]); }}>{sg.label}</AddressAnswer>
+            <AddressAnswer key={si} onClick={() => { picked.current = sg.label; onPick ? onPick(sg) : onChange(sg.label); clear(); }}>{sg.label}</AddressAnswer>
           ))}
         </div>
       )}
@@ -2059,10 +2074,7 @@ export default function HostShellV2() {
   // or stray digits. Same gate the address row uses.
   const validPlace = isRealPlace; // lib/typedPlaceEdit: one gate for a real place
   const [cityDraft, setCityDraft] = useState('');
-  const [addrSugs, setAddrSugs] = useState([]);
-  const [addrFailed, setAddrFailed] = useState(false);
-  const [addrEmpty, setAddrEmpty] = useState(false);   // the lookup answered and found nothing
-  const addrLatest = useRef(latestOnly());
+  const { sugs: addrSugs, failed: addrFailed, empty: addrEmpty, searching: addrSearching, clear: clearAddrSugs, find: findAddrs } = useLookup();
   const [pendingCity, setPendingCity] = useState('');
   // The suggestion the host picked, held until Save writes its parts.
   const [pendingPick, setPendingPick] = useState(null);
@@ -2078,24 +2090,14 @@ export default function HostShellV2() {
       }
     } catch {}
   }, []);
-  // An edit drops the old answers (and any still on the way); only Find asks for new ones.
-  const clearAddrSugs = () => { addrLatest.current.next(); setAddrSugs([]); setAddrFailed(false); setAddrEmpty(false); };
-  const findAddr = async () => {
-    const query = venueDraft.trim();
-    clearAddrSugs();
-    if (query.length < 3) return;
-    // ONE fetcher (it was a second hand copy of fetchAddressSuggestions), and
-    // it now knows the state this event is in. Only the latest answer lands.
-    const id = addrLatest.current.next();
-    const r = await lookupAddresses(query, { state: knownStateCode(event) });
-    if (!addrLatest.current.isLatest(id)) return;
-    setAddrSugs(r.sugs); setAddrFailed(r.failed); setAddrEmpty(!!r.empty);
-  };
+  // An edit drops the old answers (and any still on the way); only Find asks for new ones. ONE fetcher for every address
+  // input (lookupAddresses, through useLookup), and it knows the town and state this event is in.
+  const findAddr = () => findAddrs(venueDraft);
   const pickAddr = (sug) => {
     setVenueDraft(sug.line || sug.label);
     setPendingCity(sug.city || '');
     setPendingPick(sug);   // a pick with no street keeps its town, state and ZIP too (typedPlaceEdit)
-    setAddrSugs([]);
+    clearAddrSugs();
     // No postcode in the result: one /reverse for it. The line she sees follows only while it is still the one the pick put there.
     pickWithZip(sug).then((full) => {
       if (full === sug) return;
@@ -2123,7 +2125,7 @@ export default function HostShellV2() {
       const msg = after.zip ? `Address on the plan: ${after.fullAddress}.` : `Address on the plan: ${after.fullAddress}. The lookup had no ZIP for it.`;
       patchEvent({ ...patch, ...(venueParked(event) ? unparkVenuePatch(event) : {}) }, msg);
     }
-    setVenueErr(null); setVenueDraft(''); setPendingCity(''); setPendingPick(null); setAddrSugs([]);
+    setVenueErr(null); setVenueDraft(''); setPendingCity(''); setPendingPick(null); clearAddrSugs();
   };
   // ── ONE VENUE CAPTURE, FOUR DOORS (board wave 2, 2026-08-07) ───────────────
   // The identical control was hand-inlined at FOUR call sites: the hero's wired
@@ -2172,6 +2174,7 @@ export default function HostShellV2() {
         </label>
         <FindKey onFind={findAddr} />
         {/* The lookup answers directly under its input and ABOVE Save (owner 12/25/2026: under Save, the keyboard hid them). */}
+        <LookupSearching busy={addrSearching} style={{ margin: 'var(--sp-1) 0 0' }} />
         {(addrSugs.length > 0 || addrFailed || addrEmpty) && (
           <div data-lookup-row>
           {addrFailed && addrSugs.length === 0 && <p className="grounding" data-lookup-failed style={{ margin: 'var(--sp-1) 0 0' }}>{LOOKUP_FAILED}</p>}
@@ -2447,6 +2450,7 @@ export default function HostShellV2() {
   // ONE READ OF A STEP'S DONE (12/25/2026): a ticked shop step whose lines are not bought reads open here, so every surface below
   // that reads `row.done` agrees with the list (lib/taskEngine stepIsDone is the engines' side of the same answer). Nothing is written.
   const event = useMemo(() => withDerivedDone({ ...(base || FALLBACK), ...(activeCustom ? {} : patch) }), [base, patch, activeCustom]);
+  lookupPlan.event = event;
   // ONE venue read for the whole shell (ratchet shrink 2026-07-27): every
   // venue/city/state/kind question below asks the constitution, never a raw
   // field — the CITY-LEAK gate and the at-home carve-out ride every consumer.
@@ -3515,6 +3519,21 @@ export default function HostShellV2() {
         </span>
       </button>
     );
+    // WHERE "GO WITH …" SHOWS, OUR PICK IS TOLD, NOT TAPPED (owner 12/28/2026, "Are they both buttons?"): the button is
+    // the one control for that act, so the card is a flat note: name, "our pick", its reason once.
+    const toldPick = () => {
+      // Its note and our reason are two sentences where a choice has both (the old card carried both); the same one is said once.
+      const reasons = [...new Set([proposedOpt.note, nd.proposed.why].filter(Boolean))];
+      return (
+        <div className="decopt pick" role="note" data-told>
+          <span className="decopt-main">
+            <span className="decopt-name">{proposedOpt.label}</span>
+            {reasons.map((r) => <span key={r} className="decopt-note">{r}</span>)}
+          </span>
+          <span className="decopt-right"><span className="decopt-badge">our pick</span></span>
+        </div>
+      );
+    };
     // SETTLED — the host already picked (nd.selected). Show EVERY option (Figma 7:38 / 369:60
     // + the CTA-consistency fix): the chosen row highlighted with a "chosen" badge, all still
     // tappable to switch. No disclosure, no collapse — one consistent row treatment.
@@ -3589,7 +3608,7 @@ export default function HostShellV2() {
           : String(nd.id || '').endsWith(CATERED_COURSE_ID) ? 'that course comes off your shopping list.' : 'nothing else changes.'}</p>
         {proposedOpt ? (
           <>
-            {optRow(proposedOpt, true)}
+            {litPick ? toldPick() : optRow(proposedOpt, true)}
             {/* The lit act and "Other ways" share one row (F1): the primary and
                 its secondary, so the tall iPad's first screen still ends above
                 its bar. They wrap to two lines where the row is too narrow.
@@ -4586,7 +4605,11 @@ export default function HostShellV2() {
       // The question's own line: the block of the center that holds it.
       const askLine = [...center.children].find((el) => el.contains(ask)) || ask;
       const askTop = askLine.getBoundingClientRect().top - top0;
-      if (last + 12 - askTop > room - ctH) return 0;
+      if (last + 12 - askTop > room - ctH) {
+        // Not all of it can rest clear: the send step's lit key still does, whatever lines stand above it (12/30/2026).
+        const key = center.querySelector('.neu-ivstep-send, .neu-ivstep-look');
+        return key ? Math.max(0, Math.ceil(key.getBoundingClientRect().bottom - top0 + 12 - room)) : 0;
+      }
       // Scrolled at all, it rests past the large title, so the small title
       // shows and Search with it (option 1, PR #495): any scroll carries the
       // Search row off first, and resting between that and the large title's
@@ -6814,7 +6837,9 @@ export default function HostShellV2() {
       if (!card) return;
       const first = (sel) => [...card.querySelectorAll(sel)].find((e) => e.getClientRects().length && !e.disabled);
       const el = first('input.field:not([type=checkbox]):not([type=radio]), textarea')
-        || first('.decopt.pick') || first('button.cta:not(.soft)') || first('.decopt');
+        || first('button.decopt.pick') || first('button.cta:not(.soft)')
+        // a told pick is not a thing to tap: its "Go with …" may sit in the shell's bar, outside the card
+        || (card.querySelector('[data-told]') ? document.querySelector('[data-pick-go]') : first('.decopt'));
       clear();
       if (el) el.setAttribute('data-cue', '');
     }, 450);
@@ -10152,6 +10177,9 @@ export default function HostShellV2() {
   };
   // The words on the Food page's shopping key, so the Next step key that says the same words lands the same way.
   const shopWords = () => { const r = shellPagePath('food'); return r && r.path.action && r.path.action.kind === 'shop' ? r.path.action.label : null; };
+  // "Shop the list", for every key that says it (the Food page's, the plate beside the sidebar): open the list, then the first line
+  // still to buy, landing on its store links (focusLanding, the one landing).
+  const shopFirstLine = (openList) => { openList(); const first = linesLeftToBuy(foodPlan, event)[0]; if (first && openListLine(first.id)) focusLanding(priceLinksSel()); };
   // A part of the plan's expected cost opens its own place: the list's parts
   // open the shopping list, the others the surface Your money's rows open.
   const goMoneyPart = (pt) => {
@@ -12290,8 +12318,8 @@ export default function HostShellV2() {
 
   // The kind of place, answered by a tap (VENUE_KINDS through venueKindsFor): the Venue page's keys on the new look, the mini keys elsewhere. The Venue sheet keeps its own buttons.
   const renderVenueKinds = () => (neuOn(window.location.search)
-    ? <div style={{ marginTop: 'var(--sp-3)' }}><NeuVenueKeys on={null} trip={isTripEvent(event)} kinds={venueKindsFor(event)} onPick={(k) => { const x = venueKindsFor(event).find((y) => y.value === k); patchEvent(confirmVenue(event, { kind: k }), isTripEvent(event) ? x.tripMsg : x.msg); }} /></div>
-    : <div className="kind-keys" style={{ display: 'flex', gap: 'var(--sp-2)', flexWrap: 'wrap' }}>{venueKindsFor(event).map((x) => <button key={x.value} className="mini" onClick={() => patchEvent(confirmVenue(event, { kind: x.value }), x.sheetMsg)}>{x.sheetLabel}</button>)}</div>);
+    ? <div style={{ marginTop: 'var(--sp-3)' }}><NeuVenueKeys subs on={null} trip={isTripEvent(event)} kinds={venueKindsFor(event)} onPick={(k) => { const x = venueKindsFor(event).find((y) => y.value === k); patchEvent(confirmVenue(event, { kind: k }), isTripEvent(event) ? x.tripMsg : x.msg); }} /></div>
+    : <div className="kind-keys" style={{ display: 'flex', gap: 'var(--sp-2)', flexWrap: 'wrap' }}>{venueKindsFor(event).map((x) => <button key={x.value} className="mini kind-said" onClick={() => patchEvent(confirmVenue(event, { kind: x.value }), x.sheetMsg)}>{x.sheetLabel}<small>{x.sub}</small></button>)}</div>);
   // `lit`: only the hero's own ask asks for the lit key (owner 12/24/2026, "Next step can be an input": an input ask's one primary is the lit key while Save waits, the reason printed). Expanded non-hero rows keep the mini key.  The old shell (?shell=old, frozen) keeps the mini Save: its full-width lit Save pushed the first screen past the fold above the pill (theNavigationPackage 4/7).
   const renderEditor = (a, { lit = false } = {}) => {
     const kind = wiredKind(a);
@@ -12720,9 +12748,12 @@ export default function HostShellV2() {
       // italic) — the proposed "why" when we have a pick, else the ask-mode why. Was missing on
       // :5129 after the #1 subhead suppression; this restores it via the kit GuideLine atom.
       const foodGuide = fnd.proposed ? fnd.proposed.why : fnd.why;
+      // Our pick's own card already says this sentence (its note, or on the told card the reason itself): once is enough.
+      const picked = fnd.proposed && (fnd.options || []).find((o) => o.value === fnd.proposed.value);
+      const cardSays = picked ? [picked.note, lit ? fnd.proposed.why : null] : [];
       return (
         <AskColumn style={{ gap: 'var(--sp-3)' }}>
-          {foodGuide && <GuideLine gap={0}>{foodGuide}</GuideLine>}
+          {foodGuide && !cardSays.includes(foodGuide) && <GuideLine gap={0}>{foodGuide}</GuideLine>}
           {/* The guide line above already says the ask-mode why; the panel
               does not print it a second time (audit 2 lane A P2-2). */}
           {renderDecision(foodGuide ? { ...fnd, why: null } : fnd, { lit })}
@@ -12903,6 +12934,11 @@ export default function HostShellV2() {
     const setB = (n) => {
       setCustomBudget('');
       setBudgetChanging(false);
+      // saved: the folded editor closes with it, and focus goes to the fold that reopens it (desktop walk 12/29/2026)
+      if (budgetFoldOpen) {
+        setBudgetFoldOpen(false);
+        requestAnimationFrame(() => requestAnimationFrame(() => { const f = document.querySelector('[data-budget-fold]'); if (f) f.focus({ preventScroll: true }); }));
+      }
       // MONEY-MOVE UNDO: snapshot just the field this write changes, offer one
       // inline restore on the toast. Single-level, in-memory — not a history.
       const prev = event.totalBudget;
@@ -13202,6 +13238,27 @@ export default function HostShellV2() {
     // dayWx: the live forecast row, so tomorrow's weather rides in the plan.
     try { return buildDayBeforePlan(event, new Date(), dayWx); } catch { return { applicable: false }; }
   }, [event, dayWx, todayKey]);
+  // THE DAY-BEFORE NEEDS, BY SECTION (owner 12/10 9:10, "should be indicated in plan above with status colors"): inside the 0–2 day
+  // window a section with something left wears amber on Your plan's key and on Next step's parts bar (item 46), from this one map.
+  const beforeDayNeeds = (() => {
+    const m = { tasks: 'tasks', count: 'guests', shopping: 'food', vendors: 'vendors', rain: 'rain', helpers: 'space' };
+    try {
+      if (!(dayBefore && dayBefore.applicable)) return new Map();
+      // WHAT IT NEEDS, IN WORDS (owner 12/10, "make sure all is systematic"): a light
+      // always says why. The key carries its count from the same day-before section.
+      const words = { tasks: (n) => n + (n === 1 ? ' step' : ' steps'), count: () => 'final count', shopping: (n) => n + ' to get', vendors: (n) => n + ' to confirm', rain: () => 'rain plan', helpers: (n) => n + ' to ask' };
+      return new Map((dayBefore.sections || []).filter((x) => x && m[x.key] && Number(x.open) > 0).map((x) => [m[x.key], words[x.key](Number(x.open))]));
+    } catch { return new Map(); }
+  })();
+  // ONE SOURCE FOR A PART'S COLOR (owner 12/29/2026): a segment on the bar wears its sidebar row's state, the day-before amber included.
+  // The one exception is the current part, which the bar keeps in the accent (every bar is the accent) while its row says "Needs you".
+  const barTone = (p) => {
+    const k = shellSectionOf(p.id);
+    const s0 = k ? shellRowState(k) : shellLooseState(p);
+    return (k && beforeDayNeeds.has(k)) || s0 === 'now' ? 'needs' : s0 || 'open';
+  };
+  const barNeeds = ((shellRibbon && shellRibbon.parts) || []).filter((p) => !p.now && barTone(p) === 'needs')
+    .map((p) => ({ id: p.id, name: partTitle(event, p.id) }));
 
   // ── Create: build a REAL event object and hand it to the engine ──
   const assemble = () => {
@@ -14311,6 +14368,7 @@ export default function HostShellV2() {
                 return (
                   <button key={r.k} className={'srail-row' + (here ? ' on' : '') + (r.k === PASS_DOOR ? ' srail-pass' : '')}
                     data-side-section={shellOn ? r.k : undefined} data-shell-row={shellOn ? '' : undefined}
+                    data-before-day={beforeDayNeeds.has(r.k) ? '' : undefined}
                     aria-current={here ? 'page' : undefined}
                     /* Named on the BUTTON, not only by the label span: collapsed,
                        that span is display:none and leaves the a11y tree with it,
@@ -14765,7 +14823,7 @@ export default function HostShellV2() {
               {/* THE DESKTOP'S NEXT STEP (canvas NV1-D / NV1-IL; NeuDeskNext.jsx): the plan's parts as a bar above the plate, and the tile of
                   what is waiting on others under it. The plan's own ribbon and its who-is-confirmed groups, never a second count. */}
               {dnSpot && (
-                <NeuDnProgress ribbon={partsStands ? shellRibbon : null} open={handledOpen} onToggle={() => setHandledOpen((o) => !o)} />
+                <NeuDnProgress ribbon={partsStands ? shellRibbon : null} needs={barNeeds} toneOf={barTone} rowOf={(id) => shellSectionOf(id) || 'part:' + id} open={handledOpen} onToggle={() => setHandledOpen((o) => !o)} />
               )}
               {dnSpot && (
                 <NeuDnTiles session={sessionStanding()} waiting={waitingStanding()} />
@@ -14829,20 +14887,6 @@ export default function HostShellV2() {
                 // WHAT'S NEXT, ON THE KEYS (owner screenshot 12/10 5:51 AM: "what's next? wait, what's next?"): when no
                 // section is asking ("Needs you"), the next open section in the plan's own order (nextOpenSection, the
                 // same one finishing a section moves her on to) is the lit key. Never more than one.
-                // THE DAY-BEFORE PLAN, ON ITS KEYS (owner 12/10 9:10, "should be indicated in plan
-                // above with status colors"): inside the 0–2 day window, a section that still has
-                // something before the day wears the amber light on its key, read from the same
-                // day-before sections (lib/dayBefore), so the rows below are not a second list.
-                const beforeDayNeeds = (() => {
-                  const m = { tasks: 'tasks', count: 'guests', shopping: 'food', vendors: 'vendors', rain: 'rain', helpers: 'space' };
-                  try {
-                    if (!(dayBefore && dayBefore.applicable)) return new Map();
-                    // WHAT IT NEEDS, IN WORDS (owner 12/10, "make sure all is systematic"): a light
-                    // always says why. The key carries its count from the same day-before section.
-                    const words = { tasks: (n) => n + (n === 1 ? ' step' : ' steps'), count: () => 'final count', shopping: (n) => n + ' to get', vendors: (n) => n + ' to confirm', rain: () => 'rain plan', helpers: (n) => n + ' to ask' };
-                    return new Map((dayBefore.sections || []).filter((x) => x && m[x.key] && Number(x.open) > 0).map((x) => [m[x.key], words[x.key](Number(x.open))]));
-                  } catch { return new Map(); }
-                })();
                 const ypNextK = (() => { try { const rows = planRowsInOrder(); return rows.some((r) => r.status === 'now') ? null : nextOpenSection(rows, null); } catch { return null; } })();
                 // MASTER AND DETAIL (canvas YP1-D / YP1-IL, ?neu=1, a sidebar beside the board): a key SHOWS its section on the right plate and
                 // does not leave Your plan; the section opens from the plate's lit key or a second tap on the open key. The open key starts as
@@ -14897,9 +14941,11 @@ export default function HostShellV2() {
                   const body = row.k === 'budget'
                     ? NeuMoneyPlateBody({ event, spend, costRows: hostRowsGo(), a: { pay: payNow, vendors: () => setSheet({ kind: 'vendors', legacy: true }), budget: () => setSheet({ kind: 'budget', legacy: true }), recovery: null } })
                     : row.k === 'calendar' ? <NeuShellRail event={event} onOpen={(d) => { const day = typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : null; setSheet(day ? { kind: 'calendar', date: day } : { kind: 'calendar' }); if (day) focusLanding(['[data-calendar] [data-cal-picked] button.cal-open']); }} /> : null;
+                  // The plate's key does what its words say: "Shop the list" lands on the item; the plate's rows still open the page.
+                  const onLit = row.k === 'food' && shopWords() && litKeyFor(pp) === shopWords() ? () => shopFirstLine(openShopping) : undefined;
                   return (
                     <NeuDeskPlate key={row.k} openK={row.k} title={row.label} kicker={row.state ? SHELL_STATE[row.state] : null} lede={lede}
-                      steps={steps} sections={sections} keyLabel={'Open ' + row.label} litLabel={litKeyFor(pp)} onKey={row.open}>{body}</NeuDeskPlate>
+                      steps={steps} sections={sections} keyLabel={'Open ' + row.label} litLabel={litKeyFor(pp)} onKey={row.open} onLit={onLit}>{body}</NeuDeskPlate>
                   );
                 })();
                 // ONE Pass key: the More group's last door beside the sidebar (owner 12/26/2026), its own row everywhere else.
@@ -18650,8 +18696,7 @@ export default function HostShellV2() {
             actions={{
               // Food, drinks & supplies
               list: legacy('food'),
-              // "Shop the list" opens the first line still to buy and lands on its store links (focusLanding, the one landing).
-              shop: () => { legacy('food')(); const first = linesLeftToBuy(foodPlan, event)[0]; if (first && openListLine(first.id)) focusLanding(priceLinksSel()); },
+              shop: () => shopFirstLine(legacy('food')),
               estimate: () => { setEstOpen(true); legacy('food')(); },
               // Lands ON the open calls: the sheet opens at its end otherwise, past the question.
               choices: () => { setFoodSect(m => ({ ...m, choices: true })); legacy('food')(); [150, 450, 900, 1400].forEach((ms) => setTimeout(() => { try { const el = [...document.querySelectorAll('.sheet-body .sect-h')].find((h) => /^Your choices/.test(h.textContent || '')); if (el) el.scrollIntoView({ block: 'start' }); } catch { /* the sheet is still the right landing */ } }, ms)); },
@@ -28738,6 +28783,7 @@ export default function HostShellV2() {
                     <div className="brow" style={{ borderTop: '1px solid var(--line-soft)', paddingTop: 'var(--sp-3)' }}>
                       <div className="shelf-label" style={{ marginBottom: 'var(--sp-2)' }}>Add your own item</div>
                       <textarea className="field" style={{ maxWidth: 'none', resize: 'vertical', fontFamily: 'inherit' }} autoFocus rows={2}
+                        ref={(el) => growToLines(el)}
                         data-food-add-name aria-label="Items to add, one per line"
                         placeholder={'e.g. Aunt Carol\'s potato salad\nExtra ice'}
                         value={foodAddName} onChange={e => setFoodAddName(e.target.value)}
@@ -30858,6 +30904,7 @@ export default function HostShellV2() {
                   </div>
                   <label className="field-label" htmlFor="roster-add">Add guest names, one per line</label>
                   <textarea id="roster-add" className="field" style={{ maxWidth: 'none', minHeight: 74, resize: 'vertical', fontSize: 'var(--t-input)', fontWeight: 500 }}
+                    ref={(el) => growToLines(el)}
                     /* ── A PLACEHOLDER MUST NOT READ AS TYPED TEXT ──────────────────
                        Board 2026-08-07, unanimous across two panels. This held
                        'Denise & Ray\nThe Okafors\nUncle Joe' at the field's own
@@ -32499,7 +32546,7 @@ export default function HostShellV2() {
           (lib/weather weatherAlertWords). An outdoor event with no rain plan: the row opens the rain plan. Otherwise it
           opens the weather's details in place. An upright iPad shows it only while it needs her. */}
       {neuMode && stage === 'plan' && (() => {
-        const words = weatherAlertWords(wxImpact ? { impact: wxImpact, wx, hasPlan: rainPlanStatus(event).hasPlan } : { hazard: travelWx });
+        const words = weatherAlertWords(wxImpact ? { impact: wxImpact, wx, plan: rainPlanStatus(event).plan } : { hazard: travelWx });
         if (!words || (quietPane && !words.needs)) return null;
         return placeWx(
           <WeatherAlert words={words} glyph={wxImpact ? skyKind(wx) : travelWx.glyph} travel={wxImpact ? null : travelWx.kind}

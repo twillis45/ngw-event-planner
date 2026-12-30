@@ -34,4 +34,7 @@ describe('the depth look’s header and choices read', () => {
     expect(NEU).toContain('[data-neu][data-neu] .decopt.decopt.pick{ border:0; background:var(--neu-c-page); box-shadow:var(--neu-lit); }');
     expect(NEU).toContain('--line: var(--neu-c-line);');
   });
+  it('where "Go with …" shows, the suggested choice is told instead: flat, so the button is the one lit thing (owner 12/28/2026)', () => {
+    expect(NEU).toContain('[data-neu][data-neu] .decopt.decopt.pick[data-told], [data-neu][data-neu] .decopt.decopt.pick[data-told]:active{ background:none; border:0; box-shadow:none; padding-inline:0; cursor:default; }');
+  });
 });

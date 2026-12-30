@@ -207,10 +207,20 @@ button{font-family:inherit}
 @media(max-width:1279px), (max-height:699px){ .stagewrap{height:100dvh} }
 
 /* THE KEYBOARD (owner 12/25/2026; src/keyboardSight.js). While a text field is being typed in and the visible area has shrunk:
-   the stage stops above a keyboard that lies over the page (--kb-cover, iOS; unset where the layout itself shrinks), and the two
+   the stage stops above a keyboard that lies over the page (--kb-foot, iOS; unset where the layout itself shrinks), and the two
    bottom bars step aside so they cannot sit on the field or its suggestions. */
-html[data-kb] .stagewrap:not(#_){ height:calc(100dvh - var(--kb-cover, 0px)); contain:layout; }  /* :not(#_) outranks the per-screen stage rules; contain: a full-screen layer (position:fixed) inside the stage stops at the stage's foot too, not the page's */
+html[data-kb] .stagewrap:not(#_){ height:var(--kb-foot, 100dvh); contain:layout; }  /* :not(#_) outranks the per-screen stage rules; contain: a full-screen layer (position:fixed) inside the stage stops at the stage's foot too, not the page's */
 html[data-kb] .dock, html[data-kb] .next-bar{ visibility:hidden; }   /* the new shell's tab bar: neu-dock.css, the same state */
+/* The saved line pinned at the top of Guests (kit.css) lets go too: under a short screen it lay over the box being typed in. */
+html[data-kb] [data-neu] .gk [data-guests] > [data-done]{ position:static; }
+/* A FIELD IN A FIXED-HEIGHT PANEL (the two-plate screens, .neu-bx; owner 12/30/2026, the iPad's add box cut at its panel's foot): with the
+   keyboard up the plates give up their fixed height and the page is the one scroller, as the item sheet takes the whole visible height.
+   A browser without :has() keeps the fixed panels. */
+html[data-kb] [data-neu][data-neu][data-neu][data-neu] .view:has(.neu-bx :focus){ overflow-y:auto; }
+html[data-kb] [data-neu][data-neu][data-neu][data-neu] .view:has(.neu-bx :focus) :has(.neu-bx),
+html[data-kb] [data-neu][data-neu][data-neu][data-neu] .view:has(.neu-bx :focus) .neu-bx,
+html[data-kb] [data-neu][data-neu][data-neu][data-neu] .view:has(.neu-bx :focus) .neu-bxp,
+html[data-kb] [data-neu][data-neu][data-neu][data-neu] .view:has(.neu-bx :focus) .neu-bxp > *{ flex:0 0 auto; height:auto; min-height:auto; overflow:visible; grid-template-rows:auto; }
 /* The search panel is sized in vh, which a keyboard lying over the page does not shrink: it stays inside the shortened stage. */
 html[data-kb] .palette-scrim .palette{ max-height:100%; }
 /* An address lookup's answers take a whole line between the field and its Save key. */
@@ -814,8 +824,9 @@ h2.ask .ask-keep{ white-space:nowrap; }
 /* THE HANDLE STAYS IN THE FIRST VIEWPORT UNDER ANYTHING (owner 12/26/2026): the reserve assumed little sits above the screen; a two-line
    weather alert there pushed the handle past the fold (795 in a 768 window, only on days whose name wraps it). Where a handle is drawn, the
    reserve is never less than what is measured above the screen (--first-screen-above, the shell) plus the handle's own box. */
-.hero.elegant{ --first-screen-reserve:72px; }
-.hero.elegant:has(.efold){ --first-screen-reserve:max(72px, calc(var(--first-screen-above, 0px) + var(--efold-lead) + var(--efold-pad) + var(--efold-grab-h))); }
+:root{ --first-screen-floor:72px; }
+.hero.elegant{ --first-screen-reserve:var(--first-screen-floor); }
+.hero.elegant:has(.efold){ --first-screen-reserve:max(var(--first-screen-floor), calc(var(--first-screen-above, 0px) + var(--efold-lead) + var(--efold-pad) + var(--efold-grab-h))); }
 /* HERO CENTERING DOCTRINE: the ask+action cluster centers in the space between the eyebrow and
    the foot progress, at ANY content length. .ecenter is invisible (display:contents) outside
    elegant; inside, it's a flex:1 column that justify-centers its content. */
@@ -1063,6 +1074,14 @@ h2.ask .ask-keep{ white-space:nowrap; }
    <=2 except where noted); no new atoms, no new geometry. */
 .decopts{ display:flex; flex-direction:column; gap:8px; margin-top:var(--sp-2); }
 .decopts-chosen{ margin:0; }
+/* A SIDEWAYS PHONE HAS ROOM FOR ONE ACT UNDER THE HEADLINE: the lit key stands before our pick there, whole, its words wrapping
+   (667x375 and 740x360 cut "Go with …" below the fold; 12/29/2026). */
+@media (orientation:landscape) and (max-height:380px){
+  .board[data-shell-view="next"] .decopts > .decopt-acts{ order:-1; }
+  .stagewrap .board[data-shell-view="next"] .decopts > .decopt-acts{ grid-template-columns:minmax(0, 1fr) !important; min-width:0; }
+  .stagewrap .board[data-shell-view="next"] .decopts .decopt-acts .cta.decopt-go.decopt-go{ width:100% !important; min-width:0 !important; max-width:100% !important; justify-self:stretch !important; margin:0 !important; box-sizing:border-box; white-space:normal !important; }
+  .stagewrap .board[data-shell-view="next"] .decopts .decopt.decopt.pick[data-told]{ padding-block:0; min-height:0; }
+}
 /* ALIGNED TO THE .cta FAMILY (host ruling 2026-07-31, "align all"). Two values
    were out of step with every other action control in the app:
      radius     — var(--r-md) 12px, where the .cta family unified on
@@ -1083,8 +1102,11 @@ h2.ask .ask-keep{ white-space:nowrap; }
    its real tradeoff note), the rest behind a disclosure. Ask-mode = equal rows, no badge. */
 .decopt.pick{ background:var(--steel-tint); border:1px solid var(--steel); box-shadow:0 9px 20px -9px var(--shadow-60), inset 0 1px 0 var(--hair-07); }
 /* was a raw hex rgb(44,49,56); --line is rgb(49,51,56) — nearest existing atom. */
-.decopt.pick:hover{ background:var(--line); }
+.decopt.pick:not([data-told]):hover{ background:var(--line); }
 .decopt.pick:active{ transform:translateY(3px); box-shadow:0 0 0 var(--key-edge), 0 3px 9px -5px var(--shadow-50), inset 0 1px 0 var(--hair-05); }
+/* the told pick (role="note", beside its "Go with …" button) is not a control: no lift, press or hover (the depth look flattens it, neu.css) */
+.stagewrap .decopt.decopt.pick[data-told], .stagewrap .decopt.decopt.pick[data-told]:hover, .stagewrap .decopt.decopt.pick[data-told]:active{
+  box-shadow:none; transform:none; cursor:default; align-items:flex-start; }
 .decopt-main{ display:flex; flex-direction:column; gap:3px; min-width:0; }
 /* decopt option name matches the Figma node (14px Semi Bold), pick included — was 15/16. */
 .decopt-name{ display:flex; align-items:center; gap:9px; font-size:14px; font-weight:650; }
@@ -1735,6 +1757,7 @@ button.later-row .chev{ position:static; color:var(--faint); flex-shrink:0; marg
   content:''; position:absolute; inset:0; border-radius:inherit; pointer-events:none;
   background:linear-gradient(180deg, rgba(255,255,255,.05) 0%, rgba(255,255,255,0) 40%);
 }
+:root{ --toast-max:400px; }   /* the toast’s widest; read here and by neu-desk-plates.css */
 /* Bottom scrim (2026-07-17): content FADES beneath the floating nav instead of
    being sliced by it — no half-visible numerals under glass, at any scroll
    position. Sits behind the dock, never intercepts taps. */
@@ -1772,7 +1795,7 @@ button.later-row .chev{ position:static; color:var(--faint); flex-shrink:0; marg
   background:color-mix(in srgb, var(--steel) 30%, var(--card)); color:var(--ink);
   border:1px solid var(--steel-soft);
   font-size:var(--t-toast); font-weight:550;
-  padding:var(--sp-3) var(--sp-4) var(--sp-3) var(--sp-4); border-radius:var(--r-lg); width:max-content; max-width:min(88vw,400px); text-align:left; line-height:1.45;
+  padding:var(--sp-3) var(--sp-4) var(--sp-3) var(--sp-4); border-radius:var(--r-lg); width:max-content; max-width:min(88vw,var(--toast-max)); text-align:left; line-height:1.45;
   /* A — LIT EDGE (owner pick, 11/16/2026): the steel glow the green "ok" toast
      already wears, so every note reads as lit rather than as one more card. */
   box-shadow:0 8px 32px var(--shadow-55), 0 0 0 1px color-mix(in srgb, var(--steel-soft) 40%, transparent),
@@ -3686,7 +3709,8 @@ button:disabled, .cta:disabled{ pointer-events:none; }
 .vc-top{display:flex; align-items:baseline; gap:var(--sp-2); min-width:0}
 .vc-top .vc-name{flex:1 1 auto; min-width:0}
 .vc-sub{display:flex; flex-wrap:wrap; align-items:center; column-gap:var(--sp-2); row-gap:var(--sp-1); margin-top:1px}
-.vc-sub .vc-cat{flex:0 1 auto; min-width:0; margin-top:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+/* the line carries the balance, so it wraps before it is cut ("$600 still t…" in the 1194 pane, 12/28/2026) */
+.vc-sub .vc-cat{flex:0 1 auto; min-width:0; margin-top:0}
 .vc-sub .vc-pill{margin-left:auto}
 /* THE OPENED VENDOR'S GROUPS (cohesion batch B, approved renders). */
 .vd-group{margin:0 0 var(--sp-4)}
@@ -3967,6 +3991,9 @@ button.vc-pill:focus-visible{outline:2px solid var(--steel-soft); outline-offset
 .hd-keys > .mini, .hd-keys > a.mini, .hd-keys > .clink{ flex:1 1 auto; min-height:var(--tap-min); justify-content:center; }
 /* THE VENUE KIND KEYS ("It's a private home / a venue / a public place"): the .mini floor above is gated on a phone or a coarse pointer, so a tablet window drew them 32 tall. They hold the floor at every width, on the one token. */
 .kind-keys > .mini{ min-height:var(--tap-min); }
+/* a kind key with its line under the label (Next step, owner 12/29/2026) */
+.kind-keys > .mini.kind-said{ display:flex; flex-direction:column; align-items:flex-start; max-width:100%; padding-block:var(--sp-2); white-space:normal; text-align:left; }
+.kind-said > small{ font-size:var(--t-row-sub); font-weight:400; color:var(--muted); }
 .helper-answer, .helper-send-error{ flex:0 0 100%; display:block; white-space:normal; }
 .helper-answer[data-answer="declined"], .helper-send-error{ color:var(--warn); }
 /* The host reads the helper's message before it goes (owner markup 12/11/2026). */
@@ -8676,6 +8703,15 @@ html[data-kb] .create-submitbar{ bottom:calc(env(safe-area-inset-bottom, 0px) - 
     margin-top:0;
   }
 }
+/* A 1024x768 SCREEN UNDER A TWO-LINE WEATHER ALERT (batch 2 item 69): the three-answer card left the pull handle 26px under the fold
+   (Inter or system fonts; theHandleStaysUnderAWeatherAlert). Below 780 tall the question column's own air tightens; every tap keeps its size. */
+@media (max-height:780px){
+  .stagewrap--responsive-command[data-rail="1"][data-bp="tablet-land"] .hero.elegant .escreen.on > .ecenter{ padding-top:0; }
+  .stagewrap--responsive-command[data-rail="1"][data-bp="tablet-land"] .hero.elegant .escreen.on > .ecenter:has(> .eanswer .card) .ask{ margin-bottom:var(--sp-2); }
+  .stagewrap--responsive-command[data-rail="1"][data-bp="tablet-land"] .hero.elegant .escreen.on > .ecenter:has(> .eanswer .card) > .eanswer > .hero-card{ margin-top:var(--sp-2); }
+  /* The reserve is measured from the scroller's top, and the frame sets the scroller down: one step of slack keeps the whole handle in. */
+  .stagewrap--responsive-command[data-rail="1"][data-bp="tablet-land"] .hero.elegant:has(.efold){ --first-screen-reserve:max(var(--first-screen-floor), calc(var(--first-screen-above, 0px) + var(--efold-lead) + var(--efold-pad) + var(--efold-grab-h) + var(--sp-1))); }
+}
 /* ON A SHORT TOUCH SCREEN THE STAT CARD'S CHIPS ARE 46px, not 28 (the touch
    floor), three rows of them: the Where you stand card grows 62px and, as the
    tallest item in the question's row, pushes the fold handle down with it
@@ -9878,7 +9914,7 @@ html:root .cta.cta:disabled, html:root[data-theme] .hero.elegant .cta.cta:disabl
    the switch, and on the phone, none of it matches. */
 :root{ --rail-w-side:260px; }
 .stagewrap[data-shell="side"]:not([data-railmin="1"]){ --rail-w:var(--rail-w-side); }
-.stagewrap[data-shell="side"]{ --shell-list-w:400px; }
+:root{ --shell-list-w:400px; }   /* the list column beside a pane: Next step's, the shopping list's */
 /* A PHONE HELD SIDEWAYS (owner, 12/4/2026, option A): 640-1023 wide and
    wider than tall wears the same sidebar, packed for a short screen so the
    parts start on its first screen. 220 wide, so the pane keeps 447-712. The

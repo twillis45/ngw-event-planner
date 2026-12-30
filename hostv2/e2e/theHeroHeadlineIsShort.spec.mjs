@@ -37,7 +37,8 @@ const measure = (page) => litKeyInPage(page, (isLitKey) => {
   const tops = []; for (const r of rects) if (!tops.some((t) => Math.abs(t - r.top) < 3)) tops.push(r.top);
   const alignOf = (el) => getComputedStyle(el).textAlign.replace('start', 'left').replace('-webkit-', '');
   const askAlign = alignOf(a);
-  const skip = (el) => el.closest('button, a, .optlist, [role="list"], .neu-dn-line, .plan-lights, [data-plan-lights], .eyebrow-row, svg, h1.neu-screen-name'); // the screen's name has its own place (screenNamePlace)
+  const skip = (el) => el.closest('button, a, .optlist, [role="list"], .neu-dn-line, .plan-lights, [data-plan-lights], .eyebrow-row, svg, h1.neu-screen-name, .decopt[data-told]'); // the screen's name has its own place (screenNamePlace)
+  // .decopt[data-told]: our pick told beside "Go with …" is still an answer row (12/28/2026), exempt as it was as a button; answer rows read left (theHeroPlateIsCenteredAndNeverOverprints).
   const leaves = []; const w = document.createTreeWalker(zone, NodeFilter.SHOW_TEXT); let n;
   const below = (node) => !!(a.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING) && !a.contains(node);
   while ((n = w.nextNode())) { const t = n.textContent.trim(); const el = n.parentElement; if (!t || el === a || a.contains(el) || !below(n) || skip(el) || !el.getClientRects().length) continue;

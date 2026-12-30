@@ -454,11 +454,12 @@ export function rainAwareSummary(summary, hasPlan) {
 
 // ─── THE WEATHER ALERT'S WORDS (owner 12/28/2026, "go": one slim row, the fact first) ──────────────────────────
 // One function for the alert row, outdoor and indoor: the fact in bold, then the one thing to know. `needs` (the amber
-// light and ring) is only an outdoor event with rain-like weather and no rain plan. A forecast that does not bear on
+// light and ring) is only an outdoor event with rain-like weather and no rain plan. A saved plan is said in its own words
+// (`plan`, from rainPlanStatus), never only that there is one. A forecast that does not bear on
 // rain (heat, cold) keeps its own words, split at the dash. Returns null when there is nothing to say.
 const SKY_WORD = { snow: 'Snow', sleet: 'Sleet or freezing rain', storm: 'Thunderstorms' };
 const HAZARD_SKY = { snow: 'snow', ice: 'sleet', storm: 'storm' };
-export function weatherAlertWords({ impact, wx, hazard, hasPlan } = {}) {
+export function weatherAlertWords({ impact, wx, hazard, plan } = {}) {
   const chance = (what, pop) => (Number.isFinite(pop) && pop > 0 ? `${what} on the day · ${Math.round(pop)}% chance` : `${what} on the day`);
   if (impact && impact.hasImpact) {
     const sample = wx && wx._sample ? 'Sample forecast · ' : '';
@@ -472,8 +473,8 @@ export function weatherAlertWords({ impact, wx, hazard, hasPlan } = {}) {
     const pop = Number(wx && (wx.precipitation != null ? wx.precipitation : wx.pop));
     return {
       title: sample + (win ? `${what} on the day, ${win}` : chance(what, pop)),
-      sub: hasPlan ? 'Your rain plan is set' : 'No rain plan yet',
-      action: hasPlan ? null : 'Make the plan', needs: !hasPlan,
+      sub: plan ? `Rain plan: ${plan}` : 'No rain plan yet',
+      action: plan ? null : 'Make the plan', needs: !plan,
     };
   }
   if (hazard) {

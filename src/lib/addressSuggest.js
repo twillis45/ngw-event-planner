@@ -18,6 +18,17 @@ export function knownStateCode(ev) {
   return hit ? hit.code : '';
 }
 
+/** The town the event already holds, as the one query that finds it: { q, abroad }. Null when the record does not say
+ *  which town it is (no city, or a city with no state or country): a guessed town would put a stranger's places first. */
+export function knownTown(ev) {
+  if (!ev) return null;
+  const v = venueFor(ev);
+  const region = knownStateCode(ev) || v.countryName;
+  if (!v.city) return null;
+  if (v.city.includes(',')) return { q: v.city, abroad: !!v.country };
+  return region ? { q: `${v.city}, ${region}`, abroad: !!v.country } : null;
+}
+
 /** Stable: suggestions in `stateCode` first, everything else in provider order. */
 export function preferState(sugs, stateCode) {
   const st = String(stateCode || '').toUpperCase();

@@ -100,7 +100,7 @@ for (const theme of ['light', 'dark']) {
       await expect(page.locator('#sheet-title')).toHaveText('If it rains');
     });
 
-    for (const [name, extra, sub] of [['indoor', INDOOR, 'Guests may need extra time to get there'], ['plan set', { rainPlan: 'Move it indoors' }, 'Your rain plan is set']]) {
+    for (const [name, extra, sub] of [['indoor', INDOOR, 'Guests may need extra time to get there'], ['plan set', { rainPlan: 'Move it indoors' }, 'Rain plan: Move it indoors']]) {
       test(`${name}: no amber, and an upright iPad stays quiet (${theme} ${width})`, async ({ page }) => {
         await boot(page, { width, theme, ev: EV(extra) });
         if (width === UPRIGHT_IPAD) {
@@ -126,6 +126,22 @@ for (const theme of ['light', 'dark']) {
       });
     }
   }
+}
+
+// A long plan is shown whole: it wraps, and no word of it is cut or runs off the row (batch 2, 12/29/2026).
+const LONG_PLAN = 'Move food, seating and the cake into the picnic shelter by the lot, run power from the north post, and text guests the new parking note.';
+for (const width of [320, 390, 820, 1440]) {
+  test(`a long rain plan is shown whole (${width})`, async ({ page }) => {
+    await boot(page, { width, ev: EV({ rainPlan: LONG_PLAN }) });
+    if (width === UPRIGHT_IPAD) return;   // the upright iPad shows the row only while it needs her
+    await expect(page.locator('[data-weather-alert]')).toBeVisible();
+    await page.screenshot({ path: `test-results/rain-row/long-plan-${width}.png`, animations: 'disabled' });
+    const m = await read(page);
+    expect(m.sub).toBe('Rain plan: ' + LONG_PLAN);
+    expect(m.fits).toBe(true);
+    expect(await page.locator('[data-weather-alert] .wx-sub').evaluate((e) => e.scrollHeight - e.clientHeight), 'nothing clipped').toBeLessThanOrEqual(1);
+    expect(await scrollFaults(page)).toEqual([]);
+  });
 }
 
 test('the flat look: the last mark stands clear of the day’s dot', async ({ page }) => {

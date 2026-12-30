@@ -1,10 +1,10 @@
 // THE RAIN ALERT'S WORDS, FROM ONE FUNCTION (owner 12/28/2026, "go": handoff GALAXY-ALERT, ALERT-fable). Fact first, then
 // the one thing to know. Amber ("needs") only for an outdoor event with no rain plan.
-import { weatherAlertWords, weatherImpactByEventPhase, arrivalWeather } from '../weather';
+import { weatherAlertWords, weatherImpactByEventPhase, arrivalWeather, rainPlanStatus } from '../weather';
 
 const OUT = { date: '2026-12-30', startTime: '11:00' };
 const wx = { kind: 'rain', risk: 'high', conditions: 'Rain', pop: 80, precipitation: 80, date: '2026-12-30', summary: 'Heavy rain likely', rainWindow: { startHour: 14, endHour: 18, label: '2 PM–6 PM' } };
-const words = (ev, w) => weatherAlertWords({ impact: weatherImpactByEventPhase(ev, w), wx: w, hasPlan: !!ev.rainPlan });
+const words = (ev, w) => weatherAlertWords({ impact: weatherImpactByEventPhase(ev, w), wx: w, plan: rainPlanStatus(ev).plan });
 
 describe('weatherAlertWords', () => {
   test('outdoor, no rain plan: the window, and the one action', () => {
@@ -13,8 +13,12 @@ describe('weatherAlertWords', () => {
   test('outdoor, no hourly window: the chance', () => {
     expect(words(OUT, { ...wx, rainWindow: null })).toEqual({ title: 'Rain on the day · 80% chance', sub: 'No rain plan yet', action: 'Make the plan', needs: true });
   });
-  test('outdoor with a plan: no amber', () => {
-    expect(words({ ...OUT, rainPlan: 'Move inside' }, wx)).toEqual({ title: 'Rain on the day, 2 PM–6 PM', sub: 'Your rain plan is set', action: null, needs: false });
+  // The plan itself, never "Your rain plan is set" with the words two taps down (batch 2, 12/29/2026).
+  test('outdoor with a plan: the plan’s own words, no amber', () => {
+    expect(words({ ...OUT, rainPlan: '  Move inside  ' }, wx)).toEqual({ title: 'Rain on the day, 2 PM–6 PM', sub: 'Rain plan: Move inside', action: null, needs: false });
+  });
+  test('a plan of only spaces is no plan', () => {
+    expect(words({ ...OUT, rainPlan: '   ' }, wx)).toMatchObject({ sub: 'No rain plan yet', needs: true });
   });
   test('indoor rain: the chance, and the arrivals line', () => {
     const hazard = arrivalWeather({ ...wx, icon: '10d', temp: { min: 40, max: 50 } });

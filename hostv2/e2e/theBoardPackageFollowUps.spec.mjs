@@ -132,7 +132,7 @@ test('3: clearing the last insurance step with work open advances the hero under
   let before = null; let asked = '';
   for (let i = 0; i < 8 && /insur/i.test(await askText(page)); i++) {
     before = await coi(page); asked = await askText(page);
-    await hero(page).locator('.hero-card .decopt').first().click();
+    await page.locator('[data-pick-go]:visible, .escreen.on .hero-card button.decopt').first().click();
     await page.waitForTimeout(1000);
   }
   expect(await coi(page), 'premise: both vendors cleared in the hero').toBe(JSON.stringify([['received', true], ['received', true], ['', false], ['', false]]));
