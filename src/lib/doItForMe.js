@@ -1218,7 +1218,6 @@ export function draftToast(event, profile) {
   // "Tonight is about The whole family." Only the article moves; the name
   // after it ("the Johnsons", "the Class of 2007") keeps its own capitals.
   const inLine = honoree.replace(/^(The|A|An)(?=\s)/, (a) => a.toLowerCase());
-  const type = (event.type ? String(event.type) : 'celebration').toLowerCase();
   // Trim a host line to one short, speakable beat: first sentence, or ~120 chars on a
   // word boundary. Never lengthen, never invent — just shorten.
   const speakable = (raw) => {
