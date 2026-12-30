@@ -36,7 +36,9 @@ describe('the contract read (HR9), behind ?neu=1', () => {
   it('keeps its behaviour: AI-extracted flag, dismissible, shows only what the extraction returns', () => {
     expect(shell).toContain('AI-extracted — verify against the original');
     expect(shell).toContain('setContractExtracted(m => ({ ...m, [v.id]: null }))');
-    for (const f of ['ex.action_items', 'ex.key_dates', 'ex.cancellation_policy', 'ex.disclaimer']) expect(shell).toContain(f);
+    for (const f of ['ex.action_items', 'ex.key_dates', 'ex.cancellation_policy']) expect(shell).toContain(f);
+    // Owner 12/30/2026: the verify warning showed twice. The header's line above is the one; the server's disclaimer is not drawn.
+    expect(shell).not.toContain('{ex.disclaimer}');
   });
   it('carries the hooks, and a high-priority item is a ringed amber light, never amber words', () => {
     for (const c of ['vd-extract"', 'vd-extract-flag', 'vd-extract-row', 'data-priority']) expect(shell).toContain(c);
