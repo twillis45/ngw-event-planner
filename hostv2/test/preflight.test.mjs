@@ -178,3 +178,58 @@ describe('preflight: the allow list', () => {
     expect(run({ dir: fx.dir, base: 'nope' }).status).toBe(2);
   });
 });
+
+// ─── THE GATE CALLS PREFLIGHT (item 16) ───
+// preflight.mjs was in the repo and nothing ran it. scripts/knownRedGate.sh is the step run before every push, so it
+// runs it, over what the branch adds to the preview.
+describe('the gate script calls preflight', () => {
+  const GATE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../scripts/knownRedGate.sh');
+  // The real gate script in a throwaway repo. preflight and npx are stand-ins that record how they were called.
+  const gate = ({ preflightExit = 0, previewRef = true, ahead = true, env = {} } = {}) => {
+    const r = repo({}, {
+      'scripts/preflight.mjs': "import fs from 'node:fs';\nfs.writeFileSync(process.env.SEEN, JSON.stringify(process.argv.slice(2)));\nprocess.exit(Number(process.env.EXIT));\n",
+      'hostv2/scripts/knownRedGate.sh': fs.readFileSync(GATE, 'utf8'),
+    });
+    if (previewRef) r.git('update-ref', 'refs/remotes/origin/neu-preview', ahead ? r.base : 'HEAD');
+    const bin = path.join(r.dir, '.git/bin');
+    fs.mkdirSync(bin);
+    fs.writeFileSync(path.join(bin, 'npx'), '#!/bin/sh\necho ran >> "$SEEN.vitest"\n', { mode: 0o755 });
+    const seen = path.join(r.dir, '.git/seen');
+    const run = spawnSync('sh', ['scripts/knownRedGate.sh'], { cwd: path.join(r.dir, 'hostv2'), encoding: 'utf8', env: { ...process.env, PATH: `${bin}:${process.env.PATH}`, SEEN: seen, EXIT: String(preflightExit), KNOWN_RED_OUT: path.join(r.dir, '.git/out'), PREFLIGHT_BASE: '', PREFLIGHT_ALLOW: '', GITHUB_ACTIONS: '', ...env } });
+    return { base: r.base, status: run.status, out: run.stdout + run.stderr, args: fs.existsSync(seen) ? JSON.parse(fs.readFileSync(seen, 'utf8')) : null, vitest: fs.existsSync(`${seen}.vitest`) };
+  };
+  it('over what the branch adds to the preview', () => {
+    const g = gate();
+    expect(g.args, g.out).toEqual(['--base', g.base]);
+    expect(g.vitest, g.out).toBe(true); // a clean preflight goes on to the tests
+  });
+  it('a finding stops the gate before the tests', () => {
+    const g = gate({ preflightExit: 1 });
+    expect(g.args, g.out).not.toBeNull();
+    expect(g.status).toBe(1);
+    expect(g.vitest, g.out).toBe(false);
+    expect(g.out).toContain('PREFLIGHT FAILED');
+  });
+  it('the allow list is passed on, and PREFLIGHT_BASE wins over the preview', () => {
+    const g = gate({ env: { PREFLIGHT_ALLOW: '/x/allow.json', PREFLIGHT_BASE: 'abc' } });
+    expect(g.args, g.out).toEqual(['--base', 'abc', '--allow', '/x/allow.json']);
+  });
+  it('no preview to compare with stops the gate', () => {
+    const g = gate({ previewRef: false });
+    expect(g.status).toBe(1);
+    expect(g.vitest, g.out).toBe(false);
+    expect(g.out).toContain('PREFLIGHT_BASE');
+  });
+  it('GitHub, with no preview in its checkout, says it was skipped and goes on', () => {
+    const g = gate({ previewRef: false, env: { GITHUB_ACTIONS: 'true' } });
+    expect(g.args, g.out).toBeNull();
+    expect(g.out).toContain('preflight skipped');
+    expect(g.vitest, g.out).toBe(true);
+  });
+  it('a checkout with nothing over the preview says it was skipped', () => {
+    const g = gate({ ahead: false });
+    expect(g.args, g.out).toBeNull();
+    expect(g.out).toContain('preflight skipped');
+    expect(g.vitest, g.out).toBe(true);
+  });
+});

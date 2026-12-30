@@ -26,7 +26,8 @@ def roster_yes(guests) -> int:
 def roster_people(guests) -> int:
     """The headcount a saved guest list holds: PEOPLE, not rows. Mirrors
     rosterPeople (src/lib/guestTally.js): everyone on a row that has not said
-    no, with their plus-ones ("+3 (Nia + 2 boys)" is three, a name is one) and
+    no, with their plus-ones ("+3 (Nia + 2 boys)" is three, a name is one, and so
+    is an unnamed one whose meal the reply sent) and
     kids."""
     total = 0
     for g in guests if isinstance(guests, list) else ():
@@ -40,7 +41,9 @@ def roster_people(guests) -> int:
             kids = max(0, int(float(g.get("kids") or 0) + 0.5))
         except (TypeError, ValueError, OverflowError):
             kids = 0
-        total += 1 + (int(lead.group(1)) if lead else (1 if plus else 0)) + kids
+        # A +1 with no name is still a person when the reply sent its meal ('—' means nobody).
+        unnamed = str(g.get("plusOneMeal") or "").strip() not in ("", "—")
+        total += 1 + (int(lead.group(1)) if lead else (1 if plus or unnamed else 0)) + kids
     return total
 
 

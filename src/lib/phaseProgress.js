@@ -735,7 +735,8 @@ function postProgress(ev) {
   if (vendors.some(v => num(v.cost) > 0)) {
     items.push({ id: 'payments', handled: !unpaid, cueLabel: unpaid ? `Settle up with ${unpaid.name}` : null, route: unpaid ? { tab: 'Vendors', vendorId: unpaid.id } : null, priority: 1 });
   }
-  const confirmed = (Array.isArray(ev.guests) ? ev.guests : []).filter(g => g && /^y/i.test(String(g.rsvp || '')));
+  // A skip is her answer (audit DL11): the thank-yous are owed to every yes she has not skipped.
+  const confirmed = (Array.isArray(ev.guests) ? ev.guests : []).filter(g => g && /^y/i.test(String(g.rsvp || '')) && !(g.thankYouSkipped === true && g.thankYouSent !== true));
   if (confirmed.length) {
     const thanked = confirmed.filter(g => g.thankYouSent === true).length;
     items.push({ id: 'thankyous', handled: thanked >= confirmed.length, cueLabel: `Send thank-yous · ${confirmed.length - thanked} left`, route: { tab: 'Guests', focusField: `guests-invites-${ev.id}` }, priority: 3 });

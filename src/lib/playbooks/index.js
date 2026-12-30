@@ -11,8 +11,10 @@
 import { seasonShown } from '../season';
 import { rsvpState, rsvpIsSettled, notRepliedYet } from '../rsvp';
 import { guestCountFor, guestCountIsConfirmed, lockedHeadcount } from '../guestCountFor';
+import { coiHoldsStep } from '../vendorIntelligence';
+import { vendorUnit } from '../vendorUnit';
 import { plusOneCount } from '../plusOneCount';
-import { guestTally, tallyLine, rosterPeople } from '../guestTally';
+import { guestTally, tallyLine, rosterPeople, listedPeople } from '../guestTally';
 import { isHostName, hostIsHonoree } from '../hostNameFor';
 import { cookDecisionFor, cookTasksFor, cookRisksFor, cookLeverOf } from './cookLever';
 import { aOccasion } from '../occasionWords';
@@ -23,7 +25,7 @@ import { cashBarDecisionsFor, cashBarKeeps, aliasedChoices } from './cashBarCove
 import { cateredCourseDecisionsFor, cateredCourseCovers, cateredCoursePendingWhy } from './cateredCourse';
 import { serviceStyleDecisionsFor } from './serviceStyles';
 import { stayFoodDecisionsFor } from './stayFood';
-import { buildFacts, proposedPickFor, resolveCopy } from './recommendedPick';
+import { buildFacts, proposedPickFor, resolveCopy, defaultIsOffered } from './recommendedPick';
 import { matchGuestIndexByName } from '../guestMerge';
 import { ANCHOR_HOUR, parseStartMinutes, eventArrivalMinutes } from '../eventWhen';
 import { spanNights, spanEnd, daysUntil } from '../dates';
@@ -36,7 +38,7 @@ import { answerText, answerList } from '../decisionType';
 import { marketFor } from '../marketFor';
 // A real price keeps its cents ($42.50, not $43): round to the cent, not the dollar.
 import { roundCurrency } from '../currency';
-import { guestDietCounts, dietCountsFor, unnotedGuestNeeds, personNeeds, mealTagFor, allergyChoicesOf, hostAllergyNames, guestNeedCounts, isAllergyTag, NOBODY_ALLERGY_LABEL, ALL_ALLERGIES_LABEL, notedAllergiesPatch, notedRepliesPatch } from '../dietRows';
+import { guestDietCounts, dietCountsFor, unnotedGuestNeeds, personNeeds, mealTagFor, allergyChoicesOf, hostAllergyNames, guestNeedCounts, isAllergyTag, isAccessOnlyTag, accessReplies, ACCESS_NEEDS_LABEL, NOBODY_ALLERGY_LABEL, ALL_ALLERGIES_LABEL, notedAllergiesPatch, notedRepliesPatch } from '../dietRows';
 import { guestsWhoSkip, anyProteinRule, meatlessMainGuests, meatlessMainNote, fishMainNote, forGuestsLabel, dietAlternatives, isProteinLine } from '../dietAlternatives';
 // No cycle: lodgingIntel reads destLodgingOptions, never this module — that
 // split exists precisely so the two can refer to one option list safely.
@@ -840,6 +842,18 @@ export function attendanceBandLabel(band) {
   return band.band ? `${band.low}–${band.high}` : String(band.high);
 }
 
+// NAMING THE FIRST GUEST DOES NOT SHRINK THE FOOD (batch 2 item 23, owner 12/29): 20 typed bought for 21, and one name
+// dropped it to 20. While the list is shorter than the typed count, the typed count is sized as it was with no names
+// (attendanceBand of the same event without them: locked and destination counts stay exact there). Null otherwise.
+function shortListBand(event) {
+  const explicit = Number(event.guestCount) || Number(event.guestEstimate) || 0;
+  // "Short" is in people, not rows, and everyone named counts toward reaching it (lib/guestTally listedPeople).
+  const listed = Array.isArray(event.guests) && event.guestMode !== 'count' && event.guests.length > 0;
+  if (!(listed && listedPeople(event.guests) < explicit)) return null;
+  const typed = attendanceBand({ ...event, guests: [] });
+  return typed.applicable ? typed : null;
+}
+
 // sizingGuests(event, playbook) — the ONE headcount everything prepares for. The single
 // source: it reads attendanceBand (a roster's real RSVPs, OR the researched attendance
 // shift around a typed count/estimate) and sizes to its plan-to ceiling, so the food
@@ -853,7 +867,10 @@ export function sizingGuests(event, playbook) {
   const explicit = Number(event.guestCount) || Number(event.guestEstimate) || 0;
   const hasRoster = Array.isArray(event.guests) && event.guests.length > 0 && event.guestMode !== 'count';
   const band = attendanceBand(event);
-  if (explicit > 0 && hasRoster) return Math.max(explicit, band.applicable ? band.planning : 0);
+  if (explicit > 0 && hasRoster) {
+    const short = shortListBand(event);
+    return Math.max(short ? short.planning : explicit, band.applicable ? band.planning : 0);
+  }
   if (band.applicable) return band.planning;
   return explicit > 0 ? explicit : guestCountOf(event, pb);
 }
@@ -879,7 +896,11 @@ export function eventSizing(event, playbook) {
   const plannedOverRoster = band.basis === 'rsvp'
     && (Number(event.guestCount) || Number(event.guestEstimate) || 0) > 0
     && ceiling > (Number(band.planning) || 0);
-  const floor = (!plannedOverRoster && band.applicable && band.band && band.low > 0 && band.low < ceiling) ? band.low : ceiling;
+  // The range under that plan is the one it had with no names, so the food total does not move either.
+  const from = plannedOverRoster ? shortListBand(event) : band;
+  const typedLow = (from && from.applicable && from.band && from.low > 0 && from.low < ceiling) ? from.low : ceiling;
+  // Never under the people who already said yes (band.low: the yeses, their plus-ones and kids).
+  const floor = plannedOverRoster ? Math.min(ceiling, Math.max(typedLow, band.low)) : typedLow;
   const lowRatio = ceiling > 0 ? floor / ceiling : 1;
   return { band, ceiling, floor, lowRatio, plannedOverRoster };
 }
@@ -892,8 +913,11 @@ export function eventSizing(event, playbook) {
 // → { label, low, high, spread, plannedOverRoster, basis } | null
 export function sizingRange(event, playbook) {
   if (!event) return null;
-  const { band, ceiling, plannedOverRoster } = eventSizing(event, playbook);
-  if (plannedOverRoster) return { label: String(ceiling), low: ceiling, high: ceiling, spread: false, plannedOverRoster: true, basis: band.basis };
+  const { band, ceiling, floor, plannedOverRoster } = eventSizing(event, playbook);
+  if (plannedOverRoster) {
+    const spread = floor < ceiling;
+    return { label: attendanceBandLabel({ applicable: true, band: spread, low: floor, high: ceiling }), low: floor, high: ceiling, spread, plannedOverRoster: true, basis: band.basis };
+  }
   const label = attendanceBandLabel(band);
   if (!label) return null;
   return { label, low: band.low, high: band.high, spread: !!band.band, plannedOverRoster: false, basis: band.basis };
@@ -985,7 +1009,7 @@ export function allergyKnown(event) {
   if (!event) return false;
   if (hostAllergyNames(event).length) return true;
   const guest = guestNeedCounts(event);
-  if (Object.keys(guest).some((k) => isAllergyTag(k) && guest[k] > 0)) return true;
+  if (Object.keys(guest).some((k) => isAllergyTag(k) && !isAccessOnlyTag(k) && guest[k] > 0)) return true;
   const pb = getPlaybook(event.type);
   const picks = (event.foodChoices && typeof event.foodChoices === 'object') ? event.foodChoices : {};
   return ((pb && pb.decisions) || []).some((d) => d && d.id === 'dietary_table' && !!picks[d.id] && !NOBODY_HAS_ONE.test(String(picks[d.id])));
@@ -993,6 +1017,8 @@ export function allergyKnown(event) {
 /** The key that settles the allergies on this plan, or null when they are already settled: { label, known }. The one reader for every surface. */
 export function allergyKeyFor(event) {
   if (!event || allergiesNoted(event)) return null;
+  const unnoted = unnotedGuestNeeds(event, 'allergies');
+  if (unnoted.length && unnoted.every(isAccessOnlyTag)) return { label: ACCESS_NEEDS_LABEL, known: allergyKnown(event), needs: accessReplies(event) };
   return allergyKnown(event) ? { label: ALL_ALLERGIES_LABEL, known: true } : { label: NOBODY_ALLERGY_LABEL, known: false };
 }
 /** The receipt for the reopen card's "Noted": says what that tap actually changed (the allergies, the diets, or only that the replies were seen). */
@@ -1005,7 +1031,10 @@ export function repliesNotedReceipt(event) {
 /** What tapping that key writes ({ patch, receipt }), or null where there is nothing to settle. "Nobody" never acts where an allergy is known. */
 export function allergyKeyPatch(event) {
   const key = allergyKeyFor(event);
-  return key ? { patch: notedAllergiesPatch(event), receipt: allergiesNotedReceipt(event) } : null;
+  if (!key) return null;
+  // Noting the access needs (the key under their words) marks them seen, and only that: no allergy is noted by it.
+  if (key.needs) return { patch: notedRepliesPatch(event), receipt: 'Noted.' };
+  return { patch: notedAllergiesPatch(event), receipt: allergiesNotedReceipt(event) };
 }
 const allergyResolved = (event) => ({ resolved: allergiesNoted(event) });
 
@@ -4844,7 +4873,7 @@ export function playbookDecisionBoard(event, asOf, profile) {
       // 'Contracted', wrongly routing the host back to a vendor that's actually
       // booked. Three other call sites were already migrated; this was the one left.
       const undone = vs.find((v) => !isVendorBooked(v)
-        || (Number(v.depositAmt) > 0 && !v.depositPaid) || v.coiStatus === 'required');
+        || (Number(v.depositAmt) > 0 && !v.depositPaid) || (v.coiStatus === 'required' && coiHoldsStep(v, event)));
       const tv = undone || vs[0];
       return tv ? { eventId: event.id, tab: 'Vendors', vendorId: tv.id }
         : { eventId: event.id, tab: 'Vendors', focusField: 'vendor-add' };
@@ -5594,7 +5623,8 @@ export function playbookDecisionOptions(event, id) {
     // default is the safe call. Surfaced so the hero can show grounded option notes
     // + a real "why this pick" — never invented at render time. Absent ⇒ names only.
     optionNotes: (d.optionNotes && typeof d.optionNotes === 'object') ? d.optionNotes : null,
-    default: d.default || null,
+    // A default tied to a dated occasion is offered only on its date (defaultIsOffered).
+    default: defaultIsOffered(d, event.date) ? d.default || null : null,
     // NO FALLBACK TO `why` (2026-09-18). The comment four lines up already says
     // what this should do — "never invented at render time. Absent ⇒ names only"
     // — and the `|| d.why` contradicted it. `why` answers "why does this DECISION
@@ -6228,8 +6258,8 @@ export function playbookFoodPlan(event, opts = {}) {
   // Thanksgiving's "Prepared holiday dinner" is not called a caterer, so the
   // word match missed it and its ordered dinner priced at the [15, 35] fallback
   // below, never at its own (now cited) $10-25 (11/21/2026).
-  const _catVendor = _usesCaterer ? ((playbook.vendors || []).find((v) => v && v.cateringRate === true && /guest/i.test(String(v.costUnit || '')))
-    || (playbook.vendors || []).find((v) => v && /cater/i.test(String(v.category)) && /guest/i.test(String(v.costUnit || '')))) : null;
+  const _catVendor = _usesCaterer ? ((playbook.vendors || []).find((v) => v && v.cateringRate === true && vendorUnit(v.costUnit).guest)
+    || (playbook.vendors || []).find((v) => v && /cater/i.test(String(v.category)) && vendorUnit(v.costUnit).guest)) : null;
   // The band of the answer she picked, where the vendor prices by pick
   // (vendorRateFor); otherwise the vendor's own band.
   const _catRate = _catVendor ? vendorRateFor(_catVendor, _fa.pick) : null;

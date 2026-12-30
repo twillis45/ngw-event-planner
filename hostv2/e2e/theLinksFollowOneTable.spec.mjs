@@ -81,7 +81,7 @@ test('supplies get Amazon, Walmart and Target after the shop the line names', as
 test('a Harris Teeter picked under Prices adds its link to a grocery line', async ({ page }) => {
   const sheet = await boot(page);
   await sheet.locator('[data-price-change]').first().click().catch(() => {});
-  const picker = sheet.getByRole('button', { name: /Check store prices|Check a store near you/ });
+  const picker = sheet.getByRole('button', { name: /Check store prices|See prices at a store near you/ });
   if (await picker.count()) await picker.first().click();
   await sheet.getByRole('button', { name: /Find stores/ }).click();
   await sheet.getByRole('button', { name: new RegExp(STORE) }).first().click();

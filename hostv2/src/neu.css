@@ -87,6 +87,7 @@
 .neu-hold{
   position:relative; overflow:hidden; width:100%; min-height:58px; border:0; border-radius:20px;
   display:flex; align-items:center; justify-content:center; gap:12px; padding:0 22px;
+  padding-block:var(--sp-3);   /* a two-line label keeps its gap above and below */
   font:inherit; font-size:var(--t-cta-big, 17px); font-weight:700; letter-spacing:-.01em; color:var(--ink);
   background:var(--neu-c-key-face, var(--card));
   /* raised: light from the top left, the edge on the shadow side */

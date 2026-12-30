@@ -10,6 +10,7 @@
 //   - an allergy names the lines on the list it affects, so they get checked.
 // Ticking one never changes the other: the answer list keeps both
 // (settleChoicePatch accumulates a multi answer) and the counts are separate keys.
+import { useState } from 'react';
 import { allergyKeyFor, allergyKeyPatch } from '@app/lib/playbooks';
 import { MEALS } from '@app/lib/dietOptions';
 import { dietaryCountsToAsk, itemDietaryFlags } from '@app/lib/playbooks';
@@ -50,11 +51,30 @@ export { NOBODY_ALLERGY_LABEL, ALL_ALLERGIES_LABEL } from '@app/lib/dietRows';
  * Renders nothing once the allergies are answered. `onDone` runs after the tap.
  */
 export function AllergyKey({ event, patchEvent, className = 'mini', style, onDone }) {
+  // The access needs the key opened, in the guests' own words. Opening writes nothing: "Noted" under the words records
+  // them as seen, so a reply is never marked seen before it was on screen (engine review, 12/29).
+  const [opened, setOpened] = useState(false);
   const key = allergyKeyFor(event);
   if (!key) return null;
+  const record = () => { const w = allergyKeyPatch(event); if (!w) return false; patchEvent(w.patch, w.receipt); return true; };
+  if (key.needs && opened) {
+    return (
+      <>
+        <ul className="dm-allergies" data-access-needs>
+          {key.needs.map((n) => <li key={n.name}><b>{n.name}</b>{' · '}{n.text}</li>)}
+        </ul>
+        <button type="button" className={className} style={style} data-access-noted
+          onClick={() => { if (record()) setOpened(false); }}>Noted</button>
+      </>
+    );
+  }
   return (
-    <button type="button" className={className} style={style} data-allergies-nobody={key.known ? undefined : true} data-allergies-all={key.known ? true : undefined}
-      onClick={() => { const w = allergyKeyPatch(event); if (!w) return; patchEvent(w.patch, w.receipt); if (onDone) onDone(); }}>{key.label}</button>
+    <button type="button" className={className} style={style} data-allergies-access={key.needs ? true : undefined}
+      data-allergies-nobody={key.needs || key.known ? undefined : true} data-allergies-all={!key.needs && key.known ? true : undefined}
+      onClick={() => {
+        if (key.needs) { setOpened(true); return; }
+        if (record() && onDone) onDone();
+      }}>{key.label}</button>
   );
 }
 

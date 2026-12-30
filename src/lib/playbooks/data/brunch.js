@@ -269,7 +269,7 @@ const brunch = {
     ],
     cleanup: [
       { when: 'during', what: 'Swap platters for fresh small ones instead of topping up a warm one' },
-      { when: 'T0 +2:45', what: 'Leftovers into containers, run the dishwasher, bottles to recycling' },
+      { when: 'T0 +2:00', what: 'Leftovers into containers, run the dishwasher, bottles to recycling' },
     ],
   },
 

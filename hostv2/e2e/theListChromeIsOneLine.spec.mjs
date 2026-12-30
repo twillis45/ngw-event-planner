@@ -3,8 +3,8 @@
 // "The list" carries one quiet Share, which opens our own sheet (Copy, Mail,
 // Messages, Print, and the Instacart search: no cart is wired, so it never says
 // "Order"). One price line opens Prices (Typical prices / A store near you).
-// Its button says what it does (owner, 12/5/2026, "Do it", after asking where
-// the store check went): "Check a store near you" while prices are typical,
+// Its button says what it does (owner, 12/29/2026; before that 12/5/2026, "Do it", after asking where
+// the store check went): "See prices at a store near you" while prices are typical,
 // "Change" once a store is picked (whatItActuallyPriced). The "Shopping at" chip rail is ONE line, "All
 // stores ⌄", 44px tall, that never clips at 390; its menu checks the current
 // store and counts items. The broadcast tip leads the food page, without the
@@ -53,11 +53,11 @@ for (const vp of [[390, 844], [1194, 834]]) {
       await expect(list.getByRole('button', { name: 'Search Instacart' })).toHaveCount(0);
     });
 
-    test('one price line; "Check a store near you" opens Prices with typical or a store near you', async ({ page }) => {
+    test('one price line; "See prices at a store near you" opens Prices with typical or a store near you', async ({ page }) => {
       const sheet = await boot(page, vp);
       const line = sheet.locator('[data-price-line]');
-      await expect(line).toHaveText(/^Prices: typical\s*Check a store near you$/);
-      const btn = line.getByRole('button', { name: 'Check a store near you' });
+      await expect(line).toHaveText(/^Prices: typical\s*See prices at a store near you$/);
+      const btn = line.getByRole('button', { name: 'See prices at a store near you' });
       // One row, nothing clipped, inside the screen. Its 44px tap area is
       // measured by everyActionIsReallyFortyFour ([data-price-change]).
       const m = await line.evaluate((l) => {

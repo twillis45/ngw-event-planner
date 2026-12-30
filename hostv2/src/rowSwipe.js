@@ -23,18 +23,23 @@ export function swipeIntent({ dx, dy, pointerType } = {}) {
   return x > 0 ? 'right' : 'left';
 }
 
-/** What letting go does: 'bought' | 'skip' | 'remove' | null. */
+/** What letting go does: 'bought' | 'unbought' | 'skip' | 'remove' | null. */
 export function swipeOutcome({ dx, pointerType } = {}, line, got) {
   if (pointerType !== 'touch' || !line) return null;
   const x = Number(dx) || 0;
-  if (x >= SWIPE_COMMIT) return got ? null : 'bought';
+  if (x >= SWIPE_COMMIT) return got ? 'unbought' : 'bought';
   if (x <= -SWIPE_COMMIT) return line.added ? 'remove' : 'skip';
   return null;
 }
 
 /** The label revealed under the finger, and its tone. */
-export function swipeLabel(dir, line) {
-  if (dir === 'right') return { text: 'Bought', tone: 'ok' };
+export function swipeLabel(dir, line, got) {
+  if (dir === 'right') return got ? { text: 'Not bought', tone: 'muted' } : { text: 'Bought', tone: 'ok' };
   if (dir === 'left') return line && line.added ? { text: 'Remove', tone: 'danger' } : { text: 'Skip', tone: 'muted' };
   return null;
+}
+
+/** The one line that says the swipe (owner 12/29/2026: "No swipe?"); left says what it does on this line. */
+export function swipeHint(line) {
+  return 'Swipe right for bought, left to ' + (line && line.added ? 'remove' : 'skip') + '.';
 }

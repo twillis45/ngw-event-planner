@@ -9,7 +9,7 @@
 import { proposeReplyBy } from './replyBy';
 import { nudgeRecipients, nudgeCount, wasInvited, nudgeWaitLine } from './replyNudge';
 import { rsvpState } from './rsvp';
-import { guestCountFor, lockedHeadcount } from './guestCountFor';
+import { guestCountFor, guestCountNotice, lockedHeadcount } from './guestCountFor';
 import { partPath, partQuestions, answerLabel } from './partPath';
 import { invitesOut, lateRecipients } from './invitesOut';
 import { nudgeLabel } from './guestTally';
@@ -55,7 +55,8 @@ export function guestPath(s, planLabel = '') {
 // THE GUESTS QUESTIONS, in the prototype's order. An answer is a saved field.
 const replyByTooClose = (ev) => { try { const p = proposeReplyBy(ev); return !!(p && p.tooClose); } catch { return false; } };
 GUESTS_PART.questions = [
-  { k: 'count', ask: (ev) => !(Number(ev.guestEstimate) > 0) && ev.guestCountSource !== 'host' },
+  // A typical count the app supplied is still asked, with one tap to take it (audit G5, owner-approved 12/29/2026).
+  { k: 'count', ask: (ev) => (!(Number(ev.guestEstimate) > 0) && ev.guestCountSource !== 'host') || !!guestCountNotice(ev) },
   // Unanswered, or only Create's default (guestModeSource 'default', 11/29/2026).
   { k: 'mode', ask: (ev) => !ev.guestMode || ev.guestModeSource === 'default' },
   // Unset or cleared (Undo writes null back) is unanswered: the question returns.

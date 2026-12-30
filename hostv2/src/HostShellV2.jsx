@@ -130,7 +130,7 @@ function rankReasonForV2(row) {
 // for the first playbook to use one of those words. The surface now reads the engine.
 import { buildTravelPlan, nextLodgingStatus, LODGING_STATUS_LABEL, rideStatusOf, nextRideStatus, rideFieldsFor, RIDE_STATUS_LABEL, arrivalClusters } from '@app/lib/travelPlan';
 import { dropAt, hotOnly } from './seatNameDrag.jsx';
-import { buildSeatingPlan, seatingClaim, seatsFor, assignGuestToTable, unassignGuest, autoAssignByGroup, spreadKeepingHouseholds, renameTable, clampTableCount, tableCountBasis, MEAL_SHORT } from '@app/lib/seatingPlan';
+import { hasSeat, buildSeatingPlan, seatingClaim, seatsFor, assignGuestToTable, unassignGuest, autoAssignByGroup, spreadKeepingHouseholds, renameTable, clampTableCount, tableCountBasis, MEAL_SHORT } from '@app/lib/seatingPlan';
 import { costSharingSummary } from '@app/lib/costSharing';
 import { answerPlanQuestion } from '@app/lib/askPlan';
 import { askExchange, appendAskExchange, attachBroaderLook } from '@app/lib/askHistory';
@@ -140,6 +140,7 @@ import { formatPhoneUS, phoneForStore, emailProblem, cleanEmail } from '@app/lib
 import ContactInput from './ContactInput.jsx';
 import ContactLink, { contactHref } from './ContactLink.jsx';
 import useSwipeToClose from '@app/guestsKit/useSwipeToClose';
+import { OWN_GESTURE } from './useSiblingNav';
 import GuestsKitV2, { GUESTS_KIT_TITLE } from './GuestsKitV2.jsx';
 import GuestPanelHost, { GuestsKey } from './GuestPanel.jsx';
 import { linkNotReady } from '@app/guestsKit/linkNotReady.js';
@@ -247,7 +248,7 @@ import { MONEY_HINT, typedMoney } from '@app/lib/vendorMoney';
 import { itemKind } from '@app/lib/itemKind';
 import { packsToCover, storeSearchTerm } from '@app/lib/knowledge/storeUnitMap';
 import { budgetFor, budgetTotal } from '@app/lib/budgetFor';
-import { guestCountFor, lockedHeadcount } from '@app/lib/guestCountFor';
+import { guestCountNotice, guestCountFor, lockedHeadcount } from '@app/lib/guestCountFor';
 import { guestTally, rosterPeople } from '@app/lib/guestTally';
 import { bringRowFor } from '@app/lib/bringRows';
 import { plusOneCount, plusOneLabel } from '@app/lib/plusOneCount';
@@ -335,7 +336,7 @@ import { coverRiskPatch } from '@app/lib/riskCover'; // "I’ve covered this": t
 // 1,568 combinations found 208 where the nine-axis verdict cited an axis this
 // shell does not show. See src/lib/__tests__/theVerdictNamesAVisibleChip.test.js.
 import {
-  getVendorCOIState, coiNextAction, coiLine,
+  getVendorCOIState, coiNextAction, coiBundle, coiLine,
   getHostVendorChallenges, getHostVendorReadiness, getVendorNextAction,
   getHostHighestRiskVendor,
 } from '@app/lib/vendorIntelligence';
@@ -379,11 +380,11 @@ import { shopCategories, shopCategoryOf } from './shopCategories';
 import { MealTypeCounts, AllergyLines, DietLines, AllergyCheckLine, splitDietaryOptions, allergiesFirst, GuestNeedLists, ListField, guestNeedsLine, MEAL_TYPE_OPTIONS, AllergyKey } from './DietaryAnswer';
 import { shoppingLight } from './shoppingLight';
 import { trimGap, trimOrder, trimSkipNote } from '@app/lib/shoppingTrim';
-import { swipeIntent, swipeOutcome, swipeLabel } from './rowSwipe';
+import { swipeIntent, swipeOutcome, swipeLabel, swipeHint } from './rowSwipe';
 import './shoppingList.css';
 import './neu-pop.css';
 import './neu-wc.css';
-import { isStorePricesConfigured, STORE_CHECK_LINE, nearbyStores, parsePlace, storePrices, STORE_FAMILY, STORE_FAMILY_SHORT, STORE_FAMILY_TEACH } from '@app/lib/storePrices';
+import { isStorePricesConfigured, STORE_CHECK_TITLE, STORE_CHECK_LINE, STORE_UNREACHABLE, storeFirstMatch, storeNoMatch, nearbyStores, parsePlace, storePrices, STORE_FAMILY, STORE_FAMILY_SHORT, STORE_FAMILY_TEACH } from '@app/lib/storePrices';
 import { quickAccountabilityForVendor, inferPromisesFromVendor, promiseNeedsHost } from '@app/lib/vendorAccountability/derive';
 import { deriveVendorPromiseConflicts } from '@app/lib/vendorAccountability/conflicts';
 import { conflictsToActionItems, deriveResolution } from '@app/lib/vendorAccountability/actionItems';
@@ -1751,6 +1752,9 @@ export default function HostShellV2() {
   let neuItem = null;
   // The list's lines in the order drawn, so the opened item can swipe to the next one (owner 12/10).
   const neuOrder = [];
+  // THE STORE CHECK, NAMED ONCE: the list's key and the opened item's (owner 12/29/2026: it sat above the visible list).
+  const openShopPrices = () => setSheet((prev) => ({ kind: 'shop-prices', from: prev }));
+  const storeCheckFace = <><span className="neu-pc-t"><b>{STORE_CHECK_TITLE}</b><small>{STORE_CHECK_LINE}</small></span><Glyph name="chevron" size={12} /></>;
   // THE GUESTS KIT IS THE DEFAULT (G2c-2c; owner, 11/28/2026, UX_12 §8a): the
   // plain Guests door opens the shared kit's screens (GuestsKitV2). The old
   // sheet stays reachable with ?guests=old for one release after the switch,
@@ -3812,8 +3816,29 @@ export default function HostShellV2() {
     const b = lineBefore.current; lineBefore.current = null;
     if (!b || b.id !== id) return;
     paidHold.current.delete(id);
+    // Putting back a half-typed save can untick the line; what she is still typing stays in the box.
+    if (!(b.event.foodGot || {})[id] && (event.foodGot || {})[id]) keepDraft.current = id;
     patchEvent(restoreLinePatch(b.event, event, id));
   };
+  // A LINE TAKEN BACK STAYS TAKEN BACK (REVIEW-eggs2, 12/29/2026): however the open line stops being bought (Uncheck, the swipe,
+  // Undo), its box empties and no waiting save runs, or leaving the box paid it again. Bought again (Undo), an empty box takes
+  // back the amount she paid. "Not bought" by swipe drops an amount not yet saved (dropDraft): saving it first left it paid.
+  const dropDraft = useRef(false);
+  const keepDraft = useRef(null);
+  const openGot = useRef({ id: null, got: false });
+  const foodTuneGot = !!(event.foodGot || {})[foodTune];
+  useEffect(() => {
+    const was = openGot.current; const kept = keepDraft.current;
+    openGot.current = { id: foodTune, got: foodTuneGot }; keepDraft.current = null;
+    if (was.id !== foodTune || was.got === foodTuneGot) return;
+    if (foodTuneGot) {
+      const nx = ((foodPlan && foodPlan.list) || []).find((x) => x && x.id === foodTune);
+      if (nx && nx.locked != null && (event.foodReal || {})[foodTune] === true) setTuneCost((v) => v || paidText(nx.locked));
+      return;
+    }
+    if (kept === foodTune) return;
+    clearTimeout(paidTimer.current); lineBefore.current = null; setTuneCost('');
+  }, [foodTune, foodTuneGot]);
   const openLineWithItsPrice = (id) => {
     clearTimeout(paidTimer.current);
     const nx = ((foodPlan && foodPlan.list) || []).find((x) => x && x.id === id);
@@ -5351,24 +5376,26 @@ export default function HostShellV2() {
   // solver task is a generic bundle; the COI engine (coiNextAction) knows the REAL next step
   // per vendor. Surface the FIRST vendor that owes one — its true action + why + which vendor —
   // so the hero says "Ask X for proof of insurance" and routes to X, not a blank "Decide".
-  const coiFirst = useMemo(() => {
-    try {
-      const vends = (event.vendors || []).filter(v => v && String(v.name || '').trim() && !v.isInformal);
-      for (const v of vends) { const act = coiNextAction(v, event, String(v.name).trim()); if (act) return { vendor: v, ...act }; }
-    } catch { /* no coi engine */ }
-    return null;
+  const coiOwed = useMemo(() => {
+    try { return coiBundle(event.vendors, event); } catch { return { first: null, open: 0, total: 0 }; }
   }, [event]);
+  const coiFirst = coiOwed.first;
+  // The step an insurance ask speaks: the first vendor who owes one, else the vendor the ask itself names (a recommendation nobody has taken up
+  // is worth asking, though it is owed by no one). Null when there is no one to ask.
+  const coiStepFor = (a) => {
+    if (coiFirst) return coiFirst;
+    const id = a && (a.vendorId != null ? a.vendorId : a.route && a.route.vendorId);
+    for (const v of event.vendors || []) {
+      if (!v || !String(v.name || '').trim() || !(a.kind === 'bundle' || String(v.id) === String(id))) continue;
+      const act = coiNextAction(v, event, String(v.name).trim());
+      if (act) return { vendor: v, ...act };
+    }
+    return null;
+  };
   // COI bundle counts for the all-clear payoff (parity with conflicts/decisions): how many
   // REQUIRED-COI vendors still owe a step, and the total required (the "N of N · on file"
   // denominator once cleared). Waived / not-required vendors never count toward the bundle.
-  const coiCounts = useMemo(() => {
-    try {
-      const vends = (event.vendors || []).filter(v => v && String(v.name || '').trim() && !v.isInformal);
-      const required = vends.filter(v => { try { const st = getVendorCOIState(v, event); return !!(st && st.required); } catch { return false; } });
-      const open = required.filter(v => { try { return !!coiNextAction(v, event, String(v.name).trim()); } catch { return false; } }).length;
-      return { open, total: required.length };
-    } catch { return { open: 0, total: 0 }; }
-  }, [event]);
+  const coiCounts = coiOwed;
   const sweepWindow = days != null && days >= 0 && days <= 3 && reconfirmables.length > 0 && !isPastEvent(event);
   const reconfirmedN = reconfirmables.filter(v => v.reconfirmed72 === true).length;
   const writeVendor = (id, patch, msg) => {
@@ -6129,9 +6156,21 @@ export default function HostShellV2() {
       });
     } catch { /* never break a settle */ }
   }, [analyticsCtx]);
+  // ── THE RUNGS THAT OWN THE HERO, BY DECLARED KIND (six root causes, cause 1,
+  // part 2). These tested the item's TITLE for /conflict/ and /collect.*coi|
+  // vendor coi/. The producers declare it now: the conflicts bundle declares
+  // askKind 'conflict' (a single conflict raise never owned this rung: no
+  // conflict's title says "conflict"), and a COI step declares askKind 'coi'
+  // (the classification also rides as sourceCategory). Read here and at every
+  // other place the hero and its card ask the same question.
+  const heroRungKind = (a) => (!a ? null
+    : (a.kind === 'bundle' && a.askKind === 'conflict') ? 'conflict'
+    : (a.askKind === 'coi' || a.sourceCategory === 'coi') ? 'coi'
+    : null);
   const queueRanked = elegantMode
     ? [
-        ...unsettledActions(actions, event).filter(a => !(isVendorConfirmAction(a) && !confirmGating)),
+        // AN INSURANCE ASK NEEDS SOMEONE TO ASK (12/29/2026): it led the board as "You're clear on insurance." with nothing to tap.
+        ...unsettledActions(actions, event).filter(a => !(isVendorConfirmAction(a) && !confirmGating) && !(heroRungKind(a) === 'coi' && !coiStepFor(a))),
         // Foundational pick-decisions (Ceremony Timing, …) join the queue AFTER the ranked
         // actions — so after the last real action is settled the hero rolls to them (staying in
         // the ask flow), instead of jumping to the calm "all quiet" screen with a decision still open.
@@ -6348,17 +6387,6 @@ export default function HostShellV2() {
   // resolveSelection (lib/selectedAction) owns the rule: an action is a decision
   // only when it DECLARES one. The resolvers below only fetch; they never decide
   // whether there is something to fetch.
-  // ── THE RUNGS THAT OWN THE HERO, BY DECLARED KIND (six root causes, cause 1,
-  // part 2). These tested the item's TITLE for /conflict/ and /collect.*coi|
-  // vendor coi/. The producers declare it now: the conflicts bundle declares
-  // askKind 'conflict' (a single conflict raise never owned this rung: no
-  // conflict's title says "conflict"), and a COI step declares askKind 'coi'
-  // (the classification also rides as sourceCategory). Read here and at every
-  // other place the hero and its card ask the same question.
-  const heroRungKind = (a) => (!a ? null
-    : (a.kind === 'bundle' && a.askKind === 'conflict') ? 'conflict'
-    : (a.askKind === 'coi' || a.sourceCategory === 'coi') ? 'coi'
-    : null);
   const heroSelection = (() => {
     const q0 = queue[0];
     if (!q0) return null;
@@ -6455,7 +6483,7 @@ export default function HostShellV2() {
     if (elegantMode && /^blocker:/.test(String(q0.id || '')) && q0.ask) return q0.ask;
     if (elegantMode && heroRungKind(q0) === 'conflict' && conflictItems[0]) return conflictItems[0].ask;
     // COI-collection task → the REAL first step (coiNextAction), not "Your next step."
-    if (elegantMode && heroRungKind(q0) === 'coi') return coiFirst ? coiFirst.title : 'You’re clear on insurance.';
+    if (elegantMode && heroRungKind(q0) === 'coi') return coiStepFor(q0).title;
     // THE CANONICAL SELECTION SPEAKS (PR #70). resolveSelection already ran the
     // whole ask ladder for this item — the authored question for the decision it
     // actually carries, else the identity-free wording fallback (heroAskFor, the
@@ -8277,7 +8305,7 @@ export default function HostShellV2() {
       patchEvent({ guests: r.guests }, 'Spread evenly — ' + r.heads.join(' and ') + (keepHouseholds() ? ', households kept.' : '.'));
       return;
     }
-    const stillOpen = (gs) => gs.filter(g => g && g.rsvp === 'Yes' && !g.table).length;
+    const stillOpen = (gs) => gs.filter(g => g && g.rsvp === 'Yes' && !hasSeat(g, seating.tableCount)).length;
     const before = stillOpen(event.guests || []);
     const gs = autoAssignByGroup(event.guests || [], seating.tableCount);
     const placed = before - stillOpen(gs);
@@ -16216,10 +16244,7 @@ export default function HostShellV2() {
                 // shape. The narrow regex that stayed for checklist rows ("Collect
                 // COIs…") is gone too (cause 1, part 2): a row's words decide nothing.
                 const isCoiTask = elegantMode && isHero && !decHeroActions && heroRungKind(a) === 'coi';
-                const coiHero = (isCoiTask && coiFirst) ? coiFirst : null;
-                // Every vendor's COI is handled but the solver task still lingers open — don't
-                // fall back to the ugly generic "Overdue · Decide". Show the calm done state.
-                const coiTaskDone = isCoiTask && !coiFirst;
+                const coiHero = isCoiTask ? coiStepFor(a) : null;
                 // Budget hero: the action panel (budgetEditorBlock) always carries its own
                 // grounded reasoning in every state, so the ask's `consequence` subhead just
                 // repeats it. Suppress the subhead here so the hero reads like Figma 344:61's
@@ -16252,16 +16277,14 @@ export default function HostShellV2() {
                     <div className="card-head">
                       <div className="card-top">
                         {!isHero && <span className={'tag-lens ' + (DOMAIN_LENS[a.domain] || 'Plan').toLowerCase()}>{DOMAIN_LENS[a.domain] || 'Plan'}</span>}
-                        {!lands && !coiHero && !coiTaskDone && !decHeroActions && <span className="tag plan">in the full app</span>}
-                        {!coiHero && !coiTaskDone && dueChip(a)}
+                        {!lands && !coiHero && !decHeroActions && <span className="tag plan">in the full app</span>}
+                        {!coiHero && dueChip(a)}
                       </div>
-                      {isHero ? ((rec && !coiHero && !coiTaskDone && !heroBudgetAsk) ? <h3>{rec}</h3> : null) : <h3>{String(a.title || '').replace(/\s*—\s*they'?re past their easy window$/i, '')}</h3>}
-                      {coiTaskDone
-                        ? <p className="because">Every vendor's proof is on file — you're clear here.</p>
-                        /* When the hero renders a decision (decopt), suppress the action's own
+                      {isHero ? ((rec && !coiHero && !heroBudgetAsk) ? <h3>{rec}</h3> : null) : <h3>{String(a.title || '').replace(/\s*—\s*they'?re past their easy window$/i, '')}</h3>}
+                      {/* When the hero renders a decision (decopt), suppress the action's own
                            consequence line — otherwise vendor-status copy ("Currently quoted…")
-                           bleeds onto a menu decision. The decision's options carry the meaning. */
-                        : (!decHeroActions && !heroBudgetAsk && (coiHero ? coiHero.consequence : a.consequence) && <p className="because">{coiHero ? coiHero.consequence : ((askMode && i === 0) ? (String(a.consequence).match(/^[^.!?]{10,}?[.!?]/) || [String(a.consequence)])[0] : a.consequence)}</p>)}
+                           bleeds onto a menu decision. The decision's options carry the meaning. */}
+                      {!decHeroActions && !heroBudgetAsk && (coiHero ? coiHero.consequence : a.consequence) && <p className="because">{coiHero ? coiHero.consequence : ((askMode && i === 0) ? (String(a.consequence).match(/^[^.!?]{10,}?[.!?]/) || [String(a.consequence)])[0] : a.consequence)}</p>}
                       {/* WHY THIS ONE IS FIRST (host, 2026-07-14). The list is ordered and has
                           been for a while, and it never once said WHY — the host was handed a
                           ranking and asked to trust it. Every line below is true of the item's
@@ -16358,7 +16381,7 @@ export default function HostShellV2() {
                             through the same toggleTask the checklist uses. */}
                         {(() => {
                           const markDone = (() => {
-                            if (decHeroActions || coiHero || coiTaskDone) return null;
+                            if (decHeroActions || coiHero) return null;
                             const norm = (x) => String(x || '').toLowerCase().replace(/\s+/g, ' ').trim();
                             // By id when the action names its step (tier 2's taskId, a route's
                             // taskId); else by the card's title, which may be cut short.
@@ -16369,7 +16392,7 @@ export default function HostShellV2() {
                             if (ti < 0) return null;
                             return <button className="mini" data-mark-step-done onClick={() => toggleTask(ti)}>Mark done</button>;
                           })();
-                          if (!(a.cta && !(isHero && wired) && !decHeroActions && !coiHero && !coiTaskDone)) return markDone;
+                          if (!(a.cta && !(isHero && wired) && !decHeroActions && !coiHero)) return markDone;
                           // In-place settles wear `.stay` (glyph doctrine: no arrow on a
                           // non-navigating CTA) — which also makes them visible to the
                           // Layer-2 loop-advance probe (2026-07-22).
@@ -19675,8 +19698,8 @@ export default function HostShellV2() {
                 return {
                   guests: gc, tables: n, result, note,
                   door: seatingOpen ? () => setSheet({ kind: 'seating' }) : null,
-                  onMinus: () => { if (n <= 1) { toast('One table is the fewest.'); return; } patchEvent({ tables: clampTableCount(n - 1) }); },
-                  onPlus: () => patchEvent({ tables: clampTableCount(n + 1) }),
+                  onMinus: () => { if (n <= 1) { toast('One table is the fewest.'); return; } stepTableCount(-1); },
+                  onPlus: () => stepTableCount(+1),
                 };
               })();
                 const bringNode = capacity && (capacity.items || []).filter(it => it && !it.skipped).length > 0 && (
@@ -22386,8 +22409,7 @@ export default function HostShellV2() {
                     // Per-table capacity (host directive 2026-07-28): each table now
                     // carries its own seats/over from its declared TYPE or override,
                     // computed in buildSeatingPlan. The room-wide seatsPerTable is
-                    // still honoured underneath as the fallback basis.
-                    const cap = Number(event.seatsPerTable) || 0; // room-wide fallback; 0 = unknown, never fabricated
+                    // its fallback there, so t.seats is the only capacity read here.
                     return (
                     <>
                     <div className="floorplan" ref={floorRef} style={{ aspectRatio: 'auto', height: fpH }}>
@@ -22401,7 +22423,7 @@ export default function HostShellV2() {
                         // t.over is the honest per-table answer when a capacity is
                         // known at all; only when it is NOT do we fall back to the
                         // relative "fuller than the room's average" signal.
-                        const tOver = t.seats != null ? t.over : (cap ? t.count > cap : (sp.totals.avgPerTable && t.count > sp.totals.avgPerTable + 1));
+                        const tOver = t.seats != null ? t.over : (sp.totals.avgPerTable && t.count > sp.totals.avgPerTable + 1);
                         const caution = tAccess ? 'access' : (tOver ? 'full' : null);
                         // guest first-names on the table (the categories/roster from code, not a bare count).
                         const names = t.guests.slice(0, 4).map(g => String(g.name || '').split(' ')[0]).join(' · ')
@@ -22428,7 +22450,7 @@ export default function HostShellV2() {
                             {caution && <span className={'tp-caution ' + caution} aria-hidden="true" />}
                             {tHonoree && <span className="tp-star" aria-hidden="true">★</span>}
                             <span className="tp-label">{t.label}</span>
-                            <span className="tp-count">{(t.count || 0) + (cap ? '/' + cap : '')}</span>
+                            <span className="tp-count">{(t.count || 0) + (t.seats != null ? '/' + t.seats : '')}</span>
                           </button>
                         );
                       })}
@@ -22456,8 +22478,8 @@ export default function HostShellV2() {
                       return (
                         <div className="tsel-panel">
                           <div className="tsel-head">
-                            <span className="tsel-title">{st.label} — {cap
-                              ? st.count + ' of ' + cap + (st.count < cap ? ' · ' + (cap - st.count) + ' open' : st.count > cap ? ' · over capacity' : ' · full')
+                            <span className="tsel-title">{st.label} — {st.seats != null
+                              ? st.count + ' of ' + st.seats + (st.count < st.seats ? ' · ' + (st.seats - st.count) + ' open' : st.over ? ' · over capacity' : ' · full')
                               : st.count + ' seated'}</span>
                             <button className="mini" onClick={() => setSeatSelTable(null)}>Close</button>
                           </div>
@@ -23138,6 +23160,7 @@ export default function HostShellV2() {
                   got: event.foodGot || {},
                 } : null,
                 guests: guests || null,
+                guestNotice: guestCountNotice(event),
                 guestBand: expect ? `likely ${expect.low}–${expect.high} on the day${expect.note ? ` (${expect.note})` : ''}` : null,
                 // THE DAY'S FORECAST, INDOORS OR OUT (owner 12/11: "Will it rain?" fell to the broader
                 // look, which said it can't see weather). wx is the outdoor alert's forecast; dayWx is the
@@ -23712,7 +23735,17 @@ export default function HostShellV2() {
                                   s.locationId,
                                   event && event.type,
                                 );
+                                // A lookup that FAILED is not a store with no prices: the store is not picked, and the sheet says why.
+                                // ('no-items' is an empty list, not a failure.)
+                                if (r.reason && r.reason !== 'no-items') {
+                                  setStorePicker(m => ({ ...m, busy: false, reason: r.reason }));
+                                  if (!(sheetNowRef.current && sheetNowRef.current.kind === 'shop-prices')) toast(STORE_UNREACHABLE);
+                                  return;
+                                }
                                 const idx = storePriceIndex(r.results);
+                                // Who the store answered for: "No price found" is said of these only (not of a line added, swapped or
+                                // brought back since, nor of one the service refused).
+                                idx.asked = new Set(r.results.filter((x) => !x.failed).map((x) => x.name));
                                 setPriceStore(s); setPriceIdx(idx); setStorePicker(null);
                                 // The choice is made: back to the list it prices.
                                 if (sheetNowRef.current && sheetNowRef.current.kind === 'shop-prices') closeSheet();
@@ -23738,7 +23771,7 @@ export default function HostShellV2() {
                               : p.reason === 'no-keys' ? 'Store pricing is not switched on for this deployment.'
                                 : p.reason === 'no-zip' ? 'Type a five-digit ZIP, or pick a town from the list (City, ST).'
                                   : p.reason === 'no-place' ? 'Could not find that town in that state — try its ZIP.'
-                                  : 'Could not reach the store service just now. The estimate stands.'
+                                  : STORE_UNREACHABLE
                           }</Grounding>
                         )}
                       </div>
@@ -27036,11 +27069,9 @@ export default function HostShellV2() {
                   {neuMode && !noKitchen && isStorePricesConfigured()
                     ? (
                       <button type="button" className="mini neu-prices" data-price-change aria-haspopup="dialog"
-                        onClick={() => setSheet((prev) => ({ kind: 'shop-prices', from: prev }))}>
+                        onClick={openShopPrices}>
                         {/* SAYS WHAT IT DOES (owner, 12/28/2026 "Build shopping"; the 12/5 ruling on the depth look). Same picker. */}
-                        {priceStore ? <>{priceStore.name}<Glyph name="caret" className="neu-caret" /></> : (
-                          <><span className="neu-pc-t"><b>Check a store near you</b><small>{STORE_CHECK_LINE}</small></span><Glyph name="chevron" size={12} /></>
-                        )}
+                        {priceStore ? <>{priceStore.name}<Glyph name="caret" className="neu-caret" /></> : storeCheckFace}
                       </button>
                     )
                     : neuMode ? null : <span>The list</span>}
@@ -27064,7 +27095,7 @@ export default function HostShellV2() {
                       {/* SAYS WHAT IT DOES (owner, 12/5/2026: asked where the store
                           check went; "Change" hid it). Typical prices: the
                           button names the check. A store picked: Change. */}
-                      {priceStore ? 'Change' : 'Check a store near you'}
+                      {priceStore ? 'Change' : STORE_CHECK_TITLE}
                     </button>
                   </div>
                 )}
@@ -27437,7 +27468,57 @@ export default function HostShellV2() {
                           patchEvent({ foodSkip: m }, name + ' is back in the total.');
                         };
                         const toggle = () => { if (Date.now() - swipedAt.current < 450) return; if (it.skipped) { restore(); return; } toggleGot(it, cost); };
-                        const swipeHere = rowSwipe && rowSwipe.id === it.id ? rowSwipe : null;
+                        // ── ONE SWIPE, ON THE ROW AND ON THE OPEN PANE (slice 4; owner 12/29/2026 "Swipe on panel too") ──
+                        // Right = bought, or Not bought on a bought line; left = Skip (a plan line) or Remove (her own).
+                        // Touch only (rowSwipe). In the pane a swipe that starts in a box or a sideways tray is theirs,
+                        // and touch-action keeps up-and-down as the pane's scroll.
+                        const swipeAt = (at) => (rowSwipe && rowSwipe.id === it.id && rowSwipe.at === at ? rowSwipe : null);
+                        const swipeOn = (at) => ({
+                          onPointerDown: (e) => {
+                            if (e.pointerType !== 'touch' || it.skipped) return;
+                            if (at === 'pane' && e.target.closest(OWN_GESTURE + ', .ni-tray, [data-buy-at], .fo-pane-bar, .ni-foot')) return;
+                            swipeRef.current = { id: it.id, at, x: e.clientX, y: e.clientY, dx: 0, dir: null, pointerType: e.pointerType };
+                          },
+                          onPointerMove: (e) => {
+                            const r = swipeRef.current;
+                            if (!r || r.id !== it.id || r.at !== at) return;
+                            const dx = e.clientX - r.x; const dy = e.clientY - r.y;
+                            const dir = r.dir || swipeIntent({ dx, dy, pointerType: e.pointerType });
+                            if (!dir) return;
+                            r.dir = dx > 0 ? 'right' : 'left'; r.dx = dx;
+                            setRowSwipe({ id: it.id, at, dx, dir: r.dir });
+                          },
+                          onPointerUp: () => {
+                            const r = swipeRef.current; swipeRef.current = null;
+                            if (!r || r.id !== it.id || r.at !== at || !r.dir) return;
+                            swipedAt.current = Date.now();
+                            setRowSwipe(null);
+                            const out = swipeOutcome({ dx: r.dx, pointerType: r.pointerType }, it, got);
+                            if (!out) return;
+                            // The pane's box is settled first, as its keys do (leave): a finger swipe does not leave a box by itself.
+                            if (at === 'pane') {
+                              const box = document.activeElement;
+                              const inBox = !!box && box.matches('.fo-pane .fo-paid');
+                              if (out === 'unbought') { clearTimeout(paidTimer.current); dropDraft.current = true; if (inBox) box.blur(); dropDraft.current = false; }
+                              else if (inBox) box.blur(); else commitPaid();
+                            }
+                            // Leaving the line from its own pane closes it, as the pane's Skip does.
+                            if (at === 'pane' && (out === 'skip' || out === 'remove')) setFoodTune(null);
+                            if (out === 'bought') patchEvent({ foodGot: { ...(event.foodGot || {}), [it.id]: true } }, name + ' bought');
+                            else if (out === 'unbought') toggleGot(it, cost);   // the same write as Uncheck
+                            else if (out === 'skip') patchEvent({ foodSkip: { ...(event.foodSkip || {}), [it.id]: true } }, shopTrim ? trimSkipNote(it, shopStoreTotals) : name + ' skipped and out of the total');
+                            else patchEvent({ foodAdd: (event.foodAdd || []).filter((a) => a.id !== it.id) }, name + ' removed');
+                          },
+                          onPointerCancel: () => { swipeRef.current = null; setRowSwipe(null); },
+                        });
+                        const swipeMark = (here) => {
+                          if (!here) return null;
+                          const lab = swipeLabel(here.dir, it, got);
+                          return <span className={'fswipe-l ' + lab.tone + ' ' + here.dir} aria-hidden="true">{lab.text}</span>;
+                        };
+                        const swipeHere = swipeAt('row');
+                        const paneSwipe = swipeAt('pane');
+                        const swipeLine = (at) => (!got && !it.skipped ? <p className="swipe-hint" data-swipe-hint={at}>{swipeHint(it)}</p> : null);
                         // Host-added lines carry a single committed cost (event.foodAdd's
                         // cost — never a range), so no invented spread. Blank/$0 at add
                         // time is an honest state, not a fake number: "bringing it" when
@@ -27502,6 +27583,7 @@ export default function HostShellV2() {
                         };
                         const commitPaid = () => {
                           clearTimeout(paidTimer.current);
+                          if (dropDraft.current) return true;
                           const read = typedMoney(tuneCost);
                           if (read === null) { putLineBack(it.id); toast(MONEY_HINT); return false; }
                           if (read === '') return true;
@@ -27619,38 +27701,8 @@ export default function HostShellV2() {
                               aria-current={inPane ? 'true' : undefined}
                               data-food-row={it.id} data-swipe={swipeHere ? swipeHere.dir : undefined}
                               style={{ animation: rowEnter(i), ...(swipeHere ? { '--sx': swipeHere.dx + 'px' } : null) }}
-                              // ── SWIPE AT THE STORE (slice 4, approved renders 12/4/2026) ──
-                              // Right = bought (Undo in the toast); left = Skip (a plan
-                              // line, amber) or Remove (her own line, red). Touch only
-                              // (rowSwipe): a trackpad's sideways scroll never swipes.
-                              onPointerDown={(e) => {
-                                if (e.pointerType !== 'touch' || it.skipped) return;
-                                swipeRef.current = { id: it.id, x: e.clientX, y: e.clientY, dx: 0, dir: null, pointerType: e.pointerType };
-                              }}
-                              onPointerMove={(e) => {
-                                const r = swipeRef.current;
-                                if (!r || r.id !== it.id) return;
-                                const dx = e.clientX - r.x; const dy = e.clientY - r.y;
-                                const dir = r.dir || swipeIntent({ dx, dy, pointerType: e.pointerType });
-                                if (!dir) return;
-                                r.dir = dx > 0 ? 'right' : 'left'; r.dx = dx;
-                                setRowSwipe({ id: it.id, dx, dir: r.dir });
-                              }}
-                              onPointerUp={() => {
-                                const r = swipeRef.current; swipeRef.current = null;
-                                if (!r || r.id !== it.id || !r.dir) return;
-                                swipedAt.current = Date.now();
-                                setRowSwipe(null);
-                                const out = swipeOutcome({ dx: r.dx, pointerType: r.pointerType }, it, got);
-                                if (out === 'bought') patchEvent({ foodGot: { ...(event.foodGot || {}), [it.id]: true } }, name + ' bought');
-                                else if (out === 'skip') patchEvent({ foodSkip: { ...(event.foodSkip || {}), [it.id]: true } }, shopTrim ? trimSkipNote(it, shopStoreTotals) : name + ' skipped and out of the total');
-                                else if (out === 'remove') patchEvent({ foodAdd: (event.foodAdd || []).filter((a) => a.id !== it.id) }, name + ' removed');
-                              }}
-                              onPointerCancel={() => { swipeRef.current = null; setRowSwipe(null); }}>
-                              {swipeHere ? (() => {
-                                const lab = swipeLabel(swipeHere.dir, it);
-                                return <span className={'fswipe-l ' + lab.tone + ' ' + swipeHere.dir} aria-hidden="true">{lab.text}</span>;
-                              })() : null}
+                              {...swipeOn('row')}>
+                              {swipeMark(swipeHere)}
                               {checkBtn}
                               <button type="button" className="f-body" aria-expanded={inPane ? 'true' : 'false'}
                                 aria-label={it.skipped ? 'Bring back ' + name : inPane ? 'Close ' + name : 'Open ' + name}
@@ -27853,10 +27905,15 @@ export default function HostShellV2() {
                                     <div className="prow">
                                       <div className="k">
                                         <div className="t">{shelf.product}</div>
-                                        <div className="m">{storeName} · the product that shelf price is for</div>
+                                        <div className="m" data-store-match>{storeFirstMatch(storeName)}</div>
                                       </div>
                                     </div>
                                   </div>
+                        );
+                        // What the picked store gave for this line, when no product row says it: a match, or nothing found.
+                        const storeNote = !priceStore || !priceIdx || !it.item || it.skipped || it.broughtByCommunity || L.layer === 'quote' || (shelf && shelf.product) ? null : (
+                          shelf ? <p className="v-meta" data-store-match>{storeFirstMatch(storeName)}</p>
+                            : priceIdx.asked.has(String(it.item).trim()) ? <p className="v-meta" data-store-nomatch>{storeNoMatch(storeName, it.locked != null)}</p> : null
                         );
                         const conflictEl = !(event.paidConflicts || {})[it.id] ? null : (
 <div className="plist" data-paid-conflict={it.id}>
@@ -27994,16 +28051,19 @@ export default function HostShellV2() {
                           ? <button type="button" className="mini" data-pane-act onClick={toggle}>Uncheck</button>
                           : <button type="button" className="cta" data-pane-act onClick={toggle}>Mark {name} bought</button>;
                         const openEl = neuMode ? null : (
-                          <div key={it.id} className={'fopen' + (got ? ' got' : '') + (inPane ? ' fo-pane' : '')} data-food-row={inPane ? undefined : it.id} data-food-open={it.id}
-                            role={inPane ? 'region' : undefined} aria-label={inPane ? name : undefined}>
+                          <div key={it.id} className={'fopen' + (got ? ' got' : '') + (inPane ? ' fo-pane' : '') + (inPane && paneSwipe ? ' swiping' : '')} data-food-row={inPane ? undefined : it.id} data-food-open={it.id}
+                            role={inPane ? 'region' : undefined} aria-label={inPane ? name : undefined}
+                            {...(inPane ? { ...swipeOn('pane'), style: paneSwipe ? { '--sx': paneSwipe.dx + 'px' } : undefined } : null)}>
                             {inPane ? (
-                              <div className="fo-bar fo-pane-bar">
+                              <><div className="fo-bar fo-pane-bar">
                                 <span className="fo-name">
                                   {name}
                                   {dietText ? <span className="tag plan">{dietText}</span> : null}
                                 </span>
                                 {paneAct}
+                                {swipeMark(paneSwipe)}
                               </div>
+                              {swipeLine('pane')}</>
                             ) : (
                             <div className="fo-bar">
                               {checkBtn}
@@ -28097,6 +28157,7 @@ export default function HostShellV2() {
                                     disagrees is said, never explained. */}
 {shelfRow}
                               </div>
+                              {storeNote}
                               {/* TWO PRICES, ONE ON EACH DEVICE (owner decision 7, 12/5/2026):
                                   the merge kept both and counts the estimate until she
                                   picks (lib/mergePlan resolvePaidConflict). */}
@@ -28188,6 +28249,8 @@ export default function HostShellV2() {
                           const leave = (fn) => () => { commitPaid(); fn(); setFoodTune(null); };
                           const closeIt = () => { commitPaid(); setFoodTune(null); };
                           const swapCount = it.swappedFrom ? 'swapped' : alts.length + (alts.length === 1 ? ' swap' : ' swaps');
+                          const priceNow = priceLine(it, { real, perUnit: (event.foodPerUnit || {})[it.id], paidAt: (event.foodPaidQty || {})[it.id] || null });
+                          const paidLine = priceNow && priceNow.src === 'paid' ? priceNow : null;
                           const pmX = hasAmount ? portionMeter(it, foodPlan.guests, { planned: (() => { try { return attendanceBand(event).planned; } catch { return 0; } })() }) : null;
                           const body = (
                             <>
@@ -28235,9 +28298,9 @@ export default function HostShellV2() {
                                 // ASSUMPTION: "found" = a per-unit price typed in the found form (kept as event.foodPerUnit) that still makes the counted total, to the cent;
                                 //   "typed" = a counted total with no such price (an end of the range); the per-unit price then reads "about". The total is kept in cents so the line's product is true.
                                 // ASSUMPTION: the amount and total at the moment of paying are kept (event.foodPaidQty) so a later amount change can be said; a receipt-paid line has none and says nothing.
-                                const pl = priceLine(it, { real, perUnit: (event.foodPerUnit || {})[it.id], paidAt: (event.foodPaidQty || {})[it.id] || null });
-                                if (!pl || (pl.src === 'estimate' && !foodPlan.hasRealCount)) return null;
-                                const target = (real ? 'paid-' : 'found-') + it.id;   // the one editable price figure: the per-unit price, or once paid the paid total
+                                const pl = priceNow;
+                                if (!pl || pl.src === 'paid' || (pl.src === 'estimate' && !foodPlan.hasRealCount)) return null;
+                                const target = 'found-' + it.id;   // the one editable price figure: the per-unit price
                                 const inner = (
                                   <>
                                     <span className="ni-price-line" data-ni-price-line>{pl.text}</span>
@@ -28298,6 +28361,7 @@ export default function HostShellV2() {
                               {quiet ? <p className="ni-quiet" data-ni-quiet>{quiet}</p> : null}
                               {productRow}
                               {(storeLeadsRow || shelfRow) ? <div className="plist">{storeLeadsRow}{shelfRow}</div> : null}
+                              {storeNote}
                               {where.length > 1 ? (
                                 <>
                                   <div className="ni-cap" id={'ni-at-' + it.id}>Buy it at</div>
@@ -28317,6 +28381,14 @@ export default function HostShellV2() {
                               {endsEl}
                               {conflictEl}
                               {paidEl}
+                              {/* ONCE PAID, THE BOX IS THE FIGURE (owner 12/29/2026 "Are these 2 the same?"): what the price line
+                                  still knows sits under it. */}
+                              {paidLine && (paidLine.note || paidLine.perText) ? (
+                                <div className="ni-price" data-ni-price data-ni-price-src="paid">
+                                  {paidLine.perText ? <p className="ni-price-note" data-ni-price-per>{paidLine.perText}</p> : null}
+                                  {paidLine.note ? <p className="ni-price-note" data-ni-price-note>{paidLine.note}</p> : null}
+                                </div>
+                              ) : null}
                               {/* A STORE'S OWN PRICE, LOOKED UP BY HER (owner 12/10, "can we pull prices from Total
                                   Wine?" — no public feed, and scraping is off the table). One link opens the store's own
                                   search for this item; the price she sees there, per unit, is typed back and the list
@@ -28347,6 +28419,11 @@ export default function HostShellV2() {
                                     patchEvent({ foodLocked: { ...(event.foodLocked || {}), [it.id]: n }, foodReal: { ...(event.foodReal || {}), [it.id]: false }, foodPaidFrom: paidFromTyped(event, it.id), foodPerUnit: { ...(event.foodPerUnit || {}), [it.id]: per } },
                                       name + ' — counted at ' + (Number.isInteger(n) ? fmt(n) : '$' + n.toFixed(2)) + ', the price you found.');
                                   }}>
+                                    {/* THE STORE CHECK FIRST (owner 12/29/2026): the list's own key, on a line still to buy with no store picked. */}
+                                    {!priceStore && it.item && !noKitchen && isStorePricesConfigured() ? (
+                                      <button type="button" className="mini neu-prices" data-price-check aria-haspopup="dialog"
+                                        onClick={() => { commitPaid(); openShopPrices(); }}>{storeCheckFace}</button>
+                                    ) : null}
                                     <span className="ni-cap">Check a price · opens their site</span>
                                     <span className="ni-found-stores" data-store-search>
                                       {links.map((l) => <a key={l.id} className="mini" data-retailer={l.id} href={l.url} target="_blank" rel="noopener noreferrer">{l.label}</a>)}
@@ -28419,11 +28496,14 @@ export default function HostShellV2() {
                             return (
                               <Fragment key={it.id}>
                                 {paneRow}
-                                <div className={'fopen fo-pane' + (got ? ' got' : '')} data-food-open={it.id} role="region" aria-label={name}>
+                                <div className={'fopen fo-pane' + (got ? ' got' : '') + (paneSwipe ? ' swiping' : '')} data-food-open={it.id} role="region" aria-label={name}
+                                  {...swipeOn('pane')} style={paneSwipe ? { '--sx': paneSwipe.dx + 'px' } : undefined}>
                                   <div className="fo-bar fo-pane-bar">
                                     <span className="fo-name">{name}</span>
                                     {paneAct}
+                                    {swipeMark(paneSwipe)}
                                   </div>
+                                  {swipeLine('pane')}
                                   <div className="ni">{body}</div>
                                   {foot}
                                 </div>
@@ -28528,6 +28608,8 @@ export default function HostShellV2() {
                               faster tapped directly). */}
                         </>
                       )}
+                      {(shopStore ? runLeft : activeAll.filter((it) => !(event.foodGot || {})[it.id])).length > 0
+                        && <p className="swipe-hint" data-swipe-hint="list">{swipeHint((shopStore ? runLeft : activeAll.filter((it) => !(event.foodGot || {})[it.id])).every((it) => it.added) ? { added: true } : null)}</p>}
                       {/* EVERY GROUP BOUGHT: the whole list is one line (owner,
                           render 8, 11/24/2026) until "Show the list". */}
                       {(() => {
@@ -30714,7 +30796,7 @@ export default function HostShellV2() {
               // up to is a reply status, not "likely on the day" — the plan is the size.
               const sized = (() => { try { return sizingRange(event); } catch { return null; } })();
               const bandLbl = sized && !sized.plannedOverRoster ? sized.label : null;
-              const planLbl = sized && sized.plannedOverRoster ? sized.label : null;
+              const planLbl = sized && sized.plannedOverRoster ? String(Number(guests)) : null;   // the number she planned, not the range the food is sized to
               const quickAdd = (
                 <div style={{ marginTop: 'var(--sp-3)' }}>
                   {/* §25 · PRIMARY WORK IS STATE-DEPENDENT. With no list, adding

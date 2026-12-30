@@ -76,7 +76,7 @@ export function HostQuestions({ eventId, onWaiting }) {
                           placeholder={replyPlaceholder(t.guest_name)} />
                         <p className="of" data-reply-email style={{ margin: '4px 0 0' }}>{open.thread.email_notices
                           ? `It shows on ${first(t.guest_name)}’s invite, and ${first(t.guest_name)} gets it by email.`
-                          : `It shows on ${first(t.guest_name)}’s invite. ${first(t.guest_name)} didn’t ask for email.`}</p>
+                          : `It shows on ${first(t.guest_name)}’s invite. ${first(t.guest_name)} won’t get an email.`}</p>
                       </>
                     )}
                     <div className="actions-row" style={{ marginTop: 'var(--sp-2)', flexWrap: 'wrap' }}>

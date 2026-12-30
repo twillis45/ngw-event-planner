@@ -44,7 +44,8 @@ def test_the_hosts_own_tally_still_wins_and_free_text_stays_home():
     ev = wanda()
     ev["guests"].append({"id": "g10", "name": "Ana Ruiz", "rsvp": "Yes", "diets": ["Vegan"]})
     ev["dietCounts"] = {"Vegetarian": 6, "Vegan": 0, "Grandma no-salt": 2}
-    assert _brief(ev)["dietCounts"] == {"Vegetarian": 6, "Gluten-free": 1}
+    assert _brief(ev)["dietCounts"] == {"Vegetarian": 6, "Gluten-free": 1, "Other allergy: ?note": 2}
+    assert "Grandma" not in json.dumps(_brief(ev))
 
 
 def test_a_host_zero_cannot_erase_a_guests_gluten_free():
