@@ -140,6 +140,7 @@ import { formatPhoneUS, phoneForStore, emailProblem, cleanEmail } from '@app/lib
 import ContactInput from './ContactInput.jsx';
 import ContactLink, { contactHref } from './ContactLink.jsx';
 import useSwipeToClose from '@app/guestsKit/useSwipeToClose';
+import { OWN_GESTURE } from './useSiblingNav';
 import GuestsKitV2, { GUESTS_KIT_TITLE } from './GuestsKitV2.jsx';
 import GuestPanelHost, { GuestsKey } from './GuestPanel.jsx';
 import { linkNotReady } from '@app/guestsKit/linkNotReady.js';
@@ -379,11 +380,11 @@ import { shopCategories, shopCategoryOf } from './shopCategories';
 import { MealTypeCounts, AllergyLines, DietLines, AllergyCheckLine, splitDietaryOptions, allergiesFirst, GuestNeedLists, ListField, guestNeedsLine, MEAL_TYPE_OPTIONS, AllergyKey } from './DietaryAnswer';
 import { shoppingLight } from './shoppingLight';
 import { trimGap, trimOrder, trimSkipNote } from '@app/lib/shoppingTrim';
-import { swipeIntent, swipeOutcome, swipeLabel } from './rowSwipe';
+import { swipeIntent, swipeOutcome, swipeLabel, swipeHint } from './rowSwipe';
 import './shoppingList.css';
 import './neu-pop.css';
 import './neu-wc.css';
-import { isStorePricesConfigured, STORE_CHECK_LINE, nearbyStores, parsePlace, storePrices, STORE_FAMILY, STORE_FAMILY_SHORT, STORE_FAMILY_TEACH } from '@app/lib/storePrices';
+import { isStorePricesConfigured, STORE_CHECK_TITLE, STORE_CHECK_LINE, STORE_UNREACHABLE, storeFirstMatch, storeNoMatch, nearbyStores, parsePlace, storePrices, STORE_FAMILY, STORE_FAMILY_SHORT, STORE_FAMILY_TEACH } from '@app/lib/storePrices';
 import { quickAccountabilityForVendor, inferPromisesFromVendor, promiseNeedsHost } from '@app/lib/vendorAccountability/derive';
 import { deriveVendorPromiseConflicts } from '@app/lib/vendorAccountability/conflicts';
 import { conflictsToActionItems, deriveResolution } from '@app/lib/vendorAccountability/actionItems';
@@ -1745,6 +1746,9 @@ export default function HostShellV2() {
   let neuItem = null;
   // The list's lines in the order drawn, so the opened item can swipe to the next one (owner 12/10).
   const neuOrder = [];
+  // THE STORE CHECK, NAMED ONCE: the list's key and the opened item's (owner 12/29/2026: it sat above the visible list).
+  const openShopPrices = () => setSheet((prev) => ({ kind: 'shop-prices', from: prev }));
+  const storeCheckFace = <><span className="neu-pc-t"><b>{STORE_CHECK_TITLE}</b><small>{STORE_CHECK_LINE}</small></span><Glyph name="chevron" size={12} /></>;
   // THE GUESTS KIT IS THE DEFAULT (G2c-2c; owner, 11/28/2026, UX_12 §8a): the
   // plain Guests door opens the shared kit's screens (GuestsKitV2). The old
   // sheet stays reachable with ?guests=old for one release after the switch,
@@ -3807,8 +3811,29 @@ export default function HostShellV2() {
     const b = lineBefore.current; lineBefore.current = null;
     if (!b || b.id !== id) return;
     paidHold.current.delete(id);
+    // Putting back a half-typed save can untick the line; what she is still typing stays in the box.
+    if (!(b.event.foodGot || {})[id] && (event.foodGot || {})[id]) keepDraft.current = id;
     patchEvent(restoreLinePatch(b.event, event, id));
   };
+  // A LINE TAKEN BACK STAYS TAKEN BACK (REVIEW-eggs2, 12/29/2026): however the open line stops being bought (Uncheck, the swipe,
+  // Undo), its box empties and no waiting save runs, or leaving the box paid it again. Bought again (Undo), an empty box takes
+  // back the amount she paid. "Not bought" by swipe drops an amount not yet saved (dropDraft): saving it first left it paid.
+  const dropDraft = useRef(false);
+  const keepDraft = useRef(null);
+  const openGot = useRef({ id: null, got: false });
+  const foodTuneGot = !!(event.foodGot || {})[foodTune];
+  useEffect(() => {
+    const was = openGot.current; const kept = keepDraft.current;
+    openGot.current = { id: foodTune, got: foodTuneGot }; keepDraft.current = null;
+    if (was.id !== foodTune || was.got === foodTuneGot) return;
+    if (foodTuneGot) {
+      const nx = ((foodPlan && foodPlan.list) || []).find((x) => x && x.id === foodTune);
+      if (nx && nx.locked != null && (event.foodReal || {})[foodTune] === true) setTuneCost((v) => v || paidText(nx.locked));
+      return;
+    }
+    if (kept === foodTune) return;
+    clearTimeout(paidTimer.current); lineBefore.current = null; setTuneCost('');
+  }, [foodTune, foodTuneGot]);
   const openLineWithItsPrice = (id) => {
     clearTimeout(paidTimer.current);
     const nx = ((foodPlan && foodPlan.list) || []).find((x) => x && x.id === id);
@@ -23709,7 +23734,17 @@ export default function HostShellV2() {
                                   s.locationId,
                                   event && event.type,
                                 );
+                                // A lookup that FAILED is not a store with no prices: the store is not picked, and the sheet says why.
+                                // ('no-items' is an empty list, not a failure.)
+                                if (r.reason && r.reason !== 'no-items') {
+                                  setStorePicker(m => ({ ...m, busy: false, reason: r.reason }));
+                                  if (!(sheetNowRef.current && sheetNowRef.current.kind === 'shop-prices')) toast(STORE_UNREACHABLE);
+                                  return;
+                                }
                                 const idx = storePriceIndex(r.results);
+                                // Who the store answered for: "No price found" is said of these only (not of a line added, swapped or
+                                // brought back since, nor of one the service refused).
+                                idx.asked = new Set(r.results.filter((x) => !x.failed).map((x) => x.name));
                                 setPriceStore(s); setPriceIdx(idx); setStorePicker(null);
                                 // The choice is made: back to the list it prices.
                                 if (sheetNowRef.current && sheetNowRef.current.kind === 'shop-prices') closeSheet();
@@ -23735,7 +23770,7 @@ export default function HostShellV2() {
                               : p.reason === 'no-keys' ? 'Store pricing is not switched on for this deployment.'
                                 : p.reason === 'no-zip' ? 'Type a five-digit ZIP, or pick a town from the list (City, ST).'
                                   : p.reason === 'no-place' ? 'Could not find that town in that state — try its ZIP.'
-                                  : 'Could not reach the store service just now. The estimate stands.'
+                                  : STORE_UNREACHABLE
                           }</Grounding>
                         )}
                       </div>
@@ -27033,11 +27068,9 @@ export default function HostShellV2() {
                   {neuMode && !noKitchen && isStorePricesConfigured()
                     ? (
                       <button type="button" className="mini neu-prices" data-price-change aria-haspopup="dialog"
-                        onClick={() => setSheet((prev) => ({ kind: 'shop-prices', from: prev }))}>
+                        onClick={openShopPrices}>
                         {/* SAYS WHAT IT DOES (owner, 12/28/2026 "Build shopping"; the 12/5 ruling on the depth look). Same picker. */}
-                        {priceStore ? <>{priceStore.name}<Glyph name="caret" className="neu-caret" /></> : (
-                          <><span className="neu-pc-t"><b>Check a store near you</b><small>{STORE_CHECK_LINE}</small></span><Glyph name="chevron" size={12} /></>
-                        )}
+                        {priceStore ? <>{priceStore.name}<Glyph name="caret" className="neu-caret" /></> : storeCheckFace}
                       </button>
                     )
                     : neuMode ? null : <span>The list</span>}
@@ -27061,7 +27094,7 @@ export default function HostShellV2() {
                       {/* SAYS WHAT IT DOES (owner, 12/5/2026: asked where the store
                           check went; "Change" hid it). Typical prices: the
                           button names the check. A store picked: Change. */}
-                      {priceStore ? 'Change' : 'Check a store near you'}
+                      {priceStore ? 'Change' : STORE_CHECK_TITLE}
                     </button>
                   </div>
                 )}
@@ -27436,7 +27469,57 @@ export default function HostShellV2() {
                           patchEvent({ foodSkip: m }, name + ' is back in the total.');
                         };
                         const toggle = () => { if (Date.now() - swipedAt.current < 450) return; if (it.skipped) { restore(); return; } toggleGot(it, cost); };
-                        const swipeHere = rowSwipe && rowSwipe.id === it.id ? rowSwipe : null;
+                        // ── ONE SWIPE, ON THE ROW AND ON THE OPEN PANE (slice 4; owner 12/29/2026 "Swipe on panel too") ──
+                        // Right = bought, or Not bought on a bought line; left = Skip (a plan line) or Remove (her own).
+                        // Touch only (rowSwipe). In the pane a swipe that starts in a box or a sideways tray is theirs,
+                        // and touch-action keeps up-and-down as the pane's scroll.
+                        const swipeAt = (at) => (rowSwipe && rowSwipe.id === it.id && rowSwipe.at === at ? rowSwipe : null);
+                        const swipeOn = (at) => ({
+                          onPointerDown: (e) => {
+                            if (e.pointerType !== 'touch' || it.skipped) return;
+                            if (at === 'pane' && e.target.closest(OWN_GESTURE + ', .ni-tray, [data-buy-at], .fo-pane-bar, .ni-foot')) return;
+                            swipeRef.current = { id: it.id, at, x: e.clientX, y: e.clientY, dx: 0, dir: null, pointerType: e.pointerType };
+                          },
+                          onPointerMove: (e) => {
+                            const r = swipeRef.current;
+                            if (!r || r.id !== it.id || r.at !== at) return;
+                            const dx = e.clientX - r.x; const dy = e.clientY - r.y;
+                            const dir = r.dir || swipeIntent({ dx, dy, pointerType: e.pointerType });
+                            if (!dir) return;
+                            r.dir = dx > 0 ? 'right' : 'left'; r.dx = dx;
+                            setRowSwipe({ id: it.id, at, dx, dir: r.dir });
+                          },
+                          onPointerUp: () => {
+                            const r = swipeRef.current; swipeRef.current = null;
+                            if (!r || r.id !== it.id || r.at !== at || !r.dir) return;
+                            swipedAt.current = Date.now();
+                            setRowSwipe(null);
+                            const out = swipeOutcome({ dx: r.dx, pointerType: r.pointerType }, it, got);
+                            if (!out) return;
+                            // The pane's box is settled first, as its keys do (leave): a finger swipe does not leave a box by itself.
+                            if (at === 'pane') {
+                              const box = document.activeElement;
+                              const inBox = !!box && box.matches('.fo-pane .fo-paid');
+                              if (out === 'unbought') { clearTimeout(paidTimer.current); dropDraft.current = true; if (inBox) box.blur(); dropDraft.current = false; }
+                              else if (inBox) box.blur(); else commitPaid();
+                            }
+                            // Leaving the line from its own pane closes it, as the pane's Skip does.
+                            if (at === 'pane' && (out === 'skip' || out === 'remove')) setFoodTune(null);
+                            if (out === 'bought') patchEvent({ foodGot: { ...(event.foodGot || {}), [it.id]: true } }, name + ' bought');
+                            else if (out === 'unbought') toggleGot(it, cost);   // the same write as Uncheck
+                            else if (out === 'skip') patchEvent({ foodSkip: { ...(event.foodSkip || {}), [it.id]: true } }, shopTrim ? trimSkipNote(it, shopStoreTotals) : name + ' skipped and out of the total');
+                            else patchEvent({ foodAdd: (event.foodAdd || []).filter((a) => a.id !== it.id) }, name + ' removed');
+                          },
+                          onPointerCancel: () => { swipeRef.current = null; setRowSwipe(null); },
+                        });
+                        const swipeMark = (here) => {
+                          if (!here) return null;
+                          const lab = swipeLabel(here.dir, it, got);
+                          return <span className={'fswipe-l ' + lab.tone + ' ' + here.dir} aria-hidden="true">{lab.text}</span>;
+                        };
+                        const swipeHere = swipeAt('row');
+                        const paneSwipe = swipeAt('pane');
+                        const swipeLine = (at) => (!got && !it.skipped ? <p className="swipe-hint" data-swipe-hint={at}>{swipeHint(it)}</p> : null);
                         // Host-added lines carry a single committed cost (event.foodAdd's
                         // cost — never a range), so no invented spread. Blank/$0 at add
                         // time is an honest state, not a fake number: "bringing it" when
@@ -27501,6 +27584,7 @@ export default function HostShellV2() {
                         };
                         const commitPaid = () => {
                           clearTimeout(paidTimer.current);
+                          if (dropDraft.current) return true;
                           const read = typedMoney(tuneCost);
                           if (read === null) { putLineBack(it.id); toast(MONEY_HINT); return false; }
                           if (read === '') return true;
@@ -27618,38 +27702,8 @@ export default function HostShellV2() {
                               aria-current={inPane ? 'true' : undefined}
                               data-food-row={it.id} data-swipe={swipeHere ? swipeHere.dir : undefined}
                               style={{ animation: rowEnter(i), ...(swipeHere ? { '--sx': swipeHere.dx + 'px' } : null) }}
-                              // ── SWIPE AT THE STORE (slice 4, approved renders 12/4/2026) ──
-                              // Right = bought (Undo in the toast); left = Skip (a plan
-                              // line, amber) or Remove (her own line, red). Touch only
-                              // (rowSwipe): a trackpad's sideways scroll never swipes.
-                              onPointerDown={(e) => {
-                                if (e.pointerType !== 'touch' || it.skipped) return;
-                                swipeRef.current = { id: it.id, x: e.clientX, y: e.clientY, dx: 0, dir: null, pointerType: e.pointerType };
-                              }}
-                              onPointerMove={(e) => {
-                                const r = swipeRef.current;
-                                if (!r || r.id !== it.id) return;
-                                const dx = e.clientX - r.x; const dy = e.clientY - r.y;
-                                const dir = r.dir || swipeIntent({ dx, dy, pointerType: e.pointerType });
-                                if (!dir) return;
-                                r.dir = dx > 0 ? 'right' : 'left'; r.dx = dx;
-                                setRowSwipe({ id: it.id, dx, dir: r.dir });
-                              }}
-                              onPointerUp={() => {
-                                const r = swipeRef.current; swipeRef.current = null;
-                                if (!r || r.id !== it.id || !r.dir) return;
-                                swipedAt.current = Date.now();
-                                setRowSwipe(null);
-                                const out = swipeOutcome({ dx: r.dx, pointerType: r.pointerType }, it, got);
-                                if (out === 'bought') patchEvent({ foodGot: { ...(event.foodGot || {}), [it.id]: true } }, name + ' bought');
-                                else if (out === 'skip') patchEvent({ foodSkip: { ...(event.foodSkip || {}), [it.id]: true } }, shopTrim ? trimSkipNote(it, shopStoreTotals) : name + ' skipped and out of the total');
-                                else if (out === 'remove') patchEvent({ foodAdd: (event.foodAdd || []).filter((a) => a.id !== it.id) }, name + ' removed');
-                              }}
-                              onPointerCancel={() => { swipeRef.current = null; setRowSwipe(null); }}>
-                              {swipeHere ? (() => {
-                                const lab = swipeLabel(swipeHere.dir, it);
-                                return <span className={'fswipe-l ' + lab.tone + ' ' + swipeHere.dir} aria-hidden="true">{lab.text}</span>;
-                              })() : null}
+                              {...swipeOn('row')}>
+                              {swipeMark(swipeHere)}
                               {checkBtn}
                               <button type="button" className="f-body" aria-expanded={inPane ? 'true' : 'false'}
                                 aria-label={it.skipped ? 'Bring back ' + name : inPane ? 'Close ' + name : 'Open ' + name}
@@ -27852,10 +27906,15 @@ export default function HostShellV2() {
                                     <div className="prow">
                                       <div className="k">
                                         <div className="t">{shelf.product}</div>
-                                        <div className="m">{storeName} · the product that shelf price is for</div>
+                                        <div className="m" data-store-match>{storeFirstMatch(storeName)}</div>
                                       </div>
                                     </div>
                                   </div>
+                        );
+                        // What the picked store gave for this line, when no product row says it: a match, or nothing found.
+                        const storeNote = !priceStore || !priceIdx || !it.item || it.skipped || it.broughtByCommunity || L.layer === 'quote' || (shelf && shelf.product) ? null : (
+                          shelf ? <p className="v-meta" data-store-match>{storeFirstMatch(storeName)}</p>
+                            : priceIdx.asked.has(String(it.item).trim()) ? <p className="v-meta" data-store-nomatch>{storeNoMatch(storeName, it.locked != null)}</p> : null
                         );
                         const conflictEl = !(event.paidConflicts || {})[it.id] ? null : (
 <div className="plist" data-paid-conflict={it.id}>
@@ -27993,16 +28052,19 @@ export default function HostShellV2() {
                           ? <button type="button" className="mini" data-pane-act onClick={toggle}>Uncheck</button>
                           : <button type="button" className="cta" data-pane-act onClick={toggle}>Mark {name} bought</button>;
                         const openEl = neuMode ? null : (
-                          <div key={it.id} className={'fopen' + (got ? ' got' : '') + (inPane ? ' fo-pane' : '')} data-food-row={inPane ? undefined : it.id} data-food-open={it.id}
-                            role={inPane ? 'region' : undefined} aria-label={inPane ? name : undefined}>
+                          <div key={it.id} className={'fopen' + (got ? ' got' : '') + (inPane ? ' fo-pane' : '') + (inPane && paneSwipe ? ' swiping' : '')} data-food-row={inPane ? undefined : it.id} data-food-open={it.id}
+                            role={inPane ? 'region' : undefined} aria-label={inPane ? name : undefined}
+                            {...(inPane ? { ...swipeOn('pane'), style: paneSwipe ? { '--sx': paneSwipe.dx + 'px' } : undefined } : null)}>
                             {inPane ? (
-                              <div className="fo-bar fo-pane-bar">
+                              <><div className="fo-bar fo-pane-bar">
                                 <span className="fo-name">
                                   {name}
                                   {dietText ? <span className="tag plan">{dietText}</span> : null}
                                 </span>
                                 {paneAct}
+                                {swipeMark(paneSwipe)}
                               </div>
+                              {swipeLine('pane')}</>
                             ) : (
                             <div className="fo-bar">
                               {checkBtn}
@@ -28096,6 +28158,7 @@ export default function HostShellV2() {
                                     disagrees is said, never explained. */}
 {shelfRow}
                               </div>
+                              {storeNote}
                               {/* TWO PRICES, ONE ON EACH DEVICE (owner decision 7, 12/5/2026):
                                   the merge kept both and counts the estimate until she
                                   picks (lib/mergePlan resolvePaidConflict). */}
@@ -28187,6 +28250,8 @@ export default function HostShellV2() {
                           const leave = (fn) => () => { commitPaid(); fn(); setFoodTune(null); };
                           const closeIt = () => { commitPaid(); setFoodTune(null); };
                           const swapCount = it.swappedFrom ? 'swapped' : alts.length + (alts.length === 1 ? ' swap' : ' swaps');
+                          const priceNow = priceLine(it, { real, perUnit: (event.foodPerUnit || {})[it.id], paidAt: (event.foodPaidQty || {})[it.id] || null });
+                          const paidLine = priceNow && priceNow.src === 'paid' ? priceNow : null;
                           const pmX = hasAmount ? portionMeter(it, foodPlan.guests, { planned: (() => { try { return attendanceBand(event).planned; } catch { return 0; } })() }) : null;
                           const body = (
                             <>
@@ -28234,9 +28299,9 @@ export default function HostShellV2() {
                                 // ASSUMPTION: "found" = a per-unit price typed in the found form (kept as event.foodPerUnit) that still makes the counted total, to the cent;
                                 //   "typed" = a counted total with no such price (an end of the range); the per-unit price then reads "about". The total is kept in cents so the line's product is true.
                                 // ASSUMPTION: the amount and total at the moment of paying are kept (event.foodPaidQty) so a later amount change can be said; a receipt-paid line has none and says nothing.
-                                const pl = priceLine(it, { real, perUnit: (event.foodPerUnit || {})[it.id], paidAt: (event.foodPaidQty || {})[it.id] || null });
-                                if (!pl || (pl.src === 'estimate' && !foodPlan.hasRealCount)) return null;
-                                const target = (real ? 'paid-' : 'found-') + it.id;   // the one editable price figure: the per-unit price, or once paid the paid total
+                                const pl = priceNow;
+                                if (!pl || pl.src === 'paid' || (pl.src === 'estimate' && !foodPlan.hasRealCount)) return null;
+                                const target = 'found-' + it.id;   // the one editable price figure: the per-unit price
                                 const inner = (
                                   <>
                                     <span className="ni-price-line" data-ni-price-line>{pl.text}</span>
@@ -28297,6 +28362,7 @@ export default function HostShellV2() {
                               {quiet ? <p className="ni-quiet" data-ni-quiet>{quiet}</p> : null}
                               {productRow}
                               {(storeLeadsRow || shelfRow) ? <div className="plist">{storeLeadsRow}{shelfRow}</div> : null}
+                              {storeNote}
                               {where.length > 1 ? (
                                 <>
                                   <div className="ni-cap" id={'ni-at-' + it.id}>Buy it at</div>
@@ -28316,6 +28382,14 @@ export default function HostShellV2() {
                               {endsEl}
                               {conflictEl}
                               {paidEl}
+                              {/* ONCE PAID, THE BOX IS THE FIGURE (owner 12/29/2026 "Are these 2 the same?"): what the price line
+                                  still knows sits under it. */}
+                              {paidLine && (paidLine.note || paidLine.perText) ? (
+                                <div className="ni-price" data-ni-price data-ni-price-src="paid">
+                                  {paidLine.perText ? <p className="ni-price-note" data-ni-price-per>{paidLine.perText}</p> : null}
+                                  {paidLine.note ? <p className="ni-price-note" data-ni-price-note>{paidLine.note}</p> : null}
+                                </div>
+                              ) : null}
                               {/* A STORE'S OWN PRICE, LOOKED UP BY HER (owner 12/10, "can we pull prices from Total
                                   Wine?" — no public feed, and scraping is off the table). One link opens the store's own
                                   search for this item; the price she sees there, per unit, is typed back and the list
@@ -28346,6 +28420,11 @@ export default function HostShellV2() {
                                     patchEvent({ foodLocked: { ...(event.foodLocked || {}), [it.id]: n }, foodReal: { ...(event.foodReal || {}), [it.id]: false }, foodPaidFrom: paidFromTyped(event, it.id), foodPerUnit: { ...(event.foodPerUnit || {}), [it.id]: per } },
                                       name + ' — counted at ' + (Number.isInteger(n) ? fmt(n) : '$' + n.toFixed(2)) + ', the price you found.');
                                   }}>
+                                    {/* THE STORE CHECK FIRST (owner 12/29/2026): the list's own key, on a line still to buy with no store picked. */}
+                                    {!priceStore && it.item && !noKitchen && isStorePricesConfigured() ? (
+                                      <button type="button" className="mini neu-prices" data-price-check aria-haspopup="dialog"
+                                        onClick={() => { commitPaid(); openShopPrices(); }}>{storeCheckFace}</button>
+                                    ) : null}
                                     <span className="ni-cap">Check a price · opens their site</span>
                                     <span className="ni-found-stores" data-store-search>
                                       {links.map((l) => <a key={l.id} className="mini" data-retailer={l.id} href={l.url} target="_blank" rel="noopener noreferrer">{l.label}</a>)}
@@ -28418,11 +28497,14 @@ export default function HostShellV2() {
                             return (
                               <Fragment key={it.id}>
                                 {paneRow}
-                                <div className={'fopen fo-pane' + (got ? ' got' : '')} data-food-open={it.id} role="region" aria-label={name}>
+                                <div className={'fopen fo-pane' + (got ? ' got' : '') + (paneSwipe ? ' swiping' : '')} data-food-open={it.id} role="region" aria-label={name}
+                                  {...swipeOn('pane')} style={paneSwipe ? { '--sx': paneSwipe.dx + 'px' } : undefined}>
                                   <div className="fo-bar fo-pane-bar">
                                     <span className="fo-name">{name}</span>
                                     {paneAct}
+                                    {swipeMark(paneSwipe)}
                                   </div>
+                                  {swipeLine('pane')}
                                   <div className="ni">{body}</div>
                                   {foot}
                                 </div>
@@ -28527,6 +28609,8 @@ export default function HostShellV2() {
                               faster tapped directly). */}
                         </>
                       )}
+                      {(shopStore ? runLeft : activeAll.filter((it) => !(event.foodGot || {})[it.id])).length > 0
+                        && <p className="swipe-hint" data-swipe-hint="list">{swipeHint((shopStore ? runLeft : activeAll.filter((it) => !(event.foodGot || {})[it.id])).every((it) => it.added) ? { added: true } : null)}</p>}
                       {/* EVERY GROUP BOUGHT: the whole list is one line (owner,
                           render 8, 11/24/2026) until "Show the list". */}
                       {(() => {

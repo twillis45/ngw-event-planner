@@ -91,8 +91,8 @@ test('?neu=1: the list has one price control above the title, one store tray, an
   await expect(sheet.locator('.store-line, .store-menu')).toHaveCount(0);
   await expect(sheet.getByText(/I.m at /)).toHaveCount(0);
   // The one price control says what it does (owner, 12/28/2026 "Build shopping").
-  await expect(sheet.getByText('Check a store near you')).toHaveCount(1);
-  await expect(sheet.locator('[data-price-change]')).toContainText('Check a store near you');
+  await expect(sheet.getByText('See prices at a store near you')).toHaveCount(1);
+  await expect(sheet.locator('[data-price-change]')).toContainText('See prices at a store near you');
   const order = await sheet.evaluate(() => {
     const q = (s) => document.querySelector('.sheet[role="dialog"] ' + s);
     const before = (a, b) => !!(a && b && (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING));

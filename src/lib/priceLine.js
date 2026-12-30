@@ -41,8 +41,9 @@ export function priceLine(it, opts) {
     const at = o.paidAt && num(o.paidAt.total) === locked ? o.paidAt : null;
     const mismatch = !!(at && qty && num(at.qty) !== qty);
     const p = perOK && !mismatch ? locked / qty : null;
-    return { src: 'paid', total: locked, per: p, mismatch, note: mismatch ? 'The amount no longer matches what was paid.' : null,
-      text: usd(locked) + ' paid' + (p != null ? ' · about ' + per(p) + ' a ' + wu : '') };
+    const perText = p != null ? 'about ' + per(p) + ' a ' + wu : null;
+    return { src: 'paid', total: locked, per: p, perText, mismatch, note: mismatch ? 'The amount no longer matches what was paid.' : null,
+      text: usd(locked) + ' paid' + (perText ? ' · ' + perText : '') };
   }
   const typed = num(o.perUnit);
   const exact = perOK && holds(it, typed);
