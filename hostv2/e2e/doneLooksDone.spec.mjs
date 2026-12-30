@@ -120,7 +120,7 @@ for (const size of [PHONE, IPAD]) {
 test('NEW at 1194 and 390: the section count names its unit', async ({ page }) => {
   await boot(page, IPAD, { ...EV, id: 'dl-n-1' });
   const side = page.locator('[data-side-prog]');
-  await expect(side).toHaveText(/^Your plan · (All \d+ sections done|\d+ of \d+ sections done)$/);
+  await expect(side).toHaveText(/^(All \d+ sections done|\d+ of \d+ sections done)$/);
   await page.setViewportSize({ width: PHONE[0], height: PHONE[1] });
   await page.waitForTimeout(500);
   await page.locator('[data-shell-tabs]').getByRole('button', { name: 'Your plan', exact: true }).click();

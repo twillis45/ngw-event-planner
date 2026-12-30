@@ -59,7 +59,11 @@ describe('the two tap fixes', () => {
     const a = SHELL.indexOf('className="srail-t srail-prog" data-side-prog');
     const block = SHELL.slice(a, SHELL.indexOf('</button>', a));
     expect(block).toContain("onClick={() => goShellTab('plan')}");
-    expect(block).toContain("aria-label={deskSide ? 'Your plan · ' + shellHandledLine() : undefined}");
+    // owner 12/29/2026, "drop the heading": no words over the sidebar's tiles in the depth look; the group is named for a screen reader only
+    expect(block).not.toContain('aria-label');
+    expect(block).not.toContain('Sections');
+    expect(SHELL).toContain("aria-label={noHead ? 'Your plan' : undefined}");
+    expect(SHELL).toContain('<span className="srail-prog" hidden />');
     expect(block).not.toMatch(/aria-expanded|aria-controls|setHandledOpen/);
   });
 });

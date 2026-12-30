@@ -347,7 +347,7 @@ test('on a touch screen the lit key works by tap (no keyboard needed)', async ({
 
 // ── THE SIDEBAR: the board's caption, the four places, a rule, Your plan over the keys; every door still there ──
 for (const vp of [D, IL]) {
-  test('the sidebar at ' + vp.name + ' is the board’s: a caption, four places, a rule, "Your plan" over the keys, and every door kept', async ({ page }) => {
+  test('the sidebar at ' + vp.name + ' is the board’s: a caption, four places, a rule, no heading over the keys, and every door kept', async ({ page }) => {
     await boot(page, vp, ASK);
     const side = page.locator('.srail[data-shell-side]');
     const cap = page.locator('[data-shell-plan]');
@@ -379,17 +379,16 @@ for (const vp of [D, IL]) {
     await expect(page.locator('.sheet, [data-sheet], [role="dialog"]').first()).toBeVisible({ timeout: 8000 });
     await page.keyboard.press('Escape');
     await page.waitForTimeout(400);
-    // four places, 46px, the open one carved in; then a rule and "Your plan"
+    // four places, 46px, the open one carved in; then a rule and the keys, with no heading (owner 12/29/2026, "drop the heading")
     const places = page.locator('[data-shell-place]');
     expect(await places.count()).toBe(4);
     const lastPlace = await rect(places.nth(3));
     const keysG = page.locator('.srail-g:has(.srail-prog)');
-    expect(await css(keysG, 'borderTopWidth'), 'a rule above Your plan').toBe('1px');
-    const label = page.locator('.srail-prog');
-    await expect(label).toHaveText('Your plan');
-    expect(await css(label, 'fontSize')).toBe(px(TOK.type.note));
-    expect(Math.round((await rect(label)).h), 'the label is a door too (What’s counted), so 44px or more').toBeGreaterThanOrEqual(44);
-    expect((await rect(label)).y, 'below the places').toBeGreaterThan(lastPlace.bottom);
+    expect(await css(keysG, 'borderTopWidth'), 'a rule above the keys').toBe('1px');
+    expect((await rect(keysG)).y, 'below the places').toBeGreaterThan(lastPlace.bottom);
+    await expect(keysG, 'named for a screen reader').toHaveAttribute('aria-label', 'Your plan');
+    await expect(page.locator('[data-side-prog]')).toHaveCount(0);
+    await expect(keysG.locator('.srail-t:not(.srail-gt):visible'), 'no visible heading over the keys').toHaveCount(0);
     // Feeling stuck? stays, quiet, at the foot, and opens help
     const stuck = page.locator('[data-shell-row][aria-label="Feeling stuck?"]');
     await expect(stuck).toBeVisible();

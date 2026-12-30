@@ -4,6 +4,8 @@
 // own title stays in the page, clipped, for a screen reader. The ⋯ menu sits in that first plate's top right, inside it, never on its edge.
 // The rail is MEASURED at every size (the sidebar drawn on the page), not assumed. With a rail: exactly one visible screen name (no zero, no
 // two), no Back, no visible page title, the ⋯ at least 6px inside its plate. With no rail (the phone, the tall iPad): Back and the title stay.
+// YOUR PLAN (owner 12/29/2026): its name is its own title at the top of the column of keys (.yp-title), not a name on the first plate, and it is
+// not said again in the right panel.
 // SELF-PINNED (playwright.config.mjs). INVENTORY=1 prints the table and the problems and asserts nothing. Made-up plan (the Wanda sample).
 import { test, expect, settled, openSectionByName } from './fixtures.mjs';
 
@@ -32,6 +34,14 @@ const read = (page) => page.evaluate(() => {
     if (seen.some((s) => s.contains(el))) continue; seen.push(el); plates.push(Math.round(b.top)); plateBoxes.push({ l: b.left, t: b.top, r: b.right, b: b.bottom });
   }
   const names = [...document.querySelectorAll('[data-screen-name]')].filter(shown).map((e) => (e.innerText || '').trim().replace(/\s+/g, ' ').slice(0, 30));
+  // Your plan's own title is its screen name, on the side-rail plan board only, and only when a hit test finds it on top (it stays measurable behind a part page)
+  let planTitle = false;
+  for (const t of document.querySelectorAll('.stagewrap[data-shell="side"][data-rail="1"] .board[data-shell-view="plan"] .yp-title')) {
+    if (!shown(t)) continue; const b = t.getBoundingClientRect(); const hit = document.elementFromPoint(b.left + Math.min(b.width / 2, 20), b.top + b.height / 2);
+    if (hit && t.contains(hit)) { planTitle = true; names.push((t.innerText || '').trim().replace(/\s+/g, ' ').slice(0, 30)); }
+  }
+  // the right panel does not say it again (the repeat check below skips a page with no named plate)
+  const again = planTitle ? [...document.querySelectorAll('[data-dp-plate] *')].filter(shown).filter((e) => !e.children.length && /^your plan$/i.test((e.textContent || '').trim())).length : 0;
   const dots = [...document.querySelectorAll('.view > .ltrow :is(.ic, button)')].filter(shown).map((e) => { const r = e.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom }; });
   for (const h of document.querySelectorAll('[data-sn-host]')) { const b = h.getBoundingClientRect(); plateBoxes.push({ l: b.left, t: b.top, r: b.right, b: b.bottom }); }
   // the name once: no other visible text in the first plate's heading area is the name again, or starts "name ·"
@@ -50,7 +60,7 @@ const read = (page) => page.evaluate(() => {
       above.push(t.slice(0, 40) + ' @' + Math.round(r.top));
     }
   }
-  return { above, dupes, backs, titles, sheetTitles, names, dots, plateBoxes, plates, rail: rb && rb.width ? Math.round(rb.top) : null };
+  return { again, above, dupes, backs, titles, sheetTitles, names, dots, plateBoxes, plates, rail: rb && rb.width ? Math.round(rb.top) : null };
 });
 const boot = async (page, w, h) => {
   await page.setViewportSize({ width: w, height: h });
@@ -106,6 +116,7 @@ for (const [w, h] of SIZES)
         if (m.titles.length) bad.push(`${s[0]}: page title visible over the plates ${JSON.stringify(m.titles)}`);
         if (seen.length === 0) bad.push(`${s[0]}: NO screen name visible`);
         if (m.dupes.length) bad.push(`${s[0]}: the name is said twice in the first plate ${JSON.stringify(m.dupes)}`);
+        if (m.again) bad.push(`${s[0]}: "Your plan" said again in the right panel`);
         if (seen.length > 1) bad.push(`${s[0]}: screen name twice ${JSON.stringify(seen)}`);
         for (const d of m.dots) {
           const p = m.plateBoxes.find((q) => d.l >= q.l - 1 && d.r <= q.r + 1 && d.t >= q.t - 1 && d.b <= q.b + 1);

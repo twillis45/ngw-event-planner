@@ -14345,17 +14345,20 @@ export default function HostShellV2() {
             const present = new Set(railTiles ? [...shellLooseParts().map(shellLooseState), ...shellDoors().flatMap((g) => g.rows).map((r) => shellRowState(r.k))].filter(Boolean) : []);
             if (railTiles && PLAN_NEXT_MARK && railNextK) present.add('next');
             if (railTiles && sheet && (dateHere && shellLooseParts().some((p) => p.id === 'datetime' || p.id === 'date') || shellDoors().some((g) => g.rows.some((r) => (sheet.kind === 'bringing' || sheet.kind === 'foodplan' ? 'food' : sheet.kind) === r.k)))) present.add('here');
-            return shellDoors().map((g, gi) => (
+            return shellDoors().map((g, gi) => { const noHead = railTiles && gi === 0 && !quietPane; return (
               (railTiles && gi > 0) ? null : (
-              <div className="srail-g" key={g.title}>
+              <div className="srail-g" key={g.title} role={noHead ? 'group' : undefined} aria-label={noHead ? 'Your plan' : undefined}>
               {/* The new shell's first group is the plan's parts, headed by the
                   one progress line. It goes to Your plan like every other entry
                   (owner 12/17/2026); What's counted opens from the lines on the board. */}
-              {shellOn && gi === 0 && shellRibbon && !dayHero && !isPast ? (
+              {noHead ? (
+                /* NO HEADING OVER THE TILES in the depth look (owner 12/29/2026, "drop the heading"). This unseen mark keeps the group the plan's: the
+                   sidebar's styles read it (.srail-g:has(.srail-prog)). */
+                <span className="srail-prog" hidden />
+              ) : shellOn && gi === 0 && shellRibbon && !dayHero && !isPast ? (
                 <button type="button" className="srail-t srail-prog" data-side-prog
-                  aria-label={deskSide ? 'Your plan · ' + shellHandledLine() : undefined}
                   onClick={() => goShellTab('plan')}>
-                  {quietPane ? <><span>Plan parts</span>{partsStands && <span className="srail-n">{planPartsCount(shellRibbon)}</span>}<Glyph name="chevron" size={12} /></> : deskSide ? 'Your plan' : 'Your plan · ' + shellHandledLine()}
+                  {quietPane ? <><span>Plan parts</span>{partsStands && <span className="srail-n">{planPartsCount(shellRibbon)}</span>}<Glyph name="chevron" size={12} /></> : shellHandledLine()}
                 </button>
               ) : <div className="shelf-label srail-t">{g.title}</div>}
               {/* The sidebar's foot carries SIDEBAR_DOORS, so no row here says them again (owner 12/28/2026, "remove the repeats"). */}
@@ -14376,7 +14379,7 @@ export default function HostShellV2() {
                 </div>
               )}
             </div>
-            )));
+            )); });
           })()}
           {/* ── THE REST OF THE MENU, FOLDED IN (host, 2026-08-21) ───────────
               With the rail up, the top menu had become a sheet of duplicates:
@@ -14839,7 +14842,7 @@ export default function HostShellV2() {
                   ...loose.map((p) => ({ k: 'part:' + p.id, label: partTitle(event, p.id), sub: '', state: shellLooseState(p), page: p.id === 'datetime' || p.id === 'date' ? 'date' : null, open: () => openPart(p) })),
                   ...planGroups(groups).flatMap((g) => g.rows)
                     .map((r) => ({ k: r.k, label: r.label, sub: r.k === PASS_DOOR ? passNote() : r.sub, state: r.k === PASS_DOOR ? null : shellRowState(r.k), page: SECTION_PAGE[r.k] || null, open: () => goToSection(r.k) })),
-                ].filter((x) => !(deskSel && SIDEBAR_DOORS.includes(x.k))) : [];
+                ].filter((x) => !(deskSel && SIDEBAR_DOORS.includes(x.k)) && !(shellTabs && x.k === 'settings')) : [];
                 // THE NEXT STEP DECIDES (owner 12/15/2026): the tile that is next is the one the hero's ask lands on (src/planDoors.js heroDoorId); an ask
                 // that lands on no tile marks none.
                 const heroK = heroTileK(deskKeys.map((x) => x.k));
@@ -14898,7 +14901,7 @@ export default function HostShellV2() {
                 return (
                   <div className="yp" data-your-plan onKeyDown={(e) => { if (e.key === 'Escape' && deskMore && !deskSel) { setDeskMore(false); setTimeout(() => { try { const b = document.querySelector('[data-yp-more]'); if (b) focusKeepScroll(b); } catch { /* courtesy */ } }, 0); } }}>
                     <div className="yp-head" data-yp-head>
-                      <h2 className="yp-title">Your plan</h2>
+                      {deskSide ? <h1 className="yp-title">Your plan</h1> : <h2 className="yp-title">Your plan</h2>}
                       <p className="yp-sub">{[String(event.name || '').trim(), when].filter(Boolean).join(' · ')}</p>
                       {neuMode && askMode && queue[0] && !heroK && <p className="yp-sub" data-yp-nonext>Next up isn’t one of these sections.</p>}
                       {showProg && (
@@ -14915,7 +14918,7 @@ export default function HostShellV2() {
                     {neuMode && roundTwoNoteOpen(event) && (
                       <NeuRoundTwoNote lesson={roundTwoOf(event).lesson} onPutAway={() => patchEvent({ roundTwo: { ...roundTwoOf(event), lessonSeen: true } })} />
                     )}
-                    {planDoorGroups({ groups, loose, labelOf: (id) => partTitle(event, id), keyLabelOf: (id) => partTitle(event, id), collapseExtras: !deskSel, extrasOpen: deskMore, besideSidebar: deskSel }).map((dg) => {
+                    {planDoorGroups({ groups, loose, labelOf: (id) => partTitle(event, id), keyLabelOf: (id) => partTitle(event, id), collapseExtras: !deskSel, extrasOpen: deskMore, besideSidebar: deskSel, headerSettings: shellTabs }).map((dg) => {
                       const moreOpen = deskMore;
                       // THE ONE LIST (src/planDoors.js): the order, the headings and the one-word keys are decided there, and the rail's tiles read the same list.
                       // FEELING STUCK? rides right after Ask (12/1/2026): the phone's four tabs had no other way in.
@@ -14934,9 +14937,8 @@ export default function HostShellV2() {
                               if (d.kind === 'part') { const p = d.part; return (
                                 <button key={'part-' + p.id} type="button" className="yp-row" data-yp-part={p.id} data-yp-next={heroK === 'part:' + p.id ? '' : undefined} data-yp-open={deskSel && deskK === 'part:' + p.id ? '' : undefined} data-yp-sel={selK === 'part:' + p.id ? '' : undefined} aria-current={selK === 'part:' + p.id ? 'true' : undefined} aria-pressed={deskSel ? deskK === 'part:' + p.id : undefined} onClick={deskTap('part:' + p.id, () => openPart(p))}>
                                   {sectionIcon(p.id === 'datetime' || p.id === 'date' ? 'calendar' : 'tasks')}
-                                  <span className="yp-name">{partTitle(event, p.id)}</span><span className="neu-yp-key" aria-hidden="true">{d.key}</span>
+                                  <span className="yp-name">{partTitle(event, p.id)}{when && (p.id === 'datetime' || p.id === 'date') ? <small>{when}</small> : null}</span><span className="neu-yp-key" aria-hidden="true">{d.key}</span>
                                   {PLAN_NEXT_MARK && heroK === 'part:' + p.id && <span className="yp-nx" data-yp-nx>Next</span>}
-                                  <span className="yp-name">{d.label}</span>
                                   {st(shellLooseState(p))}
                                   <Glyph name="chevron" size={12} className="chev" />
                                 </button>
