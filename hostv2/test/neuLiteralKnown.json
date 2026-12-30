@@ -1226,7 +1226,6 @@
   "neu-hiring.css | [data-neu][data-neu] .neu-hr-well | padding | 10px",
   "neu-hiring.css | [data-neu][data-neu] .neu-hr-well | padding | 12px",
   "neu-hiring.css | [data-neu][data-neu] .neu-sp-val | font-size | 13px",
-  "neu-hiring.css | [data-neu][data-neu] p.done[data-done] | gap | 8px",
   "neu-incident.css | [data-neu] .neu-ip | border-radius | 26px",
   "neu-incident.css | [data-neu] .neu-ip | padding | 16px",
   "neu-incident.css | [data-neu] .neu-ip | padding | 18px",

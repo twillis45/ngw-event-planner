@@ -23,7 +23,7 @@ const day = (iso) => { try { return new Date(String(iso).slice(0, 10) + 'T12:00:
 export const GUESTS_PART = {
   key: 'guests',
   steps: [
-    { k: 'answers', label: 'Your answers', now: (s) => s.qs.length > 0, value: (s) => (s.qs.length ? s.qs.length + ' to answer' : '') },
+    { k: 'answers', label: 'Your answers', now: (s) => s.qs.length > 0, value: (s) => ((s.open || s.qs).length ? (s.open || s.qs).length + ' to answer' : ''), done: (s) => !(s.open || s.qs).length },   // a question left for later is still to answer (12/30/2026)
     { k: 'names', label: 'Names', now: (s) => s.byName && !s.named, value: (s) => (!s.byName ? 'Count only' : s.named ? s.named + ' named' : 'None yet') },
     // Current until it is out, and again while guests added since haven't had it
     // (lib/guestRows lateInvite reads the same list; F-10, 12/3/2026).
@@ -70,10 +70,20 @@ GUESTS_PART.questions = [
   { k: 'replyBy', ask: (ev) => !String(ev.rsvpDeadline || '').trim() && !replyByTooClose(ev) },
 ];
 
-/** The questions still to ask, in the prototype's order. An answer is a saved field. */
-export function guestQuestions(ev) {
+// DECIDE LATER (owner 12/30/2026: the page never holds her). `guestAsksLater` names the questions she left: they are not asked on the
+// page, nothing is saved as their answer, and they stay open (counted, and asked again under "Your answers").
+export const asksLater = (ev) => (ev && Array.isArray(ev.guestAsksLater) ? ev.guestAsksLater : []);
+/** Every question with no answer yet, the ones left for later too. */
+export function guestOpenQuestions(ev) {
   return partQuestions(GUESTS_PART, ev);
 }
+/** The questions the page asks now, in the prototype's order. An answer is a saved field. */
+export function guestQuestions(ev) {
+  const later = asksLater(ev);
+  return guestOpenQuestions(ev).filter((k) => !later.includes(k));
+}
+/** Every question this plan can hold an answer to, in order: what "Your answers" lists. */
+export const guestAnswerKeys = (ev) => GUESTS_PART.questions.map((q) => q.k).filter((k) => k !== 'kidsCount' || (ev.guestMode === 'count' && ev.kidsPolicy === 'kids_welcome'));
 
 // The count is the plan's own number (guestCountFor, the canonical reader); with
 // none the clause is left out (the approved render read "about —", 11/27/2026).
@@ -86,7 +96,8 @@ const ANSWER = {
   replyBy: (ev) => (String(ev.rsvpDeadline || '').trim() ? 'replies by ' + new Date(String(ev.rsvpDeadline).slice(0, 10) + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : 'no reply-by date'),
 };
 /** The answers in one line. `skip` names the ones said somewhere else on the screen (the tablet's head says the reply-by day), so no fact is printed twice. */
-export const answersLine = (ev, skip = []) => Object.keys(ANSWER).filter((k) => !skip.includes(k)).map((k) => ANSWER[k](ev)).filter(Boolean).join(' · ');
+// An open question is never worded as an answer.
+export const answersLine = (ev, skip = []) => Object.keys(ANSWER).filter((k) => !skip.includes(k) && !guestOpenQuestions(ev).includes(k)).map((k) => ANSWER[k](ev)).filter(Boolean).join(' · ');
 
 /**
  * The plan as the path reads it. `now` is the phone's clock: the reply-by date
@@ -148,6 +159,7 @@ export function guestPathState(ev, { now = new Date(), waiting = 0 } = {}) {
     // A trip for two invites no one and counts no replies: Your invite, Replies and The count are not its steps (lib/tripCopy).
     pair: tripKind(ev) === 'pair',
     qs: guestQuestions(ev),
+    open: guestOpenQuestions(ev),
     // Names stay on the page once there are any, even after the count is locked
     // (locking writes guestMode 'count', as hostv2's lock does).
     byName: ev.guestMode !== 'count' || named > 0,

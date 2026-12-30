@@ -91,7 +91,7 @@ function KeyLine({ hasFind }) {
 
 export default function NeuGuestsPair({ p }) {
   const { ev, save, counts, of, named, replyKey, setReplyKey, toNudge, listEl, detailEl, onNudge, nudgeLabel, keyAction, chrome, status, sheetsEl, barEl, selecting, onDone,
-    onInvite, inviteVal, openAnswers, answersLine, hasFind, ask } = p;
+    onInvite, inviteVal, openAnswers, answersLine, answersVal, hasFind, ask } = p;
   // THE PAGE'S ONE ACTION IS IN THE TOP BAR (UX_13 §2), where the iPad puts it; selecting, a plain Done takes its place. The same `.action` the kit's tablet bar uses, so it sits where it did.
   // A "which one replied?" question holds the right plate, and the page's action steps aside while it is up (owner 12/26/2026).
   const act = selecting || (ask && !detailEl) ? null : toNudge && nudgeLabel ? { label: nudgeLabel, go: onNudge, attr: 'data-gp-nudge' } : keyAction ? { label: keyAction.label, go: keyAction.go, attr: 'data-gp-key' } : null;
@@ -112,7 +112,7 @@ export default function NeuGuestsPair({ p }) {
               <>
                 <h2 className="neu-bx-ask">Updates and questions</h2>
                 <div className="neu-gp-updates" data-gp-updates><UpdatesPage key={ev.id} ev={ev} save={save} nav={null} status={null} /></div>
-                <GuestPathRows onInvite={onInvite} inviteVal={inviteVal} openAnswers={openAnswers} answersLine={answersLine} />
+                <GuestPathRows onInvite={onInvite} inviteVal={inviteVal} openAnswers={openAnswers} answersLine={answersLine} answersVal={answersVal} />
               </>
             )}
           </div>

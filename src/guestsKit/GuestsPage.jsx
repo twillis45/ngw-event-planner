@@ -15,7 +15,7 @@ import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { typingIn } from './layout.js';
 import { escapeBelongsToField } from './escapeOwner.js';
 import { plusOneCount } from '@app/lib/plusOneCount';
-import { countEdit, modeEdit, addNamesEdit, nameLines, rsvpEdit, removeGuestEdit, plusOneEdit, kidsEdit, replyByEdit, replyByProblem, clearReplyByEdit, guestFieldEdit, mealEdit, listToggleEdit, kidsAddedLine, toldEdit, MEAL_PICKS, guestListCsv, replyAlertsEdit, kidsCountEdit, sameGuestEdit, whichRepliedAsk, repliedAsEdit, guestLine, addPreview, contactFields } from '@app/lib/guestEdits';
+import { countEdit, modeEdit, addNamesEdit, nameLines, rsvpEdit, removeGuestEdit, plusOneEdit, kidsEdit, replyByEdit, replyByProblem, replyByBounds, askLaterEdit, clearReplyByEdit, guestFieldEdit, mealEdit, listToggleEdit, kidsAddedLine, toldEdit, MEAL_PICKS, guestListCsv, replyAlertsEdit, kidsCountEdit, sameGuestEdit, whichRepliedAsk, repliedAsEdit, guestLine, addPreview, contactFields } from '@app/lib/guestEdits';
 import { formatPhoneUS, cleanEmail, phoneProblem, emailProblem } from '@app/lib/contactFormat';
 import { guestMeal } from '@app/lib/guestMeal';
 import { guestToldMap, isTold } from '@app/lib/guestTold';
@@ -53,7 +53,8 @@ import { useGuestQuestions } from '@app/lib/guestUpdatesKit';
 import { getLastSyncTime } from '@app/lib/api/syncState';
 import { readOpenGroup, writeOpenGroup } from './viewMemory.js';
 import { questionsWaitingLine } from '@app/lib/guestInbox';
-import { guestPath, guestQuestions, answersLine, guestPathState } from '@app/lib/guestPath';
+import { guestPath, guestQuestions, guestAnswerKeys, answersLine, guestPathState } from '@app/lib/guestPath';
+import { growToLines } from '../../hostv2/src/growToLines.js';
 import { useKitHost } from './kitHost.js';
 import { guestsHeadline } from '@app/lib/sectionHeadlines';
 import { sliceExtents } from '@app/lib/sliceFloor';
@@ -196,7 +197,7 @@ function ReplyByCard({ ev, save }) {
             waits for a tap on "Use <date>" (owner, 11/25/2026: the date kept
             coming back after Undo). */}
         <label className="row">Pick another date
-          <input type="date" className="datein" aria-label="Reply-by date" value={picked} onChange={(e) => setPicked(e.target.value)} />
+          <input type="date" className="datein" aria-label="Reply-by date" {...replyByBounds(ev)} value={picked} onChange={(e) => setPicked(e.target.value)} />
         </label>
         {picked && !problem && (
           <button className="row gk-go" onClick={() => save(replyByEdit(picked))}><span className="nm">Use {longDay(picked)}</span>{chev}</button>
@@ -217,7 +218,7 @@ function AnswersSheet({ ev, save, onDone }) {
     <Sheet label="Your answers" onDone={onDone}>
       <div className="grabber" aria-hidden="true" />
       <div className="sheethead"><h2>Your answers</h2><button className="link" onClick={onDone}>Done</button></div>
-      {['count', 'mode', 'plus', 'kids', 'replyBy'].map((k) => (
+      {guestAnswerKeys(ev).map((k) => (
         <div key={k} className="gk-card" data-answer={k}>
           <QuestionCard k={k} ev={ev} count={count} setCount={setCount} save={save} />
           {k === 'count' && Number(ev.guestEstimate) !== count && <button className="link" onClick={() => save(countEdit(ev, count))}>Plan for {count}</button>}
@@ -833,6 +834,7 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
   // step is always the button. LOCK THE COUNT stays the button after the reply-by
   // date, and nowhere else (owner, 11/25/2026).
   const path = guestPath(ps, 'Plan for ' + count);
+  const answersVal = (path.steps.find((x) => x.k === 'answers') || {}).val || '';   // "N to answer", the ones left for later too
   const focusAdd = () => { const f = document.getElementById('addname'); if (f) f.focus(); };
   const GO = {
     plan: () => save(countEdit(ev, count)),
@@ -916,7 +918,7 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
   const addBox = (<>
     <label className="lbl" htmlFor="addname">{addMany ? 'One guest per line: name, then email or phone' : 'Add a guest'}</label>
     <div className="addrow">
-      <textarea className="gk-field" id="addname" rows={addMany ? 4 : 1} placeholder="For example: Jamie Lee" value={text} onChange={(e) => setText(e.target.value)} />
+      <textarea className="gk-field" id="addname" ref={(el) => growToLines(el)} rows={addMany ? 4 : 1} placeholder="For example: Jamie Lee" value={text} onChange={(e) => setText(e.target.value)} />
       {text.trim() && !addMany && <button className="link" onClick={add}>Add</button>}
     </div>
     {!addMany && (
@@ -967,7 +969,7 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
   const neuBundle = NeuBody ? { ask: askAside ? null : ask, find, setFind, replyKey: replyOn, setReplyKey, helpMap, helpOn, setHelpOn, row, selecting, selectAllEl,   // `row` is the list's own row (GuestRow, with its swipe): the depth look draws it under a reply filter, so there is one row
     inPair: pairShows, ev, save, ps, steps: path.steps, qs, count, setCount, planned, named, guests, counts, byName, trackReplies, openGuest,
     text, setText, add: () => { const ed = addNamesEdit(ev, addLines, { splitCouples: true }); if (!ed) return; const split = addLines.some((l) => detectCoupleNames(guestLine(l).name)); if (save(ed)) { setText(''); setContact(''); setCouple(split ? { lines: addLines, before: guests } : null); } },
-    couple, coupleName: couple ? ((couple.lines || []).map((l) => guestLine(l).name).find((n) => detectCoupleNames(n)) || '') : '', preview: addPreviewNow, keepAsWritten, hint: couplesHint(ev), answersLine: answersLine(ev), openAnswers: () => setAnswers(true), onUpdates, waiting, change, onInvite, late: lateOut, onInviteLate, replyByDay, openLock: () => setSheet('lock'), inviteVal: ((path.steps.find((x) => x.k === 'invite') || {}).val) || '',
+    couple, coupleName: couple ? ((couple.lines || []).map((l) => guestLine(l).name).find((n) => detectCoupleNames(n)) || '') : '', preview: addPreviewNow, keepAsWritten, hint: couplesHint(ev), answersLine: answersLine(ev), answersVal, openAnswers: () => setAnswers(true), onUpdates, waiting, change, onInvite, late: lateOut, onInviteLate, replyByDay, openLock: () => setSheet('lock'), inviteVal: ((path.steps.find((x) => x.k === 'invite') || {}).val) || '',
     canAdd: byName && !locked,
   } : null;
   // The sheets the + and ⋯ keys open. Their own element, so the pair look (whose Replies plate shows a summary, not the list) still
@@ -1032,7 +1034,8 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
       {!pairShows && !selecting && status}
       {!NeuBody && !askAside && ask && askCard}
       {NeuBody && <NeuBody p={neuBundle} />}
-      {!NeuBody && qs.length > 0 && <div className="gk-card" data-question={qs[0]}><QuestionCard k={qs[0]} ev={ev} count={count} setCount={setCount} save={save} /></div>}
+      {!NeuBody && qs.length > 0 && <div className="gk-card" data-question={qs[0]}><QuestionCard k={qs[0]} ev={ev} count={count} setCount={setCount} save={save} />
+        <p className="fine"><button className="link" data-decide-later onClick={() => save(askLaterEdit(ev, qs[0]))}>Decide later</button></p></div>}
 
       {answers && <AnswersSheet ev={ev} save={save} onDone={() => setAnswers(false)} />}
       {!NeuBody && named > 0 && byName && !qs.length && trackReplies && <Headcount counts={counts} of={locked || planned} guests={ev.guests} />}
@@ -1134,7 +1137,7 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
         keyAction: action && ['invite', 'lock', 'reach'].includes(path.action.kind) && action.go ? { label: action.label, go: action.go } : null,
         opened: opened ? { id: opened.id, name: opened.name } : null,
         // The right plate's own rows and its keyboard line (the pair draws them; nothing here is counted twice): Your invite and Your answers, and whether Find exists to be told of.
-        onInvite, inviteVal: ((path.steps.find((x) => x.k === 'invite') || {}).val) || '', openAnswers: () => setAnswers(true), answersLine: answersLine(ev, replyByDay ? ['replyBy'] : []),
+        onInvite, inviteVal: ((path.steps.find((x) => x.k === 'invite') || {}).val) || '', openAnswers: () => setAnswers(true), answersLine: answersLine(ev, replyByDay ? ['replyBy'] : []), answersVal,
         late: lateOut, replyByDay, hasFind: named >= FIND_FROM, onDone: endSelect,
         detailEl: opened ? <GuestStage ids={shown.map((x) => x.id)} g={opened} onGo={setOpen}><h2 className="dhead" data-sib-heading>{opened.name}</h2><GuestDetail key={opened.id} ev={ev} g={opened} i={indexOf(opened)} save={save} onDone={() => setOpen(null)} keys onNudge={nudgeOne} neu={neuGuestOn(host)} /></GuestStage> : null,
         closeGuest: () => setOpen(null), sheetsEl,

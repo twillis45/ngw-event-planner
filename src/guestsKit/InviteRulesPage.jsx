@@ -6,7 +6,7 @@
 // replyByProblem). This page has no lit button: a tap picks.
 import { useState } from 'react';
 import { INVITE_RULES, ruleAnswer, ruleChoices } from '@app/lib/inviteRules';
-import { replyByEdit, clearReplyByEdit, replyByProblem, giftDetailEdit, GIFT_DETAIL } from '@app/lib/guestEdits';
+import { replyByEdit, clearReplyByEdit, replyByProblem, replyByBounds, giftDetailEdit, GIFT_DETAIL } from '@app/lib/guestEdits';
 import Sheet from './Sheet.jsx';
 
 const chev = <svg className="gk-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>;
@@ -67,7 +67,7 @@ export default function InviteRulesPage({ ev, save, nav, status }) {
     {rule && rule.key === 'reply' && (
       <Picker label="Replies by" onDone={close}>
         <div className="addrow" data-reply-by>
-          <input className="gk-field" type="date" aria-label="Replies by" value={replyBy} max={String(ev.date || '').slice(0, 10) || undefined}
+          <input className="gk-field" type="date" aria-label="Replies by" value={replyBy} {...replyByBounds(ev)}
             onChange={(e) => pickReplyBy(e.target.value)} />
           {replyBy && <button className="link" data-reply-by-clear onClick={() => { setProblem(''); save(clearReplyByEdit()); }}>Take it off</button>}
         </div>

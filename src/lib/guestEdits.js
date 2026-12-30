@@ -1,4 +1,7 @@
 import { guestCountFor } from './guestCountFor';
+import { asksLater } from './guestPath';
+import { localISO } from './dates';
+import { addDaysISO } from './dateChips';
 // ─── GUEST EDITS — built once, saved by both host shells (11/25/2026) ────────
 // hostv4's Guests page changes a plan exactly the way hostv2's does, so each
 // change is built here and saved by the shell (patchEvent in hostv2). Each builder is pure: it returns
@@ -222,11 +225,24 @@ export function clearReplyByEdit() {
  * local YYYY-MM-DD; ISO dates compare as strings.
  */
 export function replyByProblem(event, iso, today) {
-  const t = today || (() => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); })();
+  const t = today || localISO(new Date());
   if (!iso || iso <= t) return 'That date has already passed. Pick one after today.';
   const party = String((event && event.date) || '').slice(0, 10);
   if (party && iso >= party) return 'Replies need to be in before the party. Pick an earlier date.';
   return null;
+}
+
+/** The date field's `min` and `max`: the days replyByProblem accepts, so a picker can't offer another. None when no day works. */
+export function replyByBounds(event, today) {
+  const min = addDaysISO(today || localISO(new Date()), 1);
+  const party = String((event && event.date) || '').slice(0, 10);
+  const max = party ? addDaysISO(party, -1) : undefined;
+  return max && max < min ? {} : { min, max };
+}
+
+/** Leave a setup question for later: nothing is answered, the page stops asking it (lib/guestPath). No saved line: nothing to undo. */
+export function askLaterEdit(event, k) {
+  return { patch: { guestAsksLater: [...new Set([...asksLater(event), k])] }, msg: null };
 }
 
 /** Ask yeses for a mailing address (for thank-yous). */

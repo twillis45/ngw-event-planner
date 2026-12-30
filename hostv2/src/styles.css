@@ -207,10 +207,20 @@ button{font-family:inherit}
 @media(max-width:1279px), (max-height:699px){ .stagewrap{height:100dvh} }
 
 /* THE KEYBOARD (owner 12/25/2026; src/keyboardSight.js). While a text field is being typed in and the visible area has shrunk:
-   the stage stops above a keyboard that lies over the page (--kb-cover, iOS; unset where the layout itself shrinks), and the two
+   the stage stops above a keyboard that lies over the page (--kb-foot, iOS; unset where the layout itself shrinks), and the two
    bottom bars step aside so they cannot sit on the field or its suggestions. */
-html[data-kb] .stagewrap:not(#_){ height:calc(100dvh - var(--kb-cover, 0px)); contain:layout; }  /* :not(#_) outranks the per-screen stage rules; contain: a full-screen layer (position:fixed) inside the stage stops at the stage's foot too, not the page's */
+html[data-kb] .stagewrap:not(#_){ height:var(--kb-foot, 100dvh); contain:layout; }  /* :not(#_) outranks the per-screen stage rules; contain: a full-screen layer (position:fixed) inside the stage stops at the stage's foot too, not the page's */
 html[data-kb] .dock, html[data-kb] .next-bar{ visibility:hidden; }   /* the new shell's tab bar: neu-dock.css, the same state */
+/* The saved line pinned at the top of Guests (kit.css) lets go too: under a short screen it lay over the box being typed in. */
+html[data-kb] [data-neu] .gk [data-guests] > [data-done]{ position:static; }
+/* A FIELD IN A FIXED-HEIGHT PANEL (the two-plate screens, .neu-bx; owner 12/30/2026, the iPad's add box cut at its panel's foot): with the
+   keyboard up the plates give up their fixed height and the page is the one scroller, as the item sheet takes the whole visible height.
+   A browser without :has() keeps the fixed panels. */
+html[data-kb] [data-neu][data-neu][data-neu][data-neu] .view:has(.neu-bx :focus){ overflow-y:auto; }
+html[data-kb] [data-neu][data-neu][data-neu][data-neu] .view:has(.neu-bx :focus) :has(.neu-bx),
+html[data-kb] [data-neu][data-neu][data-neu][data-neu] .view:has(.neu-bx :focus) .neu-bx,
+html[data-kb] [data-neu][data-neu][data-neu][data-neu] .view:has(.neu-bx :focus) .neu-bxp,
+html[data-kb] [data-neu][data-neu][data-neu][data-neu] .view:has(.neu-bx :focus) .neu-bxp > *{ flex:0 0 auto; height:auto; min-height:auto; overflow:visible; grid-template-rows:auto; }
 /* The search panel is sized in vh, which a keyboard lying over the page does not shrink: it stays inside the shortened stage. */
 html[data-kb] .palette-scrim .palette{ max-height:100%; }
 /* An address lookup's answers take a whole line between the field and its Save key. */
