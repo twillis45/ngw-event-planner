@@ -10,6 +10,7 @@
 //     (the day after). A suggestion is never a send; each leaves once done;
 //   · the steps with no date, by name, not just a count.
 // Made-up plan; dates are local, like the rest of planCalendar.
+import { recordHandoff } from '../sendLedger';
 import { calendarItems, calendarIcs } from '../planCalendar';
 import { rsvpDeadlineFor } from '../dates';
 import { resolveRoute } from '../routeResolver';
@@ -63,7 +64,7 @@ test('suggested sends sit on their dates, and none of them sends anything', () =
 test('each suggestion leaves once it is done', () => {
   const allIn = { ...EV, guests: EV.guests.map((g) => ({ ...g, rsvp: g.rsvp || 'Yes' })) };
   expect(of(allIn, 'send').map((s) => s.label)).not.toContain('Send: nudge the 2 who haven’t replied');
-  const briefed = { ...EV, sendLedger: { 'The guest brief': { status: 'sent', at: '2026-12-15T12:00:00Z' } } };
+  const briefed = { ...EV, sendLedger: recordHandoff({}, 'The guest brief', 'sms', '2026-12-15T12:00:00Z') };
   expect(of(briefed, 'send').map((s) => s.label)).not.toContain('Send: the day’s details');
   const thanked = { ...EV, guests: EV.guests.map((g) => (g.rsvp === 'Yes' ? { ...g, thankYouSent: true } : g)) };
   expect(of(thanked, 'send').map((s) => s.label)).not.toContain('Send: thank-yous');

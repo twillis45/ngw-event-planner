@@ -1,5 +1,5 @@
 // ONE WORD: LATE (owner 12/15/2026: "N late" is the app's one word; "Overdue" and "Past due" were missed, owner report 12/29/2026).
-// Reads every string and JSX text in the host shell and the engines it prints from; a lone lowercase token is a data value
+// Reads every string and JSX text in the host shell and the engines it prints from; a lone lowercase token in a string value is data
 // (status 'overdue'), not words on screen, and so is an object's key. NOT_HOST is shrink-only: the admin console's own pages, a
 // fixtures file and the sample plans' made-up vendor notes, which read as something a person typed.
 import { describe, it, expect } from 'vitest';
@@ -25,7 +25,8 @@ const wordsIn = (file) => {
   const visit = (n) => {
     if (!n || typeof n.type !== 'string') return;
     const v = n.type === 'StringLiteral' || n.type === 'JSXText' ? n.value : n.type === 'TemplateElement' ? n.value.cooked : null;
-    if (v != null && RE.test(v) && !/^\s*[a-z_:.-]+\s*$/.test(v)) out.push(file + ':' + n.loc.start.line + ': ' + v.trim().slice(0, 100));
+    // The lone-token skip is for string VALUES only: JSX text is on screen whatever it looks like (<span>overdue</span>).
+    if (v != null && RE.test(v) && (n.type === 'JSXText' || !/^\s*[a-z_:.-]+\s*$/.test(v))) out.push(file + ':' + n.loc.start.line + ': ' + v.trim().slice(0, 100));
     for (const k of Object.keys(n)) {
       if (k === 'key' && n.type === 'ObjectProperty') continue;
       const c = n[k];

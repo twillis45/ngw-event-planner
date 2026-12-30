@@ -1,7 +1,8 @@
 // EVERY LATE ROW CAN BE FINISHED WHERE IT IS SHOWN (owner report 12/29/2026: "1 late" on the Calendar, with no tick, no link and a
 // "Catch up" that opened a list without the item). One reader of late (planCalendar.lateItems); every row it returns is a step
 // (ticked), the details send (ticked: "Marked sent by you"), or carries a route the app can open.
-import { calendarItems, calendarToday, monthDayMarks, lateItems, DETAILS_SEND_ID, markDetailsSent } from '../planCalendar';
+import { calendarItems, calendarToday, monthDayMarks, lateItems, DETAILS_SEND_ID, markDetailsSent, GUEST_BRIEF } from '../planCalendar';
+import { recordHandoff, recordEmailSend } from '../sendLedger';
 import { resolveRoute } from '../routeResolver';
 
 const NOW = new Date(2026, 11, 29, 12);
@@ -56,4 +57,16 @@ test('marking the details sent drops the late count by one, and never says it wa
   expect(Object.values(patch.statusBasis)[0]).toMatchObject({ basis: 'host_claim' });   // her word, never green on its own
   const entry = Object.values(patch.sendLedger)[0];
   expect(entry).toMatchObject({ status: 'handed_off', attested: true, channel: 'other' });
+});
+
+// A COPY IS NOT A SEND (review, 12/30/2026): the row stays until the details left her hands (sendLedger.wentOut).
+test('a copied, failed or still-sending details note keeps the late row; a text, the tick and an accepted email clear it', () => {
+  const rowWith = (sendLedger) => lateOf({ ...EV, sendLedger }).some((i) => i.id === DETAILS_SEND_ID);
+  const at = '2026-12-29T12:00:00.000Z';
+  expect(rowWith(recordHandoff({}, GUEST_BRIEF, 'copy', at))).toBe(true);
+  expect(rowWith(recordEmailSend({}, GUEST_BRIEF, 'failed', { at }))).toBe(true);
+  expect(rowWith(recordEmailSend({}, GUEST_BRIEF, 'sending', { at }))).toBe(true);
+  expect(rowWith(recordHandoff({}, GUEST_BRIEF, 'sms', at))).toBe(false);
+  expect(rowWith(markDetailsSent(EV, at).sendLedger)).toBe(false);
+  expect(rowWith(recordEmailSend({}, GUEST_BRIEF, 'accepted', { at }))).toBe(false);
 });
