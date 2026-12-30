@@ -127,7 +127,10 @@ for (const [door, part] of [[/The spread|Food/, 'food'], [/Venue/, 'venue'], [/Y
       let s = p; while (s && !(s.scrollHeight > s.clientHeight + 1 && /(auto|scroll)/.test(getComputedStyle(s).overflowY))) s = s.parentElement;
       const sc = s || document.scrollingElement; sc.scrollTop = sc.scrollHeight; return sc.scrollTop;
     });
-    expect(moved, 'the page is long enough to scroll the line away').toBeGreaterThan(0);
+    expect(moved, 'the page is long enough to scroll').toBeGreaterThan(0);
+    // unpinned, the line really is off the screen here: otherwise this proves nothing
+    const loose = await kit.locator('.partpage > [data-done]').evaluate((el) => { el.style.position = 'static'; const b = el.getBoundingClientRect().bottom; el.style.position = ''; return b; });
+    expect(loose, 'unpinned, the line is above the window').toBeLessThanOrEqual(0);
     await expect.poll(() => seenNow(kit.locator('[data-done] button'))).toBe('seen');
   });
 }
@@ -135,5 +138,5 @@ for (const [door, part] of [[/The spread|Food/, 'food'], [/Venue/, 'venue'], [/Y
 test('the money sheet says what a skip does, only when a row can be skipped', async ({ page }) => {
   await seed(page, PLAN, { width: 390, height: 844 });
   await page.goto('?elegant=1&parts=old&neu=1'); await settled(page); await openSectionByName(page, 'Your money'); await page.waitForTimeout(800);
-  await expect(page.locator('[data-neu-cuts]')).toContainText('Savings are estimates from your plan. Skipping an item takes it off your list. Tap it again to bring it back.');
+  await expect(page.locator('div[data-neu-cuts]')).toContainText('Savings are estimates from your plan. Skipping an item takes it off your list. Tap it again to bring it back.');
 });
