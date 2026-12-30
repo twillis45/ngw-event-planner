@@ -33,11 +33,18 @@ describe('single source: restating a fact is grandfathered, never growing', () =
 
 // THE CELIAC WORD (rule 2): the test is written once per side (web: lib/dietOptions.js, server: app/outward.py). It was
 // copied six times. No baseline: there are no grandfathered copies. A copy is the British spelling anywhere in code, or
-// the word written inside a string or a regex. Sample events and playbook prose are content.
+// the word, in any case, inside a string or a regex. Sample events and playbook prose are content.
 const CELIAC_HOMES = ['src/lib/dietOptions.js', 'backend/app/outward.py'];
 const CONTENT = /(^|\/)(data|__tests__|node_modules)(\/|$)|\.test\.|^src\/App\.js$/;
-const COPY = /coeliac|['"`/|(]\\?b?\(?celiac(?![_A-Za-z])(?<!max\(celiac)/;
-const LABEL = /CELIAC_KEY = ['"]celiac, gluten or wheat allergy['"]/; // the need's own name, twinned on both sides
+// The word as a word (\b written in a regex counts), not part of a name like CELIAC_KEY: after an opening quote or slash on its line.
+const COPY = /coeliac|(['"`/])(?:(?!\1).)*?(?:\\b|(?<![A-Za-z_]))celiac(?![A-Za-z_])/i;
+// THE CHIP'S LABEL IS NOT THE WORD TEST: these lines name the "Celiac" chip (or the need), listed by file. Only the listed text is excused.
+const CELIAC_LABELS = {
+  'src/lib/dietRows.js': "CELIAC_KEY = 'celiac, gluten or wheat allergy'",
+  'src/lib/doItForMe.js': "allergyChoicesOf(ev).includes('Celiac')",
+  'src/lib/playbooks/index.js': "'Celiac':",
+  'backend/app/routers/helper_link.py': '"Celiac" in ticks',
+};
 const sources = (dir) => fs.readdirSync(path.join(REPO, dir), { withFileTypes: true }).flatMap((e) => {
   const f = `${dir}/${e.name}`;
   if (CONTENT.test(f)) return [];
@@ -46,17 +53,20 @@ const sources = (dir) => fs.readdirSync(path.join(REPO, dir), { withFileTypes: t
 });
 const code = (line) => !/^\s*(\/\/|\/\*|\*|#)/.test(line);
 const linesOf = (f) => fs.readFileSync(path.join(REPO, f), 'utf8').split('\n').filter(code);
-const isCopy = (line) => COPY.test(line) && !LABEL.test(line);
+const isCopy = (line, f) => COPY.test(CELIAC_LABELS[f] ? line.replace(CELIAC_LABELS[f], '') : line);
 
 describe('single source: the celiac word test has one home per side', () => {
   it('(premise) the detector sees every shape the copies took', () => {
     for (const l of [String.raw`/^\s*(celiac|coeliac)\s*$/i.test(k)`, String.raw`/celiac/i.test(w)`, String.raw`['Gluten-free', /gluten|celiac/],`,
-      String.raw`re.search(r"\bceliac\b", s)`, "if (word === 'celiac') {", 'ok = w in ("celiac",)']) expect(isCopy(l), l).toBe(true);
+      String.raw`re.search(r"\bceliac\b", s)`, "if (word === 'celiac') {", 'ok = w in ("celiac",)', String.raw`/\bCeliac\b/i.test(w)`, "if (note.includes('has celiac')) {", 'said = "Severe COELIAC"']) expect(isCopy(l), l).toBe(true);
   });
   it('no other file writes it', () => {
     const found = ['src', 'hostv2/src', 'backend/app'].flatMap(sources).filter((f) => !CELIAC_HOMES.includes(f))
-      .flatMap((f) => linesOf(f).filter(isCopy).map((l) => `${f}: ${l.trim()}`));
+      .flatMap((f) => linesOf(f).filter((l) => isCopy(l, f)).map((l) => `${f}: ${l.trim()}`));
     expect(found).toEqual([]);
+  });
+  it('each listed label line is still there once (a gone line leaves the list)', () => {
+    for (const [f, label] of Object.entries(CELIAC_LABELS)) expect(linesOf(f).filter((l) => l.includes(label)).length, f).toBe(1);
   });
   it('each home states the word list once', () => {
     for (const f of CELIAC_HOMES) expect(linesOf(f).filter((l) => l.includes('coeliac')).length, f).toBe(1);
