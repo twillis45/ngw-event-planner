@@ -17,6 +17,8 @@ const FOOD = /cater|food|meal|restaurant|takeout|take[\s-]?out|pizza|bbq|barbecu
 const ORDER_WORDS = /restaurant|fast[\s-]?food|take[\s-]?out|carry[\s-]?out|pick[\s-]?up|to[\s-]?go|delivery|doordash|uber ?eats|grubhub|instacart|order online|online order/;
 const CHAINS = /pizza hut|domino'?s|papa john'?s|little caesars|chipotle|chick[\s-]?fil[\s-]?a|panera|subway|jersey mike'?s|jimmy john'?s|firehouse subs|potbelly|qdoba|taco bell|moe'?s southwest|cava\b|sweetgreen|panda express|popeyes|\bkfc\b|wingstop|buffalo wild wings|olive garden|five guys|shake shack|mcdonald'?s|wendy'?s|burger king|starbucks|dunkin|honey ?baked|boston market|nando'?s|raising cane'?s|zaxby'?s|bojangles|cosi\b|corner bakery|einstein bros|bagel|costco|wegmans|whole foods|harris teeter|giant food|safeway|publix|trader joe'?s/;
 const FULL_SERVICE = /full[\s-]?service|staffed|on[\s-]?site|plated|servers?\b|bartend/;
+// A room or a table she books is not food she orders. Read from what it is called, not from her notes.
+const ROOM = /\b(private (table|room|dining)|dining room|luncheon room|reservations?)\b/i;
 
 const text = (v) => [v && v.category, v && v.name, v && v.notes, v && v.serviceNotes]
   .filter(Boolean).join(' · ').toLowerCase();
@@ -27,6 +29,7 @@ export function isOrderVendor(v) {
   const mode = String(v.serviceMode || '').toLowerCase();
   if (mode === 'service') return false;
   if (mode === 'pickup' || mode === 'delivery' || mode === 'order') return true;
+  if (ROOM.test(`${v.category || ''} · ${v.name || ''}`)) return false;
   const t = text(v);
   if (FULL_SERVICE.test(t)) return false;
   if (CHAINS.test(t)) return true;

@@ -21,7 +21,10 @@ import { stepOfAction } from '@app/lib/actionReason';
 import { localISO, getToday } from '@app/lib/dates';
 import { Glyph } from './glyphs';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import ContactLink from './ContactLink.jsx';
+import ContactLink, { contactHref } from './ContactLink.jsx';
+import ContactActions from './ContactActions.jsx';
+import { vendorMessage } from '@app/lib/vendorMessages';
+import { contactOf, vendorPhone } from '@app/lib/contactOf';
 import { ASK_COMPACT, CtaRow, Eyebrow, Grounding } from './parity/askKit';
 import { DAY_COMPLETE_COPY } from '@app/lib/dayOfCopy';
 import { SCHEDULE_WORD, THE_SCHEDULE } from '@app/lib/scheduleWords';
@@ -43,6 +46,7 @@ import { partPath } from '@app/lib/partPath';
 import { runOfShowSource } from '@app/lib/runOfShowSource';
 import NeuIncidentPlan from './NeuIncidentPlan.jsx';
 import { DAY_PART, DAY_OF_LIST_LABEL, dayPathState, cueDoneLabel, dayStartQuestion, daySpine } from '@app/lib/partPathsDay';
+import { savedTimeOf, timeWordOf } from '@app/lib/vendorKinds';
 
 export default function DayPage(props) {
   const {
@@ -809,8 +813,15 @@ export default function DayPage(props) {
                 // No screen here wrote it,
                 // so "X hasn't arrived" could not be cleared.
                 const arrivalOf = /^(?:ov|confirm)-(.+)$/.exec(String(a.id || ''));
+                // CALL FROM THE ALERT (GAPS6): the row that names a vendor carries their keys.
+                const namedOf = arrivalOf || /^pay-(.+)$/.exec(String(a.id || ''));
+                const named = namedOf ? contactOf(event, { kind: 'vendor', id: namedOf[1] }) : null;
+                // LATE (GAPS6 row 1): past their time, the text asks where they are, and one tap records that they are late.
+                const lateRec = /^ov-/.test(String(a.id || '')) ? (event.vendors || []).find(x => x && x.id === arrivalOf[1]) : null;
+                const lateOpen = !!lateRec && lateRec.arrivalStatus !== 'delayed';
+                const where = lateOpen ? vendorMessage({ event, vendor: lateRec, profile, moment: 'where' }) : null;
                 return (
-                <div key={a.id} data-day-alert={a.id} style={{ display: 'flex', gap: 8, alignItems: 'stretch', marginBottom: 'var(--sp-2)' }}>
+                <div key={a.id} data-day-alert={a.id} style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-2)', alignItems: 'stretch', marginBottom: 'var(--sp-2)' }}>
                 <button onClick={() => alertSheet(a)}
                   style={{
                     display: 'block', flex: 1, minWidth: 0, textAlign: 'left', border: 'none', cursor: 'pointer',
@@ -839,13 +850,33 @@ export default function DayPage(props) {
                   </span>
                   {a.move && <span style={{ display: 'block', fontSize: 'var(--t-row-sub)', marginTop: 2, color: 'var(--carbon-muted)' }}>{a.move}</span>}
                 </button>
+                {/* The two answers to a late vendor sit side by side; calling and texting go under them. */}
                 {arrivalOf && (
-                  <button className="mini" data-vendor-here style={{ flexShrink: 0, alignSelf: 'center', minHeight: 44 }}
-                    onClick={() => { const ed = vendorArrivalEdit(event, arrivalOf[1], 'arrived'); if (ed) patchEvent(ed.patch, ed.msg); }}>They’re here</button>
+                  <div className="actions-row" data-late-answers style={{ flexBasis: where ? '100%' : 'auto', alignSelf: 'center' }}>
+                    <button className="mini" data-vendor-here
+                      onClick={() => { const ed = vendorArrivalEdit(event, arrivalOf[1], 'arrived'); if (ed) patchEvent(ed.patch, ed.msg); }}>They’re here</button>
+                    {where && <button type="button" className="mini" data-vendor-late
+                      onClick={() => { const ed = vendorArrivalEdit(event, arrivalOf[1], 'delayed'); if (ed) patchEvent(ed.patch, ed.msg); }}>Running late</button>}
+                  </div>
                 )}
+                {where ? (
+                  <div className="actions-row" data-alert-contact style={{ flexBasis: '100%' }}>
+                    <ContactLink kind="call" value={named.phone} />
+                    <ContactLink kind="text" value={named.phone} href={contactHref('text', named.phone, { body: where.body })} />
+                  </div>
+                ) : <ContactActions who={named} kinds={['call', 'text']} data-alert-contact style={{ flexBasis: '100%' }} />}
                 </div>
                 );
               })}
+              {(() => {
+                const place = contactOf(event, { kind: 'venue' });
+                return place ? (
+                  <div data-day-venue>
+                    <p className="meta">{place.name || place.address}</p>
+                    <ContactActions who={place} kinds={['call', 'map']} />
+                  </div>
+                ) : null;
+              })()}
               {dayAllDone && neuClear ? null : dayAllDone ? (
                 // Shared DAY_COMPLETE_COPY (lib/dayOfCopy.js) — same words
                 // legacy renders, not a separately-authored version.
@@ -876,12 +907,12 @@ export default function DayPage(props) {
                   {(() => {
                     const v = (event.vendors || []).find(x => x && (x.id === nowCue.vendorId || (nowCue.vendorName && x.name === nowCue.vendorName)));
                     if (!v) return null;
-                    const phone = v.dayOfPhone || v.phone || '';
+                    const phone = vendorPhone(event, v);
                     const who = v.dayOfContactName || v.contactName || v.name;
-                    if (!phone && !v.arrivalTime) return null;
+                    if (!phone && !savedTimeOf(v)) return null;
                     return (
                       <p className="meta" style={{ display: 'flex', gap: 'var(--sp-2)', alignItems: 'center', flexWrap: 'wrap' }}>
-                        {[v.arrivalTime ? 'arrives ' + fmt12h(v.arrivalTime) : null, who && who !== v.name ? 'on-site: ' + who : null].filter(Boolean).join(' · ')}
+                        {[savedTimeOf(v) ? timeWordOf(v) + ' ' + fmt12h(savedTimeOf(v)) : null, who && who !== v.name ? 'on-site: ' + who : null].filter(Boolean).join(' · ')}
                         <ContactLink kind="call" value={phone} name={who !== v.name ? who : undefined} />
                       </p>
                     );
@@ -930,7 +961,7 @@ export default function DayPage(props) {
                         </span>
                         <span>{r.segment}{r.vendorName ? ' — ' + r.vendorName : ''}{(() => {
                           const v = (event.vendors || []).find(x => x && (x.id === r.vendorId || (r.vendorName && x.name === r.vendorName)));
-                          return v && v.arrivalTime ? <span style={{ color: 'var(--carbon-muted)' }}> · arrives {fmt12h(v.arrivalTime)}</span> : null;
+                          return savedTimeOf(v) ? <span style={{ color: 'var(--carbon-muted)' }}> · {timeWordOf(v)} {fmt12h(savedTimeOf(v))}</span> : null;
                         })()}</span>
                       </button>
                     );

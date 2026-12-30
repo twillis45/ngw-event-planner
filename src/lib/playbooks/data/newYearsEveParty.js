@@ -229,7 +229,7 @@ const newYearsEveParty = {
   ],
 
   vendors: [
-    { category: 'Rideshare / car service staging', required: false, altToDIY: 'Guests order their own with the surge warning given at the toast — the host\'s job is the heads-up and the warm place to wait, not the bill', when: 'T-4d', costRange: [50, 200], costUnit: 'flat' },
+    { category: 'Rideshare / car service staging', required: false, altToDIY: 'Guests order their own. Remind them at the toast.', when: 'T-4d', costRange: [50, 200], costUnit: 'flat' },
     { whenChoice: AT_HOME, category: 'Late-night food drop (the midnight wave, outsourced)', required: false, altToDIY: 'A tray of sliders staged in your own oven at 11:45 — cheaper and it fires on your clock, not on a driver\'s schedule', when: 'T-7d', costRange: [60, 200], costUnit: 'flat' },
     { whenChoice: AT_HOME, category: 'Morning-after cleaning', required: false, altToDIY: 'The staged cleanup kit and a slow morning — the paid clean is a gift to your own January 1st', when: 'T-7d', costRange: [120, 250], costUnit: 'flat' },
   ],

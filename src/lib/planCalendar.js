@@ -33,6 +33,7 @@ import { stepIsDone } from './taskEngine';
 import { vendorBalanceAfterDeposit } from './vendorMoney';
 import { recordHandoff, sendStateFor, wentOut } from './sendLedger';
 import { settleClaim, sendFact, sendValuePatch } from './statusBasis';
+import { arrivalTimeOf } from './vendorKinds';
 
 const DAY = (iso) => {
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || ''));
@@ -594,7 +595,7 @@ export function dayReminders(event, now) {
     out.push({ id: 'ros-' + (r.id || i), date: dayIso(r.day), time: hm(m), label: stepTitle(r) || String(r.segment).trim(), detail: String(r.segment).trim() });
   });
   (Array.isArray(ev.vendors) ? ev.vendors : []).forEach((v) => {
-    if (!v || !v.arrivalTime || !isVendorBooked(v)) return;
+    if (!v || !arrivalTimeOf(v) || !isVendorBooked(v)) return;
     const m = parseMin(v.arrivalTime);
     if (m == null) return;
     out.push({ id: 'vendor-' + v.id, date: dayIso(v.day), time: hm(m), label: (vendorDisplayName(v) || 'A vendor') + ' due' });

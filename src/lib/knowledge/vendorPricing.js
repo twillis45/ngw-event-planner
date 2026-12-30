@@ -1,3 +1,5 @@
+import { vendorKind } from '../vendorKinds';
+
 // ─── Vendor pricing basis — HOW each kind of vendor actually charges ─────────
 //
 // Host report (2026-07-16): a caterer bills PER HEAD, a DJ bills a FLAT fee (or
@@ -48,10 +50,10 @@ const MATCHERS = [
   [/videograph|video|film|cinemat|tribute/i, 'video'],
   [/photograph|\bphoto\b|photog/i, 'photography'],
   [/band|singer|musician|entertainment|performer|dancer|emcee|\bmc\b/i, 'entertainment'],
-  [/rental|tables?\b|chairs?\b|linens?|tent|dance floor|staging|\bstage\b|tableware|glassware/i, 'rentals'],
+  [/rental|tables?\b|chairs?\b|linens?|\btents?\b|dance floor|\bstaging\b|\bstage\b|tableware|glassware/i, 'rentals'],
   [/decor|floral|flower|balloon|centerpiece|signage|backdrop|lighting/i, 'decor'],
   [/venue|hall|ballroom|room rental|space/i, 'venue'],
-  [/transport|shuttle|limo|bus|car service|rideshare/i, 'transport'],
+  [/transport|shuttle|\blimos?\b|\blimousines?\b|\bbus\b|car service/i, 'transport'],
   [/officiant|celebrant/i, 'officiant'],
   [/planner|coordinator|day[- ]of/i, 'planner'],
 ];
@@ -61,6 +63,9 @@ const MATCHERS = [
 export function vendorPricingBasis(category) {
   const c = String(category || '').trim();
   if (!c) return null;
+  const kind = vendorKind(c);
+  if (!kind.price) return null;                     // rides home, an inn, a policy, a shop: no typical band
+  if (kind.key === 'hired') return { slug: 'transport', ...VENDOR_PRICING.transport, tier: PRICING_TIER };
   for (const [re, slug] of MATCHERS) {
     if (re.test(c)) return { slug, ...VENDOR_PRICING[slug], tier: PRICING_TIER };
   }
