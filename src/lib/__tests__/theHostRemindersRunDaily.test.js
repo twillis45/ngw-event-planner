@@ -36,7 +36,7 @@ test('it runs once a day', () => {
 
 test('the database and the email settings come from the API service', () => {
   const vars = Object.fromEntries((cron.envVars || []).map((v) => [v.key, v]));
-  for (const key of ['DATABASE_URL', 'RESEND_API_KEY', 'COMMUNICATION_EMAIL_FROM', 'RESEND_FROM_NAME']) {
+  for (const key of ['DATABASE_URL', 'RESEND_API_KEY', 'COMMUNICATION_EMAIL_FROM', 'RESEND_FROM_NAME', 'COMMUNICATION_REPLY_TO']) {
     expect(vars[key]).toBeTruthy();
     expect(vars[key].fromService).toEqual({ type: 'web', name: 'ngw-events-api', envVarKey: key });
   }
