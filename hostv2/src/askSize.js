@@ -58,7 +58,8 @@ export const fitAsk = (el) => {
   const vh = innerHeight;
   const r = el.getBoundingClientRect();
   const sc = scrollerOf(el);
-  const card = el.closest('.escreen') || parent;
+  // A headline inside a card with its own key (the day's step, [data-fit-box]) answers for that card only, not the list under it.
+  const card = el.closest('[data-fit-box]') || el.closest('.escreen') || parent;
   let bottom = r.bottom;
   // the card's controls and lines, not its padded wrappers (a wrapper's bottom is the card's edge, not the content's)
   for (const e of card.querySelectorAll('button, a, p, span, small, li, kbd')) { if (e === el || el.contains(e)) continue; const b = e.getBoundingClientRect(); if (b.height > 0 && b.width > 0 && b.bottom > bottom && getComputedStyle(e).position !== 'fixed') bottom = b.bottom; }

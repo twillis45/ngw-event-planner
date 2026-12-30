@@ -3,6 +3,7 @@
 // same-day event under a frozen clock — vendor-overdue criticals, the
 // guest-mode gate on RSVP chasing, and the exported parseMin contract.
 import { computeDayAlerts, parseMin } from '../dayAlerts';
+import { raiseAll } from '../surfaceRegistry';
 
 // Freeze the clock at local noon so "past" and "future" arrival times are deterministic.
 //
@@ -134,5 +135,24 @@ describe('computeDayAlerts — a checked-off step is never announced', () => {
     const spent = headsUps({ r3: true, r4: true });
     expect(spent.map(a => a.id)).toEqual(['heads-next']);
     expect(spent[0].headline).toContain('Food out');
+  });
+});
+
+// A STEP IS SAID ONCE, AND "NEXT" IS STILL AHEAD (owner 12/30/2026: at 1:21 PM Next step read "Next up at 1:15 PM" under "Happening now · started 1:15 PM").
+describe('the day’s cues: next is ahead, and a cue is never a to-do', () => {
+  const ros = [{ id: 'n1', time: '12:00', segment: 'Plate the fruit' }, { id: 'n2', time: '12:30', segment: 'Start the coffee' }, { id: 'n3', time: '17:00', segment: 'Golden hour photo' }];
+  const ev = () => ({ id: 'e1', date: freezeAtNoon(), ros, rosEdited: true });
+
+  test('a step whose minute has come is not "next up"', () => {
+    const next = computeDayAlerts(ev()).find(a => a.id === 'heads-photo' || a.id === 'heads-next');
+    const only = computeDayAlerts({ ...ev(), ros: ros.slice(0, 2) }).find(a => a.id === 'heads-next');
+    expect(next).toBeTruthy();
+    expect(only.headline).toContain('12:30 PM');
+  });
+
+  test('the to-do list takes no schedule cue: the now card and the day’s run hold the steps', () => {
+    for (const rows of [ros, ros.slice(0, 2)]) {
+      expect(raiseAll({ ...ev(), ros: rows }).filter(r => r.surface === 'day-of' && /^heads-/.test(r.key || ''))).toEqual([]);
+    }
   });
 });

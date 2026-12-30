@@ -30,6 +30,8 @@ const SELF_PINNED = [
   '**/theOpenedMomentFitsTheScreen.spec.mjs',
   // Its own viewports, 1024x650 to 2560x1440 (the Calendar's month is whole in a short window; owner's iPad 12/30/2026).
   '**/theCalendarFitsAShortWindow.spec.mjs',
+  // Its own viewports, 390x844 to 2560x1440 (on the day, the step happening now is the screen; owner 12/30/2026).
+  '**/theStepHappeningNowIsTheScreen.spec.mjs',
   // Its own viewport, 390x844 (only a price the host paid counts as spent: the words on the shopping list and Your money; owner 12/16/2026).
   '**/onlyAPaidPriceIsSpent.spec.mjs',
   // Its own viewports, 390x844 to 2560x1440 (the opened line at the store; owner 12/29/2026, the eggs panel and "Swipe on panel too").

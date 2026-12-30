@@ -3028,11 +3028,31 @@ export default function HostShellV2() {
 
   // The local date, moved on by the idle face's own clock (NeuScreenOff onDate): a face left up past midnight re-reads the plan.
   const [todayKey, setTodayKey] = useState(() => localISO(getToday()));
+  // ── ON THE DAY THE HERO IS THE RUN OF SHOW (audit 2 lane C P0-1, P1-5, P1-7) ──
+  // The day's loud line was a planning chore (insurance, a $12,000 payment,
+  // "cook, cater, or potluck?") at 8 AM and 9 PM alike, while the run of show
+  // sat below showing its first step. On any day of the event — a trip's day 3
+  // as much as its day 1 — the hero is lib/dayOfHero: the day and the cue the
+  // clock is on. Planning chores leave the hero; what is still open stays in the
+  // list below it. The clock ticks only while the event is live, and The Day's
+  // now-card reads the same clock and the same reader.
+  const [dayClock, setDayClock] = useState(() => Date.now());
+  const eventLive = (() => { try { return isDuringEvent(event); } catch (_e) { return false; } })();
+  useEffect(() => {
+    if (!eventLive) return undefined;
+    const tick = () => setDayClock(Date.now());
+    tick();
+    const iv = setInterval(tick, 30000);
+    return () => clearInterval(iv);
+  }, [eventLive, event.id]);
+  // THE PLAN IS RE-READ AS TIME PASSES (owner 12/30/2026: at 1:21 PM it still said "Next up at 1:15 PM"): the day's
+  // alerts read the wall clock inside eventPlan and raiseCounts, so both take the clock's minute. It moves only while live.
+  const clockMinute = Math.floor(dayClock / 60000);
   // ── THE REAL ENGINE ──
   const plan = useMemo(() => {
     try { return eventPlan(event, ctx); }
     catch (err) { return { _error: String(err), nextActions: [], worries: [], setAside: [], progress: { done: 0, total: 0 }, handled: [], vendorReadinessRollup: null }; }
-  }, [event, ctx, todayKey]);
+  }, [event, ctx, todayKey, clockMinute]);
 
   // Blockers (the Reveal's own stage builder, ongoing view), decision board,
   // capacity, helpers, risks, and the wins — all production functions.
@@ -6212,23 +6232,6 @@ export default function HostShellV2() {
   // past-window decision. One rule, in lib/venueLeadsStay, applied here so the
   // hero and "Then, in order" read the same order. The date floor below still
   // outranks it on an undated event.
-  // ── ON THE DAY THE HERO IS THE RUN OF SHOW (audit 2 lane C P0-1, P1-5, P1-7) ──
-  // The day's loud line was a planning chore (insurance, a $12,000 payment,
-  // "cook, cater, or potluck?") at 8 AM and 9 PM alike, while the run of show
-  // sat below showing its first step. On any day of the event — a trip's day 3
-  // as much as its day 1 — the hero is lib/dayOfHero: the day and the cue the
-  // clock is on. Planning chores leave the hero; what is still open stays in the
-  // list below it. The clock ticks only while the event is live, and The Day's
-  // now-card reads the same clock and the same reader.
-  const [dayClock, setDayClock] = useState(() => Date.now());
-  const eventLive = (() => { try { return isDuringEvent(event); } catch (_e) { return false; } })();
-  useEffect(() => {
-    if (!eventLive) return undefined;
-    const tick = () => setDayClock(Date.now());
-    tick();
-    const iv = setInterval(tick, 30000);
-    return () => clearInterval(iv);
-  }, [eventLive, event.id]);
   const dayHero = useMemo(() => {
     if (!elegantMode || !eventLive) return null;
     try { return dayOfHero(event, new Date(dayClock)); } catch (_e) { return null; }
@@ -13860,7 +13863,7 @@ export default function HostShellV2() {
   // badge derives from this — never from a hand-wired local boolean (see
   // surfaceRegistry's header: hand-wiring is the "bug FACTORY" the registry
   // exists to kill). registryCompleteness.test.js enforces it mechanically.
-  const raised = useMemo(() => { try { return raiseCounts(event) || {}; } catch { return {}; } }, [event]);
+  const raised = useMemo(() => { try { return raiseCounts(event) || {}; } catch { return {}; } }, [event, clockMinute]);
   // Who's helping — DERIVED people (ros owners + arriving confirmed vendors),
   // never a CRM. Caterer rows drop when the host is cooking (original rule).
   // RULED (parity audit): dayHelpers is V2-only day-crew intelligence with no
@@ -15416,17 +15419,18 @@ export default function HostShellV2() {
                   return (<>
                     <h2 className="ask">{keepHyphenatedWhole(dayHero.headline)}</h2>
                     {c ? (
-                      <article className="card hero-card" id="card-dayof-cue" data-dayof-cue={dayHero.state}>
+                      <article className="card hero-card" id="card-dayof-cue" data-dayof-cue={dayHero.state} data-fit-box>
                         <div className="card-head">
                           <div className="card-top">
                             <span className="of" style={live ? { color: 'var(--ok)' } : undefined}>
                               {dayHero.label}{c.time ? (live ? ' · started ' : ' · ') + fmt12h(c.time) : ''}
                             </span>
                           </div>
-                          <h3>{c.segment}</h3>
+                          <h3 {...askFitProps()}>{keepHyphenatedWhole(c.segment)}</h3>
                           {meta && <p className="because">{meta}</p>}
                           <div className="actions-row" style={{ alignItems: 'center' }}>
-                            {toShellCta(<button className="cta" onClick={() => setStage('day')}>Run the day</button>)}
+                            {/* In the card on every layout, the upright iPad too: the card is the screen (owner 12/30/2026). */}
+                            <button className="cta" onClick={() => setStage('day')}>Run the day</button>
                           </div>
                         </div>
                       </article>

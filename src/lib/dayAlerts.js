@@ -157,7 +157,7 @@ export function computeDayAlerts(event, opts = {}) {
     try { ros = effectiveRos(event) || []; } catch { ros = []; }
     const timed = ros.filter(r => r && r.time && r.segment && !doneOf(r)).sort((a, b) => (a.time || '').localeCompare(b.time || ''));
     const photoSeg = timed.find(r => /golden|photo|portrait|group.?shot|sunset/i.test(r.segment) && (parseMin(r.time) ?? -1) >= nowMin - 30);
-    const nextSeg = timed.find(r => { const m = parseMin(r.time); return m !== null && m >= nowMin; });
+    const nextSeg = timed.find(r => { const m = parseMin(r.time); return m !== null && m > nowMin; }); // its own minute is now, not next
     if (photoSeg)
       push({ id: 'heads-photo', tier: 'heads-up', headline: `Golden hour at ${fmtTime12(photoSeg.time)}`, move: `Get the group photo before the light goes.`, navTo: 'Event Day Schedule' });
     else if (nextSeg)
