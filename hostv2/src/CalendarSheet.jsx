@@ -479,7 +479,24 @@ function MonthKey({ neu }) {
 }
 
 // A plate on a big screen (the rail's, the month's); on a phone, or off the flag, it is not there and its children stand as before.
-function Cols({ on, children }) { return on ? <div className="neu-cal-cols" data-neu-cal-cols>{children}</div> : <>{children}</>; }
+function Cols({ on, children }) { return on ? <div className="neu-cal-cols" data-neu-cal-cols ref={publishMonthNeed}>{children}</div> : <>{children}</>; }
+// THE MONTH IS WHOLE BEFORE ANYTHING UNDER IT (owner 12/30/2026, iPad sideways in a browser: "why doesn't it fit"). What the month and the key to its
+// marks need is the one thing CSS cannot know (five weeks or six, a key of one line or three), so it is measured here and published on the two plates
+// as --neu-month-need; neu-vp-ch.css never gives the plates less. Offsets, not rects: the sheet may still be sliding in. Stable, as publishPinnedHeight is.
+function publishMonthNeed(cols) {
+  const plate = cols && cols.querySelector('[data-neu-cal-month-plate]');
+  const key = plate && plate.querySelector('[data-neu-cal-key]');
+  if (!key) return undefined;
+  const put = () => {
+    const top = key.offsetParent === plate ? key.offsetTop : key.offsetTop - plate.offsetTop;
+    cols.style.setProperty('--neu-month-need', Math.ceil(top + key.offsetHeight + (parseFloat(getComputedStyle(plate).paddingBottom) || 0)) + 'px');
+  };
+  put();
+  if (typeof ResizeObserver === 'undefined') return undefined;
+  const ro = new ResizeObserver(put);
+  for (const el of plate.querySelectorAll('.cal-nav, [data-neu-cal-today], [data-cal-month], [data-neu-cal-key]')) ro.observe(el);
+  return () => ro.disconnect();
+}
 function Plate({ on, cls, children, ...rest }) { return on ? <div className={'neu-cal-plate ' + cls} {...rest}>{children}</div> : <>{children}</>; }
 
 export default function CalendarSheet({ event, forecast = null, onOpenChecklist, signedIn = false, onSave, onLine = () => {}, onSignIn, onToggleStep, onMoveStep, onOpenDate, program = null, questionsWaiting = 0, onOpenGuests, onOpenRoute = null, startDate = null, startLate = null, onDone = null }) {
