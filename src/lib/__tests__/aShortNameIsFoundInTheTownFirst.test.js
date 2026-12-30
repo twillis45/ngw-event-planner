@@ -2,7 +2,7 @@
 // Event town Washington, DC; "Hamilton" did not find "The Hamilton, 600 14th Street NW". Measured on public Nominatim:
 // q=Hamilton answers with counties; bounded to DC it answers hotels and parks; bounded "The Hamilton" answers the
 // restaurant. Every lookup here is mocked: no live call.
-import { searchPlaces, nominatimTurn, REVERSE_GAP_MS } from '../addressLookup';
+import { findPlaces, nominatimTurn, REVERSE_GAP_MS } from '../addressLookup';
 import { knownTown } from '../addressSuggest';
 
 const DC = { venueCity: 'Washington', venueState: 'DC' };
@@ -23,7 +23,7 @@ function world(over = {}) {
     if (answers[key] === 'down') return { ok: false, status: 429 };
     return { ok: true, json: async () => answers[key] };
   };
-  const ask = (q, ev = DC, extra = {}) => searchPlaces(q, { town: knownTown(ev), state: 'DC', fetchImpl, boxes, ...pace, ...extra });
+  const ask = (q, ev = DC, extra = {}) => findPlaces(q, { town: knownTown(ev), state: 'DC', fetchImpl, boxes, ...pace, ...extra });
   const boxes = new Map();
   return { ask, asked };
 }

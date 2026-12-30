@@ -47,7 +47,7 @@ export function latestOnly() {
 //
 // Nominatim's policy is one request a second: a /reverse waits out whatever is
 // left of the second since the last request this page made to it. The search
-// notes its calls with noteNominatimCall (searchPlaces below).
+// notes its calls with noteNominatimCall (findPlaces below).
 export const REVERSE_GAP_MS = 1000;
 export const REVERSE_TIMEOUT_MS = 4000;
 const REVERSE_URL = 'https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&zoom=18';
@@ -121,7 +121,7 @@ async function searchTown(q, town, { ask, read, boxes }) {
  * The one OpenStreetMap search every address input makes, only when asked (Find or Enter). Throws when nothing could be
  * looked up. `town` and `state` are what the event already holds; `fetchImpl`, `boxes` and `pace` are for tests.
  */
-export async function searchPlaces(query, { town, state, fetchImpl, boxes = townBoxes, ...pace } = {}) {
+export async function findPlaces(query, { town, state, fetchImpl, boxes = townBoxes, ...pace } = {}) {
   // Nominatim's one request a second, every ask included; a /reverse after a pick keeps it too.
   const get = async (params) => {
     await nominatimTurn(pace);

@@ -454,7 +454,7 @@ import { CATERED_COURSE_ID } from '@app/lib/playbooks/cateredCourse';
 import { SPONSOR_TYPES, sponsorsOf, sponsorTotals, addSponsor, markSponsor, draftSponsorAsk, draftSponsorReport } from '@app/lib/sponsors';
 import { detectCoupleNames } from '@app/lib/guestSplit';
 import { knownStateCode, knownTown, preferState, keepPickAfterEdit } from '@app/lib/addressSuggest';
-import { searchPlaces, latestOnly, LOOKUP_FAILED, LOOKUP_EMPTY, pickWithZip } from '@app/lib/addressLookup';
+import { findPlaces, latestOnly, LOOKUP_FAILED, LOOKUP_EMPTY, pickWithZip } from '@app/lib/addressLookup';
 import { aOccasion } from '@app/lib/occasionWords';
 import { stepToggleEdit } from '@app/lib/stepToggle';
 import { voiceDraft, voicesFor, draftAudience } from '@app/lib/draftVoice';
@@ -1115,8 +1115,8 @@ export async function lookupAddresses(query) {
       });
     }
     // Each result is read whole (street, town, state, ZIP, coordinates); the event's town is searched
-    // first and the host's state leads (lib/addressLookup searchPlaces). Anything but an answer throws.
-    return answered(await searchPlaces(q, { town: knownTown(lookupPlan.event), state: knownStateCode(lookupPlan.event) }));
+    // first and the host's state leads (lib/addressLookup findPlaces). Anything but an answer throws.
+    return answered(await findPlaces(q, { town: knownTown(lookupPlan.event), state: knownStateCode(lookupPlan.event) }));
   } catch { return { sugs: [], failed: true }; }
 }
 export async function fetchAddressSuggestions(query) { return (await lookupAddresses(query)).sugs; }
