@@ -427,6 +427,12 @@
 [data-neu][data-neu] .decopt.decopt:active{ box-shadow:var(--neu-press); }
 /* our pick where "Go with …" shows is told, not tapped (owner 12/28/2026): flat words, no raise, lit face or press */
 [data-neu][data-neu] .decopt.decopt.pick[data-told], [data-neu][data-neu] .decopt.decopt.pick[data-told]:active{ background:none; border:0; box-shadow:none; padding-inline:0; cursor:default; }
+/* Told, its lines follow the headline's alignment like every line under it (owner 12/24/2026; theHeroHeadlineIsShort): name, "our pick", reason. */
+[data-neu][data-neu] .decopt.decopt.pick[data-told]{ display:flex; flex-direction:column; align-items:stretch; gap:var(--sp-1); }
+[data-neu]:is([data-shell="side"], [data-shell="pane"]) .board[data-shell-view="next"] .eanswer .decopt.decopt.pick[data-told]{ text-align:center; }
+[data-neu][data-neu] .decopt.decopt.pick[data-told] .decopt-main{ display:contents; }
+[data-neu][data-neu] .decopt.decopt.pick[data-told] :is(.decopt-right, .decopt-badge){ display:block; order:1; background:none; padding:0; }
+[data-neu][data-neu] .decopt.decopt.pick[data-told] .decopt-note{ order:2; }
 /* Every hairline takes the canvas's line, not the linen one. */
 [data-neu]{ --line: var(--neu-c-line); --line-soft: var(--neu-c-line); --line-strong: var(--neu-c-line); }
 
