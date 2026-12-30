@@ -28,7 +28,7 @@
 // RUN: cd hostv2 && npm run e2e:build
 //      npx playwright test e2e/nothingIsLostToTheAccountRefresh.spec.mjs --retries=0
 import { test, expect } from '@playwright/test';
-import { withGuestsOld, partSurface, partTitle, openSectionByName } from './fixtures.mjs';
+import { withGuestsOld, partTitle, openSectionByName } from './fixtures.mjs';
 import { previewUrl } from '../deployBase.mjs';
 
 const BASE = previewUrl(Number(process.env.PW_SYNCTEST_PORT || 5244));
@@ -207,12 +207,7 @@ const localState = (page) => page.evaluate((id) => {
 const adoptedOver = (s) => s.toasts.filter((t) => /newer version from your account/i.test(t));
 
 const openSettings = async (page) => {
-  const rail = page.locator('.srail-row', { hasText: 'You & settings' });
-  if (await rail.count()) await rail.first().click();
-  else {
-    await page.locator('.ev-eyebrow').first().click();
-    await partSurface(page).getByText('You & settings', { exact: false }).first().click();
-  }
+  await openSectionByName(page, 'You & settings');   // the shared door: the sidebar's row says "Settings" since 10ae91a12 (owner 12/28/2026)
   await expect(page.getByRole('button', { name: 'Restore from a file', exact: true })).toBeVisible();
 };
 

@@ -19,3 +19,10 @@ test('two copies that differ only in the dated list are the same plan', () => {
 test('a real difference is still a difference', () => {
   expect(sameEventContent(plan, { ...plan, name: 'Pie night at ours' })).toBe(false);
 });
+
+// THE KIND STAMP IS NOT AN EDIT EITHER (12/30/2026): hostv2/src/eventPool.js writes recordKind 'host_event' onto a plan saved without one (absent already
+// means that, lib/welcomeGate). Read as an edit, it told her "Updated with a newer version from your account" on every load of a plan nobody had changed.
+test('a plan that differs only in the host_event stamp is the same plan; another kind is not', () => {
+  expect(sameEventContent({ ...plan, recordKind: 'host_event' }, { ...plan, recordKind: undefined })).toBe(true);
+  expect(sameEventContent({ ...plan, recordKind: 'guest_note' }, { ...plan, recordKind: undefined })).toBe(false);
+});
