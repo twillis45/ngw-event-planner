@@ -36,3 +36,12 @@ test('the shared heat risk follows the same rule', () => {
   expect(said(ABROAD)).not.toMatch(/911/);
   expect(said(ABROAD)).toMatch(/call the local emergency number/);
 });
+
+// A price area says where prices are read from, not where the plan is.
+test('a US price area does not make a named, unplaced town US', () => {
+  expect(textOf({ ...base, market: 'dc', venue: 'Casa Azul', venueCity: 'Tulum' })).toContain(BOTH_WORDS);
+});
+
+test('a US price area alone, with no town or venue named, still reads as US', () => {
+  expect(textOf({ type: 'Cookout', date: '2027-07-10', market: 'dc', indoorOutdoor: 'outdoor' })).not.toMatch(/local emergency number/);
+});

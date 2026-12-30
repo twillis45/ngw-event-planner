@@ -18,14 +18,15 @@ export function emergencyCountry(event) {
   const vf = venueFor(ev);
   // venueFor names a country only outside the US ('US' is published as usSaid).
   if (vf.country) return countryCodeOf(vf.country) === 'US' ? 'us' : 'abroad';
-  if (vf.usSaid || vf.state || vf.zip || METRO_GEO[marketFor(ev)]) return 'us';
+  if (vf.usSaid || vf.state || vf.zip) return 'us';
   // A venue or town line that ends in "City, ST" says it too.
   for (const line of [vf.name, vf.townLine, vf.address]) {
     const tail = String(line || '').split(/,|\s[—–-]\s/).map((p) => p.trim()).filter(Boolean).slice(-2);
     const at = tail.length === 2 ? parseAnyLocation(tail.join(', ')) : null;
     if (at) return at.country && at.country !== 'US' ? 'abroad' : (at.state ? 'us' : 'unknown');
   }
-  return 'unknown';
+  // A price area says where prices are read from: it counts only when the plan names no town or venue of its own.
+  return !(vf.name || vf.city || vf.address) && METRO_GEO[marketFor(ev)] ? 'us' : 'unknown';
 }
 
 export const emergencyWords = (event) => EMERGENCY_WORDS[emergencyCountry(event)];
