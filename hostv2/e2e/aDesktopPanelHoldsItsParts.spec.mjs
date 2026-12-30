@@ -1,12 +1,12 @@
 // ─── ON A DESKTOP, A PANEL HOLDS ITS OWN PARTS (desktop walk, batch 2, 12/29/2026) ───
 // Six faults, one rule: beside the sidebar, what belongs to a panel is drawn inside it, on the sidebar's lines. Measured on the boot sample
-// (made-up people, nothing sent) from 1280x720 to 3440x1440, dark and light. A card's words and the closing editor are checked on a phone and an
-// iPad too (review 12/30/2026: phone and iPad come first). SELF-PINNED (playwright.config.mjs).
+// (made-up people, nothing sent) from 1024x768 (the iPad on its side draws the same sidebar) to 3440x1440, dark and light. A card's words and the
+// closing editor are checked on a phone and an upright iPad too (review 12/30/2026: phone and iPad come first). SELF-PINNED (playwright.config.mjs).
 import { test, expect, settled, openSectionByName, toFoodSheet, sheetSettled, openMoneySheet } from './fixtures.mjs';
 
-const DESKTOP = [[1280, 720], [1440, 900], [1920, 1080], [2560, 1440], [3440, 1440]].map((s) => [s, 'dark']);
-const SIZES = [...DESKTOP, [[1440, 900], 'light'], [[2560, 1440], 'light']];
-const TOUCH = [[390, 844], [834, 1194], [1024, 768], [1180, 820]];
+const DARK = [[1024, 768], [1180, 820], [1280, 720], [1440, 900], [1920, 1080], [2560, 1440], [3440, 1440]].map((s) => [s, 'dark']);
+const SIZES = [...DARK, [[1180, 820], 'light'], [[2560, 1440], 'light']];
+const UPRIGHT = [[390, 844], [834, 1194]];
 
 const boot = async (page, [width, height], theme = 'dark') => {
   await page.setViewportSize({ width, height });
@@ -17,7 +17,7 @@ const boot = async (page, [width, height], theme = 'dark') => {
   await page.waitForTimeout(2500); await settled(page);   // the sample is built, then its calm entry
   const go = page.locator('[data-neu-calm-go]'); if (await go.count()) await go.first().click();
   await page.waitForTimeout(1500);
-  if (width >= 1280) await expect(page.locator('.stagewrap[data-shell="side"][data-rail="1"]'), 'premise: the sidebar stage').toHaveCount(1);
+  if (width >= 1024) await expect(page.locator('.stagewrap[data-shell="side"][data-rail="1"]'), 'premise: the sidebar stage').toHaveCount(1);
 };
 const open = async (page, name) => { await openSectionByName(page, name); await page.waitForTimeout(1500); };
 const box = (loc) => loc.evaluate((e) => { const r = e.getBoundingClientRect(); return { left: r.left, top: r.top, right: r.right, bottom: r.bottom, width: r.width }; });
@@ -76,18 +76,22 @@ const firstRow = (page) => page.locator('.frow.food-row:not(.skipped) .f-body').
 
 test.describe.configure({ timeout: 120_000 });
 
-for (const size of TOUCH) {
+for (const size of UPRIGHT) {
   const at = size.join('x');
   test(`a card of words keeps them off its edge, ${at}`, async ({ page }) => { await boot(page, size); await cardsKeepTheirWords(page); });
   test(`Plan with closes the budget editor, ${at}`, async ({ page }) => { await boot(page, size); await openEditor(page); await planWithClosesTheEditor(page); });
 }
 
-// An item opened from the list (batch2-eggs): beside the list the pane covers none of it, and from 1280 up the item is a sheet of its own.
-test('with an item open at 1180x820, the list and its total end before the item panel', async ({ page }) => {
-  await boot(page, [1180, 820]); await openList(page); await firstRow(page).click();
+// An item opened from the list (batch2-eggs): beside the list, the pane covers none of it, the box behind it included, moving or not.
+for (const motion of ['reduce', 'no-preference']) test(`with an item open at 1180x820, the list and its total end before the item panel, motion ${motion}`, async ({ page }) => {
+  await boot(page, [1180, 820]); await page.emulateMedia({ colorScheme: 'dark', reducedMotion: motion }); await openList(page); await firstRow(page).click();
   const pane = page.locator('.fopen.fo-pane'); await expect(pane).toBeVisible(); await sheetSettled(page);
-  const left = (await box(pane)).left;
-  for (const sel of ['.sheet > .sheet-body', '.sheet > .ftotal']) expect((await box(page.locator(sel).filter({ visible: true }).first())).right, sel).toBeLessThanOrEqual(left);
+  const left = (await box(pane)).left; const m = await totalAndPlate(page);
+  expect(m.plate.right, 'the box behind the list').toBeLessThanOrEqual(left);
+  expect(m.foot.right, 'the total').toBeLessThanOrEqual(left);
+  expect((await box(page.locator('.sheet > .sheet-body'))).right, 'the list').toBeLessThanOrEqual(left);
+  expect(room(m.plate, m.foot), 'the total is inside the panel').toBeGreaterThanOrEqual(0);
+  expect(left, 'the pane stands beside the sidebar, not on it').toBeGreaterThanOrEqual((await box(page.locator('.srail'))).right);
 });
 
 for (const [size, theme] of SIZES) {
@@ -100,6 +104,7 @@ for (const [size, theme] of SIZES) {
     expect(room(m.plate, m.foot), 'the total is inside the panel').toBeGreaterThanOrEqual(0);
     expect(m.foot.left - m.plate.left, 'the total spans the panel, the same room on both sides').toBeCloseTo(m.plate.right - m.foot.right, 0);
 
+    if (size[0] < 1280) return;   // there the pane, above
     await firstRow(page).click();   // from 1280 up an item is a sheet of its own: no pane beside the list, and the total stays in its panel
     await expect(page.locator('[data-shop-item-sheet]')).toBeVisible(); await expect(page.locator('.fopen.fo-pane')).toHaveCount(0);
     await page.locator('[data-shop-item-sheet] .sheet-done').click(); await expect(page.locator('[data-shop-item-sheet]')).toHaveCount(0);
