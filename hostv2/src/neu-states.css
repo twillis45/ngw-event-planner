@@ -598,7 +598,7 @@
    headline, the one sentence or ask card, then the Start to finish row, then the page's own content.
    One rule for every part page, by order only; the markup and the lit key are unchanged. */
 [data-neu][data-neu] .partpage:not(.with-aside){ display:flex; flex-direction:column; }
-[data-neu][data-neu] .partpage:not(.with-aside) > *{ order:4; }
+[data-neu][data-neu] .partpage:not(.with-aside) > *:not([data-done]){ order:4; }
 [data-neu][data-neu] .partpage:not(.with-aside) > .sub,
 [data-neu][data-neu] .partpage:not(.with-aside) > [data-part-hero]{ order:0; }
 [data-neu][data-neu] .partpage:not(.with-aside) > [data-part-guide]{ order:1; }

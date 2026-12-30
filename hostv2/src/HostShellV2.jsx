@@ -30656,7 +30656,7 @@ export default function HostShellV2() {
                   {(overNow || (neuMode && cutWays.length > 0)) && (
                     <div style={{ marginTop: 'var(--sp-3)' }}>
                       <div className="shelf-label" style={{ margin: '0 0 var(--sp-1)', color: 'var(--warn)' }}>{neuMode ? 'Find a way back under' : 'A way back under'}</div>
-                      {recovery && recovery.headline && <p className="grounding" style={{ margin: '0 0 6px' }}>{recovery.headline}</p>}
+                      {recovery && recovery.headline && <p className="grounding" style={{ margin: '0 0 var(--sp-1)' }}>{recovery.headline}</p>}
                       {neuMode && <CutRows suggestions={cutWays} over={Number(recovery && recovery.overBudgetAmount) || 0}
                         skipped={event.foodSkip} onPick={pickWay}
                         renderGo={(s) => (s.route ? <button type="button" className="mini neu-cut-go" onClick={() => openWay(s)}>{ctaLabelFor(s.actionLabel, s.route, event)}</button> : null)} />}

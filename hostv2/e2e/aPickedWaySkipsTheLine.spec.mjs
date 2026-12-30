@@ -119,11 +119,10 @@ for (const [door, part] of [[/The spread|Food/, 'food'], [/Venue/, 'venue'], [/Y
     await seed(page, PLAN, { width: 390, height: 640 });
     await page.goto('?elegant=1&parts=new&shell=new&neu=1'); await settled(page); await openSectionByName(page, door, { settle: 700 });
     const kit = page.locator('[data-parts-kit="' + part + '"]'); await expect(kit).toBeVisible();
-    const fold = kit.locator('[data-path-fold] button');
-    if (await fold.count() && (await fold.getAttribute('aria-expanded')) !== 'true') await fold.click();
     const moved = await kit.locator('.partpage').evaluate((p) => {
       const line = document.createElement('p'); line.className = 'done'; line.setAttribute('data-done', ''); line.innerHTML = 'Test line saved. <button class="link">Undo</button>';
       p.insertBefore(line, p.firstElementChild);
+      const tail = document.createElement('div'); tail.style.cssText = 'flex:none;height:1600px;order:99'; p.appendChild(tail);   // every page long enough to carry the line off
       let s = p; while (s && !(s.scrollHeight > s.clientHeight + 1 && /(auto|scroll)/.test(getComputedStyle(s).overflowY))) s = s.parentElement;
       const sc = s || document.scrollingElement; sc.scrollTop = sc.scrollHeight; return sc.scrollTop;
     });
