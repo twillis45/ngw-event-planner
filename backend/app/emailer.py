@@ -81,6 +81,16 @@ def format_from(name: str, address: str) -> str:
     return f"{_plain(label) or 'NGW Events'} <{m.group(0)}>"
 
 
+def reply_address() -> Optional[str]:
+    """The address in COMMUNICATION_REPLY_TO, taken out the way format_from takes out the From: a pasted
+    hidden character, quotes, `mailto:` or a name never reach Resend. None when the setting is blank, or
+    when it holds no address, which is logged: the email still goes, without a reply address."""
+    m = _ADDR.search(_plain(COMMUNICATION_REPLY_TO))
+    if not m and COMMUNICATION_REPLY_TO:
+        log.warning("COMMUNICATION_REPLY_TO holds no email address: %r", COMMUNICATION_REPLY_TO)
+    return m.group(0) if m else None
+
+
 async def _send_via_resend(
     to: str,
     subject: str,
@@ -101,7 +111,7 @@ async def _send_via_resend(
     }
     if text:
         payload["text"] = text      # a plain-text part: the same words, no markup
-    reply_to = reply_to or COMMUNICATION_REPLY_TO     # the sender's own address wins
+    reply_to = reply_to or reply_address()     # the sender's own address wins
     if reply_to:
         payload["reply_to"] = reply_to
     if headers:

@@ -4,8 +4,9 @@ announcements next).
 
   · Only a guest who ticked the opt-in AND gave an email, on a thread that is
     not blocked. Nothing else ever triggers one.
-  · From "<host first name> via No Guesswork" at COMMUNICATION_EMAIL_FROM, no
-    reply-to: the guest answers on the invite, and the host's own address is
+  · From "<host first name> via No Guesswork" at COMMUNICATION_EMAIL_FROM, with
+    no reply address of its own (COMMUNICATION_REPLY_TO, when set, is the app's
+    own mailbox): the guest answers on the invite, and the host's own address is
     never exposed.
   · Every email carries a "stop these emails" link and the one-click
     List-Unsubscribe headers (RFC 8058), keyed by the thread's guest_token, a

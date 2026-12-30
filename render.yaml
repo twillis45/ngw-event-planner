@@ -27,6 +27,8 @@ services:
         sync: false
       - key: COMMUNICATION_EMAIL_FROM # e.g. events@yourdomain.com (verified in Resend)
         sync: false
+      - key: COMMUNICATION_REPLY_TO   # optional: a mailbox someone reads; replies go there when an email names none
+        sync: false
       # AI feature proxy (POST /api/ai/feature) reuses the existing
       # OPENAI_API_KEY (set in the dashboard) — no extra secret needed.
       - key: OPENWEATHER_KEY         # openweathermap.org → API keys. Powers the
@@ -175,6 +177,8 @@ services:
         fromService: { type: web, name: ngw-events-api, envVarKey: RESEND_API_KEY }
       - key: COMMUNICATION_EMAIL_FROM
         fromService: { type: web, name: ngw-events-api, envVarKey: COMMUNICATION_EMAIL_FROM }
+      - key: COMMUNICATION_REPLY_TO
+        fromService: { type: web, name: ngw-events-api, envVarKey: COMMUNICATION_REPLY_TO }
       # The sender name set on the API service ("No Guesswork Events"); without
       # it this job would send as the code's default, "NGW Events".
       - key: RESEND_FROM_NAME
