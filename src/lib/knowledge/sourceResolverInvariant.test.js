@@ -220,8 +220,11 @@ describe('1 — the source universe is what we think it is', () => {
     // (535 since 12/10/2026, the birthday age-band and Couples Trip sources:
     // 66 ids across 12 registries, every page re-read that day; listed in
     // playbookSourcesStep1.test.js.)
-    expect(cat.reduce((n, g) => n + g.sources.length, 0)).toBe(535);
-    expect(unionIds().size).toBe(535);        // therefore every id is globally unique
+    // (540 since 12/30/2026, the source corrections: `nfpa-grilling-fires-2026`,
+    // `usc-missing-child-reports`, `tampa-special-events-coi-2026`,
+    // `nws-outdoor-event-checklist` and `cpsc-generator-co`, each page read that day.)
+    expect(cat.reduce((n, g) => n + g.sources.length, 0)).toBe(540);
+    expect(unionIds().size).toBe(540);        // therefore every id is globally unique
   });
 
   test('no id appears in two axes', () => {

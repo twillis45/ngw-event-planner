@@ -12,10 +12,17 @@
 
 export const WEATHER_SOURCES = {
   'noaa-outdoor-events': {
-    org: 'NOAA / National Weather Service — Outdoor Event Weather Preparedness',
-    url: 'https://www.weather.gov/otx/Outdoor_Event_Weather_Preparedness',
-    fetched: '2026-07-16',
-    claim: 'For an outdoor event, monitor the forecast and set up multiple ways to receive NWS warnings (NOAA Weather Radio, phone alerts). Have a rain/wind/heat contingency: a properly anchored, fire-rated tent gives both rain shelter and shade; cooling stations + water for heat; a warming shelter if it is forecast below 50°F. Set a decision point and a call time to move indoors or pause for lightning/severe weather.',
+    org: 'NOAA / National Weather Service Denver/Boulder — Event Ready for Special Events',
+    url: 'https://www.weather.gov/bou/eventready',
+    fetched: '2026-12-30',
+    claim: 'For an outdoor event, have a plan before the day: decide what weather will stop or move the event, pick shelter areas, know the wind limit of your canopies and tents, name one person as weather watcher, and decide how you will alert people and how long moving them takes. Ways to get warnings include NOAA Weather Radio, forecast and radar pages, and the FEMA app. Strong wind can blow tents around.',
+  },
+  'nws-outdoor-event-checklist': {
+    org: 'NOAA / National Weather Service Indianapolis — Weather Considerations for Outdoor Events (checklist; undated)',
+    url: 'https://www.weather.gov/media/ind/wxwatcher/Weather%20Considerations%20for%20Outdoor%20Events.pdf',
+    fetched: '2026-12-30',
+    sourceClass: 'independent',
+    claim: '"No one is safe outside of a solid enclosed structure during any thunderstorm; tents are not suitable shelters." Set the weather thresholds that trigger sheltering, name a weather watcher, and start watching the forecast at least three days before the event.',
   },
 };
 
@@ -27,9 +34,9 @@ const WEATHER_CATEGORIES = [
     pattern: /\bweather\b|rain ?(plan|backup|date)|\bshade\b|\btent\b|canopy|inclement|heat plan|weather backup|if it rains|indoor or outdoor|outdoor|backyard|\bpatio\b|\bpavilion\b|open.?air|al fresco|beach|park (shelter|pavilion|space)|heat .*plan|sun\b/i,
     antiPattern: /buy|steam|roast|\bcook\b|cooklocation|fryer|\bgrill\b|smoke|\bbean\b|where to buy|host home\b(?!.*outdoor)/i,
     factor: 'Weather contingency (outdoor exposure)',
-    guideline: 'For anything outdoors, watch the forecast and have a backup: a properly anchored, fire-rated tent covers both rain and shade; cooling + water for heat, a warm shelter if it is forecast below 50°F. Set a call time to move indoors or pause for lightning, and have more than one way to get NWS warnings.',
+    guideline: 'For anything outdoors, watch the forecast from at least three days ahead and have a backup. A tent helps with rain and shade, within its wind limit, but it is not a safe shelter in a thunderstorm: that takes a solid, enclosed building. Decide ahead what weather moves everyone inside, name one person to watch the sky, plan for heat or cold, and have more than one way to get National Weather Service warnings.',
     tier: 'noaa-standard',
-    sources: ['noaa-outdoor-events'],
+    sources: ['noaa-outdoor-events', 'nws-outdoor-event-checklist'],
   },
 ];
 

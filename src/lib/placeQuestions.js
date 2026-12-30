@@ -164,7 +164,7 @@ export function placeQuestionsFor(event) {
   // DERIVED NUMBER CROSSING A LINE. Below ~50 outdoors, a city permit is
   // nobody's problem; above it, it is the thing that can end the event, and
   // `knowledge/legalContext.js:67` records the grounded version — a
-  // special-event permit often needs 60+ days' lead, and a park or city venue
+  // special-event permit has a deadline each city sets, and a park or city venue
   // may also want proof of insurance.
   //
   // THE APP HAS SAID THIS ALL ALONG AND NOBODY COULD ACT ON IT.
