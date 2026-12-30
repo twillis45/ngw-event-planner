@@ -433,17 +433,17 @@ const CULTURAL_FLAGS = [
 // named first ("Wedding with a memorial table") keeps its plan. null: not grief.
 // These name the meal or the date, not another occasion.
 const MEALS = new Set(['Dinner Party', 'Brunch', 'Get-Together', 'The Cookout', 'Fish Fry', 'Day Party', 'Anniversary']);
-function griefGatheringFor(raw) {
-  const hit = mourningIn(raw);
+function griefGatheringFor(raw, said) {
+  const hit = mourningIn(raw, said);
   if (!hit) return null;
   const t = String(raw || '').toLowerCase();
   // "Birthday for my mom, my dad passed away last year": the loss is not the occasion, wherever it is said.
   const before = (hit.onlyLoss ? t : t.slice(0, hit.index)).replace(new RegExp(GENERIC_GATHERING_WORDS.source, 'g'), ' ');
   if (KEYWORDS.some(([re, type]) => !MEALS.has(type) && re.test(before))) return null;
-  return { type: isRepastText(raw) ? 'Repast' : /\b(?:dinner|supper)\b/.test(t) ? 'Dinner Party' : null };
+  return { type: isRepastText(raw, said) ? 'Repast' : /\b(?:dinner|supper)\b/.test(t) ? 'Dinner Party' : null };
 }
 
-function resolveCanonicalType(raw) {
+function resolveCanonicalType(raw, said) {
   if (!raw) return null;
   const s = String(raw).trim();
   if (EVENT_TAXONOMY[s]) return s;
@@ -451,7 +451,7 @@ function resolveCanonicalType(raw) {
   const t = s.toLowerCase();
   for (const k in EVENT_TAXONOMY) { if (k.toLowerCase() === t) return k; }
   for (const k in TYPE_ALIASES)   { if (k.toLowerCase() === t) return TYPE_ALIASES[k]; }
-  const grief = griefGatheringFor(s);
+  const grief = griefGatheringFor(s, said);
   if (grief) return grief.type;
   for (const [re, type] of KEYWORDS) { if (re.test(t)) return type; }
   return null;

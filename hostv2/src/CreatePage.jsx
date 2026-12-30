@@ -25,7 +25,7 @@ import { devicePassPriceCents } from '@app/lib/passPrice';
 import { exampleSentenceFor } from '@app/lib/acquisition';
 import { likelyAttendancePhrase } from '@app/lib/attendanceModel';
 import { landingStage } from '@app/lib/landingStage';
-import { heardRows, dayQuestion, moneyQuestion } from './createRows.js';
+import { heardRows, dayQuestion, moneyQuestion, planLine } from './createRows.js';
 import { noMatchLine } from '@app/lib/occasionSearch';
 import { Glyph } from './glyphs';
 import { speechCtor, MIC_DEBUG, micCheckLine } from '@app/lib/voiceInput';
@@ -53,7 +53,7 @@ export default function CreatePage({ c }) {
     fGuests, fDate, fEndDate, fCity, fBudget, fIsDestination, fOvernight, fTravelMode,
     setFType, setFName, setFCity, setFDate, setFEndDate, setFGuests, setFBudget, setFIsDestination, setFOvernight, setFTravelMode,
     createEdit, setCreateEdit, setTypeOpen, typeQuery, setTypeQuery, typeMatches, browseAllTypes, setBrowseAllTypes, pickType,
-    QUICK_TYPES, TYPE_GROUPS, dayAnswer, answerDay,
+    QUICK_TYPES, TYPE_GROUPS, dayAnswer, answerDay, asks, createAnswers, answerAsk,
   } = c;
   const [micLine, setMicLine] = useState('');
   const [ownBudget, setOwnBudget] = useState(null);   // what she typed in the budget box, shown as typed
@@ -348,7 +348,7 @@ export default function CreatePage({ c }) {
   // The readers creation uses (heardMustHaves, heardStayStyle, heardAccessNeeds)
   // are passed through clausesNotUsed, so a clause they consumed is never
   // listed as dropped (2026-10-18, Sprint 0 P1-3).
-  if (!empty) { try { dropped = clausesNotUsed(smartText); } catch { dropped = []; } }
+  if (!empty) { try { dropped = clausesNotUsed(smartText, createAnswers); } catch { dropped = []; } }
   const vendorLine = empty ? null : vendorRolesLine(heardVendorIntents(smartText));
 
   return (
@@ -434,6 +434,16 @@ export default function CreatePage({ c }) {
             </div>
           </div>
         )}
+        {!empty && asks.filter(q => createAnswers[q.key] === undefined).map(q => (
+          <div key={q.key} className="create-ask" data-ask={q.key}>
+            <h2 className="create-h">{q.heading}</h2>
+            <div className="chips hc-row">
+              {q.answers.map(a => (
+                <button key={a.label} type="button" className="chip" onClick={() => answerAsk(q.key, a.value)}>{a.label}</button>
+              ))}
+            </div>
+          </div>
+        ))}
         {share && (
           <div className="create-ask" data-whole-or-share>
             <h2 className="create-h">{share.heading}</h2>
@@ -519,7 +529,7 @@ export default function CreatePage({ c }) {
             Put my plan together
           </button>
           <p className="grounding create-planline">
-            {effGuests ? `Planning around ${effGuests}${fGuests == null && parsed.guests == null ? ' (the ' + effType.replace(' Party', '').toLowerCase() + ' typical)' : ''}` : ''}
+            {effGuests ? planLine(effType, effGuests, fGuests == null && parsed.guests == null) : ''}
             {expectC ? ` — likely ${likelyAttendancePhrase(expectC)} make it.` : ''}
             {!effDate && parsed.impossibleDate ? ` “${parsed.impossibleDate.trim()}” isn’t a day on the calendar, so there’s no date yet — the plan will ask.` : !effDate ? ' No date yet is fine — the plan will ask.' : ''}
           </p>

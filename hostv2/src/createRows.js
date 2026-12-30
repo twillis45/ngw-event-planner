@@ -10,6 +10,9 @@
 // exact words, which carry the "heard means she said it" rulings of 2026-08-06
 // and 2026-09-17: "· heard" only for her own words, "· from your dates" for a
 // span, nothing for a guess.
+import { twoEventsIn } from '@app/lib/smartParseEvent';
+import { passedOnly } from '@app/lib/griefWords.mjs';
+import { aOccasion, occasionNoun } from '@app/lib/occasionWords';
 import { readPlace } from '@app/lib/readPlace';
 import { weekdayName } from '@app/lib/weekdayClash';
 import { honoreeApplies } from '@app/lib/eventIdentity';
@@ -43,6 +46,24 @@ export function moneyQuestion(ask, guests) {
   return { heading: `Is $${ask.amount.toLocaleString('en-US')} the whole budget, or each person’s share?`, answers };
 }
 
+// WHEN HER WORDS DO NOT SAY, SHE IS ASKED (owner, 12/30/2026): one tap each, the share question's pattern.
+export function planQuestions(text) {
+  const out = [];
+  const events = twoEventsIn(text);
+  if (events) {
+    const the = events.map((e) => 'the ' + e);
+    const list = the.length > 2 ? `${the.slice(0, -1).join(', ')}, or ${the[the.length - 1]}` : the.join(' or ');
+    out.push({ key: 'plan', heading: `Which are you planning: ${list}?`, answers: events.map((e) => ({ label: 'The ' + e, value: e })) });
+  }
+  if (passedOnly(text)) out.push({ key: 'memorial', heading: 'Is this a memorial?', answers: [{ label: 'Yes', value: true }, { label: 'No', value: false }] });
+  return out;
+}
+
+// "Planning around 30, the usual for a cookout" (owner, 12/30/2026).
+export function planLine(type, guests, typical) {
+  return `Planning around ${guests}${typical ? `, the usual for ${aOccasion(type)}` : ''}`;
+}
+
 export function heardRows(a) {
   const {
     parsed = {}, effType, effGuests, fGuests, effDate, effEndDate, effName, effCityText, effBudget, fBudget,
@@ -58,7 +79,7 @@ export function heardRows(a) {
   // Guests — whose number it is (2026-09-18): the playbook's typical says so.
   if (effGuests) {
     const typical = fGuests == null && p.guests == null;
-    add('count', 'Guests', 'About ' + effGuests + (typical && effType ? ' · the ' + String(effType).replace(' Party', '').toLowerCase() + ' typical' : ''));
+    add('count', 'Guests', 'About ' + effGuests + (typical && effType ? ' · the ' + occasionNoun(effType).replace(/ party$/, '') + ' typical' : ''));
   } else add('count', 'Guests', 'Add', { unset: true });
 
   // Date — a day read off a bare weekday shows its weekday (11/22/2026); a past

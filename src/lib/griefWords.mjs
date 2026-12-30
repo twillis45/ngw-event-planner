@@ -55,15 +55,24 @@ const NOT_A_PARTY = /\bpart(?:y|ies)\s+of\s+(?!the\b|a\s+lifetime\b)|\b(?:person
 const GOOD_NEWS = /\b(?:party|parties|celebrat\w*|congrat\w*)\b/i;
 const ONLY_A_DEATH = /\b(?:peacefully|suddenly|unexpectedly|in\s+(?:his|her|their)\s+sleep|in\s+hospice|(?:remember(?:ing)?|celebrat(?:e|ing)|honou?r(?:ing)?)\s+(?:him|her|them)|in\s+(?:his|her)\s+honou?r|(?:his|her)\s+memory|long\s+(?:illness|battle)|surrounded\s+by\s+(?:family|loved\s+ones)|from\s+cancer|(?:passed|died)\s+at\s+(?:age\s+)?(?:[2-9]\d|1[3-9]|10\d)(?!\s*(?:am|pm|:)))\b/i;
 const isGoodNews = (s) => GOOD_NEWS.test(s.replace(NOT_A_PARTY, ' ')) && !griefIn(s) && !ONLY_A_DEATH.test(s);
+const BARE_PASSED = /\bpassed\b(?!\s+away)/i;
+/** A bare "passed" is the only sign anyone died, so she is asked (owner, 12/30/2026). "Passed!" is good news. */
+export function passedOnly(text) {
+  const s = String(text || '');
+  if (griefIn(s) || ONLY_A_DEATH.test(s) || /\bpassed\s*!/i.test(s)) return false;
+  const hit = lossIn(s, true);
+  return !!hit && BARE_PASSED.test(hit.word);
+}
 const cap = (w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase();
 
 /** { word, index, person } when the sentence says someone died; null when not.
  *  `person` is how a guest would know them ("Uncle Ray", "Dad", "Rosa"), or ''. */
-export function lossIn(text) {
+/** `said` is her answer to "Is this a memorial?": true and false outrank what a bare "passed" reads as. */
+export function lossIn(text, said) {
   const s = String(text || '');
   for (const [says, who] of LOSSES) {
     const m = says.exec(s);
-    if (!m || (/\bpassed\b(?!\s+away)/i.test(m[0]) && (A_TEST.test(s) || isGoodNews(s)))) continue;
+    if (!m || (BARE_PASSED.test(m[0]) && (said === false || A_TEST.test(s) || (said !== true && isGoodNews(s))))) continue;
     const w = who && who.exec(s);
     const [rel, name] = w ? [w[1] || '', w[2] || ''] : ['', ''];
     // Someone else's relative ("her father", "Mom's friend") is not named for her.
@@ -77,8 +86,8 @@ export function lossIn(text) {
 
 /** What makes the sentence a mourning one: { word, index, person, onlyLoss }.
  *  `onlyLoss`: she said someone died and named no gathering ("Funeral" does). */
-export function mourningIn(text) {
-  const hit = griefIn(text); const loss = lossIn(text);
+export function mourningIn(text, said) {
+  const hit = griefIn(text); const loss = lossIn(text, said);
   const says = hit && !/^pass/i.test(hit.word) ? hit : null;
   if (!hit && !loss) return null;
   return { ...(says || loss || hit), person: loss ? loss.person : '', onlyLoss: !says };
@@ -91,14 +100,14 @@ export const startsAGriefWord = (q) => (q.length > 3 && ['funeral', 'memorial', 
 // The Repast plan is the meal after a funeral or memorial: a hall, a ham, the
 // burial, a check-in three weeks later. It is given only where that is true.
 const NOT_THE_MEAL_AFTER = /\b(?:shiva|yahrzeit|unveiling|ashes|ash|angelversary|nine[\s-]night|remembrance|in\s+(?:loving\s+)?memory|in\s+(?:his|her|their)\s+memory|in\s+memoriam|mourning|pet|dog|cat|anniversary|annual|(?:\d+|\w+)(?:st|nd|rd|th)?[\s-]years?)\b/i;
-export const isRepastText = (text) => !!mourningIn(text) && (/\brepast/i.test(text) || !NOT_THE_MEAL_AFTER.test(text));
+export const isRepastText = (text, said) => !!mourningIn(text, said) && (/\brepast/i.test(text) || !NOT_THE_MEAL_AFTER.test(text));
 
 // Her own word for the day, for its name: "Dad’s Funeral", "Son’s One Year
 // Memorial Dinner". A phrase that cannot follow a name reads "Memorial".
 const NAMES_THE_DAY = new RegExp(String.raw`(?:\b(?:\d+|one|two|three|four|five|ten|first)[\s-]year\s+)?` + WORDS_SOURCE + String.raw`(?:\s+(?:service|dinner|reception|celebration|gathering|luncheon|lunch|brunch)\b)?`, 'i');
 const title = (s) => s.trim().split(/\s+/).map((w) => (/^of$/i.test(w) ? 'of' : w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())).join(' ');
-export function griefOccasion(text) {
-  const hit = mourningIn(text);
+export function griefOccasion(text, said) {
+  const hit = mourningIn(text, said);
   if (!hit) return '';
   if (hit.onlyLoss || /^(?:in\s|mourn)/i.test(hit.word)) return 'Memorial';
   if (/^celebrat(?:ing|e)\b|^celebrations?\s+of\s+(?:his|her|their)\b/i.test(hit.word)) return 'Celebration of Life';

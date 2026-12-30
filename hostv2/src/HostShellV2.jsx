@@ -28,7 +28,7 @@ import { onRail } from './deskArrival.js';
 import { leave, settle, closes } from './navTransition.js';
 import CityField from './CityField.jsx';
 import CreatePage from './CreatePage.jsx';
-import { dayAnswerFor, dayAnswerKey } from './createRows.js';
+import { planQuestions, dayAnswerFor, dayAnswerKey } from './createRows.js';
 import BusyLine from './BusyLine.jsx';
 import { currentTheme, setStoredTheme } from './theme.js';
 import { AskColumn, Eyebrow, BigValue, BigValueInput, GuideLine, Grounding, CtaRow, TierRow, SettledRow, SettledCard, OptionList, ASK_RHYTHM, ASK_COMPACT } from './parity/askKit';
@@ -2400,12 +2400,21 @@ export default function HostShellV2() {
   // eventGeoQuery already reads it; the parser was simply never handed it.
   // Absent profile ⇒ homeCity undefined ⇒ the comparison is skipped and the
   // parse is byte-identical to before.
+  // Her answers to "Which are you planning?" and "Is this a memorial?" (lib createRows planQuestions). One counts only
+  // while the sentence still asks it; an emptied box starts over.
+  const [askSaid, setAskSaid] = useState({});
+  const asks = useMemo(() => planQuestions(smartText), [smartText]);
+  const createAnswers = useMemo(() => Object.fromEntries(asks
+    .filter((q) => q.answers.some((a) => a.value === askSaid[q.key])).map((q) => [q.key, askSaid[q.key]])), [asks, askSaid]);
+  const answerAsk = (key, value) => setAskSaid((was) => ({ ...was, [key]: value }));
+  useEffect(() => { if (!smartText.trim()) setAskSaid({}); }, [smartText]);
   const parsed = useMemo(
     () => parseSmartEventText(smartText, {
       homeCity: (profile && profile.city) || '',
       homeState: (profile && profile.state) || '',
+      ...createAnswers,
     }),
-    [smartText, profile],
+    [smartText, profile, createAnswers],
   );
 
   // Effective values: manual correction wins, then the parse, then the
@@ -2416,7 +2425,7 @@ export default function HostShellV2() {
   const answerDay = (date) => setFDay({ key: dayAnswerKey(parsed), date });
   const askedKey = dayAnswerKey(parsed);
   useEffect(() => { if (fDay && fDay.key !== askedKey) setFDay(null); }, [fDay, askedKey]);   // dropped, not kept for later
-  const createSaid = { fType, fGuests, fDate: fDate || dayAnswer, fEndDate, fName, fCity, fBudget, fIsDestination, fOvernight, fTravelMode };
+  const createSaid = { answers: createAnswers, fType, fGuests, fDate: fDate || dayAnswer, fEndDate, fName, fCity, fBudget, fIsDestination, fOvernight, fTravelMode };
   const {
     effType, effGuests, effDate, effEndDate, effName, effCityText, effBudget,
     effIsDestination, saidOvernight, effOvernight, effTravelMode,
@@ -14712,7 +14721,7 @@ export default function HostShellV2() {
                   smartText, setSmartText, listening, startVoice, stopVoice, voiceNote, micLast, intakeOpen, setIntakeOpen, intakePick, setIntakePick,
                   arrival, eventIsTheHostsOwn, event, setStage, assemble, dstatC, expectC, customs, parsed,
                   effType, effGuests, effDate, effEndDate, effName, effCityText, effBudget, effIsDestination, effOvernight, effTravelMode, saidOvernight,
-                  fGuests, fDate, fEndDate, fCity, fBudget, fIsDestination, fOvernight, fTravelMode, dayAnswer, answerDay,
+                  fGuests, fDate, fEndDate, fCity, fBudget, fIsDestination, fOvernight, fTravelMode, dayAnswer, answerDay, asks, createAnswers, answerAsk,
                   setFType, setFName, setFCity, setFDate, setFEndDate, setFGuests, setFBudget, setFIsDestination, setFOvernight, setFTravelMode,
                   createEdit, setCreateEdit, setTypeOpen, typeQuery, setTypeQuery, typeMatches, browseAllTypes, setBrowseAllTypes, pickType,
                   QUICK_TYPES, TYPE_GROUPS,

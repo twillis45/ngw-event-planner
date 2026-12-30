@@ -164,10 +164,10 @@ const SEAM_READERS = [heardAccessNeeds, heardMustHaves, heardStayStyle, heardVen
  * The canonical entry point. Takes the host's sentence and nothing else,
  * because everything else is this module's job to know.
  */
-export function clausesNotUsed(text) {
+export function clausesNotUsed(text, answers) {
   const t = String(text == null ? '' : text).trim();
   if (!t) return [];
-  try { return unusedClauses(t, { alsoDerives: SEAM_READERS }) || []; } catch { return []; }
+  try { return unusedClauses(t, { ...answers, alsoDerives: SEAM_READERS }) || []; } catch { return []; }
 }
 
 /** The status map's own name, so callers never hand-type the field. */
@@ -204,10 +204,10 @@ export function clauseIsAcknowledged(event, clause) {
 export function heardNotUsedFor(event) {
   const text = String((event && event.createdFromText) || '').trim();
   if (!text) return [];
-  const out = clausesNotUsed(text);
+  const out = clausesNotUsed(text, event.createAnswers);
   // A SHARE SHE NEVER ANSWERED IS STILL OWED (REVIEW-create): no budget was saved, so the figure is listed.
   let ask = null;
-  try { ask = event.totalBudget ? null : parseSmartEventText(text).moneyAsk; } catch { ask = null; }
+  try { ask = event.totalBudget ? null : parseSmartEventText(text, event.createAnswers).moneyAsk; } catch { ask = null; }
   if (ask) {
     const said = text.split(/[;.]|,(?!\d{3}(?!\d))/).map((c) => c.trim())
       .find((c) => (c.match(/\$\s*[\d,]+/g) || []).some((m) => Number(m.replace(/\D/g, '')) === ask.amount));

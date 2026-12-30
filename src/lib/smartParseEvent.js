@@ -145,14 +145,17 @@ const _A_DAY = '(?:(?:(?:sun|mon|tues?|wednes|thurs?|fri|satur)(?:day)?|sat)\\b\
   + '(?:(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\\.?\\s+\\d{1,2}(?:st|nd|rd|th)?(?:,?\\s*20\\d\\d)?'
   + '|\\d{1,2}\\/\\d{1,2}(?:\\/\\d{2,4})?|the\\s+\\d{1,2}(?:st|nd|rd|th))';
 const _WEEKDAY = '(?:sun|mon|tues|wednes|thurs|fri|satur)day';
-const _NOT_THE_PARTY = '(?:rain\\s*date|(?:deadline\\s+to\\s+)?(?:rsvps?|repl(?:y|ies)|respon(?:d|ses?)|let\\s+(?:me|us)\\s+know|(?:your\\s+)?answers?(?=(?:\\s+(?:is|are|needed|due))*\\s+by))'
-  + '(?:\\s+(?:are|is|needed|due|deadline|by|before|no\\s+later\\s+than|midnight|noon|to\\s+(?!(?:(?:the|our|my)\\s+)?party\\b)[\\w\'’.-]+(?:\\s+(?!(?:by|before|no|on)\\b)[\\w\'’.-]+)?|\\d{1,2}(?::\\d\\d)?\\s*(?:am|pm)))*)';
+const _NOT_THE_PARTY = '(?:rain\\s*date|(?:deadline\\s+to\\s+)?(?:rsvps?|repl(?:y|ies)|respon(?:d|ses?)|let\\s+(?:me|us)\\s+know|(?:your\\s+)?answers?(?=(?:\\s+(?:is|are|needed|due))*\\s+by)|(?:text|call|email)\\s+(?:me|us)(?=(?:\\s+back)?\\s+by))'
+  + '(?:\\s+(?:back|are|is|needed|due|deadline|by|before|no\\s+later\\s+than|midnight|noon|to\\s+(?!(?:(?:the|our|my)\\s+)?party\\b)[\\w\'’.-]+(?:\\s+(?!(?:by|before|no|on)\\b)[\\w\'’.-]+(?=\\s+(?:by|before|no)\\b))?|\\d{1,2}(?::\\d\\d)?\\s*(?:am|pm)))*)';
 const _OTHER_DATE = [
   new RegExp(`\\b${_NOT_THE_PARTY}\\s*(?::|=|is\\b|of\\b)?\\s*(?:${_A_DAY}|${_WEEKDAY})`, 'gi'),
   new RegExp(`\\b${_A_DAY}\\s+(?:(?:is|as)\\s+)?(?:the\\s+)?rain\\s*date\\b`, 'gi'),
 ];
+// "The night before my son's wedding June 12": that day is the wedding's, never hers.
+const _DAY_OF_THE_WEDDING = new RegExp(`(\\b(?:night\\s+before|day\\s+after|morning\\s+after)\\s+(?:(?:the|our|my|his|her|their)\\s+)?(?:[\\w]+['’]s\\s+)?)(wedding(?:\\s+is)?(?:\\s+on)?\\s+(?:${_A_DAY}|${_WEEKDAY}))`, 'gi');
 function setOtherDatesAside(text, setAside) {
-  return _OTHER_DATE.reduce((s, re) => s.replace(re, (m) => { setAside.push(m.trim()); return ' '; }), text);
+  const rest = text.replace(_DAY_OF_THE_WEDDING, (m, lead, day) => { setAside.push(day.trim()); return `${lead}wedding`; });
+  return _OTHER_DATE.reduce((s, re) => s.replace(re, (m) => { setAside.push(m.trim()); return ' '; }), rest);
 }
 
 // ── A WEDDING IS NOT ITS SIDE EVENT (GAPS-workflow #3) ──────────────────────
@@ -173,27 +176,58 @@ const _ITS_OWN_DAY = new RegExp(`${_A_DAY}|${_WEEKDAY}|next\\s+day|day\\s+after|
 const _WEDDING_AND_DAY = new RegExp(`\\bwedding(?:\\s+(?:is|will\\s+be))?(?:\\s+on)?\\s+(?:${_A_DAY}|${_WEEKDAY})`, 'gi');
 const theWeddingIsThat = (text) => [...text.matchAll(_SIDE_EVENT)].some((m) => _THE_WEDDING_IS_IT.test(text.slice(0, m.index)));
 const _bare = (m) => m.replace(/^(?:\s*(?:and|with|plus)\b|[\s,;&+])+/i, '').trim();
-function setSideEventsAside(text, setAside) {
-  const ledAway = (at) => _LEADS_AWAY.test(text.slice(0, at));
-  const wedding = [...text.matchAll(_WEDDING_EVENT)].find((m) => !ledAway(m.index));
+const _SIDE_NOUN = /rehearsal\s+dinner|welcome\s+(?:dinner|party|drinks)|brunch|after[- ]?party/i;
+const sideNoun = (m) => _SIDE_NOUN.exec(m[0])[0].toLowerCase().replace(/\s+/g, ' ').replace(/after ?party/, 'after-party');
+const ledAway = (text, at) => _LEADS_AWAY.test(text.slice(0, at));
+// The wedding she names as an event, and the events around it.
+function eventsNamed(text) {
+  const wedding = [...text.matchAll(_WEDDING_EVENT)].find((m) => !ledAway(text, m.index));
   const sides = [...text.matchAll(_SIDE_EVENT)].filter((m) => !_THE_WEDDING_IS_IT.test(text.slice(0, m.index)));
+  return { wedding, sides };
+}
+// One phrase with the wedding and no day of its own ("wedding and after party for 80").
+const isItsPart = (text, m) => /^\s*(?:and\b|with\b|plus\b|&|\+)/i.test(m[0]) && /\bwedding\s*$/i.test(text.slice(0, m.index)) && !_ITS_OWN_DAY.test(m[0]);
+// Her wedding's own words, with whose it is, its day and its count: what goes when the other event is the plan.
+const _WEDDING_WORDS = new RegExp(`^wedding(?:\\s+(?:is|will\\s+be))?(?:\\s+on)?(?:\\s+(?:${_A_DAY}|${_WEEKDAY}))?(?:\\s*,)?(?:\\s*(?:for\\s+\\d{1,3}\\b|\\d{1,3}\\s+(?:guests|people|ppl)\\b))?`, 'i');
+const _WHOSE_IT_IS = /(?:\b(?:the|our|my|his|her|their|a)\s+)?(?:[\w]+['’]s\s+)?$/i;
+
+// TWO EVENTS, AND HER WORDS DO NOT SAY WHICH (owner, 12/30/2026: ask when unsure instead of guessing). Null when
+// they do: hosting or planning said of one only, or an after party that is part of the wedding.
+export function twoEventsIn(raw) {
+  const text = setOtherDatesAside(String(raw || ''), []);
+  const { wedding, sides } = eventsNamed(text);
+  const others = sides.filter((m) => !(sideNoun(m) === 'after-party' && isItsPart(text, m)));
+  if (!wedding || !others.length || _HOSTING_A_SIDE.test(text) !== _HOSTING_THE_WEDDING.test(text)) return null;
+  return ['wedding', ...new Set(others.map(sideNoun))];
+}
+
+// `plan` is her answer to that question: 'wedding', or the other event's name. Without it the best reading stands.
+function setSideEventsAside(text, setAside, plan) {
+  const { wedding, sides } = eventsNamed(text);
   if (!sides.length) return text;
+  const chosen = plan && wedding && sides.some((m) => sideNoun(m) === plan) ? plan : null;
+  if (chosen) {
+    const at = _WHOSE_IT_IS.exec(text.slice(0, wedding.index)).index;
+    const gone = [[at, wedding.index + _WEDDING_WORDS.exec(text.slice(wedding.index))[0].length]]
+      .concat(sides.filter((m) => sideNoun(m) !== chosen).map((m) => [m.index, m.index + m[0].length]))
+      .sort((x, y) => y[0] - x[0]);
+    return gone.reduce((out, [from, to]) => { setAside.push(_bare(out.slice(from, to)).replace(/[\s,;]+$/, '')); return `${out.slice(0, from)} ${out.slice(to)}`; }, text);
+  }
   const first = sides[0];
   // The wedding's own words run from "wedding" to the next event she names.
   const itsWords = wedding && text.slice(wedding.index, (sides.find((m) => m.index > wedding.index) || { index: text.length }).index);
-  const hers = !wedding
-    || (first.index < wedding.index && _A_COUNT.test(first[0]))
-    || (_HOSTING_A_SIDE.test(text) && !_HOSTING_THE_WEDDING.test(text) && !_A_COUNT.test(itsWords));
+  const hers = !(plan === 'wedding' && wedding) && (!wedding
+    || (first.index < wedding.index && _A_COUNT.test(text.slice(first.index, wedding.index)))
+    || (_HOSTING_A_SIDE.test(text) && !_HOSTING_THE_WEDDING.test(text) && !_A_COUNT.test(itsWords)));
   // Her event keeps its own day; the wedding's is set aside. A day that only places hers ("for Sam's wedding Saturday") stays.
-  if (hers) return text.replace(_WEDDING_AND_DAY, (m, at) => { if (ledAway(at)) return m; setAside.push(m.trim()); return ' '; });
+  if (hers) return text.replace(_WEDDING_AND_DAY, (m, at) => { if (ledAway(text, at)) return m; setAside.push(m.trim()); return ' '; });
   let rest = text;
   const shared = [];
   for (const m of [...sides].reverse()) {
     rest = rest.slice(0, m.index) + ' ' + rest.slice(m.index + m[0].length);
     setAside.unshift(_bare(m[0]));
-    // One phrase with the wedding and no day of its own ("wedding and after party for 80"): the count is both's.
     const n = _A_COUNT.exec(m[0]);
-    if (n && /^\s*(?:and\b|with\b|plus\b|&|\+)/i.test(m[0]) && /\bwedding\s*$/i.test(text.slice(0, m.index)) && !_ITS_OWN_DAY.test(m[0])) shared.unshift(n[0]);
+    if (n && isItsPart(text, m)) shared.unshift(n[0]);
   }
   return _A_COUNT.test(rest) || !shared.length ? rest : `${rest} ${shared[0]}`;
 }
@@ -202,13 +236,14 @@ function setSideEventsAside(text, setAside) {
 // "At a hotel in Atlanta" and "shuttle from the hotel" marked guests as staying overnight. A hotel that is the
 // venue is taken out before the stay words are read; "staying at the hotel" and a room block still count.
 // A weekend there, or her people being there, is a stay; up to two words ("a nice", "the Hilton") may sit before "hotel".
-const _HOTEL_VENUE = /(\bstay\w*\s+|\bsleep\w*\s+|\brooms?\s+|\bblock\s+|(?:\b(?!(?:this|next)\b)[\w'’-]+\s+|^|[,.;]\s*)weekend\s+(?:in\s+(?:[\w.'’-]+\s+){1,3})?|\b(?:family|guests|everyone|everybody)\s+(?:will\s+(?:all\s+)?be|are|is)\s+)?(?:\b(?:at|in)\s+(?:a|an|the|our)\s+(?:[\w'’-]+\s+){0,2}?hotel\b(?!\s+(?:block|room))|\b(?:by\s+(?:the\s+)?)?hotel\s+(?:ballroom|restaurant|banquet(?:\s+(?:room|hall))?|rooftop|bar|lounge|pool|courtyard|terrace)\b|\bshuttles?\s+(?:to|from)\s+(?:and\s+from\s+)?(?:the\s+)?hotel\b)/gi;
-const withoutVenueHotel = (s) => s.replace(_HOTEL_VENUE, (m, stays) => (stays ? m : ' '));
+const _HOTEL_VENUE = /(\bstay\w*\s+|\bsleep\w*\s+|\brooms?\s+|\bblock\s+|(?:\b(?!(?:this|next|day)\b)[\w'’-]+\s+|^|[,.;]\s*)weekend\s+(?:in\s+(?:[\w.'’-]+\s+){1,3})?|\b(?:family|guests|everyone|everybody)\s+(?:will\s+(?:all\s+)?be|are|is)\s+)?(?:\b(?:at|in)\s+(?:a|an|the|our)\s+(?:[\w'’-]+\s+){0,2}?hotel\b(?!\s+(?:block|room))|\b(?:by\s+(?:the\s+)?)?hotel\s+(?:ballroom|restaurant|banquet(?:\s+(?:room|hall))?|rooftop|bar|lounge|pool|courtyard|terrace)\b|\bshuttles?\s+(?:to|from)\s+(?:and\s+from\s+)?(?:the\s+)?hotel\b)/gi;
+// "On the weekend" is when; "for the weekend" is a stay.
+const withoutVenueHotel = (s) => s.replace(_HOTEL_VENUE, (m, stays, at, all) => (stays && !(/^the\s+weekend/i.test(stays) && /\bon\s+$/i.test(all.slice(0, at))) ? m : ' '));
 
 export function parseSmartEventText(text, opts = {}) {
   // Read and deliberately not used; unusedClauses lists each one.
   const setAside = [];
-  const t = setSideEventsAside(setOtherDatesAside(String(text || ''), setAside), setAside);
+  const t = setSideEventsAside(setOtherDatesAside(String(text || ''), setAside), setAside, opts.plan);
   const now = opts.now instanceof Date && !isNaN(opts.now) ? opts.now : new Date();
 
   // ── Type ────────────────────────────────────────────────────────────────
@@ -222,9 +257,9 @@ export function parseSmartEventText(text, opts = {}) {
     const text = String(rawText || '').replace(/[‘’]/g, "'");
     let out = null;
     // "Our wedding is a Sunday brunch" is the wedding, not a brunch.
-    try { const c = theWeddingIsThat(text) ? 'Wedding' : resolveCanonicalType(text); if (c && HOST_TYPES.includes(c)) out = c; } catch { out = null; }
+    try { const c = theWeddingIsThat(text) ? 'Wedding' : resolveCanonicalType(text, opts.memorial); if (c && HOST_TYPES.includes(c)) out = c; } catch { out = null; }
     // A mourning gathering with no plan of its own stays unpicked; no other word in the sentence may choose one.
-    if (!out && !griefGatheringFor(text)) {
+    if (!out && !griefGatheringFor(text, opts.memorial)) {
       // WHOLE WORDS ONLY (clean-host run, 11/5/2026): a bare substring test made
       // "Day Party" → "day" match inside "Sunday", so "Book club … this Sunday"
       // was planned, and named, as a Day Party ("My Day"). A trailing "s" still
@@ -298,7 +333,7 @@ export function parseSmartEventText(text, opts = {}) {
   if (type) {
     let specific = null;
     try { specific = _resolveType(tType.replace(_GENERIC_PARTY_WORDS, ' ')); } catch { specific = null; }
-    typeBasis = specific === type || griefGatheringFor(tType) ? 'named' : 'generic';
+    typeBasis = specific === type || griefGatheringFor(tType, opts.memorial) ? 'named' : 'generic';
     // Inferred from "<Name>'s Nth" alone: still a guess, but not a "party" one,
     // so it is declared for what it is (the reveal names the milestone word).
     if (typeBasis === 'generic' && !_resolveType(tType) && _possMilestone) typeBasis = 'milestone';
@@ -988,7 +1023,7 @@ export function parseSmartEventText(text, opts = {}) {
     }
     return out;
   };
-  const mourned = griefGatheringFor(t) ? mourningIn(t) : null;
+  const mourned = griefGatheringFor(t, opts.memorial) ? mourningIn(t, opts.memorial) : null;
   const hm = (() => {
     // She said who died and named no gathering: that person, or nobody. "Dinner for
     // Mom" beside it is for the living.

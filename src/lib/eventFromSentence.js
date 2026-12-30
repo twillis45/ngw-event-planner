@@ -126,8 +126,9 @@ export function eventFromSentence({ text, parsed, said = {}, profile = null, cus
   const cap = parsed.milestone ? parsed.milestone[0].toUpperCase() + parsed.milestone.slice(1) : null;
   // A mourning day keeps HER word ("Dad’s Funeral", never "Dad’s Repast"), and the
   // name is how the one mourning flag travels when no plan fits (lib/solemn).
-  const mourned = griefGatheringFor(smartText) ? mourningIn(smartText) : null;
-  const milestoneName = (mourned && griefOccasion(smartText)) || (cap
+  const answers = said.answers || {};   // to the two Create questions (lib createRows planQuestions)
+  const mourned = griefGatheringFor(smartText, answers.memorial) ? mourningIn(smartText, answers.memorial) : null;
+  const milestoneName = (mourned && griefOccasion(smartText, answers.memorial)) || (cap
     ? occasions.map((o) => (/birthday|anniversary/i.test(o) ? cap + ' ' + o : o))
     : occasions).join(' & ');
   const ev = {
@@ -315,6 +316,7 @@ export function eventFromSentence({ text, parsed, said = {}, profile = null, cus
     // consumer starts reading it, on every existing event, with nothing to
     // backfill. The LIST is deliberately not stored; see heardClauses.js.
     createdFromText: smartText,
+    ...(Object.keys(answers).length ? { createAnswers: answers } : {}),
     // WHAT SHE SAID, WRITTEN DOWN (owner, 11/21/2026: "Don't keep asking host
     // for the same information"). "including 8 kids", "one guest has a nut
     // allergy" and "3 staying overnight" were heard, listed as dropped, and
