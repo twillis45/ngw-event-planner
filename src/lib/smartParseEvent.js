@@ -289,7 +289,7 @@ export function parseSmartEventText(text, opts = {}) {
   const COUNT_NOUNS = [
     'people', 'guests', 'ppl', 'folks', 'friends', 'pickers', 'attendees', 'heads',
     'headcount', 'head count',
-    'adults', 'kids', 'children', 'grandkids', 'teens',
+    'adults', 'kids', 'children', 'grandkids', 'teens', 'women', 'men',
     'cousins', 'relatives', 'family members', 'siblings', 'aunts', 'uncles', 'nieces', 'nephews',
     'coworkers', 'colleagues', 'classmates', 'teammates', 'neighbors', 'neighbours',
     'students', 'staff', 'employees', 'players', 'members',
@@ -402,6 +402,9 @@ export function parseSmartEventText(text, opts = {}) {
     if (wm) guests = NUM_WORDS[wm[1].toLowerCase()] + (wm[2] ? NUM_WORDS[wm[2].toLowerCase()] : 0);
   }
 
+  // "DINNER FOR TWO" IS TWO (GAPS4 #8). Only where nothing follows that "two" could be counting.
+  if (guests === null && /\bfor\s+two\b(?=\s*(?:$|[,.;!]|of\s+us\b|people\b|(?:on|at|in|this|next)\b|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+\d))/i.test(t)) guests = 2;
+
   // ── THE WHOLE PARTY, AND PARTS THAT ADD UP (12/28/2026) ──────────────────
   // "my 2 kids, 40 guests" read 2 and "3 kids plus 20 guests" read 3: the first number won.
   const _KID = 'kids|kid|children|child|grandkids|teens';
@@ -419,7 +422,9 @@ export function parseSmartEventText(text, opts = {}) {
   for (const run of t.matchAll(new RegExp(`${_item}(?:${_join}${_item})+`, 'gi'))) {
     let parts = [...run[0].matchAll(new RegExp(`${_SAID_N}(?:\\s+(?:little\\s+)?(${COUNT_NOUNS}|adult|kid|child)\\b)?`, 'gi'))];
     const isKid = (p) => new RegExp(`^(?:${_KID})$`, 'i').test(p[2] || '');
-    if (!parts.some(isKid)) continue;
+    const isAdult = (p) => /^(?:adults?|women|men)$/i.test(p[2] || '');
+    // Children, or women and men, are parts of one party; anything else may overlap.
+    if (!parts.some(isKid) && !parts.every((p) => /^(?:women|men)$/i.test(p[2] || ''))) continue;
     const setOff = (a, b) => /^\s*,(?!\s*(?:plus\b|\+))/i.test(run[0].slice(a.index + a[0].length, b.index));
     for (const end of [0, -1]) {
       const whole = parts.at(end);
@@ -434,7 +439,7 @@ export function parseSmartEventText(text, opts = {}) {
       }
     }
     const plus = /\+|\bplus\b/i.test(run[0]);
-    if (plus || parts.every((p) => isKid(p) || /^adults?$/i.test(p[2] || ''))) {
+    if (plus || parts.every((p) => isKid(p) || isAdult(p))) {
       _sum = parts.reduce((n, p) => n + _countOf(p[1]), 0);
       break;
     }
