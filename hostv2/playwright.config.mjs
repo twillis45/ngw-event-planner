@@ -110,6 +110,8 @@ const SELF_PINNED = [
   '**/theLitKeyNamesTheWork.spec.mjs',
   // Its own viewports, 1440x900, 1180x820 and 390x844 (the plate's head never orphans its Next line or wraps its title when the lit key is long; owner 12/16/2026).
   '**/aPlateHeaderNeverOrphansItsNextLine.spec.mjs',
+  // Its own viewports, 390x844 to 1440x900 (Guests can always be passed; the add box stays whole with the keyboard up; owner 12/30/2026).
+  '**/theGuestsPageCanBePassed.spec.mjs',
   // Its own viewports, 390x844 and 1440x900 (the lit key's before/after crops; skipped unless KN_SHOTS is set).
   '**/theLitKeyCrops.spec.mjs',
   // Its own viewports, 390x844 and 1440x900 (a venue outside the US found by name, and a venue's website read and confirmed; the geocoder and the read endpoint are mocked; owner 12/15/2026).

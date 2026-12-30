@@ -25,10 +25,35 @@ describe('the answers line says what was answered, never a dash', () => {
     expect(answersLine({ ...BASE, guestCount: undefined, guestEstimate: 20 })).toMatch(/^about 20 · /);
   });
   test('with no number at all, the count clause is left out', () => {
-    const line = answersLine({ ...BASE, guestCount: undefined, guestCountSource: undefined, guests: [] });
+    const line = answersLine({ ...BASE, guestCount: undefined, guestCountSource: undefined, guests: [], plusOnePolicy: 'no_plus_ones', kidsPolicy: 'adults_only' });
     expect(line).not.toMatch(/about/);
     expect(line).not.toContain('—');
     expect(line).toMatch(/^by name · /);
+  });
+});
+
+describe('a question left for later (owner 12/30/2026)', () => {
+  test('an open question is never worded as an answer', () => {
+    expect(answersLine(BASE)).toBe('about 14 · by name');
+  });
+  test('it is not asked again, stays counted, and nothing is saved as its answer', () => {
+    const ev = { ...BASE, guestAsksLater: ['plus', 'kids', 'replyBy'] };
+    const s = guestPathState(ev);
+    expect(s.qs).toEqual([]);
+    expect(s.open).toEqual(['plus', 'kids', 'replyBy']);
+    const answers = guestPath(s).steps.find((x) => x.k === 'answers');
+    expect(answers).toMatchObject({ val: '3 to answer' });
+    expect(answers.state).not.toBe('done');
+  });
+});
+
+describe('the count row with no reply-by date', () => {
+  const row = (ev) => guestPath(guestPathState(ev)).steps.find((x) => x.k === 'count').val;
+  test('says there is none, never "After the reply-by date"', () => {
+    expect(row({ ...BASE, guestAsksLater: ['replyBy'] })).toBe('No reply-by date yet');
+  });
+  test('names the day once there is one', () => {
+    expect(row({ ...BASE, rsvpDeadline: '2099-12-07' })).toBe('After Dec 7');
   });
 });
 

@@ -16,10 +16,21 @@ export function listCount(ev) {
   return (Array.isArray(ev && ev.guests) ? ev.guests : []).filter((g) => g && g.rsvp !== 'No').length;
 }
 
+/** What guests can still add because the host hasn't said: the same test as the questions (lib/guestPath), "Decide later" or not. */
+function openAddsLine(ev) {
+  const plus = !ev || ev.plusOnePolicy == null;
+  const kids = !ev || ev.kidsPolicy == null;
+  if (plus && kids) return 'Plus-ones and kids aren’t set. Guests can add both.';
+  if (plus) return 'Plus-ones aren’t set. Guests can still add one.';
+  return kids ? 'Kids aren’t set. Guests can still add them.' : '';
+}
+
 export default function NeuInviteStep({ ev, plan, onOpenCard, onSend, previewSrc }) {
   const made = !!(ev && ev.inviteLooksRightAt);
   const n = listCount(ev);
   const route = routeLine(ev);
+  // Unanswered, the guest's invite offers both (InviteV2 and the server block only "no"), so the send step says it.
+  const openLine = openAddsLine(ev);
   const [full, setFull] = useState(false);
   // The small picture opens the card full size (owner 12/10: "details don't show well on phone").
   const pic = (
@@ -55,6 +66,7 @@ export default function NeuInviteStep({ ev, plan, onOpenCard, onSend, previewSrc
           <span className="neu-ivstep-head">Send it to {n > 0 ? 'the ' + n + ' on your list' : 'your list'}</span>
           {route && <span className="neu-ivstep-sub" data-ivstep-route>{route}</span>}
           {!(ev && ev.rsvpDeadline) && <span className="neu-ivstep-sub">Replies by isn’t set. Guests can still reply.</span>}
+          {openLine && <span className="neu-ivstep-sub">{openLine}</span>}
         </div>
       </div>
       <HoldToSend className="neu-ivstep-send" onSend={onSend}>Send the invite</HoldToSend>

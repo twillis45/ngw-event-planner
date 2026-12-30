@@ -323,6 +323,7 @@ import { priceLine, foundTotal, lockAfterAmount } from '@app/lib/priceLine';
 import { markSignal, lastSignalNote } from './offline/lastSignal';
 import { applyWaitingUpdate } from './offline/register';
 import { isEntryField } from './keyboardSight.js';
+import { growToLines } from './growToLines.js';
 import { buildReturnSnapshot, readReturnSnapshot, writeReturnSnapshot, deriveReturnNarration, narrationDuplicatesTelling } from '@app/lib/returnNarration';
 import { makeRecord, appendDecision, latestRationaleForSubject } from '@app/lib/decisionMemory';
 import { computeDayAlerts, parseMin } from '@app/lib/dayAlerts';
@@ -28775,6 +28776,7 @@ export default function HostShellV2() {
                     <div className="brow" style={{ borderTop: '1px solid var(--line-soft)', paddingTop: 'var(--sp-3)' }}>
                       <div className="shelf-label" style={{ marginBottom: 'var(--sp-2)' }}>Add your own item</div>
                       <textarea className="field" style={{ maxWidth: 'none', resize: 'vertical', fontFamily: 'inherit' }} autoFocus rows={2}
+                        ref={(el) => growToLines(el)}
                         data-food-add-name aria-label="Items to add, one per line"
                         placeholder={'e.g. Aunt Carol\'s potato salad\nExtra ice'}
                         value={foodAddName} onChange={e => setFoodAddName(e.target.value)}
@@ -30895,6 +30897,7 @@ export default function HostShellV2() {
                   </div>
                   <label className="field-label" htmlFor="roster-add">Add guest names, one per line</label>
                   <textarea id="roster-add" className="field" style={{ maxWidth: 'none', minHeight: 74, resize: 'vertical', fontSize: 'var(--t-input)', fontWeight: 500 }}
+                    ref={(el) => growToLines(el)}
                     /* ── A PLACEHOLDER MUST NOT READ AS TYPED TEXT ──────────────────
                        Board 2026-08-07, unanimous across two panels. This held
                        'Denise & Ray\nThe Okafors\nUncle Joe' at the field's own

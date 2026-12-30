@@ -91,7 +91,7 @@
 [data-neu] .neu-gp .neu-bxp[data-gp-pane="replies"]{ overflow:hidden; }
 [data-neu] .neu-gp-room{ flex:1 1 0; min-height:0; overflow-y:auto; }
 /* the add box's field is a control the host taps: the tap token high, like every key */
-[data-neu][data-neu][data-neu] .neu-gp-room .neu-g-addin{ height:var(--neu-sz-tap); min-height:var(--neu-sz-tap); line-height:var(--neu-sz-tap); }
+[data-neu][data-neu][data-neu] .neu-gp-room .neu-g-addin{ min-height:var(--neu-sz-tap); padding-block:calc((var(--neu-sz-tap) - 1lh) / 2); }
 /* a row that wraps to two lines keeps the plate's inset (the row's own 8px was set for one line) */
 [data-neu][data-neu] .neu-gp-room .neu-g-row, [data-neu][data-neu] .neu-gp-up .neu-g-row{ padding-top:var(--neu-sp-gap); padding-bottom:var(--neu-sp-gap); }
 /* the room and a guest sit inside a plate: the kit's own page frame (its top inset, its padding) gives way to the plate's */
