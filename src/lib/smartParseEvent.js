@@ -930,6 +930,8 @@ export function parseSmartEventText(text, opts = {}) {
     .find((m) => !HOLIDAY_POSSESSOR.test(String(m[1] || '').trim())
       && !/\b(?:caterer|vendor|photographer|DJ)\s*$/i.test(t.slice(0, m.index))
       && !/\bat\s+(?:my\s+|our\s+)?$/i.test(t.slice(0, m.index))
+      // "at Dave & Buster's" is one place name, so its second half is nobody.
+      && !/\bat\s+[A-Z][\w'’.-]*\s+(?:&|and)\s+$/.test(t.slice(0, m.index))
       && !/^(?:caterer|vendor|photographer|DJ)\s/i.test(m[1])) || null;
   const NOT_A_NAME = /^(?:turning|turns|turned|who|whose|and|or|is|was|will|for|at|in|on|to|with|from|after|before|during|since|because|when|while|until|this|that|next|last|the|a|an|his|her|their|our|my|birthday|bday|party|dinner|celebration|retirement|graduation|anniversary|shower|surprise|just|finally|today|tonight|tomorrow|weekend|monday|tuesday|wednesday|thursday|friday|saturday|sunday|january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sep|sept|oct|nov|dec|\d.*)$/i;
   // The capitalized names that follow a title: " Rose", " Ray Smith". A day, a date
@@ -1133,13 +1135,14 @@ export function parseSmartEventText(text, opts = {}) {
     const NOT_A_PLACE = /^(?:the\s+)?(?:noon|midnight|christmas(?:\s+eve)?|thanksgiving|easter|halloween|hanukkah|passover|new\s+year['’]?s?(?:\s+eve)?|memorial\s+day|labor\s+day|independence\s+day|(?:mon|tues|wednes|thurs|fri|satur|sun)day|january|february|march|april|may|june|july|august|september|october|november|december|sunset|sunrise|dusk|dawn|home)$/i;
     // A date straight after the name ends it ("…Garden Hotel June 12-13"), and a
     // month or weekday is never part of a name (50-host run, 11/16/2026).
-    const m = t.match(/\bat\s+((?:the\s+)?(?!(?:January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sept?|Oct|Nov|Dec|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)\b)[A-Z][\w'’&.-]*(?:\s+(?:(?:of|the|and|&|at|on\s+the)\s+)?(?!(?:January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sept?|Oct|Nov|Dec|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)\b)[A-Z][\w'’&.-]*){0,6})(?=\s+(?:in|on|for|this|next|with|from|near|by|January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sept?|Oct|Nov|Dec|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)\b|\s+\d|\s*[,.;!?]|\s*$)/);
+    const m = t.match(/\bat\s+((?:the\s+)?(?!(?:January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sept?|Oct|Nov|Dec|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)\b)[A-Z][\w'’&.-]*(?:\s+(?:(?:of|the|and|&|at|on\s+the)\s+)?(?!(?:January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sept?|Oct|Nov|Dec|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)\b)[A-Z][\w'’&.-]*){0,6})(?=\s+(?:in|on|for|then|this|next|with|from|near|by|January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sept?|Oct|Nov|Dec|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)\b|\s+\d|\s*[,.;!?]|\s*$)/);
     if (!m) return '';
     let name = m[1].trim();
     // "the Phoenix Club" → "The Phoenix Club": a name, read on the invite.
     name = name.charAt(0).toUpperCase() + name.slice(1);
     if (NOT_A_PLACE.test(name)) return '';
-    if (/['’]s$/.test(name)) return '';                 // "at Vida's" — atPossessive owns it
+    // "at Vida's" is atPossessive's; "at Dave & Buster's" names a business.
+    if (/['’]s$/.test(name) && !/\s(?:&|and)\s/.test(name)) return '';
     const town = resolveSpokenCity(name);
     if (town && town.city && town.city.toLowerCase() === name.toLowerCase()) return '';
     return name;
