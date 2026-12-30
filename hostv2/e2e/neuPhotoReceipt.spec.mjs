@@ -556,7 +556,8 @@ const READER_MESSAGES = [
   // made by the app when the server sent no words
   ['401 signed out', NOTEXT(401), 'Sign in to read a photo. ' + TYPED],
   ['429 with no words (depth look rewords it)', NOTEXT(429), FAST_NEU],
-  ['500 with no words', NOTEXT(500), 'We couldn’t read that photo. ' + TYPED],
+  // a 5xx is the service being down, said once (aiProxy AI_DOWN, owner 12/30/2026); a photo it could not read keeps its own words
+  ['500 with no words', NOTEXT(500), 'AI is unavailable right now. ' + TYPED],
   ['200 but not ok', (route) => route.fulfill({ status: 200, json: { ok: false } }), 'We couldn’t read that photo. ' + TYPED],
   ['200 that is not JSON', (route) => route.fulfill({ status: 200, body: 'not json', contentType: 'text/plain' }), 'We couldn’t read that photo. ' + TYPED],
   ['422 with a detail string', (route) => route.fulfill({ status: 422, json: { detail: 'The photo could not be decoded.' } }), 'The photo could not be decoded.'],

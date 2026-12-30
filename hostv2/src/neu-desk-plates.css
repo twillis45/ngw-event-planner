@@ -29,7 +29,7 @@
   }
 
   /* the budget dial scrolls itself into view: stop short enough to keep the fold's Done and the title, and let no panel paint over the plate's edge */
-  .stagewrap[data-neu][data-shell="side"][data-rail="1"] .sheet-body:has([data-neu-budget-dial]){ scroll-padding-top:calc(var(--neu-sp-pad) + var(--neu-sz-tap) + var(--sp-2)); }
+  .stagewrap[data-neu][data-shell="side"][data-rail="1"] .sheet-body:has([data-neu-budget-dial]){ scroll-padding-top:var(--neu-sheet-head-clear); }
   .stagewrap[data-neu][data-shell="side"][data-rail="1"] .sheet-body:has([data-neu-budget-dial]) > .panel{ background:transparent; }
 
   /* a receipt is as wide as its words, not as the plate (its Undo stays on its own line, owner's rule) */

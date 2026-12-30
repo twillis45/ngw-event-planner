@@ -16,7 +16,9 @@ const CASES = [
 // Every food call answered, so the seeded step is what Next step asks.
 const CALLS = { 'Football Watch Party': { major_event: 'Super Bowl', tourney_span: 'Just this game/match', reg_sport: 'Football (NFL)', ppv_cost: 'Host covers it', menu: 'Wings + chips/dip', alcohol: 'Beer + soda + water', screen: 'Living-room TV', cook_method: 'Oven or stovetop indoors' },
   'Get-Together': { food_style: 'Host grills everything', menu: 'Burgers + dogs', alcohol: 'Beer + soda + water', shade: 'Existing patio/shade', fire_type: 'Charcoal grill' } };
-const DISH_STEP = 'Ask who is bringing which dish, and put their names on the Bringing list';
+// The dish step's sentence is past what a key holds (WORK_KEY_MAX, 12/30/2026), so its key wears the act's own label (lib/stepTarget BRINGING) under the ask.
+const DISH_ASK = 'Ask who is bringing which dish.';
+const DISH_KEY = 'Name who’s bringing what';
 const VIEWPORTS = [[390, 844], [820, 1180], [690, 1000]];
 
 const boot = async (page, c, query = '') => {
@@ -50,7 +52,8 @@ for (const c of CASES) {
       await page.setViewportSize({ width, height });
       await page.reload();
       await settled(page);
-      await page.getByRole('button', { name: c.checklist ? DISH_STEP : c.label, exact: true }).filter({ visible: true }).first().tap();
+      if (c.checklist) await expect(page.getByRole('heading', { name: DISH_ASK, exact: true })).toBeVisible();
+      await page.getByRole('button', { name: c.checklist ? DISH_KEY : c.label, exact: true }).filter({ visible: true }).first().tap();
       await sheetSettled(page);
       if (c.checklist) {
         await expect.soft(page.locator('.sheet [data-bringer-row]').first(), `dish row in view at ${at}`).toBeInViewport({ ratio: 1 });

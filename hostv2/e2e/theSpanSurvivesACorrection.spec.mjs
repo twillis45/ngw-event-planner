@@ -135,10 +135,11 @@ test('THE FALSE CLAIM: overnight cannot cite dates that are gone', async ({ page
 });
 
 test('NEGATIVE CONTROL: a said-so overnight does NOT depend on any date', async ({ page }) => {
-  // "hotel" is the host telling us directly. That fact must survive a date
+  // The sentence says they are STAYING at a hotel. It said only "at a hotel" until b0bb19e65 (12/30/2026): a party held at a
+  // hotel is not a stay, so that sentence no longer says one. "Staying" is the host telling us directly. That fact must survive a date
   // edit, because it never came from a date — smartParseEvent's 2026-08-06
   // ruling that SAID beats DERIVED.
-  await openCreate(page, '50th anniversary at a hotel in Santa Fe on July 10');
+  await openCreate(page, '50th anniversary in Santa Fe on July 10, everyone staying at a hotel');
   await setStart(page, '2027-07-20');
   await page.waitForTimeout(800);
   await settled(page);

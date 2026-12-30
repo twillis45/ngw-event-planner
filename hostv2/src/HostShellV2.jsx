@@ -6950,6 +6950,12 @@ export default function HostShellV2() {
   // The upright iPad's header is not drawn on Next step (neu-pane.css), so its alert has a slot of its own over the question.
   const [paneWxSlot, setPaneWxSlot] = useState(null);
   const placeWx = (el) => { const slot = quietPane ? paneWxSlot : ttHead ? ttWxSlot : deskWxSlot; return slot ? createPortal(el, slot) : null; };
+  // The depth look's one alert row: its words, or null when no row is drawn. Read by the row itself and by what gives it room (the budget question).
+  const alertRow = (() => {
+    if (!neuMode || stage !== 'plan') return null;
+    const words = weatherAlertWords(wxImpact ? { impact: wxImpact, wx, plan: rainPlanStatus(event).plan } : { hazard: travelWx });
+    return !words || (quietPane && !words.needs) ? null : words;
+  })();
   // THE RIBBON (owner, 11/22/2026): the plan-parts ledger the chips and the
   // .eprog strips read, plus which open part the hero question is about.
   const tallRibbon = ttHead ? planRibbon(phaseCues, askMode ? queue[0] : null) : null;
@@ -13123,10 +13129,13 @@ export default function HostShellV2() {
       const quiet = quietPane && !inPage && shellView === 'next';
       const under = quiet ? choices.find((c) => c.amount === picked && c.under) : null;
       // Light words are ink, never amber (neuTokens "$light"), so the shortfall carries the status dot beside them (owner 12/26/2026).
+      // THE DATE'S REASON GIVES THE ALERT ROW ITS ROOM (12/30/2026: at 1440x900 the row and "New Year's Day prices" together pushed "Plan with $400"
+      // off the plate). It explains the figures, so beside the sidebar it waits behind "How we got these" while the row is up, as on the quiet pane.
+      const premiumWaits = quiet || (!inPage && shellView === 'next' && railUp && !!alertRow);
+      const premiumEl = premiumLine ? <Grounding><span data-budget-premium>{premiumLine}</span></Grounding> : null;
       const underDot = neuMode && theme === 'light' ? <i className="neu-light is-needs" aria-hidden="true" /> : null;
       const explain = (
         <>
-          {premiumLine ? <Grounding><span data-budget-premium>{premiumLine}</span></Grounding> : null}
           {short ? <Grounding>{short}</Grounding> : null}
           {roomsNote}
         </>
@@ -13139,6 +13148,7 @@ export default function HostShellV2() {
         <AskColumn>
           {/* ?neu=1: the keys below carry each amount and its per-head (canvas MN1), so the big figure is not said twice. */}
           {!neuMode && <BigValue valueProps={{ 'data-budget-fig': '' }} suffix={(pickedPer || mark) ? <span data-budget-per>{[pickedPer, mark ? 'est.' : ''].filter(Boolean).join(' · ')}</span> : null}>{fmt(picked)}</BigValue>}
+          {!premiumWaits && premiumEl}
           {!quiet && explain}
           <OptionList ariaLabel="Budget" value={picked}
             onPick={(v) => { if (v === 'other') { budgetGrip.current = true; setBudgetChanging(true); } else setBudgetPick(v); }}
@@ -13158,6 +13168,7 @@ export default function HostShellV2() {
           {quiet ? (under ? <p className="grounding" data-budget-under>{underDot}{under.note}</p> : null) : coversLine}
           <details className="excl-fold" data-budget-why>
             <summary className="grounding">How we got these{!quiet && excl.length ? ' · ' + notIncludedLine(excl) : ''}</summary>
+            {premiumWaits && premiumEl}
             {quiet && <>
               {explain}
               {coversLine}
@@ -32555,9 +32566,8 @@ export default function HostShellV2() {
       {/* THE DEPTH LOOK'S ONE ALERT ROW (owner 12/28/2026): outdoor and indoor alike, its words from one function
           (lib/weather weatherAlertWords). An outdoor event with no rain plan: the row opens the rain plan. Otherwise it
           opens the weather's details in place. An upright iPad shows it only while it needs her. */}
-      {neuMode && stage === 'plan' && (() => {
-        const words = weatherAlertWords(wxImpact ? { impact: wxImpact, wx, plan: rainPlanStatus(event).plan } : { hazard: travelWx });
-        if (!words || (quietPane && !words.needs)) return null;
+      {alertRow && (() => {
+        const words = alertRow;
         return placeWx(
           <WeatherAlert words={words} glyph={wxImpact ? skyKind(wx) : travelWx.glyph} travel={wxImpact ? null : travelWx.kind}
             open={wxOpen && !words.needs}

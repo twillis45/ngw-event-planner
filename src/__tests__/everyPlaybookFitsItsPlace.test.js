@@ -398,16 +398,16 @@ const versus = (found, known) => {
 };
 const run = (name, h = heard(), p = plans(), decide) => CHECKS[name](h, p, decide);
 
-// The size of each list the day it was written (12/30/2026). A list may be shorter, never longer.
+// The size of each list as accepted 12/30/2026 (6,835 in all; 7,248 the day it was written). A list may be shorter, never longer.
 const CEILING = {
-  'creation: the kind of party she typed': 130,
+  'creation: the kind of party she typed': 107,
   'creation: the name keeps her words': 6,
-  'creation: the place she said': 294,
-  'creation: only a budget is a budget': 147,
-  'creation: the party date is the party date': 98,
-  'creation: her headcount': 46,
-  'creation: a local hotel is not a trip': 46,
-  'creation: her start and end time': 131,
+  'creation: the place she said': 245,
+  'creation: only a budget is a budget': 0,
+  'creation: the party date is the party date': 0,
+  'creation: her headcount': 0,
+  'creation: a local hotel is not a trip': 3,
+  'creation: her start and end time': 130,
   'plan: rows fit the place': 3271,
   'plan: the place changes the plan': 187,
   'plan: the steps this place needs': 1188,
@@ -417,7 +417,7 @@ const CEILING = {
   'plan: claims only what it holds': 11,
   'plan: day times make sense': 9,
   'plan: US spelling': 6,
-  'plan: a choice changes something': 145,
+  'plan: a choice changes something': 140,
   'plan: a no at the door changes something': 98,
   'occasion: grief never gets a party invite': 2,
   'occasion: a holiday weekend is not a mourning day': 0,
@@ -431,7 +431,7 @@ const CEILING = {
   'creation: "I am" is not the morning, or a name': 0,
   'creation: a guest flying in does not make a home party a trip': 0,
   'creation: what she said is kept': 22,
-  'creation: the count in her words': 1,
+  'creation: the count in her words': 0,
   'plan: a fact she gave reaches a word she reads': 191,
   'plan: outside in January, someone says cold': 49,
   'plan: a dry party has no bar': 32,

@@ -43,7 +43,7 @@ const visibleUndos = (page) => page.evaluate(() => [...document.querySelectorAll
 const budgetThenVenue = async (page) => {
   await heroButtons(page, '.cta').first().click(); await page.waitForTimeout(1200);
   // The venue ask now asks the kind first (owner 12/20/2026, 716494803): answer it, then the name field follows.
-  const kind = hero(page).getByRole('button', { name: /^(It’s a venue|A venue)$/ });
+  const kind = hero(page).getByRole('button', { name: /^(It’s a venue|A venue)\b/ });   // each kind's button now says what it means after its name (batch 2, 12/29/2026)
   if (await kind.count()) { await kind.first().click(); await page.waitForTimeout(1200); }
   const inp = hero(page).locator('input:visible');
   if (await inp.count()) {

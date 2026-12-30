@@ -128,6 +128,22 @@ for (const theme of ['light', 'dark']) {
   }
 }
 
+// The day decides the plate's height: an event by a holiday has one more line ("New Year's Day prices"). With the row up and that line due, the
+// lit key is still whole, and the reason is one tap down. The clock is pinned, so this runs on that day whatever day it is run (12/30/2026).
+for (const theme of ['light', 'dark']) {
+  test(`by a holiday, the lit key is whole and the date’s reason waits in the fold (${theme} 1440)`, async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2026-12-30T10:00:00'));
+    await boot(page, { width: 1440, theme, ev: EV({ date: '2027-01-01' }) });
+    await expect(page.locator('[data-weather-alert]')).toBeVisible();
+    await expect(page.locator('[data-budget-plan]:visible').first()).toBeInViewport({ ratio: 1 });
+    const why = page.locator('[data-budget-why]:visible').first();
+    await expect(why.locator('[data-budget-premium]')).toBeHidden();
+    await why.locator('summary').click();
+    await expect(why.locator('[data-budget-premium]')).toBeVisible();
+    await expect(page.locator('[data-budget-premium]'), 'said once').toHaveCount(1);
+  });
+}
+
 // A long plan is shown whole: it wraps, and no word of it is cut or runs off the row (batch 2, 12/29/2026).
 const LONG_PLAN = 'Move food, seating and the cake into the picnic shelter by the lot, run power from the north post, and text guests the new parking note.';
 for (const width of [320, 390, 820, 1440]) {

@@ -175,7 +175,9 @@
    Without the sidebar: one margin (phone gapWays, upright iPad ipPageX). With it: the frame starts one stageY past the sidebar and ends
    stageY from the stage's edge; the first of two plates is the smaller of colMain and half the row less the gutter; a page with one plate
    fills the frame (option B). --col-pull-l/-r move a container that keeps the stage's own gap and padding onto that frame. */
-.stagewrap[data-neu]{ --neu-col-x:var(--neu-sp-gapWays);
+/* --neu-sheet-head-clear: how far a sheet's pinned head reaches down its scroller; read as scroll-padding wherever a sheet scrolls itself to a field. */
+.stagewrap[data-neu]{ --neu-sheet-head-clear:calc(var(--neu-sp-pad) + var(--neu-sz-tap) + var(--sp-2));
+  --neu-col-x:var(--neu-sp-gapWays);
   --neu-col-first:min(var(--neu-sz-colMain), calc((100% - var(--neu-sp-gapWide)) / 2)); --neu-col-tracks:var(--neu-col-first) minmax(0, 1fr); }
 @media (min-width:601px){ .stagewrap[data-neu]:not([data-rail="1"]){ --neu-col-x:var(--neu-sp-ipPageX); } }
 .stagewrap[data-neu][data-rail="1"]{ --neu-col-x:var(--neu-sp-stageY);

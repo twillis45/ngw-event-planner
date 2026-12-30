@@ -27,9 +27,10 @@ test('settling "Order pizza/trays" in the hero does not turn the hero into a cat
   await page.goto('?elegant=1');
   await settled(page);
   const hero = page.locator('.hero').first();
-  // PREMISE: the hero is on the food question, offering pizza/trays as its pick.
-  await expect(hero.locator('button').filter({ hasText: 'Order pizza/trays' }).first()).toBeVisible();
-  await hero.locator('button').filter({ hasText: 'Order pizza/trays' }).first().click();
+  // PREMISE: the hero is on the food question, offering pizza/trays as its pick. The pick is told, not tapped (owner 12/28/2026,
+  // "Are they both buttons?"): its card names it and the "Go with …" button takes it.
+  await expect(hero.locator('.decopt.pick').filter({ hasText: 'Order pizza/trays' })).toBeVisible();
+  await page.locator('[data-pick-go]:visible').filter({ hasText: /pizza\/trays/i }).click();
   await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'))[0].foodChoices.food_style)).toBe('Order pizza/trays');
   await page.waitForTimeout(500);
   expect(await hero.innerText()).not.toMatch(/book your cater|a caterer is not booked/i);

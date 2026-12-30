@@ -165,6 +165,7 @@ export const SNAP = (isLitKey) => {
       calmDots: cm ? { done: cm.querySelectorAll('.neu-cm-dot.is-done').length, open: cm.querySelectorAll('.neu-cm-dot.is-open').length } : null,
       verdict: T(q('.verdict', board)), wrapped: wr ? T(wr) : null, wrappedTitle: wr ? T(q('.neu-wr-title', wr)) : null, wrappedOwed: wr ? T(q('[data-wrapped-owed]', wr)) : null,
       prog: T(q('[data-dn-prog-line]', board)), segs: { done: all('[data-dn-seg][data-state="done"]', board).length, now: all('[data-dn-seg][data-state="now"]', board).length, open: all('[data-dn-seg][data-state="open"]', board).length },
+      strip: all('[data-dn-seg]', board).map((s) => ({ part: s.getAttribute('data-part'), row: s.getAttribute('data-row'), state: s.getAttribute('data-state') })),
       tiles: all('[data-dn-tile]', board).map((t) => ({ k: t.getAttribute('data-dn-tile'), n: T(q('[data-dn-tile-n]', t)), words: T(q('small', t)) })),
       then: T(q('.then-fold', board)), thenRows: all('.then-fold [data-then-step], .then-fold .row, .then-fold button', board).map(T).slice(0, 8),
       look: T(q('[data-neu-cm-look], .cp-look', board)),
@@ -177,11 +178,13 @@ export const SNAP = (isLitKey) => {
   const app = q('.app');
   out.scroll = app ? { sh: app.scrollHeight, ch: app.clientHeight, st: app.scrollTop } : null;
   out.doc = { sh: document.documentElement.scrollHeight, ch: document.documentElement.clientHeight };
+  // the same rows as the sidebar draws them, where there is a sidebar (a desktop has no Your plan list)
+  out.sideRows = all('.srail [data-side-section], .srail [data-yp-part]').map((e) => ({ row: e.hasAttribute('data-yp-part') ? 'part:' + e.getAttribute('data-yp-part') : e.getAttribute('data-side-section'), beforeDay: e.hasAttribute('data-before-day'), state: (q('[data-yp-state]', e) || { getAttribute: () => null }).getAttribute('data-yp-state') }));
   // the plan screen
   const yp = q('[data-your-plan]');
   out.plan = yp && vis(yp) ? {
     prog: T(q('[data-yp-prog]', yp)),
-    rows: all('[data-yp-part], [data-yp-section]', yp).map((e) => ({ k: e.getAttribute('data-yp-part') || e.getAttribute('data-yp-section'), name: T(q('.yp-name', e)), state: (q('[data-yp-state]', e) || { getAttribute: () => null }).getAttribute('data-yp-state'), stateText: T(q('[data-yp-state]', e)), next: e.hasAttribute('data-yp-next') })),
+    rows: all('[data-yp-part], [data-yp-section]', yp).map((e) => ({ k: e.getAttribute('data-yp-part') || e.getAttribute('data-yp-section'), row: e.hasAttribute('data-yp-part') ? 'part:' + e.getAttribute('data-yp-part') : e.getAttribute('data-yp-section'), beforeDay: e.hasAttribute('data-before-day'), name: T(q('.yp-name', e)), state: (q('[data-yp-state]', e) || { getAttribute: () => null }).getAttribute('data-yp-state'), stateText: T(q('[data-yp-state]', e)), next: e.hasAttribute('data-yp-next') })),
   } : null;
   return out;
 };
@@ -193,6 +196,21 @@ export const primaryHeroActions = (nx) => [...new Set(litKeys(nx).map((p) => p.t
 // "What's counted" is the panel behind the strip's door (rebuilt 12/17/2026): a headline ("2 parts still open."), the line under it
 // ("The other 6 are set."), the OPEN parts (name, then Open / Needs you / Late, then the reason and the fix), then the SET parts (name,
 // then Set / Handled; rows with no state word, like Timeline or a noted clause, are not parts). The parts come back in that order; `said` is what the headline and its line claim, [done, total].
+// THE STRIP READS ITS OWN ROWS (owner 12/29/2026, "Approve both": the top bar and the sidebar take their colors from one source). A segment
+// no longer means "this basic is set" (that is the count's own line, checked beside it); it wears the state of the row it stands for on Your
+// plan. Every segment is held to that row, one segment for each counted part, and at most one is the current part (the accent, whatever its row says).
+export const stripFaults = (strip, rows, total) => {
+  const out = [];
+  if (total != null && strip.length !== total) out.push(strip.length + ' segments for ' + total + ' counted parts');
+  if (strip.filter((s) => s.state === 'now').length > 1) out.push('more than one current part');
+  for (const s of strip) {
+    const r = rows.find((x) => x.row === s.row);
+    if (!r) { out.push(s.part + ': no row ' + s.row + ' on Your plan'); continue; }
+    const want = r.beforeDay || r.state === 'now' ? 'needs' : r.state || 'open';
+    if (s.state !== 'now' && s.state !== want) out.push(s.part + ' is ' + s.state + ', its row ' + s.row + ' is ' + want);
+  }
+  return out;
+};
 export const countedParts = (lines) => {
   if (!lines) return null;
   const hi = lines.findIndex((l) => /^(\d+ parts? (?:are late|still open)\.|Just .+ is still open\.|.+ is late\.|Everything is (?:set|wrapped up)\.|Nothing is (?:set|handled) yet\.|.+ is the one thing left\.)$/.test(l));

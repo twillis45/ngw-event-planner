@@ -85,6 +85,9 @@ for (const theme of ['dark', 'light']) {
     await expect(page.locator('.shell-line')).toBeHidden({ timeout: 12_000 });
     await page.waitForTimeout(1200);
     const named = [/Your record, not a bank/];
+    // Each guest now says their state under their name (batch 2, 12/29/2026), so on a phone the line is a scroll below the first screen.
+    await page.getByText(named[0]).evaluate((el) => el.scrollIntoView({ block: 'center' }));
+    await page.waitForTimeout(300);
     need('after thanks ' + theme, named, report('after thanks ' + theme, await scan(page), named));
   });
 

@@ -5,7 +5,7 @@
 // results/<cell>.json keeps every check. Local e2e build only; made-up plans (@example.com); nothing is bought, sent or deleted.
 import { test, expect, litKeyInPage } from './fixtures.mjs';
 import fs from 'node:fs';
-import { VP, SHOTS, Cell, ensurePlan, open, snap, litKeys, primaryHeroActions, countedParts, goPlace, closeCalm, landedOn, markersMissingFromSource, withMarkerRenamed, readAppJsx, landsDisagree, retreatSeedFaults, SEEDS, LANDS, STAGE_PAGE, saved, COOKOUT, COOKOUT_CALM, created, SENTENCES, CREATED_CLOCK, addDays, daysBetween, shortDate, longDate, usd, num } from './zzHeroHonestyKit.mjs';
+import { VP, SHOTS, Cell, ensurePlan, open, snap, litKeys, primaryHeroActions, countedParts, stripFaults, goPlace, closeCalm, landedOn, markersMissingFromSource, withMarkerRenamed, readAppJsx, landsDisagree, retreatSeedFaults, SEEDS, LANDS, STAGE_PAGE, saved, COOKOUT, COOKOUT_CALM, created, SENTENCES, CREATED_CLOCK, addDays, daysBetween, shortDate, longDate, usd, num } from './zzHeroHonestyKit.mjs';
 
 const TYPES = ['couples', 'wedding', 'birthday', 'elopement', 'group', 'retreat'];
 const RETREAT = process.env.HHA_RETREAT || 'retreat';
@@ -113,7 +113,7 @@ async function run(browser, id, { plan, state, vp, look = 'neu', theme = 'dark' 
     const sources = [];
     const add = (name, n, m) => { if (n !== null && m !== null && Number.isFinite(n) && Number.isFinite(m)) sources.push({ name, n, m }); };
     if (c0.calm) { const m = /^(\d+) of (\d+)/.exec(c0.calm.line || ''); if (m) add('calm line', +m[1], +m[2]); const d = c0.calm.dots; add('calm beads', d.done, d.done + d.now + d.open); }
-    { const m = /Plan parts · (\d+) of (\d+)/.exec(nx.prog || ''); if (m) add('Next-step strip', +m[1], +m[2]); const s = nx.segs; if (s.done + s.now + s.open) add('strip segments', s.done, s.done + s.now + s.open); }
+    { const m = /Plan parts · (\d+) of (\d+)/.exec(nx.prog || ''); if (m) add('Next-step strip', +m[1], +m[2]); }
     { const m = /^(\d+) of (\d+)/.exec(nx.calmLine || ''); if (m) add('calm-top line', +m[1], +m[2]); if (nx.calmDots && nx.calmDots.done + nx.calmDots.open) add('calm-top beads', nx.calmDots.done, nx.calmDots.done + nx.calmDots.open); }
     if (pl) {
       const m = /(\d+) of (\d+)/.exec(pl.prog || ''); if (m) add('Your plan line', +m[1], +m[2]);
@@ -121,7 +121,9 @@ async function run(browser, id, { plan, state, vp, look = 'neu', theme = 'dark' 
       if (parts.length) add('Your plan rows', parts.filter((r) => r.state === 'done').length, parts.length);
     }
     { const cp = countedParts(n0.counted); cell.note('counted', cp);
-      if (cp && cp.parts.length) { add('What’s counted list (rows)', cp.parts.filter((x) => x.handled).length, cp.parts.length); if (cp.said) add('What’s counted headline', cp.said[0], cp.said[1]); } }
+      if (cp && cp.parts.length) { add('What’s counted list (rows)', cp.parts.filter((x) => x.handled).length, cp.parts.length); if (cp.said) add('What’s counted headline', cp.said[0], cp.said[1]); }
+      // the strip's colors are its rows' (stripFaults says why this is not the count): segment by segment, and one for each counted part
+      if (nx.strip.length) cell.ck('P1b', 'strip segments: one for each counted part, each in the state of its row on Your plan or the sidebar', [], (pl || n0.sideRows.length) ? stripFaults(nx.strip, pl ? pl.rows : n0.sideRows, cp && cp.parts.length ? cp.parts.length : null) : 'no row to read'); }
     cell.note('progSources', sources);
     if (sources.length > 1) {
       const key = (s) => s.n + '/' + s.m;
@@ -248,6 +250,18 @@ test('isLitKey: enabled or waiting-with-a-printed-reason lit keys count; everyth
 
 // RED-PROOF OF P1's list (pure, any branch): the panel's own text, as read 12/22/2026 from a couples trip with every step done. Three
 // parts open, three set; the Timeline row ("On track") sits between the set parts and "Counted on their own" and is not a part.
+test('stripFaults: a segment off its row, a missing row, a missing segment and two current parts are each caught', () => {
+  const rows = [{ row: 'date', state: 'done' }, { row: 'food', state: 'now' }, { row: 'part:rain', state: 'open', beforeDay: true }, { row: 'budget', state: 'said' }];
+  const good = [{ part: 'date', row: 'date', state: 'done' }, { part: 'food', row: 'food', state: 'needs' }, { part: 'rain', row: 'part:rain', state: 'needs' }, { part: 'budget', row: 'budget', state: 'now' }];
+  const but = (i, x) => good.map((s, k) => (k === i ? { ...s, ...x } : s));
+  expect(stripFaults(good, rows, 4)).toEqual([]);
+  expect(stripFaults(but(0, { state: 'open' }), rows, 4)).toEqual(['date is open, its row date is done']);
+  expect(stripFaults(but(2, { state: 'open' }), rows, 4)).toEqual(['rain is open, its row part:rain is needs']);
+  expect(stripFaults(but(0, { row: 'gone' }), rows, 4)).toEqual(['date: no row gone on Your plan']);
+  expect(stripFaults(good, rows, 5)).toEqual(['4 segments for 5 counted parts']);
+  expect(stripFaults(but(1, { state: 'now' }), rows, 4)).toEqual(['more than one current part']);
+});
+
 test('countedParts: Timeline and noted clauses are not parts', () => {
   const lines = ['What’s counted', 'Close', '3 parts still open.', 'The other 3 are set.', 'Date & time', 'Open', 'Start time not confirmed', 'Confirm the first day’s start time',
     'Venue address', 'Open', 'Venue not named yet', 'Name the venue', 'Where you are staying', 'Open', 'Rooms not held yet', 'Sort where you are staying',
