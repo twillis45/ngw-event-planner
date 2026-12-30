@@ -38,7 +38,7 @@ for (const vp of VPS) for (const theme of ['light', 'dark']) {
 
   test(`Who sits where states a size before anyone is named · ${vp.width} ${theme}`, async ({ page }) => {
     await bootSpace(page, { vp, theme });
-    await openSectionByName(page, 'Seats');
+    await openSectionByName(page, /Who sits where/);
     await expect(page.locator('[data-seat-result]').first()).toHaveText('25 guests · tables of 8 · 4 tables · our estimate');
     await expect(page.locator('[data-seat-result]').first()).toBeVisible();
   });
@@ -51,7 +51,7 @@ const LOOKS = [['depth', 'neu=1'], ['default', 'neu=0']];
 for (const [look, q] of LOOKS) for (const vp of [{ width: 390, height: 844 }, { width: 820, height: 1180 }, { width: 1440, height: 900 }]) {
   test(`nobody confirmed: "One table more" keeps the host on Who sits where · ${vp.width} ${look}`, async ({ page }) => {
     await bootSpace(page, { vp, look: q });
-    await openSectionByName(page, 'Seats');
+    await openSectionByName(page, /Who sits where/);
     const count = page.locator('[data-table-count]');
     await expect(count).toHaveText('4');
     await page.getByRole('button', { name: 'One table more' }).click();
@@ -69,7 +69,7 @@ for (const [look, q] of LOOKS) for (const vp of [{ width: 390, height: 844 }, { 
   test(`Venue still asking what kind of place it is keeps "About the place" · ${vp.width} ${look}`, async ({ page }) => {
     await bootSpace(page, { vp, look: q, plan: PLAN({ venueKind: '', venueConfirmed: false, venue: 'The Hall', venueAddress: '' }) });
     await openSectionByName(page, 'Venue');
-    await expect(page.locator('[data-question="kind"]')).toBeVisible();
+    await expect(page.locator(q === 'neu=1' ? '[data-vn-where]:not([data-kind])' : '[data-question="kind"]')).toBeVisible();   // the depth look asks with its keys, none lit
     const about = page.getByRole('button', { name: /About the place/ }).first();
     await expect(about).toBeVisible();
     await about.click();
