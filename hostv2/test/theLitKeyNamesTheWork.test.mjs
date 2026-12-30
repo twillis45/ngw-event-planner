@@ -67,3 +67,13 @@ describe('the words of the work are one sentence that fits a key', () => {
     expect(keys.filter((s) => s.key.length > WORK_KEY_MAX || firstSentence(s.key) !== s.key).map((s) => `${s.who}: ${s.key}`)).toEqual([]);
   });
 });
+
+// A CUE'S LABEL IS AUTHORED AS A KEY ("<the call's question> · 2 open"): the cap is for a step's prose, never for these.
+describe('an authored cue label keeps its words past the cap', () => {
+  it('cueActionLabel', () => {
+    const l = 'How are you feeding everyone on the night you all get in late · 2 open';
+    expect(l.length).toBeGreaterThan(WORK_KEY_MAX);
+    expect(cueActionLabel({ label: l })).toBe(l);
+  });
+});
+import { cueActionLabel } from '../../src/lib/phaseProgress.js';

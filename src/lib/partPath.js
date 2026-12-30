@@ -55,11 +55,11 @@ export const WORK_KEY_MAX = 60;
  * THE WORDS OF THE WORK, from a step's or cue's own sentence ("Add the location.", "Send the invite — then pick a card"): the first clause of
  * the first sentence, no closing period. One reader for every key that has no part act to borrow (a cue, an urgent step), so no screen
  * hand-writes a label. Null for an empty sentence, one that only names a place, or one past WORK_KEY_MAX, never a cut sentence (then the
- * caller keeps the label it had).
+ * caller keeps the label it had). A cue's label is authored as a key, not a step's prose: its reader passes `max` Infinity (lib/phaseProgress).
  */
-export const workWords = (text) => {
+export const workWords = (text, max = WORK_KEY_MAX) => {
   const t = firstSentence(String(text || '').split(/\s+[—–]\s+|:\s+/)[0]).replace(/[\s.!?]+$/, '').trim();
-  return t && t.length <= WORK_KEY_MAX && !isContainerLabel(t) ? t : null;
+  return t && t.length <= max && !isContainerLabel(t) ? t : null;
 };
 
 /** The questions still to ask, in the part's order. */
