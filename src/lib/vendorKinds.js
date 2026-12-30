@@ -68,8 +68,9 @@ export const VENDOR_KINDS = {
 };
 
 // Whole words only: "content" is no tent, "bushel" is no bus.
-const RIDES = /\b(ride ?shares?|rides? home|taxis?)\b/;
-const HIRED = /\b(shuttles?|limos?|limousines?|party bus|bus|vans?|transfers?|car services?)\b/;
+const RIDES = /\b(ride ?shares?|rides? home|taxis?|uber|lyft)\b/;
+// "van" is the vehicle only as the last word: "Van Gogh Florals" and "ice cream van" are not rides.
+const HIRED = /\b(shuttles?|limos?|limousines?|party bus|bus|(?<!(cream|food|coffee) )vans?$|van (service|rental|hire)|transfers?|car services?)\b/;
 const NAMED = [
   ['bounce', /\b(bounce houses?|inflatables?)\b/],
   ['paper', /\b(insurance|permits?|liability rider)\b/],
@@ -77,7 +78,7 @@ const NAMED = [
   ['hired', HIRED],
   ['sitter', /\b(babysit(ter|ters|ting)?|childcare|child care|nanny|sitters?)\b/],
   ['cleaner', /\b(clean(ing|er|ers)|custodial|housekeep(er|ing))\b/],
-  ['lodging', /\b(lodging|room block|airbnb|hotel)\b/],
+  ['lodging', /\b(lodging|room block|airbnb|hotel(?! (ballroom|banquet|function room|event space)))\b/],
   ['restaurant', /\b(restaurant|private dining|luncheon room)\b/],
   ['chef', /\bchef\b/],
   ['baker', /\b(bakers?|bakery|cakes?)\b/],
@@ -119,6 +120,11 @@ export function vendorKind(vendorOrCategory) {
   return { key, ...VENDOR_KINDS[key] };
 }
 
+/** When the vendor is due. A plan (rides home) is never an arrival: nothing alerts on it, reminds her or lists it as one. */
+export const arrivalTimeOf = (vendor) => (vendor && vendorKind(vendor).card !== 'plan' && vendor.arrivalTime) || '';
+/** When rides home start, in its own field; a record from before kept it as an arrival time. */
+export const rideFrom = (vendor) => (vendor && (vendor.rideFrom || vendor.arrivalTime)) || '';
+
 /** No contract, deposit, insurance, promise list or chase: a food order or a plan the host ticks off (rides home). */
 export const owesNoPaperwork = (vendor) => !!vendor && (isOrderVendor(vendor) || vendorKind(vendor).card === 'plan');
 
@@ -129,7 +135,7 @@ const has = (x) => x !== undefined && x !== null && x !== false && String(x).tri
 // KEEP SAVED DATA: a part the kind does not have is still drawn when the record already holds something for it.
 const HELD = {
   informal: (v) => v.isInformal, contact: (v) => has(v.contactName), name: (v) => has(v.name) && vendorKind(v).card === 'plan',
-  reach: (v) => has(v.phone) || has(v.email), time: (v) => has(v.arrivalTime), surprise: (v) => v.surprise, note: (v) => has(v.briefNote),
+  reach: (v) => has(v.phone) || has(v.email), time: (v) => has(arrivalTimeOf(v)), surprise: (v) => v.surprise, note: (v) => has(v.briefNote),
   cost: (v) => Number(v.cost) > 0, setAside: () => false, deposit: (v) => Number(v.depositAmt) > 0, balance: (v) => v.balancePaid || v.depositPaid,
   payDue: (v) => has(v.payDueDate), insurance: (v) => has(v.coiStatus),
   contract: (v) => !!(v.contractSigned || v.contract_signed || v.contractUrl || v.contractFileName || v.contractStoragePath),

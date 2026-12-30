@@ -24,6 +24,8 @@ const kindOf = (event, row) => {
 const isDone = (row) => !!(row && (row.done || row.completed || row.status === 'done'));
 const nameOf = (row) => String((row && row.owner) || '').trim();
 
+/** The vendor avatar's letters, on Hiring and on the card: the first letter of the first two words. */
+export const vendorInitials = (name) => String(name || '').trim().split(/\s+/).filter(Boolean).slice(0, 2).map((w) => [...w][0]).join('').toUpperCase();
 export function initialsOf(name) {
   const parts = String(name || '').trim().split(/\s+/).filter(Boolean);
   if (!parts.length) return '';

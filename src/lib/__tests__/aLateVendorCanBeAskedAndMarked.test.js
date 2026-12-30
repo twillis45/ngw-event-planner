@@ -8,8 +8,9 @@ const mine = (s) => computeDayAlerts(ev(s)).filter((a) => /-d$/.test(a.id));
 beforeAll(() => { jest.useFakeTimers(); jest.setSystemTime(new Date(todayIso + 'T12:00:00')); });
 afterAll(() => jest.useRealTimers());
 
-test('not arrived and past their time: the critical alert', () => {
-  expect(mine(undefined)).toEqual([expect.objectContaining({ id: 'ov-d', tier: 'critical' })]);
+// Late is amber, not red (owner, 12/26/2026).
+test('not arrived and past their time: one amber alert', () => {
+  expect(mine(undefined)).toEqual([expect.objectContaining({ id: 'ov-d', tier: 'warning', headline: 'DJ Marlo isn’t here yet' })]);
 });
 test('marked running late: a calm line that still carries the way to say they are here', () => {
   expect(mine('delayed')).toEqual([expect.objectContaining({ id: 'ov-d', tier: 'warning', headline: 'DJ Marlo is running late' })]);

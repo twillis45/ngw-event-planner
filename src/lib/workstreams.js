@@ -71,7 +71,7 @@ const WORKSTREAM_LABELS = {
 // "Inquired" got that note (owner's Group Trip review). Informal helpers (a
 // friend bringing the cooler) are never put through a paid-vendor reconfirm.
 export function isReconfirmable(vendor) {
-  return isHiredVendor(vendor) && !!String(vendor.name || '').trim() && isVendorBooked(vendor);
+  return isHiredVendor(vendor) && !!String(vendor.name || '').trim() && isVendorBooked(vendor) && vendorKind(vendor).card !== 'plan';
 }
 
 // ── WHO COUNTS AS A VENDOR, ONCE (Wanda audit P0-9, 11/22/2026) ──────────────
@@ -89,7 +89,7 @@ export function isVendorNamed(vendor) {
   if (String(vendor.name || '').trim()) return true;
   // Rides home names no company (12/28/2026): it counts once the host has answered anything about it.
   if (vendorKind(vendor).card !== 'plan') return false;
-  return vendor.status === 'Confirmed' || ['rideWho', 'ridePickup', 'ridePays', 'arrivalTime'].some((k) => String(vendor[k] || '').trim());
+  return vendor.status === 'Confirmed' || ['rideWho', 'ridePickup', 'ridePays', 'rideFrom', 'arrivalTime'].some((k) => String(vendor[k] || '').trim());
 }
 /** The hired vendors of an event (or of a vendor list). */
 export function hiredVendors(eventOrList) {

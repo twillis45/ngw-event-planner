@@ -11,16 +11,17 @@ import { vendorPhone } from '@app/lib/contactOf';
 import { useState } from 'react';
 import { clock12 } from '@app/lib/clock';
 import { possessive } from '@app/lib/partPaths';
-import { vendorKind } from '@app/lib/vendorKinds';
+import { vendorKind, rideFrom } from '@app/lib/vendorKinds';
 import { vendorBalance, vendorBalanceAfterDeposit } from '@app/lib/vendorMoney';
 import HoldToConfirm from './HoldToConfirm.jsx';
 import NeuItemSheet from './NeuItemSheet.jsx';
 import { parseVendorReply, isAiProxyConfigured } from '@app/lib/aiProxy';
 import { classifyReply } from '@app/lib/vendorReplyParse';
 import { contactHref } from './ContactLink.jsx';
+import { vendorInitials } from '@app/lib/partOwners';
+import { isVendorConfirmed } from '@app/lib/workstreams';
 
 const money = (n) => '$' + Math.round(Math.abs(Number(n) || 0)).toLocaleString('en-US');
-const initials = (s) => String(s || '').trim().split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
 const chev = <svg className="neu-hr-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 // "or <alt>": the playbook's own words, first letter down unless it is an acronym ("DJ").
 export const orWords = (alt) => { const t = String(alt || '').trim(); if (!t) return ''; return /^(?:[A-Z][a-z]|[AI]\s)/.test(t) ? t[0].toLowerCase() + t.slice(1) : t; };
@@ -100,7 +101,7 @@ export function HiringRoles({ rows, extras, helping, said, a, onSuggest, conflic
           const label = v.name && v.category ? nm + ' · ' + String(v.category).trim() : nm;
           return (
             <button key={v.id} type="button" className="neu-hr-helper" aria-label={label} data-hr-card={v.id} onClick={() => a.openVendor(v.id, null)}>
-              <span className="neu-hr-avatar" aria-hidden="true">{initials(nm)}</span>
+              <span className="neu-hr-avatar" aria-hidden="true">{vendorInitials(nm)}</span>
               <span className="neu-hr-helpername">{label}</span>
             </button>
           );
@@ -134,10 +135,11 @@ export function HiringFocus({ v, step, row, a, said, onBack, strip, owed, onPast
   const cost = Number(v.cost) || 0;
   const dep = Number(v.depositAmt) || 0;
   const plan = vendorKind(v).card === 'plan';
-  const arrives = v.arrivalTime ? (plan ? 'rides from ' : 'arrives ') + clock(v.arrivalTime) : '';
+  const due = plan ? rideFrom(v) : v.arrivalTime;
+  const arrives = due ? (plan ? 'rides from ' : 'arrives ') + clock(due) : '';
   const head = (
     <div className="neu-hr-head">
-      <span className="neu-hr-tile" aria-hidden="true">{initials(name)}</span>
+      <span className="neu-hr-tile" aria-hidden="true">{vendorInitials(name)}</span>
       <span className="neu-hr-headtxt"><span className="neu-hr-name">{name}</span><small>{[v.category && v.name ? v.category : '', arrives].filter(Boolean).join(' · ')}</small></span>
     </div>
   );
@@ -147,7 +149,7 @@ export function HiringFocus({ v, step, row, a, said, onBack, strip, owed, onPast
     {strip}
     {head}
     <div className="neu-hr-card" data-hr-card-kind="plan">
-      <span className="neu-hr-title">{v.status === 'Confirmed' ? 'Rides home are planned' : 'No plan for rides home yet'}</span>
+      <span className="neu-hr-title">{isVendorConfirmed(v) ? 'Rides home are planned' : 'No plan for rides home yet'}</span>
       <button type="button" className="neu-hr-lit" onClick={open(null)}>Open rides home</button>
     </div>
   </div>);

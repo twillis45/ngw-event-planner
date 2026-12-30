@@ -19,6 +19,7 @@ import { parseMin } from './dayAlerts';
 import { clock12 } from './clock';
 import { buildMomentSegment } from './momentLibrary';
 import { isVendorBooked, isHiredVendor } from './workstreams';
+import { arrivalTimeOf } from './vendorKinds';
 
 /** Today's schedule: the effective run of show; mid-trip, day K's rows only
  *  (dayless rows count as day 1). Done is read from event.rosDone. */
@@ -185,7 +186,7 @@ export function addMomentEdit(event, moment, time, now = new Date()) {
 export function vendorsToday(event, answers) {
   const said = (answers && typeof answers === 'object') ? answers : {};
   return ((event && event.vendors) || [])
-    .filter((v) => v && v.id && String(v.name || '').trim() && v.arrivalTime && isHiredVendor(v) && isVendorBooked(v))
+    .filter((v) => v && v.id && String(v.name || '').trim() && arrivalTimeOf(v) && isHiredVendor(v) && isVendorBooked(v))
     .map((v) => {
       const a = said[String(v.id)];
       const st = a && String(a.state || '').trim();

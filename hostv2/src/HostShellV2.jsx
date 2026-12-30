@@ -100,7 +100,7 @@ import { signUpData, MARKETING_OPT_IN_LABEL } from '@app/lib/marketingConsent';
 import { domainMove, moveNotice } from '@app/lib/domainMove';
 import { draftInvite, inviteVoicesFor, eventCulturalMeta, draftShoppingList, draftRsvpChase, draftHelperBrief, hasToastMaterial, draftToast, draftGuestUpdate, draftParkingInstructions, draftDietaryNote, draftDayBeforeDetails, draftLodgingNote, draftRidesNote, draftGettingHereNote, draftGuestBrief, timePhrase, decisionApproach, draftVenueInquiry, venueSearchUrl, vendorSearchUrl, draftTripDetails } from '@app/lib/doItForMe';
 import { vendorDraft } from '@app/lib/vendorMessages';
-import { vendorKind, cardShows, vendorSearchWord, midSentence } from '@app/lib/vendorKinds';
+import { vendorKind, cardShows, vendorSearchWord, midSentence, arrivalTimeOf, rideFrom } from '@app/lib/vendorKinds';
 import RidesCard from './RidesCard';
 // A PER-UNIT RATE IS NOT FORMATTED BY `fmt`. See src/lib/perUnitText.js: whole
 // dollars turned $0.20/lb of ice into "$0/lb" on 84 of the corpus's 440
@@ -278,7 +278,7 @@ import AfterGuestLines from './AfterGuestLines.jsx';
 import DeviceNotificationsRow from './DeviceNotificationsRow.jsx';
 import { claimCohostInvites, myCohostRoles } from '@app/lib/api/cohosts';
 import { cohostRefusal } from '@app/lib/cohostRoles';
-import { partOwners, peopleOnPlan, handOffPart, withOwner } from '@app/lib/partOwners';
+import { vendorInitials, partOwners, peopleOnPlan, handOffPart, withOwner } from '@app/lib/partOwners';
 import { isMultiDecision, answerList, answerText } from '@app/lib/decisionType';
 import { unfilledBlanks } from '@app/lib/guestFacing';
 import { expectedFromPlanned } from '@app/lib/attendanceModel';
@@ -5494,11 +5494,13 @@ export default function HostShellV2() {
     }, 60);
   };
 
-  const logVendorContact = (id, source = 'host-logged') => {
+  // `marked`: she said it went. Opening Mail or copying only says she started.
+  const logVendorContact = (id, source = 'host-logged', marked = false) => {
     const v = (event.vendors || []).find(x => x && x.id === id);
     const name = (v && String(v.name || '').trim()) || 'them';
     const drafted = source === 'drafted';
-    writeVendor(id, recordContact({ source }),
+    const record = recordContact({ source });
+    writeVendor(id, marked ? { ...record, markedSentAt: record.lastContactedAt } : record,
       // Names the act in the host's own words, and says what it BUYS them —
       // otherwise "logged" reads as bookkeeping rather than as the thing that
       // makes silence visible later. The drafted wording promises nothing about
@@ -5576,8 +5578,9 @@ export default function HostShellV2() {
   // (rsvpPickFor retired 2026-08-07: the reply picker lives in the guest's own
   // disclosure now, so `guestOpen` is the only open/closed state for that row.)
   const setVendorStatus = (v, status) => {
-    writeVendor(v.id, statusPatch(status),
-      (v.name || v.category || 'This vendor') + ' → ' + vendorStatusLabel(status) + ' — ' + VENDOR_STATUS_MEANING[status] + '.');
+    writeVendor(v.id, statusPatch(status), vendorKind(v).card === 'plan'
+      ? (status === 'Confirmed' ? 'Rides home are planned.' : 'No plan for rides home yet.')
+      : (v.name || v.category || 'This vendor') + ' → ' + vendorStatusLabel(status) + ' — ' + VENDOR_STATUS_MEANING[status] + '.');
     setStatusPickFor(null);
   };
   const vendorStatusIsCurrent = (v, s) => (v.status === s) || ((v.status === 'Booked' || v.status === 'Paid') && s === 'Confirmed');
@@ -13859,7 +13862,7 @@ export default function HostShellV2() {
     }
     let cooking = false; try { cooking = hostIsCooking(event); } catch { cooking = false; }
     for (const v of (event.vendors || [])) {
-      if (!v || !v.name || !v.arrivalTime) continue;
+      if (!v || !v.name || !arrivalTimeOf(v)) continue;
       // ONE VOCABULARY (2026-09-18). This inline array was the last host-reachable
       // private copy of "is this vendor booked", and it omitted 'Booked' and
       // 'Paid' — two statuses THIS SAME FILE's cycleVendorStatus treats as
@@ -25131,7 +25134,7 @@ export default function HostShellV2() {
                   // The clipboard proves a draft exists, not that it left the
                   // room. Every other channel here opens a composer or is the
                   // host attesting they sent it themselves — those are handoffs.
-                  logVendorContact(sheet.vendorId, channel === 'copy' ? 'drafted' : 'host-logged');
+                  logVendorContact(sheet.vendorId, channel === 'copy' ? 'drafted' : 'host-logged', channel === 'other');
                   return;
                 }
                 // SENT, MARKED, AND STILL ASKED FOR (owner, live, 11/18/2026): the
@@ -25255,7 +25258,7 @@ export default function HostShellV2() {
                     deliver_email: true,
                     recipient_email: emailTarget.to,
                     recipient_name: emailTarget.name,
-                    subject: sheet.title || 'About your event',
+                    subject: sheet.subject || sheet.title || 'About your event',
                     // ── REPLIES GO TO THE HOST (transport board, 2026-08-21) ──
                     // The backend has accepted `reply_to` since it was written
                     // (communication.py:54, :348) and this call never sent one,
@@ -25279,7 +25282,7 @@ export default function HostShellV2() {
                 } catch (e) { ok = false; err = (e && e.message) || 'request failed'; gated = isSendGated(e); }
                 noteEmail(emailTarget.to, ok ? 'accepted' : 'failed', ok ? {} : { error: err }, {},
                   ok ? null : gated ? err : 'The email didn’t go out — nothing was sent. Your other ways still work.');
-                if (ok) { logVendorContact(sheet.vendorId); }
+                if (ok) { logVendorContact(sheet.vendorId, 'host-logged', true); }
                 setSendingEmail(false);
               };
               // ── THE INVITE TO THE WHOLE LIST (owner, 11/19/2026) ───────────
@@ -25606,7 +25609,7 @@ export default function HostShellV2() {
                   )}
                   {/* Opens the host's own Messages with the draft in it; nothing is sent from here. */}
                   {ownMail && !noLink && <ContactLink kind="email" draft href={ownMail} lit data-draft-mail onClick={() => recordSend('email')} />}
-                  <ContactLink kind="text" draft lit={!!ownText && !ownMail} disabled={noLink} href={noLink ? undefined : draftSmsHref(vendorWho ? { phone: vendorWho.phone } : helperReachNow ? { phone: helperReachNow.phone } : null, isInviteWords ? textMessageBody(shownDraft(), inviteSubject) : shownDraft())} onClick={() => recordSend('sms')} />
+                  <ContactLink kind="text" draft lit={!!ownText && !ownMail} disabled={noLink} href={noLink ? undefined : draftSmsHref(vendorWho ? { phone: vendorWho.phone } : helperReachNow ? { phone: helperReachNow.phone } : null, isInviteWords ? textMessageBody(shownDraft(), inviteSubject) : sheet.vendorId ? inviteSubjectAndBody(shownDraft(), sheet.subject || sheet.title || '').body : shownDraft())} onClick={() => recordSend('sms')} />
                   {noLink ? <button className="mini" disabled>Open WhatsApp</button>
                     : <a className="mini" style={{ textDecoration: 'none' }} href={'https://wa.me/?text=' + encodeURIComponent(shownDraft())} target="_blank" rel="noreferrer" onClick={() => recordSend('whatsapp')}>Open WhatsApp</a>}
                   <button className={mode === 'copy' && !noLink ? 'cta' : 'mini'} disabled={noLink} onClick={() => { copyDraft(shownDraft()); recordSend('copy'); }}>Copy it</button>
@@ -29239,7 +29242,7 @@ export default function HostShellV2() {
                         tabIndex={0} role="group" aria-label={(v.name || 'Unnamed') + (isOpen ? ', open. Press Enter to close' : '. Press Enter to open')}
                         onKeyDown={(ev) => { if (ev.target === ev.currentTarget && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); setSheet(s => ({ ...s, focus: isOpen ? null : v.id })); } }}>
                         <div className="vc-head">
-                          <div className="vc-avatar" aria-hidden>{String(v.name || kind.name || '?').trim().charAt(0).toUpperCase()}</div>
+                          <div className="vc-avatar" aria-hidden>{(vendorInitials(v.name || kind.name) || '?')}</div>
                           {/* THE NAME GETS ITS OWN LINE (owner's fix 1 to the approved
                               renders, 11/24/2026). At 390 the meta wrapped into four lines
                               beside the name. Now: the name with the price on its right;
@@ -29257,7 +29260,7 @@ export default function HostShellV2() {
                           )}
                             </div>
                             <div className="vc-sub">
-                            <div className="vc-cat">{[plan ? (v.name ? kind.name : null) : v.category || 'Vendor', v.arrivalTime ? (plan ? 'rides from ' : 'arrives ') + fmt12h(v.arrivalTime) : null,
+                            <div className="vc-cat">{[plan ? (v.name ? kind.name : null) : v.category || 'Vendor', (plan ? rideFrom(v) : v.arrivalTime) ? (plan ? 'rides from ' : 'arrives ') + fmt12h(plan ? rideFrom(v) : v.arrivalTime) : null,
                               // How this vendor prices (host report): a per-head figure for a caterer/bar
                               // ("$20/head"), "flat rate" / "per item" for the rest — from the one pricing-basis source.
                               Number(v.cost) > 0 ? vendorPricingHint(v, guestCountFor(event).count || 0) : null,
@@ -29269,7 +29272,7 @@ export default function HostShellV2() {
                               reads like an incomplete paid booking; this reads like
                               what it actually is. */}
                           {plan ? (
-                            <span className={'vc-pill' + (good ? ' good' : '')} data-vstate={good ? 'done' : 'open'}>{good ? 'Plan set' : 'no plan yet'}</span>
+                            <span className={'vc-pill' + (good ? ' good' : '')} data-vstate={good ? 'done' : 'open'}>{good ? 'Plan set' : 'No plan yet'}</span>
                           ) : v.isInformal ? (
                             <span className="vc-pill">helping out</span>
                           ) : (
@@ -29361,7 +29364,7 @@ export default function HostShellV2() {
                               money or paperwork groups (standing rule 2026-08-07). */}
                           {plan ? (
                             <RidesCard v={v} kind={kind} event={event} writeVendor={writeVendor} setStatus={setVendorStatus}
-                              openDraft={(title, d) => openDraft(title, d, null, { vendorId: v.id })} openBoard={() => setSheet({ kind: 'ground', focus: 'riders' })} />
+                              openDraft={(title, d) => openDraft(title, d)} openBoard={() => setSheet({ kind: 'ground', focus: 'riders' })} />
                           ) : (<>
                           <div className="vd-group" data-vgroup="who" data-vtab="status">
                             <div className="shelf-label vd-group-label"><span>Who they are</span></div>
@@ -29845,15 +29848,15 @@ export default function HostShellV2() {
                               if (!body) return null;
                               return (
                                 <button type="button" className="neu-vc-draft" data-vendor-draft="payment"
-                                  onClick={() => { try { openDraft('Payment reminder', draft, null, { vendorId: v.id, heading: 'The rest of what I owe' }); } catch { toast('Couldn’t build that draft.'); } }}>
-                                  <span className="neu-vc-draft-l">The rest of what I owe · the app’s own draft</span>
+                                  onClick={() => { try { openDraft('Payment reminder', draft, null, { vendorId: v.id, heading: 'Ask about the balance' }); } catch { toast('Couldn’t build that draft.'); } }}>
+                                  <span className="neu-vc-draft-l">Ask about the balance · the app’s own draft</span>
                                   <span className="neu-vc-draft-b">{body}</span>
                                 </button>
                               );
                             })()}
                             <div className="actions-row" data-vmoney-more style={{ flexWrap: 'wrap' }}>
-                            {Number(v.cost) > 0 && !v.balancePaid && (
-                              <button className="mini" data-vremind onClick={() => { try { openDraft('Payment reminder', vendorDraft(event, v, profile, 'balance'), null, { vendorId: v.id, heading: 'The rest of what I owe' }); } catch { toast('Couldn’t draft it.'); } }}>{neuMode ? (Number(v.depositAmt) > 0 && !v.depositPaid ? 'Write them about the deposit' : 'Write them about the balance') : 'Payment note'}</button>
+                            {Number(v.cost) > 0 && !v.balancePaid && vendorDraft(event, v, profile, 'balance') && (
+                              <button className="mini" data-vremind onClick={() => { try { openDraft('Payment reminder', vendorDraft(event, v, profile, 'balance'), null, { vendorId: v.id, heading: 'Ask about the balance' }); } catch { toast('Couldn’t draft it.'); } }}>Ask about the balance</button>
                             )}
                             {(() => { try {
                               const m = getSuggestedPayMethod(v); if (!m) return null;
@@ -29891,7 +29894,7 @@ export default function HostShellV2() {
                               <div id={'v-coi-' + v.id} className="line" style={{ alignItems: 'center', padding: 'var(--sp-1) 0', flexWrap: 'wrap', gap: 6, scrollMarginTop: 12 }}>
                                 <span className="of" style={{ flexShrink: 0, color: tone }}>insurance</span>
                                 <span className="vc-detail" style={{ margin: 0, flex: 1, minWidth: 120 }}>
-                                  {coiLine(coi)}
+                                  {coi.need === 'home_ask' ? <>{coi.label}.<br />{coi.hostCopy}</> : coiLine(coi)}
                                 </span>
                                 {/* Optional expiry while marking verified — getVendorCOIState
                                     reads coiExpiryDate to catch coverage that lapses before
@@ -29923,7 +29926,7 @@ export default function HostShellV2() {
                                     to a good record, i.e. a one-tap way to throw away proof
                                     the host had already chased down. Waiving is for a COI you
                                     have decided not to pursue, never for one you hold. */}
-                                {coi.required && !v.coiWaived && !coi.verified
+                                {(coi.required || coi.need === 'home_ask') && !v.coiWaived && !coi.verified
                                   && coi.status !== 'received' && (
                                   <button className="vd-link" onClick={() => writeVendor(v.id, { coiWaived: true }, 'Insurance waived for ' + (v.name || 'this vendor') + '.')}>Not needed</button>
                                 )}
@@ -30118,7 +30121,7 @@ export default function HostShellV2() {
                                 </button>
                               </div>
                             )), more > 0 ? (
-                              <p key="more" className="vc-detail">+{more} more open. They show here as you mark these.</p>
+                              <p key="more" className="vc-detail">{more} more after these.</p>
                             ) : null];
                           })()}
                           </div>}
@@ -30222,7 +30225,7 @@ export default function HostShellV2() {
                                               .then(() => logVendorContact(v.id, 'drafted'))
                                               .catch(() => toast('Couldn’t copy on this browser — long-press the message to select it.'));
                                           }}>Copy message</button>
-                                          <button className="mini" onClick={() => logVendorContact(v.id, 'host-logged')}>Mark it sent</button>
+                                          <button className="mini" onClick={() => logVendorContact(v.id, 'host-logged', true)}>Mark it sent</button>
                                         </div>
                                         {!sms && !mail && (
                                           <p className="vc-detail" style={{ margin: 'var(--sp-1) 0 0' }}>Add {who === 'them' ? 'their' : who + '’s'} phone or email on this card to send it in one tap.</p>

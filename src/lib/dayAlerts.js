@@ -23,6 +23,7 @@ import { personNeeds } from './dietRows';
 import { doneOf } from './cueDone';
 import { guestTally } from './guestTally';
 import { vendorOwes } from './vendorMoney';
+import { arrivalTimeOf } from './vendorKinds';
 
 // Time-string → minutes-since-midnight. Contract (exported so both shells and
 // tests read the same parser): 24-hour "HH:MM" → h*60+m; falsy input → null;
@@ -88,7 +89,7 @@ export function computeDayAlerts(event, opts = {}) {
 
   if (isToday(event.date)) {
     (event.vendors || [])
-      .filter(v => v.arrivalTime && isVendorBooked(v)
+      .filter(v => arrivalTimeOf(v) && isVendorBooked(v)
                 && v.arrivalStatus !== 'arrived' && v.arrivalStatus !== 'completed')
       .forEach(v => {
         const vm = parseMin(v.arrivalTime);
@@ -96,14 +97,14 @@ export function computeDayAlerts(event, opts = {}) {
           push(v.arrivalStatus === 'delayed'
             // SHE ALREADY KNOWS (GAPS6 row 1): marked late, the alert goes quiet and keeps the way to say they are here.
             ? { id: `ov-${v.id}`, tier: 'warning', headline: `${v.name} is running late`, move: `They were due at ${fmtTime12(v.arrivalTime)}.`, navTo: 'Arrivals' }
-            : { id: `ov-${v.id}`, tier: 'critical', headline: `${v.name} hasn't arrived`, move: `Call ${v.name} now — they were due at ${fmtTime12(v.arrivalTime)}.`, navTo: 'Arrivals' });
+            : { id: `ov-${v.id}`, tier: 'warning', headline: `${v.name} isn’t here yet`, move: `Due at ${fmtTime12(v.arrivalTime)}.`, navTo: 'Arrivals' });   // late is amber (owner, 12/26/2026)
       });
 
     // Confirmed-but-unconfirmed-arrival vendor with an arrival time still ahead —
     // a day-of "make sure they're coming" critical (the Figma "Caterer hasn't
     // confirmed arrival" case). Only the soonest one, to stay calm.
     const unconfirmed = (event.vendors || [])
-      .filter(v => v.name && v.arrivalTime && isVendorBooked(v)
+      .filter(v => v.name && arrivalTimeOf(v) && isVendorBooked(v)
                 && v.arrivalStatus !== 'arrived' && v.arrivalStatus !== 'completed' && v.arrivalStatus !== 'delayed')
       .map(v => ({ v, m: parseMin(v.arrivalTime) }))
       .filter(x => x.m !== null && x.m >= nowMin - 10 && x.m <= nowMin + 90)

@@ -5,7 +5,7 @@
 // The frozen old shell keeps doItForMe's drafts; hostv2 reads these.
 import { vendorKind, VENDOR_KINDS } from './vendorKinds';
 import { isVendorBooked } from './bookedVendor';
-import { fmtLongDate, outwardHeadCount, draftVendorOutreach, draftVendorReconfirm, draftVendorPaymentReminder } from './doItForMe';
+import { fmtLongDate, outwardHeadCount, draftVendorOutreach, draftVendorReconfirm } from './doItForMe';
 import { clock12 } from './clock';
 import { formatMoney } from './currency';
 import { guestCountNotice } from './guestCountFor';
@@ -14,7 +14,7 @@ import { hostNameFor } from './hostNameFor';
 import { vendorBalance, vendorPaid } from './vendorMoney';
 import { vendorGreetingName } from './vendorDetailsMessage';
 import { vendorDisplayName } from './vendorDisplayName';
-import { daysUntil, isEventDay } from './dates';
+import { daysUntil } from './dates';
 
 const str = (x) => String(x == null ? '' : x).trim();
 
@@ -76,6 +76,9 @@ WORDS.bounce = { ...WORDS.rentals, noun: 'a bounce house' };
 WORDS.photobooth = { ...WORDS.photographer, noun: 'a photo booth', ask: WORDS.photographer.ask.filter((q) => !/photos/.test(q)), week: ['What time do you finish?'] };
 
 const NO_HIRING = new Set(['rides', 'order', 'shop', 'paper']);   // rides keeps its line for guests; an order keeps Call
+WORDS.lodging = { ...WORDS.other, noun: 'rooms', free: 'Do you have rooms that night?' };
+for (const [key, noun] of [['security', 'security'], ['av', 'sound equipment'], ['staffing', 'party staff'], ['coordinator', 'a coordinator']]) WORDS[key] = { ...WORDS.other, noun };
+
 const wordsFor = (kind) => WORDS[kind] || WORDS.other;
 
 /** The questions for a kind: `ask` go in the message, `more` are hers to add. Null for a kind that gets no messages. */
@@ -96,8 +99,9 @@ export function momentFor(event, vendor) {
     if (!str(v.arrivalTime) && vendorKind(v).time && vendorKind(v).time.question) return 'time';
     return 'weekBefore';
   }
-  if (Number(v.cost) > 0) return 'yes';
-  return v.lastContactedAt ? 'noAnswer' : 'ask';
+  // “Yes” is hers to pick, never the opening; “I wrote to you” only after she marked it sent (opening Mail is not sending).
+  if (Number(v.cost) > 0) return 'askPrice';
+  return v.markedSentAt ? 'noAnswer' : 'ask';
 }
 
 function facts(event, profile) {
@@ -160,7 +164,7 @@ export function vendorMessage({ kind: given, moment, event, vendor, profile, que
   }
   if (m === 'no') {
     if (cost) return note('Thank you for your time', [`Thank you for the price for ${about}. I’ve gone with someone else this time.`]);
-    if (!v.lastContactedAt) return null;
+    if (!v.markedSentAt) return null;
     return note('Thank you for your time', [`I wrote to you about ${about}. I’ve gone with someone else this time. Thank you.`], f.host ? ['', f.host] : []);
   }
   if (m === 'paid') {
@@ -168,7 +172,7 @@ export function vendorMessage({ kind: given, moment, event, vendor, profile, que
     return note('The deposit', [`I paid the deposit of ${formatMoney(dep, { estimate: true })} for ${about}. Did it reach you?`, 'Could you send me a receipt, and tell me what is left and when it is due?']);
   }
   if (m === 'balance') {
-    if (cost ? bal <= 0 : v.balancePaid) return null;
+    if (!isVendorBooked(v) || (cost ? bal <= 0 : v.balancePaid)) return null;
     return note('The rest of what I owe', [cost ? `I have ${formatMoney(bal, { estimate: true })} left to pay you for ${about}. Is that right?` : `What do I still owe you for ${about}?`, 'When do you need it, and how would you like it paid?']);
   }
   if (m === 'time') {
@@ -221,8 +225,8 @@ export function vendorMessage({ kind: given, moment, event, vendor, profile, que
 }
 
 // The shell's one door. A kind that gets no hiring messages (rides, an order, a shop, paper) keeps its own note.
-const OWN = { time: draftVendorReconfirm, weekBefore: draftVendorReconfirm, balance: draftVendorPaymentReminder };
+const OWN = { time: draftVendorReconfirm, weekBefore: draftVendorReconfirm };
 export function vendorDraft(event, vendor, profile, moment) {
   if (!NO_HIRING.has(vendorKind(vendor || {}).key)) return vendorMessage({ event, vendor, profile, moment });
-  return (OWN[moment] || draftVendorOutreach)(event, vendor, profile);
+  return moment === 'balance' ? null : (OWN[moment] || draftVendorOutreach)(event, vendor, profile);   // no balance note for these
 }

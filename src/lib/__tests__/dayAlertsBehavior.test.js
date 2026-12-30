@@ -36,12 +36,12 @@ describe('computeDayAlerts — vendor arrival on event day', () => {
     const hit = alerts.filter(a => a.headline.includes('Smokehouse Catering')
       && (a.tier === 'critical' || a.tier === 'warning'));
     expect(hit.length).toBeGreaterThan(0);
-    // It is specifically the overdue critical, with the sev alias intact.
+    // It is specifically the overdue alert, amber (owner, 12/26/2026), with the sev alias intact.
     const overdue = hit.find(a => a.id === 'ov-v1');
     expect(overdue).toBeTruthy();
-    expect(overdue.tier).toBe('critical');
-    expect(overdue.sev).toBe('critical');
-    expect(overdue.headline).toBe("Smokehouse Catering hasn't arrived");
+    expect(overdue.tier).toBe('warning');
+    expect(overdue.sev).toBe('warning');
+    expect(overdue.headline).toBe('Smokehouse Catering isn’t here yet');
     expect(overdue.move).toContain('10:00 AM');
   });
 

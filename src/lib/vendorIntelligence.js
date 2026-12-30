@@ -28,7 +28,7 @@
 //     NO vendor→document FK. We represent these as 'not_tracked' honestly.
 
 import { isOrderVendor, orderWay } from './orderVendor';
-import { vendorKind } from './vendorKinds';
+import { vendorKind, rideFrom } from './vendorKinds';
 import { venueFor, isHomeVenueName } from './venueFor';
 import { getVendorRequiredQuestions } from './vendorQuestions';
 import { daysUntil } from './dates';
@@ -96,6 +96,10 @@ const RE_HIGHRISK = /\btents?\b|\bstag(e|es|ing)\b|\bbounce\b|inflatab|\bpyro|fi
 const RE_ONSITE   = /cater|venue|rental|furniture|staffing|lighting|\bav\b|production|install|full[\s-]?service|on[\s-]?site/;
 // At a private home insurance is not asked unless the venue's words ask (owner, 12/28/2026), except for these three.
 const RE_HOME_STILL_ASKS = /\bbounce\b|\binflatables?\b|\btents?\b|\bbar\b|\bbartend|\bmixologist\b/;
+// What the three get at home: a question she may ask or wave off, never a required step (reviewer, 12/30/2026; the owner
+// has not ruled). To make it a step again, set this to 'required'.
+const HOME_ASK_LEVEL = 'home_ask';
+const HOME_ASK_COPY = 'It’s your home, so this is your call.';
 const atPrivateHome = (event) => { if (!event) return false; const vf = venueFor(event); return !!vf.isHome || isHomeVenueName(vf.name); };
 const RE_VENUEREQ = /\bcoi\b|certificate of insurance|proof of insurance|insurance (is )?required|requires? (a )?(coi|insurance)/;
 
@@ -137,7 +141,7 @@ export function vendorCoiRequirement(vendor, event) {
   // A kind that is never asked (rides home, an inn, a policy, a shop, an order): vendorKinds holds which.
   const kind = vendorKind(vendor);
   if (kind.insurance === 'never' && !isOrderVendor(vendor)) {
-    return { level: 'not_needed', reason: 'This kind of booking carries no certificate to collect.', source: 'kind',
+    return { level: 'not_needed', reason: 'Nothing to collect here.', source: 'kind',
       hostCopy: 'No insurance to ask for here.' };
   }
 
@@ -161,9 +165,9 @@ export function vendorCoiRequirement(vendor, event) {
   }
 
   // A private home has no venue asking for a certificate.
-  if (atPrivateHome(event) && !RE_HOME_STILL_ASKS.test(t)) {
-    return { level: 'not_needed', reason: 'The party is at a private home.', source: 'private_home',
-      hostCopy: 'No insurance ask for a party at home.' };
+  if (atPrivateHome(event)) {
+    if (!RE_HOME_STILL_ASKS.test(t)) return { level: 'not_needed', reason: 'Nothing to collect here.', source: 'private_home', hostCopy: '' };
+    return { level: HOME_ASK_LEVEL, reason: HOME_ASK_COPY, source: 'private_home', hostCopy: HOME_ASK_COPY };
   }
 
   // 4 · High operational risk on-site: alcohol service, installed structures,
@@ -213,6 +217,10 @@ export function getVendorCOIState(vendor, event) {
   const req = vendorCoiRequirement(vendor, event) || { level: 'unknown', hostCopy: '', reason: '', source: 'none' };
   if (explicit === 'not_required' || (req.level === 'not_needed' && (!explicit || vendor.isInformal))) {
     return { required: false, status: 'not_required', label: req.source === 'service_mode' ? 'Probably not needed — pickup/drop-off' : 'Not required', level: 'safe', dueInDays: null, verified: false, expiry: null, need: 'not_needed', hostCopy: req.hostCopy, needReason: req.reason };
+  }
+  if (!explicit && req.level === 'home_ask') {
+    const who = String(vendor.name || '').trim() || 'them';
+    return { required: false, check: true, status: 'check', label: `Ask ${who} if they carry insurance`, level: 'safe', dueInDays: null, verified: false, expiry: null, need: req.level, hostCopy: req.hostCopy, needReason: req.reason };
   }
   if (!explicit && (req.level === 'ask_venue' || req.level === 'unknown')) {
     // Mode unknown: never "COI missing" — a calm check nudge that raises no alarms.
@@ -295,6 +303,11 @@ export function coiBundle(vendors, event) {
 export function coiNextAction(vendor, event, vname) {
   const coi = getVendorCOIState(vendor, event);
   if (!coi || !coi.required || coi.level === 'safe') return null;
+  const home = atPrivateHome(event) && !/venue notes/.test(coi.needReason || '');
+  if (home && coi.status !== 'received') {
+    const asked = coi.status === 'requested';
+    return { title: asked ? `Get proof ${vname} is insured.` : `Ask ${vname} if they carry insurance.`, ask: 'Ask about insurance.', consequence: HOME_ASK_COPY, ctaCopy: asked ? 'Mark proof received' : 'Mark asked', sourceCategory: 'coi' };
+  }
   if (coi.status === 'requested') {
     return { title: `Get proof ${vname} is insured.`, consequence: 'Most venues won’t let a vendor set up without proof of insurance — and they haven’t sent it yet.', ctaCopy: 'Mark proof received', sourceCategory: 'coi' };
   }
@@ -1181,7 +1194,7 @@ export function getVendorPlanningState(vendor, event) {
   if (vendorKind(vendor).card === 'plan') {
     return [
       { key: 'selected', label: 'Plan set', status: isConfirmed ? 'done' : 'missing', value: isConfirmed ? 'Set' : '' },
-      { key: 'arrival', label: 'Rides home from', status: arrivalTime ? 'done' : 'pending', value: arrivalTime || '' },
+      { key: 'arrival', label: 'Rides home from', status: rideFrom(vendor) ? 'done' : 'pending', value: rideFrom(vendor) },
     ];
   }
 
@@ -1267,7 +1280,7 @@ export function getVendorPlanningState(vendor, event) {
       status: !coi || !coi.required ? 'done'
         : coi.level === 'safe' ? 'done'
         : coi.level === 'critical' ? 'missing' : 'pending',
-      value: !coi || !coi.required ? 'Not required for this vendor'
+      value: coi && coi.need === 'home_ask' ? 'Your call' : !coi || !coi.required ? 'Not required for this vendor'
         : coi.label + (coi.status !== 'verified' && coi.dueInDays !== null && coi.dueInDays > 0 && coi.status !== 'received' ? ` · due in ${coi.dueInDays}d` : ''),
       consequence: coi && coi.required && coi.level !== 'safe'
         ? (coi.status === 'received'

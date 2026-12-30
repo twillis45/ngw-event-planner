@@ -33,6 +33,7 @@ import { isOrderVendor, orderWay } from './orderVendor';
 import { vendorKind } from './vendorKinds';
 import { isVendorBooked, hiredVendors } from './workstreams';
 import { getVendorCOIState, coiHoldsStep } from './vendorIntelligence';
+import { venueFor } from './venueFor';
 
 /**
  * Booked HIRED vendors only — an idea for a vendor owes the host nothing yet,
@@ -105,7 +106,7 @@ export function vendorObligations(event) {
         id: `d_coi_${v.id || who}`,
         label: `Get the certificate of insurance from ${who}`,
         when: 'T-14d',
-        why: 'A venue can turn a vendor away at load-in without one on file.',
+        why: venueFor(event).isHome ? 'It’s your home, so this is your call.' : 'A venue can turn a vendor away at load-in without one on file.',
       });
     } else if (coiStatus === 'expired') {
       out.push({

@@ -50,7 +50,9 @@ test('a moment with nothing true to say is not written', () => {
   expect(say('balance', full, { ...who, balancePaid: true })).toBeNull();
 });
 test('money, changes and the late text', () => {
-  expect(say('balance').body).toContain('I have $1,300 left to pay you for Dana’s 50th birthday on Saturday, June 12. Is that right?');
+  // A balance note only once booked (REVIEW-vendor fix 7, 12/30/2026).
+  expect(say('balance')).toBeNull();
+  expect(say('balance', full, { ...who, status: 'Contracted' }).body).toContain('I have $1,300 left to pay you for Dana’s 50th birthday on Saturday, June 12. Is that right?');
   expect(say('changed', { ...full, guestCount: 75, startTime: '17:00' }, who, { was: { guests: 60, start: '18:00' } }).body)
     .toContain('• People: it was about 60, now about 75\n• Start: it was 6:00 PM, now 5:00 PM');
   expect(say('where').body).toBe('Hi Fired Up BBQ, it’s Robin. You were due at 3:00 PM. Are you on your way? What time will you get here? Please call me if anything is wrong.');
@@ -66,8 +68,10 @@ test('the week before drops the time question once a time is saved', () => {
 });
 test('the moment opens from facts', () => {
   expect(momentFor(full, bare)).toBe('ask');
-  expect(momentFor(full, { ...bare, lastContactedAt: '2026-12-01T00:00:00Z' })).toBe('noAnswer');
-  expect(momentFor(full, { ...bare, cost: 900 })).toBe('yes');
+  // Only “Mark it sent” counts as sent, and a price never opens on yes (REVIEW-vendor fixes 5 and 6, 12/30/2026).
+  expect(momentFor(full, { ...bare, lastContactedAt: '2026-12-01T00:00:00Z' })).toBe('ask');
+  expect(momentFor(full, { ...bare, markedSentAt: '2026-12-01T00:00:00Z' })).toBe('noAnswer');
+  expect(momentFor(full, { ...bare, cost: 900 })).toBe('askPrice');
   expect(momentFor(full, { ...bare, status: 'Contracted' })).toBe('time');
   expect(momentFor(full, { ...who, status: 'Contracted' })).toBe('weekBefore');
   expect(momentFor({ ...full, date: '2020-01-01' }, { ...who, status: 'Contracted' })).toBe('thanks');

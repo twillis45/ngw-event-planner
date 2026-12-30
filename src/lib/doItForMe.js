@@ -5,7 +5,7 @@
 // only ever uses what the host already told us (name, type, date, time, place,
 // honoree, head count). An AI key can polish later; the honest baseline is here.
 
-import { vendorKind, vendorSearchWord } from './vendorKinds';
+import { vendorKind, vendorSearchWord, rideFrom } from './vendorKinds';
 import { eventClock, eventTimeLine } from './eventWhen';
 import { personNeeds, hostAllergyNames, CELIAC_TAG, allergyChoicesOf, briefAllergyExtras, hostFoodNotes, BRIEF_ASK } from './dietRows';
 import { isCeliacWord } from './dietOptions';
@@ -1194,12 +1194,12 @@ export function draftRideLine(event, ride) {
   if (!event) return { subject: '', body: '' };
   const r = ride || {};
   const spot = String(r.ridePickup || '').trim();
-  const from = clock12(r.arrivalTime) || '';
-  const pays = r.ridePays === 'host' ? 'I’m covering it.' : r.ridePays === 'guests' ? 'Order your own.' : '';
+  const from = clock12(rideFrom(r)) || '';
+  const pays = r.ridePays === 'host' ? 'I’m paying for rides.' : r.ridePays === 'guests' ? 'Please order your own ride.' : '';
   const lines = ['Getting home:'];
   if (spot) lines.push(`Pickup spot: ${spot}.`);
   if (from) lines.push(`Rides home from ${from}.`);
-  lines.push(`Uber or Lyft both work.${pays ? ' ' + pays : ''}`);
+  lines.push(`You can try Uber or Lyft.${pays ? ' ' + pays : ''}`);
   lines.push('Tell me if you need a ride.');
   return { subject: 'Getting home', body: lines.join('\n') };
 }
