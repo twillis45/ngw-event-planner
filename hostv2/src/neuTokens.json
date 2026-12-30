@@ -651,7 +651,9 @@
   "dot": {
     "$why": "THE STATUS MARK, ONE RECIPE (owner 12/29/2026, mockup B: 'Build B, with a word beside every mark'; replaces the 12/15 dome ruling). A well carved into the plate with the color on its floor, no gloss, no glow: done = green with a check, on now = blue with a ring and a dot, needs you = plain amber, late or broken = amber with '!', to do = an empty well with a faint hairline. theme.js builds --neu-dot-<state>-face / -shadow from this block; src/neu-dot.css paints every mark from those and from nothing else. test: e2e/everyStatusMarkIsCarved.spec.mjs.",
     "mark": {
-      "size": 16
+      "$rule": "Every status mark is size across (owner 12/30/2026, \"14 px ok\"; it was 16). A tile's corner mark sits inset further in than its tile's own spacing, so a smaller mark keeps the 16px mark's center and comes no closer to the rounded edge.",
+      "size": 14,
+      "inset": 1
     },
     "carve": {
       "$rim14": "1.4, measured: the amber ring token on a light tile read 2.73 from pixels at 1 and 2.996 at 1.35.",

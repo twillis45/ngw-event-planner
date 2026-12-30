@@ -30,6 +30,7 @@ Every status mark (a tile's corner mark, a row's light, the legend's swatches, a
 | A rim that is a color of its own (amber, to do) | `dot.carve.ringOwn` | the rim of that state |
 | The glyphs (done check, on-now ring and dot, late "!") | `dot.glyph` | `--neu-dot-<state>-face` |
 | The size | `dot.mark.size` | every status mark |
+| A corner mark's step in from its tile's spacing | `dot.mark.inset` | tile and sidebar corner marks; keeps a smaller mark off the rounded edge |
 | A status color | `color.*` and `status.done / needs / now` | the floor; the word comes from `statusLegend.js` STATUS |
 | Which marks are on the recipe | `src/neu-dot.css`: add the selector once, to its state's rule at the foot (`test/aMarkIsSaidOnce`) | it writes no color, px or shadow |
 

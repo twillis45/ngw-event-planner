@@ -157,7 +157,7 @@
   },
   {
    "file": "NeuDatePage.jsx",
-   "mark": "{light(r.st)}",
+   "mark": "light(r.st) : null}",
    "sites": 1,
    "word": "the row’s state word",
    "says": "data-dt-row-state"
@@ -343,6 +343,132 @@
    "sites": 1,
    "word": "the risk’s tier words in the row",
    "says": "neu-rk-tier"
+  },
+  {
+   "file": "DayPage.jsx",
+   "mark": "<span className=\"dot\" data-then-coming",
+   "sites": 1,
+   "word": "Behind, Next or Open beside the time",
+   "says": "STATUS.open.word"
+  },
+  {
+   "file": "DayPage.jsx",
+   "mark": "<i className=\"neu-light is-done\" aria-hidden=\"true\" />}{w}",
+   "sites": 1,
+   "word": "the chip’s own words",
+   "says": "{w}</span>"
+  },
+  {
+   "file": "HoldToConfirm.jsx",
+   "mark": "<span className=\"neu-light is-done\" aria-hidden=\"true\" />{planPartsCount(prog)}",
+   "sites": 1,
+   "word": "the parts count",
+   "says": "planPartsCount(prog)"
+  },
+  {
+   "file": "HostShellV2.jsx",
+   "mark": "<i className=\"srail-lgdot\" aria-hidden=\"true\" />{planLegendWords(x)}",
+   "sites": 1,
+   "word": "the key’s own words",
+   "says": "planLegendWords(x)"
+  },
+  {
+   "file": "HostShellV2.jsx",
+   "mark": "data-yp-legend-dot={e.status} aria-hidden=\"true\" />{e.word}",
+   "sites": 1,
+   "word": "the key’s own word",
+   "says": "{e.word}"
+  },
+  {
+   "file": "LodgingCockpit.jsx",
+   "mark": "<i className=\"neu-light is-now\" aria-hidden=\"true\" />}{busy ?",
+   "sites": 1,
+   "word": "not a state: the lit key, its own words",
+   "says": "Read what I pasted"
+  },
+  {
+   "file": "NeuBxB.jsx",
+   "mark": "<i className=\"neu-light is-now\" aria-hidden=\"true\" />{label}",
+   "sites": 1,
+   "word": "not a state: the lit key, its own words",
+   "says": "{label}</button>"
+  },
+  {
+   "file": "NeuBxB.jsx",
+   "mark": "aria-hidden=\"true\" />{kick || x.tierLabel}",
+   "sites": 1,
+   "word": "the risk’s tier words",
+   "says": "x.tierLabel"
+  },
+  {
+   "file": "NeuChecklist.jsx",
+   "mark": "aria-hidden=\"true\" />{'Up next'",
+   "sites": 1,
+   "word": "Up next",
+   "says": "'Up next'"
+  },
+  {
+   "file": "NeuDatePage.jsx",
+   "mark": "{light('now')}{kicker}",
+   "sites": 1,
+   "word": "not a state: the ask’s lead light, its own words",
+   "says": "{kicker}"
+  },
+  {
+   "file": "NeuVenuePage.jsx",
+   "mark": "{light('now')}{kicker}",
+   "sites": 1,
+   "word": "not a state: the ask’s lead light, its own words",
+   "says": "{kicker}"
+  },
+  {
+   "file": "NeuDayMorning.jsx",
+   "mark": "<i className=\"neu-light is-done\" aria-hidden=\"true\" />{w}",
+   "sites": 1,
+   "word": "the chip’s own words",
+   "says": "{w}</span>"
+  },
+  {
+   "file": "NeuDeskPlan.jsx",
+   "mark": "<i className=\"neu-light is-now\" aria-hidden=\"true\" />{litLabel}",
+   "sites": 1,
+   "word": "not a state: the lit key, its own words",
+   "says": "{litLabel}"
+  },
+  {
+   "file": "NeuGuests.jsx",
+   "mark": "<i className=\"neu-light is-now\" aria-hidden=\"true\" />}{text",
+   "sites": 1,
+   "word": "not a state: the lit key, its own words",
+   "says": "text || '…'"
+  },
+  {
+   "file": "NeuScreenOff.jsx",
+   "mark": "<i className=\"neu-light is-now\" aria-hidden=\"true\" />{lead}",
+   "sites": 1,
+   "word": "the line it leads",
+   "says": "{lead}</p>"
+  },
+  {
+   "file": "NeuVpDay.jsx",
+   "mark": "<i className=\"neu-light is-now\" aria-hidden=\"true\" />{toGo",
+   "sites": 1,
+   "word": "On now or Up next",
+   "says": "'Up next'"
+  },
+  {
+   "file": "NeuVpParts.jsx",
+   "mark": "<i className=\"neu-light is-now\" aria-hidden=\"true\" />{keyLabel}",
+   "sites": 2,
+   "word": "not a state: the lit key, its own words",
+   "says": "{keyLabel}"
+  },
+  {
+   "file": "PartsKitV2.jsx",
+   "mark": "<i className=\"neu-light is-now\" aria-hidden=\"true\" />{plateAct.label}",
+   "sites": 1,
+   "word": "not a state: the lit key, its own words",
+   "says": "{plateAct.label}"
   }
  ]
 }

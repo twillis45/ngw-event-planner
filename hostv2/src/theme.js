@@ -737,6 +737,7 @@ export function applyStudioMatte(override) {
   const mixOf = (c, p) => `color-mix(in srgb, ${c} ${p}%, transparent)`;
   set('--neu-dot-bead', 'none');   // the plain floor: the lit keys' LEDs and the drawn checks carry no glyph layer of their own
   set('--neu-dot-mark-size', D.mark.size + 'px');
+  set('--neu-dot-mark-inset', D.mark.inset + 'px');
   set('--neu-dot-min-delta', String(D.minDelta));
   set('--neu-dot-check-size', D.check.size + 'px');
   set('--neu-dot-check-stroke', (D.check.stroke * 16 / D.check.size).toFixed(3));   // the glyph's own viewBox is 16 wide

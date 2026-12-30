@@ -47,9 +47,9 @@ export function NeuDateRows({ rows }) {
     <div className="neu-dt-rows" data-dt-rows>
       {list.map((r) => (
         <button key={r.key} type="button" className="neu-dt-row" data-dt-row={r.key} onClick={r.go}>
-          {light(r.st)}
+          {r.st ? light(r.st) : null}
           <span className="neu-dt-row-w"><span className="neu-dt-row-t">{r.t}</span>{r.sub ? <small>{r.sub}</small> : null}</span>
-          <span className="neu-dt-row-s" data-dt-row-state={r.st}>{r.word || STATUS[r.st === 'done' ? 'done' : r.st === 'needs' ? 'needs' : r.st === 'now' ? 'next' : 'open'].word}</span>
+          {r.st ? <span className="neu-dt-row-s" data-dt-row-state={r.st}>{r.word || STATUS[r.st === 'done' ? 'done' : r.st === 'needs' ? 'needs' : r.st === 'now' ? 'next' : 'open'].word}</span> : null}
           {chevron}
         </button>
       ))}

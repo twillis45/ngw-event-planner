@@ -207,7 +207,9 @@ html[data-status-ink-text~="next"] [data-neu][data-neu][data-neu][data-neu] .boa
 [data-neu][data-neu][data-neu][data-neu] .neu-more-row:not(.is-now, .is-late, .neu-more-door) .neu-more-led{ background-color:var(--neu-dot-open) !important; background-image:var(--neu-dot-open-face) !important; box-shadow:var(--neu-dot-open-shadow) !important;
   width:var(--neu-dot-mark-size) !important; height:var(--neu-dot-mark-size) !important; min-width:var(--neu-dot-mark-size) !important; box-sizing:border-box; border-radius:50% !important; }
 /* A tile's mark sits in its corner, clear of the icon at the narrowest tile (360). */
-[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row::after{ top:calc(var(--neu-sp-gapTight) / 2) !important; right:calc(var(--neu-sp-gapTight) / 2) !important; }
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row::after{ top:calc(var(--neu-sp-gapTight) / 2 + var(--neu-dot-mark-inset)) !important; right:calc(var(--neu-sp-gapTight) / 2 + var(--neu-dot-mark-inset)) !important; }
+/* the sidebar's keys, the same step in from their own spacing (neu-vp-shell.css places them at gapRow / gapTight) */
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu] .srail .srail-g:has(.srail-prog) > .srail-row::after{ top:calc(var(--neu-sp-gapRow) + var(--neu-dot-mark-inset)) !important; right:calc(var(--neu-sp-gapTight) + var(--neu-dot-mark-inset)) !important; }
 /* Over budget's mark trails its figure (owner 12/26: it never pushes the figure in). Hung on the left, the 16px mark was cut off by the plate's
    12px padding at phone width. Placed by offset, not a transform, so its box is where it paints. */
 [data-neu][data-neu][data-neu][data-neu][data-neu][data-neu] .gk .partpage[data-part="money"] .parthero .fig.warn{ width:max-content !important; max-width:100%; }

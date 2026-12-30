@@ -224,3 +224,76 @@ test('every sidebar key has its word directly under the name: 1440', async ({ pa
   expect(gaps.length).toBeGreaterThan(6);
   expect(gaps.filter((x) => x.gap > 2), 'words that float below their name').toEqual([]);
 });
+
+// ── REVIEW ROUND 3 (12/30/2026) ──
+// the mark's circle stays off the letters of the face it sits on
+const onInitials = (faces) => faces.map((f) => {
+  const mark = f.querySelector('.neu-light, .neu-af-tick'); if (!mark) return null;
+  const range = document.createRange(); const text = [...f.childNodes].find((n) => n.nodeType === 3 && n.textContent.trim()); range.selectNodeContents(text);
+  const t = range.getBoundingClientRect(), m = mark.getBoundingClientRect(); const cx = m.left + m.width / 2, cy = m.top + m.height / 2;
+  // a line box is taller than its capitals: take the middle 0.72 of it
+  const top = t.top + t.height * 0.14, bottom = t.bottom - t.height * 0.14;
+  const clear = Math.hypot(Math.max(t.left - cx, 0, cx - t.right), Math.max(top - cy, 0, cy - bottom)) - m.width / 2;
+  return { who: text.textContent.trim(), clear: Math.round(clear * 10) / 10 };
+}).filter(Boolean);
+const thanks = async (page, vp) => {
+  const past = { ...ROWS, id: 'e2e-mark-thanks3', date: dateIn(-2), timeline: [], guests: [guest(1, 'Jordan Hale', 'Yes', { thankYouSent: true }), guest(2, 'Dee Park', 'Yes', { thankYouSkipped: true }), guest(3, 'Mo Wu', 'Yes')] };
+  await page.setViewportSize(vp); await bootNeu(page, past); await settled(page);
+  await page.locator('.neu-af-count').fill('3'); await page.locator('[data-turnout-record]').click();
+  const tray = page.locator('.neu-af-tray').first(); await expect(tray.locator('.neu-af-token')).toHaveCount(3); await settled(page);
+  return tray;
+};
+for (const vp of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
+  test(`no thank-you mark covers the initials: ${vp.width}`, async ({ page }) => {
+    const tray = await thanks(page, vp);
+    const got = await tray.locator('.neu-af-disc').evaluateAll(onInitials);
+    expect(got).toHaveLength(3);
+    expect(got.filter((x) => x.clear < 0), 'marks over the letters').toEqual([]);
+  });
+}
+test('a pressed thank-you face holds its word inside, with room', async ({ page }) => {
+  const tray = await thanks(page, { width: 390, height: 844 });
+  const room = await tray.locator('.neu-af-token').evaluateAll((els) => els.map((t) => Math.round(t.getBoundingClientRect().bottom - t.querySelector('.neu-af-word').getBoundingClientRect().bottom)));
+  expect(room.filter((r) => r < 4), 'faces whose word sits on the edge').toEqual([]);
+});
+test('no helper check covers the initials', async ({ page }) => {
+  const tk = (id, owner) => ({ id, task: 'Dish ' + id, owner, week: 'This month' });
+  await bootSpace(page, { vp: { width: 1440, height: 900 }, plan: PLAN({ id: 'e2e-mark-faces3', type: 'Cookout', date: '2026-12-31', guestMode: 'count', guestEstimate: 12, rainPlan: 'Indoors', timeline: [tk('a', 'Mo Wu'), tk('b', 'Rae Whitfield')], helperConfirmed: { a: true } }) });
+  await openSectionByName(page, 'Space, seats');
+  const got = await page.locator('[data-bx-faces] .neu-bx-face').evaluateAll(onInitials);
+  expect(got).toHaveLength(1);
+  expect(got.filter((x) => x.clear < 0), 'marks over the letters').toEqual([]);
+});
+
+// a door can never be done, so it carries no ring and no "Open"
+test('the date page’s doors have no ring and no state word', async ({ page }) => {
+  await wide(page, { ...ROWS, id: 'e2e-mark-doors3' }, 'Date & time');
+  const rows = await page.locator('.neu-dt-row').evaluateAll((els) => els.filter((r) => r.getClientRects().length).map((r) => ({
+    t: r.querySelector('.neu-dt-row-t').textContent, ring: !!r.querySelector('.neu-light'), says: (r.querySelector('.neu-dt-row-s') || {}).textContent || '' })));
+  const doors = rows.filter((r) => /^(Change the day|Your calendar|Your days|More than one day\?)$/.test(r.t));
+  expect(doors.length, 'doors on the page').toBeGreaterThan(1);
+  expect(doors.filter((r) => r.ring || r.says), 'doors wearing a state').toEqual([]);
+});
+
+// owner 12/30/2026 ("14 px ok"): a smaller mark sits no closer to its tile's outline than the 16px mark did (measured then: 0.69px on Your plan, 4.79px in the sidebar)
+const CLEAR = { plan: 0.69, sidebar: 4.79 };
+const edgeClearance = (rows) => rows.map((el) => {
+  const a = getComputedStyle(el, '::after'), cs = getComputedStyle(el), box = el.getBoundingClientRect(); if (a.content === 'none' || !box.width) return null;
+  const r = parseFloat(a.width) / 2;
+  const cx = box.left + parseFloat(cs.borderLeftWidth) + parseFloat(a.left) + r, cy = box.top + parseFloat(cs.borderTopWidth) + parseFloat(a.top) + r;
+  const R = Math.min(parseFloat(cs.borderTopRightRadius), box.width / 2, box.height / 2);
+  const qx = Math.abs(cx - (box.left + box.width / 2)) - (box.width / 2 - R), qy = Math.abs(cy - (box.top + box.height / 2)) - (box.height / 2 - R);
+  return R - (Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0)) - r;
+}).filter((x) => x !== null);
+for (const [width, height] of [[390, 844], [768, 1024], [1365, 900], [1440, 900]]) {
+  test(`no tile’s mark sits closer to the edge than the 16px mark did: ${width}`, async ({ page }) => {
+    const vp = { name: 'x', width, height };
+    await open(page, vp, 'dark'); await settled(page);
+    const side = await page.locator('.srail .srail-g:has(.srail-prog) > .srail-row:has(.yp-st)').evaluateAll(edgeClearance);
+    if (side.length) expect(Math.min(...side), 'sidebar').toBeGreaterThanOrEqual(CLEAR.sidebar);
+    await toPlan(page, vp); await settled(page);
+    const plan = await page.locator('.board[data-shell-view="plan"] .yp-row').evaluateAll(edgeClearance);
+    expect(plan.length, 'Your plan tiles with a mark').toBeGreaterThan(5);
+    expect(Math.min(...plan), 'Your plan').toBeGreaterThanOrEqual(CLEAR.plan);
+  });
+}

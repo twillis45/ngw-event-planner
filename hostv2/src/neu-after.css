@@ -73,7 +73,7 @@
 }
 [data-neu] .neu-af-token{
   display:flex; flex-direction:column; align-items:center; gap:var(--neu-sp-gapRow); min-width:0;
-  border:0; background:none; padding:0; font:inherit; color:inherit; cursor:pointer;
+  border:0; background:none; padding:0 0 var(--neu-sp-gapRow); font:inherit; color:inherit; cursor:pointer;
   touch-action:pan-y; user-select:none;   /* a vertical drag is the page's scroll; a horizontal one is the token's swipe (size.swipe) */
 }
 [data-neu] .neu-af-token .neu-af-disc{ transform:translateX(var(--neu-swipe, 0)); }
@@ -90,8 +90,8 @@
   font-size:var(--neu-ty-body); font-weight:600; background:var(--neu-c-page); box-shadow:var(--neu-raise-sm);
 }
 [data-neu] .neu-af-token[aria-pressed="true"] .neu-af-disc{ box-shadow:var(--neu-press); }
-[data-neu] .neu-af-disc .neu-light, [data-neu] .neu-af-tick{ position:absolute; top:var(--neu-sp-gapTight); right:var(--neu-sp-gapTight); }
-[data-neu] .neu-af-tick{ display:flex; top:calc(var(--neu-sp-gapRow) * -1); right:calc(var(--neu-sp-gapRow) * -1); color:var(--neu-status-done); }
+[data-neu] .neu-af-disc .neu-light, [data-neu] .neu-af-tick{ position:absolute; top:calc(var(--neu-sp-gapRow) * -1); right:calc(var(--neu-sp-gapRow) * -1); }
+[data-neu] .neu-af-tick{ display:flex; color:var(--neu-status-done); }
 [data-neu] .neu-af-badge{
   position:absolute; right:calc(var(--neu-sz-tokenBadge) / -5); bottom:calc(var(--neu-sz-tokenBadge) / -5);
   display:flex; align-items:center; justify-content:center; width:var(--neu-sz-tokenBadge); height:var(--neu-sz-tokenBadge);

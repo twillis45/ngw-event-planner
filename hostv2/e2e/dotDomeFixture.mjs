@@ -35,7 +35,7 @@ export const toPlan = async (page) => {
 // (a bead's lit and shaded halves average toward the tile; the rim carries the contrast).
 export const DOT_EDGE_MIN = 3;
 export const DOT_BODY_MIN = { needs: 1.5, other: 3 };
-// THE CARVE, FROM PIXELS: the floor's ring between the glyph and the rim (0.68R to 0.82R: a 1.4px rim on a 16px mark starts at 0.825R, and rim pixels are the
+// THE CARVE, FROM PIXELS: the floor's ring between the glyph and the rim (0.68R to 0.82R: a 1.4px rim on a 14px mark starts at 0.8R, and rim pixels are the
 // state's ring color, not the carve), its top-left third against its bottom-right third.
 export const carveFn = async ([b64, w, h]) => {
   const bin = atob(b64); const u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);

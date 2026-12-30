@@ -33,8 +33,8 @@ describe('the marks that stand without a state word are a short, owned list', ()
 // none of these fails. MARKS is the list of what draws one; a status rule in neu-dot.css for anything else fails below until it is placed.
 const worded = JSON.parse(at('./wordedMarks.json'));
 const MARKS = /(?<!data-)neu-light(?![\w-])|neu-hr-light|neu-hr-dot(?![\w-])|neu-more-led|neu-rail-dot|srail-lgdot|yp-lgdot|rv-sdot|neu-vp-mark|neu-g-disc|neu-af-tick|fcheck(?![\w-])|className="dot"|\blight\(|\bmarkOf\(/;
-// words on the same line, straight after the mark: <i … />Make the call, or <i … />{label}
-const BESIDE = /(aria-hidden="true" \/>|\blight\('\w+'\)\})\}?(\{|[A-Z])/;
+// words on the same line, straight after the mark: <i … />Make the call. A `{…}` there may write nothing, so it counts only when listed.
+const BESIDE = /(aria-hidden="true" \/>|\blight\('\w+'\)\})\}?[A-Z]/;
 const code = (file) => at('../src/' + file).replace(/(^|[\s{(;])\/\*[\s\S]*?\*\//gm, '$1').split('\n').filter((l) => !l.trim().startsWith('//'));
 const files = fs.readdirSync(new URL('../src/', import.meta.url)).filter((f) => f.endsWith('.jsx'));
 const sites = files.flatMap((file) => code(file).filter((l) => MARKS.test(l)).map((line) => ({ file, line: line.trim() })));
