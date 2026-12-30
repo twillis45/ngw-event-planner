@@ -30633,7 +30633,7 @@ export default function HostShellV2() {
                           <h3>Expected costs</h3>
                           <p>{costsSubline(mf)} Each groove is that cost’s share of your budget; the darker part is spent.</p>
                         </div>
-                      ) : <div className="shelf-label" style={{ margin: '10px 0 6px' }}>Expected costs</div>}
+                      ) : <div className="shelf-label" style={{ margin: 'var(--sp-3) 0 var(--sp-2)' }}>Expected costs</div>}
                       {!neuMode && <p className="grounding">{costsSubline(mf)}</p>}
                       <div className={neuMode ? 'neu-ml' : undefined} data-neu-money-list={neuMode ? '' : undefined}>
                       {hostRows.map((r, i) => {
