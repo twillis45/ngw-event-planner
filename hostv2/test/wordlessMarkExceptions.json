@@ -29,6 +29,15 @@
    "sites": 1
   },
   {
+   "id": "venue-step-lights",
+   "file": "NeuVenuePage.jsx",
+   "kind": "step tracker",
+   "owner": "Todd Willis",
+   "ruling": "Owner 12/30/2026: \"Yes, skip the word\" (step trackers and checkbox/tick rows; REVIEW-marks items 3-8)",
+   "mark": "className=\"neu-dt-lights\"",
+   "sites": 1
+  },
+  {
    "id": "hiring-step-dots",
    "file": "NeuHiring.jsx",
    "kind": "step tracker",
@@ -126,6 +135,15 @@
    "ruling": "Owner 12/30/2026: \"Yes, skip the word\" (step trackers and checkbox/tick rows; REVIEW-marks items 3-8)",
    "mark": "className=\"fcheck\"",
    "sites": 4
+  },
+  {
+   "id": "day-then-row-ticks",
+   "file": "DayPage.jsx",
+   "kind": "tick row",
+   "owner": "Todd Willis",
+   "ruling": "Owner 12/30/2026: \"Yes, skip the word\" (step trackers and checkbox/tick rows; REVIEW-marks items 3-8)",
+   "mark": "<span className=\"dot\" aria-hidden=\"true\" />",
+   "sites": 2
   }
  ]
 }

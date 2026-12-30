@@ -1,12 +1,14 @@
 // ─── A WORD BESIDE EVERY MARK, AND THE MARK INSIDE ITS PLATE (?neu=1; owner 12/29/2026, "Build B, with a word beside every mark") ──────────
 // A mark alone is color and shape; the word says which state. Checked where a mark names a part or a moment: the Your plan tiles, the sidebar's
 // tiles, The Day's whole list, and Next step's late rows (which also wear the "!", not plain amber). Over budget's mark stays inside its plate (phone).
-// Without a word by the owner's ruling (12/30/2026, step trackers and tick rows): test/wordlessMarkExceptions.json.
-// NOT checked here and still without a state word: open checklist steps, More for today's not-started rows, thank-you faces, the small counted lights (guests, seats, sent).
-import { test, expect, settled, goToStage, quietDateIn } from './fixtures.mjs';
+// Also (owner 12/29, review round 2 of 12/30/2026): open checklist steps, More for today's rows, thank-you faces, helper faces, a "maybe" guest,
+// the date and call rows, the hollow well of a step still to do, and the sidebar's "Keep it on track" names at 1440x900.
+// Which marks stand without a word, and where each other mark's word is written: test/theWordlessMarksAreOwned.test.mjs.
+import { test, expect, settled, goToStage, quietDateIn, dateIn, openSectionByName } from './fixtures.mjs';
 import { VPS, open, toPlan, collect } from './dotDomeFixture.mjs';
 import { bootDay, ROS, DONE_UP_TO } from './theDayParityFixture.mjs';
 import { bootNeu } from './neuBoardMeasure.mjs';
+import { bootSpace, PLAN } from './spaceSheetFixture.mjs';
 
 const WORDS = ['Done', 'Needs you', 'Open'];
 const [DESK, PHONE] = VPS;
@@ -114,3 +116,99 @@ for (const w of [360, 390, 412, 430]) for (const theme of ['dark', 'light']) {
     expect(d.box.x + d.box.w, 'inside the screen').toBeLessThanOrEqual(w);
   });
 }
+
+// ── REVIEW ROUND 2 (12/30/2026): the marks that still had no word ──
+const guest = (n, name, rsvp, more = {}) => ({ id: 'g' + n, name, rsvp, email: 'g' + n + '@example.com', ...more });
+const step = (id, task, leadDays, more = {}) => ({ id, task, leadDays, week: 'Week of', done: false, owner: '', category: 'planning', phase: 'shopping', ...more });
+const ROWS = { id: 'e2e-mark-rows', name: 'Test Winter Cookout', type: 'Cookout', createdAt: '2026-10-01', date: quietDateIn(24), startTime: '14:00', startTimeSource: 'host', venue: 'Home', venueKind: 'home', venueCity: 'Austin', venueState: 'TX',
+  guestMode: 'list', guestEstimate: 6, guestCountSource: 'host', vendors: [], totalBudget: 600, budget: [], foodChoices: {},
+  guests: [guest(1, 'Jordan Hale', 'Yes'), guest(2, 'Dee Park', 'Maybe'), guest(3, 'Ana Ruiz', 'Pending')],
+  timeline: [step('t1', 'Buy the charcoal', -3), step('t2', 'Pick up the ice', -1), step('t3', 'Set out the chairs', 0, { phase: 'setup' }), step('t4', 'Book the date', -90, { done: true, phase: 'planning' })] };
+const wide = async (page, plan, section) => { await page.setViewportSize({ width: 1440, height: 900 }); await bootNeu(page, plan, { section }); await settled(page); };
+
+test('every checklist step says done, late, due now, up next or open', async ({ page }) => {
+  await wide(page, ROWS, 'Your checklist');
+  const phases = page.locator('[data-neu-ck-phase]');
+  const rows = [];
+  for (let i = 0; i < await phases.count(); i++) {
+    if ((await phases.nth(i).getAttribute('aria-expanded')) !== 'true') await phases.nth(i).click();
+    rows.push(...await page.locator('[data-neu-ck-steps] .neu-ck-step').evaluateAll((els) => els.map((r) => ({
+      mark: ['is-done', 'is-late', 'is-now', 'is-open'].find((c) => r.querySelector('.neu-light').classList.contains(c)), says: (r.querySelector('small') || {}).textContent || '' }))));
+  }
+  const WANT = { 'is-done': /^Done\b/, 'is-late': /\bLate\b/, 'is-now': /^Up next\b/, 'is-open': /^(Open|Due now)\b/ };
+  expect(rows.filter((r) => r.mark === 'is-open').length, 'open steps are on the list').toBeGreaterThan(0);
+  expect(rows.filter((r) => !WANT[r.mark].test(r.says)), 'steps whose words are not their mark’s').toEqual([]);
+});
+
+test('every row of More for today says on now, behind or open', async ({ page }) => {
+  await bootDay(page, { width: 390, height: 844 });
+  const go = page.locator('[data-neu-calm-go]'); if (await go.count()) await go.first().click();
+  await goToStage(page, 'The Day'); await settled(page);
+  await page.locator('[data-neu-live-more]').first().click();
+  const rows = await page.locator('[data-neu-more-sheet] [data-neu-more-row]').evaluateAll((els) => els.map((r) => ({
+    mark: r.classList.contains('is-now') ? 'now' : r.classList.contains('is-late') ? 'late' : 'open', says: (r.querySelector('.neu-live-sub') || {}).textContent || '' })));
+  expect(rows.filter((r) => r.mark === 'open').length, 'rows not started yet').toBeGreaterThan(0);
+  const WANT = { now: /^On now$/, late: /^Behind · /, open: /^Open$/ };
+  expect(rows.filter((r) => !WANT[r.mark].test(r.says)), 'rows whose words are not their mark’s').toEqual([]);
+});
+
+test('every thank-you face says thanked, skipped or open under the name', async ({ page }) => {
+  const past = { ...ROWS, id: 'e2e-mark-thanks', date: dateIn(-2), timeline: [], guests: [guest(1, 'Jordan Hale', 'Yes', { thankYouSent: true }), guest(2, 'Dee Park', 'Yes', { thankYouSkipped: true }), guest(3, 'Ana Ruiz', 'Yes')] };
+  await page.setViewportSize({ width: 390, height: 844 });
+  await bootNeu(page, past); await settled(page);
+  const field = page.locator('.neu-af-count');
+  await field.fill('3'); await page.locator('[data-turnout-record]').click();
+  const tray = page.locator('.neu-af-tray').first();
+  await expect(tray.locator('.neu-af-token')).toHaveCount(3);
+  expect(await tray.locator('.neu-af-token').evaluateAll((els) => els.map((t) => { const w = t.querySelector('.neu-af-word'); const n = t.querySelector('.neu-af-name');
+    return n.textContent + ': ' + (w && w.getClientRects().length && w.scrollWidth <= w.clientWidth + 1 && w.getBoundingClientRect().top >= n.getBoundingClientRect().bottom - 1 ? w.textContent : 'no word under the name'); })))
+    .toEqual(['Jordan: Thanked', 'Dee: Skipped', 'Ana: Open']);
+});
+
+test('a maybe guest says Maybe under the name', async ({ page }) => {
+  await wide(page, ROWS, 'Guests');
+  const maybe = page.locator('.neu-g-tok:has(.neu-g-disc.r-maybe)');
+  await expect(maybe.first()).toBeVisible();
+  expect(await maybe.evaluateAll((els) => els.map((t) => (t.querySelector('.neu-g-tokw') || {}).textContent || 'no word'))).toEqual(['Maybe']);
+  expect(await page.locator('.neu-g-tok:not(:has(.neu-g-disc.r-maybe)) .neu-g-tokw').count(), 'nobody else says it').toBe(0);
+});
+
+for (const [name, confirmed] of [['some confirmed', { a: true }], ['all confirmed', { a: true, b: true }]]) {
+  test(`a helper face with a check has its word under the name: ${name}`, async ({ page }) => {
+    const tk = (id, owner) => ({ id, task: 'Dish ' + id, owner, week: 'This month' });
+    await bootSpace(page, { vp: { width: 1440, height: 900 }, plan: PLAN({ id: 'e2e-mark-faces', type: 'Cookout', date: '2026-12-31', guestMode: 'count', guestEstimate: 12, rainPlan: 'Indoors', timeline: [tk('a', 'Jordan Ellis'), tk('b', 'Rae Whitfield')], helperConfirmed: confirmed }) });
+    await openSectionByName(page, 'Space, seats');
+    const faces = await page.locator('[data-bx-faces] .neu-bx-facebtn:not([data-bx-add])').evaluateAll((els) => els.map((b) => ({ ok: !!b.querySelector('.neu-bx-face-l'), word: (b.querySelector('.neu-bx-facew') || {}).textContent || '' })));
+    expect(faces).toHaveLength(2);
+    expect(faces.filter((f) => f.ok && !f.word), 'checks with no word').toEqual([]);
+    if (name === 'some confirmed') expect(faces.filter((f) => f.ok && f.word), 'the confirmed one is checked and says so').toHaveLength(1);
+  });
+}
+
+for (const section of ['Date & time', 'Calls to make']) {
+  test(`every row with a ring on ${section} says its state`, async ({ page }) => {
+    await wide(page, { ...ROWS, id: 'e2e-mark-doors' }, section);
+    const rows = await page.locator(section === 'Date & time' ? '.neu-dt-row:has(.neu-light)' : '.neu-calls-row').evaluateAll((els) => els.filter((r) => r.getClientRects().length)
+      .map((r) => ({ late: !!r.querySelector('.neu-light.is-late'), says: [...r.querySelectorAll('.neu-dt-row-s, [data-call-due]')].map((x) => x.textContent).join(' ') })));
+    expect(rows.length, 'rows with a mark').toBeGreaterThan(0);
+    expect(rows.filter((r) => !(r.late ? /late/i : /\b(Open|Done|Next)\b/).test(r.says)), 'rows with no state word').toEqual([]);
+  });
+}
+
+// a hollow well is still a mark: a step to do wears the open light, like the other states (and is carved like them)
+test('every Start to finish step draws a mark, the step to do included', async ({ page }) => {
+  await wide(page, ROWS, 'Calls to make');
+  await expect(page.locator('.neu-vp-mark').first()).toBeVisible();
+  expect(await page.locator('.neu-vp-mark').evaluateAll((els) => els.filter((m) => m.getClientRects().length && !m.querySelector('.neu-light, svg')).length), 'bare wells').toBe(0);
+});
+
+// the sidebar scrolls; the row under "Keep it on track" is still read at rest at 1440x900 (review round 2, C)
+test('the "Keep it on track" keys show their name and word at rest: 1440x900', async ({ page }) => {
+  await open(page, DESK, 'dark'); await settled(page);
+  const group = page.locator('.srail .srail-g:has(.srail-prog)', { hasText: 'Keep it on track' });
+  const got = await group.locator('> .srail-row').evaluateAll((rows) => { const first = rows[0].getBoundingClientRect().top;
+    return rows.filter((r) => Math.abs(r.getBoundingClientRect().top - first) < 2).map((r) => ({ k: r.querySelector('.neu-yp-key').textContent,
+      hidden: [r.querySelector('.neu-yp-key'), r.querySelector('.yp-st')].filter((w) => { if (!w) return false; const b = w.getBoundingClientRect(); const at = document.elementFromPoint(b.left + b.width / 2, b.bottom - 1); return !(at && r.contains(at)); }).map((w) => w.textContent) })); });
+  expect(got.length, 'keys in that row').toBeGreaterThan(1);
+  expect(got.filter((x) => x.hidden.length), 'keys whose name or word is out of view').toEqual([]);
+});

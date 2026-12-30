@@ -1,0 +1,348 @@
+{
+ "$why": "Marks whose word is not on their own line, and where it is. Read by theWordlessMarksAreOwned.test.mjs.",
+ "entries": [
+  {
+   "file": "NeuDatePage.jsx",
+   "mark": "const light = (st) =>",
+   "sites": 1,
+   "word": "helper: each call of light( is counted",
+   "says": "light(r.st)"
+  },
+  {
+   "file": "NeuVenuePage.jsx",
+   "mark": "const light = (st) =>",
+   "sites": 1,
+   "word": "helper: each call of light( is counted",
+   "says": "light(on === x.k"
+  },
+  {
+   "file": "NeuVpParts.jsx",
+   "mark": "<span className=\"neu-vp-mark",
+   "sites": 3,
+   "word": "helper markOf: drawn only by the listed Start to finish tracker",
+   "says": "markOf(st.state)"
+  },
+  {
+   "file": "CohostsSheet.jsx",
+   "mark": "onSignIn ? 'is-needs' : 'is-open'",
+   "sites": 1,
+   "word": "the sentence under it says what is needed",
+   "says": "so you sign in first"
+  },
+  {
+   "file": "CohostsSheet.jsx",
+   "mark": "<i className=\"neu-light is-open\" aria-hidden=\"true\" />",
+   "sites": 1,
+   "word": "the sentence under it: not switched on yet",
+   "says": "isn’t switched on"
+  },
+  {
+   "file": "DayPage.jsx",
+   "mark": "<i className=\"neu-more-led\" aria-hidden=\"true\" />",
+   "sites": 1,
+   "word": "On now, Behind or Open in the row’s small line",
+   "says": "STATUS.open.word"
+  },
+  {
+   "file": "HostShellV2.jsx",
+   "mark": "const underDot =",
+   "sites": 1,
+   "word": "the shortfall sentence it leads",
+   "says": "{underDot}{under.note}"
+  },
+  {
+   "file": "HostShellV2.jsx",
+   "mark": "!rainPlanStatus(event).hasPlan && <i className=\"neu-light is-needs\"",
+   "sites": 1,
+   "word": "the weather line’s “Make the plan” key",
+   "says": "Make the plan"
+  },
+  {
+   "file": "HostShellV2.jsx",
+   "mark": "<span className=\"rv-sdot\" aria-hidden=\"true\" />",
+   "sites": 1,
+   "word": "STATUS word in the node’s label",
+   "says": "rv-sstate"
+  },
+  {
+   "file": "LodgingCockpit.jsx",
+   "mark": "<i className=\"neu-light is-needs\" aria-hidden=\"true\" />",
+   "sites": 1,
+   "word": "the sentence: the venue address isn’t set yet",
+   "says": "The venue address isn’t set yet."
+  },
+  {
+   "file": "NeuAfterPage.jsx",
+   "mark": "<span className=\"neu-af-tick\"",
+   "sites": 1,
+   "word": "Thanked, Skipped or Open under the name",
+   "says": "neu-af-word"
+  },
+  {
+   "file": "NeuBxB.jsx",
+   "mark": "{light ? <i className={'neu-light is-' + light}",
+   "sites": 1,
+   "word": "BxRow: its value or tier words",
+   "says": "still needed"
+  },
+  {
+   "file": "NeuBxB.jsx",
+   "mark": "r.sev === 'critical' || r.sev === 'high' ? 'is-needs' : 'is-open'",
+   "sites": 1,
+   "word": "the risk’s tier words in the row",
+   "says": "r.tierLabel"
+  },
+  {
+   "file": "NeuBxB.jsx",
+   "mark": "n < 2 ? 'is-needs' : 'is-open'",
+   "sites": 1,
+   "word": "the tier’s name and how many are open",
+   "says": "list.length + ' open'"
+  },
+  {
+   "file": "NeuBxB.jsx",
+   "mark": "neu-light is-done neu-bx-face-l",
+   "sites": 1,
+   "word": "the word the helpers list uses, under the name; no word, no check",
+   "says": "neu-bx-facew"
+  },
+  {
+   "file": "NeuBxB.jsx",
+   "mark": "r.returned ? 'is-done' : 'is-open'",
+   "sites": 1,
+   "word": "the row’s key: Back or Mark returned",
+   "says": "Mark returned"
+  },
+  {
+   "file": "NeuCalendarRail.jsx",
+   "mark": "<span className=\"neu-rail-dot\"",
+   "sites": 1,
+   "word": "a done bead says “· done”; the others are plain beads",
+   "says": "' · done'"
+  },
+  {
+   "file": "NeuCalls.jsx",
+   "mark": "r.status === 'overdue' ? 'is-late' : 'is-open'",
+   "sites": 1,
+   "word": "days late, or Open",
+   "says": "STATUS.open.word"
+  },
+  {
+   "file": "NeuCalls.jsx",
+   "mark": "<span className=\"neu-calls-seal\">",
+   "sites": 1,
+   "word": "Every call is made.",
+   "says": "Every call is made."
+  },
+  {
+   "file": "NeuCalls.jsx",
+   "mark": "<i className=\"neu-light is-now\" aria-hidden=\"true\" />",
+   "sites": 1,
+   "word": "the engine’s pick, “Our pick”",
+   "says": "neu-calls-ourpick"
+  },
+  {
+   "file": "NeuChecklist.jsx",
+   "mark": "'neu-light ' + light}",
+   "sites": 1,
+   "word": "the phase’s count words",
+   "says": "neu-ck-val"
+  },
+  {
+   "file": "NeuChecklist.jsx",
+   "mark": "'neu-light ' + l}",
+   "sites": 2,
+   "word": "Done, Late, Due now, Up next or Open in the small line",
+   "says": "STATUS.open.word"
+  },
+  {
+   "file": "NeuDatePage.jsx",
+   "mark": "{light(r.st)}",
+   "sites": 1,
+   "word": "the row’s state word",
+   "says": "data-dt-row-state"
+  },
+  {
+   "file": "NeuGuestsPair.jsx",
+   "mark": "'neu-light ' + light}",
+   "sites": 1,
+   "word": "the count’s own label",
+   "says": "neu-gp-statl"
+  },
+  {
+   "file": "NeuReplyKeys.jsx",
+   "mark": "'neu-light ' + light}",
+   "sites": 1,
+   "word": "the count’s own label",
+   "says": "neu-gp-statl"
+  },
+  {
+   "file": "NeuGuests.jsx",
+   "mark": "'neu-g-disc' + (state",
+   "sites": 1,
+   "word": "reply shape; a maybe says Maybe under the name",
+   "says": "neu-g-tokw"
+  },
+  {
+   "file": "NeuSeats.jsx",
+   "mark": "<span className=\"neu-g-disc\" aria-hidden=\"true\">+",
+   "sites": 1,
+   "word": "“more” under the count; not a status",
+   "says": ">more<"
+  },
+  {
+   "file": "NeuHiring.jsx",
+   "mark": "(r.tone ? ' is-' + r.tone : lit ? ' is-now' : '')",
+   "sites": 1,
+   "word": "the role’s line: who has it and where it stands",
+   "says": "{r.sub}"
+  },
+  {
+   "file": "NeuHiring.jsx",
+   "mark": "(v.tone ? ' is-' + v.tone : '')",
+   "sites": 1,
+   "word": "the vendor’s line",
+   "says": "{v.sub}"
+  },
+  {
+   "file": "NeuHiring.jsx",
+   "mark": "<span className=\"neu-hr-light is-needs\" aria-hidden=\"true\" />",
+   "sites": 1,
+   "word": "how many conflicts",
+   "says": "conflict"
+  },
+  {
+   "file": "NeuHiring.jsx",
+   "mark": "<span className=\"neu-hr-light is-ok\" aria-hidden=\"true\" />",
+   "sites": 1,
+   "word": "the role’s line",
+   "says": "{r.line}"
+  },
+  {
+   "file": "NeuHiring.jsx",
+   "mark": "(r.state === 'match' ? ' is-ok'",
+   "sites": 1,
+   "word": "matches your card, goes on the card, or what it was",
+   "says": "SAID_SUB"
+  },
+  {
+   "file": "NeuSpaceBring.jsx",
+   "mark": "(left ? '' : ' is-ok')",
+   "sites": 1,
+   "word": "still needed, or All covered",
+   "says": "All covered"
+  },
+  {
+   "file": "NeuSpaceBring.jsx",
+   "mark": "(covered ? ' is-ok' : '')",
+   "sites": 1,
+   "word": "covered, or still need N",
+   "says": "still need "
+  },
+  {
+   "file": "NeuVpDay.jsx",
+   "mark": "late ? 'is-late' : i === nowIdx ? 'is-now' : 'is-open'",
+   "sites": 1,
+   "word": "Late, On now or Open under the time",
+   "says": "STATUS.open.word"
+  },
+  {
+   "file": "NeuVpDay.jsx",
+   "mark": "m.behindN > 0 ? 'is-late' : 'is-done'",
+   "sites": 1,
+   "word": "N behind, or Nothing behind",
+   "says": "Nothing behind"
+  },
+  {
+   "file": "NeuVpDay.jsx",
+   "mark": "<i className=\"neu-light is-needs\" aria-hidden=\"true\" />",
+   "sites": 1,
+   "word": "moments overlap",
+   "says": "moments overlap"
+  },
+  {
+   "file": "NeuWrapped.jsx",
+   "mark": "<i className=\"neu-light is-needs\" aria-hidden=\"true\" />",
+   "sites": 1,
+   "word": "Still owed",
+   "says": "Still owed"
+  },
+  {
+   "file": "WeatherAlert.jsx",
+   "mark": "words.needs && <i className=\"neu-light is-needs\"",
+   "sites": 1,
+   "word": "the alert’s own words",
+   "says": "{words.sub}"
+  },
+  {
+   "file": "WhatsCountedParts.jsx",
+   "mark": "'neu-light is-' + light}",
+   "sites": 1,
+   "word": "the part’s state word",
+   "says": "partStateWord(light"
+  },
+  {
+   "file": "WhatsCountedParts.jsx",
+   "mark": "<span className=\"neu-light is-done\" aria-hidden=\"true\" />",
+   "sites": 1,
+   "word": "the part’s state word",
+   "says": "partStateWord('done'"
+  },
+  {
+   "file": "NeuCalls.jsx",
+   "mark": "on ? 'is-now' : 'is-open'",
+   "sites": 1,
+   "word": "not a state: the picked answer, a radio with its name",
+   "says": "aria-checked={on}"
+  },
+  {
+   "file": "NeuGuests.jsx",
+   "mark": "on || lightOn ? 'is-now' : 'is-open'",
+   "sites": 1,
+   "word": "not a state: the saved answer, a pressed key with its name",
+   "says": "aria-pressed={on}"
+  },
+  {
+   "file": "NeuGuests.jsx",
+   "mark": "<i className=\"neu-light is-open\" aria-hidden=\"true\" />",
+   "sites": 1,
+   "word": "not a state: an answer not picked, “Another date”",
+   "says": "Another date"
+  },
+  {
+   "file": "NeuVenuePage.jsx",
+   "mark": "light(on === x.k ? 'now' : 'open')",
+   "sites": 1,
+   "word": "not a state: the picked kind of place, a pressed key with its name",
+   "says": "neu-vn-sub"
+  },
+  {
+   "file": "NeuDatePage.jsx",
+   "mark": "lit ? light('now') : null",
+   "sites": 1,
+   "word": "not a state: the date most can make, beside its count",
+   "says": "can make it"
+  },
+  {
+   "file": "HostShellV2.jsx",
+   "mark": "neu-light is-now neu-upd-light",
+   "sites": 1,
+   "word": "Update ready",
+   "says": "Update ready"
+  },
+  {
+   "file": "NeuDayMorning.jsx",
+   "mark": "<i className=\"neu-light is-now\" aria-hidden=\"true\" />",
+   "sites": 1,
+   "word": "not a state: the lit key, its own words",
+   "says": "{firstWords}"
+  },
+  {
+   "file": "RisksPartPage.jsx",
+   "mark": "r.sev === 'critical' || r.sev === 'high' ? 'is-needs' : 'is-open'",
+   "sites": 1,
+   "word": "the risk’s tier words in the row",
+   "says": "neu-rk-tier"
+  }
+ ]
+}
