@@ -12930,6 +12930,11 @@ export default function HostShellV2() {
     const setB = (n) => {
       setCustomBudget('');
       setBudgetChanging(false);
+      // saved: the folded editor closes with it, and focus goes to the fold that reopens it (desktop walk 12/29/2026)
+      if (budgetFoldOpen) {
+        setBudgetFoldOpen(false);
+        requestAnimationFrame(() => requestAnimationFrame(() => { const f = document.querySelector('[data-budget-fold]'); if (f) f.focus({ preventScroll: true }); }));
+      }
       // MONEY-MOVE UNDO: snapshot just the field this write changes, offer one
       // inline restore on the toast. Single-level, in-memory — not a history.
       const prev = event.totalBudget;

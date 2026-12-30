@@ -1776,7 +1776,7 @@ button.later-row .chev{ position:static; color:var(--faint); flex-shrink:0; marg
   background:color-mix(in srgb, var(--steel) 30%, var(--card)); color:var(--ink);
   border:1px solid var(--steel-soft);
   font-size:var(--t-toast); font-weight:550;
-  padding:var(--sp-3) var(--sp-4) var(--sp-3) var(--sp-4); border-radius:var(--r-lg); width:max-content; max-width:min(88vw,400px); text-align:left; line-height:1.45;
+  padding:var(--sp-3) var(--sp-4) var(--sp-3) var(--sp-4); border-radius:var(--r-lg); width:max-content; --toast-max:400px; max-width:min(88vw,var(--toast-max)); text-align:left; line-height:1.45;
   /* A — LIT EDGE (owner pick, 11/16/2026): the steel glow the green "ok" toast
      already wears, so every note reads as lit rather than as one more card. */
   box-shadow:0 8px 32px var(--shadow-55), 0 0 0 1px color-mix(in srgb, var(--steel-soft) 40%, transparent),
@@ -9895,7 +9895,7 @@ html:root .cta.cta:disabled, html:root[data-theme] .hero.elegant .cta.cta:disabl
    the switch, and on the phone, none of it matches. */
 :root{ --rail-w-side:260px; }
 .stagewrap[data-shell="side"]:not([data-railmin="1"]){ --rail-w:var(--rail-w-side); }
-.stagewrap[data-shell="side"]{ --shell-list-w:400px; }
+:root{ --shell-list-w:400px; }   /* the list column beside a pane: Next step's, the shopping list's */
 /* A PHONE HELD SIDEWAYS (owner, 12/4/2026, option A): 640-1023 wide and
    wider than tall wears the same sidebar, packed for a short screen so the
    parts start on its first screen. 220 wide, so the pane keeps 447-712. The

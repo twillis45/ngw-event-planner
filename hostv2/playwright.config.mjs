@@ -50,6 +50,8 @@ const SELF_PINNED = [
   'everyLightKeepsItsTone.spec.mjs',   // opens at its own viewport (dotDomeFixture)
   // Its own viewports, 667x375 to 932x430, dark and light (a sideways phone shows whole things; 12/26/2026).
   '**/sidewaysShowsWholeThings.spec.mjs',
+  // Its own viewports, 1280x720 to 3440x1440, dark (on a desktop a panel holds its own parts; desktop walk 12/29/2026).
+  '**/aDesktopPanelHoldsItsParts.spec.mjs',
   // Its own viewports, 1024x768 to 1440x900, dark and light (Your plan beside the sidebar is a compact grid; owner 12/26/2026).
   '**/yourPlanCompactGrid.spec.mjs',
   // Its own viewports, 1024x690 to 1280x720, light and dark (a sideways iPad inside a browser window shows whole keys and words; owner 12/29/2026).

@@ -2324,8 +2324,6 @@
   "neu-seats.css | [data-neu] .neu-s-tray | gap | 10px",
   "neu-seats.css | [data-neu] .neu-s-traylab | font-size | 14px",
   "neu-seats.css | [data-neu] .neu-s-traylab | margin | 4px",
-  "neu-seats.css | [data-neu] .partpage[data-part=\"seating\"] .gk-card.enginepick | padding | 12px",
-  "neu-seats.css | [data-neu] .partpage[data-part=\"seating\"] .gk-card.enginepick | padding | 16px",
   "neu-sections.css | [data-neu] .board[data-shell-view=\"plan\"] .yp-sub | margin | 4px",
   "neu-sections.css | [data-neu] .optlist .optdot | box-shadow | 3px",
   "neu-sections.css | [data-neu] .optlist .optdot | height | 14px",

@@ -324,6 +324,7 @@
     "tokenSm": 34,
     "tokenBadge": 20,
     "rowToken": 40,
+    "jobLines": "2",
     "ringLine": 1.5,
     "caret": 6,
     "caretEdge": 14,
