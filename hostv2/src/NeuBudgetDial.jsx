@@ -39,7 +39,7 @@ export const dialFor = (lean, size, typical) => {
   return Math.max(0, n);
 };
 
-export default function NeuBudgetDial({ cost, costLabel = 'What it should cost', tiers, current, fmt, onSave, takeFocus, sizedFor, choices, how, onCancel }) {
+export default function NeuBudgetDial({ part, cost, costLabel = 'What it should cost', tiers, current, fmt, onSave, takeFocus, sizedFor, choices, how, onCancel }) {
   const t = Number(cost) > 0 ? Math.round(Number(cost)) : 0;   // what it should cost: the plan's expected total
   const start = Number(current) > 0 ? Number(current) : t;
   const [amount, setAmount] = useState(snap(start));
@@ -124,7 +124,7 @@ export default function NeuBudgetDial({ cost, costLabel = 'What it should cost',
               onClick={() => setTyping(String(amount))}>
               <span className="neu-bd-amt">{fmt(amount)}</span>
               <span className="neu-bd-sub">your budget</span>
-              {lean && <span className="neu-bd-state" data-bd-state>{lean === 'under' ? fmt(-diff) + ' short' : lean === 'over' ? fmt(diff) + ' to spare' : 'on target'}</span>}
+              {lean && (lean === 'under' || !part) && <span className="neu-bd-state" data-bd-state>{lean === 'under' ? fmt(-diff) + ' short' : lean === 'over' ? fmt(diff) + ' to spare' : 'on target'}</span>}
             </button>
           ) : (
             <span className="neu-bd-mid">

@@ -492,7 +492,7 @@ import { calmerOrder, applyOrder, onTrackLine, tightLine } from '@app/lib/calmer
 import { shopRunFor, restoreTicks } from '@app/lib/shopTaskItems';
 import { linesLeftToBuy } from '@app/lib/itemCounts';
 import { isVenueVendor } from '@app/lib/partPaths';
-import { moneyFigures, moneyText, headroomLabel, moneyBar, moneyPartsLine, MONEY_BAR_NOTE, MONEY_LABELS, estNote, expectedLabel, notPricedText } from '@app/lib/moneyFigures';
+import { moneyFigures, moneyText, headroomLabel, moneyBar, moneyPartsLine, MONEY_BAR_NOTE, MONEY_LABELS, estNote, expectedLabel, notPricedText, expectedPhrase, costsSubline, overBasis } from '@app/lib/moneyFigures';
 import { outwardGaps, outwardPrompt, isPlaceholderName } from '@app/lib/outwardReady';
 import EventNameField from './EventNameField.jsx';
 import { effectiveAnswers, eventFromSentence } from '@app/lib/eventFromSentence';
@@ -13183,7 +13183,7 @@ export default function HostShellV2() {
         {/* THE DIAL IS THE SCREEN (?neu=1, canvas "Set your budget"): first in the view, and the view scrolls to it.
             "What it should cost" is the money page's own expected total (moneyFigures), the figure beside "expected
             against your budget"; the estimator's typical only stands in when the plan has no expected cost yet. */}
-        {neuMode && <NeuBudgetDial costLabel={expectedLabel(moneyFigures(money), 'What it should cost')} cost={(() => { try { const e = moneyFigures(money).expected; return e > 0 ? e : typical; } catch (_e) { return typical; } })()} tiers={_bc ? _bc.tiers : []} current={isSet ? bf.total : 0} fmt={fmt} onSave={setB} takeFocus={budgetGrip} sizedFor={_bc && _bc.guestsLabel ? _bc.guestsLabel + ' guests' : null} choices={_bc ? _bc.choices : null} how={_bc && _bc.ask ? _bc.ask.grounding : null} onCancel={() => { setBudgetChanging(false); }} />}
+        {neuMode && <NeuBudgetDial costLabel={expectedLabel(moneyFigures(money), 'What it should cost')} part={!!moneyFigures(money).notPriced} cost={(() => { try { const e = moneyFigures(money).expected; return e > 0 ? e : typical; } catch (_e) { return typical; } })()} tiers={_bc ? _bc.tiers : []} current={isSet ? bf.total : 0} fmt={fmt} onSave={setB} takeFocus={budgetGrip} sizedFor={_bc && _bc.guestsLabel ? _bc.guestsLabel + ' guests' : null} choices={_bc ? _bc.choices : null} how={_bc && _bc.ask ? _bc.ask.grounding : null} onCancel={() => { setBudgetChanging(false); }} />}
         {!neuMode && <Eyebrow>Change your budget</Eyebrow>}
         {/* Guide voice (Newsreader italic). Honest: the engine sizes food/vendors/shopping off
             the number but does NOT re-split into named categories — so no "I'll re-split the
@@ -18685,16 +18685,15 @@ export default function HostShellV2() {
                 // owner ruling on cents, 12/5/2026).
                 const mf = moneyFigures(money);
                 const left = mf.headroom;
+                // Nothing priced: nothing is "left" of anything yet, and no list is named for an empty total, so the figure is the budget itself (owner 12/25/2026).
+                if (mf.planned > 0 && !(mf.expected > 0) && (mf.notPriced || neuOn(window.location.search))) return { label: '', figure: moneyText(mf, 'planned'), note: 'your budget', basis: (mf.notPriced ? notPricedText(mf.notPriced) + '. ' : '') + NOTHING_PRICED };
                 if (left == null && mf.notPriced) return { label: '', figure: moneyText(mf, 'headroom'), note: 'not priced yet', basis: expectedLabel(mf) + ': ' + moneyText(mf, 'expected') + ' of your ' + moneyText(mf, 'planned') + ' budget.' };
-                // The headline's figure is the budget less what everything should cost, not less what is paid (owner 12/13/2026): said once, under it, in the depth look.
-                const BASIS_LINE = 'Based on what everything should cost, not what you\u2019ve paid yet.';
+                // The headline's figure is the budget less what everything should cost, not less what is paid (owner 12/13/2026): said once, under it, in the depth look (overBasis).
                 // THE DEPTH LOOK'S HEADLINE (owner 12/13/2026, "go with recommendation"): the answer and its budget, from the page's own figures.
                 // Under: "$623 left of your $2,000 budget"; over: "Over your $600 budget by $777". No budget priced: today's wording, never a made-up denominator.
                 if (left != null && neuOn(window.location.search) && mf.planned > 0) {
                   const budget = moneyText(mf, 'planned');
-                  // Nothing priced: nothing is "left" of anything yet, so the figure is the budget itself (owner 12/25/2026).
-                  if (!(mf.expected > 0)) return { label: '', figure: budget, note: 'your budget', basis: NOTHING_PRICED };
-                  return left < 0 ? { label: '', figure: moneyText(mf, 'headroom'), note: 'over your ' + budget + ' budget', basis: BASIS_LINE, tone: 'warn' } : { label: '', figure: moneyText(mf, 'headroom'), note: 'left of your ' + budget + ' budget', basis: BASIS_LINE };
+                  return left < 0 ? { label: '', figure: moneyText(mf, 'headroom'), note: 'over your ' + budget + ' budget', basis: overBasis(mf), tone: 'warn' } : { label: '', figure: moneyText(mf, 'headroom'), note: 'left of your ' + budget + ' budget', basis: overBasis(mf) };
                 }
                 return left == null ? null : { label: headroomLabel(mf) + (money.expectedEstimated > 0 ? ' (est.)' : ''), figure: moneyText(mf, 'headroom'), tone: left < 0 ? 'warn' : null };
               })(),
@@ -30540,7 +30539,7 @@ export default function HostShellV2() {
                   })()}
                   {/* The note says what the bar's words mean (class B): no "spoken for". */}
                   {neuMode && money.planned > 0 ? null : money.planned > 0 ? <p className="grounding" data-money-note>{MONEY_BAR_NOTE}</p>
-                    : <p className="grounding"><b>{moneyText(mf, 'expected')}</b> {mf.notPriced ? 'for ' + expectedLabel(mf).toLowerCase() + '. ' + notPricedText(mf.notPriced) + '.' : 'expected in total, including estimates for things not bought or booked yet.'}</p>}
+                    : <p className="grounding"><b>{moneyText(mf, 'expected')}</b> {mf.notPriced ? expectedPhrase(mf) + '. ' + notPricedText(mf.notPriced) + '.' : 'expected in total, including estimates for things not bought or booked yet.'}</p>}
                   {spend.priceSources ? <p className="grounding" data-testid="price-sources">{spend.priceSources.text}</p> : null}
                   {(spend.moneyDiscrepancies || []).length > 0 && (
                     <div className="card" role="note">
@@ -30630,9 +30629,10 @@ export default function HostShellV2() {
                       {neuMode ? (
                         <div className="neu-ml-head" data-neu-money-list-head>
                           <h3>Expected costs</h3>
-                          <p>What’s booked, plus estimates for the rest. Each groove is that cost’s share of your budget; the darker part is spent.</p>
+                          <p>{costsSubline(mf)} Each groove is that cost’s share of your budget; the darker part is spent.</p>
                         </div>
-                      ) : <div className="shelf-label" style={{ margin: '10px 0 6px' }}>{'Expected costs — what’s booked, plus estimates for the rest'}</div>}
+                      ) : <div className="shelf-label" style={{ margin: '10px 0 6px' }}>Expected costs</div>}
+                      {!neuMode && <p className="grounding">{costsSubline(mf)}</p>}
                       <div className={neuMode ? 'neu-ml' : undefined} data-neu-money-list={neuMode ? '' : undefined}>
                       {hostRows.map((r, i) => {
                         const alloc = money.planned ? Math.min(100, Math.round((r.est / money.planned) * 100)) : 0;
@@ -30807,7 +30807,7 @@ export default function HostShellV2() {
                     <div style={{ marginTop: 'var(--sp-3)' }}>
                       <div className="shelf-label" style={{ margin: '0 0 var(--sp-1)', color: 'var(--warn)' }}>{neuMode ? 'Find a way back under' : 'A way back under'}</div>
                       {recovery && recovery.headline && <p className="grounding" style={{ margin: '0 0 var(--sp-1)' }}>{recovery.headline}</p>}
-                      {neuMode && <CutRows suggestions={cutWays} over={Number(recovery && recovery.overBudgetAmount) || 0}
+                      {neuMode && <CutRows suggestions={cutWays} out={!!moneyFigures(money).notPriced} over={Number(recovery && recovery.overBudgetAmount) || 0}
                         skipped={event.foodSkip} onPick={pickWay}
                         renderGo={(s) => (s.route ? <button type="button" className="mini neu-cut-go" onClick={() => openWay(s)}>{ctaLabelFor(s.actionLabel, s.route, event)}</button> : null)} />}
                       {!neuMode && (recovery.suggestions || []).slice(0, 4).map((s, i) => (

@@ -32,7 +32,7 @@ import { notedRepliesPatch } from '@app/lib/dietRows';
 import { repliesNotedReceipt } from '@app/lib/playbooks';
 import { contactHref } from './ContactLink.jsx';
 import NeuMenuCalls, { menuCallsOf, menuCallsKeyLabel, settleAllPatch, pickedCalls, tidyPick } from './NeuMenuCalls.jsx';
-import { moneyFigures, moneyBar, moneyText, headroomLabel, MONEY_LABELS, expectedLabel } from '@app/lib/moneyFigures';
+import { moneyFigures, moneyBar, moneyText, headroomLabel, MONEY_LABELS, expectedLabel, expectedPhrase, costsSubline, wellFillsText, shareOfText } from '@app/lib/moneyFigures';
 import { sliceExtents } from '@app/lib/sliceFloor';
 import { sourcingTier } from '@app/lib/sourcing';
 import { settleChoicePatch } from '@app/lib/choiceProvenance';
@@ -350,7 +350,7 @@ function MoneyWell({ mf, rows, owed, a, foot = null, event = null }) {
   const wayGo = (c) => { const r = c.route || {}; if (r.vendorId && a.openVendor) return a.openVendor(r.vendorId); return a.openWay(c); };
   const pickWay = (c, i) => (c.skipId ? a.pickWay(c, i) : wayGo(c));
   const anyPick = ways.some((c) => c.skipId);
-  const tally = <p className="neu-wq-tally" data-money-tally aria-live="polite">{picks.length ? 'Skipped: −' + formatMoney(savedBy) + ' · ' + (over ? 'now ' + formatMoney(overBy) + ' over' : 'back under your budget') : 'Pick what to skip. You’ll see what’s still over.'}</p>;
+  const tally = <p className="neu-wq-tally" data-money-tally aria-live="polite">{picks.length ? 'Skipped: −' + formatMoney(savedBy) + (over ? ' · now ' + formatMoney(overBy) + ' over' : mf.notPriced ? '' : ' · back under your budget') : 'Pick what to skip. You’ll see what’s still over.'}</p>;
   // Both layouts' key, the words' wrapper aside.
   const wayKey = (c, i, words) => (
     <li key={c.id}>
@@ -430,7 +430,7 @@ function MoneyWell({ mf, rows, owed, a, foot = null, event = null }) {
         </span>
         <span className="neu-wq-shade" aria-hidden="true" />
       </div>
-      ); const legend = <NeuWellLegend planned={moneyText(mf, 'planned')} expected={moneyText(mf, 'expected')} fills={expectedLabel(mf, 'what it should cost')} spent={mf.spent > 0 ? moneyText(mf, 'spent') : formatMoney(0)} toPay={phone ? null : formatMoney(Math.max(0, mf.expected - mf.spent))}
+      ); const legend = <NeuWellLegend planned={moneyText(mf, 'planned')} line={wellFillsText(mf, moneyText(mf, 'expected'))} spent={mf.spent > 0 ? moneyText(mf, 'spent') : formatMoney(0)} toPay={phone || mf.notPriced ? null : formatMoney(Math.max(0, mf.expected - mf.spent))}
         bands={sorted.map((b) => ({ label: b.label, amount: formatMoney(b.est) }))} picked={pick} onPick={toggle} />;
       const beside = phone && ways.length > 0;
       return (<>
@@ -440,7 +440,7 @@ function MoneyWell({ mf, rows, owed, a, foot = null, event = null }) {
       {picked ? (
         <div className="neu-wq-stats is-pick" data-money-pick>
           <span className="neu-wq-cell"><small>{picked.label}</small><b>{formatMoney(picked.est)}</b></span>
-          <span className="neu-wq-cell"><small>of {expectedLabel(mf, 'what it should cost').toLowerCase()}</small><b>{Math.round((picked.est / (mf.expected || total || 1)) * 100)}%</b></span>
+          <span className="neu-wq-cell"><small>{shareOfText(mf)}</small><b>{Math.round((picked.est / (mf.expected || total || 1)) * 100)}%</b></span>
           {picked.go
             ? <button type="button" className="neu-wq-open" onClick={picked.go}>Open {picked.label.toLowerCase()}{chevron}</button>
             : <ul className="neu-wq-members" data-pick-members>{picked.members.map((m) => (
@@ -530,7 +530,7 @@ function MoneyPage({ event, spend, costRows, engine, a, common, hero, onBack = n
       {(() => { const w = sliceExtents(bar.map(([, n]) => n), mb.scale, 1); return bar.map(([k], i) => <i key={k} className={k} style={{ flex: w[i] }} />); })()}
     </div>}
     <p className="fine" data-part-lead>
-      {mf.expected > 0 ? <><b>{moneyText(mf, 'expected')}</b> {mf.notPriced ? 'for ' + expectedLabel(mf).toLowerCase() : 'expected'}{s.isSet ? <> against your <b>{moneyText(mf, 'planned')}</b> budget</> : null}. </> : (s.isSet && !neu ? <>Your budget is <b>{moneyText(mf, 'planned')}</b>; nothing is priced yet. </> : null)}<button className="link" data-how onClick={a.budget}>How we got this</button>
+      {mf.expected > 0 ? <><b>{moneyText(mf, 'expected')}</b> {expectedPhrase(mf)}{s.isSet ? <> against your <b>{moneyText(mf, 'planned')}</b> budget</> : null}. </> : (s.isSet && !neu ? <>Your budget is <b>{moneyText(mf, 'planned')}</b>; nothing is priced yet. </> : null)}<button className="link" data-how onClick={a.budget}>How we got this</button>
     </p>
   </>);
   const disagree = ((spend && spend.moneyDiscrepancies) || []).length > 0;
@@ -540,7 +540,7 @@ function MoneyPage({ event, spend, costRows, engine, a, common, hero, onBack = n
   const engineEl = <EngineBlock engine={engine} path={path} />;
   const disagreeEl = disagree && <p className="fine warn" data-money-disagree>Your payment records disagree. <button className="link" onClick={a.vendors}>Review vendor payments</button></p>;
   const costsEl = neu && (costRows || []).length > 0 && (<>{wide
-    ? <div className="neu-vp-chead"><h2 className="psh">Expected costs</h2><p className="neu-vp-sub" data-vp-sub>What’s booked, plus estimates for the rest.</p></div>
+    ? <div className="neu-vp-chead"><h2 className="psh">Expected costs</h2><p className="neu-vp-sub" data-vp-sub>{costsSubline(mf)}</p></div>
     : <h2 className="psh">Expected costs</h2>}
       <div className="neu-costcard" data-part-rows="costs">
         {costRows.map((r, i) => {
@@ -575,7 +575,7 @@ function MoneyPage({ event, spend, costRows, engine, a, common, hero, onBack = n
         <MoneyWell event={event} mf={mf} rows={costRows} owed={s.owed} a={a} />
         {s.isSet && sized && <p className="neu-vp-fine" data-money-sized>This budget is sized for {sized} guests.</p>}
         <p className="neu-vp-fine" data-part-lead>
-          {mf.expected > 0 ? <><b>{moneyText(mf, 'expected')}</b> {mf.notPriced ? 'for ' + expectedLabel(mf).toLowerCase() : 'expected'}{s.isSet ? <> against your <b>{moneyText(mf, 'planned')}</b> budget</> : null}. </> : null}<button className="link" data-how onClick={a.budget}>How we got this</button>
+          {mf.expected > 0 ? <><b>{moneyText(mf, 'expected')}</b> {expectedPhrase(mf)}{s.isSet ? <> against your <b>{moneyText(mf, 'planned')}</b> budget</> : null}. </> : null}<button className="link" data-how onClick={a.budget}>How we got this</button>
         </p>
       </div>
       <div className="neu-vp-col neu-vp-b">

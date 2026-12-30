@@ -3,7 +3,7 @@
 // (the nice-to-haves, food per head, real prices, where prices come from). Every figure is the page's own
 // (spend.optionalLow / optionalHigh / optionalLines); nothing is computed here. Null when nothing is left out.
 import { formatMoney } from '@app/lib/currency';
-import { notPricedText } from '@app/lib/moneyFigures';
+import { notPricedText, listedRolesNote } from '@app/lib/moneyFigures';
 import './neu-notin.css';
 
 const ROWS = (n) => [
@@ -28,11 +28,12 @@ export default function NeuNotInTotal({ spend, go }) {
         <ul className="neu-nit-plate">
           <li>
             <button type="button" className="neu-nit-row" data-notin-row="bookings" onClick={go.hiring || undefined}>
-              <span className="neu-nit-t">{unpriced.join(', ')}<small>Add each price on its Hiring card</small></span>
+              <span className="neu-nit-t">{unpriced.join(', ')}<small>Add each price in Hiring.</small></span>
               {CHEVRON}
             </button>
           </li>
         </ul>
+        {listedRolesNote(unpriced) ? <p className="neu-niceline" data-notin-note>{listedRolesNote(unpriced)}</p> : null}
       </>)}
       {extras && (<>
       <p className="neu-nit-fig" data-notin-range>{range}</p>

@@ -50,7 +50,7 @@ export default function NeuMoneyHead({ mf, lean, say, estimated, onBudget }) {
         <span className="neu-mh-cell"><small>{expectedLabel(mf, 'Expected')}</small><b>{moneyText(mf, 'expected')}</b></span>
         <span className="neu-mh-cell"><small>{over ? 'Over by' : mf.headroom == null ? MONEY_LABELS.notPriced : 'Left'}</small><b>{moneyText(mf, 'headroom')}</b></span>
       </div>
-      {mf.leftToSpend > 0 ? <p className="neu-mh-topay">{moneyText(mf, 'leftToSpend')} still to pay</p> : null}
+      {mf.leftToSpend > 0 && !mf.notPriced ? <p className="neu-mh-topay">{moneyText(mf, 'leftToSpend')} still to pay</p> : null}
 
       <button type="button" className="neu-mh-what" aria-expanded={open} onClick={() => setOpen((o) => !o)}>What these mean</button>
       {open ? <p className="neu-mh-note" data-money-note>{MONEY_BAR_NOTE}</p> : null}

@@ -9,7 +9,7 @@ import { whyOff, WhyOff } from './whyOff.jsx';
 import AfterGuestLines from './AfterGuestLines.jsx';
 import { EAT_OUT } from '@app/lib/stayTypes';
 import { planHeadroomLine, expectedHeadroom, afterSpendVerdict } from '@app/lib/budgetCopy';
-import { moneyFigures, moneyText } from '@app/lib/moneyFigures';
+import { moneyFigures, moneyText, expectedLabel } from '@app/lib/moneyFigures';
 import { formatMoney } from '@app/lib/currency';
 import { mealsNotPricedLine } from '@app/lib/hostSpending';
 import { applyReconciliation, isReconciled } from '@app/lib/hostIntel';
@@ -129,7 +129,7 @@ function blocks(p, ui) {
               </p>
             ) : null}
             <div className="line total">
-              <span>{isPast ? 'Recorded spent' : 'Expected total'}</span>
+              <span>{isPast ? 'Recorded spent' : expectedLabel(moneyFigures(money), 'Expected total')}</span>
               <span className={'amt' + (money.planned && (isPast ? afterSpendVerdict(money).state === 'inside' : expectedHeadroom(money) != null && expectedHeadroom(money) >= 0) ? ' under' : '')}>
                 {/* The estimated rows above say "est."; this total is the
                     sum of them, so it wears the marker too (app-wide
@@ -462,7 +462,7 @@ function moneyRowsFor({ money, isPast, fmt, hostRowsGo }) {
   const rows = (money.committed > 0 || money.planned > 0) ? hostRowsGo().map((r) => ({
     key: 'money-' + r.label, label: r.label, val: fmt(r.got) + ' of ' + formatMoney(r.est, { estimate: rowIsEst(r) }) + (rowIsEst(r) ? ' est.' : ''), go: r.go,
   })) : [];
-  if (rows.length) rows.push({ key: 'money-total', label: isPast ? 'Recorded spent' : 'Expected total',
+  if (rows.length) rows.push({ key: 'money-total', label: isPast ? 'Recorded spent' : expectedLabel(moneyFigures(money), 'Expected total'),
     val: (isPast ? fmt(money.spent) : moneyText(moneyFigures(money), 'expected')) + (money.planned ? ' · against ' + fmt(money.planned) : '') });
   return rows;
 }

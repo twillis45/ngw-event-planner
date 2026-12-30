@@ -60,7 +60,8 @@ export function budgetHeroCopy(event, priceFactor, itemFactors) {
       return {
         state: 'unset',
         title: 'No budget yet.',
-        line: mf.notPriced ? `${expectedLabel(mf)}: about ${moneyText(mf, 'expected')}. ${notPricedText(mf.notPriced)}. Set a budget to compare.`
+        line: mf.notPriced && !(mf.expected > 0) ? `${notPricedText(mf.notPriced)}. Set a budget to compare.`
+          : mf.notPriced ? `${expectedLabel(mf)}: about ${moneyText(mf, 'expected')}. ${notPricedText(mf.notPriced)}. Set a budget to compare.`
           : `The plan is expected to cost about ${moneyText(mf, 'expected')}. Set a budget to see what’s left.`,
         caveat: null, numbers: sp,
       };

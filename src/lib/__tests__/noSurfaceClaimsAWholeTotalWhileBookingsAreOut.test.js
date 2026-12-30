@@ -77,6 +77,7 @@ describe('no guest count, so nothing is priced (owner 12/25/2026)', () => {
     expect(s.expected).toBe(0);
     expect(s.listOnly).toBe(false);
     expect(everySentence(ev())).not.toMatch(/food, drinks|\$0 of your/i);
+    expect(budgetHeroCopy(wedding({ guestCount: undefined, totalBudget: undefined })).line).not.toMatch(/\$0/);
     expect(planHeadroomLine(money(s), false)).toBe(`${s.leftOut.length} bookings not priced yet. Nothing is priced yet.`);
   });
 });

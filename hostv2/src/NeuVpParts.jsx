@@ -124,14 +124,14 @@ export function NeuBringing({ rows, named, onOpen }) {
 }
 
 /** The money well's legend: the line (the budget), what the well fills to, each band by name with its figure, and what is spent. */
-export function NeuWellLegend({ planned, expected, fills = 'what it should cost', spent, toPay, bands, picked, onPick }) {
+export function NeuWellLegend({ planned, line, spent, toPay, bands, picked, onPick }) {
   const n = bands.length;
   return (
     <div className="neu-vp-leg" data-money-leg>
       <div className="neu-vp-leg-top">
         <span className="neu-vp-leg-l">The line · your budget</span>
         <b className="neu-vp-leg-v">{planned}</b>
-        <span className="neu-vp-leg-l">The well fills to {fills.toLowerCase()}: {expected}</span>
+        <span className="neu-vp-leg-l">{line}</span>
       </div>
       <ul className="neu-vp-bands" aria-label="What the well holds">
         {[...bands].reverse().map((b, ri) => {
