@@ -55,7 +55,7 @@ describe('P1-6: the row’s act wins over an incidental noun', () => {
     ['Fundraiser / Gala', 't_committee', 'helpers'],
     ['PTA / Booster Fundraiser', 't_committee', 'helpers'],
     // The school's facility-use request is a place rule, like a permit.
-    ['PTA / Booster Fundraiser', 't_facility', 'space:rules'],
+    ['PTA / Booster Fundraiser', 't_facility', 'about-place:rules'],   // About the place moved to Venue (owner 12/28/2026, GEAR.md)
     // Toasts: the call where the playbook has one; Holiday Party has none, and
     // a planning row never opens the day-of board, so it keeps no button.
     ['Engagement Party', 't_toast_brief', 'decisions:toast'],
