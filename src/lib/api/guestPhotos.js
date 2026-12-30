@@ -33,6 +33,7 @@
 // server refused. Reads return a named result, so a refused request is never
 // shown as an empty album.
 import { authHeaders, authedFetch, isSignedIn } from '../apiAuth';
+import { shrinkForUpload } from '../receiptPhoto';
 
 const BASE = process.env.REACT_APP_API_BASE_URL;
 const enc = encodeURIComponent;
@@ -57,23 +58,25 @@ async function throwing(url, init) {
 }
 
 // ── Guest ──────────────────────────────────────────────────────────────────────
-// file: a File/Blob from an <input type="file">. → { ok, photo: { id, status: 'pending', created_at, url } }
+// file: a File/Blob from an <input type="file">, sent no larger than the server
+// keeps it. → { ok, photo: { id, status: 'pending', created_at, url } }
 // Throws: 403 not open (before the event / closed), 404 bad code, 413 over 10 MB,
 // 415 not a JPEG/PNG/WEBP (HEIC included), 422 no name, 429 a cap or too fast,
-// 503 photo sharing not switched on.
+// 503 photo sharing not switched on, or too many arriving at once.
 // keepPrivate: "Keep my photos private to this event" as she set it.
-export function uploadGuestPhoto(code, { guestKey, name, file, tzOffsetMin = localOffset(), keepPrivate = false }) {
+export async function uploadGuestPhoto(code, { guestKey, name, file, tzOffsetMin = localOffset(), keepPrivate = false }) {
+  const photo = await shrinkForUpload(file);   // no more pixels than the server keeps
   return throwing(`${BASE}/api/public/photos/${enc(code)}`, {
     method: 'POST',
     headers: {
       // The server reads the bytes to decide what the file is; this is only a claim.
-      'Content-Type': (file && file.type) || 'image/jpeg',
+      'Content-Type': (photo && photo.type) || 'image/jpeg',
       'X-Guest-Key': guestKey || '',
       'X-Guest-Name': enc(name || ''),
       'X-Guest-Tz-Offset': String(tzOffsetMin == null ? '' : tzOffsetMin),
       'X-Guest-Private': keepPrivate ? '1' : '0',
     },
-    body: file,
+    body: photo,
   });
 }
 

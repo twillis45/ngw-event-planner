@@ -121,10 +121,13 @@ async def keep_receipt_photo(
             raise HTTPException(429, "You've kept as many receipt photos as we allow in a day. Try again tomorrow.")
         if await conn.fetchval("select count(*) from public.receipt_photos where event_id=$1", event_id) >= PER_PLAN_MAX:
             raise HTTPException(409, "This plan already keeps as many receipt photos as it can. Remove one first.")
-        try:
-            data = await run_in_threadpool(keep_image, raw)
-        except PhotoRefused as e:
-            raise HTTPException(e.status, e.message)
+    # No connection is held while the photo waits its turn to be decoded: the
+    # pool is small.
+    try:
+        data = await run_in_threadpool(keep_image, raw)
+    except PhotoRefused as e:
+        raise HTTPException(e.status, e.message)
+    async with pool.acquire() as conn:
         pid = uuid.uuid4()
         path = photo_path(event_id, pid)
         if not await _storage_put(path, data, "image/jpeg"):

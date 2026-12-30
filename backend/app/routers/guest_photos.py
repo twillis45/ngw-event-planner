@@ -60,7 +60,9 @@ See supabase/migrations/025_guest_photos.sql for the table, bucket and purge.
 import datetime as _dt
 import io
 import re
+import threading
 import uuid
+from contextlib import contextmanager
 from typing import Optional
 from urllib.parse import unquote
 
@@ -89,7 +91,15 @@ PHOTO_CODE_MAX = 30                         # uploads + deletes per invite per w
 # ───────────────────────────────────────────────────────────────────────────────
 
 BUCKET = "guest-photos"
-MAX_PIXELS = 40_000_000                     # decompression-bomb guard (40 MP)
+# DECODE MEMORY (12/30/2026). The server has 512 MB. A JPEG (what phone cameras
+# save) is decoded at a reduced scale when it is far past MAX_EDGE; a PNG or WEBP
+# can only be decoded whole (WEBP costs about 16 bytes a pixel), so its cap is
+# lower. One photo is decoded at a time, on every upload path, since all of them
+# come through clean_photo. test_the_photo_decode_fits_the_server.py measures it.
+MAX_PIXELS = 40_000_000                     # any photo (decompression-bomb guard)
+MAX_PIXELS_WHOLE = 15_000_000               # PNG and WEBP: above 12 MP cameras and 5K screens
+DECODE_QUEUE_MAX = 8                        # uploads waiting their turn
+DECODE_WAIT_S = 20                          # the longest one waits
 JPEG_QUALITY = 85
 # GALLERY SIZES (11/16/2026). A phone photo is 12 MP and 3–5 MB; a gallery of
 # 30 at full size was too heavy to scroll. The stored photo is capped at 2560 px
@@ -248,24 +258,70 @@ def _to_srgb(img, icc: Optional[bytes]):
         return img
 
 
+BUSY = "A lot of photos are coming in right now. Try again in a minute."
+_decode_slot = threading.Semaphore(1)
+_queue_lock = threading.Lock()
+_decode_waiting = 0
+
+
+@contextmanager
+def _one_decode_at_a_time():
+    """Hold the only decode slot, waiting briefly in a short queue; past either
+    limit the answer is an honest "try again" (503)."""
+    global _decode_waiting
+    if not _decode_slot.acquire(blocking=False):
+        with _queue_lock:
+            if _decode_waiting >= DECODE_QUEUE_MAX:
+                raise PhotoRefused(503, BUSY)
+            _decode_waiting += 1
+        try:
+            got = _decode_slot.acquire(timeout=DECODE_WAIT_S)
+        finally:
+            with _queue_lock:
+                _decode_waiting -= 1
+        if not got:
+            raise PhotoRefused(503, BUSY)
+    try:
+        yield
+    finally:
+        _decode_slot.release()
+
+
 def clean_photo(raw: bytes):
     """Return (jpeg bytes, width, height) holding the pixels and nothing else.
-    Raises PhotoRefused."""
+    Raises PhotoRefused. Blocks while another photo is being decoded."""
     kind = sniff(raw)
     if kind == "HEIC":
         raise PhotoRefused(415, HEIC_REFUSED)
     if kind is None:
         raise PhotoRefused(415, "That file isn't a photo. Share a JPEG, PNG or WEBP.")
+    with _one_decode_at_a_time():
+        return _reencode(raw, kind)
+
+
+def _reencode(raw: bytes, kind: str):
     try:
         img = Image.open(io.BytesIO(raw))
         # Checked from the header, before a single pixel is decoded.
-        if img.width * img.height > MAX_PIXELS:
+        if img.width * img.height > (MAX_PIXELS if kind == "JPEG" else MAX_PIXELS_WHOLE):
             raise PhotoRefused(413, "That photo is too large to share.")
+        long_side = max(img.size)
+        if long_side > MAX_EDGE:
+            # JPEG only (a no-op otherwise): decode at 1/2, 1/4 or 1/8 while
+            # both sides stay at least as large as what is kept.
+            img.draft(None, tuple(side * MAX_EDGE // long_side for side in img.size))
         img.load()
         icc = img.info.get("icc_profile")
+        # Shrunk FIRST, so every step below copies the small picture. The box is
+        # square, so turning it upright afterwards fits the same. A palette or
+        # other mode is converted first: resizing those as they are drops detail.
+        if img.mode not in ("RGB", "RGBA", "L", "LA", "CMYK"):
+            img = img.convert("RGBA" if img.mode == "PA" or "transparency" in img.info else "RGB")
+        if long_side > MAX_EDGE:
+            img.thumbnail((MAX_EDGE, MAX_EDGE), Image.LANCZOS)
         img = ImageOps.exif_transpose(img)   # orientation into the pixels
         img = _to_srgb(img, icc)             # colors into the pixels, before the profile is dropped
-        if img.mode in ("RGBA", "LA") or (img.mode == "P" and "transparency" in img.info):
+        if img.mode in ("RGBA", "LA"):
             rgba = img.convert("RGBA")
             flat = Image.new("RGB", rgba.size, (255, 255, 255))
             flat.paste(rgba, mask=rgba.getchannel("A"))
@@ -276,8 +332,6 @@ def clean_photo(raw: bytes):
         # the original file (EXIF, XMP, ICC, comment, text) can ride along
         # into the save below.
         clean = Image.frombytes("RGB", img.size, img.tobytes())
-        if max(clean.size) > MAX_EDGE:
-            clean.thumbnail((MAX_EDGE, MAX_EDGE), Image.LANCZOS)
     except PhotoRefused:
         raise
     except Image.DecompressionBombError:
