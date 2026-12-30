@@ -396,7 +396,7 @@ export default function NeuGuestsBody({ p }) {
             <div className="neu-g-add">
               <textarea id="addname" className="neu-g-addin" ref={(el) => growToLines(el)} rows={1} placeholder="Name, then email or phone" aria-label="Add a guest" value={text} onChange={(e) => setText(e.target.value)}
                 onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && text.trim() && !touchFirst()) { e.preventDefault(); add(); } }} />
-              {preview && preview.count > 1
+              {preview && preview.count > 1 && !p.keyAdds   /* the page's own key already says the number: one button for one job */
                 ? <button type="button" className="neu-g-addgo is-words" onMouseDown={keepField} onClick={add}>{'Add ' + preview.count + ' guests'}</button>
                 : <button type="button" className="neu-g-addgo" aria-label="Add" disabled={!text.trim()} onMouseDown={keepField} onClick={add}>＋</button>}
             </div>
