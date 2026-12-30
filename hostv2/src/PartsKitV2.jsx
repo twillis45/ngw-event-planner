@@ -137,7 +137,7 @@ function FoodPage({ event, save, foodPlan, noKitchen, capacity, shop, engine: en
   const lead = !s.qs.length && !noKitchen && says !== 'none' && (
     <p className="fine" data-part-lead>
       {says === 'included' ? 'Included in the stay. ' : priced ? <>{hero ? cap(food.sentence) : <><b>{food.figure}</b> {food.sentence}</>}. </> : fp.hasRealCount ? (food && food.gear ? '' : NOTHING_PRICED + ' ') : 'Sized to a typical guess until you have a count. '}
-      {food && food.gear ? <><br /><button className="link" onClick={a.gear}>{food.gear.words}</button><br /></> : null}
+      {food && food.gear ? <><br /><button className="link" onClick={a.toBring}>{food.gear.words}</button><br /></> : null}
       {how ? <button className="link" data-how onClick={a.estimate}>How we got this</button> : null}{dietKey ? <>{how ? ' · ' : null}<GuestsKey filter="dietary" label="Guests and what they eat" /></> : null}
     </p>
   );

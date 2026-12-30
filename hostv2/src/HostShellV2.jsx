@@ -18731,7 +18731,7 @@ export default function HostShellV2() {
               choices: () => { setFoodSect(m => ({ ...m, choices: true })); legacy('food')(); [150, 450, 900, 1400].forEach((ms) => setTimeout(() => { try { const el = [...document.querySelectorAll('.sheet-body .sect-h')].find((h) => /^Your choices/.test(h.textContent || '')); if (el) el.scrollIntoView({ block: 'start' }); } catch { /* the sheet is still the right landing */ } }, ms)); },
               diet: over({ kind: 'food', focus: 'diet' }),
               bring: legacy('bringing'),
-              gear: () => openWhatToBring(here),
+              toBring: () => openWhatToBring(here),
               bringDish: (id) => legacy('bringing', { focus: id })(),
               add: () => { setFoodAddOpen(true); legacy('food')(); },
               sourcing: () => { setFoodSect(m => ({ ...m, sourced: true })); legacy('food')(); },
