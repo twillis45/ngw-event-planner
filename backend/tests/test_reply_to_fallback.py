@@ -14,9 +14,11 @@ import pytest
 import app.emailer as em
 import app.guest_notices as gn
 import app.host_alerts as ha
+import app.host_reminders as hr
 from _pictures import no_picture, picture, pics  # noqa: F401
 from test_every_email_wears_the_frame import Pool, ask, env as helper_env  # noqa: F401
 from test_cohosts import env as cohost_env, invite  # noqa: F401
+from test_week_before_reminder import TODAY, Conn as ReminderConn, plan  # noqa: F401
 
 APP_BOX = "replies@example.com"
 HOST_BOX = "casey.host@example.com"
@@ -42,7 +44,7 @@ def setting(monkeypatch, value):
     monkeypatch.setattr(em, "COMMUNICATION_REPLY_TO", value, raising=False)
 
 
-# ── the five senders that name no reply address ──────────────────────────────
+# ── the senders that name no reply address ───────────────────────────────────
 class GuestConn:
     """One opted-in guest of an event whose host's address is on the record."""
     row = {"event_id": "ev1", "guest_email": "guest@example.com", "email_opt_in": True, "guest_token": "gtok-1",
@@ -94,7 +96,12 @@ def host_alert(request, monkeypatch):
     assert delivered and failure is None
 
 
-SENDERS = [helper_job, cohost_invite, approval, host_alert, reply_notice, announcement]
+def week_before_reminder(request, monkeypatch):
+    counts = asyncio.run(hr.send_week_before(ReminderConn({"e1": (plan(), HOST_BOX)}), today=TODAY))
+    assert counts["sent"] == 1
+
+
+SENDERS = [helper_job, cohost_invite, approval, host_alert, reply_notice, announcement, week_before_reminder]
 
 
 @pytest.mark.parametrize("sender", SENDERS)
@@ -111,6 +118,27 @@ def test_a_blank_setting_sends_no_reply_address(sender, wire, monkeypatch, reque
     sender(request, monkeypatch)
     (body,) = wire
     assert "reply_to" not in body
+
+
+# A pasted setting carries more than the address: only the address goes to Resend, and with none the email goes without one.
+@pytest.mark.parametrize("value", [
+    "replies@example\u200b.com", "\ufeffreplies@example.com\u00a0", '"replies@example.com"', "mailto:replies@example.com",
+    "Replies <replies@example.com>",
+])
+def test_only_the_address_in_the_setting_is_sent(value, wire, monkeypatch, request):
+    setting(monkeypatch, value)
+    approval(request, monkeypatch)
+    (body,) = wire
+    assert body["reply_to"] == APP_BOX
+
+
+@pytest.mark.parametrize("value", ["replies at example dot com", "replies@", "\u200b"])
+def test_a_setting_with_no_address_sends_without_one_and_says_so(value, wire, monkeypatch, request, caplog):
+    setting(monkeypatch, value)
+    approval(request, monkeypatch)          # the email still goes
+    (body,) = wire
+    assert "reply_to" not in body
+    assert "COMMUNICATION_REPLY_TO holds no email address" in caplog.text
 
 
 def test_the_hosts_own_address_wins(wire, monkeypatch):
