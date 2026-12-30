@@ -81,6 +81,7 @@ for (const size of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) 
     await boot(page, size);
     await openSectionByName(page, 'Calendar');
     await settled(page);
+    await cal(page).locator('[data-neu-rail-late]').click();
     await detailsRow(page).locator('[data-cal-check]').click();
     await expect(cal(page).locator('[data-neu-rail-late]')).toHaveCount(0);
     await cal(page).locator('[data-neu-rail-zoom]').click();
@@ -95,17 +96,15 @@ for (const size of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) 
   });
 }
 
-// NO LATE CALENDAR ROW, A LATE ASK (review 12/30/2026): a plan made today holds no late step, but the venue call is past its lead. The count
-// is that ask, and the tap lands on it, not on a checklist that does not hold it.
-const ASK_EV = { ...EV, id: 'e2e-late-ask', type: 'Wedding', date: dateIn(10), createdAt: new Date().toISOString(), venue: 'Vida', venueConfirmed: true, guestEstimate: 60, totalBudget: 5000, timeline: [] };
+// NO LATE CALENDAR ROW, A LATE ASK (review 12/30/2026): a plan made today holds no late step, but booking the key vendors is past its lead.
+// The count is that ask, and the tap lands on it, not on a checklist that does not hold it.
+const ASK_EV = { ...EV, id: 'e2e-late-ask', type: 'Wedding', date: dateIn(10), createdAt: dateIn(0), venue: 'Vida', venueConfirmed: true, guestEstimate: 60, totalBudget: 5000, timeline: [] };
 for (const [name, key] of [['the rail beside Next step', '[data-vp-rail] [data-neu-rail-late]'], ["Today's session", '[data-dn-tile="session"] button.neu-ref']]) {
   test(`no late Calendar row and a late ask: ${name} opens that ask (1440)`, async ({ page }) => {
     await boot(page, { width: 1440, height: 900 }, ASK_EV);
     await expect(page.locator(key)).toContainText(/\d+ late/);
     await page.locator(key).click();
-    const board = page.locator('[data-neu-calls]');
-    await expect(board).toBeVisible({ timeout: 8000 });
-    await expect(board.getByText('Is Vida full-service?').first()).toBeVisible();
+    await expect(page.getByRole('dialog', { name: 'People you’re hiring' })).toBeVisible({ timeout: 8000 });
     await expect(page.getByRole('dialog', { name: 'Your checklist' })).toHaveCount(0);
   });
 }
