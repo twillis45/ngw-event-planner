@@ -17,6 +17,13 @@
 // than a bare '?' floating where a sentence belongs.
 const isEmptyStem = (s) => !s || !/[A-Za-z0-9]/.test(s);
 
+/** THE FIRST SENTENCE of a step's words: one reader for headlines and keys. A period ends it only before a capital or an opening mark. */
+export function firstSentence(words) {
+  const text = String(words || '').trim();
+  const m = /^(.+?[a-z0-9)”"'])\.\s+(?=[A-Z“"(])/.exec(text);
+  return m ? m[1] : text;
+}
+
 /**
  * Normalize a finished ask for display.
  *
