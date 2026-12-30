@@ -70,7 +70,7 @@ export const VENDOR_KINDS = {
 // Whole words only: "content" is no tent, "bushel" is no bus.
 const RIDES = /\b(ride ?shares?|rides? home|taxis?|uber|lyft)\b/;
 // "van" is the vehicle only as the last word: "Van Gogh Florals" and "ice cream van" are not rides.
-const HIRED = /\b(shuttles?|limos?|limousines?|party bus|bus|(?<!(cream|food|coffee) )vans?$|van (service|rental|hire)|transfers?|car services?)\b/;
+const HIRED = /\b(shuttles?|limos?|limousines?|party bus|bus|van (service|rental|hire)|transfers?|car services?)\b|^(?!.*\b(cream|food|coffee) vans?$)(.* )?vans?$/;
 const NAMED = [
   ['bounce', /\b(bounce houses?|inflatables?)\b/],
   ['paper', /\b(insurance|permits?|liability rider)\b/],

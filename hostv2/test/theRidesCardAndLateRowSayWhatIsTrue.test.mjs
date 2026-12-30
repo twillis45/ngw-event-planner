@@ -39,5 +39,5 @@ describe('the shell', () => {
     expect(d).toContain('data-late-answers');
     expect(d).toContain("href={contactHref('text', named.phone, { body: where.body })}");
   });
-  it('the lit link in a sheet has a lit edge', () => expect(fs.readFileSync(path.join(__dirname, '..', 'src', 'styles.css'), 'utf8')).toMatch(/\.cta\.clink/));
+  it('the lit link in a sheet has a lit edge', () => expect(fs.readFileSync(path.join(__dirname, '..', 'src', 'neu-vendorcard.css'), 'utf8')).toMatch(/\.cta\.clink/));
 });
