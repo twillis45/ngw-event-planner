@@ -121,7 +121,7 @@ async function searchTown(q, town, { ask, read, boxes }) {
  * The one OpenStreetMap search every address input makes, only when asked (Find or Enter). Throws when nothing could be
  * looked up. `town` and `state` are what the event already holds; `fetchImpl`, `boxes` and `pace` are for tests.
  */
-export async function findPlaces(query, { town, state, fetchImpl, boxes = townBoxes, ...pace } = {}) {
+export async function findPlaces(query, { town, state, fetchImpl, boxes = townBoxes, pace = {} } = {}) {   // state: the US code; pace: nominatimTurn's
   // Nominatim's one request a second, every ask included; a /reverse after a pick keeps it too.
   const get = async (params) => {
     await nominatimTurn(pace);

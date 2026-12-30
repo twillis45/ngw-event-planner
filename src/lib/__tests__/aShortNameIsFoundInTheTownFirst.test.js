@@ -23,9 +23,9 @@ function world(over = {}) {
     if (answers[key] === 'down') return { ok: false, status: 429 };
     return { ok: true, json: async () => answers[key] };
   };
-  const ask = (q, ev = DC, extra = {}) => findPlaces(q, { town: knownTown(ev), state: 'DC', fetchImpl, boxes, ...pace, ...extra });
+  const ask = (q, ev = DC, extra = {}) => findPlaces(q, { town: knownTown(ev), state: 'DC', fetchImpl, boxes, pace, ...extra });
   const boxes = new Map();
-  return { ask, asked };
+  return { ask, asked, pace };
 }
 const names = (sugs) => sugs.map((s) => s.name);
 
@@ -37,11 +37,12 @@ test('the town is read from the event, and only when it says which town it is', 
 });
 
 test('"Hamilton" puts The Hamilton in the event town first, then the town matches, then the wider search', async () => {
-  const { ask, asked } = world();
+  const { ask, asked, pace } = world();
   expect(names(await ask('Hamilton'))).toEqual(['The Hamilton', 'Hamilton Hotel', 'Hamilton Park', 'Hamilton County']);
   expect(asked.map((a) => a.key)).toEqual(['town', 'bare', 'the', 'us']);
   expect(asked[1].viewbox).toBe('-77.11,38.99,-76.90,38.79');
   asked.slice(1).forEach((a, i) => expect(a.at - asked[i].at).toBeGreaterThanOrEqual(REVERSE_GAP_MS));
+  expect(pace.state.lastAt).toBe(asked[asked.length - 1].at);   // a /reverse after a pick waits from the last search
 });
 
 test('the town box is looked up once', async () => {
