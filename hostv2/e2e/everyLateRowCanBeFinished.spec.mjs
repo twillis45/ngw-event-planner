@@ -108,3 +108,15 @@ for (const [name, key] of [['the rail beside Next step', '[data-vp-rail] [data-n
     await expect(page.getByRole('dialog', { name: 'Your checklist' })).toHaveCount(0);
   });
 }
+
+// THE IDLE LINE NAMES THE ASK (review round 2, 12/30/2026): it said "N late, in your checklist." over an ask the checklist does not hold.
+// The line can be hidden by CSS at some sizes, so its text is read, not its visibility.
+const TWO_ASKS_EV = { ...ASK_EV, id: 'e2e-two-asks', venueCity: 'Baltimore', venueState: 'MD', timeline: [{ id: 'done-1', task: 'Pick the date', leadDays: -90, done: true }] };
+for (const [name, ev, line] of [['one late ask', ASK_EV, /^1 late: 5 key vendors are still not booked\.$/], ['two late asks', TWO_ASKS_EV, /^2 late\. First: [^.]+[^.?]\??\.?$/]]) {
+  test(`the idle line on Next step names the late ask: ${name} (1440)`, async ({ page }) => {
+    await boot(page, { width: 1440, height: 900 }, ev);
+    const idle = page.locator('[data-shell-empty]');
+    await expect(idle).toHaveText(line);
+    await expect(idle).not.toContainText('checklist');
+  });
+}
