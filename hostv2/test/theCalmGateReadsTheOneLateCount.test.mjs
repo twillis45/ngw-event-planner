@@ -41,3 +41,10 @@ test('one reader of where the late count lives: the Calendar\'s rows, else the f
   expect(src.match(/lateWhere\(/g), 'the idle line and Today\'s session both read it').toHaveLength(2);
   expect(src).not.toMatch(/lateOpens\(/);
 });
+// Owner, 12/26/2026: steps alone open the checklist, calls alone Calls to make, anything else the Calendar, a mix of the two included.
+test('late steps and calls together are in the Calendar, on neither list alone', () => {
+  const row = (kind, id) => ({ id, date: '2026-12-01', kind, label: id, done: false, overdue: true });
+  expect(lateWhere([row('task', 'a'), row('task', 'b')], [], {}, '2026-12-14')).toBe('tasks');
+  expect(lateWhere([row('call', 'a'), row('call', 'b')], [], {}, '2026-12-14')).toBe('decisions');
+  expect(lateWhere([row('task', 'a'), row('call', 'b')], [], {}, '2026-12-14')).toBe('late');
+});
