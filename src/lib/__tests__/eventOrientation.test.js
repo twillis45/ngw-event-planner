@@ -257,7 +257,7 @@ describe('hairlineLabel — names when they help, the specified count when they 
       .toBe('1 of 3 · Date & time and Food open');
   });
 
-  // Wanda audit follow-up (11/22/2026): under "All quiet" the open parts are
+  // Renna audit follow-up (11/22/2026): under "All quiet" the open parts are
   // named as not due, which is why the board is quiet.
   test('under a calm board, the named open parts say nothing is due yet', () => {
     expect(hairlineLabel(o([seg('Date & time', false), seg('Food', false), seg('Place', true)]), { calm: true }))
@@ -317,7 +317,7 @@ describe('statusLine — the count, then what still needs her', () => {
       ...open.map((id) => ({ id, handled: false })),
     ],
   });
-  test('Wanda: three open parts', () => {
+  test('Renna: three open parts', () => {
     expect(orient(cues(['food', 'vendors', 'budget'])).statusLine).toBe('4 of 7 basics set. Food, vendors and 1 more still need you.');
   });
   test('two and one open parts', () => {

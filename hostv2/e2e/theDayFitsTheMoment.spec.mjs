@@ -7,7 +7,7 @@
 //
 // Rule 13: plain urgency that fits where she is, and "NOW" only means now.
 // Two checks, at the day before, the event day before the first cue, during
-// a cue, and two days after, on a host's own plan and the Wanda sample:
+// a cue, and two days after, on a host's own plan and the Renna sample:
 //   1. No section headed "not today’s job" holds a card saying "due today",
 //      "past its window", "needs you today" or "need you today".
 //   2. A "now" label (the walkthrough's `.now-label`, the board hero's cue

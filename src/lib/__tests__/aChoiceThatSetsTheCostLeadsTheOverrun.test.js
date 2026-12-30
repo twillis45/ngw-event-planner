@@ -2,7 +2,7 @@
 // 11/22/2026). Over/under is judged on EXPECTED cost (owner ruling, D-03), but
 // that is a basis, not a new hero priority. A host who has just given a budget
 // was told "Bring the plan inside your budget." before she had picked the food
-// that sets the cost (Friendsgiving for 15 at $200; Wanda's $5,000 against an
+// that sets the cost (Friendsgiving for 15 at $200; Renna's $5,000 against an
 // estimate of $5,263). The rule:
 //   - an overrun that is EXPECTED only (nothing booked past the budget) does not
 //     lead while a call that sets the cost is open — that call leads;
@@ -18,7 +18,7 @@ const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0
 const mk = (days, extra = {}) => {
   const d = new Date(NOW); d.setDate(d.getDate() + days);
   const ev = { id: 'cust-fg', name: 'My Friendsgiving', type: 'Friendsgiving', date: iso(d), startTime: '4:00 PM',
-    venue: "Vida's", venueKind: 'venue', guestMode: 'count', guestEstimate: 15, guestCountSource: 'host',
+    venue: "Nessa's", venueKind: 'venue', guestMode: 'count', guestEstimate: 15, guestCountSource: 'host',
     budget: [], vendors: [], guests: [], createdAt: NOW.toISOString(), totalBudget: 200, ...extra };
   ev.timeline = playbookChecklist(ev).map((r) => ({ id: r.id, week: r.week || '', leadDays: r.leadDays ?? null, task: r.task || '', done: false }));
   return ev;
@@ -60,7 +60,7 @@ test('when no cost-setting call is open, the expected overrun leads', () => {
 });
 
 // A hired vendor not yet booked is a cost still being set: its quote becomes
-// the price only at booking (Wanda, after "Drop-off catering": Semper Catering
+// the price only at booking (Renna, after "Drop-off catering": Semper Catering
 // quoted, not booked; her ceremony call led before the money did on #228).
 test('an unbooked hired vendor holds the expected overrun back too', () => {
   const ev = mk(20, { foodChoices: { dietary_table: 'Nobody at this table' } });

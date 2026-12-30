@@ -1,6 +1,6 @@
-// ─── A PLUS-ONE FIELD IS EVERYONE THE ROW BRINGS (Wanda audit P0-8) ─────────
+// ─── A PLUS-ONE FIELD IS EVERYONE THE ROW BRINGS (Renna audit P0-8) ─────────
 //
-// Wanda's brother's row reads `plusOne: '+3 (Nia + 2 boys)'`. The guest list
+// Renna's brother's row reads `plusOne: '+3 (Nia + 2 boys)'`. The guest list
 // printed "+1 +3 (Nia + 2 boys)", the reply line said "10 heads", and the
 // seating chart said "Seated 10 of 10" — for seven Yes rows that bring
 // seventeen people. Every reader had its own `1 + (plusOne ? 1 : 0)`.
@@ -33,7 +33,7 @@ describe('plusOneCount — the one reader', () => {
   });
 });
 
-describe('the Wanda roster: 7 Yes rows are 17 people', () => {
+describe('the Renna roster: 7 Yes rows are 17 people', () => {
   test('seating counts chairs per person', () => {
     expect(seatsFor(W.guests.find((g) => g.id === 'ev-x-wanda-g3'))).toBe(4);
     const plan = buildSeatingPlan(W);

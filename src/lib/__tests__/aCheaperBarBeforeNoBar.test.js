@@ -1,6 +1,6 @@
-// ─── A CHEAPER BAR BEFORE NO BAR (Wanda audit P2-9, 11/22/2026) ──────────────
+// ─── A CHEAPER BAR BEFORE NO BAR (Renna audit P2-9, 11/22/2026) ──────────────
 //
-// The money fix on the Wanda sample said "drop “Open Bar” (~$700) and you're
+// The money fix on the Renna sample said "drop “Open Bar” (~$700) and you're
 // back under" while her drinks call offers "Limited / cash bar", which the plan
 // prices for less. The fix offers the cheaper real option first.
 import WANDA from '../../data/wandaGoldEvent';

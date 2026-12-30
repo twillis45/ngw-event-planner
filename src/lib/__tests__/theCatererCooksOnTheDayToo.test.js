@@ -1,4 +1,4 @@
-// ─── THE CATERER COOKS ON THE DAY TOO (Wanda audit follow-up, 11/22/2026) ────
+// ─── THE CATERER COOKS ON THE DAY TOO (Renna audit follow-up, 11/22/2026) ────
 //
 // #224 (theCatererCooks) retired the make-ahead cooking, the deli run and the
 // chafing dishes from the checklist and the rentals under a caterer pick, on

@@ -16,9 +16,9 @@ describe('the masthead says each thing once', () => {
   });
 
   test('A NAME THAT DOES NOT SAY THE TYPE KEEPS IT — this is the half that matters', () => {
-    // Dropping the type here would leave a host looking at "Wanda turns 50"
+    // Dropping the type here would leave a host looking at "Renna turns 50"
     // with nothing on screen saying it is a birthday.
-    expect(typeIsRestatedByName('Wanda turns 50', 'Birthday')).toBe(false);
+    expect(typeIsRestatedByName('Renna turns 50', 'Birthday')).toBe(false);
     expect(typeIsRestatedByName('Sunday at Ma’s', 'Sunday Dinner')).toBe(false);
     expect(typeIsRestatedByName('The Ryan Way', 'Graduation')).toBe(false);
     expect(typeIsRestatedByName('Deacon Hayes', 'Repast')).toBe(false);
@@ -81,7 +81,7 @@ describe('the type line only when it adds', () => {
   test('sample names', () => {
     expect(typeLineFor('Kwanzaa Night', 'Kwanzaa Gathering')).toBe('');
     expect(typeLineFor('Pupusas at Tía’s', 'Pupusa Gathering')).toBe('Pupusa Gathering');   // "pupusas" is not "pupusa"
-    expect(typeLineFor('Wanda turns 50', 'Birthday')).toBe('Birthday');
+    expect(typeLineFor('Renna turns 50', 'Birthday')).toBe('Birthday');
     expect(typeLineFor('A repast for Deacon Willie Hayes', 'Repast')).toBe('');
     expect(typeLineFor('Friendsgiving', 'Friendsgiving')).toBe('');
     expect(typeLineFor('Game Night', 'Game Night')).toBe('');

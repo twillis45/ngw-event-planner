@@ -17,7 +17,7 @@ Parser: 1,829 lines, 33 jest test files, two exports —
 ```
 type            "Retirement Party"   typeBasis "named"
 secondaryType   "Birthday"                         ← dual event, correctly held
-guests          75          milestone "50th"       honoree "Wanda"
+guests          75          milestone "50th"       honoree "Renna"
 budget          5000
 isDestination   true        destinationBasis "place-named"
 venueCity       "the"       venueState "MD"        ← DEFECT

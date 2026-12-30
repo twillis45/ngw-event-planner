@@ -1,6 +1,6 @@
 // ─── THE LAST PICK KEEPS ITS UNDO, AND THE QUIET BOARD SAYS ONE THING ────────
 //
-// Wanda audit follow-up (#224 queue, 11/22/2026). On `ev-x-wanda`, after
+// Renna audit follow-up (#224 queue, 11/22/2026). On `ev-x-wanda`, after
 // "Drop-off catering" and then "Held separately", the queue empties and the
 // board goes calm: "All quiet — only the heads-ups below." Two defects there:
 //

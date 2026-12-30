@@ -82,7 +82,7 @@ export function buildDayBeforePlan(event, now = new Date(), forecast = null) {
   } catch (e) { /* honest zero */ }
   // UX_11 rule 12 (cohesion audit #4, 11/24/2026): "N items still to get" is
   // the shopping list's own remainder (linesLeftToBuy, the one reader the
-  // spread, the board and the plan hero count) — Wanda's day read 37 beside
+  // spread, the board and the plan hero count) — Renna's day read 37 beside
   // the spread's 31 because the rentals (chairs, tables, linens…) were added
   // in, and they are not on the list or in a store run. The section's `open`
   // is still the whole concern (list + rentals, so the headline stays the
@@ -98,7 +98,7 @@ export function buildDayBeforePlan(event, now = new Date(), forecast = null) {
   // disagree with the vendor readiness rollup on the same screen.
   // ONE VENDOR COUNT (cohesion audit #21, 11/24/2026): the HIRED vendors,
   // the same population as vendorCounts, which the board and the hiring sheet
-  // read. A friend helping out has no booking to confirm (Wanda audit P0-9),
+  // read. A friend helping out has no booking to confirm (Renna audit P0-9),
   // and counting them here made The Day say "of 9" beside the board's "of 7".
   const vendors = hiredVendors(ev).filter(Boolean);
   // SSOT #1: this row's own copy is "N to lock in" / "Everyone you hired is locked

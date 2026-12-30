@@ -9,8 +9,8 @@
 // The event's own line wins (she may write "Todd & Sarah" for one party);
 // the profile name fills it when the event has none. PURE.
 //
-// `event.host` is the sample seeds' spelling of the same line (Wanda's reads
-// "Wanda Mundy"); nothing else wrote or read it, so the host went unknown.
+// `event.host` is the sample seeds' spelling of the same line (Renna's reads
+// "Renna Quill"); nothing else wrote or read it, so the host went unknown.
 const clean = (v) => String(v == null ? '' : v).trim();
 // AN ADDRESS IS NOT A NAME (nye25 root H, 12/16/2026; #134, #142, #143). The
 // host's account address stood in for her name on the vendor text ("it's
@@ -29,7 +29,7 @@ export function hostNameFor(event, profile) {
 }
 
 // ─── THE MONOGRAM (owner, 12/6/2026: "Add monogram ring"; the approved
-// "Invite Foil Renders" round 3 draws its host Vida's "V"). The first letter
+// "Invite Foil Renders" round 3 draws its host Nessa's "V"). The first letter
 // or digit of the host line (hostNameFor), else of the event's name, past any
 // quote mark; '' when there is none. One helper for every paper. PURE.
 export function monogramFor(event) {
@@ -45,8 +45,8 @@ export function inviteMonogramOn(event) {
   return !!event && event.inviteMonogram !== 'off' && event.inviteCrest !== 'off';
 }
 
-// ─── IS THIS NAME THE HOST? (Wanda audit P1-6, 11/22/2026) ───────────────────
-// Steps owned by "Wanda" were filed as a helper's job ("Send Wanda their job",
+// ─── IS THIS NAME THE HOST? (Renna audit P1-6, 11/22/2026) ───────────────────
+// Steps owned by "Renna" were filed as a helper's job ("Send Renna their job",
 // "Helpers 1 of 9") because the helper readers knew the host only as
 // "host / you / me". A typed owner is the host when it is one of those words,
 // or one of the people on the host line — full name or first name ("Todd &
@@ -61,8 +61,8 @@ export function isHostName(name, event, profile) {
   return people.some((p) => p === n || p.split(' ')[0] === n);
 }
 
-// ─── THE HOST IS THE GUEST OF HONOR (Wanda audit P1-11, 11/22/2026) ──────────
-// Wanda plans her own 50th: the sample's host and honoree are one person, and
+// ─── THE HOST IS THE GUEST OF HONOR (Renna audit P1-11, 11/22/2026) ──────────
+// Renna plans her own 50th: the sample's host and honoree are one person, and
 // the plan asked her whether her party was a surprise to her. True when the
 // event's host name (hostNameFor, or a sample's `host` field) names the
 // honoree: the same full name, or a lone first name that is the honoree's

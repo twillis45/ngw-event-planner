@@ -22,7 +22,7 @@
 //   "The Cookout"                                ·  The Cookout
 //   "My Crab Feast"                              ·  Crab Feast
 //
-// and the fifth does not — "Wanda turns 50" · Birthday — so it keeps its type.
+// and the fifth does not — "Renna turns 50" · Birthday — so it keeps its type.
 // The rule is the reader's: if the name already tells you what kind of event it
 // is, the type slot is spending a quarter of the line to tell you again.
 

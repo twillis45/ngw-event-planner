@@ -1,6 +1,6 @@
 // ─── WHAT'S COUNTED OPENS IN PLACE (cohesion F3, #13, #38; owner 11/24/2026) ──
 //
-// UX_11 rule 2 (open in place). Measured on the Wanda sample before the change:
+// UX_11 rule 2 (open in place). Measured on the Renna sample before the change:
 // the door sat at y=140 on the phone and the panel opened at y=1,801 and
 // scrolled there, so the door ended at y=−1,473 (834: 194 → 628; 1024: 195 →
 // 868; 1194: 154 → 1,286; 1440: 61 → 1,186). At the rail widths nothing on

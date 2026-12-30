@@ -1,4 +1,4 @@
-// ─── A PLUS-ONE ROW SAYS WHO IT BRINGS (Wanda audit P0-8, P0-9) ─────────────
+// ─── A PLUS-ONE ROW SAYS WHO IT BRINGS (Renna audit P0-8, P0-9) ─────────────
 //
 // The behavior half of src/lib/__tests__/aPlusOneIsEveryoneTheyBring.test.js
 // and vendorCountsAreOneReader.test.js, on the audited event:

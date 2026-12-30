@@ -170,7 +170,7 @@ describe('the prep row reads the host’s own food answer', () => {
     // Retirement Party's row anchored to a toast its program does not have, which
     // is reported and deliberately unresolved. None of the three is a defect.
     //
-    // 3 -> 5 on 11/22/2026 (Wanda audit follow-up): Retirement Party's two
+    // 3 -> 5 on 11/22/2026 (Renna audit follow-up): Retirement Party's two
     // host-cooking prep beats ("reheat or stage…", "Final plating; fill the
     // chafing dishes…") are gated to Host cooks / Potluck, the gate its
     // make-ahead task and chafing-dish rental read. A bare event takes the

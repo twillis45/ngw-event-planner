@@ -1,4 +1,4 @@
-// ─── A VENDOR'S QUOTE IS NOT A SHOPPING LINE (Wanda audit follow-up, 11/22/2026) ──
+// ─── A VENDOR'S QUOTE IS NOT A SHOPPING LINE (Renna audit follow-up, 11/22/2026) ──
 //
 // #224 made a quoted caterer price the food (catererPriceOf): the spread's
 // catering line carries Semper Catering's $1,500 quote. The money recovery

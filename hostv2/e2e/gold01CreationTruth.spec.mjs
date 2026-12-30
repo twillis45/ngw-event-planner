@@ -1,7 +1,7 @@
 import { test, expect, settled, openSectionByName, openPartMore, openVendorCards } from './fixtures.mjs';
 
 // Verbatim GOLD-01, docs/redesign/NGW_PRODUCT_EXPERIENCE_REFERENCE.md:474.
-const GOLD01 = "Wanda's 50th birthday and 30-year Army retirement, about 75 guests in the Maryland/DC area, black and gold, formal Army recognition followed by a celebration, food, bar, DJ and photography, budget $5,000.";
+const GOLD01 = "Renna's 50th birthday and 30-year Army retirement, about 75 guests in the Maryland/DC area, black and gold, formal Army recognition followed by a celebration, food, bar, DJ and photography, budget $5,000.";
 const PROGRAM = 'formal Army recognition followed by a celebration';
 const create = async (page, text) => {
   await page.goto('./?elegant=1');
@@ -25,7 +25,7 @@ test('GOLD-01: the real cold start preserves intent and discloses the unapplied 
   expect((await page.getByRole('button', { name: /^Open your plan$/ }).boundingBox()).height).toBeGreaterThanOrEqual(44);
   const ev = await savedEvent(page);
   expect(ev.createdFromText).toBe(GOLD01);
-  expect(ev.honoree).toBe('Wanda');
+  expect(ev.honoree).toBe('Renna');
   expect(ev.type).toBe('Retirement Party');
   expect(ev.secondaryType).toBe('Birthday');
   expect(ev.theme).toBe('black and gold');

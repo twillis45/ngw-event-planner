@@ -60,7 +60,7 @@ def host_first(profile_name, event_data) -> str:
     reader every outbound template asks (communication.py, invite_email.py):
     the planner's profile name first, then the event's host line
     (host_name_for: hostName, hostNames, host). Cohesion G, 11/24/2026: these
-    notices read hostName/hostNames only, so "Wanda Mundy" in `host` became
+    notices read hostName/hostNames only, so "Renna Quill" in `host` became
     "Your host answered your question"."""
     data = event_data
     if isinstance(data, str):

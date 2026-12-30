@@ -15,7 +15,7 @@
 //   #20 "4 vendors are still unpriced" when two are friends helping, not hired.
 //
 // This spec is the rule, not those five strings. It reads every screen a host
-// can reach on the richest sample (Wanda's, ev-x-wanda) at two moments (two
+// can reach on the richest sample (Renna's, ev-x-wanda) at two moments (two
 // weeks out and the day itself) and on a host's own plan, then checks:
 //   1. items — every "Open the menu (N items)" is the spread's own list size;
 //      every "N items still to get" / "N items to get" is what the spread has
@@ -332,17 +332,17 @@ const MOMENTS = [
   ['the day', '2027-03-20T17:00:00'],
 ];
 for (const [moment, at] of MOMENTS)
-test(`every screen tells Wanda's plan the same numbers, ${moment}`, async ({ page }) => {
+test(`every screen tells Renna's plan the same numbers, ${moment}`, async ({ page }) => {
   test.setTimeout(240_000);
   await page.clock.setFixedTime(new Date(at));
   await bootSample(page);
-  const read = await readScreens(page, `Wanda, ${moment}`);
+  const read = await readScreens(page, `Renna, ${moment}`);
   if (process.env.NUMBERS_DUMP) (await import('fs')).writeFileSync(`${process.env.NUMBERS_DUMP}/${moment.replace(/ /g, '_')}.json`, JSON.stringify(read, null, 1));
   expect(read.screens['Your money'], 'premise: Your money was read').toMatch(/\$[\d,]+(?:\.\d\d)? expected: /);
   expect(read.screens['Food & supplies'], 'premise: the spread was read').toMatch(/of \d+ bought/);
   expect(read.screens['Who sits where'], 'premise: Who sits where was read').toMatch(/\d+ of \d+/);
   expect(read.screens['Space, seats & helpers'], 'premise: Space was read').toMatch(/helping/i);
-  expect(violationsOf(read, `Wanda, ${moment}`)).toEqual([]);
+  expect(violationsOf(read, `Renna, ${moment}`)).toEqual([]);
 });
 
 test('every screen tells a host’s own plan the same numbers', async ({ page }) => {
@@ -390,7 +390,7 @@ const sectionNames = async (page) => {
   return names.map((n) => n.trim()).filter(Boolean);
 };
 
-for (const [who, boot] of [['Wanda’s plan', bootSample], ['a host’s own plan', (p) => bootOwn(p)], ['a new Thanksgiving for 12', (p) => bootOwn(p, THANKSGIVING)]])
+for (const [who, boot] of [['Renna’s plan', bootSample], ['a host’s own plan', (p) => bootOwn(p)], ['a new Thanksgiving for 12', (p) => bootOwn(p, THANKSGIVING)]])
 test(`a lit button never offers a figure its screen hasn’t named — ${who}, every section`, async ({ page }) => {
   test.setTimeout(240_000);
   await boot(page);

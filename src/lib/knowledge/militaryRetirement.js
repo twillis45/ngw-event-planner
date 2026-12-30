@@ -218,7 +218,7 @@ export function militaryRetirementContext(event) {
 export const MILITARY_DECISIONS = BRANCHES.army.decisions;
 
 // ─── IS THE OFFICIAL CEREMONY PART OF THIS PARTY? (owner, 11/22/2026: "Ask once") ──
-// The Wanda audit found the app presuming a full unit ceremony at a party whose
+// The Renna audit found the app presuming a full unit ceremony at a party whose
 // own run of show holds a family presentation. One question settles it, and the
 // answer decides whether the official protocol beats and calls appear.
 //   'this-party' — the official ceremony happens at this party

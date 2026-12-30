@@ -14,6 +14,10 @@ import { stayAddressPatch } from './lodgingArrival';
 const str = (v) => String(v == null ? '' : v).trim();
 export const FIELDS = ['website', 'phone', 'email', 'address'];
 
+/** The airlines a picker offers: the ONE list (both flight cards read it). Spirit ceased operations 5/2/2026
+ *  (https://www.opb.org/article/2026/05/02/spirit-airlines-says-it-will-cease-operations/); a saved "Spirit" still shows. */
+export const AIRLINE_CHOICES = Object.freeze(['American', 'Delta', 'United', 'Southwest', 'JetBlue', 'Frontier', 'Alaska']);
+
 /** Reviewed official contacts. `keys` are the lower-case first words / names a plan types. `site`-only rows have no phone because none was read. */
 export const OFFICIAL = Object.freeze([
   { keys: ['delta', 'delta air lines'], name: 'Delta Air Lines', website: 'https://www.delta.com', phone: '800-221-1212', source: 'https://www.delta.com/us/en/need-help/overview', verifiedOn: '2026-12-15' },
@@ -24,7 +28,6 @@ export const OFFICIAL = Object.freeze([
   { keys: ['united', 'united airlines'], name: 'United Airlines', website: 'https://www.united.com', source: 'https://www.united.com', verifiedOn: null },
   { keys: ['southwest', 'southwest airlines'], name: 'Southwest Airlines', website: 'https://www.southwest.com', source: 'https://support.southwest.com/helpcenter/s/', verifiedOn: '2026-12-15' },
   { keys: ['jetblue'], name: 'JetBlue', website: 'https://www.jetblue.com', source: 'https://www.jetblue.com/contact-us', verifiedOn: '2026-12-15' },
-  { keys: ['spirit', 'spirit airlines'], name: 'Spirit Airlines', website: 'https://www.spirit.com', source: 'https://www.spirit.com', verifiedOn: null },
   { keys: ['alaska', 'alaska airlines'], name: 'Alaska Airlines', website: 'https://www.alaskaair.com', source: 'https://www.alaskaair.com/content/about-us/contact-us', verifiedOn: '2026-12-15' },
 ]);
 

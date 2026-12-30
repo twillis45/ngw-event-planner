@@ -219,10 +219,10 @@ Composite-row rate: **156 of 488 (32.0%)** authored labels bundle two or more
 acts into one line (two-plus semicolons or four-plus commas). "Sign planner,
 photographer, caterer, band/DJ" is one checkbox for four bookings.
 
-### Test 1 — Wanda's retirement party (`ev-x-wanda`, T-210)
+### Test 1 — Renna's retirement party (`ev-x-wanda`, T-210)
 
 Real seeded persona, 75 guests, 9 vendors, $5,000 budget, a named day-of point
-person (Vida Haynes) in the roster.
+person (Nessa Ostby) in the roster.
 
 | Surfaced | Count |
 |---|---|
@@ -249,7 +249,7 @@ Missing tasks, named:
 | Confirm a working mic + speaker + screen; reserve extra chairs | (gating gap) |
 | Chase non-responders; lock the final headcount + dietary/accessibility list | (gating gap) |
 | Print photos, export the slideshow to the device that plays it, charge it | (gating gap) |
-| Assign the day to the named point person (Vida Haynes is in the roster as "day-of point person") | (corpus gap) |
+| Assign the day to the named point person (Nessa Ostby is in the roster as "day-of point person") | (corpus gap) |
 | Anyone bringing a first-aid kit / who holds it | (corpus gap) |
 | Noise or venue curfew at the VFW post | (corpus gap) |
 | Vendor load-in window against venue access | (corpus gap) |
@@ -636,7 +636,7 @@ floor and it currently reaches nobody in the shipping shell.
 >   `owner: "coordinator"` would paint a label that names nobody — the
 >   appearance of an assignment without one, which is worse than the blank.
 > - **The real gap is the one this item's own example names** and it is a
->   different feature: Wanda's roster holds a named day-of point person and
+>   different feature: Renna's roster holds a named day-of point person and
 >   nothing in the app can assign her a task. That is host-assignable ownership
 >   sourced from the ROSTER, not from the playbook, and it wants a board sitting
 >   rather than a wiring — who can be assigned, whether they are told, and what
@@ -647,7 +647,7 @@ floor and it currently reaches nobody in the shipping shell.
 
 
 382 authored milestones, 52 with a non-host owner ("grill master", "planner",
-"couple"), reachable by no hostv2 surface. Wanda's roster names a day-of point
+"couple"), reachable by no hostv2 surface. Renna's roster names a day-of point
 person and nothing in the app can assign her anything. Add an owner affordance
 on checklist rows (the ROS rows already render owner at `:9915`, `:10183`,
 `:10285` — they just never receive one), and seed it from the milestone owner

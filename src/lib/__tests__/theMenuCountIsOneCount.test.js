@@ -1,4 +1,4 @@
-// ─── THE MENU COUNT IS ONE COUNT (Wanda audit P0-12, 11/22/2026) ─────────────
+// ─── THE MENU COUNT IS ONE COUNT (Renna audit P0-12, 11/22/2026) ─────────────
 //
 // The Plan tab read "Your choices · 4 open" under a hero reading "1 open", and
 // its list re-asked "At home, a restaurant, or the workplace?" for a booked VFW

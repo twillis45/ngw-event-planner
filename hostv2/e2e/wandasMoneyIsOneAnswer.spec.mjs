@@ -1,6 +1,6 @@
-// ─── WANDA'S MONEY IS ONE ANSWER (Wanda audit P0-6, P0-15, P2-9; 11/22/2026) ──
+// ─── RENNA'S MONEY IS ONE ANSWER (Renna audit P0-6, P0-15, P2-9; 11/22/2026) ──
 //
-// The Wanda sample (ev-x-wanda): nine budget lines summing to $5,000, Semper
+// The Renna sample (ev-x-wanda): nine budget lines summing to $5,000, Semper
 // Catering Co. quoted at $1,500, an Open Bar line of $700.
 //   P0-6   the board said "Budget set · $5,000 · handled" while Your money
 //          proposed "A number to plan around $13,600 · Use $13,600".
@@ -49,7 +49,7 @@ test('Food & supplies prices the catering at the quote', async ({ page }) => {
   // The food part page (the default since 12/1/2026) asks how the food is
   // happening first, while it is unanswered (partFeatureMap food-approach), and
   // keeps the full list, each item's amount and price, one tap down: ⋯
-  // "Everything on one page". Wanda's answer is the pick the old sheet already
+  // "Everything on one page". Renna's answer is the pick the old sheet already
   // priced (drop-off catering, "Our pick"), so she takes it, then the list.
   const kit = page.locator('[data-parts-kit="food"]');
   if (await kit.locator('[data-question]').count()) {

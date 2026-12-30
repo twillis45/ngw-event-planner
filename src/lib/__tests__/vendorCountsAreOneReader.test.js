@@ -1,8 +1,8 @@
-// ─── ONE VENDOR COUNT, AND A FRIEND HELPING IS NOT IN IT (Wanda audit P0-9) ──
+// ─── ONE VENDOR COUNT, AND A FRIEND HELPING IS NOT IN IT (Renna audit P0-9) ──
 //
-// Wanda's board read "Vendors 1 of 7 confirmed · 3 booked" while her vendor
+// Renna's board read "Vendors 1 of 7 confirmed · 3 booked" while her vendor
 // sheet read "Booked so far 5 of 9". The board already left out the two
-// friends on her vendor list (the church singer, Vida helping run the day);
+// friends on her vendor list (the church singer, Nessa helping run the day);
 // the sheet's rollup counted them as hired vendors, booked ones at that.
 //
 // One reader now: workstreams.hiredVendors / vendorCounts. The board, the
@@ -11,7 +11,7 @@ import W from '../../data/wandaGoldEvent';
 import { hiredVendors, vendorCounts, buildVendorReadinessRollup, workstreamReadinessRollup, workstreamsFor } from '../workstreams';
 import { summarizeWhoIsConfirmed } from '../whoIsConfirmed';
 
-describe('the Wanda vendor list', () => {
+describe('the Renna vendor list', () => {
   test('nine rows, seven hired', () => {
     expect(W.vendors).toHaveLength(9);
     expect(hiredVendors(W).map((v) => v.id)).not.toContain('ev-x-wanda-v8');

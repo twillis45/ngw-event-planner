@@ -13,7 +13,7 @@
 // to catch. (App.js is freeze-exempt until CRA deletion — its raw reads are
 // grandfathered, not sanctioned.)
 import { isPlausibleCityText, parseAnyLocation, readState, splitTrailingPlace } from './cityText';
-import { countryName as nameOfCountry } from './abroadPlace';
+import { countryCodeOf, countryName as nameOfCountry } from './abroadPlace';
 import { placeZip } from './placeZip';
 import { bookedVendorIn } from './bookedVendor';
 
@@ -466,7 +466,7 @@ export function venueFor(event) {
   // `confirmed`: the host said so, as opposed to the plan having been told.
   const display = name || address;
   const confirmed = !!ev.venueConfirmed;
-  return { name, kind, kindState, placeType, isPublic, namePending, placeKind, isDescription: nameIsDescription, isHome, city, state, zip, address, fullAddress, townLine, isSet, addressSettled, findable, needsCityForWeather, displayLine, mapsQuery, display, confirmed, country, countryName: countryNameOf, region, postcode, phone: String(ev.venuePhone || '').trim(), email: String(ev.venueEmail || '').trim(), contactFrom: String(ev.venueContactFrom || '').trim() };
+  return { name, kind, kindState, placeType, isPublic, namePending, placeKind, isDescription: nameIsDescription, isHome, city, state, zip, address, fullAddress, townLine, isSet, addressSettled, findable, needsCityForWeather, displayLine, mapsQuery, display, confirmed, country, countryName: countryNameOf, usSaid: countryCodeOf(ev.venueCountry) === 'US', region, postcode, phone: String(ev.venuePhone || '').trim(), email: String(ev.venueEmail || '').trim(), contactFrom: String(ev.venueContactFrom || '').trim() };
 }
 
 // ─── venueGeoQuery — what the geocoder is asked for this place ───────────────

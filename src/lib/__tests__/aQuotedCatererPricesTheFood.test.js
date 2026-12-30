@@ -1,6 +1,6 @@
-// ─── A QUOTED CATERER PRICES THE FOOD (Wanda audit P0-15, 11/22/2026) ────────
+// ─── A QUOTED CATERER PRICES THE FOOD (Renna audit P0-15, 11/22/2026) ────────
 //
-// The Wanda sample has Semper Catering Co. quoted at $1,500 for 75 and a $5,000
+// The Renna sample has Semper Catering Co. quoted at $1,500 for 75 and a $5,000
 // budget. Three screens gave three money answers:
 //   Spread       "$1,940–$5,340 estimate, all in" — a per-guest catering band,
 //                as if no quote existed; picking catering did not move it.
@@ -54,7 +54,7 @@ describe('the quote replaces the catering band (P0-15)', () => {
 });
 
 describe('After states the expected total it prints beside it (P0-15)', () => {
-  test('Wanda is expected to run over, not to have $3,410 of headroom', () => {
+  test('Renna is expected to run over, not to have $3,410 of headroom', () => {
     const hs = hostSpending(wanda());
     expect(hs.expected).toBeGreaterThan(hs.total);
     const line = planHeadroomLine({ planned: hs.total, expected: hs.expected, committed: hs.committed, spent: hs.spent }, false);

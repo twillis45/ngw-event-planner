@@ -36,7 +36,7 @@ import { getVendorCOIState, coiHoldsStep } from './vendorIntelligence';
 /**
  * Booked HIRED vendors only — an idea for a vendor owes the host nothing yet,
  * and a friend helping (isInformal) owes no insurance, deposit or contract at
- * all (Wanda audit P0-10: the checklist asked the church singer and the day-of
+ * all (Renna audit P0-10: the checklist asked the church singer and the day-of
  * helper for all three). hiredVendors is the one "who is a vendor" reader.
  */
 const engagedVendors = (event) => hiredVendors(event).filter((v) => {

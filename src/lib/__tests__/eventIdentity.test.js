@@ -6,7 +6,7 @@ import { identityOn, eventIdentity, identityStatement, setMustHaveOutcome, mustH
   setFeelingOutcome, feelingOutcome, FEELING_SIGNALS, identityReflection, mustHaveLink, mustHaveBecause } from '../eventIdentity';
 
 const wanda = {
-  type: 'Retirement', honoree: 'Wanda',
+  type: 'Retirement', honoree: 'Renna',
   honoree_story: '40 years in the unit',
   meaning_why: 'Honor her service before she moves to Florida',
   must_have_moment: 'A video tribute from her unit at dinner',
@@ -22,7 +22,7 @@ describe('60B flag gate', () => {
 
 describe('60B identityStatement — one factual sentence (no poetry)', () => {
   test('type essence + honoree', () => {
-    expect(identityStatement(wanda)).toBe('This is recognition of a career and a new chapter for Wanda.');
+    expect(identityStatement(wanda)).toBe('This is recognition of a career and a new chapter for Renna.');
   });
   test('graduation essence; free-text type contains-match', () => {
     expect(identityStatement({ type: 'Graduation', honoree: 'Sam' })).toBe('This is a celebration of an achievement for Sam.');
@@ -39,7 +39,7 @@ describe('60B eventIdentity — projects existing fields', () => {
   test('returns the full identity from captured meaning', () => {
     const id = eventIdentity(wanda);
     expect(id.reallyIs).toMatch(/recognition of a career/);
-    expect(id.forWhom).toEqual({ name: 'Wanda', story: '40 years in the unit' });
+    expect(id.forWhom).toEqual({ name: 'Renna', story: '40 years in the unit' });
     expect(id.intent).toBe('Honor her service before she moves to Florida');
     expect(id.mustHaveMoment).toBe('A video tribute from her unit at dinner');
     expect(id.hasMeaning).toBe(true);

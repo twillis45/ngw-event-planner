@@ -4,7 +4,7 @@
 // actionRoute (the board's "Then, in order" rows' one step fallback) minus the
 // step's own row. Jest (src/lib/__tests__/upNextGoesWhereTheRowGoes.test.js)
 // proves the routes agree for every step of every playbook; this proves the
-// button wears that route and goes there. Wanda's next step is the album:
+// button wears that route and goes there. Renna's next step is the album:
 // its route is the After stage's album field.
 import { test, expect, settled } from './fixtures.mjs';
 

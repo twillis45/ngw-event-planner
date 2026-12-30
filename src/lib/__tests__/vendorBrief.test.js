@@ -122,7 +122,7 @@ describe('vendorRosSlice', () => {
 // vendor calls on the day. Every addition is a NUMBER or a host-authored field.
 describe('host name, headcount and day-of contact (board 2026-11-12)', () => {
   const ev = {
-    ...event, hostName: 'Vida Reyes', guestEstimate: 40, guestCountSource: 'host',
+    ...event, hostName: 'Nessa Reyes', guestEstimate: 40, guestCountSource: 'host',
     guests: [{ name: 'Ann Lee', dietary: 'Vegetarian' }, { name: 'Bo Park', dietary: 'Nut allergy' }],
     dietCounts: { Vegetarian: 3, 'Nut allergy': 1, Vegan: 0, "Grandma Lee's no-salt": 1 },
     briefContactName: 'Sam Ortiz', briefContactPhone: '(555) 010-2000',
@@ -130,10 +130,10 @@ describe('host name, headcount and day-of contact (board 2026-11-12)', () => {
   const p = buildVendorBriefPayload(privateVendor, ev, ros, profile);
 
   test('the host name and the day-of contact ride along', () => {
-    expect(p.hostName).toBe('Vida Reyes');
+    expect(p.hostName).toBe('Nessa Reyes');
     expect(p.briefContactName).toBe('Sam Ortiz');
     expect(p.briefContactPhone).toBe('(555) 010-2000');
-    expect(buildVendorBriefPayload(privateVendor, { hostNames: 'Vida & Jo' }, [], {}).hostName).toBe('Vida & Jo');
+    expect(buildVendorBriefPayload(privateVendor, { hostNames: 'Nessa & Jo' }, [], {}).hostName).toBe('Nessa & Jo');
   });
 
   test('the headcount is a number and no guest name ever leaves', () => {

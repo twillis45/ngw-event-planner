@@ -15,7 +15,7 @@ describe('hostNameFor skips an address and takes the next real name', () => {
     expect(hostNameFor({ hostName: ADDR }, { name: 'Dana Whitfield' })).toBe('Dana Whitfield');
   });
   test('the first source is an address: the next source on the event wins', () => {
-    expect(hostNameFor({ hostName: ADDR, host: 'Wanda Mundy' })).toBe('Wanda Mundy');
+    expect(hostNameFor({ hostName: ADDR, host: 'Renna Quill' })).toBe('Renna Quill');
   });
   test('every source is an address: nothing, never the address', () => {
     expect(hostNameFor({ hostName: ADDR, hostNames: ADDR }, { name: ADDR })).toBe('');
@@ -33,8 +33,8 @@ describe('one reader of the host’s name, not two', () => {
     expect(vendorDetailsMessage.hostSignName).toBeUndefined();
   });
   test('the text signs with the host line the invite uses, `host` included', () => {
-    const { body } = buildVendorDetailsMessage({ vendor: { name: 'Demo Rideshare' }, event: { name: 'Picnic', host: 'Wanda Mundy' }, link: '' });
-    expect(body.startsWith('Hi Demo Rideshare, it’s Wanda Mundy.')).toBe(true);
+    const { body } = buildVendorDetailsMessage({ vendor: { name: 'Demo Rideshare' }, event: { name: 'Picnic', host: 'Renna Quill' }, link: '' });
+    expect(body.startsWith('Hi Demo Rideshare, it’s Renna Quill.')).toBe(true);
   });
   test('an address on the profile is not "it’s <address>" (#142)', () => {
     const { body } = buildVendorDetailsMessage({ vendor: { name: 'Demo Rideshare' }, event: { name: 'Picnic' }, profile: { name: ADDR }, link: '' });

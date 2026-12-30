@@ -1,6 +1,6 @@
-// ─── NO HERO DEAD-ENDS, ON ANY SAMPLE EVENT (Wanda audit P0-1, 11/22/2026) ───
+// ─── NO HERO DEAD-ENDS, ON ANY SAMPLE EVENT (Renna audit P0-1, 11/22/2026) ───
 //
-// The board's one loud ask always carries a way to answer it. On Wanda's board
+// The board's one loud ask always carries a way to answer it. On Renna's board
 // the ceremony-timing ask rendered with the "in the full app" chip, no options
 // and no button — a dead end the NEXT bar pointed at — two taps in.
 //

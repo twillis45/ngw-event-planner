@@ -100,7 +100,7 @@ export function lineCrabCount(line) {
 function rosterHeadcount(ev) {
   const rows = Array.isArray(ev.guests) ? ev.guests.filter(g => g && /^y/i.test(String(g.rsvp || ''))) : [];
   // + everyone the plusOne brings: more mouths riding the row's Yes
-  // (engine parity with attendanceBand via plusOneCount, Wanda audit P0-8).
+  // (engine parity with attendanceBand via plusOneCount, Renna audit P0-8).
   return rows.reduce((s, g) => s + 1 + Math.max(0, num(g.kids)) + plusOneCount(g), 0);
 }
 

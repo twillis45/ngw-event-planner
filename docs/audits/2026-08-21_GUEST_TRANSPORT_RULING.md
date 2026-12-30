@@ -156,7 +156,7 @@ field strip, and the roster-level rollup belongs above the list, not repeated 80
 times.
 
 The other forms fact: the 13 seeded guests without an email are not evenly
-distributed. Nine of them are the flagship Wanda roster
+distributed. Nine of them are the flagship Renna roster
 (`wandaGoldEvent.js:57-65`), which has 0 of 9. So the demo event a host is most
 likely to see first is the one where a guest-send feature would render nothing
 at all. Whatever ships must read correctly at zero addresses, and the app already
@@ -284,10 +284,10 @@ No consent field on the guest record. No `List-Unsubscribe` header in
 will import a spreadsheet of a hundred strangers with no provenance at all.
 
 The distinction that matters is between a message the host sends and a message a
-platform sends. When Wanda emails Gloria from her own account, that is
+platform sends. When Renna emails Gloria from her own account, that is
 correspondence, and no regime in the US or EU treats it as anything else. The
 moment `events@` on our domain puts the same words in Gloria's inbox with our
-footer on it, we are a sender, and we have obligations Wanda never had and never
+footer on it, we are a sender, and we have obligations Renna never had and never
 agreed to take on. Under CAN-SPAM, transactional and relationship messages get
 real latitude -- an invitation to an event a person is actually invited to
 plausibly qualifies -- but "plausibly qualifies" is not a thing to build an

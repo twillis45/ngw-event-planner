@@ -25,7 +25,7 @@ Of the 895:
 | Spec | Bucket | New-shell coverage |
 |---|---|---|
 | oneLitButtonOnTheBoard | (c) the shell's action slot counts as the hero | same spec, all states × themes |
-| oneLitButtonOnTheBoard, Wanda "under the pick row" | (a) ?shell=old | theNewShellKeepsEveryFeature: one primary; deciding says so with Undo |
+| oneLitButtonOnTheBoard, Renna "under the pick row" | (a) ?shell=old | theNewShellKeepsEveryFeature: one primary; deciding says so with Undo |
 | oneLitButtonOnTheDay | (c) via goToStage | same spec |
 | aShortLandscapeFitsEveryAsk, answers | (c) the new shell must show no fold; the limit is the screen | same spec |
 | aShortLandscapeFitsEveryAsk, fold handle | (a) ?shell=old | theShellHasFourTabs :40, :47 |

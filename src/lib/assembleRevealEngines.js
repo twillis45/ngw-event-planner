@@ -153,7 +153,7 @@ function deriveDecisionBlockers(event, eventIdentity) {
   }
 
   // RULE: Compound events always surface timing decision
-  // Her own run of show can already answer it (Wanda audit P1-1, 11/22/2026):
+  // Her own run of show can already answer it (Renna audit P1-1, 11/22/2026):
   // the one reader is decisionSettledByData, the rule is in lib/knownFacts.
   // A military retirement asks it only when the official ceremony is part of
   // this party (owner: "Ask once", 11/22/2026).
@@ -295,7 +295,7 @@ function buildBlockerStage(blocker) {
   const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
   const blockerCopy = {
     'ceremony-timing': {
-      // In the event's own words, sentence case (Wanda audit P1-1/P2-7): the
+      // In the event's own words, sentence case (Renna audit P1-1/P2-7): the
       // question IS the ask, and its three picks render under it on the hero.
       title: cap(ceremony),
       what: `When does the ${ceremony} happen? Before, during, or after the celebration?`,
@@ -717,7 +717,7 @@ function deriveTopRisks(event, eventIdentity) {
   if (!eventIdentity) return [];
 
   // RULE: Compound events often have ceremony/celebration confusion
-  // A RISK THAT RE-ASKS WHAT SHE SET (Wanda audit P1-15, 11/22/2026): the
+  // A RISK THAT RE-ASKS WHAT SHE SET (Renna audit P1-15, 11/22/2026): the
   // mitigation asked for a dress code the event already holds. It now names
   // only what is still open, and stands down when nothing is.
   // A trip has no invite to tell anyone which it is: the formal-or-party risk is a gathering's, not a trip's (lib/tripCopy).
