@@ -144,6 +144,41 @@ for (const theme of ['light', 'dark']) {
   });
 }
 
+// Owner, 12/30/2026, "pin it now": with the row up beside the sidebar, the budget key sat under the screen on a sideways iPad and a short desktop.
+// It is pinned to the foot of its plate: whole and uncovered at rest, and everything above it in the page still scrolls clear of it.
+// Uncovered = the element answers at its own middle and near its corners.
+const onTop = (loc) => loc.evaluate((el) => {
+  const r = el.getBoundingClientRect(), dx = Math.min(r.width / 4, r.height / 2), dy = r.height / 4;
+  return [[r.left + r.width / 2, r.top + r.height / 2], [r.left + dx, r.top + dy], [r.right - dx, r.bottom - dy]]
+    .every(([x, y]) => el.contains(document.elementFromPoint(x, y)));
+});
+const clearOnScroll = async (loc, what) => {
+  await loc.evaluate((e) => e.scrollIntoView({ block: 'center' }));
+  await expect.poll(() => onTop(loc), what).toBe(true);
+};
+for (const theme of ['light', 'dark']) {
+  for (const [width, height] of [[1180, 820], [1024, 768], [1366, 768], [1280, 720]]) {
+    for (const [day, now, ev] of [['ordinary day', null, {}], ['by a holiday', '2026-12-30T10:00:00', { date: '2027-01-01' }]]) {
+      test(`rain row up, ${day}: the budget key is pinned whole and the fold stays reachable (${theme} ${width}x${height})`, async ({ page }) => {
+        if (now) await page.clock.setFixedTime(new Date(now));
+        await boot(page, { width, height, theme, ev: EV(ev) });
+        await expect(page.locator('[data-weather-alert]')).toBeVisible();
+        const key = page.locator('[data-budget-plan]:visible').first();
+        await expect(key).toBeInViewport({ ratio: 1 });
+        await expect.poll(() => onTop(key), 'nothing lies on the key').toBe(true);
+        await page.screenshot({ path: `test-results/rain-row/pinned-${day.replace(/ /g, '-')}-${theme}-${width}x${height}.png`, animations: 'disabled' });
+        const why = page.locator('[data-budget-why]:visible').first();
+        await clearOnScroll(why.locator('summary'), '“How we got these” scrolls clear of the key');
+        await why.locator('summary').click();
+        const lines = why.locator('p:visible');
+        expect(await lines.count(), 'premise: the fold has lines').toBeGreaterThan(0);
+        for (let i = 0; i < await lines.count(); i++) await clearOnScroll(lines.nth(i), 'fold line ' + i + ' scrolls clear of the key');
+        await expect(key).toBeInViewport({ ratio: 1 });
+      });
+    }
+  }
+}
+
 // A long plan is shown whole: it wraps, and no word of it is cut or runs off the row (batch 2, 12/29/2026).
 const LONG_PLAN = 'Move food, seating and the cake into the picnic shelter by the lot, run power from the north post, and text guests the new parking note.';
 for (const width of [320, 390, 820, 1440]) {
