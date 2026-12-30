@@ -591,7 +591,7 @@ import { randomId } from '@app/lib/eventIds';
 import { neuOn, planLights, keyWord, wxShort, lateItems, lateWhere, queueLate, queueLateAsks, lateCount, partsStanding, heldToday } from './neuMode.js';
 import { planDoorGroups, planGroups, planLegendEntries, planLegendFull, planLegendWords, PLAN_STATES, PLAN_NEXT_MARK, heroDoorId } from './planDoors.js';
 import { PASS_DOOR, SIDEBAR_DOORS } from './planDoorIds.js';
-import NeuShellRail from './NeuShellRail.jsx';
+import NeuShellRail, { DayRows } from './NeuShellRail.jsx';
 import { NeuDnProgress, NeuDnKicker, NeuDnKeys, NeuDnTiles } from './NeuDeskNext.jsx';
 import { calendarItems, GUEST_BRIEF } from '@app/lib/planCalendar';
 import { useBxWide } from './NeuBxB.jsx';
@@ -6319,7 +6319,7 @@ export default function HostShellV2() {
   const lateRows = useMemo(() => {
     try {
       return lateItems(calendarItems(event).items, localISO(getToday()))
-        .map((i) => ({ id: String(i.id), task: i.label, stepId: String(i.id).startsWith('task-') ? String(i.id).slice(5) : null }));
+        .map((i) => ({ id: String(i.id), task: i.label, stepId: String(i.id).startsWith('task-') ? String(i.id).slice(5) : null, route: i.route || null, date: i.date }));
     } catch (_e) { return []; }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [event, todayKey]);
@@ -13736,6 +13736,20 @@ export default function HostShellV2() {
       return { n: parts.reduce((a, [, n]) => a + n, 0), words: parts.map(([w]) => w).join(', '), pieces: parts.map(([word, count, to]) => ({ word, to, count })) };
     } catch { return null; }
   };
+  // ON THE DAY THE RIGHT COLUMN HOLDS THE DAY (owner 12/30/2026, "Add to right column"): what is late, each by name, and the run after
+  // the now card's cue. A side shell with its column (not a phone turned sideways, where the column steps aside and the run stays in
+  // the middle). Late is the Calendar's rows, else the plan's late asks: the same order the "N late" count reads.
+  const railHoldsDay = neuMode && shellSide && !shortSide && !!dayHero;
+  const dayNextRows = () => dayRunAfter(event, new Date(dayClock)).map((r, i) => ({ key: String(r.id || i), title: r.segment, meta: r.time ? fmt12h(r.time) : '', open: () => setStage('day') }));
+  const dayLateRows = () => {
+    const rows = lateRows.length
+      ? lateRows.map((l) => ({ key: l.id, title: l.task, open: () => {
+        if (l.stepId) { routeSheet({ tab: 'Planning', taskId: l.stepId }); return; }
+        if (!(l.route && routeSheet(l.route))) setSheet({ kind: 'calendar', date: l.date });
+      } }))
+      : queueLateAsks(queue, event).map((a, i) => ({ key: String(a.id || i), title: thenTitle(a), open: () => { if (!(a.route && routeSheet(a.route))) setSheet({ kind: 'tasks' }); } }));
+    return rows.filter((r) => r.title !== (dayHero.cue || {}).segment);
+  };
   // The engine's order after the question's own step. By declared kinds only (cohesion F): the venue by asksForTheVenue, and a step with no
   // route of its own keeps its row, opening its own line on the checklist (actionRoute — never dropped). ONE PLACE TO ANSWER THE VENUE (owner,
   // 11/16/2026): while no venue is set the board already carries the venue box, so a "Name the venue" row would ask twice.
@@ -14844,7 +14858,7 @@ export default function HostShellV2() {
                   screen is the detail, "Then, in order" is the list. */}
               {/* THE CALENDAR BESIDE THE QUESTION (canvas NV1-D / NV1-IL / NV1-IP): on an iPad or a desktop, the third column (below the
                   hero on an iPad held upright) is the Calendar's own rail, so what is due and when costs no click. ?neu=1 only. */}
-              {neuMode && planView === 'next' && (shellSide || (shellTabs && bp !== 'mobile')) && <NeuShellRail event={event} onOpen={(d) => { const day = typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : null; setSheet(day ? { kind: 'calendar', date: day } : { kind: 'calendar' }); if (day) focusLanding(['[data-calendar] [data-cal-picked] button.cal-open']); }} onLate={openLate} lateAlso={queueLate(queue, event)} />}
+              {neuMode && planView === 'next' && (shellSide || (shellTabs && bp !== 'mobile')) && <NeuShellRail event={event} onOpen={(d) => { const day = typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : null; setSheet(day ? { kind: 'calendar', date: day } : { kind: 'calendar' }); if (day) focusLanding(['[data-calendar] [data-cal-picked] button.cal-open']); }} onLate={openLate} lateAlso={queueLate(queue, event)} day={railHoldsDay ? { late: dayLateRows(), next: dayNextRows() } : null} />}
               {/* THE DESKTOP'S NEXT STEP (canvas NV1-D / NV1-IL; NeuDeskNext.jsx): the plan's parts as a bar above the plate, and the tile of
                   what is waiting on others under it. The plan's own ribbon and its who-is-confirmed groups, never a second count. */}
               {dnSpot && (
@@ -14867,23 +14881,10 @@ export default function HostShellV2() {
                 {/* When "Then, in order" is not in the column (styles.css hides this then):
                     on the day, the day's run after the hero's cue (lib/dayOfHero); otherwise
                     an honest line, never a promise (owner, 11/30/2026). */}
-                {(() => {
-                  const run = dayHero ? dayRunAfter(event, new Date(dayClock)) : [];
-                  if (run.length) return (
-                    <div className="shell-pane-run" data-shell-run>
-                      <div className="ef-sect">Then, today</div>
-                      {run.map((r, i) => {
-                        // A cue opens The Day, which holds the run of show while the day is on.
-                        const goes = !!dayHero;
-                        return (
-                          <button key={String(r.id || i)} className="ef-row" onClick={() => setStage('day')}>
-                            <span className="t">{r.segment}</span>
-                            <span className="ef-r">{r.time ? <span className="ef-why">{fmt12h(r.time)}</span> : null}{goes && <Glyph name="chevron" size={12} className="ef-g" />}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  );
+                {!railHoldsDay && (() => {
+                  const run = dayHero ? dayNextRows() : [];
+                  // A cue opens The Day, which holds the run of show while the day is on.
+                  if (run.length) return <DayRows label="Then, today" rows={run} data-shell-run />;
                   return <p className="shell-pane-empty" data-shell-empty>{dayHero ? 'Nothing else on today’s schedule.' : (partsLate > 0 ? idleLateLine() : 'Nothing else is waiting.')}</p>;
                 })()}
               </>)}

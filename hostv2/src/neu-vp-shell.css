@@ -122,6 +122,8 @@
 
 /* ── THE CALENDAR RAIL COLUMN (NeuShellRail.jsx) ───────────────────────────── */
 [data-neu] .neu-vp-rail{ min-width:0; align-self:start; }
+/* on the event day the column holds today's run, then Late */
+[data-neu] .neu-vp-rail .shell-pane-run + .shell-pane-run{ margin-top:var(--neu-sp-gapWide); }
 [data-neu] .neu-vp-rail-head{ display:flex; align-items:center; justify-content:space-between; min-height:var(--neu-sz-tap); margin-bottom:var(--neu-sp-gap); }
 [data-neu] .neu-vp-rail-t{ margin:0; font-size:var(--neu-ty-body); font-weight:650; color:var(--neu-c-ink); }
 [data-neu] .neu-vp-rail-add{
