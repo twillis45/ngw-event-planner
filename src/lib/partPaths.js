@@ -6,7 +6,8 @@
 // now. Every value is read from the lib the old sheet already reads, so the
 // page and the sheet never disagree (UX_11 rule 12).
 import { moneyFigures, moneyText } from './moneyFigures';
-import { foodApproach, whoCooksCallId, openFoodChoices, dietaryNoted, allergiesNoted, isDietaryChoice, getPlaybook, playbookFoodPlan } from './playbooks';
+import { unpricedText } from './shoppingSpent';
+import { foodApproach, whoCooksCallId, openFoodChoices, dietaryNoted, allergiesNoted, isDietaryChoice, menuCallsIn, getPlaybook, playbookFoodPlan } from './playbooks';
 import { boardDecisionND } from './decisionND';
 import { decisionIdentityFor } from './selectedAction';
 import { actionRoute } from './taskRoute';
@@ -19,12 +20,13 @@ import { derivePlaceIntelligence } from './placeIntelligence';
 import { isVendorBooked, isVendorConfirmed, hiredVendors, vendorCounts, vendorDepositOwed, isVendorNamed } from './workstreams';
 import { coiNextAction, coiHoldsStep } from './vendorIntelligence';
 import { SURFACES } from './surfaceRegistry';
-import { buildVendorPlan } from './vendorPlan';
+import { buildVendorPlan, vendorFitsRole } from './vendorPlan';
 import { budgetFor } from './budgetFor';
 import { formatCurrency, formatMoney } from './currency';
 import { partQuestions, partPath, answerLabel } from './partPath';
 import { groupBStepFor } from './partPathsB';
 import { tripWord, tripKind } from './tripCopy';
+import { isTripEvent } from './venueFor';
 import { stayTypeOf } from './stayTypes';
 import { STAY_ASK_PREFIX } from './playbooks/stayFood';
 import { groceriesAsked } from './tripFood';
@@ -113,7 +115,7 @@ export function foodPathState(ev, plan, { noKitchen = false } = {}) {
   const approachCall = approachId ? ((plan && plan.choices) || []).find((c) => c && c.id === approachId) || null : null;
   const approach = safe(() => foodApproach(ev), {});
   const open = safe(() => openFoodChoices(ev, plan || null), []) || [];
-  const menuOpen = open.filter((c) => c && c.id !== approachId && !safe(() => isDietaryChoice(c), false)).map((c) => c.id);
+  const menuOpen = menuCallsIn(open, approachId).map((c) => c.id);
   const counts = safe(() => dietCountsFor(ev), {});
   const dietLine = Object.keys(counts).map((k) => [k, Number(counts[k]) || 0]).filter(([, n]) => n > 0)
     .slice(0, 2).map(([k, n]) => n + ' ' + String(k).toLowerCase()).join(' · ');
@@ -205,11 +207,27 @@ export const VENUE_PART = {
   },
 };
 
+/**
+ * What another page's "The place" row says: never a count the venue page it opens does not list (preview walk, 12/29/2026).
+ * That page asks "Where is it?" first, then the address, and shows its checks only after both; a home's space step asks without a list.
+ */
+export function placeRowValue(s) {
+  const vf = s.vf || {};
+  const trip = !!s.trip;
+  if (s.qs.length || (!vf.display && !s.parked)) return trip ? 'Where are you staying?' : 'Where is it?';
+  if (!vf.display) return 'Parked';
+  if (vf.needsCityForWeather) return 'Add the town';
+  if (!vf.findable) return 'Add the address';
+  if (!s.place.missing) return 'All set';
+  return vf.isHome && !trip ? 'To check' : s.place.missing + ' to check';
+}
+
 export function venuePathState(ev) {
   const vf = venueFor(ev);
   const pi = safe(() => derivePlaceIntelligence(ev), { status: 'attention', missingItems: [] });
   return {
     qs: partQuestions(VENUE_PART, ev),
+    trip: isTripEvent(ev),
     vf,
     parked: venueParked(ev),
     booked: venueBooked(ev),
@@ -237,9 +255,9 @@ export const MONEY_PART = {
     { k: 'cost', label: 'What it should cost', when: (s) => s.expected > 0, done: (s) => s.isSet && s.expected > 0 && s.expected <= s.budget, now: (s) => s.isSet && s.expected > s.budget,
       value: (s) => moneyText(s.mf, 'expected'),
       sub: (s) => (!s.isSet ? '' : moneyText(s.mf, 'headroom') + (s.expected <= s.budget ? ' left in your budget' : ' over your budget')) },
-    // An estimate says it is one, and where it came from (owner, 12/2/2026).
-    { k: 'spent', label: 'What’s spent', done: (s) => s.spent > 0, value: (s) => (s.spent > 0 ? moneyText(s.mf, 'spent') + ' so far' : 'Nothing yet'),
-      sub: (s) => spentEstimateNote(s) },
+    // What is ticked with no price says so (owner ruling 1, 12/16/2026).
+    { k: 'spent', label: 'What’s spent', done: (s) => s.spent > 0, value: (s) => (s.spent > 0 ? moneyText(s.mf, 'spent') + ' so far' : unpricedText(s.unpricedItems) || 'Nothing yet'),
+      sub: (s) => unpricedNote(s) },
     { k: 'owed', label: (s) => (s.trip ? tripWord({ type: s.trip }, 'owed') : 'Owed to vendors'), when: (s) => s.committed > 0 || s.owed > 0, done: (s) => s.committed > 0 && s.owed <= 0, now: (s) => s.owed > 0,
       value: (s) => (s.owed > 0 ? formatMoney(s.owed) : s.committed > 0 ? 'Nothing owed' : 'Nothing booked yet'),
       sub: (s) => (s.owed > 0 ? 'Deposits and balances' : '') },
@@ -254,14 +272,14 @@ export const MONEY_PART = {
 };
 
 /**
- * How much of spent is still an estimate, said plainly: "est., from your
- * shopping list" when all of it is, "$80 of it est., from your shopping list"
- * when part is. '' when every dollar is the host's own figure.
+ * The line under What’s spent while something is ticked with no price: "3 prices
+ * to add · about $51", or "about $46" when the value already says how many
+ * (nothing priced). '' when every ticked thing has a price.
  */
-export function spentEstimateNote(s) {
-  const est = Number(s && s.spentEstimated) || 0;
-  if (!(est > 0) || !(s.spent > 0)) return '';
-  return est >= s.spent ? 'est., from your shopping list' : money(est) + ' of it est., from your shopping list';
+export function unpricedNote(s) {
+  if (!s || !(s.unpricedItems > 0)) return '';
+  const about = 'about ' + formatMoney(s.unpricedPlanned, { estimate: true });
+  return s.spent > 0 ? unpricedText(s.unpricedItems) + ' · ' + about : about;
 }
 
 /** `spend` is hostSpending(ev, …), the shell's memo: the sheet's own numbers. */
@@ -270,7 +288,7 @@ export function moneyPathState(ev, spend) {
   const sp = spend || {};
   // The one money model (budget audit class E, 12/5/2026), each figure printed
   // by its kind, so the steps print what the sheet and its bar print.
-  const mf = moneyFigures({ planned: b.total, expected: sp.expected, committed: sp.committed, spent: sp.spent });
+  const mf = moneyFigures({ planned: b.total, expected: sp.expected, committed: sp.committed, spent: sp.spent, booked: sp.booked, notBooked: sp.notBooked });
   return {
     trip: tripKind(ev) ? String((ev && ev.type) || '') : null,
     qs: partQuestions(MONEY_PART, ev),
@@ -278,8 +296,11 @@ export function moneyPathState(ev, spend) {
     budget: mf.planned,
     expected: mf.expected,
     spent: mf.spent,
-    spentEstimated: Number(sp.spentEstimated) || 0,
+    unpricedItems: Number(sp.unpricedItems) || 0,
+    unpricedPlanned: Number(sp.unpricedPlanned) || 0,
     committed: mf.committed,
+    booked: mf.booked,
+    notBooked: mf.notBooked,
     owed: Number(sp.vendorOwed) || 0,
     mf,
   };
@@ -352,16 +373,24 @@ export function vendorsPathState(ev) {
     const flags = (ev && ev.vendorDiy) || {};
     const plan = buildVendorPlan(ev);
     const rows = plan && plan.relevant ? plan.categories.filter(Boolean) : [];
-    const diy = rows.filter((r) => flags[r.category] && !r.vendorId).map((r) => r.category);
-    return { roles: rows.length, hired: rows.filter((r) => r.vendorId).length, diy };
-  }, { roles: 0, hired: 0, diy: [] });
+    // HIRED means booked (isVendorBooked) and named; a named vendor still deciding is one she is considering, and an
+    // unnamed slot is an open role (12/29/2026: "1 hired · 1 of 4 covered" over one unnamed, deciding slot).
+    const roleRows = rows.map((r) => {
+      const fits = all.filter((v) => v.id === r.vendorId || vendorFitsRole(v.category, r.category)).filter(isVendorNamed);
+      const booked = fits.find(isVendorBooked) || null;
+      const on = booked || fits[0] || null;
+      return { category: r.category, vendorId: on ? on.id : r.vendorId || null, hired: !!booked, named: !!on, diy: !on && !!flags[r.category] };
+    });
+    return { roles: rows.length, rows: roleRows, hired: roleRows.filter((r) => r.hired).length,
+      considering: roleRows.filter((r) => r.named && !r.hired).length, diy: roleRows.filter((r) => r.diy).map((r) => r.category) };
+  }, { roles: 0, rows: [], hired: 0, considering: 0, diy: [] });
   const diyRoles = cover.diy;
   return {
     trip: tripKind(ev) ? String((ev && ev.type) || '') : null,
     qs: [],
     toBook,
     diyRoles,
-    roleCover: { roles: cover.roles, hired: cover.hired, diy: cover.diy.length, covered: cover.hired + cover.diy.length },
+    roleCover: { roles: cover.roles, rows: cover.rows, hired: cover.hired, considering: cover.considering, diy: cover.diy.length, covered: cover.hired + cover.diy.length },
     total: c.total,
     booked: c.booked,
     confirmed: c.confirmed,

@@ -32,7 +32,7 @@
 
 /* ── Calls: the card ── */
 [data-neu] .neu-calls-card, [data-neu] .neu-calls-done{ display:flex; flex-direction:column; gap:var(--sp-3); padding:20px 16px 18px; border-radius:var(--neu-r-card); background:var(--neu-c-page); box-shadow:var(--neu-raise); color:var(--neu-c-ink); }
-[data-neu] .neu-calls-q{ margin:0; font-size:var(--neu-ty-heroPhone); line-height:1.1; font-weight:800; letter-spacing:-.02em; color:var(--neu-c-ink); overflow-wrap:anywhere; }
+[data-neu] .neu-calls-q{ margin:0; font-size:var(--neu-ty-heroPhone); line-height:1.1; font-weight:800; letter-spacing:-.02em; color:var(--neu-c-ink); overflow-wrap:normal; word-break:normal; hyphens:manual; }
 [data-neu] .neu-calls-answers{ display:flex; flex-direction:column; gap:12px; margin-top:4px; }
 [data-neu][data-neu] .neu-calls-ans{ display:flex; align-items:center; justify-content:flex-start; gap:14px; width:100%; min-height:56px; padding:10px 16px; border-radius:var(--neu-r-row); background:var(--neu-c-page); color:var(--neu-c-ink); text-align:left; font-weight:500; }
 [data-neu] .neu-calls-ans .neu-light{ flex:none; }

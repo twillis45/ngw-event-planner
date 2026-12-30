@@ -16,6 +16,7 @@
 // Nothing here reads a title, a label or a CTA. Guard:
 // src/lib/__tests__/everyStepDeclaresItsTarget.test.js.
 
+import { vendorBalance } from './vendorMoney';
 import { stepTargetKey, targetFor } from './stepTarget';
 import { GUEST_COUNT_DECISION } from './playbooks';
 import { decisionIdentityFor } from './selectedAction';
@@ -83,5 +84,5 @@ export function isBalanceDueAction(a, event) {
   const r = a && a.route;
   if (!r || r.vendorSection !== 'payment' || !r.vendorId) return false;
   const v = ((event && event.vendors) || []).find((x) => x && x.id === r.vendorId);
-  return !!(v && v.payDueDate && !v.balancePaid && (Number(v.cost) || 0) > 0);
+  return !!(v && v.payDueDate && vendorBalance(v) > 0);
 }

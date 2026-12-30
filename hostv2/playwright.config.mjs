@@ -26,8 +26,13 @@ const PASSSIGNIN_PORT = Number(process.env.PW_PASSSIGNIN_PORT || 5288);
 // Specs whose every test calls setViewportSize (or a boot() helper that does).
 // See the note above `projects` for why this is per-test, not per-file.
 const SELF_PINNED = [
+  // Its own viewport, 390x844 (only a price the host paid counts as spent: the words on the shopping list and Your money; owner 12/16/2026).
+  '**/onlyAPaidPriceIsSpent.spec.mjs',
+  // Its own viewports, 390x844 to 2560x1440 (the opened line at the store; owner 12/29/2026, the eggs panel and "Swipe on panel too").
+  '**/theEggsPanel.spec.mjs',
   // Its own viewports, 390x844 and 1194x834 (the food total is the shopping list; owner 12/29/2026 "Yes mock up").
   '**/theFoodTotalIsTheList.spec.mjs',
+  '**/everyLateRowCanBeFinished.spec.mjs', // its own viewports, 390x844 and 1440x900 ("1 late" can be finished; owner 12/29/2026)
   '**/aCommaPriceIsRefused.spec.mjs', // its own viewports, 390x844 and 1194x834 (one money reader; 12/29/2026)
   '**/aTickIsRoundWithNoBox.spec.mjs', // its own viewports, 390x844 and 1194x834 (a tick is not a chosen key; 12/29/2026)
   '**/aRowOfKeysKeepsItsMarksLevel.spec.mjs', // its own viewports, 188 to 3440 (keys in a row keep their marks level; 12/28/2026)
@@ -45,8 +50,14 @@ const SELF_PINNED = [
   'everyLightKeepsItsTone.spec.mjs',   // opens at its own viewport (dotDomeFixture)
   // Its own viewports, 667x375 to 932x430, dark and light (a sideways phone shows whole things; 12/26/2026).
   '**/sidewaysShowsWholeThings.spec.mjs',
+  // Its own viewports, 1280x720 to 3440x1440, dark (on a desktop a panel holds its own parts; desktop walk 12/29/2026).
+  '**/aDesktopPanelHoldsItsParts.spec.mjs',
   // Its own viewports, 1024x768 to 1440x900, dark and light (Your plan beside the sidebar is a compact grid; owner 12/26/2026).
   '**/yourPlanCompactGrid.spec.mjs',
+  // Its own viewports, 1024x690 to 1280x720, light and dark (a sideways iPad inside a browser window shows whole keys and words; owner 12/29/2026).
+  '**/anIpadInABrowserShowsWholeThings.spec.mjs',
+  // Its own viewports, 667x375 to 1024x768 (Next step's keys end inside the middle panel).
+  '**/theNextStepKeysStayInTheirPanel.spec.mjs',
   // Its own viewport, 390x844 (a guest's bracketed words stay whole and only an allergy is called one; owner's iPad 12/26/2026).
   '**/aBracketStaysWhole.spec.mjs',
   // Its own viewports, 1180x820, 1210x834 and 1366x1024, clear of the iPad's status bar (a part page's progress line, name and menu stand clear; one rule in the sidebar; owner's iPad photos 12/26/2026).

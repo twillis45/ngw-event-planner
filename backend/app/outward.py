@@ -480,11 +480,24 @@ DIET_TAGS = (
 )
 ALLERGY_TAGS = ("Nut allergy", "Shellfish", "Egg allergy", "Soy allergy", "Fish allergy",
                 "Sesame allergy", "Milk allergy", "Gluten-free")
+# THE CELIAC WORD, once: every server reader that asks "does this say celiac?" reads these.
+# TWIN OF src/lib/dietOptions.js CELIAC_WORDS.
+CELIAC_WORDS = ("celiac", "coeliac")
+_CELIAC_PATTERN = "|".join(CELIAC_WORDS)
+_CELIAC_ALONE = re.compile(rf"\s*({_CELIAC_PATTERN})\s*", re.I)
+_CELIAC_WITHIN = re.compile(rf"\b({_CELIAC_PATTERN})\b", re.I)
+
+
+def is_celiac_word(text):
+    """The whole text is the word (a count the host named "Celiac")."""
+    return bool(_CELIAC_ALONE.fullmatch(str(text)))
+
+
 ANSWER_TAGS = {
     "peanut": "Nut allergy", "peanuts": "Nut allergy", "tree nuts": "Nut allergy", "tree nut": "Nut allergy",
     "milk": "Milk allergy", "milk allergy": "Milk allergy", "wheat / gluten": "Gluten-free", "wheat": "Gluten-free",
     "gluten": "Gluten-free", "no alcohol": "Alcohol-free",
-    "celiac": "Gluten-free", "coeliac": "Gluten-free", "celiac disease": "Gluten-free",
+    **dict.fromkeys(CELIAC_WORDS, "Gluten-free"), f"{CELIAC_WORDS[0]} disease": "Gluten-free",
 }
 # A phrase names an allergen inside other words; word boundaries, so "nutmeg"
 # and "fishing trip" name nothing. Same patterns, same order as the app (re.A:
@@ -493,7 +506,7 @@ PHRASE_TAGS = tuple((tag, re.compile(rx, re.I | re.A)) for tag, rx in (
     ("Nut allergy", r"\b(peanuts?|tree ?nuts?|nuts?|almonds?|cashews?|walnuts?|pecans?|pistachios?|hazelnuts?)\b"),
     ("Shellfish", r"\b(shell[- ]?fish|shrimps?|crabs?|lobsters?|clams?|oysters?|mussels?|scallops?|prawns?)\b"),
     ("Fish allergy", r"(?<!shell[- ])\bfish\b"),
-    ("Gluten-free", r"\b(gluten|celiac|coeliac|wheat)\b"),
+    ("Gluten-free", rf"\b(gluten|{_CELIAC_PATTERN}|wheat)\b"),
     ("Milk allergy", r"\b(milk|milk allergy|dairy allergy|allergic to (milk|dairy))\b"),
     ("Dairy-free", r"\b(dairy|lactose)\b"),
     ("Egg allergy", r"\beggs?\b"),
@@ -738,7 +751,7 @@ def _other_allergies(note, structured, allergens) -> set:
     joined = _norm_reply(", ".join(every))
     gluten = bool(re.search(r"\b(gluten|wheat)\b(?![- ]?free)", joined, re.I) and _says_allergy(joined)) or any(
         re.search(r"\b(gluten|wheat)\b", p, re.I) and _says_allergy(p) for p in re.split(r"[,;\n]", joined))
-    if (re.search(r"\b(celiac|coeliac)\b", " ".join(every), re.I) or gluten
+    if (_CELIAC_WITHIN.search(" ".join(every)) or gluten
             or any("Gluten-free" in _tags_of_list(p) for p in allergens)):
         out.add(_CELIAC_KEY)
     out.discard(None)
@@ -767,7 +780,7 @@ def host_food_notes(ev: dict) -> list:
     for k, v in host.items():
         w = _norm_full(k)
         if (k in DIET_TAGS or not _num(v) > 0 or (_ALLERGY_WORDS.search(w) and not _is_denial(w))
-                or _names_allergy(w) or re.fullmatch(r"celiac|coeliac", w)):
+                or _names_allergy(w) or is_celiac_word(w)):
             continue
         if _dairy_ctx(k) or _reply_allergy_key(k) is not None:
             out.append((k, v))

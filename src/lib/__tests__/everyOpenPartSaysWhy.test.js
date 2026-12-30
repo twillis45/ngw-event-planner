@@ -15,7 +15,7 @@
 import { deriveEventPhaseProgress } from '../phaseProgress';
 import { planPartsProgress } from '../planProgress';
 import { planRibbon } from '../eventOrientation';
-import { ALL_PLAYBOOKS, playbookFoodPlan, menuChoicesTally, openFoodChoices } from '../playbooks';
+import { ALL_PLAYBOOKS, playbookFoodPlan, openFoodChoices, menuCallsIn, foodApproach } from '../playbooks';
 import { linesLeftToBuy } from '../itemCounts';
 import { isVendorSettled } from '../workstreams';
 import { suggestedBudget } from '../budgetChoices';
@@ -47,9 +47,11 @@ const numbersIn = (s) => (String(s).match(/\d[\d,]*/g) || []).map((n) => Number(
 const factFor = (ev, item) => {
   const plan = playbookFoodPlan(ev);
   switch (item.id) {
+    // The menu step's own count (menuCallsIn: not the approach, not diets or allergies); with none open and diets
+    // answered, the calls that are (12/29/2026: the reason said 5 over a menu step reading 3).
     case 'food': {
-      const t = menuChoicesTally(ev, plan, NOW);
-      return [(t ? t.open : openFoodChoices(ev, plan)).length];
+      const open = openFoodChoices(ev, plan);
+      return [menuCallsIn(open, (foodApproach(ev) || {}).decisionId || null).length || open.length];
     }
     case 'shopping': return [linesLeftToBuy(plan, ev).length];
     // The verdict's own amount, as its ask states it; unset, the figure the

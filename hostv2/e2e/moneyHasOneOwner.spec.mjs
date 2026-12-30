@@ -11,13 +11,13 @@ const seed = {
 const usd = (n) => '$' + n.toLocaleString('en-US', { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 });
 const c2 = (n) => Math.round(n * 100) / 100;
 const fig = (t, re) => { const m = t.match(re); return m ? Number(m[1].replace(/,/g, '')) : 0; };
-// The sheet's one sentence: "$E expected: $S spent, $B booked and $T still estimated."
+// The sheet's one sentence: "$E expected: $S paid, $B booked but not paid and $T still estimated."
 const sentence = async (page) => {
   const t = (await page.locator('.sheet').last().innerText()).replace(/\s+/g, ' ');
   const m = t.match(/\$[\d,]+(?:\.\d\d)? expected: (?:[^.]|\.\d)*\./);
   expect(m, 'premise: the sheet says what the plan is expected to cost, in parts').not.toBeNull();
   const s = m[0];
-  return { text: s, expected: fig(s, /^\$([\d,.]+) expected/), spent: fig(s, /\$([\d,.]+) spent/), booked: fig(s, /\$([\d,.]+) booked/), estimated: fig(s, /\$([\d,.]+) still estimated/) };
+  return { text: s, expected: fig(s, /^\$([\d,.]+) expected/), spent: fig(s, /\$([\d,.]+) paid/), booked: fig(s, /\$([\d,.]+) booked but not paid/), notBooked: fig(s, /\$([\d,.]+) not booked yet/) || 0, estimated: fig(s, /\$([\d,.]+) still estimated/) };
 };
 // The seed's committed money: the caterer's contract (its deposit paid) and the
 // flowers already bought. The food line's own "actual" is a conflicting record,
@@ -46,7 +46,7 @@ test('money shows owned commitments, separate expectations, and conflicting reco
   const sheet = page.locator('.sheet').last();
   // Spent and booked, no "spoken for" (budget audit, 12/5/2026): what is
   // committed is the deposit and the flowers spent, the caterer's balance booked.
-  await expect(sheet).toContainText(`${usd(SEED_SPENT)} spent, ${usd(SEED_BOOKED)} booked`);
+  await expect(sheet).toContainText(`${usd(SEED_SPENT)} paid, ${usd(SEED_BOOKED)} booked but not paid`);
   await expect(sheet).toContainText('Expected costs');
   // Audit #51 (rule 4): her budget line, not "budget entry"; the figures are unchanged.
   await expect(sheet).toContainText('Food: your budget line $3,000; vendor payments $500');
@@ -83,7 +83,7 @@ test('a manual payment changes spent, persists, and has Undo', async ({ page }) 
   await openMoneySheet(page);
   // The record keeps its cents (storage above), and so does the summary (the
   // 11/05 ruling): the seed's spent plus the $25.50 she recorded.
-  await expect(sheet).toContainText(`${usd(c2(SEED_SPENT + 25.5))} spent`);
+  await expect(sheet).toContainText(`${usd(c2(SEED_SPENT + 25.5))} paid`);
 });
 
 
@@ -109,7 +109,7 @@ test('the audited default sample keeps its contract total when the caterer is pa
   expect(before.booked, `premise: the caterer has a balance booked (${before.text})`).toBeGreaterThan(0);
   // Paid and booked keep their cents; the estimate and the total it sits in are
   // whole dollars (owner ruling, 12/5/2026), so they may part by 50¢ each.
-  expect(Math.abs(c2(before.spent + before.booked + before.estimated - before.expected)), `the parts add up (${before.text})`).toBeLessThanOrEqual(before.estimated > 0 ? 1 : 0);
+  expect(Math.abs(c2(before.spent + before.booked + before.notBooked + before.estimated - before.expected)), `the parts add up (${before.text})`).toBeLessThanOrEqual(before.estimated > 0 ? 1 : 0);
   await page.screenshot({ path: testInfo.outputPath('sample-before-payment.png'), fullPage: true });
   await page.getByRole('button', { name: 'Review vendor payments' }).click();
   // It opens People you're hiring, whose cards are one tap down on the part
@@ -126,7 +126,7 @@ test('the audited default sample keeps its contract total when the caterer is pa
   await expect(page.getByText('Hearthstone Catering Co. marked paid in full').and(page.locator(':not(.neu-ax-live)'))).toBeVisible();
   await openMoneySheet(page);
   const after = await sentence(page);
-  expect(Math.abs(c2(after.spent + after.booked + after.estimated - after.expected)), `the parts add up (${after.text})`).toBeLessThanOrEqual(after.estimated > 0 ? 1 : 0);
+  expect(Math.abs(c2(after.spent + after.booked + after.notBooked + after.estimated - after.expected)), `the parts add up (${after.text})`).toBeLessThanOrEqual(after.estimated > 0 ? 1 : 0);
   expect(after.expected, 'paying does not change what the plan is expected to cost').toBe(before.expected);
   expect(c2(after.spent + after.booked), 'the contract total is kept').toBe(c2(before.spent + before.booked));
   expect(after.spent, 'the caterer’s balance is now spent').toBeGreaterThan(before.spent);
@@ -160,7 +160,7 @@ test('a fresh event can record its first expense', async ({ page }, testInfo) =>
   await sheet.getByRole('button', { name: 'Record payment' }).click();
   await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'))[0].budget[0].actual)).toBe(12.5);
   // Kept to the cent in storage and in the summary (the 11/05 ruling).
-  await expect(sheet).toContainText(`${usd(12.5)} spent`);
+  await expect(sheet).toContainText(`${usd(12.5)} paid`);
 });
 
 // Gold run (11/5/2026): $9,999,999 was recorded silently. A payment larger than

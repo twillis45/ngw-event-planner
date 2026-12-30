@@ -8,7 +8,7 @@ import { lockedHeadcount } from './guestCountFor';
 // Live binding, read only at call time: playbooks imports this module too.
 import { openFoodChoices, isDietaryChoice, playbookFoodPlan, hostBuysLine, dietaryNoted, allergiesNoted, stepCallsAnswered, stepBooks, getPlaybook, isAllergyDecision } from './playbooks';
 import { buildTravelPlan } from './travelPlan';
-import { sendStateFor } from './sendLedger';
+import { sendStateFor, wentOut } from './sendLedger';
 import { datePollSettled } from './datePoll';
 import { spanNights } from './dates';
 import { giftCashLogged, giftsByMailLogged } from './giftLog';
@@ -129,10 +129,7 @@ export const STEP_FACTS = Object.freeze({
   // A saved album link, the full-link test the invite applies.
   'album-link': (e) => /^https?:\/\//i.test(String(e.albumUrl || '').trim()),
   // The trip details went out (the send ledger; a copy or a failed email is not a send).
-  'trip-details-sent': (e) => {
-    const r = sendStateFor(e.sendLedger, TRIP_DETAILS_DRAFT);
-    return !!r && r.channel !== 'copy' && (r.status === 'handed_off' || r.status === 'accepted');
-  },
+  'trip-details-sent': (e) => wentOut(sendStateFor(e.sendLedger, TRIP_DETAILS_DRAFT)),
   // The poll is settled, or she gave a real range and never started one.
   'dates-polled': (e) => {
     if (datePollSettled(e)) return true;

@@ -209,7 +209,7 @@ for (const state of STATES) {
       // A bounded wait, and deliberately NOT an assertion: if the ask genuinely
       // never appears, the walk below still finds zero and the real finding
       // still fires with the state named. This only removes the timing from it.
-      await page.locator('.decopt:visible, .cta.stay:visible').first()
+      await page.locator('button.decopt:visible, [data-pick-go]:visible, .cta.stay:visible').first()
         .waitFor({ state: 'visible', timeout: 8000 }).catch(() => {});
 
       let steps = 0;
@@ -232,7 +232,7 @@ for (const state of STATES) {
           // On the new shell (the default since 12/1/2026) the hero draws its
           // one button into the shell's action slot, [data-shell-cta], beside
           // the question: the same act (oneLitButtonOnTheBoard).
-          '.decopt:visible:not(:has-text("chosen")), .cta.stay:visible, .hero-card .cta:visible, [data-shell-cta] .cta:visible',
+          'button.decopt:visible:not(:has-text("chosen")), [data-pick-go]:visible, .cta.stay:visible, .hero-card .cta:visible, [data-shell-cta] .cta:visible',
         ).first();
         if (await control.count() === 0) break;
         const inOverlay = await control.evaluate(el => !!el.closest('.sheet, .wxpill')).catch(() => true);

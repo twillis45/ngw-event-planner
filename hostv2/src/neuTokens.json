@@ -232,8 +232,8 @@
     "dnHint": 11.5
   },
   "layer": {
-    "$comment": "Stacking order, one source (12/23/2026: Search painted under the key tiles it pins below). Read by theme.js into --neu-z-<key>. railPin: the rail's pinned Search and foot, above the key rows that scroll under them. plateRow: a row laid on a plate from outside it (Next step parts bar), above the plate. paneBar / paneScrim / paneDrawer: the upright pane shell's top bar over a full page, the dim behind the drawer, and the drawer over it.",
-    "railPin": 1,
+    "$comment": "Stacking order, one source (12/23/2026: Search painted under the key tiles it pins below). Read by theme.js into --neu-z-<key>. railPin: the rail's pinned Search and foot, above the key rows that scroll under them. plateRow: a row laid on a plate from outside it (Next step parts bar), above the plate. paneBar / paneScrim / paneDrawer: the upright pane shell's top bar over a full page, the dim behind the drawer, and the drawer over it. sheetHead: an opened item's head over its own scroll.",
+    "railPin": 1, "sheetHead": 1,
     "dockFade": 29, "plateRow": 1,
     "paneBar": 56, "paneScrim": 58, "paneDrawer": 59,
     "splash": 100
@@ -324,6 +324,7 @@
     "tokenSm": 34,
     "tokenBadge": 20,
     "rowToken": 40,
+    "jobLines": "2",
     "ringLine": 1.5,
     "caret": 6,
     "caretEdge": 14,

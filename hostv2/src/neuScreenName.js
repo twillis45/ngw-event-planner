@@ -6,6 +6,7 @@
              card, named outright: the parts bar lies over its top, so the search passed it by and printed the name over the Calendar column (12/26/2026);
      a screen that is one sheet (Split the costs, Share with family, Co-hosts, Ask, Feeling stuck?, You & settings) already names itself in
      its #sheet-title, which wears the same style from CSS, so nothing is added there.
+   Your plan is the exception (owner 12/28/2026): its own title stays, at the top of its column of keys, and no plate is named.
    Off the rail stage (the phone, the tall iPad) nothing is added and anything added is removed: those screens keep their Back and title. */
 const STAGE = '.stagewrap[data-neu][data-shell="side"][data-rail="1"]';
 const MARK = 'data-screen-name';
@@ -170,9 +171,11 @@ const run = () => {
   if (stage && rail && shown(rail) && !sheetOwn && stage.querySelector('.gk-sheet')) return;
   clearLineEnd();
   if (!stage || !rail || !shown(rail) || sheetOwn) { olds.forEach((o) => o.remove()); document.querySelectorAll('[data-sn-host]').forEach(clearHost); last = null; if (stage) seatDots(stage, null); return; }
-  const name = nameOf(stage);
   // a part page is up: The Day's and Next step's own plates behind it are not the screen, though they still measure as shown (names went to them; 12/26/2026)
   const covered = !!stage.querySelector('.gk');
+  // Your plan titles itself at the top of its column of keys, so no plate is named for it (owner 12/28/2026)
+  const own = !covered && [...stage.querySelectorAll('.board[data-shell-view="plan"] .yp-title')].some(shown);
+  const name = own ? '' : nameOf(stage);
   // a part page she has scrolled keeps the plate it has: its top is off screen, not covered, and the hit test would hand the name to a lower plate
   const held = [...stage.querySelectorAll('.gk-part [data-sn-host]')].find((e) => { for (let p = e; p && p !== stage; p = p.parentElement) if (p.scrollTop > 0) return e.getClientRects().length > 0; return false; });
   const plate = name ? (held || stage.querySelector('.gk[data-guests-kit] .view[data-view="updates"]') || [...stage.querySelectorAll('section[data-neu-day-preview] > .neu-day-plate')].find((e) => !covered && shown(e)) || [...stage.querySelectorAll('.board[data-shell-view="next"] > .hero > .escreen')].find((e) => !covered && shown(e)) || firstPlate(stage)) : null;

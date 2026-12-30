@@ -1,5 +1,5 @@
 // "Build shopping" (owner, 12/28/2026; owner/SHOP-proposed.png): a Paid box on every row she buys, the estimate under it; an amount
-// there is the same paid edit as the opened item; no row moves while she types; the price button says "Check a store near you" and
+// there is the same paid edit as the opened item; no row moves while she types; the price button says "See prices at a store near you" and
 // opens today's store picker. Its own viewports, 360 to 1440, dark and light.
 import { test, expect, settled, openSectionByName, quietDateIn } from './fixtures.mjs';
 
@@ -59,11 +59,11 @@ for (const vp of [[360, 740], [390, 844], [820, 1180], [1180, 820], [1440, 900]]
   }
 }
 
-test('the price button says Check a store near you and opens the store picker', async ({ page }) => {
+test('the price button says See prices at a store near you and opens the store picker', async ({ page }) => {
   const list = await boot(page, [360, 740], 'light');
   const btn = list.locator('[data-price-change]');
-  await expect(btn).toContainText('Check a store near you');
-  await expect(btn).toContainText('Kroger, Harris Teeter and more. Now showing typical prices.');
+  await expect(btn).toContainText('See prices at a store near you');
+  await expect(btn).toContainText('Kroger, Harris Teeter and more. We show the product and price we find for each item.');
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/button-360.png` });
   await btn.click();
   await expect(page.locator('.sheet[role="dialog"]').last()).toContainText('A store near you');

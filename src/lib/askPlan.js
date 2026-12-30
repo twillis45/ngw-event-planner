@@ -10,7 +10,7 @@ import { parseSmartEventText } from './smartParseEvent';
 //
 // answerPlanQuestion(question, ctx) → { answer, basis:[string], matched, route? }
 //   ctx (all optional; a term is only used when its data is present):
-//     money      { planned, committed, spent, spentEstimated }  (lib/hostSpending)
+//     money      { planned, committed, spent, expectedEstimated, unpricedItems, unpricedPlanned }  (lib/hostSpending)
 //     foodPlan   { foodLow, foodHigh, perHeadLow, perHeadHigh, guests, perHeadGuests }  (playbookFoodPlan)
 //     guests     number  (resolved head count)
 //     guestBand  string  ("likely 56–81 on the day")
@@ -20,7 +20,15 @@ import { parseSmartEventText } from './smartParseEvent';
 //
 // The caller passes a route the UI can deep-link to for each answer type.
 
+import { unpricedText } from './shoppingSpent';
+import { MONEY_LABELS } from './moneyFigures';
 const money$ = (n) => '$' + Math.round(Number(n) || 0).toLocaleString('en-US');
+// How much of the plan's figure is still our guess, and apart from it how many ticked things have no price she paid
+// (owner ruling 1, 12/16/2026; words 12/29/2026).
+const moneyNotes = (money) => [
+  Number(money.expectedEstimated) > 0 ? `About ${money$(money.expectedEstimated)} of that is ${MONEY_LABELS.estimated}.` : null,
+  Number(money.unpricedItems) > 0 ? `${unpricedText(money.unpricedItems)}.` : null,
+].filter(Boolean);
 
 // Every number in the text, tagged with what the wording says it IS. A bare
 // number is only money if nothing marks it as a head count — "50 people" and
@@ -132,7 +140,7 @@ export function answerPlanQuestion(questionRaw, ctx = {}) {
     const diff = amount - committed;
     // No "crab" (R2-17): this sentence was a crab feast's, on every event.
     const basis = [`Your plan comes to about ${money$(committed)} so far — food, supplies, space, and anything you've priced, like vendors.`];
-    if (Number(money.spentEstimated) > 0) basis.push(`${money$(money.spentEstimated)} of that is still an estimate, not a firm price — the real total can move.`);
+    basis.push(...moneyNotes(money));
     const answer = diff >= 0
       ? `${money$(amount)} covers what your plan comes to so far — you're about ${money$(diff)} under.`
       : `${money$(amount)} is about ${money$(-diff)} short of what your plan already comes to (${money$(committed)}).`;
@@ -150,7 +158,7 @@ export function answerPlanQuestion(questionRaw, ctx = {}) {
     if (partScoped || !(planned > 0) || !(committed > 0)) return unanswered(eventName);
     const diff = Math.round(planned) - Math.round(committed);
     const basis = [`Your budget is ${money$(planned)}; your plan comes to about ${money$(committed)} so far — food, supplies, space, and anything you've priced, like vendors.`];
-    if (Number(money.spentEstimated) > 0) basis.push(`${money$(money.spentEstimated)} of that is still an estimate, not a firm price — the real total can move.`);
+    basis.push(...moneyNotes(money));
     const answer = diff < 0
       ? `You're about ${money$(-diff)} over your ${money$(planned)} budget.`
       : diff === 0
@@ -161,10 +169,17 @@ export function answerPlanQuestion(questionRaw, ctx = {}) {
 
   // ── Spend so far: "how much have I spent?"
   if (has(/\bspent\b|how much.*(paid|out the door)|money.*(gone|spent)/) && money) {
+    // Only a price she paid counts as spent (owner ruling 1, 12/16/2026).
     const spent = Number(money.spent) || 0;
-    const basis = [`Counts every line you've marked bought — food, supplies, space, and priced vendors.`];
-    if (Number(money.spentEstimated) > 0) basis.push(`${money$(money.spentEstimated)} of it is still an estimate (a midpoint), not a receipt you typed.`);
-    return { answer: `You've spent about ${money$(spent)} so far${money.planned ? ` of your ${money$(money.planned)} budget` : ''}.`, basis, matched: true, route: 'budget' };
+    const un = Number(money.unpricedItems) || 0;
+    const of = money.planned ? ` of your ${money$(money.planned)} budget` : '';
+    const rest = un ? `${unpricedText(un)} (about ${money$(money.unpricedPlanned)}).` : '';
+    const answer = spent > 0 ? `You’ve spent ${money$(spent)} so far${of}.${rest ? ' ' + rest : ''}`
+      : rest ? `Not known yet. ${rest}` : `Nothing yet${of}.`;
+    const basis = [un ? 'Only prices you enter count as spent. Add what you paid and this updates.'
+      : spent > 0 ? 'Counts the prices you entered and what you’ve paid vendors.'
+        : 'Tick what you buy and add what you paid.'];
+    return { answer, basis, matched: true, route: 'budget' };
   }
 
   // ── Budget headroom: "how much can I still spend?", "what's left?"
@@ -173,7 +188,7 @@ export function answerPlanQuestion(questionRaw, ctx = {}) {
     const expected = Number(money.expected) > 0 ? Number(money.expected) : (Number(money.committed) || 0);
     const left = Math.round(Number(money.planned)) - Math.round(expected);
     const basis = [`Your budget is ${money$(money.planned)}; your plan comes to about ${money$(expected)} so far.`];
-    if (Number(money.spentEstimated) > 0) basis.push(`${money$(money.spentEstimated)} of that is still an estimate, not a firm price — the real total can move.`);
+    basis.push(...moneyNotes(money));
     const answer = left >= 0
       ? `About ${money$(left)} left after what the plan is expected to cost.`
       : `Your plan is expected to cost ${money$(expected)}, ${money$(-left)} over your ${money$(money.planned)} budget.`;

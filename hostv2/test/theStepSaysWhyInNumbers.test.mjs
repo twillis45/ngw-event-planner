@@ -2,7 +2,8 @@
 // The next step says what is true now, from the page's own counts: what is noted and who has not said, or how much
 // is bought and what is left. Pure; the phone food page draws what this returns.
 import { describe, it, expect } from 'vitest';
-import { foodStepWhy, boughtMoney } from '../../src/lib/foodStepWhy.js';
+import { foodStepWhy } from '../../src/lib/foodStepWhy.js';
+import { groupMoney } from '../../src/lib/shoppingSpent.js';
 
 const list = (...xs) => xs.map(([item, high, got], i) => ({ id: 'x' + i, item, low: high - 5, high, got: !!got }));
 
@@ -33,19 +34,20 @@ describe('foodStepWhy', () => {
   });
 });
 
-describe('boughtMoney (W9: "$310.30 paid / about $60 still estimated")', () => {
+// The money under the bar is the list's own count (lib/shoppingSpent groupMoney; owner ruling 1, 12/16/2026).
+describe('the bought bar’s money: paid is only what she typed', () => {
   const items = [
-    { item: 'Ribs', low: 40, high: 80, got: true, locked: 64.65, real: true },
-    { item: 'Buns', low: 10, high: 20, got: true },
-    { item: 'Slaw', low: 10, high: 30, got: false },
-    { item: 'Chips', low: 4, high: 6, got: false, locked: 5.5 },
-    { item: 'Napkins', low: 3, high: 5, got: false, skipped: true },
+    { id: 'ribs', low: 40, high: 80, locked: 64.65 },   // ticked, typed
+    { id: 'buns', low: 10, high: 20 },                  // ticked, no price
+    { id: 'slaw', low: 10, high: 30 },
+    { id: 'chips', low: 4, high: 6, locked: 5.5 },      // a picked price, not paid
+    { id: 'napkins', low: 3, high: 5, skipped: true },
   ];
-  it('paid is a bought line at her own figure; every other line is still estimated, at its entered price or the middle of its range', () => {
-    expect(boughtMoney(items)).toEqual({ paid: 64.65, left: 40.5 });
+  it('counts the typed price as paid, the rest as planned, and the ticked line with no price as unpriced', () => {
+    const ev = { foodGot: { ribs: true, buns: true }, foodLocked: { ribs: 64.65, chips: 5.5 }, foodReal: { ribs: true } };
+    expect(groupMoney(ev, items)).toEqual({ paid: 64.65, planned: 40.5, unpriced: 1 });
   });
-  it('is null when no line has a price at all', () => {
-    expect(boughtMoney([{ item: 'A', got: false }])).toBeNull();
-    expect(boughtMoney([])).toBeNull();
+  it('says nothing about money when no line has any', () => {
+    expect(groupMoney({}, [{ id: 'a' }])).toEqual({ paid: 0, planned: 0, unpriced: 0 });
   });
 });

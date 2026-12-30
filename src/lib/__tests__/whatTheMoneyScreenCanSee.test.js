@@ -210,7 +210,7 @@ describe('what the money screen can and cannot see', () => {
   test('THE RED-PROOF: optional money moves the new term and NOTHING else', () => {
     // The mirror of the decor perturbation above, and the reason this is a
     // report rather than a fold. A hundredfold on the NON-ESSENTIAL lines must
-    // move `optionalHigh` and leave `committed`, `spent`, `committedEstimated`
+    // move `optionalHigh` and leave `committed`, `spent`, `expectedEstimated`
     // and `uncommitted` byte-identical. If a later change quietly folds
     // optional spend into the headline, this is what goes red.
     const pb = ALL_PLAYBOOKS.find((p) => p.type === 'Reunion');
@@ -230,12 +230,13 @@ describe('what the money screen can and cannot see', () => {
       for (const [p, orig] of touched) p.unitCostRange = orig;   // always restore
     }
     expect(after.optionalHigh).toBeGreaterThan(before.optionalHigh * 5);
+    expect(before.expectedEstimated).toBeGreaterThan(0);
     expect({
       expected: after.expected, committed: after.committed, spent: after.spent,
-      committedEstimated: after.committedEstimated, uncommitted: after.uncommitted,
+      expectedEstimated: after.expectedEstimated, uncommitted: after.uncommitted,
     }).toEqual({
       expected: before.expected, committed: before.committed, spent: before.spent,
-      committedEstimated: before.committedEstimated, uncommitted: before.uncommitted,
+      expectedEstimated: before.expectedEstimated, uncommitted: before.uncommitted,
     });
   });
 

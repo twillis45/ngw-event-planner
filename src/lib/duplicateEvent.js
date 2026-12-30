@@ -64,7 +64,9 @@ const EVENT_STATE = ['id', 'createdAt', 'updatedAt', 'date', 'endDate',
   'sendLedger',
   // The invite for THIS occurrence (owner, 12/26/2026: a copy said invites had gone out): when, how and what was sent, and
   // who she said she had told.
-  'invitesSentAt', 'invitesSentVia', 'invitesSentMessage', 'guestTold', 'guestsToldFacts'];
+  'invitesSentAt', 'invitesSentVia', 'invitesSentMessage', 'guestTold', 'guestsToldFacts',
+  // That THIS occurrence's list had reached its count (lib/guestTally reachedPatch).
+  'listReachedCount'];
 
 const isObj = (v) => v && typeof v === 'object' && !Array.isArray(v);
 

@@ -39,7 +39,8 @@ export function NeuVenueKick({ steps, label, said }) {
 /** Where is it? One key per kind (venueFor VENUE_KINDS). `on` is the type the host has answered ('home' | 'venue' | 'public' | null); a tap
  *  is the host's own answer (confirmVenue), so it writes at once and says so. Under the keys, one line for the SELECTED key only, read
  *  from the same kind's `sub`; nothing until one is selected. */
-export function NeuVenueKeys({ on, onPick, trip, kinds = VENUE_KINDS }) {
+// `subs`: each key says its own line (VENUE_KINDS `sub`), for Next step, where no caption follows the pick (owner 12/29/2026, "difference between").
+export function NeuVenueKeys({ on, onPick, trip, kinds = VENUE_KINDS, subs = false }) {
   const keys = kinds.map((x) => ({ k: x.value, t: trip ? x.tripLabel : x.label, sub: x.sub }));
   const picked = keys.find((x) => x.k === on);
   return (
@@ -47,11 +48,11 @@ export function NeuVenueKeys({ on, onPick, trip, kinds = VENUE_KINDS }) {
       <div className="neu-vn-keys" role="group" aria-label={trip ? 'Where are you staying?' : 'Where is it?'} data-vn-keys>
         {keys.map((x) => (
           <button key={x.k} type="button" className="neu-key neu-vn-key" aria-pressed={on === x.k} data-vn-key={x.k} onClick={() => onPick(x.k)}>
-            {light(on === x.k ? 'now' : 'open')}<span>{x.t}</span>
+            {light(on === x.k ? 'now' : 'open')}<span>{x.t}{subs ? <small className="neu-vn-sub">{x.sub}</small> : null}</span>
           </button>
         ))}
       </div>
-      {picked ? <p className="neu-vn-note" data-vn-caption>{picked.sub}</p> : null}
+      {picked && !subs ? <p className="neu-vn-note" data-vn-caption>{picked.sub}</p> : null}
     </>
   );
 }

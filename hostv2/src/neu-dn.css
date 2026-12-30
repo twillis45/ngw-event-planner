@@ -52,6 +52,7 @@
 [data-neu] .neu-dn-segs{ display:flex; align-items:center; gap:var(--neu-sp-gapTight); height:var(--neu-sz-dnSegBox); }
 [data-neu] .neu-dn-seg{ flex:1 1 0; height:var(--neu-sz-dnSegOpen); border-radius:var(--neu-r-dnSeg); background:var(--neu-c-seg-open); }
 [data-neu] .neu-dn-seg[data-state="done"]{ height:var(--neu-sz-dnSegDone); background:var(--neu-c-seg-done); }
+[data-neu] .neu-dn-seg[data-state="needs"]{ height:var(--neu-sz-dnSegNow); background:var(--neu-status-needs); }
 [data-neu] .neu-dn-seg[data-state="now"]{ height:var(--neu-sz-dnSegNow); background:var(--neu-c-bar); box-shadow:0 0 var(--neu-led-glow-blur) color-mix(in srgb, var(--neu-c-bar) var(--neu-led-glow-mix), transparent); }
 [data-neu] .neu-dn-line{
   align-self:flex-start; min-height:var(--neu-sz-tap); padding:0; border:0; background:none; font:inherit; font-size:var(--neu-ty-body); color:var(--neu-c-muted); text-align:left; cursor:pointer;
@@ -59,8 +60,11 @@
 }
 [data-neu] .neu-dn-line{ max-width:100%; min-width:0; }
 [data-neu] .neu-dn-count, [data-neu] .neu-dn-line b{ flex-shrink:0; white-space:nowrap; }
-/* the one open part, named beside the count; long names end in an ellipsis, never wrap the line */
-[data-neu] .neu-dn-open{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+/* the one open part, named beside the count; never wraps the line. A name that does not fit whole is left out (NeuDeskNext.jsx marks it). */
+[data-neu] .neu-dn-open{ min-width:0; overflow:hidden; white-space:nowrap; }
+[data-neu] .neu-dn-open[data-cut]{ display:none; }
+/* with no name said, a column too narrow for the rest takes "What's counted" on a second line rather than past its edge (1024 wide) */
+[data-neu] .neu-dn-line:not(:has(.neu-dn-open:not([data-cut]))){ flex-wrap:wrap; align-content:center; }
 [data-neu] .neu-dn-line b{ font-weight:600; color:var(--neu-c-muted); }
 [data-neu] .neu-dn-dot{ color:var(--neu-c-dim); white-space:pre; }
 [data-neu] .neu-dn-line:focus-visible{ outline:2px solid var(--neu-c-focus); outline-offset:2px; }
@@ -175,7 +179,8 @@
 /* the lines under the headline (.because, and the budget question's .grounding): styles.css:9286 caps every hero paragraph at 36em on a tall stage and leaves it at the start edge, so centered text sat centered in a box that was not; askKit's <Grounding> sets its margin inline (the !important is for that style attribute) */
 [data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell][data-card] .board[data-shell-view="next"] .escreen .eanswer .hero-card .because, [data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell][data-card] .board[data-shell-view="next"] .escreen .eanswer .hero-card .grounding{ margin-inline:auto !important; }
 /* the one lit key sits in the middle of its row; "Other ways" takes the row's far end instead of pushing the key off center */
-[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell][data-card] .board[data-shell-view="next"] .escreen .eanswer .decopt-acts{ display:grid; grid-template-columns:minmax(0, 1fr) auto minmax(0, 1fr); align-items:center; }
+/* the key's column may be narrower than the key's set width, so the key shrinks to the panel instead of running past it (1024 wide, sideways phones; e2e/theNextStepKeysStayInTheirPanel) */
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell][data-card] .board[data-shell-view="next"] .escreen .eanswer .decopt-acts{ display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, auto) minmax(auto, 1fr); align-items:center; }
 [data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell][data-card] .board[data-shell-view="next"] .escreen .eanswer .decopt-acts > .cta{ grid-column:2; }
 [data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell][data-card] .board[data-shell-view="next"] .escreen .eanswer .decopt-acts > .decopt-disc{ grid-column:3; justify-self:end; width:auto; }
 /* where that name stands under the plate's top: the plate's padding; on a phone turned sideways (data-shortside) the board's own small top, since the plate

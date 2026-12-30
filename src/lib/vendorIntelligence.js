@@ -45,6 +45,7 @@ import { daysUntil } from './dates';
 // is a module cycle — safe because neither side calls the other at module-eval
 // time, only inside functions. Do not move a call to top level.
 import { isVendorBooked, isVendorConfirmed } from './workstreams';
+import { vendorBalance, vendorOwes } from './vendorMoney';
 import { SCHEDULE, SCHEDULE_WORD, THE_SCHEDULE } from './scheduleWords';
 
 // ── Tiny date utils (deliberately self-contained — no import from elsewhere) ──
@@ -222,7 +223,7 @@ export function getVendorCOIState(vendor, event) {
   let level, label;
   if (status === 'requested') {
     level = overdue ? 'critical' : 'attention';
-    label = overdue ? 'Overdue — chase it' : 'Requested — awaiting';
+    label = overdue ? 'Late — chase it' : 'Requested — awaiting';
   } else if (!explicit && req.level === 'recommended') {
     // COI-LOGIC-1: "working on-site" is a recommendation, not a venue mandate —
     // it never escalates to a critical dock-blocker on its own, and the label
@@ -386,7 +387,7 @@ export function getVendorChallengeSummary(vendor, event) {
   const depositPaid = vendor.depositPaid === true;
   const balancePaid = vendor.balancePaid === true;
   const payDays = daysFrom(vendor.payDueDate);
-  const payOverdue = payDays !== null && payDays < 0 && !balancePaid;
+  const payOverdue = payDays !== null && payDays < 0 && vendorOwes(vendor);
   const arrivalSet = !!fieldEither(vendor, 'arrivalTime', 'arrival_time');
   const eventDays = event && event.date ? daysFrom(event.date) : null;
   const eventPast = eventDays !== null && eventDays < 0;
@@ -471,7 +472,7 @@ export function getVendorChallengeSummary(vendor, event) {
   // ── Financial ──
   let financial;
   if (cost === 0 && !isCommitted) financial = { level: 'not_tracked', note: 'No cost set yet.' };
-  else if (payOverdue) financial = { level: 'critical', note: `Final payment overdue by ${-payDays}d.` };
+  else if (payOverdue) financial = { level: 'critical', note: `Final payment is ${-payDays} day${payDays === -1 ? '' : 's'} late.` };
   else if (isConfirmed && balancePaid) financial = { level: 'safe', note: 'Paid in full.' };
   else if (isConfirmed && depositPaid && payDays !== null && payDays >= 0 && payDays <= 7) financial = { level: 'attention', note: `Final payment due in ${payDays}d.` };
   // SSOT #1 / R2 — an outstanding balance that NOBODY IS WATCHING is not "safe".
@@ -483,8 +484,8 @@ export function getVendorChallengeSummary(vendor, event) {
   // TRACKED?". With no payDueDate on file — which is the DEFAULT for every vendor
   // the app scaffolds — the answer is no. That is precisely 'not_tracked', and
   // untracked now blocks an all-clear and escalates as the event nears.
-  else if (depositPaid && !balancePaid && (cost - (vendor.depositAmt || 0)) > 0 && !vendor.payDueDate) {
-    const owed = Math.max(0, cost - (vendor.depositAmt || 0));
+  else if (depositPaid && vendorBalance(vendor) > 0 && !vendor.payDueDate) {
+    const owed = vendorBalance(vendor);
     financial = { level: 'not_tracked', note: `Deposit paid; $${owed.toLocaleString()} balance has no due date on file.` };
   }
   else if (depositPaid) financial = { level: 'safe', note: 'Deposit paid; balance pending.' };
@@ -498,7 +499,7 @@ export function getVendorChallengeSummary(vendor, event) {
     documents = { level: 'critical', note: coi.status === 'expired'
       ? `Insurance ${coi.label.toLowerCase()} — venue will turn them away.`
       : coi.dueInDays !== null && coi.dueInDays <= 0
-        ? 'Certificate of insurance overdue — venue may hold them at the door.'
+        ? 'Certificate of insurance is late. The venue may hold them at the door.'
         : 'Insurance certificate not on file before the 30-day venue deadline.' };
   } else if (isConfirmed && !contractSigned) {
     documents = { level: 'attention', note: 'Contract not on file.' };
@@ -753,7 +754,7 @@ export function getVendorNextAction(vendor, event) {
   const cat = (vendor.category || 'vendor').toLowerCase();
 
   // Closeout-overdue first (past event)
-  if (eventPast && !balancePaid && (vendor.cost || 0) > 0) {
+  if (eventPast && vendorBalance(vendor) > 0) {
     return {
       title: `Settle final payment with ${vname}.`,
       consequence: 'The event is over and the balance isn’t marked paid. They’re not settled until it is.',
@@ -761,7 +762,7 @@ export function getVendorNextAction(vendor, event) {
       sourceCategory: 'closeout',
     };
   }
-  if (eventPast && balancePaid) {
+  if (eventPast && (balancePaid || ((vendor.cost || 0) > 0 && !vendorOwes(vendor)))) {
     return {
       title: `Request deliverables and rate ${vname}.`,
       consequence: 'Post-event follow-up: collect deliverables, send thank-you, decide if this vendor goes on the preferred list.',
@@ -771,7 +772,7 @@ export function getVendorNextAction(vendor, event) {
   }
 
   // Overdue payment (pre-event)
-  if (payDays !== null && payDays < 0 && !balancePaid) {
+  if (payDays !== null && payDays < 0 && vendorOwes(vendor)) {
     return {
       title: `Send final payment to ${vname}.`,
       consequence: `Balance was due ${-payDays}d ago. Late payments can affect how the vendor prioritizes your event — better to settle now.`,
@@ -829,7 +830,7 @@ export function getVendorNextAction(vendor, event) {
   }
 
   // Final payment due soon
-  if (isCommitted && depositPaid && !balancePaid && payDays !== null && payDays >= 0 && payDays <= 7) {
+  if (isCommitted && depositPaid && vendorOwes(vendor) && payDays !== null && payDays >= 0 && payDays <= 7) {
     return {
       title: `Final payment due in ${payDays}d to ${vname}.`,
       consequence: 'Final payment due before vendor is fully secured.',
@@ -995,9 +996,7 @@ export function getActionableNextStep(nextAction, vendor) {
 
   // ── Closeout / financial — actually pay the balance ──
   if ((cat === 'closeout' || cat === 'financial') && !vendor.balancePaid && vendor.depositPaid) {
-    const balanceAmt = vendor.cost && vendor.depositAmt ? vendor.cost - vendor.depositAmt
-                     : vendor.cost ? vendor.cost
-                     : 0;
+    const balanceAmt = vendorBalance(vendor);
     return {
       kind: 'payment',
       ctaLabel: 'Send payment',
@@ -1317,7 +1316,7 @@ export function getVendorCloseoutState(vendor, event) {
       key: 'finalPayment',
       label: 'Final payment',
       status: balancePaid ? 'done' : (eventPast ? 'missing' : 'pending'),
-      value: balancePaid ? 'Paid' : (eventPast ? 'Overdue' : 'Pending event close'),
+      value: balancePaid ? 'Paid' : (eventPast ? 'Late' : 'Pending event close'),
     },
     {
       key: 'gratuity',

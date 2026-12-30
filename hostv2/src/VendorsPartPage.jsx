@@ -12,7 +12,7 @@
 import { useEffect, useState } from 'react';
 import PartPage, { PartRows, EngineBlock } from '@app/guestsKit/PartPage.jsx';
 import { VENDORS_PART, vendorsPathState } from '@app/lib/partPaths';
-import { vendorDepositOwed } from '@app/lib/workstreams';
+import { vendorDepositOwed, isVendorNamed } from '@app/lib/workstreams';
 import { vendorsEmptyHeadline } from '@app/lib/sectionHeadlines';
 import { raiseCounts } from '@app/lib/surfaceRegistry';
 import { engineGo } from './partsEngine.js';
@@ -98,12 +98,16 @@ export default function VendorsPartPage({ event, engine, a, common, auto = false
     const diy = a.vendorDiy || {};
     const typeWord = String(event.type || 'event').toLowerCase();
     const byId = (id) => all.find((v) => v && v.id === id);
+    // Who is on each role, and whether that is a hire: partPaths' roleCover, the one reader for the count, the rows and the suggestions.
+    const onIt = new Map(((s.roleCover && s.roleCover.rows) || []).map((r) => [r.category, r]));
     const roleRows = plan.map((c) => {
-      const v = c.vendorId ? byId(c.vendorId) : null;
-      const isDiy = !v && !!diy[c.category];
+      const role = onIt.get(c.category) || {};
+      const slot = role.vendorId ? byId(role.vendorId) : null;
+      const v = role.named ? slot : null; // a slot with no name reads as an open role
+      const isDiy = !!role.diy;
       const alt = orWords(c.altToDIY);
       return {
-        category: c.category, booked: !!v, vendorId: v ? v.id : null, diy: isDiy,
+        category: c.category, booked: !!role.hired, named: !!v, vendorId: slot ? slot.id : null, diy: isDiy,
         // A booked role names its vendor and where it stands; a DIY role says the alternative it chose.
         sub: v ? [String(v.name || '').trim(), said(v.status)].filter(Boolean).join(' · ')
           : isDiy ? (c.altToDIY ? c.altToDIY : 'You’re doing it yourself')
@@ -111,13 +115,14 @@ export default function VendorsPartPage({ event, engine, a, common, auto = false
         tone: v ? (['Confirmed', 'Booked', 'Paid', 'Deposit Paid'].includes(v.status) ? 'ok' : v.status === 'Contracted' ? 'next' : '') : isDiy ? 'ok' : '',
       };
     });
-    const onRole = new Set(plan.map((c) => c.vendorId).filter(Boolean));
+    const onRole = new Set(roleRows.map((r) => r.vendorId).filter(Boolean));
     const extras = hired.filter((v) => !onRole.has(v.id)).map((v) => { const r = row(v); return { id: v.id, label: r.label, sub: [r.sub, r.val].filter(Boolean).join(' · '), tone: r.tone }; });
     // HR11: a filled role (someone on it, or DIY) has no Add: a green light and the plain line; open roles come first.
     const suggestRows = plan.map((c) => {
-      const v = c.vendorId ? byId(c.vendorId) : null;
-      const filled = !!v || !!diy[c.category];
-      return { category: c.category, filled, line: v ? (String(v.name || '').trim() || c.category) + ' is on it' : diy[c.category] ? 'You’re doing it yourself' : c.checkFirst ? c.checkFirst : c.altToDIY ? 'Or ' + orWords(c.altToDIY) : (c.estimateCopy || '') };
+      const role = onIt.get(c.category) || {};
+      const who = role.named ? String((byId(role.vendorId) || {}).name || '').trim() : '';
+      const filled = !!role.hired || !!role.diy;
+      return { category: c.category, filled, line: role.hired ? who + ' is on it' : who ? 'You’re considering ' + who : role.diy ? 'You’re doing it yourself' : c.checkFirst ? c.checkFirst : c.altToDIY ? 'Or ' + orWords(c.altToDIY) : (c.estimateCopy || '') };
     }).map((r, i) => ({ ...r, i })).sort((x, y) => (x.filled - y.filled) || (x.i - y.i));
     // The card the lit step is about; a details send in progress keeps its vendor up after the step turns done.
     let target = null;
@@ -138,8 +143,8 @@ export default function VendorsPartPage({ event, engine, a, common, auto = false
     return {
       view, strip,
       hero: cover
-        ? { label: [cover.hired ? cover.hired + ' hired' : '', cover.diy ? cover.diy + ' you’re doing' : ''].filter(Boolean).join(' · ') || VENDORS_TITLE, figure: cover.covered + ' of ' + cover.roles + ' covered' }
-        : { label: VENDORS_TITLE, figure: hired.length ? hired.length + ' hired' : vendorsEmptyHeadline().figure },
+        ? { label: [cover.hired ? cover.hired + ' hired' : '', cover.diy ? cover.diy + ' you’re doing' : '', cover.considering ? cover.considering + ' you’re considering' : ''].filter(Boolean).join(' · ') || VENDORS_TITLE, figure: cover.covered + ' of ' + cover.roles + ' covered' }
+        : { label: VENDORS_TITLE, figure: s.bookedList.length ? s.bookedList.length + ' hired' : hired.some(isVendorNamed) ? hired.filter(isVendorNamed).length + ' you’re considering' : vendorsEmptyHeadline().figure },
       after: <HiringRoles rows={roleRows} extras={extras} helping={helping.map((v) => ({ id: v.id, name: v.name, category: v.category }))} said={said} a={a} conflicts={conflicts} onSuggest={() => setNeuView('suggest')} />,
     };
   })();

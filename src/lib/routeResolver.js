@@ -90,6 +90,8 @@ export function resolveRoute(route) {
   // Updates to everyone (11/21/2026): a short note for the whole group, posted
   // on every guest's invite, lands on that box in the Guest list.
   if (ff === 'guests-updates') return { kind: 'guests', focus: 'updates' };
+  // The day's details to guests (the Calendar's suggested send): "Send the details"' own draft.
+  if (ff === 'draft-guest-brief') return { kind: 'draft', focus: 'guest-brief' };
   if (route.tab === 'Guests') return { kind: 'guests', focus: null };
   // Who brings a dish (owner's iPad, 11/21/2026): the Bringing tab of the
   // spread, on that dish's row when the route names one. Before the food catch.

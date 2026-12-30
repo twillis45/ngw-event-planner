@@ -48,6 +48,7 @@ Honored only when `ALLOW_DEV_TOKEN=true`. Deployed envs must leave this unset.
 | `RESEND_API_KEY` | optional (`re_…`) | Resend API key. Without it, `is_email_configured()` returns false and email sends are skipped (messages still persist; UI surfaces "not notified" honestly). | `app/config.py:11` |
 | `COMMUNICATION_EMAIL_FROM` | optional | From address. Must be a verified sender in Resend. Default `events@example.com`. | `app/config.py:12` |
 | `RESEND_FROM_NAME` | optional | Display name (e.g. `NGW Events`). Default `NGW Events`. | `app/config.py:13` |
+| `COMMUNICATION_REPLY_TO` | optional | A mailbox someone reads. Replies go there when an email names no reply address. Only the address is taken from the value; with none, no reply address is sent and a warning is logged. The daily reminders job reads it from the API service. | `app/config.py:15` |
 
 ### App + CORS
 

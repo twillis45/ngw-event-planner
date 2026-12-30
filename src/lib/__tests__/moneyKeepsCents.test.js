@@ -26,5 +26,5 @@ test('vendor balances preserve the contract and payment cents', () => {
 test('the money narrative states recorded cents without rounding them into another amount', () => {
   const copy = budgetHeroCopy({ totalBudget: 100.5, budget: [{ id: 'a', category: 'Flowers', actual: 50.25 }] });
   expect(copy.title).toContain('$50.25');
-  expect(copy.line).toContain('$50.25 spent');
+  expect(copy.line).toContain('$50.25 paid');
 });

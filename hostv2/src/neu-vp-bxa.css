@@ -121,6 +121,8 @@
 }
 /* The page's one action sits in the top bar, level with the plates' own edge (the kit's tablet bar centers a 680px column; the pair fills the frame). */
 [data-neu] .gk .tablet .view:has(> .neu-gp) ~ .action{ right:var(--neu-sp-pad); }
+/* Beside the sidebar the key sits over the right plate's top, so that plate's content starts under it: it lay over "Updates and questions" (live preview 749311c5f, 12/28/2026). */
+[data-neu][data-neu][data-neu][data-rail="1"] .gk .tablet .view:has(> .neu-gp):has(~ .action) > .neu-gp [data-gp-pane="updates"]{ padding-top:var(--neu-sz-tap); }
 /* The saved line shares that bar's height beside the sidebar: it keeps to the left plate's half, so a long one wraps and its Undo is never under the action. */
 [data-neu][data-rail="1"] .gk .tablet .view:has(> .neu-gp):has(~ .action) > [data-done]{ max-width:calc((100% - var(--neu-sp-gap)) / 2); }
 

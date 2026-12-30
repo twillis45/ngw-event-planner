@@ -30,7 +30,7 @@ export const PROMISE_STATUS_LABEL = Object.freeze({
   evidence_needed: 'Proof needed',
   confirmed:       'Confirmed',
   due_soon:        'Due soon',
-  overdue:         'Overdue',
+  overdue:         'Late',
   changed:         'Changed',
   at_risk:         'At risk',
   completed:       'Completed',

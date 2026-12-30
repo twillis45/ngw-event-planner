@@ -29,14 +29,15 @@ const dol = (c) => c / 100;
 
 /**
  * moneyFigures(money) — money is lib/hostSpending's { planned, expected,
- * committed, spent }. Actuals are rounded once, to the cent; a total with an
+ * committed, spent, booked, notBooked }. Actuals are rounded once, to the cent; a total with an
  * estimate in it is rounded once, to whole dollars (`estimate` says which):
  *   planned     — the budget (0 without one)
  *   expected    — everything the plan is expected to cost
  *   committed   — spent plus booked
  *   spent       — actually paid or bought
- *   booked      — a price agreed and not all paid (committed − spent)
- *   estimated   — nothing bought or booked yet (expected − committed)
+ *   booked      — a price agreed and not all paid (hostSpending's, else committed − spent)
+ *   notBooked   — her own price, nothing agreed: a chosen stay, a crab order, a budget line
+ *   estimated   — our guess: what is left of expected
  *   leftToSpend — expected − spent (what she still has to pay out), ≥ 0
  *   headroom    — budget − expected (null without a budget); < 0 is over
  *   estimate    — { key: true } for each figure that is an estimate
@@ -51,10 +52,16 @@ export function moneyFigures(money) {
   // what is already committed.
   if (expected > committed) expected = Math.max(committed, Math.round(expected / 100) * 100);
   const est = expected > committed;
+  // A chosen stay is committed but not booked (hostSpending `notBooked`), so booked is never read off committed where the engine says.
+  const booked = Math.min(expected - spent, Math.max(0, m.booked != null ? cents(m.booked) : committed - spent));
+  let notBooked = Math.min(expected - spent - booked, Math.max(0, cents(m.notBooked)));
+  let estimated = expected - spent - booked - notBooked;
+  if (notBooked > 0 && estimated < 100) { notBooked += estimated; estimated = 0; }   // the whole-dollar rounding is not a guess of its own
   return {
     planned: dol(planned), expected: dol(expected), committed: dol(committed), spent: dol(spent),
-    booked: dol(committed - spent),
-    estimated: dol(expected - committed),
+    booked: dol(booked),
+    notBooked: dol(notBooked),
+    estimated: dol(estimated),
     leftToSpend: dol(expected - spent),
     headroom: planned > 0 ? dol(planned - expected) : null,
     estimate: { expected: est, estimated: true, leftToSpend: est, headroom: est },
@@ -69,15 +76,18 @@ export function moneyText(mf, key) {
 /**
  * The words for each figure. Nothing is called "left to spend" (cohesion audit
  * #5, 11/24/2026, owner-approved) and nothing is "spoken for" (budget audit,
- * 12/5/2026): spent and booked are the only words for what is committed.
+ * 12/5/2026): the parts of the plan's figure are paid, booked but not paid, not booked
+ * yet and still estimated (words 12/29/2026).
  */
 export const MONEY_LABELS = Object.freeze({
   leftToSpend: 'Still to pay',
   headroomUnder: 'Room left in your budget',
   headroomOver: 'Expected over by',
-  spent: 'spent',
-  booked: 'booked',
+  spent: 'paid',
+  booked: 'booked but not paid',
+  notBooked: 'not booked yet',
   estimated: 'still estimated',
+  estimatedAll: 'estimated',   // when none of it is paid
   left: 'left',
 });
 export function headroomLabel(figures) {
@@ -85,7 +95,7 @@ export function headroomLabel(figures) {
 }
 
 /** "Booked …, Estimated …" — the note under every money bar. */
-export const MONEY_BAR_NOTE = 'Booked means you agreed a price and haven’t paid all of it. Estimated means nothing is bought or booked yet, so it can still change.';
+export const MONEY_BAR_NOTE = 'Booked means you agreed a price and haven’t paid all of it. Estimated means we don’t have a price you paid or agreed yet, so it can still change.';
 
 /**
  * The one money bar (class A). null without a budget. Under budget the scale is
@@ -100,20 +110,20 @@ export function moneyBar(mf, opts = {}) {
   const scale = Math.max(mf.planned, mf.expected) || 1;
   const pct = (x) => (x / scale) * 100;
   // THE SMALL SLICE RULE (lib/sliceFloor): a part under 2% of the bar is drawn at 2%, taken from the bigger parts; the amount stays the real one.
-  const keys = ['spent', 'booked', 'estimated'];
+  const keys = ['spent', 'booked', ...(mf.notBooked > 0 ? ['notBooked'] : []), 'estimated'];
   const drawn = sliceExtents(keys.map((k) => mf[k]), scale, 100);
   const segments = keys.map((k, i) => ({ key: k, amount: mf[k], pct: drawn[i] }));
   const parts = over
-    ? [{ key: 'expected', text: `${moneyText(mf, 'expected')} expected${opts.estimated ? ' (est.)' : ''}` }, { key: 'spent', text: `${moneyText(mf, 'spent')} spent` }]
+    ? [{ key: 'expected', text: `${moneyText(mf, 'expected')} expected${opts.estimated ? ' (est.)' : ''}` }, { key: 'spent', text: `${moneyText(mf, 'spent')} ${MONEY_LABELS.spent}` }]
     : segments.filter((s) => s.amount > 0 || s.key === 'spent').map((s) => ({ key: s.key, text: `${moneyText(mf, s.key)} ${MONEY_LABELS[s.key]}` }));
   const cap = over ? `your budget ${moneyText(mf, 'planned')} is the line` : `${moneyText(mf, 'headroom')} ${MONEY_LABELS.left}`;
   return { over, scale, left: mf.headroom, linePct: pct(mf.planned), segments, parts, cap, key: [...parts.map((p) => p.text), cap].join(' · ') };
 }
 
-/** "$510 expected: $141.50 spent, $150 booked and $219 still estimated. $369 still to pay." (class D) */
+/** "$510 expected: $141.50 paid, $150 booked but not paid and $219 still estimated. $369 still to pay." (class D) */
 export function moneyPartsLine(mf) {
   if (!mf || !(mf.expected > 0)) return '';
-  const bits = ['spent', 'booked', 'estimated'].filter((k) => mf[k] > 0).map((k) => `${moneyText(mf, k)} ${MONEY_LABELS[k]}`);
+  const bits = ['spent', 'booked', 'notBooked', 'estimated'].filter((k) => mf[k] > 0).map((k) => `${moneyText(mf, k)} ${MONEY_LABELS[k]}`);
   const list = bits.length > 1 ? bits.slice(0, -1).join(', ') + ' and ' + bits[bits.length - 1] : bits[0];
   const toPay = mf.leftToSpend > 0 ? ` ${moneyText(mf, 'leftToSpend')} ${MONEY_LABELS.leftToSpend.toLowerCase()}.` : '';
   return `${moneyText(mf, 'expected')} expected: ${list}.${toPay}`;

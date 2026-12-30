@@ -15,11 +15,12 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useKitBox } from './GuestsKitV2.jsx';
 import PartPage, { PartRows, ChoiceQuestion, EngineBlock } from '@app/guestsKit/PartPage.jsx';
 import { useLayout } from '@app/guestsKit/layout.js';
+import { groupMoney } from '@app/lib/shoppingSpent';
 import { partPath, stepReading } from '@app/lib/partPath';
 import { NOTHING_PRICED, shortPick, engineChoice } from '@app/lib/partPaths';
 import NeuBringTokens from './NeuBringTokens.jsx';
 import NeuBoughtBar from './NeuBoughtBar.jsx';
-import { foodStepWhy, boughtMoney } from '@app/lib/foodStepWhy';
+import { foodStepWhy } from '@app/lib/foodStepWhy';
 import { noKitchenWords } from '@app/lib/stayTypes';
 import { foodPageSub } from '@app/lib/sectionDirectory';
 import { FOOD_LABEL } from '@app/lib/foodWords';
@@ -31,13 +32,14 @@ import { notedRepliesPatch } from '@app/lib/dietRows';
 import { repliesNotedReceipt } from '@app/lib/playbooks';
 import { contactHref } from './ContactLink.jsx';
 import NeuMenuCalls, { menuCallsOf, menuCallsKeyLabel, settleAllPatch, pickedCalls, tidyPick } from './NeuMenuCalls.jsx';
-import { moneyFigures, moneyBar, moneyText, headroomLabel } from '@app/lib/moneyFigures';
+import { moneyFigures, moneyBar, moneyText, headroomLabel, MONEY_LABELS } from '@app/lib/moneyFigures';
 import { sliceExtents } from '@app/lib/sliceFloor';
 import { sourcingTier } from '@app/lib/sourcing';
 import { settleChoicePatch } from '@app/lib/choiceProvenance';
-import { allInTotal, foodTotalReading, costRowIsEstimate, paidRowWords } from '@app/lib/planCosts';
+import { allInTotal, foodTotalReading, costRowIsEstimate, paidRowWords, unpricedRowWords } from '@app/lib/planCosts';
 import { foodLeadReading } from '@app/lib/tripFood';
 import { formatCurrency, formatMoney } from '@app/lib/currency';
+import { withPickedWays } from '@app/lib/budgetRecovery';
 import { confirmVenue, venueKindsFor, venueKindQuestion } from '@app/lib/venueFor';
 import { unparkVenuePatch } from '@app/lib/venuePark';
 import { sponsorsOf, SPONSOR_TYPES } from '@app/lib/sponsors';
@@ -119,7 +121,7 @@ function FoodPage({ event, save, foodPlan, noKitchen, capacity, shop, engine: en
   // W4, W9 (canvas, ?neu=1, phone): the next step says what is true now, under the page's lead.
   const stepWhy = neuIsOn() && !noKitchen && !s.qs.length && !menuCalls
     ? foodStepWhy(path.current, s, items.map((it) => ({ item: it.item, low: it.low, high: it.high, skipped: it.skipped, got: !!got[it.id], locked: it.locked }))) : null;
-  const boughtCash = neuIsOn() ? boughtMoney(items.map((it) => ({ low: it.low, high: it.high, skipped: it.skipped, added: it.added, got: !!got[it.id], locked: it.locked, real: (event.foodReal || {})[it.id] === true }))) : null;
+  const boughtCash = neuIsOn() ? groupMoney(event, items) : null;   // the list's own count: paid is only what she typed (ruling 1, 12/16)
   // W4, W6, W9 (phone boards): the step is the page's Next-step plate, its key inside it (one lit key, so the docked key goes).
   const plate = neuIsOn() && layout === 'phone' && !noKitchen && !s.qs.length && !menuCalls && !reopen && !!path.action && ['diet', 'bring', 'list', 'bought'].includes(path.current) && pathStatus(path) !== 'done';
   // The sheet's own reading (lib/planCosts foodTotalReading): one figure, one sentence, gear on its own line.
@@ -335,14 +337,32 @@ function MoneyWell({ mf, rows, owed, a, foot = null, event = null }) {
   // The ways back under: the recovery engine's own (real savings, or a talk with no figure), three at most,
   // only while the plan is expected over its budget.
   const rec = a.recovery;
-  const ways = mf.planned > 0 && mf.expected > mf.planned && rec && rec.status === 'recovery_available' && Array.isArray(rec.suggestions)
-    ? rec.suggestions.filter((c) => c && (c.estimatedSavings > 0 || String(c.id || '').startsWith('vendor-talk-'))).slice(0, 3) : [];
-  // MN11 (canvas): a way back is a key you pick, the tally says what the picks save and what is still over; a talk with a vendor (no figure) still opens that vendor.
-  const [chosen, setChosen] = useState([]);
-  const pickWay = (c) => { if (!(c.estimatedSavings > 0)) return wayGo(c); setChosen((l) => (l.includes(c.id) ? l.filter((x) => x !== c.id) : [...l, c.id])); };
-  const savedBy = ways.filter((c) => chosen.includes(c.id)).reduce((n, c) => n + Math.round(c.estimatedSavings || 0), 0);
+  const over = mf.planned > 0 && mf.expected > mf.planned;
+  const offered = over && rec && rec.status === 'recovery_available' && Array.isArray(rec.suggestions)
+    ? rec.suggestions.filter((c) => c && (c.estimatedSavings > 0 || String(c.id || '').startsWith('vendor-talk-'))) : [];
+  // A picked way stays on screen though the plan no longer offers it (owner 12/29 "skip it with undo").
+  const ways = withPickedWays(offered, a.wayPicks, event.foodSkip, 3, mf.planned);
+  // MN11 (canvas): a way that is a list line is a key you pick (it skips that line; again brings it back); any other opens its own place.
+  const isOn = (c) => !!(c.skipId && (event.foodSkip || {})[c.skipId]);
+  const picks = ways.filter(isOn);
+  const savedBy = picks.reduce((n, c) => n + Math.round(c.estimatedSavings || 0), 0);
   const overBy = Math.max(0, Math.round(mf.expected - mf.planned));
-  const wayGo = (c) => { const r = c.route || {}; if (r.vendorId && a.openVendor) return a.openVendor(r.vendorId); if (a.trim) return a.trim(); return a.budget && a.budget(); };
+  const wayGo = (c) => { const r = c.route || {}; if (r.vendorId && a.openVendor) return a.openVendor(r.vendorId); return a.openWay(c); };
+  const pickWay = (c, i) => (c.skipId ? a.pickWay(c, i) : wayGo(c));
+  const anyPick = ways.some((c) => c.skipId);
+  const tally = <p className="neu-wq-tally" data-money-tally aria-live="polite">{picks.length ? 'Skipped: −' + formatMoney(savedBy) + ' · ' + (over ? 'now ' + formatMoney(overBy) + ' over' : 'back under your budget') : 'Pick what to skip. You’ll see what’s still over.'}</p>;
+  // Both layouts' key, the words' wrapper aside.
+  const wayKey = (c, i, words) => (
+    <li key={c.id}>
+      <button type="button" className="neu-wq-way" data-pick-many={c.skipId ? '' : undefined} onClick={() => pickWay(c, i)} data-way={c.id} title={c.label + (c.why ? ' — ' + c.why : '')} aria-pressed={c.skipId ? isOn(c) : undefined}>
+        {/* a key that picks wears the light; one that opens a page wears the page's arrow (review 12/29) */}
+        {c.skipId ? <i className="neu-wq-wled" aria-hidden="true" /> : null}
+        <span className="neu-wq-wt">{words}<small>{c.why}</small></span>
+        <b>{c.estimatedSavings > 0 ? '−' + formatMoney(Math.round(c.estimatedSavings)) : ''}</b>
+        {c.skipId ? null : chevron}
+      </button>
+    </li>
+  );
   // More step between bands (owner 12/10 6:26 AM: "slightly more variation between colors"): 88% to 14% of the muted ink.
   const tone = (i) => 88 - (bands.length > 1 ? (i * 74) / (bands.length - 1) : 0);
   const owedSub = owed > 0 ? formatMoney(owed) + ' · deposits and balances' : mf.committed > 0 ? 'Nothing owed' : 'Nothing booked yet';
@@ -371,19 +391,11 @@ function MoneyWell({ mf, rows, owed, a, foot = null, event = null }) {
     </div>);
   }
   const waysList = (<>
-        <p className="neu-wq-flex" data-pick-all>{PICK_ALL}</p>
+        {anyPick ? <p className="neu-wq-flex" data-pick-all>{PICK_ALL}</p> : null}
         <ul>
-          {ways.map((c) => (
-            <li key={c.id}>
-              <button type="button" className="neu-wq-way" data-pick-many="" onClick={() => pickWay(c)} data-way={c.id} title={c.label + (c.why ? ' — ' + c.why : '')} aria-pressed={chosen.includes(c.id)}>
-                <i className="neu-wq-wled" aria-hidden="true" />
-                <span className="neu-wq-wt"><span className="neu-wq-wn">{c.label}</span><small>{c.why}</small></span>
-                <b>{c.estimatedSavings > 0 ? '−' + formatMoney(Math.round(c.estimatedSavings)) : ''}</b>
-              </button>
-            </li>
-          ))}
+          {ways.map((c, i) => wayKey(c, i, <span className="neu-wq-wn">{c.label}</span>))}
         </ul>
-        <p className="neu-wq-tally" data-money-tally aria-live="polite">{chosen.length ? 'Picked: −' + formatMoney(savedBy) + ' · ' + (overBy > savedBy ? 'still ' + formatMoney(overBy - savedBy) + ' over' : 'back under your budget') : 'Pick what to trim — the tally shows what is still over.'}</p>
+        {anyPick ? tally : null}
   </>);
   return (<div className="neu-moneywell" data-money-well data-view="well" data-picked={picked ? '' : undefined}>
     {/* ONE CARD FOR THE PICTURE (owner 12/10 10:15 PM, "layout is not strong"): the switch, the well and the
@@ -393,7 +405,7 @@ function MoneyWell({ mf, rows, owed, a, foot = null, event = null }) {
       {/* THE WELL, OPTION Q (owner 12/10 9:41 PM): as wide as the card, the fill meets the walls and sits inside,
           greys deep at the bottom (the biggest line) and lighter as they rise, each layer named inside itself. */}
       {(() => { const wq = (
-      <div className="neu-wq" role="img" aria-label={'Your budget ' + moneyText(mf, 'planned') + '; ' + moneyText(mf, 'expected') + ' expected; ' + moneyText(mf, 'spent') + ' spent. ' + [...sorted].reverse().map((b) => b.label + ' ' + formatMoney(b.est)).join(', ')} data-money-wq>
+      <div className="neu-wq" role="img" aria-label={'Your budget ' + moneyText(mf, 'planned') + '; ' + moneyText(mf, 'expected') + ' expected; ' + moneyText(mf, 'spent') + ' ' + MONEY_LABELS.spent + '. ' + [...sorted].reverse().map((b) => b.label + ' ' + formatMoney(b.est)).join(', ')} data-money-wq>
         <div className="neu-wq-in">
           {sorted.map((b, i) => {
             const h = Math.round(heights[i] * 10) / 10;
@@ -442,25 +454,17 @@ function MoneyWell({ mf, rows, owed, a, foot = null, event = null }) {
     {ways.length > 0 && (phone
       ? <div className="neu-wq-ways neu-wq-waysfoot" data-money-waysfoot>
         <button type="button" className="neu-wq-openlist" data-money-openlist onClick={() => (a.trim ? a.trim() : a.budget && a.budget())}><i aria-hidden="true" />Open the list</button>
-        <p className="neu-wq-foot">Hatched: the part past your line.</p>
+        {over ? <p className="neu-wq-foot">Hatched: the part past your line.</p> : null}
       </div>
       : <div className="neu-wq-ways" data-money-ways>
         <span className="neu-wq-wh">Find a way back under</span>
-        <p className="neu-wq-flex" data-pick-all>{PICK_ALL}</p>
+        {anyPick ? <p className="neu-wq-flex" data-pick-all>{PICK_ALL}</p> : null}
         <ul>
-          {ways.map((c) => (
-            <li key={c.id}>
-              <button type="button" className="neu-wq-way" data-pick-many="" onClick={() => pickWay(c)} data-way={c.id} title={c.label + (c.why ? ' — ' + c.why : '')} aria-pressed={chosen.includes(c.id)}>
-                <i className="neu-wq-wled" aria-hidden="true" />
-                <span className="neu-wq-wt">{c.label}<small>{c.why}</small></span>
-                <b>{c.estimatedSavings > 0 ? '−' + formatMoney(Math.round(c.estimatedSavings)) : ''}</b>
-              </button>
-            </li>
-          ))}
+          {ways.map((c, i) => wayKey(c, i, c.label))}
         </ul>
-        <p className="neu-wq-tally" data-money-tally aria-live="polite">{chosen.length ? 'Picked: −' + formatMoney(savedBy) + ' · ' + (overBy > savedBy ? 'still ' + formatMoney(overBy - savedBy) + ' over' : 'back under your budget') : 'Pick what to trim — the tally shows what is still over.'}</p>
+        {anyPick ? tally : null}
         <button type="button" className="neu-wq-openlist" data-money-openlist onClick={() => (a.trim ? a.trim() : a.budget && a.budget())}><i aria-hidden="true" />Open the list</button>
-        <p className="neu-wq-foot">Hatched: the part past your line.</p>
+        {over ? <p className="neu-wq-foot">Hatched: the part past your line.</p> : null}
       </div>)}
     <div className="neu-wellrows" data-money-rows>
       <button className="neu-wellrow" data-row="pay" onClick={a.pay}><i className="neu-wr-dot" aria-hidden="true" /><span className="neu-wr-t">Log a payment<small>What’s spent — a receipt, a deposit</small></span>{chevron}</button>
@@ -476,7 +480,7 @@ function MoneyWell({ mf, rows, owed, a, foot = null, event = null }) {
 // function by the shell (it holds no hooks of its own), so that null reaches the plate as nothing rather than as an empty element.
 export function NeuMoneyPlateBody({ event, spend, costRows, a }) {
   const { s } = partPathFor('money', { event, spend, engine: null });
-  const mf = moneyFigures({ planned: s.budget, expected: s.expected, committed: s.committed, spent: s.spent });
+  const mf = moneyFigures({ planned: s.budget, expected: s.expected, committed: s.committed, spent: s.spent, booked: s.booked, notBooked: s.notBooked });
   const mb = moneyBar(mf);
   if (!(mb && (costRows || []).some((r) => Number(r.est) > 0))) return null;
   const sized = (() => { try { const r = sizingRange(event); return r && (r.spread || r.plannedOverRoster) ? r.label : null; } catch { return null; } })();
@@ -509,7 +513,7 @@ function MoneyPage({ event, spend, costRows, engine, a, common, hero, onBack = n
   // the sheet's bar, from moneyFigures. Its room was budget − committed, a left
   // of its own beside a headline of budget − expected, and its lead ("$142 spent
   // · $150 booked, not paid · of $600") added up to nothing on the page.
-  const mf = moneyFigures({ planned: s.budget, expected: s.expected, committed: s.committed, spent: s.spent });
+  const mf = moneyFigures({ planned: s.budget, expected: s.expected, committed: s.committed, spent: s.spent, booked: s.booked, notBooked: s.notBooked });
   const mb = moneyBar(mf);
   const bar = mb ? [...mb.segments.map((g) => [g.key, g.amount]), ['room', Math.max(0, mf.headroom)]].filter(([, n]) => n > 0) : [];
   // THE GUEST COUNT IT IS SIZED FOR (coordinator ruling 12/2/2026): the old
@@ -542,7 +546,7 @@ function MoneyPage({ event, spend, costRows, engine, a, common, hero, onBack = n
         {costRows.map((r, i) => {
           const est = costRowIsEstimate(r);
           return (<button key={'cost-' + i} className={'neu-costrow' + (est ? ' is-est' : '')} data-row={'cost-' + i} onClick={r.go || a.budget}>
-            <span className="neu-cr-t">{cap(r.label)}<small>{est ? <><i className="neu-cr-led" aria-hidden="true" />{r.fromList ? 'estimate · from your shopping list' : 'estimate'}</> : paidRowWords(r) || (r.fromList ? 'From your shopping list' : SOURCE[r.source] || '')}</small></span>
+            <span className="neu-cr-t">{cap(r.label)}<small>{est ? <><i className="neu-cr-led" aria-hidden="true" />{unpricedRowWords(r, formatMoney) || (r.fromList ? 'estimate · from your shopping list' : 'estimate')}</> : paidRowWords(r) || (r.fromList ? 'From your shopping list' : SOURCE[r.source] || '')}</small></span>
             <span className="neu-row-end"><span className="neu-cr-v">{formatMoney(r.est)}</span>{chevron}</span>
           </button>);
         })}
@@ -556,7 +560,7 @@ function MoneyPage({ event, spend, costRows, engine, a, common, hero, onBack = n
     {disagreeEl}
     {costsEl}
     {!neu && (costRows || []).length > 0 && <><h2 className="psh">Expected costs</h2>
-      <PartRows data="costs" rows={costRows.map((r, i) => ({ key: 'cost-' + i, label: cap(r.label), sub: paidRowWords(r) || (r.fromList ? 'From your shopping list' : SOURCE[r.source] || ''), val: formatMoney(r.est, { estimate: costRowIsEstimate(r) }) + (costRowIsEstimate(r) ? ' est.' : ''), go: r.go || a.budget }))} /></>}
+      <PartRows data="costs" rows={costRows.map((r, i) => ({ key: 'cost-' + i, label: cap(r.label), sub: unpricedRowWords(r, formatMoney) || paidRowWords(r) || (r.fromList ? 'From your shopping list' : SOURCE[r.source] || ''), val: formatMoney(r.est, { estimate: costRowIsEstimate(r) }) + (costRowIsEstimate(r) ? ' est.' : ''), go: r.go || a.budget }))} /></>}
     {sponsorsEl}
   </>);
   const tap = { budget: a.budget, cost: a.budget, spent: a.pay, owed: a.vendors };

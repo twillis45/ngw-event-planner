@@ -26,6 +26,7 @@ import { playbookFoodPlan, playbookCapacity, guestCountResolved } from './playbo
 import { buildCrabPlan, UNIT_LABEL, SIZE_LABEL } from './crabPlan';
 import { guestCountIsConfirmed, guestCountFor } from './guestCountFor';
 import { confirmedRsvpCovers } from './confirmedCovers';
+import { countsOnList } from './shoppingPriceRule';
 
 const num = (v) => (Number.isFinite(Number(v)) ? Number(v) : 0);
 const mid = (lo, hi) => {
@@ -45,6 +46,27 @@ const money = (n) => `$${Math.round(n).toLocaleString()}`;
 const COMMITTED_VENDOR = (v) => vendorIsCommitted(v)
   || v.contractSigned === true || v.contract_signed === true
   || v.depositPaid === true || v.balancePaid === true;
+
+// ── SKIP IT WITH UNDO (owner 12/29) ──
+// `skipId` marks a way that IS a shopping-list line: picking it is the list's own
+// skip (foodSkip). Only a line that counts on the list and that the list offers to
+// skip (a line she added is removed there, not skipped). Every other way has none
+// and opens its own place.
+const skipOf = (i) => (countsOnList(i) && !i.added ? { skipId: i.id } : {});
+
+// The ways a surface shows: a pick that is still skipped keeps its place (the plan
+// no longer offers it), the plan's own fill what is left of `limit`. With no budget
+// there is nothing to get back under, so none.
+// Once skipped, a way says what happened to the line, not what would (owner's wording 12/29).
+const faceOf = (foodSkip) => (c) => (c.skipId && (foodSkip || {})[c.skipId]
+  ? { ...c, label: String(c.label).replace(/^Skip /, 'Skipped '), why: 'Off your list and out of the total. Tap to bring it back.' } : c);
+export function withPickedWays(fresh, picks, foodSkip, limit, budget) {
+  if (!(Number(budget) > 0)) return [];
+  const pinned = (picks || []).filter((p) => foodSkip && foodSkip[p.skipId]).sort((a, b) => a.at - b.at);
+  const out = fresh.filter((c) => !pinned.some((p) => p.id === c.id)).slice(0, Math.max(0, limit - pinned.length));
+  pinned.forEach((p) => out.splice(Math.min(p.at, out.length), 0, p));
+  return out.map(faceOf(foodSkip));
+}
 
 export function buildBudgetRecoveryPlan(event, priceFactor) {
   const ev = event || {};
@@ -143,9 +165,12 @@ export function buildBudgetRecoveryPlan(event, priceFactor) {
     priced.filter(i => i.group === 'Supplies').slice(0, 1).forEach(i => {
       suggestions.push({
         id: `supply-${i.id}`,
+        ...skipOf(i),
         class: 'safe_cut',
-        label: `Trim "${i.short || i.item || i.id}" from the supplies run`,
-        why: 'Not bought yet and fully in your hands — a smaller run changes nothing already committed.',
+        // A way that skips takes the whole line off, so it says the list's word (review 12/29).
+        ...(skipOf(i).skipId
+          ? { label: `Skip "${i.short || i.item || i.id}"`, why: 'Not bought yet. It comes off your list and out of the total.' }
+          : { label: `Trim "${i.short || i.item || i.id}" from the supplies run`, why: 'Not bought yet and fully in your hands — a smaller run changes nothing already committed.' }),
         estimatedSavings: i.saving,
         savingsConfidence: 'estimate-range',
         source: 'playbookFoodPlan (unbought supplies line)',
@@ -174,11 +199,15 @@ export function buildBudgetRecoveryPlan(event, priceFactor) {
     unbought.slice(0, 1).forEach(i => {
       suggestions.push({
         id: `food-${i.id}`,
+        ...skipOf(i),
         class: 'tradeoff',
-        label: `Trim or swap "${i.short || i.item || i.id}" on the menu`,
-        why: boughtCount > 0
-          ? `Not bought yet. The menu already has ${boughtCount} item${boughtCount === 1 ? '' : 's'} covered — fewer options is the tradeoff, not an empty table.`
-          : 'Not bought yet. Trimming food thins the menu — a real tradeoff for your guests, so weigh it before skipping for now.',
+        ...(skipOf(i).skipId
+          ? { label: `Skip "${i.short || i.item || i.id}"`, why: boughtCount > 0
+            ? `Not bought yet. One less thing on the menu; ${boughtCount} other ${boughtCount === 1 ? 'item is' : 'items are'} already bought.`
+            : 'Not bought yet. One less thing on the menu, so weigh it first.' }
+          : { label: `Trim or swap "${i.short || i.item || i.id}" on the menu`, why: boughtCount > 0
+            ? `Not bought yet. The menu already has ${boughtCount} item${boughtCount === 1 ? '' : 's'} covered — fewer options is the tradeoff, not an empty table.`
+            : 'Not bought yet. Trimming food thins the menu — a real tradeoff for your guests, so weigh it before skipping for now.' }),
         estimatedSavings: i.saving,
         savingsConfidence: 'estimate-range',
         source: 'playbookFoodPlan (unbought line)',

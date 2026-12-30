@@ -32,6 +32,10 @@ Supabase → SQL Editor → run `migrations/0001_communication.sql`.
 secret env vars (`DATABASE_URL`, `RESEND_API_KEY`, `COMMUNICATION_EMAIL_FROM`,
 `PLANNER_DEV_TOKEN`).
 
+Optional: `COMMUNICATION_REPLY_TO`, a mailbox someone reads. It is the Reply-To on
+every email that names none of its own; a host's address on their own message
+still wins. Blank sends no Reply-To, so replies go to the sending address.
+
 **Manual alternative:**
 - New **Web Service**, root dir `backend/`
 - Build: `pip install -r requirements.txt`

@@ -20,6 +20,7 @@
 // Crabs per unit defaults come from the crab-feast playbook's RESEARCHED ladder
 // (Captain White's July 2026: ~72 large / ~84 medium per bushel) and are always
 // labeled "about"; the host's vendor count, when entered, wins.
+import { guestCountFor } from './guestCountFor';
 import { plusOneCount } from './plusOneCount';
 import { crabsPerPicker, crabsPerChild, crabsPerBushel, DEFAULT_CRAB_SIZE, crabServingProvenance } from './crabServing';
 import { kidCount, vegCount } from './appetite';
@@ -111,7 +112,7 @@ export function buildCrabPlan(event) {
 
   const role = (cp && cp.role) || 'main';
   const lines = (cp && Array.isArray(cp.lines)) ? cp.lines.filter(Boolean) : [];
-  const guestFallback = num(ev.guestCount) || num(ev.guestEstimate) || rosterHeadcount(ev);
+  const guestFallback = guestCountFor(ev).count || rosterHeadcount(ev);
   // ── WHAT THE GUESTS THEMSELVES SAID ─────────────────────────────────────────
   // The crab order is the biggest cost of the event and it sizes to PICKERS, not
   // heads. Until now that number was the host's guess. The invite now asks each
@@ -354,7 +355,7 @@ function pickerSplit(ev, heads) {
   const hostKids = (typeof cp.kidsPicking === 'number' && Number.isFinite(cp.kidsPicking)) ? Math.round(cp.kidsPicking) : null;
   const basis = hostKids != null ? 'host' : 'estimate';
   if (!heads) return { adults: 0, kids: 0, basis };
-  const guestFallback = num(ev.guestCount) || num(ev.guestEstimate) || rosterHeadcount(ev);
+  const guestFallback = guestCountFor(ev).count || rosterHeadcount(ev);
   // Kids and vegetarians come from the SHARED reader (lib/appetite.js), so the food
   // row and the crab plan agree on who they are.
   const veg = vegCount(ev);

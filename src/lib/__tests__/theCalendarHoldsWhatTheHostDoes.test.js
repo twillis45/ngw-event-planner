@@ -10,8 +10,10 @@
 //     (the day after). A suggestion is never a send; each leaves once done;
 //   · the steps with no date, by name, not just a count.
 // Made-up plan; dates are local, like the rest of planCalendar.
+import { recordHandoff } from '../sendLedger';
 import { calendarItems, calendarIcs } from '../planCalendar';
 import { rsvpDeadlineFor } from '../dates';
+import { resolveRoute } from '../routeResolver';
 
 const NOW = new Date(2026, 10, 29, 12);   // Sunday, November 29, local noon
 const EV = {
@@ -35,7 +37,7 @@ test('the reply-by date is on the calendar, with how many are still out', () => 
 test('a vendor’s deposit and balance are on their due dates, until paid', () => {
   expect(of(EV, 'money').map((m) => [m.date, m.label, m.detail])).toEqual([
     ['2026-12-04', 'Deposit due · Sweet Crumb Catering', '$400'],
-    ['2026-12-18', 'Balance due · Sweet Crumb Catering', '$650'],
+    ['2026-12-18', 'Balance due after the deposit · Sweet Crumb Catering', '$650'],
   ]);
   const paid = { ...EV, vendors: [{ ...EV.vendors[0], depositPaid: true, balancePaid: true }] };
   expect(of(paid, 'money')).toHaveLength(0);
@@ -55,13 +57,14 @@ test('suggested sends sit on their dates, and none of them sends anything', () =
     ['2026-12-15', 'Send: the day’s details'],
     ['2026-12-18', 'Send: thank-yous'],
   ]);
-  for (const s of sends) expect(s.opens).toBeTruthy();   // it opens a send sheet; it is never a send
+  // each names a door the app really opens (12/29/2026: `opens` was read by nothing); it is never a send
+  expect(sends.map((s) => resolveRoute(s.route))).toEqual([{ kind: 'guests', focus: 'nudge' }, { kind: 'draft', focus: 'guest-brief' }, { kind: 'stage:after', focus: 'gifts' }]);
 });
 
 test('each suggestion leaves once it is done', () => {
   const allIn = { ...EV, guests: EV.guests.map((g) => ({ ...g, rsvp: g.rsvp || 'Yes' })) };
   expect(of(allIn, 'send').map((s) => s.label)).not.toContain('Send: nudge the 2 who haven’t replied');
-  const briefed = { ...EV, sendLedger: { 'The guest brief': { status: 'sent', at: '2026-12-15T12:00:00Z' } } };
+  const briefed = { ...EV, sendLedger: recordHandoff({}, 'The guest brief', 'sms', '2026-12-15T12:00:00Z') };
   expect(of(briefed, 'send').map((s) => s.label)).not.toContain('Send: the day’s details');
   const thanked = { ...EV, guests: EV.guests.map((g) => (g.rsvp === 'Yes' ? { ...g, thankYouSent: true } : g)) };
   expect(of(thanked, 'send').map((s) => s.label)).not.toContain('Send: thank-yous');

@@ -36,8 +36,8 @@ const readRows = (mayBeLeftOff) => {
       for (const w of words(host)) if (!kick.contains(w.el) && cross(r, w.r)) bad.push(`the progress line (${box(r)}) is over "${w.t}" (${box(w.r)})`);
     }
   }
-  // the hairlines drawn across the sidebar between the places and the "Your plan" caption
-  const places = document.querySelector('.srail [aria-label="Places"]'); const cap = document.querySelector('.srail .srail-prog');
+  // the hairlines drawn across the sidebar between the places and the first key (no heading over the keys, owner 12/29/2026)
+  const places = document.querySelector('.srail [aria-label="Places"]'); const cap = document.querySelector('.srail .srail-g:has(.srail-prog) .srail-row');
   let lines = 0;
   if (places && cap) {
     const from = places.getBoundingClientRect().bottom; const to = cap.getBoundingClientRect().top;
@@ -74,7 +74,7 @@ for (const [w, h] of SIZES)
         got.push(...[...rows.bad, ...screen.over, ...screen.hidden.filter((k) => !k.startsWith('Plan parts')).map((k) => `the key "${k}" is covered`)].map((m) => `${where}: ${m}`));
         if (d.once) { const n = await page.getByText(d.once, { exact: true }).filter({ visible: true }).count(); if (n !== 1) got.push(`${where}: "${d.once}" is printed ${n} times`); }
         if (d.progress && !(await page.locator('.gk-part .view > .neu-dt-kick').count())) got.push(`${where}: premise: the page has a progress line`);
-        if (rows.lines !== 1) got.push(`${where}: ${rows.lines} rules between the places and "Your plan", not 1`);
+        if (rows.lines !== 1) got.push(`${where}: ${rows.lines} rules between the places and the keys, not 1`);
         const top = await page.evaluate(() => Math.min(...[...document.querySelectorAll('.neu-screen-name, .view > .ltrow :is(.ic, button), .gk-part .view > .neu-dt-kick *')]
           .filter((e) => getComputedStyle(e).visibility !== 'hidden').map((e) => e.getBoundingClientRect()).filter((r) => r.width).map((r) => r.top)));
         if (top < STATUS_BAR) got.push(`${where}: a top row starts at ${Math.round(top)}, under the status bar (${STATUS_BAR})`);

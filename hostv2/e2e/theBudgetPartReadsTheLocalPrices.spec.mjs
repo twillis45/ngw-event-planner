@@ -39,15 +39,16 @@ const boot = async (page, ev) => {
   await page.goto('?elegant=1');
   await settled(page);
 };
-// The board's own Budget tile: "$N spoken for · $M spent" once a budget is set.
-// Bought groceries are read from "spent" (12/2/2026, owner: what's bought counts
-// as spent, est.; "spoken for" is vendor money only). Before that they sat in
-// "spoken for", which this test used to read.
-const spokenFor = async (page) => {
-  const tile = page.getByRole('button', { name: /^Budget \$[\d,]+ .*spent/ }).first();
-  await tile.waitFor({ state: 'visible' });
-  const m = /\$([\d,]+) spent/i.exec((await tile.getAttribute('aria-label')) || (await tile.innerText()));
-  return m ? Number(m[1].replace(/,/g, '')) : null;
+// Your money's own lead: "$N expected". This used to read "spent" off the Budget tile, when a shelf checked off counted
+// at its estimate; only a price she paid is spent now (owner ruling 1, 12/16/2026), and the Budget part reads expected.
+const expectedFigure = async (page) => {
+  await openSectionByName(page, 'Your money', { settle: 700 });
+  const lead = page.locator('[data-parts-kit="money"] [data-part-lead]');
+  await expect(lead).toContainText(/\$[\d,]+ expected/);
+  const m = /\$([\d,]+) expected/.exec(await lead.innerText());
+  await page.keyboard.press('Escape');
+  await goToStage(page, 'Your plan');
+  return Number(m[1].replace(/,/g, ''));
 };
 
 test('a host inside her number at local prices is not told she is over', async ({ browser }) => {
@@ -71,7 +72,7 @@ test('a host inside her number at local prices is not told she is over', async (
   await a.keyboard.press('Escape');
   // The Budget tile is on Your plan (flip triage C1).
   await goToStage(a, 'Your plan');
-  const national = await spokenFor(a);
+  const national = await expectedFigure(a);
   const foodGot = await a.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'))[0].foodGot);
   await a.close();
   expect(national).toBeGreaterThan(100);
@@ -81,7 +82,7 @@ test('a host inside her number at local prices is not told she is over', async (
   await mockPrices(b, 0.6);
   await boot(b, { ...EV, foodGot, totalBudget: 999999 });
   await goToStage(b, 'Your plan');
-  const local = await spokenFor(b);
+  const local = await expectedFigure(b);
   expect(local).toBeLessThan(national);
   await b.close();
 
@@ -91,7 +92,7 @@ test('a host inside her number at local prices is not told she is over', async (
   await mockPrices(c, 0.6);
   await boot(c, { ...EV, foodGot, totalBudget: budget });
   await goToStage(c, 'Your plan');
-  await expect.poll(() => spokenFor(c)).toBe(local);
+  await expect.poll(() => expectedFigure(c)).toBe(local);
   const part = await c.locator('[aria-label^="Budget — "]').first().getAttribute('aria-label');
   // The hero's question is on Next step (Plan); Your plan holds the board's blocks.
   await goToStage(c, 'Plan');

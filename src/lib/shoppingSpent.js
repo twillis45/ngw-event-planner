@@ -7,15 +7,18 @@
 // given a headcount: "$0 spent", "Room left $300". Now the bar and
 // hostSpending both read this, so the two figures cannot disagree.
 //
-// A ticked line (event.foodGot) is money the host says she spent. Its figure
-// is the price she typed (event.foodLocked with event.foodReal), the cost of a
-// line she added herself, or else the line's estimate (locked price, else the
-// low/high midpoint). The estimate is still an estimate and is reported as
-// one (`estimated`), never presented as paid; a typed price replaces it.
-// Unticking a line takes its figure back out. PURE.
+// ONLY A PRICE THE HOST PAID COUNTS AS SPENT (owner ruling 1, 12/16/2026;
+// approved 12/26). A ticked line (event.foodGot) is spent only when its figure
+// is hers: a price she typed (event.foodLocked with event.foodReal, a receipt's
+// share included) or the cost of a line she added. A ticked line without one (an
+// estimate, a "Use typical prices" figure, a store total, a line she added with
+// no cost) is UNPRICED: it adds nothing to spent, stays in the plan at its
+// planned figure, and is counted so a surface can say how many, in the one
+// phrase below. Rentals follow the same rule (rentalsSpent). PURE.
 
 import { settleClaim } from './statusBasis';
 import { MONEY_HINT, typedMoney } from './vendorMoney';
+import { MONEY_LABELS } from './moneyFigures';
 
 const num = (v) => (Number.isFinite(Number(v)) ? Number(v) : 0);
 const mid = (lo, hi) => {
@@ -37,26 +40,70 @@ export function shoppingLineCost(it, storeTotals) {
   return st > 0 ? st : mid(it.low, it.high);
 }
 
-/** True when the line's figure is the host's, not an estimate. */
+/** True when the line's figure is a price she paid or entered: the one test of "spent". */
 export function shoppingLineIsFirm(it, event) {
+  if (!it) return false;
   const real = (event && event.foodReal && typeof event.foodReal === 'object') ? event.foodReal : {};
-  return !!(it && (it.added || (it.locked != null && real[it.id] === true)));
+  if (it.locked != null) return real[it.id] === true;
+  return !!it.added && num(it.low) > 0;
+}
+
+/** A line hers to buy and counted on the list's money: not skipped, not someone else's dish, not the crab order. */
+const hersOnList = (it) => !!(it && !it.skipped && !it.excludeFromFoodTotal && !it.friendBrings && !it.broughtByCommunity);
+
+/**
+ * A part priced with its dish (cups with the tableware, ketchup with the
+ * condiments) reads $0–$0: its dish holds the price, so there is none to add and
+ * nothing of it is planned. A price she typed, or a shelf share, makes it a line.
+ */
+export const pricedInItsDish = (it) => !!(it && it.pricedWith && it.locked == null && !it.added && !num(it.low) && !num(it.high));
+
+/** "$52 paid · about $59 still estimated" (words approved 12/29/2026): whichever of the two is there, in the surface's own money format. */
+export function paidEstimatedText(paid, estimated, fmt, allBought = false) {
+  return [paid > 0 ? `${fmt(paid)} ${MONEY_LABELS.spent}` : '', estimated > 0 ? `about ${fmt(Math.round(estimated))} ${allBought ? MONEY_LABELS.estimatedAll : MONEY_LABELS.estimated}` : ''].filter(Boolean).join(' · ');
+}
+
+/** The one phrase for ticked things with no price she paid: "1 price to add" / "3 prices to add"; '' for none (owner 12/26/2026). */
+export function unpricedText(n) {
+  return n > 0 ? `${n} price${n === 1 ? '' : 's'} to add` : '';
+}
+
+/**
+ * The rentals list by the same rule: a ticked rental counts at the price she
+ * entered (capacityLocked, or the cost of one she added); without one it is
+ * unpriced. An owned rental costs nothing and is neither. `cap` is
+ * playbookCapacity(event).
+ */
+export function rentalsSpent(event, cap) {
+  const got = (event && event.capacityChecked && typeof event.capacityChecked === 'object') ? event.capacityChecked : {};
+  let total = 0; let unpriced = 0; let planned = 0; let needed = 0; let priced = 0;
+  for (const it of (cap && cap.items) || []) {
+    if (!it || it.skipped || it.owned) continue;
+    needed += 1;
+    if (!got[it.key]) continue;
+    if (it.locked != null || it.ownCost) priced += 1;
+    if (it.locked != null) total += num(it.locked);
+    else if (it.ownCost) total += num(it.costLow);
+    else { unpriced += 1; planned += mid(it.costLow, it.costHigh); }
+  }
+  return { total: cents(total), unpriced, unpricedPlanned: cents(planned), paid: needed > 0 && priced === needed };
 }
 
 /**
  * @param {object} event  the plan (reads foodGot, foodReal)
  * @param {object} plan   playbookFoodPlan(event, …) — the SAME list the sheet renders
- * @returns {{ food, drinks, supplies, total, firm, estimated, toBuy, bought, listed, listTotal, paid }}
- *   food/drinks/supplies: { total, firm }. `food` is every non-Supplies line
- *   (drinks included), the convention hostSpending's Catering row splits.
- *   `toBuy` is the figure for lines not yet ticked, the bar's "to go".
+ * @returns {{ food, drinks, supplies, total, unpriced, unpricedPlanned, unpricedIds, toBuy, bought, listed, listTotal, paid }}
+ *   food/drinks/supplies: { total (paid), unpriced }. `food` is every
+ *   non-Supplies line (drinks included), the convention hostSpending's Catering
+ *   row splits. `toBuy` is the figure for lines not yet ticked, the bar's "to
+ *   go".
  */
 export function shoppingSpent(event, plan, opts) {
   // The list's store is session-only; the list passes the store totals it has
   // (lib/shoppingPriceRule storeTotalsOf). Without them, the estimate counts.
   const storeTotals = opts && opts.storeTotals;
-  const zero = () => ({ total: 0, firm: 0 });
-  const out = { food: zero(), drinks: zero(), supplies: zero(), toBuy: 0, bought: 0 };
+  const zero = () => ({ total: 0, unpriced: 0 });
+  const out = { food: zero(), drinks: zero(), supplies: zero(), toBuy: 0, bought: 0, unpricedPlanned: 0, unpricedIds: [] };
   const left = { food: 0, drinks: 0, supplies: 0 };
   // PAID IN FULL, by Your money's three rows (owner, 12/29/2026): every counted line of the row is ticked at her own figure.
   const lineCount = { food: 0, drinks: 0, supplies: 0 };
@@ -64,36 +111,37 @@ export function shoppingSpent(event, plan, opts) {
   const list = plan && Array.isArray(plan.list) ? plan.list : [];
   const got = (event && event.foodGot && typeof event.foodGot === 'object') ? event.foodGot : {};
   for (const it of list) {
-    if (!it || it.skipped) continue;
-    if (it.excludeFromFoodTotal) continue; // the crab order is tracked on its own (crabBought)
-    if (it.friendBrings || it.broughtByCommunity) continue; // someone else's dish, not her money (hostBuysLine)
+    if (!hersOnList(it)) continue;
     const c = shoppingLineCost(it, storeTotals);
-    const row = it.group === 'Supplies' ? 'supplies' : it.cat === 'beverage' ? 'drinks' : 'food';
-    lineCount[row] += 1;
-    if (got[it.id] && shoppingLineIsFirm(it, event)) paidCount[row] += 1;
-    if (!got[it.id]) {
-      out.toBuy += c;
-      if (it.group === 'Supplies') left.supplies += c;
-      else { left.food += c; if (it.cat === 'beverage') left.drinks += c; }
-      continue;
+    const supplies = it.group === 'Supplies';
+    const drink = !supplies && it.cat === 'beverage';
+    const ticked = !!got[it.id];
+    const paid = ticked && shoppingLineIsFirm(it, event);
+    // A part priced inside its dish has nothing of its own to pay.
+    if (!pricedInItsDish(it)) {
+      const row = supplies ? 'supplies' : drink ? 'drinks' : 'food';
+      lineCount[row] += 1;
+      if (paid) paidCount[row] += 1;
     }
-    out.bought += 1;
-    const firm = shoppingLineIsFirm(it, event);
-    const add = (b) => { b.total += c; if (firm) b.firm += c; };
-    if (it.group === 'Supplies') add(out.supplies);
-    else {
-      add(out.food);
-      if (it.cat === 'beverage') add(out.drinks);
+    if (ticked) out.bought += 1; else out.toBuy += c;
+    const buckets = supplies ? ['supplies'] : drink ? ['food', 'drinks'] : ['food'];
+    if (paid) { for (const k of buckets) out[k].total += c; continue; }
+    for (const k of buckets) left[k] += c;
+    if (ticked && !pricedInItsDish(it)) {
+      out.unpricedIds.push(it.id);
+      out.unpricedPlanned += c;
+      for (const k of buckets) out[k].unpriced += 1;
     }
   }
-  for (const k of ['food', 'drinks', 'supplies']) out[k] = { total: cents(out[k].total), firm: cents(out[k].firm) };
+  for (const k of ['food', 'drinks', 'supplies']) out[k].total = cents(out[k].total);
   const total = cents(out.food.total + out.supplies.total);
-  const firm = cents(out.food.firm + out.supplies.firm);
   // `listed`: the whole list's figure by group, bought and still to buy, the
   // forecast Your money's expected reads (owner ruling 12/2/2026).
   const listed = { food: cents(out.food.total + left.food), drinks: cents(out.drinks.total + left.drinks), supplies: cents(out.supplies.total + left.supplies) };
   const paid = Object.fromEntries(Object.keys(lineCount).map((k) => [k, lineCount[k] > 0 && paidCount[k] === lineCount[k]]));
-  return { ...out, toBuy: cents(out.toBuy), total, firm, estimated: cents(total - firm), listed, listTotal: cents(listed.food + listed.supplies), paid };
+  // With no food of hers on the list (all of it brought), the food row is only rounding: it follows the drinks.
+  if (!lineCount.food) paid.food = paid.drinks;
+  return { ...out, toBuy: cents(out.toBuy), total, unpriced: out.unpricedIds.length, unpricedPlanned: cents(out.unpricedPlanned), listed, listTotal: cents(listed.food + listed.supplies), paid };
 }
 
 // A line the receipt can be shared across: ticked, hers to buy, priced, and
@@ -185,7 +233,7 @@ export function restoreLinePatch(before, current, id) {
     entries.forEach((e) => { if (e in was) now[e] = was[e]; else delete now[e]; });
     patch[k] = now;
   };
-  ['foodLocked', 'foodReal', 'foodPaidFrom', 'foodGot', 'foodPaidQty'].forEach((k) => put(k, [id]));
+  ['foodLocked', 'foodReal', 'foodPaidFrom', 'foodGot', 'foodPaidQty', 'foodLinePrice'].forEach((k) => put(k, [id]));
   put('statusBasis', ['shopLocked:' + id, 'shopGot:' + id]);
   if (before && before.paidConflicts && before.paidConflicts[id] !== undefined) put('paidConflicts', [id]);
   return patch;
@@ -304,20 +352,22 @@ export function receiptDelete(event, id) {
 }
 
 /**
- * groupMoney(event, lines) — what one group of the list has bought: the total,
- * the part she typed (firm), and the part still an estimate. The same per-line
- * rules as shoppingSpent, so a group header and the bar cannot disagree.
+ * groupMoney(event, lines) — one group of the list: what she paid, what is still
+ * planned (every line not paid, ticked or not) and how many ticked lines are
+ * unpriced. The same per-line rule as shoppingSpent, so a group header and the
+ * bar cannot disagree.
  */
 export function groupMoney(event, lines) {
   const got = (event && event.foodGot && typeof event.foodGot === 'object') ? event.foodGot : {};
-  let total = 0; let firm = 0;
+  let paid = 0; let planned = 0; let unpriced = 0;
   for (const it of lines || []) {
-    if (!it || it.skipped || !got[it.id] || it.friendBrings || it.broughtByCommunity || it.excludeFromFoodTotal) continue;
-    const c = shoppingLineCost(it);
-    total += c;
-    if (shoppingLineIsFirm(it, event)) firm += c;
+    if (!hersOnList(it)) continue;
+    const ticked = !!got[it.id];
+    if (ticked && shoppingLineIsFirm(it, event)) { paid += shoppingLineCost(it); continue; }
+    planned += shoppingLineCost(it);
+    if (ticked && !pricedInItsDish(it)) unpriced += 1;
   }
-  return { total: cents(total), firm: cents(firm), estimated: cents(total - firm) };
+  return { paid: cents(paid), planned: cents(planned), unpriced };
 }
 
 /** True when a line's paid figure is its share of a receipt total, not a price she typed. */

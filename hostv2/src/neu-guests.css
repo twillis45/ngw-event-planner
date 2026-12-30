@@ -142,6 +142,8 @@
 /* the row's job line stays on one line (the reply word keeps its room); the full words are in the guest's sheet */
 [data-neu] .gk.gk-v2 .row.guest .nm{ min-width:0; }
 [data-neu] .gk.gk-v2 .row.guest .nm small[data-helping-line]{ display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+/* owner 12/30/2026: on a desktop the jobs take up to --neu-sz-jobLines lines, then "…"; phone and iPad keep the one line */
+@media (min-width:1280px){ [data-neu] .gk.gk-v2 .row.guest .nm small[data-helping-line]{ display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:var(--neu-sz-jobLines); line-clamp:var(--neu-sz-jobLines); white-space:normal; } }
 [data-neu] .gk.gk-v2 .row.guest .val{ flex:none; white-space:nowrap; }
 
 /* 12/19/2026 (owner, Option 1 with the dashed ring): HELPING, NOT ON THE LIST. A person with a job and no guest record sits under the guests, in the same row,

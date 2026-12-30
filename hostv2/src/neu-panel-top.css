@@ -61,10 +61,11 @@
 /* ─── THE SCREEN'S NAME: ONE STYLE (src/neuScreenName.js adds it as the first line of the first plate; a sheet's #sheet-title wears the same type) ───
    The name is laid over the plate's own top padding and the plate's content is moved down by one line (--sn-h), so nothing in the plate's own
    layout (grid rows, flex columns, fixed heights) gains a child or changes. The script reads the plate's padding into --sn-pt/--sn-top/--sn-left. */
-.stagewrap[data-neu][data-shell="side"][data-rail="1"]{ --neu-sn-h:calc(24px + var(--neu-sp-gapRow)); }
-.stagewrap[data-neu][data-shell="side"][data-rail="1"] :is(.neu-screen-name, #sheet-title){
+:root{ --neu-sn-size:20px; --neu-sn-line:24px; }
+.stagewrap[data-neu][data-shell="side"][data-rail="1"]{ --neu-sn-h:calc(var(--neu-sn-line) + var(--neu-sp-gapRow)); }
+.stagewrap[data-neu][data-shell="side"][data-rail="1"] :is(.neu-screen-name, #sheet-title, .board[data-shell-view="plan"] .yp-title){
   box-sizing:border-box; margin:0; padding:0; text-align:left; text-transform:none;
-  font:600 20px/24px var(--font-display, inherit); letter-spacing:-.01em; color:var(--ink, inherit);
+  font:600 var(--neu-sn-size)/var(--neu-sn-line) var(--font-display, inherit); letter-spacing:-.01em; color:var(--ink, inherit);
 }
 .stagewrap[data-neu][data-shell="side"][data-rail="1"] .neu-screen-name{
   position:absolute; z-index:6; top:var(--sn-top, 14px); left:var(--sn-left, 16px); max-width:calc(100% - var(--sn-left, 16px) - 64px);
@@ -98,6 +99,13 @@
 [data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] > .srail .srail-find{ position:sticky; z-index:var(--neu-z-railPin); bottom:calc(var(--neu-rail-foot) + var(--neu-sp-sideGap)); background:var(--neu-c-page); border-radius:0; box-shadow:0 var(--neu-sp-sideGap) 0 0 var(--neu-c-page), var(--neu-sp-gapTight) 0 0 0 var(--neu-c-page), calc(-1 * var(--neu-sp-gapTight)) 0 0 0 var(--neu-c-page), var(--neu-sp-gapTight) var(--neu-sp-sideGap) 0 0 var(--neu-c-page), calc(-1 * var(--neu-sp-gapTight)) var(--neu-sp-sideGap) 0 0 var(--neu-c-page); }
 [data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] > .srail .srail-find::before{ content:''; position:absolute; left:calc(-1 * var(--neu-sp-gapTight)); right:calc(-1 * var(--neu-sp-gapTight)); bottom:100%; height:var(--neu-sp-pad); background:linear-gradient(to bottom, transparent, var(--neu-c-page)); pointer-events:none; }
 [data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] > .srail .srail-g:last-child{ position:sticky; z-index:var(--neu-z-railPin); bottom:0; background:var(--neu-c-page); border-radius:0; box-shadow:0 var(--neu-sp-sideInY) 0 0 var(--neu-c-page), var(--neu-sp-gapTight) 0 0 0 var(--neu-c-page), calc(-1 * var(--neu-sp-gapTight)) 0 0 0 var(--neu-c-page), var(--neu-sp-gapTight) var(--neu-sp-sideInY) 0 0 var(--neu-c-page), calc(-1 * var(--neu-sp-gapTight)) var(--neu-sp-sideInY) 0 0 var(--neu-c-page); }
+}
+
+/* ─── UNDER 760 TALL THE FOUR PLACES SIT TWO BY TWO (owner's iPad in a browser with its tab bar, 1210x696, 12/29/2026) ──
+   There the second row of plan keys (Food, Money, Hiring) sat under the pinned Search with its words hidden. Two rows of places give the keys 104px back.
+   760 and taller shows those two rows whole as it is. Measured by e2e/anIpadInABrowserShowsWholeThings.spec.mjs. */
+@media (min-height: 600px) and (max-height: 759px){
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] > .srail .srail-g[aria-label="Places"]{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); }
 }
 
 /* the part's progress line (.neu-dt-kick), inside the first plate as the row under the name (src/neuScreenName.js, one class for every part page).
@@ -191,6 +199,11 @@
 .stagewrap[data-neu][data-neu][data-neu][data-rail="1"]:not([data-parts-beside]) > .sheet:not(:has([data-neu-cal-cols])){ left:var(--neu-col-stage) !important; border:0 !important; background:var(--neu-c-page) !important; box-shadow:none !important; border-radius:0 !important; margin:0 !important; max-width:none !important; width:auto !important; padding:var(--neu-panel-top) var(--neu-col-x) !important; box-sizing:border-box; overflow:visible !important; }
 .stagewrap[data-neu][data-rail="1"]:not([data-parts-beside]) > .sheet:not(:has([data-neu-cal-cols])) > .sheet-grabber{ display:none !important; }
 .stagewrap[data-neu][data-neu][data-neu][data-rail="1"]:not([data-parts-beside]) > .sheet:not(:has([data-neu-cal-cols])) > .sheet-body{ flex:1 1 auto !important; margin:0 !important; max-width:none !important; width:auto !important; align-self:stretch; box-sizing:border-box; padding:var(--neu-sp-pad) !important; border-radius:var(--neu-r-tray) !important; box-shadow:var(--neu-raise) !important; background:var(--neu-c-page) !important; }
+/* With an item open beside the list, the plate above is padded by --neu-col-x, so the list and its total end where the pane
+   begins and not behind it (owner 12/29/2026). One more [data-neu] than the line above, so its max-width wins. */
+.stagewrap[data-neu][data-neu][data-neu][data-neu][data-rail="1"]:not([data-parts-beside]) > .sheet:has(.fo-pane) > .sheet-body{ max-width:calc(var(--shell-list-w) - var(--neu-col-x)) !important; }
+.stagewrap[data-neu][data-neu][data-neu][data-neu][data-rail="1"]:not([data-parts-beside]) > .sheet:has(.fo-pane) > .ftotal{ width:calc(var(--shell-list-w) - var(--neu-col-x) - 2 * var(--shop-foot-x, var(--sp-4))) !important; }
+.sheet:has(.fo-pane) > .sheet-line{ max-width:calc(var(--shell-list-w) - var(--neu-col-x)); box-sizing:border-box; align-self:flex-start; }
 .stagewrap[data-neu][data-neu][data-rail="1"] > .sheet > .sheet-body > .sheet-head{ padding-top:0 !important; margin-top:0 !important; }
 /* the Calendar is a screen on the stage (neu-vp-ch.css): its two plates and the banner under them take the same frame */
 .stagewrap[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-rail="1"] .sheet > .sheet-body:has(> [data-calendar] [data-neu-cal-cols]){ padding-inline:var(--neu-col-x); }
@@ -202,9 +215,12 @@
 .stagewrap[data-neu][data-neu][data-rail="1"] .app > .content:has(> .day-sec, > section.neu-af){ padding-top:0 !important; }
 /* part pages */
 .stagewrap[data-neu][data-neu][data-neu][data-rail="1"] .gk.gk-part .tablet .view:not(.neu-bx){ padding-inline:var(--neu-col-x) !important; padding-top:var(--neu-panel-top) !important; }
-/* Calls: the card in the first column, the open calls in the second */
-.stagewrap[data-neu][data-neu][data-neu][data-rail="1"] .gk.gk-part .neu-calls{ display:grid !important; grid-template-columns:var(--neu-col-tracks) !important; gap:var(--neu-sp-gapWide) !important; margin-top:0 !important; align-items:start; }
-.stagewrap[data-neu][data-neu][data-rail="1"] .gk.gk-part :is(.neu-calls-main, .neu-calls-side){ display:flex !important; }
+/* Calls: the card in the first column, the open calls in the second. They WRAP to one column where the pane cannot give each --neu-sz-callsSide
+   (a sheet open beside it, owner 12/29/2026: the headline broke inside its words); on one line the second takes all but a hair of the spare. */
+.stagewrap[data-neu][data-neu][data-neu][data-rail="1"] .gk.gk-part .neu-calls{ display:flex !important; flex-direction:row !important; flex-wrap:wrap; gap:var(--neu-sp-gapWide) !important; margin-top:0 !important; align-items:flex-start; }
+.stagewrap[data-neu][data-neu][data-rail="1"] .gk.gk-part :is(.neu-calls-main, .neu-calls-side){ display:flex !important; min-width:min(100%, var(--neu-sz-callsSide)); }
+.stagewrap[data-neu][data-neu][data-rail="1"] .gk.gk-part .neu-calls-main{ flex:1 0 var(--neu-col-first); }
+.stagewrap[data-neu][data-neu][data-rail="1"] .gk.gk-part .neu-calls-side{ flex:999 1 var(--neu-sz-callsSide); }
 /* Date & time and Make it yours: the headline and its card in one plate that fits them, the rows or the path beside it */
 .stagewrap[data-neu][data-neu][data-rail="1"] .gk.gk-part .partpage:is([data-part="date"], [data-part="meaning"]){ max-width:none !important; display:grid !important; grid-template-columns:var(--neu-col-tracks) !important; column-gap:var(--neu-sp-gapWide) !important; align-items:start; align-content:start; }
 .stagewrap[data-neu][data-neu][data-rail="1"] .gk.gk-part .partpage > .neu-col-first{ order:0; display:flex; flex-direction:column; gap:var(--neu-sp-gap); grid-column:1; min-width:0; box-sizing:border-box; padding:var(--neu-sp-pad); border-radius:var(--neu-r-tray); box-shadow:var(--neu-raise); }
@@ -347,8 +363,12 @@
 /* Next step's header scrolls, so its keys scroll with it (Galaxy 12/28: scrolled, the rain line lay under Settings and Search). The other tabs' plates scroll under the keys, so they are left as they are. */
 .stagewrap[data-neu][data-neu][data-neu][data-neu][data-pill="1"] .app > .content:has(> .board[data-shell-view="next"]){ position:relative; }
 .stagewrap[data-neu][data-rail="1"] .neu-page-name{ display:none; }
-/* and Your plan's own title: the screen's name is on the first plate, so it was said twice (owner 12/28/2026, "remove the repeats") */
-.stagewrap[data-neu][data-neu][data-rail="1"] .board[data-shell-view="plan"] .yp-title{ display:none; }
+/* Your plan keeps its own title, at the top of the column of keys, in the screen name's type (above); src/neuScreenName.js adds no name to the panel
+   beside it, so it is said once (owner 12/28/2026, "remove the repeats"). */
+.stagewrap[data-neu][data-neu][data-shell="side"][data-rail="1"] .board[data-shell-view="plan"] .yp-title{ order:-2; }
+/* No heading over the sidebar's tiles (owner 12/29/2026): the mark is never drawn, and the keys keep their air under the rule. */
+.stagewrap[data-neu] .srail span.srail-prog[hidden]{ display:none !important; }
+.stagewrap[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] > .srail .srail-g:has(> span.srail-prog[hidden]){ padding-top:var(--neu-sp-gapRow); }
 /* Messages has no card of its own: the page is its plate */
 .stagewrap[data-neu][data-neu][data-rail="1"] .gk.gk-part .view[data-view="messages"] > section{ box-sizing:border-box; padding:var(--neu-sp-pad); border-radius:var(--neu-r-tray); box-shadow:var(--neu-raise); max-width:none !important; margin:0 !important; }
 /* Updates and questions beside the guests' replies (GuestsKitV2's .gk-ga-split): the same two plates */

@@ -16,6 +16,7 @@
 //   - every multiplier applied is named in `factorsApplied` so the UI can
 //     always answer "why is this more/less expensive than the base range"
 
+import { guestCountFor } from './guestCountFor';
 import { getPlaybook, choiceShown, resolveAnsweredCopy, DESTINATION_VENDOR_CATEGORIES, foodApproach, vendorRateFor, isPairEvent, decisionKnownPart } from './playbooks';
 import { isHeld, checkBeforeBooking } from './litPick';
 import { normalizeCategory } from './vendorAccountability/playbooks';
@@ -25,6 +26,7 @@ import { vendorUnit, unitSpan } from './vendorUnit';
 import { spanNights } from './dates';
 
 const num = (v) => (Number.isFinite(Number(v)) ? Number(v) : 0);
+const wordsOnly = (v) => (typeof v === 'string' && v ? v : null);
 const fmt = (n) => '$' + Math.round(Math.abs(n)).toLocaleString();
 
 // ONE ROLE MAPPING (owner 12/10, HR workflow; Buttercream): which playbook role a vendor's category sits under. Every
@@ -116,8 +118,7 @@ export function buildVendorPlan(event, opts = {}) {
   }
   if (!categories.length) return { relevant: false, categories: [] };
 
-  const guests = num(ev.guestCount) || num(ev.guestEstimate)
-    || guestTally(ev).coming; // the people who said yes, not their rows
+  const guests = guestCountFor(ev).count || guestTally(ev).coming; // the one count; people, not rows
 
   const booked = Array.isArray(ev.vendors) ? ev.vendors.filter(Boolean) : [];
 
@@ -200,7 +201,8 @@ export function buildVendorPlan(event, opts = {}) {
       checkFirst: heldVenue && normalizeCategory(cat.category) === 'catering' ? checkBeforeBooking(heldVenue) : null,
       requiredByChoice: catererChosen && normalizeCategory(cat.category) === 'catering' ? approach.pick : null,
       when: cat.when || null,
-      altToDIY: resolveAnsweredCopy(cat.altToDIY, cat.copyByAnswer, ev) || null,
+      // Words only: some playbooks author true/false ("can be done yourself"), and four reunion roles read "or true".
+      altToDIY: wordsOnly(resolveAnsweredCopy(cat.altToDIY, cat.copyByAnswer, ev)),
       costUnit: perGuest ? ('per guest' + (unit.per ? ' per ' + unit.per : '')) : 'flat',
       baseRange: range,
       estimateLow,

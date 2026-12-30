@@ -68,8 +68,9 @@ test('once paid: the paid total is counted, the per-pound price is derived ("abo
   await expect.poll(async () => (await stored(page)).foodReal && Object.values((await stored(page)).foodLocked || {})[0]).toBe(50);
   const price = item.locator('[data-ni-price]');
   await expect(price).toHaveAttribute('data-ni-price-src', 'paid');
-  await expect(price.locator('[data-ni-price-line]')).toHaveText(`$50 paid · about $${(50 / qty).toFixed(2)} a lb`);
-  await expect(price.locator('[data-ni-price-tag]')).toHaveText('paid');
+  // Owner 12/29/2026 ("Are these 2 the same?"): once paid the box is the figure; no price line repeats it.
+  await expect(price.locator('[data-ni-price-line], [data-ni-price-tag]')).toHaveCount(0);
+  await expect(price.locator('[data-ni-price-per]')).toHaveText(`about $${(50 / qty).toFixed(2)} a lb`);
   await expect(item.locator('[data-store-found]')).toHaveCount(0);        // the per-unit price is not editable once paid
   await expect(item.getByLabel(/^What you paid for/)).toBeVisible();      // the paid total is
 });
@@ -82,10 +83,10 @@ test('after paying, a new amount does not rescale the paid figure, and the line 
   await page.waitForTimeout(400);
   expect(Object.values((await stored(page)).foodLocked || {})[0]).toBe(50);
   const price = item.locator('[data-ni-price]');
-  await expect(price.locator('[data-ni-price-line]')).toHaveText('$50 paid');
-  await expect(price.locator('[data-ni-price-note]')).toHaveText('The amount no longer matches what was paid.');
+  await expect(price.locator('[data-ni-price-line], [data-ni-price-per]')).toHaveCount(0);
+  await expect(price.locator('[data-ni-price-note]:not([data-ni-price-per])')).toHaveText('The amount no longer matches what was paid.');
   await changeAmount(item, qty);
-  await expect(price.locator('[data-ni-price-note]')).toHaveCount(0);
+  await expect(price.locator('[data-ni-price-note]:not([data-ni-price-per])')).toHaveCount(0);
 });
 
 for (const [w, h] of [[390, 844], [820, 1180], [1440, 900]]) {
@@ -93,7 +94,7 @@ for (const [w, h] of [[390, 844], [820, 1180], [1440, 900]]) {
     await page.setViewportSize({ width: w, height: h });
     const { item, qty } = await open(page);
     const fits = async (what) => {
-      const r = await item.evaluate((el) => { const sheet = el.closest('.sheet') || el; const s = sheet.getBoundingClientRect(); const p = el.querySelector('[data-ni-price]'); const b = p.getBoundingClientRect(); const e = p.querySelector('.ni-price-edit');
+      const r = await item.evaluate((el) => { const sheet = el.closest('.sheet') || el; const s = sheet.getBoundingClientRect(); const p = el.querySelector('[data-ni-price]'); const b = p.getBoundingClientRect(); const e = p.querySelector('.ni-price-edit') || el.querySelector('.fo-paid');   // once paid, the box is the figure
         return { l: Math.round(b.left - s.left), r: Math.round(s.right - b.right), scroll: e.scrollWidth - e.clientWidth, h: Math.round(e.getBoundingClientRect().height), page: document.documentElement.scrollWidth - innerWidth }; });
       console.log('MEASURE-PRICE ' + w + ' ' + what + ' ' + JSON.stringify(r));
       expect(r.l, what).toBeGreaterThanOrEqual(0); expect(r.r, what).toBeGreaterThanOrEqual(0); expect(r.scroll, what).toBeLessThanOrEqual(0); expect(r.h, what).toBeGreaterThanOrEqual(44); expect(r.page, what).toBeLessThanOrEqual(0);

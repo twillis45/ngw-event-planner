@@ -40,6 +40,7 @@ for (const view of ['month', 'week']) {
     const late = page.locator('[data-cal-late]');
     await expect(late).toBeVisible();
     const label = await late.locator('.cal-group-label').innerText();   // a plain heading now (UX_12, calendar gap 9)
+    expect(label).toMatch(/^Late · \d+$/);
     const n = Number((label.match(/(\d+)/) || [])[1]);
     expect(n).toBeGreaterThanOrEqual(2);                 // ours, plus the playbook's own late steps
     await expect(late.locator('.cal-item')).toHaveCount(n);
@@ -50,5 +51,8 @@ for (const view of ['month', 'week']) {
     await expect(late.locator('.cal-item .cal-tag').first()).toHaveText(/^[A-Z][a-z]{2} \d{1,2}$/);
     // Late is a clock beside the date, not only amber (glyph audit W1): one on every row.
     await expect(late.locator('.cal-item .cal-tag [data-glyph="clock"]')).toHaveCount(n);
+    // Every late row can be ticked or opened where it is shown (12/29/2026): none is text only, and no "Catch up" stands in for that.
+    await expect(late.locator('.cal-item:has([data-cal-check]), .cal-item:has(button.cal-open)')).toHaveCount(n);
+    await expect(late).not.toContainText(/Catch up|Past due|Overdue/);
   });
 }
