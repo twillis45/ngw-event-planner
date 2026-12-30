@@ -20,6 +20,7 @@
 
 import { daysUntil } from './dates';
 import { getVendorPlaybook } from './vendorAccountability/playbooks';
+import { vendorKind } from './vendorKinds';
 
 const ARRIVAL_KEYS = new Set(['arrival_time', 'delivery_time', 'setup_window', 'delivery_window']);
 
@@ -40,6 +41,8 @@ export function arrivalAsk(vendor, event, now) {
   if (!v.name || v.isInformal) return null;
   if (String(v.arrivalTime || '').trim()) return null;      // they've already told you
   if (!ev.date) return null;
+  const time = vendorKind(v).time;
+  if (!time || !time.question) return null;               // this kind has no arrival to ask for
 
   let pb = null;
   try { pb = getVendorPlaybook(v.category); } catch (_e) { pb = null; }

@@ -227,7 +227,8 @@ const isoDay = (v) => {
  */
 export function buildTravelPlan(event, opts = {}) {
   const ev = event || {};
-  if (!ev.isDestination) return { relevant: false };
+  // localRides: a local party reads the ride board too (rides home). Trips are unchanged.
+  if (!ev.isDestination && !opts.localRides) return { relevant: false };
 
   const now = Number.isFinite(Number(opts.now)) ? Number(opts.now) : Date.now();
   const windowHours = num(opts.staleWindowHours) > 0 ? num(opts.staleWindowHours) : 48;

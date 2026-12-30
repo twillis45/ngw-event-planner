@@ -28,6 +28,8 @@
 //     NO vendor→document FK. We represent these as 'not_tracked' honestly.
 
 import { isOrderVendor, orderWay } from './orderVendor';
+import { vendorKind } from './vendorKinds';
+import { venueFor, isHomeVenueName } from './venueFor';
 import { getVendorRequiredQuestions } from './vendorQuestions';
 import { daysUntil } from './dates';
 // SSOT: the ONE vendor-status vocabulary lives in workstreams.js.
@@ -89,8 +91,12 @@ function fieldEither(v, ...keys) {
 const COI_TEXT = (vendor) => [vendor.category, vendor.name, vendor.notes, vendor.serviceNotes]
   .filter(Boolean).join(' · ').toLowerCase();
 const RE_PICKUP   = /pick[\s-]?up|carry[\s-]?out|take[\s-]?out|drop[\s-]?off|delivery only|deliver only|to[\s-]?go order/;
-const RE_HIGHRISK = /tent|stage|staging|bounce|inflatab|pyro|firework|generator|transport|shuttle|limo(?!nade)|valet|security|\bbar\b|bartend|alcohol|open flame|food truck|grill on[\s-]?site|on[\s-]?site cooking/;
+// Whole words: "content" is no tent (12/28/2026).
+const RE_HIGHRISK = /\btents?\b|\bstag(e|es|ing)\b|\bbounce\b|inflatab|\bpyro|firework|\bgenerators?\b|\btransport(ation)?\b|\bshuttles?\b|\blimos?\b|\blimousines?\b|party bus|\bvalet\b|\bsecurity\b|\bbar\b|bartend|alcohol|open flame|food truck|grill on[\s-]?site|on[\s-]?site cooking/;
 const RE_ONSITE   = /cater|venue|rental|furniture|staffing|lighting|\bav\b|production|install|full[\s-]?service|on[\s-]?site/;
+// At a private home insurance is not asked unless the venue's words ask (owner, 12/28/2026), except for these three.
+const RE_HOME_STILL_ASKS = /\bbounce\b|\binflatables?\b|\btents?\b|\bbar\b|\bbartend|\bmixologist\b/;
+const atPrivateHome = (event) => { if (!event) return false; const vf = venueFor(event); return !!vf.isHome || isHomeVenueName(vf.name); };
 const RE_VENUEREQ = /\bcoi\b|certificate of insurance|proof of insurance|insurance (is )?required|requires? (a )?(coi|insurance)/;
 
 // The host's recorded insurance status, in the gate's own words. `'n/a'` is a
@@ -128,6 +134,13 @@ export function vendorCoiRequirement(vendor, event) {
       hostCopy: vendor.coiStatus === 'received' ? 'Certificate received — confirm it covers the event date.' : 'Certificate requested — waiting on the vendor.' };
   }
 
+  // A kind that is never asked (rides home, an inn, a policy, a shop, an order): vendorKinds holds which.
+  const kind = vendorKind(vendor);
+  if (kind.insurance === 'never' && !isOrderVendor(vendor)) {
+    return { level: 'not_needed', reason: 'This kind of booking carries no certificate to collect.', source: 'kind',
+      hostCopy: 'No insurance to ask for here.' };
+  }
+
   // 2 · The venue's own words outrank everything derived.
   if (venueRequires) {
     return { level: 'required', reason: 'Your venue notes mention an insurance requirement.', source: 'venue',
@@ -145,6 +158,12 @@ export function vendorCoiRequirement(vendor, event) {
   if (RE_PICKUP.test(t)) {
     return { level: 'not_needed', reason: 'Pickup or drop-off only — this vendor is not working on-site.', source: 'service_mode',
       hostCopy: 'Insurance probably not needed for pickup or drop-off. Ask only if the venue requires it.' };
+  }
+
+  // A private home has no venue asking for a certificate.
+  if (atPrivateHome(event) && !RE_HOME_STILL_ASKS.test(t)) {
+    return { level: 'not_needed', reason: 'The party is at a private home.', source: 'private_home',
+      hostCopy: 'No insurance ask for a party at home.' };
   }
 
   // 4 · High operational risk on-site: alcohol service, installed structures,
@@ -552,6 +571,19 @@ export function getVendorChallengeSummary(vendor, event) {
     dayOf = eventClose ? (arrivalSet ? { level: 'safe', note: when + ' set.' } : dayOf) : dayOf;
   }
 
+  // A plan the host ticks off (rides home) has no one to contract, pay ahead or write to.
+  const kind = vendorKind(vendor);
+  if (kind.card === 'plan') {
+    booking = isConfirmed ? { level: 'safe', note: 'Plan set.' } : { level: 'not_started', note: 'No plan yet.' };
+    communication = { level: 'safe', note: 'No one to reach.' };
+    logistics = arrivalSet ? { level: 'safe', note: 'Time home set.' } : { level: 'not_tracked', note: 'No time home yet.' };
+    financial = { level: 'not_tracked', note: cost > 0 ? 'Money set aside.' : 'Nothing set aside.' };
+    documents = { level: 'safe', note: 'No paperwork for rides.' };
+    closeout = { level: 'not_tracked', note: 'Nothing to settle.' };
+    scope = { level: 'safe', note: 'Guests getting home.' };
+    timeline = { level: 'not_tracked', note: 'No ' + SCHEDULE_WORD + ' entries yet.' };
+  } else if (!kind.time) logistics = { level: 'safe', note: 'No arrival to set.' };
+
   return { booking, communication, logistics, scope, timeline, financial, documents, dayOf, closeout };
 }
 
@@ -753,6 +785,13 @@ export function getVendorNextAction(vendor, event) {
   const vname = vendor.name || 'this vendor';
   const cat = (vendor.category || 'vendor').toLowerCase();
 
+  // Rides home is a plan with one tick.
+  if (vendorKind(vendor).card === 'plan') {
+    return isConfirmed || eventPast ? null : { title: 'Set the plan for rides home.', consequence: 'Who needs a ride, the pickup spot and the time home.',
+      ctaCopy: 'Mark plan set', sourceCategory: 'booking' };
+  }
+  const asksTime = !!(vendorKind(vendor).time && vendorKind(vendor).time.question);
+
   // Closeout-overdue first (past event)
   if (eventPast && vendorBalance(vendor) > 0) {
     return {
@@ -840,7 +879,7 @@ export function getVendorNextAction(vendor, event) {
   }
 
   // Missing arrival/setup time near event
-  if (isCommitted && !arrivalSet && eventVeryClose) {
+  if (isCommitted && asksTime && !arrivalSet && eventVeryClose) {
     return {
       title: `Confirm arrival time for ${vname}.`,
       consequence: 'Arrival time missing — timeline readiness cannot be trusted in the last two weeks.',
@@ -1139,6 +1178,14 @@ export function getVendorPlanningState(vendor, event) {
     ];
   }
 
+  if (vendorKind(vendor).card === 'plan') {
+    return [
+      { key: 'selected', label: 'Plan set', status: isConfirmed ? 'done' : 'missing', value: isConfirmed ? 'Set' : 'Not yet' },
+      { key: 'arrival', label: 'Rides home from', status: arrivalTime ? 'done' : 'pending', value: arrivalTime || 'Not set' },
+    ];
+  }
+
+  const keep = (row) => !(row.key === 'arrival' && !vendorKind(vendor).time);
   return [
     {
       key: 'selected',
@@ -1228,7 +1275,7 @@ export function getVendorPlanningState(vendor, event) {
             : 'Most venues hold vendors at the door without a current COI naming the venue.')
         : undefined,
     },
-  ];
+  ].filter(keep);
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

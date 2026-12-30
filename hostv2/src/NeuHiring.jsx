@@ -9,6 +9,8 @@
 // partPathFor; money is the vendor's own fields. The DIY choice is `event.vendorDiy`, written by the shell (`a.setDiy`).
 import { useState } from 'react';
 import { clock12 } from '@app/lib/clock';
+import { possessive } from '@app/lib/partPaths';
+import { vendorKind } from '@app/lib/vendorKinds';
 import { vendorBalance, vendorBalanceAfterDeposit } from '@app/lib/vendorMoney';
 import HoldToConfirm from './HoldToConfirm.jsx';
 import NeuItemSheet from './NeuItemSheet.jsx';
@@ -55,8 +57,8 @@ export function HiringRoles({ rows, extras, helping, said, a, onSuggest, conflic
               <span className={'neu-hr-light' + (r.tone ? ' is-' + r.tone : lit ? ' is-now' : '')} aria-hidden="true" />
               <span className="neu-hr-rolename">
                 {r.booked || r.named
-                  ? <button type="button" className="neu-hr-rolelink" data-hr-card={r.vendorId} onClick={() => a.openVendor(r.vendorId, null)}>{r.category}{chev}</button>
-                  : <span className="neu-hr-t">{r.category}</span>}
+                  ? <button type="button" className="neu-hr-rolelink" data-hr-card={r.vendorId} onClick={() => a.openVendor(r.vendorId, null)}>{vendorKind(r.category).name || r.category}{chev}</button>
+                  : <span className="neu-hr-t">{vendorKind(r.category).name || r.category}</span>}
                 <small>{r.sub}</small>
               </span>
               <div className="neu-hr-switch" role="group" aria-label={r.category + ': hire someone or do it yourself'}>
@@ -127,7 +129,7 @@ function Reach({ v }) {
 
 /** HR2–HR4: the one card for the vendor the lit step is about. `step` is the step key, or 'done'. */
 export function HiringFocus({ v, step, row, a, said, onBack, strip, owed, onPaste = null }) {
-  const name = String(v.name || v.category || 'This vendor').trim();
+  const name = String(v.name || vendorKind(v).name || v.category || 'This vendor').trim();
   const cost = Number(v.cost) || 0;
   const dep = Number(v.depositAmt) || 0;
   const arrives = v.arrivalTime ? 'arrives ' + clock(v.arrivalTime) : '';
@@ -183,7 +185,7 @@ export function HiringFocus({ v, step, row, a, said, onBack, strip, owed, onPast
           : d.sms || d.mail ? (<>
             <a className="neu-hr-lit" data-hr-send-link href={d.sms || d.mail} onClick={() => a.logContact(v.id, 'host-logged')}>{d.sms ? 'Text ' + who : 'Email ' + who}</a>
             <span className="neu-hr-fine">Their link goes at the end of it. It opens your phone’s own app; you read it first, then send it.</span></>)
-          : d.body ? <span className="neu-hr-fine">Add {who === 'them' ? 'their' : who + '’s'} phone or email on their card to send it in one tap.</span>
+          : d.body ? <span className="neu-hr-fine">Add {who === 'them' ? 'their' : possessive(who)} phone or email on their card to send it in one tap.</span>
           : <HoldToConfirm label="Hold to text them" hint="Makes their link, then opens your phone’s Messages · let go to cancel" onConfirm={() => a.sendDetails(v.id)} />}
       </div>
     );
@@ -203,9 +205,10 @@ export function HiringFocus({ v, step, row, a, said, onBack, strip, owed, onPast
     // Booked, insurance, confirm: the step's own page is the vendor's card, at the right place.
     // A 'paid' step with no deposit owed is the engine's own ask about the balance: said from the vendor's own numbers, at the money.
     const bal = vendorBalance(v);
-    const words = step === 'paid' ? ['Pay ' + name + '’s balance', 'Open ' + name + '’s card', 'payment'] : step === 'paperwork' ? ['Get ' + name + '’s insurance', 'Open their paperwork', 'coi']
-      : step === 'confirmed' ? ['Waiting for ' + name + ' to confirm', 'Open ' + name + '’s card', null]
-      : [name + ' isn’t booked yet', 'Open ' + name + '’s card', null];
+    const words = step === 'paid' ? ['Pay ' + possessive(name) + ' balance', 'Open ' + possessive(name) + ' card', 'payment'] : step === 'paperwork' ? ['Get ' + possessive(name) + ' insurance', 'Open their paperwork', 'coi']
+      : step === 'confirmed' ? ['Waiting for ' + name + ' to confirm', 'Open ' + possessive(name) + ' card', null]
+      : vendorKind(v).card === 'plan' ? ['No plan for rides home yet', 'Open rides home', null]
+      : [name + ' isn’t booked yet', 'Open ' + possessive(name) + ' card', null];
     card = (
       <div className="neu-hr-card" data-hr-card-kind={step}>
         <span className="neu-hr-title">{words[0]}</span>
@@ -254,7 +257,7 @@ export function NeuPasteReply({ v, a, onClose }) {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const [rows, setRows] = useState(null);
-  const name = String(v.name || v.category || 'them').trim();
+  const name = String(v.name || vendorKind(v).name || v.category || 'them').trim();
   const configured = isAiProxyConfigured();
   const needsSignIn = configured && a.replyNeedsSignIn;
   const read = async () => {

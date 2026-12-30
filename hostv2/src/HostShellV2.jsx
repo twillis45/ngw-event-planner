@@ -99,6 +99,8 @@ import { signInSendDecision, signInErrorText } from '@app/lib/signInCheckGate';
 import { signUpData, MARKETING_OPT_IN_LABEL } from '@app/lib/marketingConsent';
 import { domainMove, moveNotice } from '@app/lib/domainMove';
 import { draftInvite, inviteVoicesFor, eventCulturalMeta, draftShoppingList, draftVendorOutreach, draftRsvpChase, draftHelperBrief, draftVendorReconfirm, hasToastMaterial, draftToast, draftGuestUpdate, draftParkingInstructions, draftDietaryNote, draftDayBeforeDetails, draftVendorPaymentReminder, draftLodgingNote, draftRidesNote, draftGettingHereNote, draftGuestBrief, timePhrase, decisionApproach, draftVenueInquiry, venueSearchUrl, vendorSearchUrl, draftTripDetails } from '@app/lib/doItForMe';
+import { vendorKind, cardShows, vendorSearchWord, midSentence } from '@app/lib/vendorKinds';
+import RidesCard from './RidesCard';
 // A PER-UNIT RATE IS NOT FORMATTED BY `fmt`. See src/lib/perUnitText.js: whole
 // dollars turned $0.20/lb of ice into "$0/lb" on 84 of the corpus's 440
 // per-unit lines. One definition, shared with the CRA food sheet.
@@ -3186,6 +3188,8 @@ export default function HostShellV2() {
   // grid + per-row staleness. relevant:false unless event.isDestination — the
   // same Phase 1 flag the vendor plan and dest_* decisions already read.
   const travel = useMemo(() => { try { return buildTravelPlan(event); } catch { return { relevant: false }; } }, [event]);
+  // THE RIDE BOARD FOR A LOCAL PARTY (owner, 12/28/2026): rides home after midnight is a local need. Trips keep their gate.
+  const rideBoard = useMemo(() => { try { return travel.relevant ? travel : buildTravelPlan(event, { localRides: true }); } catch { return { relevant: false }; } }, [event, travel]);
   // Is the group-transport call asked of THIS plan at all? A plan for two is not
   // asked it (playbooks `forGroup`), so its card and "not decided yet" lines have
   // nothing to point at.
@@ -18324,10 +18328,10 @@ export default function HostShellV2() {
                   // DESTINATION-2 slice 2: getting around, same gate. The sub
                   // is honest per mode — real ride math once anyone on the
                   // roster has spoken, the decision's actual state otherwise.
-                  travel.relevant
+                  rideBoard.relevant && (travel.relevant || rideBoard.rosterMode)
                     ? (() => {
-                        const gr = travel.ground;
-                        const spoken = travel.rosterMode && gr.roster.some(r => r.status !== 'not_set');
+                        const gr = rideBoard.ground;
+                        const spoken = rideBoard.rosterMode && gr.roster.some(r => r.status !== 'not_set');
                         return {
                           key: 'ground', label: 'Getting around',
                           sub: spoken
@@ -21832,8 +21836,8 @@ export default function HostShellV2() {
               );
             })()}
             {sheet.kind === 'ground' && (() => {
-              // MODEL D visibility rule — see the lodging sheet's note.
-              if (destinationLocked(event)) {
+              // MODEL D visibility rule — see the lodging sheet's note. A local party's ride board is not part of it.
+              if (travel.relevant && destinationLocked(event)) {
                 return (
                   <div style={{ padding: '2px 0' }}>
                     <p className="grounding" style={{ margin: '0 0 var(--sp-3)' }}>Getting around lives here — the shuttle call, who’s driving, and the ride board for the day. It’s part of the destination toolkit, which the One-Event Pass unlocks for this event.</p>
@@ -21847,10 +21851,8 @@ export default function HostShellV2() {
               // here with a route to the exact decision row, never a second
               // toggle. Headcount mode keeps the host info card and degrades
               // the ride board — guest rows are never invented.
-              if (!travel.relevant) {
-                return <div className="v-meta" style={{ padding: 'var(--pad-empty)' }}>This is a local event — nobody’s coordinating travel. If that changes, mark it as a destination event under Space, seats & helpers.</div>;
-              }
-              const gr = travel.ground;
+              if (!rideBoard.relevant) return null;
+              const gr = rideBoard.ground;
               const f = groundForm || { lastReturnNote: '', pickups: [{ name: '', note: '' }] };
               const setF = (k) => (e) => setGroundForm({ ...f, [k]: e.target.value });
               const fld = { maxWidth: 'none', fontSize: 'var(--t-input)', padding: '9px var(--sp-3)' };
@@ -21858,7 +21860,7 @@ export default function HostShellV2() {
               const firstNeeds = gr.roster.findIndex(x => x.status === 'needs_ride');
               // A trip moves between an airport and a stay, not between a venue and a party.
               const tripG = /trip/i.test(String(event.type || '')) || !!String(event.venueCountry || '').trim();
-              const spoken = travel.rosterMode && gr.roster.some(x => x.status !== 'not_set');
+              const spoken = rideBoard.rosterMode && gr.roster.some(x => x.status !== 'not_set');
               return (
                 <>
                   {/* Hero copy (host request 2026-07-11): real ride math once the
@@ -21887,7 +21889,7 @@ export default function HostShellV2() {
                       eyebrow="Getting around"
                       star={gr.transportProvided === true ? 'Shuttle’s the plan' : gr.transportProvided === false ? 'No shuttle' : 'Not decided yet'}
                       tone={gr.transportProvided === true ? 'ok' : undefined}
-                      sub={travel.rosterMode
+                      sub={rideBoard.rosterMode
                         ? 'Tap a name each time you hear their plan — renting a car, needing a ride, or offering seats.'
                         : gr.transportProvided === true ? 'A shuttle or van is the plan — the pickup spots below go in the note.'
                         : gr.transportProvided === false ? 'Everyone gets themselves around — the getting-back note below is still worth writing.'
@@ -21967,7 +21969,7 @@ export default function HostShellV2() {
                     </>
                     );
                   })()}
-                  {travel.rosterMode ? (
+                  {rideBoard.rosterMode ? (
                     gr.roster.length > 0 ? (
                       <>
                         {/* Host-mediated matching: the board + the sheet hero IS
@@ -29196,6 +29198,10 @@ export default function HostShellV2() {
                     const vConfirm = confirmationByVendor[String(v.id)] || null;
                     // The six host axes, read once for the groups' labels (cohesion batch B).
                     let rd = null; const axesBy = {}; let na = null;
+                    // THE KIND'S ROW SAYS WHAT THIS CARD DRAWS (vendorKinds); saved data still shows.
+                    const kind = vendorKind(v);
+                    const show = (part) => cardShows(v, part);
+                    const plan = kind.card === 'plan';
                     if (!v.isInformal) {
                       try {
                         rd = getHostVendorReadiness(v, event);
@@ -29207,7 +29213,7 @@ export default function HostShellV2() {
                     // THE FOUR TABS (owner 12/10, HR workflow, HR5-HR8; depth look only). A friend helping out has no money or
                     // paperwork (standing rule 2026-08-07), so theirs is two tabs. Until the host picks one, the card opens on
                     // the tab the vendor's own next action points at (the same sourceCategory the "Next:" line reads).
-                    const vTabKeys = v.isInformal ? ['status', 'day'] : ['status', 'day', 'money', 'papers'];
+                    const vTabKeys = plan ? ['status', 'day', 'money'] : v.isInformal ? ['status', 'day'] : ['status', 'day', 'money', ...(['insurance', 'contract', 'promises'].some(show) ? ['papers'] : [])];
                     const vTabNow = (() => { const t = vendorTab[v.id] || VENDOR_SOURCE_TAB[na && na.sourceCategory] || 'status'; return vTabKeys.includes(t) ? t : 'status'; })();
 
                     return (
@@ -29221,7 +29227,7 @@ export default function HostShellV2() {
                         tabIndex={0} role="group" aria-label={(v.name || 'Unnamed') + (isOpen ? ', open. Press Enter to close' : '. Press Enter to open')}
                         onKeyDown={(ev) => { if (ev.target === ev.currentTarget && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); setSheet(s => ({ ...s, focus: isOpen ? null : v.id })); } }}>
                         <div className="vc-head">
-                          <div className="vc-avatar" aria-hidden>{String(v.name || '?').trim().charAt(0).toUpperCase()}</div>
+                          <div className="vc-avatar" aria-hidden>{String(v.name || kind.name || '?').trim().charAt(0).toUpperCase()}</div>
                           {/* THE NAME GETS ITS OWN LINE (owner's fix 1 to the approved
                               renders, 11/24/2026). At 390 the meta wrapped into four lines
                               beside the name. Now: the name with the price on its right;
@@ -29230,7 +29236,7 @@ export default function HostShellV2() {
                               does not (the phone), never squeezing the name or the meta. */}
                           <div className="vc-id">
                             <div className="vc-top">
-                              <div className="vc-name">{v.name || 'Unnamed'}</div>
+                              <div className="vc-name">{v.name || kind.name || 'Unnamed'}</div>
                           {Number(v.cost) > 0 && (
                             <div className="vc-amt">
                               <span className="amt">${Number(v.cost).toLocaleString()}</span>
@@ -29239,7 +29245,7 @@ export default function HostShellV2() {
                           )}
                             </div>
                             <div className="vc-sub">
-                            <div className="vc-cat">{[v.category || 'Vendor', v.arrivalTime ? 'arrives ' + fmt12h(v.arrivalTime) : null,
+                            <div className="vc-cat">{[(plan && kind.name) || v.category || 'Vendor', v.arrivalTime ? (plan ? 'rides from ' : 'arrives ') + fmt12h(v.arrivalTime) : null,
                               // How this vendor prices (host report): a per-head figure for a caterer/bar
                               // ("$20/head"), "flat rate" / "per item" for the rest — from the one pricing-basis source.
                               Number(v.cost) > 0 ? vendorPricingHint(v, guestCountFor(event).count || 0) : null,
@@ -29250,7 +29256,9 @@ export default function HostShellV2() {
                               missing paperwork — there's none to have. "no status"
                               reads like an incomplete paid booking; this reads like
                               what it actually is. */}
-                          {v.isInformal ? (
+                          {plan ? (
+                            <span className={'vc-pill' + (good ? ' good' : '')} data-vstate={good ? 'done' : 'open'}>{good ? 'Plan set' : 'no plan yet'}</span>
+                          ) : v.isInformal ? (
                             <span className="vc-pill">helping out</span>
                           ) : (
                             /* Audit #6: the pill opens an explicit status PICKER
@@ -29339,9 +29347,13 @@ export default function HostShellV2() {
                               label carries its axis's sentence on the right (the six host
                               axes, never a seventh); a friend helping out gets no status,
                               money or paperwork groups (standing rule 2026-08-07). */}
+                          {plan ? (
+                            <RidesCard v={v} kind={kind} event={event} writeVendor={writeVendor} setStatus={setVendorStatus}
+                              openDraft={(title, d) => openDraft(title, d, null, { vendorId: v.id })} openBoard={() => setSheet({ kind: 'ground', focus: 'riders' })} />
+                          ) : (<>
                           <div className="vd-group" data-vgroup="who" data-vtab="status">
                             <div className="shelf-label vd-group-label"><span>Who they are</span></div>
-                            {(() => { const u = !v.isInformal ? vendorSearchUrl(v.category, (() => { try { return eventGeoQuery(event, profile); } catch { return ''; } })()) : null; return u ? <a className="mini" data-row-action data-vendor-find-other href={u} target="_blank" rel="noreferrer" style={{ display: 'inline-block', margin: '0 0 var(--sp-2)' }}>Find another {String(v.category || 'vendor').split('/')[0].trim().toLowerCase()} near you · opens maps</a> : null; })()}
+                            {(() => { const u = !v.isInformal && show('find') ? vendorSearchUrl(v.category, (() => { try { return eventGeoQuery(event, profile); } catch { return ''; } })()) : null; return u ? <a className="mini" data-row-action data-vendor-find-other href={u} target="_blank" rel="noreferrer" style={{ display: 'inline-block', margin: '0 0 var(--sp-2)' }}>Find another {midSentence(vendorSearchWord(v.category))} near you · opens maps</a> : null; })()}
                             <label className="vd-field" htmlFor={'v-name-' + v.id}><span className="of vd-label">Name</span>
                               <input id={'v-name-' + v.id} className="field vd-input" value={v.name || ''} onChange={e => writeVendor(v.id, { name: e.target.value }, null)} /></label>
                             <label className="vd-field" htmlFor={'v-cat-' + v.id}><span className="of vd-label">What they do</span>
@@ -29352,12 +29364,12 @@ export default function HostShellV2() {
                               (deriveVendorExpectedPromises etc.) and vendorCoiRequirement
                               — setting it clears every COI/contract/promise nudge below,
                               not just the label. */}
-                          <button className="chip" style={{ marginBottom: 10 }}
+                          {show('informal') && <button className="chip" style={{ marginBottom: 10 }}
                             aria-pressed={!!v.isInformal}
                             onClick={() => writeVendor(v.id, { isInformal: !v.isInformal },
                               !v.isInformal ? (v.name || 'This') + ' is a friend or family member helping out — no paperwork tracked.' : (v.name || 'This') + ' switched back to a paid vendor.')}>
                             {v.isInformal ? 'Friend or family helping (not a paid vendor)' : 'not a paid vendor — friend or family helping?'}
-                          </button>
+                          </button>}
                           </div>
                           {!v.isInformal && (<>
                           <div className="vd-group" data-vgroup="stands" data-vtab="status">
@@ -29439,7 +29451,7 @@ export default function HostShellV2() {
                                   ))}
                                 </div>
                               </div>
-                            </>) : (
+                            </>) : show('contact') && (
                             /* contactName rides the details' whitelist: the page opens "Hi <name>," (VB2). */
                             <label className="vd-field" htmlFor={'v-contact-' + v.id}><span className="of vd-label">Your contact there</span>
                               <input id={'v-contact-' + v.id} className="field vd-input" value={v.contactName || ''} onChange={e => writeVendor(v.id, { contactName: e.target.value }, null)} /></label>
@@ -29481,7 +29493,7 @@ export default function HostShellV2() {
                             It records what the HOST DID and never claims we sent anything —
                             we cannot. This is the write half of a field derive.js has scored
                             staleness against since it was built with nothing writing it. */}
-                        {String(v.name || '').trim() && (() => {
+                        {String(v.name || '').trim() && show('outreach') && (() => {
                           const cs = contactState(v);
                           // The ops question, on the wall (Weiss/Venue-Ops
                           // seats): "did the ask go out, when, and did they
@@ -29565,8 +29577,8 @@ export default function HostShellV2() {
                               these two fields make that gate reachable AND resolvable.
                               Money stays off informal helpers — they're not a paid
                               vendor by the host's own word. */}
-                          <div className="actions-row" style={{ margin: '0 0 10px', flexWrap: 'wrap', alignItems: 'center' }}>
-                            <label className="of vd-label" htmlFor={'v-arrive-' + v.id}>Arrives</label>
+                          {show('time') && <div className="actions-row" style={{ margin: '0 0 10px', flexWrap: 'wrap', alignItems: 'center' }}>
+                            <label className="of vd-label" htmlFor={'v-arrive-' + v.id}>{(kind.time && kind.time.label) || 'Arrives'}</label>
                             <input data-vaction="arrival" id={'v-arrive-' + v.id} className="field" type="time" style={{ maxWidth: 130, fontSize: 'var(--t-input)', padding: 'var(--field-compact)' }}
                               value={clock24(v.arrivalTime)} onChange={e => writeVendor(v.id, { arrivalTime: e.target.value }, null)}
                               aria-label="Arrival time on the day" />
@@ -29597,7 +29609,7 @@ export default function HostShellV2() {
                                 </span>
                               );
                             })()}
-                          </div>
+                          </div>}
                               {/* The arrival ask: the deadline is the vendor's own playbook rule,
                                   the hour is theirs to give, and the message is already written. */}
                               {(() => {
@@ -29637,12 +29649,12 @@ export default function HostShellV2() {
                               a surprise (Cory's church singer) is left out of the family
                               link. Her crew still sees it: the helper and vendor links are
                               how the cue reaches them. */}
-                          <button className="chip vendor-surprise" data-vendor-surprise
+                          {show('surprise') && <button className="chip vendor-surprise" data-vendor-surprise
                             aria-pressed={!!v.surprise}
                             onClick={() => writeVendor(v.id, { surprise: !v.surprise },
                               !v.surprise ? (v.name || 'This') + ' is a surprise — the family link leaves it out.' : (v.name || 'This') + ' is no longer a surprise — the family link shows it.')}>
                             {v.surprise ? 'Surprise · hidden from the family link' : 'Is this a surprise?'}
-                          </button>
+                          </button>}
                           </div>
                           {!v.isInformal && (<>
                           <div className="vd-group" data-vgroup="money" data-vtab="money">
@@ -29747,7 +29759,7 @@ export default function HostShellV2() {
                               {/* Shown whether or not the price is saved yet (owner 12/10, "where is deposit
                                   balance": his $500 was still waiting on "press Enter again", so the
                                   deposit field and the balance both hid). */}
-                              {!v.balancePaid && (<>
+                              {!v.balancePaid && show('deposit') && (<>
                                 <label className="of vd-label" htmlFor={'v-dep-' + v.id}>Deposit ($)</label>
                                 <input key={'dep-' + v.id + '-' + (v.depositAmt ?? '')} id={'v-dep-' + v.id} className="field" type="text" inputMode="decimal" placeholder="0"
                                   data-vendor-deposit
@@ -29803,7 +29815,7 @@ export default function HostShellV2() {
                                     : Number(v.depositAmt) > 0 ? <span className="grounding"> · the {'$' + Number(v.depositAmt).toLocaleString('en-US', { maximumFractionDigits: 2 })} deposit isn’t paid yet</span> : null}
                                 </p>
                               )}
-                              {!v.balancePaid && (<>
+                              {!v.balancePaid && show('payDue') && (<>
                                 <label className="of vd-label" htmlFor={'v-paydue-' + v.id}>Pay it by</label>
                                 <input id={'v-paydue-' + v.id} className="field" type="date"
                                   style={{ maxWidth: 150, fontSize: 'var(--t-input)', padding: 'var(--field-compact)' }}
@@ -29839,7 +29851,7 @@ export default function HostShellV2() {
                             </div>
                             {axesBy.closeout && axesBy.closeout.level !== 'not_tracked' && <p className="grounding" style={{ margin: 'var(--sp-2) 0 0' }}>{axesBy.closeout.note}</p>}
                           </div>
-                          <div className="vd-group" data-vgroup="papers" data-vtab="papers">
+                          {['insurance', 'contract', 'promises'].some(show) && <div className="vd-group" data-vgroup="papers" data-vtab="papers">
                             <div className="shelf-label vd-group-label"><span>Paperwork</span>{axesBy.documents ? <span className={'vd-group-state' + (axisWarn('documents') ? ' warn' : '')}>{axesBy.documents.note}</span> : null}</div>
                           {/* ── THE COI ROW (host: "create the COI piece", 2026-07-29) ──────
                               Found by clicking: "Collect all vendor COIs for M-NCPPC" landed
@@ -29920,7 +29932,7 @@ export default function HostShellV2() {
                               on the card to send them to. Now it renders for any PAID vendor
                               (cost > 0), which keeps it off helpers — they have no contract to
                               file, per the 2026-08-07 standing rule. */}
-                          {(v.contractSigned === true || v.contract_signed === true || v.contractUrl || v.contractFileName || v.contractStoragePath || (!v.isInformal && !isOrderVendor(v) && Number(v.cost) > 0)) && (
+                          {(v.contractSigned === true || v.contract_signed === true || v.contractUrl || v.contractFileName || v.contractStoragePath || (!v.isInformal && show('contract') && Number(v.cost) > 0)) && (
                             <div data-vaction="contract" data-item id={'v-contract-' + v.id} className="line" style={{ alignItems: 'center', padding: 'var(--sp-1) 0', flexWrap: 'wrap', gap: 6 }}>
                               <span className="of" style={{ flexShrink: 0 }}>signed contract</span>
                               {(v.contractStoragePath || v.contractFileName || v.contractUrl) ? (
@@ -30094,10 +30106,10 @@ export default function HostShellV2() {
                                 </button>
                               </div>
                             )), more > 0 ? (
-                              <p key="more" className="vc-detail">+{more} more open — the details you send them list the rest.</p>
+                              <p key="more" className="vc-detail">+{more} more open. They show here as you mark these.</p>
                             ) : null];
                           })()}
-                          </div>
+                          </div>}
                           </>)}
                           <div className="vd-group" data-vgroup="said" data-vtab="status">
                             <div className="shelf-label vd-group-label"><span>What they said</span></div>
@@ -30113,11 +30125,12 @@ export default function HostShellV2() {
                                 : <button className="mini" onClick={() => setVendorReplyOpen(v.id)}>Paste their email or text</button>)}
                             {memLine && <p className="vc-detail">{memLine}</p>}
                           </div>
+                          </>)}
                           {/* ONE LIT ACTION (rule 1; approved renders 11/24/2026): sending the
                               details. Drafting a note is the quiet alternative beside it. */}
                           {/* Only on the OPEN card: a closed card's fold is still in the DOM at
                               opacity 0, and its lit button would count as a second one. */}
-                          {isOpen && <div className="vd-send" data-vtab="day">
+                          {isOpen && show('details') && <div className="vd-send" data-vtab="day">
                             <button className="cta vd-send-cta" data-vaction="send-details" onClick={() => shareVendorBrief(v)}>
                               {vendorGreetingName(v) ? `Send ${vendorGreetingName(v)} the details` : 'Send the details'}
                             </button>

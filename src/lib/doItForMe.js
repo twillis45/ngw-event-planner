@@ -5,6 +5,7 @@
 // only ever uses what the host already told us (name, type, date, time, place,
 // honoree, head count). An AI key can polish later; the honest baseline is here.
 
+import { vendorKind, vendorSearchWord } from './vendorKinds';
 import { eventClock, eventTimeLine } from './eventWhen';
 import { personNeeds, hostAllergyNames, CELIAC_TAG, allergyChoicesOf, briefAllergyExtras, hostFoodNotes, BRIEF_ASK } from './dietRows';
 import { isCeliacWord } from './dietOptions';
@@ -491,6 +492,7 @@ export function draftGuestBrief(event, profile, opts = {}) {
 // from the event facts. `vendor` is optional (category + name personalize it).
 export function draftVendorOutreach(event, vendor, profile) {
   if (!event) return { subject: '', body: '' };
+  if (vendor && vendorKind(vendor).card === 'plan') return draftRideLine(event, vendor);
   const cat = (vendor && vendor.category ? String(vendor.category) : 'help').toLowerCase();
   const type = (event.type ? String(event.type) : 'event').toLowerCase();
   const date = fmtLongDate(event.date);
@@ -561,7 +563,7 @@ export function draftVendorOutreach(event, vendor, profile) {
  *  The anchor is eventGeoQuery's, the one place the list and weather read.
  *  null with no place to search near. */
 export function vendorSearchUrl(category, anchor) {
-  const what = String(category || '').replace(/\s*\(.*?\)\s*/g, ' ').split('/')[0].trim();
+  const what = vendorSearchWord(String(category || ''));
   const near = String(anchor || '').trim();
   if (!what || !near) return null;
   return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(what + ' near ' + near);
@@ -1171,16 +1173,35 @@ export function draftVendorReconfirm(event, vendor, profile) {
   const place = placePhrase(event);
   const host = hostName(profile);
   const arrival = String((vendor && (vendor.arrivalTime || vendor.loadIn || vendor.arrival)) || '').trim();
+  const kind = vendorKind(vendor || {});
+  if (kind.card === 'plan') return draftRideLine(event, vendor);
   const greeting = name ? `Hi ${name},` : 'Hi there,';
-  let confirm = `Just confirming we’re all set for ${date || 'the event'}`;
-  if (place && place !== 'our place') confirm += ` at ${place}`;
-  confirm += '.';
-  const lines = [greeting, '', confirm];
+  const where = place && place !== 'our place' ? ` at ${place}` : '';
+  // With no time on the card the note ASKS for it, and never says all is set (12/28/2026).
+  const asking = !arrival && kind.time && kind.time.question;
+  const lines = [greeting, '', asking
+    ? `About ${date || 'the event'}${where}: ${kind.time.question}`
+    : `Just confirming we’re all set for ${date || 'the event'}${where}.`];
   if (arrival) lines.push(`Planned arrival/setup: ${arrival}.`);
   else if (time) lines.push(`Things kick off ${time}.`);
-  lines.push('Anything you need from us beforehand? Looking forward to it.', '', 'Thanks so much!');
+  lines.push(asking ? 'Looking forward to it.' : 'Anything you need from us beforehand? Looking forward to it.', '', 'Thanks so much!');
   if (host) lines.push(host);
   return { subject: `Confirming ${date || 'our date'}${name ? ' — ' + name : ''}`, body: lines.join('\n').trim() };
+}
+
+// Rides home: the reader is the guest, not a vendor. Only what the host saved.
+export function draftRideLine(event, ride) {
+  if (!event) return { subject: '', body: '' };
+  const r = ride || {};
+  const spot = String(r.ridePickup || '').trim();
+  const from = clock12(r.arrivalTime) || '';
+  const pays = r.ridePays === 'host' ? 'I’m covering it.' : r.ridePays === 'guests' ? 'Order your own.' : '';
+  const lines = ['Getting home:'];
+  if (spot) lines.push(`Pickup spot: ${spot}.`);
+  if (from) lines.push(`Rides home from ${from}.`);
+  lines.push(`Uber or Lyft both work.${pays ? ' ' + pays : ''}`);
+  lines.push('Tell me if you need a ride.');
+  return { subject: 'Getting home', body: lines.join('\n') };
 }
 
 // hasToastMaterial — does the host's own words give us anything to shape a toast from?

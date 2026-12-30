@@ -29,6 +29,7 @@
 // ("Not tracked yet") while 'Booked' → 'answered', for two statuses the engine
 // treats as identical.
 import { isOrderVendor, orderWay } from './orderVendor';
+import { vendorKind } from './vendorKinds';
 import { isVendorConfirmed } from './workstreams';
 import { questionSetFor } from './vendorAccountability/playbooks';
 // COVERS, NOT ROWS. These five lines each counted `rsvp === 'Yes'` rows and
@@ -472,6 +473,7 @@ function orderQuestions(vendor, event) {
 
 export function getVendorRequiredQuestions(vendor, event) {
   if (isOrderVendor(vendor)) return orderQuestions(vendor, event);
+  if (vendorKind(vendor).card === 'plan') return [];
   const key = categoryKey(vendor);
   if (!key || !TEMPLATES[key]) {
     // Generic fallback for uncategorized vendors
