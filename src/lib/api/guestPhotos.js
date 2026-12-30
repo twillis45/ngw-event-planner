@@ -80,6 +80,20 @@ export async function uploadGuestPhoto(code, { guestKey, name, file, tzOffsetMin
   });
 }
 
+// The same upload, waiting and trying again while the server answers 503 (it
+// decodes one photo at a time), so one busy moment doesn't drop the rest of a
+// batch. After the last wait the refusal is thrown as it is.
+export const BUSY_RETRY_MS = [2000, 5000, 10000, 20000];
+export async function uploadGuestPhotoWhenFree(code, args, waits = BUSY_RETRY_MS) {
+  for (let i = 0; ; i += 1) {
+    try { return await uploadGuestPhoto(code, args); }
+    catch (e) {
+      if (e.status !== 503 || i >= waits.length) throw e;
+      await new Promise((ok) => setTimeout(ok, waits[i]));
+    }
+  }
+}
+
 //   { ok: true, photos: [{ id, status, created_at, url, shareable }], remaining, uploadsOpen, keepPrivate }
 //   { ok: false, reason: 'not-configured' | 'not-found' | 'unavailable' }
 export async function fetchMyGuestPhotos(code, guestKey, { tzOffsetMin = localOffset() } = {}) {

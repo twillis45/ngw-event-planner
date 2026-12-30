@@ -192,3 +192,51 @@ def test_a_large_transparent_palette_png_still_flattens_onto_white():
     assert (w, h) == (gp.MAX_EDGE, gp.MAX_EDGE * 3 // 4)
     assert min(done.getpixel((10, h // 2))) > 250                        # was transparent
     assert done.getpixel((w - 10, h // 2))[1] > 110 > done.getpixel((w - 10, h // 2))[0]
+
+
+# The server runs each upload on one of many long-lived pool threads, and a
+# thread keeps memory it has freed. Threads that end after one photo (above)
+# hide that, so this goes through the pool the routes use and leaves it alive.
+_POOLED = r"""
+import asyncio, json, sys, types
+sys.modules["asyncpg"] = types.SimpleNamespace(Pool=object)
+from fastapi.concurrency import run_in_threadpool
+import app.routers.guest_photos as gp
+
+def mb(key):
+    with open("/proc/self/status") as f:
+        for line in f:
+            if line.startswith(key):
+                return int(line.split()[1]) / 1024
+
+raw = open(sys.argv[1], "rb").read()
+
+async def upload():                       # the decoding the guest route does
+    data, w, h = await run_in_threadpool(gp.clean_photo, raw)
+    await run_in_threadpool(gp.make_thumb, data)
+    return [200, w, h]
+
+async def main():
+    with open("/proc/self/clear_refs", "w") as f:
+        f.write("5")
+    base, out = mb("VmRSS"), []
+    for _ in range(int(sys.argv[2])):
+        out += await asyncio.gather(*[upload() for _ in range(gp.DECODE_QUEUE_MAX + 1)])
+    print(json.dumps({"mb": mb("VmHWM") - base, "held": mb("VmRSS") - base, "out": out}))
+
+asyncio.run(main())
+"""
+
+
+def test_a_full_queue_on_live_pool_threads_stays_within_the_budget(tmp_path):
+    if not os.path.exists("/proc/self/clear_refs"):
+        pytest.skip("peak memory is read from /proc (Linux, as CI and the server are)")
+    p = _picture(tmp_path / "c.jpg", CAMERA["12mp"], quality=85)
+    rounds = 1
+    r = subprocess.run([sys.executable, "-c", _POOLED, str(p), str(rounds)], cwd=BACKEND,
+                       capture_output=True, text=True, check=True)
+    got = json.loads(r.stdout)
+    assert [o[0] for o in got["out"]] == [200] * rounds * (gp.DECODE_QUEUE_MAX + 1)
+    assert got["mb"] < DECODE_BUDGET_MB, f"+{got['mb']:.0f} MB peak, {got['held']:.0f} held"
+    # Nine uploads must cost about what one does, not one share per thread.
+    assert got["mb"] < DECODE_BUDGET_MB * 2 / 3, f"+{got['mb']:.0f} MB peak, {got['held']:.0f} held"

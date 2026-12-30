@@ -43,7 +43,7 @@ from ..rate_counter import bump
 from ..db import get_pool
 from ..sample_events import refuse_sample_event_id
 from .guest_photos import (SIGNED_URL_TTL_SECONDS, PhotoRefused, _storage_configured,
-                           _storage_put, _storage_remove, _storage_sign, clean_photo)
+                           _storage_put, _storage_remove, _storage_sign, clean_photo, on_decoder)
 from .rsvp import _assert_event_studio_read
 
 router = APIRouter(tags=["receipt-photos"])
@@ -68,6 +68,10 @@ def photo_path(event_id: str, photo_id) -> str:
 def keep_image(raw: bytes) -> bytes:
     """The pixels, nothing else, at most STORED_EDGE on the long side. Raises PhotoRefused."""
     clean, _w, _h = clean_photo(raw)
+    return on_decoder(_to_stored_edge, clean)
+
+
+def _to_stored_edge(clean: bytes) -> bytes:
     img = Image.open(io.BytesIO(clean))
     if max(img.size) <= STORED_EDGE:
         return clean

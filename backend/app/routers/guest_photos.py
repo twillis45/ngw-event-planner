@@ -57,11 +57,13 @@ account.py and the rows in cleanup_deleted_account() (025).
 
 See supabase/migrations/025_guest_photos.sql for the table, bucket and purge.
 """
+import ctypes
 import datetime as _dt
 import io
 import re
 import threading
 import uuid
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from typing import Optional
 from urllib.parse import unquote
@@ -95,7 +97,9 @@ BUCKET = "guest-photos"
 # save) is decoded at a reduced scale when it is far past MAX_EDGE; a PNG or WEBP
 # can only be decoded whole (WEBP costs about 16 bytes a pixel), so its cap is
 # lower. One photo is decoded at a time, on every upload path, since all of them
-# come through clean_photo. test_the_photo_decode_fits_the_server.py measures it.
+# come through clean_photo, and always on the same thread (on_decoder): a thread
+# keeps memory it has freed, so decoding on the server's many pool threads added
+# up. test_the_photo_decode_fits_the_server.py measures both.
 MAX_PIXELS = 40_000_000                     # any photo (decompression-bomb guard)
 MAX_PIXELS_WHOLE = 15_000_000               # PNG and WEBP: above 12 MP cameras and 5K screens
 DECODE_QUEUE_MAX = 8                        # uploads waiting their turn
@@ -262,6 +266,24 @@ BUSY = "A lot of photos are coming in right now. Try again in a minute."
 _decode_slot = threading.Semaphore(1)
 _queue_lock = threading.Lock()
 _decode_waiting = 0
+_decoder = ThreadPoolExecutor(max_workers=1, thread_name_prefix="photo-decode")
+
+
+# glibc's "give freed memory back". Without it a run of the largest WEBPs
+# settled about 35 MB higher than one did. Absent off Linux, where nothing runs.
+_give_back = getattr(ctypes.CDLL(None), "malloc_trim", None)
+
+
+def on_decoder(fn, *args):
+    """Run a step that decodes a picture on the one decoding thread, and wait.
+    Never call it from a step already running there."""
+    def step():
+        try:
+            return fn(*args)
+        finally:
+            if _give_back:
+                _give_back(0)
+    return _decoder.submit(step).result()
 
 
 @contextmanager
@@ -296,7 +318,7 @@ def clean_photo(raw: bytes):
     if kind is None:
         raise PhotoRefused(415, "That file isn't a photo. Share a JPEG, PNG or WEBP.")
     with _one_decode_at_a_time():
-        return _reencode(raw, kind)
+        return on_decoder(_reencode, raw, kind)
 
 
 def _reencode(raw: bytes, kind: str):
@@ -345,6 +367,10 @@ def _reencode(raw: bytes, kind: str):
 
 def make_thumb(clean_jpeg: bytes) -> bytes:
     """A small JPEG of an already-cleaned photo, from its pixels alone."""
+    return on_decoder(_thumb, clean_jpeg)
+
+
+def _thumb(clean_jpeg: bytes) -> bytes:
     img = Image.open(io.BytesIO(clean_jpeg)).convert("RGB")
     img.thumbnail((THUMB_EDGE, THUMB_EDGE), Image.LANCZOS)
     small = Image.frombytes("RGB", img.size, img.tobytes())

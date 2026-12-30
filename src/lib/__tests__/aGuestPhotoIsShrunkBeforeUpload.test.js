@@ -71,3 +71,32 @@ test('the guest upload sends the shrunk photo', async () => {
   expect(init.headers['Content-Type']).toBe('image/jpeg');
   delete global.fetch; delete process.env.REACT_APP_API_BASE_URL;
 });
+
+// A BUSY SERVER DOES NOT END HER BATCH: the upload waits and tries again.
+describe('a 503 while adding photos', () => {
+  const args = { guestKey: 'k', name: 'Jordan', file: new Blob(['x'], { type: 'image/heic' }) };
+  const answer = (status) => ({ ok: status === 200, status, json: async () => (status === 200 ? { ok: true } : { detail: 'busy' }) });
+  let mod;
+  beforeEach(() => {
+    process.env.REACT_APP_API_BASE_URL = 'https://e2e-mock.invalid';
+    jest.isolateModules(() => { mod = require('../api/guestPhotos'); });
+  });
+  afterEach(() => { delete global.fetch; delete process.env.REACT_APP_API_BASE_URL; });
+  const run = (...statuses) => {
+    global.fetch = jest.fn(async () => answer(statuses.length > 1 ? statuses.shift() : statuses[0]));
+    return mod.uploadGuestPhotoWhenFree('abcdefghij1234567890xy', args, [1, 1, 1]);
+  };
+
+  test('is tried again until it goes in', async () => {
+    await expect(run(503, 503, 200)).resolves.toEqual({ ok: true });
+    expect(global.fetch).toHaveBeenCalledTimes(3);
+  });
+  test('gives up after the last wait, with the server sentence', async () => {
+    await expect(run(503)).rejects.toMatchObject({ status: 503, message: 'busy' });
+    expect(global.fetch).toHaveBeenCalledTimes(4);
+  });
+  test('no other refusal is tried again', async () => {
+    await expect(run(429)).rejects.toMatchObject({ status: 429 });
+    expect(global.fetch).toHaveBeenCalledTimes(1);
+  });
+});
