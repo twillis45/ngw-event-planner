@@ -143,3 +143,33 @@ for (const [size, theme] of SIZES) {
 
   test(`a card of words keeps them off its edge, ${at}`, async ({ page }) => { await boot(page, size, theme); await cardsKeepTheirWords(page); });
 }
+
+// A HELPER'S JOBS ON A GUEST ROW (owner 12/30/2026): at most two lines on a desktop, then "…", and opening the name shows them all.
+// Below 1280 (phone, iPad) the line stays one line.
+const jobLines = (page) => page.locator('[data-helping-line]').evaluateAll((els) => els.filter((e) => e.getClientRects().length).map((e) => ({
+  lines: Math.round(e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight === 'normal' ? getComputedStyle(e).fontSize * 1.2 : getComputedStyle(e).lineHeight)),
+  more: e.scrollHeight > e.clientHeight + 1,
+})));
+
+for (const [size, theme] of SIZES.filter(([[w]]) => w >= 1280)) {
+  test(`a helper's jobs stop at two lines and the name opens them all, ${size.join('x')} ${theme}`, async ({ page }) => {
+    await boot(page, size, theme); await open(page, 'Guests');
+    const line = page.locator('[data-helping-line]').first(); await expect(line).toBeVisible();
+    const rows = await jobLines(page);
+    expect(Math.max(...rows.map((r) => r.lines)), 'lines on the longest row').toBe(2);
+    expect(rows.some((r) => r.more), 'premise: one row has more jobs than two lines hold').toBe(true);
+    const all = (await line.textContent()).replace(/^(Helping|Bringing) · /, '');
+    await line.click();
+    const said = page.getByText('Helping with: ' + all, { exact: true });
+    await expect(said, 'the opened name says every job').toBeVisible();
+    expect(await said.evaluate((e) => e.scrollHeight <= e.clientHeight + 1 && e.scrollWidth <= e.clientWidth + 1), 'and none of it is cut').toBe(true);
+  });
+}
+
+for (const size of [[390, 844], [1180, 820]]) {
+  test(`below a desktop a helper's jobs stay on one line, ${size.join('x')}`, async ({ page }) => {
+    await boot(page, size); await open(page, 'Guests');
+    await expect(page.locator('[data-helping-line]').first()).toBeAttached();
+    for (const r of await jobLines(page)) expect(r.lines).toBe(1);
+  });
+}
