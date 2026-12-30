@@ -123,7 +123,7 @@ test('THE VERDICT AND ITS SENTENCE REACH THE HOST', async ({ page }) => {
   // the paperwork axis, and it is the sentence the ladder picks.
   const card = await openVendor(page, 'Ironwood');
   expect(card).toMatch(/Needs follow-up/);
-  expect(card).toMatch(/Contract not on file/);
+  expect(card).toMatch(/No contract on file/);
 });
 
 test('ALL SIX AXES RENDER, AND NONE OF THE THREE CUT ONES DO', async ({ page }) => {
@@ -140,7 +140,7 @@ test('ALL SIX AXES RENDER, AND NONE OF THE THREE CUT ONES DO', async ({ page }) 
     return { stands: g('stands'), reach: g('reach'), day: g('day'), money: g('money'), papers: g('papers') };
   });
   for (const k of ['stands', 'reach', 'day', 'money', 'papers']) expect(placed[k], `the ${k} group`).toBeTruthy();
-  expect(placed.papers).toMatch(/Contract not on file/);
+  expect(placed.papers).toMatch(/No contract on file/);
   expect(placed.stands).toMatch(/Needs follow-up/);
   // Each group label carries a sentence (the axis's note), not just a title.
   for (const k of ['reach', 'day', 'money', 'papers']) {

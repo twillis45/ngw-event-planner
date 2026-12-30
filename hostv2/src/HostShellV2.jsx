@@ -494,7 +494,7 @@ import { calmerOrder, applyOrder, onTrackLine, tightLine } from '@app/lib/calmer
 import { shopRunFor, restoreTicks } from '@app/lib/shopTaskItems';
 import { linesLeftToBuy } from '@app/lib/itemCounts';
 import { isVenueVendor } from '@app/lib/partPaths';
-import { moneyFigures, moneyText, headroomLabel, moneyBar, moneyPartsLine, MONEY_BAR_NOTE, MONEY_LABELS, estNote } from '@app/lib/moneyFigures';
+import { moneyFigures, moneyText, headroomLabel, moneyBar, moneyPartsLine, MONEY_BAR_NOTE, MONEY_LABELS, estNote, expectedLabel, notPricedText, expectedPhrase, costsSubline, overBasis } from '@app/lib/moneyFigures';
 import { outwardGaps, outwardPrompt, isPlaceholderName } from '@app/lib/outwardReady';
 import EventNameField from './EventNameField.jsx';
 import { effectiveAnswers, eventFromSentence } from '@app/lib/eventFromSentence';
@@ -5818,7 +5818,7 @@ export default function HostShellV2() {
     // resolved async after mount, this stale figure and the recovery panel's
     // fresh one could show two different "how far over" dollar amounts on
     // the same sheet (found in the per-screen audit).
-  const money = { planned: spend.total, expected: spend.expected || 0, expectedEstimated: spend.expectedEstimated || 0, spokenFor: spend.spokenFor || 0, committed: spend.committed, spent: spend.spent, booked: spend.booked || 0, notBooked: spend.notBooked || 0, unpricedItems: spend.unpricedItems || 0, unpricedPlanned: spend.unpricedPlanned || 0, lines: Array.isArray(event.budget) ? event.budget.length : 0 };
+  const money = { planned: spend.total, expected: spend.expected || 0, expectedEstimated: spend.expectedEstimated || 0, spokenFor: spend.spokenFor || 0, committed: spend.committed, spent: spend.spent, booked: spend.booked || 0, notBooked: spend.notBooked || 0, unpricedItems: spend.unpricedItems || 0, unpricedPlanned: spend.unpricedPlanned || 0, lines: Array.isArray(event.budget) ? event.budget.length : 0, leftOut: spend.leftOut || [], listOnly: !!spend.listOnly };
   // THE OVER-BUDGET PANEL (owner-approved renders, 12/4/2026): its one reader,
   // lib/budgetOverPanel. Null unless the plan is expected over a set budget.
   const overPanel = useMemo(() => { try { return budgetOverPanel({ planned: money.planned, spend }); } catch (_e) { return null; } },
@@ -13189,7 +13189,7 @@ export default function HostShellV2() {
         {/* THE DIAL IS THE SCREEN (?neu=1, canvas "Set your budget"): first in the view, and the view scrolls to it.
             "What it should cost" is the money page's own expected total (moneyFigures), the figure beside "expected
             against your budget"; the estimator's typical only stands in when the plan has no expected cost yet. */}
-        {neuMode && <NeuBudgetDial cost={(() => { try { const e = moneyFigures(money).expected; return e > 0 ? e : typical; } catch (_e) { return typical; } })()} tiers={_bc ? _bc.tiers : []} current={isSet ? bf.total : 0} fmt={fmt} onSave={setB} takeFocus={budgetGrip} sizedFor={_bc && _bc.guestsLabel ? _bc.guestsLabel + ' guests' : null} choices={_bc ? _bc.choices : null} how={_bc && _bc.ask ? _bc.ask.grounding : null} onCancel={() => { setBudgetChanging(false); }} />}
+        {neuMode && <NeuBudgetDial costLabel={expectedLabel(moneyFigures(money), 'What it should cost')} part={!!moneyFigures(money).notPriced} cost={(() => { try { const e = moneyFigures(money).expected; return e > 0 ? e : typical; } catch (_e) { return typical; } })()} tiers={_bc ? _bc.tiers : []} current={isSet ? bf.total : 0} fmt={fmt} onSave={setB} takeFocus={budgetGrip} sizedFor={_bc && _bc.guestsLabel ? _bc.guestsLabel + ' guests' : null} choices={_bc ? _bc.choices : null} how={_bc && _bc.ask ? _bc.ask.grounding : null} onCancel={() => { setBudgetChanging(false); }} />}
         {!neuMode && <Eyebrow>Change your budget</Eyebrow>}
         {/* Guide voice (Newsreader italic). Honest: the engine sizes food/vendors/shopping off
             the number but does NOT re-split into named categories — so no "I'll re-split the
@@ -17487,7 +17487,7 @@ export default function HostShellV2() {
                           owner-approved 12/5/2026): what is left of the budget
                           after what the plan is expected to cost, then expected
                           and spent, all from moneyFigures, each printed by its kind. */}
-                      {money.planned ? (() => { const mf = moneyFigures(money); return <>{mf.headroom >= 0 ? <><b>{moneyText(mf, 'headroom')}</b> left · </> : null}<b>{moneyText(mf, 'expected')}</b> expected{estNote(mf.expected, money.expectedEstimated)} · <b>{moneyText(mf, 'spent')}</b> {MONEY_LABELS.spent}{mf.headroom < 0 ? <>{' · '}<span className="over-seg">{moneyText(mf, 'headroom') + ' over'}</span></> : ''}{spend.moneyDiscrepancies && spend.moneyDiscrepancies.length > 0 ? ' · payment records differ' : ''}</>; })()
+                      {money.planned ? (() => { const mf = moneyFigures(money); return <>{mf.headroom >= 0 && mf.headroom != null ? <><b>{moneyText(mf, 'headroom')}</b> left · </> : null}<b>{moneyText(mf, 'expected')}</b> {mf.notPriced ? expectedLabel(mf).toLowerCase() : 'expected'}{estNote(mf.expected, money.expectedEstimated)}{mf.notPriced ? ' · ' + notPricedText(mf.notPriced) : ''} · <b>{moneyText(mf, 'spent')}</b> {MONEY_LABELS.spent}{mf.headroom < 0 ? <>{' · '}<span className="over-seg">{moneyText(mf, 'headroom') + ' over'}</span></> : ''}{spend.moneyDiscrepancies && spend.moneyDiscrepancies.length > 0 ? ' · payment records differ' : ''}</>; })()
                         : (suggestedTotal
                           /* NO POPULATION. This read "mid-range for an event
                              this size", and the comment here claimed it shared
@@ -17503,7 +17503,7 @@ export default function HostShellV2() {
                              tier `estimate`, confidence `low`.
                              So this says what the number IS. Same figure, same
                              claim, both surfaces (UX_08). */
-                          ? (money.expected > 0 ? 'suggested, covers your plan · est. Tap to use it or set your own.' : 'suggested · est. Tap to use it or set your own.')
+                          ? (money.expected > 0 ? 'suggested, covers ' + (moneyFigures(money).notPriced ? 'what’s priced so far' : 'your plan') + ' · est. Tap to use it or set your own.' : 'suggested · est. Tap to use it or set your own.')
                           : 'you haven’t set one yet — tap to lock a number in')}
                     </div>
                   </div>
@@ -18694,15 +18694,15 @@ export default function HostShellV2() {
                 // owner ruling on cents, 12/5/2026).
                 const mf = moneyFigures(money);
                 const left = mf.headroom;
-                // The headline's figure is the budget less what everything should cost, not less what is paid (owner 12/13/2026): said once, under it, in the depth look.
-                const BASIS_LINE = 'Based on what everything should cost, not what you\u2019ve paid yet.';
+                // Nothing priced: nothing is "left" of anything yet, and no list is named for an empty total, so the figure is the budget itself (owner 12/25/2026).
+                if (mf.planned > 0 && !(mf.expected > 0) && (mf.notPriced || neuOn(window.location.search))) return { label: '', figure: moneyText(mf, 'planned'), note: 'your budget', basis: (mf.notPriced ? notPricedText(mf.notPriced) + '. ' : '') + NOTHING_PRICED };
+                if (left == null && mf.notPriced) return { label: '', figure: moneyText(mf, 'headroom'), note: 'not priced yet', basis: expectedLabel(mf) + ': ' + moneyText(mf, 'expected') + ' of your ' + moneyText(mf, 'planned') + ' budget.' };
+                // The headline's figure is the budget less what everything should cost, not less what is paid (owner 12/13/2026): said once, under it, in the depth look (overBasis).
                 // THE DEPTH LOOK'S HEADLINE (owner 12/13/2026, "go with recommendation"): the answer and its budget, from the page's own figures.
                 // Under: "$623 left of your $2,000 budget"; over: "Over your $600 budget by $777". No budget priced: today's wording, never a made-up denominator.
                 if (left != null && neuOn(window.location.search) && mf.planned > 0) {
                   const budget = moneyText(mf, 'planned');
-                  // Nothing priced: nothing is "left" of anything yet, so the figure is the budget itself (owner 12/25/2026).
-                  if (!(mf.expected > 0)) return { label: '', figure: budget, note: 'your budget', basis: NOTHING_PRICED };
-                  return left < 0 ? { label: '', figure: moneyText(mf, 'headroom'), note: 'over your ' + budget + ' budget', basis: BASIS_LINE, tone: 'warn' } : { label: '', figure: moneyText(mf, 'headroom'), note: 'left of your ' + budget + ' budget', basis: BASIS_LINE };
+                  return left < 0 ? { label: '', figure: moneyText(mf, 'headroom'), note: 'over your ' + budget + ' budget', basis: overBasis(mf), tone: 'warn' } : { label: '', figure: moneyText(mf, 'headroom'), note: 'left of your ' + budget + ' budget', basis: overBasis(mf) };
                 }
                 return left == null ? null : { label: headroomLabel(mf) + (money.expectedEstimated > 0 ? ' (est.)' : ''), figure: moneyText(mf, 'headroom'), tone: left < 0 ? 'warn' : null };
               })(),
@@ -28933,11 +28933,12 @@ export default function HostShellV2() {
                       // The Vendors part stays open while one is owed (isVendorSettled);
                       // this line used to say "paperwork all set" over it.
                       const owed = (event.vendors || []).filter(v => isVendorConfirmed(v) && vendorDepositOwed(v)).length;
+                      // Nothing here checks arrival or setup times, so it claims neither those nor paperwork (review 12/30/2026).
                       return toConfirm > 0
                         ? `All booked — ${toConfirm} still to confirm before the day.`
                         : owed > 0
                           ? `All locked in — ${owed === 1 ? 'one deposit' : owed + ' deposits'} still to pay.`
-                          : 'Everyone’s locked in — confirms, times, and paperwork all set.';
+                          : 'Everyone’s locked in.';
                     })()}
                   </GuideLine>
                 </div>
@@ -29727,13 +29728,8 @@ export default function HostShellV2() {
                               {/* THE RANGE BESIDE THE PRICE YOU AGREED (owner 12/10, HR workflow, HR7; depth look only): the same playbook range the
                                   suggestion row shows, so a price can be read against it. It is the estimate and says so; it is never written into `cost`. */}
                               {neuMode && Number(v.cost) > 0 && (() => {
-                                const row = ((vendorPlan && vendorPlan.categories) || []).find(c => {
-                                  if (!c) return false;
-                                  const a = String(c.category || '').toLowerCase(), b = String(v.category || '').toLowerCase();
-                                  if (a === b) return true;
-                                  const na = normalizeCategory(a), nb = normalizeCategory(b);
-                                  return na === nb && na !== 'other';
-                                });
+                                const rows = ((vendorPlan && vendorPlan.categories) || []).filter(Boolean);
+                                const row = rows.find(c => vendorFitsRole(v.category, c.category, rows.map(x => x.category)));
                                 if (!row || row.estimateLow == null || row.estimateHigh == null) return null;
                                 const f = (n) => '$' + Number(n).toLocaleString('en-US');
                                 // A per-guest line (caterer, cake) is the authored per-guest band; the rest is the worked-out total.
@@ -29748,7 +29744,7 @@ export default function HostShellV2() {
                                   // must find the row authored 'Caterer / BBQ pitmaster', or the
                                   // estimate silently hides for every legacy-seeded vendor.
                                   // ONE role mapping (owner 12/10, HR workflow): vendorFitsRole, shared with buildVendorPlan.
-                                  .find(c => !!c && vendorFitsRole(v.category, c.category));
+                                  .find((c, _i, rows) => !!c && vendorFitsRole(v.category, c.category, rows.map(x => x && x.category)));
                                 const copy = row && row.estimateCopy;
                                 if (!copy || /from your quote/i.test(copy)) return null;
                                 return (
@@ -29945,7 +29941,7 @@ export default function HostShellV2() {
                               file, per the 2026-08-07 standing rule. */}
                           {(v.contractSigned === true || v.contract_signed === true || v.contractUrl || v.contractFileName || v.contractStoragePath || (!v.isInformal && !isOrderVendor(v) && Number(v.cost) > 0)) && (
                             <div data-vaction="contract" data-item id={'v-contract-' + v.id} className="line" style={{ alignItems: 'center', padding: 'var(--sp-1) 0', flexWrap: 'wrap', gap: 6 }}>
-                              <span className="of" style={{ flexShrink: 0 }}>signed contract</span>
+                              <span className="of" style={{ flexShrink: 0 }}>{v.contractSigned === true || v.contract_signed === true ? 'signed contract' : 'contract'}</span>
                               {(v.contractStoragePath || v.contractFileName || v.contractUrl) ? (
                                 // Already on file — the real stored file (or a link), with View / Remove.
                                 <>
@@ -30006,6 +30002,8 @@ export default function HostShellV2() {
                                         }
                                       }}>{contractExtracting[v.id] ? 'Analyzing…' : 'Analyze with AI'}</button>
                                   )}
+                                  {/* The one control that finishes "Get the contract signed" (review 12/30/2026). */}
+                                  {!(v.contractSigned === true || v.contract_signed === true) && <button data-contract-sign className="vd-link" onClick={() => { setVendorTab(m => ({ ...m, [v.id]: 'papers' })); writeVendor(v.id, { contractSigned: true }, 'Contract signed.'); }}>Mark contract signed</button>}
                                   <span className="vd-line-break" aria-hidden="true" /><button className="vd-link" onClick={() => writeVendor(v.id, { contractStoragePath: null, contractFileName: null, contractUrl: null }, 'Contract file removed.')}>Remove the contract file</button>
                                 </>
                               ) : isStorageConfigured() ? (
@@ -30024,7 +30022,7 @@ export default function HostShellV2() {
                                       const failed = (msg) => { setContractExtractErr(m => ({ ...m, [v.id]: msg })); toast(msg); };
                                       try {
                                         const r = await uploadFile({ file, eventId: event.id || 'unknown', category: inferCategory(file), userId: (session && session.user && session.user.id) || null });
-                                        if (r && r.ok) writeVendor(v.id, { contractStoragePath: r.path, contractFileName: file.name, contractUrl: r.url }, file.name + ' attached — the paper trail’s clean.');
+                                        if (r && r.ok) writeVendor(v.id, { contractStoragePath: r.path, contractFileName: file.name, contractUrl: r.url }, file.name + ' attached.');
                                         else failed((r && r.error) || 'The contract didn’t upload — try again.');
                                       } catch { failed('The contract didn’t upload — try again.'); }
                                       finally { setContractUploading(m => ({ ...m, [v.id]: false })); e.target.value = ''; }
@@ -30481,14 +30479,14 @@ export default function HostShellV2() {
                       : heroCopy.caveat || null;
                     // THE DEPTH LOOK (owner 12/11 markup "redesign"): one raised card, the bar and
                     // its meanings inside it (NeuMoneyHead). Same figures, same engine sentence.
-                    if (neuMode) return <NeuMoneyHead mf={mf} estimated={money.expectedEstimated > 0} lean={over ? 'over' : hcState === 'near' ? 'near' : 'ok'}
+                    if (neuMode) return <NeuMoneyHead mf={mf} estimated={money.expectedEstimated > 0} lean={over ? 'over' : hcState === 'near' || mf.notPriced ? 'near' : 'ok'}
                       say={[warmSub, guestPhrase ? 'Sized for ' + guestPhrase + '.' : null].filter(Boolean).join(' ') || null}
                       onBudget={() => { setBudgetFoldOpen(true); setTimeout(() => { try { const el = document.querySelector('[data-neu-budget-dial]'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch { /* the editor is open either way */ } }, 120); }} />;
                     return (
                     <SheetHero
                       eyebrow={headroomLabel(mf) + (money.expectedEstimated > 0 ? ' (est.)' : '')}
                       star={moneyText(mf, 'headroom')}
-                      tone={over ? 'danger' : hcState === 'near' ? 'warn' : 'ok'}
+                      tone={over ? 'danger' : hcState === 'near' || mf.notPriced ? 'warn' : 'ok'}
                       sub={warmSub}
                       grounding={<>
                         {/* ONE SENTENCE, PARTS THAT ADD UP (budget audit class D,
@@ -30548,7 +30546,7 @@ export default function HostShellV2() {
                   })()}
                   {/* The note says what the bar's words mean (class B): no "spoken for". */}
                   {neuMode && money.planned > 0 ? null : money.planned > 0 ? <p className="grounding" data-money-note>{MONEY_BAR_NOTE}</p>
-                    : <p className="grounding"><b>{moneyText(mf, 'expected')}</b> expected in total, including estimates for things not bought or booked yet.</p>}
+                    : <p className="grounding"><b>{moneyText(mf, 'expected')}</b> {mf.notPriced ? expectedPhrase(mf) + '. ' + notPricedText(mf.notPriced) + '.' : 'expected in total, including estimates for things not bought or booked yet.'}</p>}
                   {spend.priceSources ? <p className="grounding" data-testid="price-sources">{spend.priceSources.text}</p> : null}
                   {(spend.moneyDiscrepancies || []).length > 0 && (
                     <div className="card" role="note">
@@ -30638,9 +30636,10 @@ export default function HostShellV2() {
                       {neuMode ? (
                         <div className="neu-ml-head" data-neu-money-list-head>
                           <h3>Expected costs</h3>
-                          <p>What’s booked, plus estimates for the rest. Each groove is that cost’s share of your budget; the darker part is spent.</p>
+                          <p>{costsSubline(mf)} Each groove is that cost’s share of your budget; the darker part is spent.</p>
                         </div>
-                      ) : <div className="shelf-label" style={{ margin: '10px 0 6px' }}>{'Expected costs — what’s booked, plus estimates for the rest'}</div>}
+                      ) : <div className="shelf-label" style={{ margin: 'var(--sp-3) 0 var(--sp-2)' }}>Expected costs</div>}
+                      {!neuMode && <p className="grounding">{costsSubline(mf)}</p>}
                       <div className={neuMode ? 'neu-ml' : undefined} data-neu-money-list={neuMode ? '' : undefined}>
                       {hostRows.map((r, i) => {
                         const alloc = money.planned ? Math.min(100, Math.round((r.est / money.planned) * 100)) : 0;
@@ -30815,7 +30814,7 @@ export default function HostShellV2() {
                     <div style={{ marginTop: 'var(--sp-3)' }}>
                       <div className="shelf-label" style={{ margin: '0 0 var(--sp-1)', color: 'var(--warn)' }}>{neuMode ? 'Find a way back under' : 'A way back under'}</div>
                       {recovery && recovery.headline && <p className="grounding" style={{ margin: '0 0 var(--sp-1)' }}>{recovery.headline}</p>}
-                      {neuMode && <CutRows suggestions={cutWays} over={Number(recovery && recovery.overBudgetAmount) || 0}
+                      {neuMode && <CutRows suggestions={cutWays} out={!!moneyFigures(money).notPriced} over={Number(recovery && recovery.overBudgetAmount) || 0}
                         skipped={event.foodSkip} onPick={pickWay}
                         renderGo={(s) => (s.route ? <button type="button" className="mini neu-cut-go" onClick={() => openWay(s)}>{ctaLabelFor(s.actionLabel, s.route, event)}</button> : null)} />}
                       {!neuMode && (recovery.suggestions || []).slice(0, 4).map((s, i) => (

@@ -50,3 +50,5 @@
 /* from 1280 the money plate is wide enough for its two views on the screen name's line, at its top right; narrower, they keep their own row under it
    (the name and its menu were printed over "The well"; e2e/moneyBoards MN6) */
 @media (min-width:1280px){ [data-neu][data-neu] .neu-vp-cols[data-vp="money"] > .neu-vp-a .neu-well-views{ position:absolute; top:var(--neu-sp-pad); right:var(--neu-sp-pad); margin:0; } }
+/* A count ("13 bookings") is wider than a figure and ran into the switch: under it, the switch keeps its own line (review 12/30/2026). */
+@media (min-width:1280px){ [data-neu][data-neu] .neu-vp-cols[data-vp="money"] > .neu-vp-a:has(> .neu-vp-head[data-head-count]) .neu-well-views{ position:static; margin:0 0 var(--neu-sp-gap); } }

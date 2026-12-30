@@ -549,7 +549,7 @@ function preProgress(ev, phase, daysOut, now = new Date(), prices = null) {
     const money = (() => { try { return hostSpending(ev, prices && prices.priceFactor, prices && prices.itemFactors); } catch { return null; } })();
     // ONE BASIS: EXPECTED (owner ruling 11/22/2026; audit 2 D-03) — the same
     // reader the Your money hero and After use (budgetCopy expectedHeadroom).
-    const room = budgetSet && money ? expectedHeadroom({ planned: totalBudget, expected: money.expected }) : null;
+    const room = budgetSet && money ? expectedHeadroom({ planned: totalBudget, expected: money.expected, leftOut: money.leftOut }) : null;
     const over = room != null && room < 0 ? Math.round(-room) : 0;
     add('budget', true, budgetSet && over <= 0,
       !budgetSet ? 'Set your budget'

@@ -63,7 +63,7 @@ export function PayCats({ options, value, onPick }) {
  * skip that line, stays pressed, and picked again brings it back (owner 12/29); any other row is opened by its
  * own go button. The running line adds the picked rows and says what the plan is still over.
  */
-export function CutRows({ suggestions, over, skipped, onPick, renderGo }) {
+export function CutRows({ suggestions, over, out, skipped, onPick, renderGo }) {
   const isOn = (s) => !!(s.skipId && (skipped || {})[s.skipId]);
   const total = suggestions.filter(isOn).reduce((t, s) => t + Number(s.estimatedSavings), 0);
   const left = Math.max(0, Math.round(over));
@@ -93,7 +93,7 @@ export function CutRows({ suggestions, over, skipped, onPick, renderGo }) {
       </ul>
       {total > 0 ? (
         <p className="neu-cut-run" data-neu-cut-run role="status">
-          {'Skipped: −' + fmt(total)} · {over > 0 ? `now about ${fmt(left)} over` : 'back under your budget'}
+          {'Skipped: −' + fmt(total)}{over > 0 ? ` · now about ${fmt(left)} over` : out ? '' : ' · back under your budget'}
         </p>
       ) : null}
       <p className="neu-cut-note">Savings are estimates from your plan.{suggestions.some((s) => s.skipId) ? ' Skipping an item takes it off your list. Tap it again to bring it back.' : ''}</p>

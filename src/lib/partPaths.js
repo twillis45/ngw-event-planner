@@ -5,7 +5,7 @@
 // to ask, the steps start to finish, and the one button for the step that is
 // now. Every value is read from the lib the old sheet already reads, so the
 // page and the sheet never disagree (UX_11 rule 12).
-import { moneyFigures, moneyText } from './moneyFigures';
+import { moneyFigures, moneyText, expectedLabel, notPricedText, NOTHING_PRICED } from './moneyFigures';
 import { unpricedText } from './shoppingSpent';
 import { foodApproach, whoCooksCallId, openFoodChoices, dietaryNoted, allergiesNoted, isDietaryChoice, menuCallsIn, getPlaybook, playbookFoodPlan } from './playbooks';
 import { boardDecisionND } from './decisionND';
@@ -242,7 +242,7 @@ export function venuePathState(ev) {
 const money = (n) => formatCurrency(Math.round(Number(n) || 0));
 
 /** Said once on a page with nothing priced: Food's lead line and Money's hero. */
-export const NOTHING_PRICED = 'Nothing is priced yet.';
+export { NOTHING_PRICED };
 
 export const MONEY_PART = {
   key: 'money',
@@ -252,9 +252,9 @@ export const MONEY_PART = {
     // Done only once something is priced (owner, 12/2/2026): a done check
     // beside "Nothing yet" said the opposite of its own value.
     // The cost and vendor rows show once they have a figure (owner 12/25/2026, money option A); the count follows the rows.
-    { k: 'cost', label: 'What it should cost', when: (s) => s.expected > 0, done: (s) => s.isSet && s.expected > 0 && s.expected <= s.budget, now: (s) => s.isSet && s.expected > s.budget,
+    { k: 'cost', label: (s) => expectedLabel(s.mf, 'What it should cost'), when: (s) => s.expected > 0, done: (s) => s.isSet && s.expected > 0 && s.expected <= s.budget && !s.mf.notPriced, now: (s) => s.isSet && s.expected > s.budget,
       value: (s) => moneyText(s.mf, 'expected'),
-      sub: (s) => (!s.isSet ? '' : moneyText(s.mf, 'headroom') + (s.expected <= s.budget ? ' left in your budget' : ' over your budget')) },
+      sub: (s) => (!s.isSet ? '' : s.mf.notPriced && s.expected <= s.budget ? notPricedText(s.mf.notPriced) : moneyText(s.mf, 'headroom') + (s.expected <= s.budget ? ' left in your budget' : ' over your budget')) },
     // What is ticked with no price says so (owner ruling 1, 12/16/2026).
     { k: 'spent', label: 'What’s spent', done: (s) => s.spent > 0, value: (s) => (s.spent > 0 ? moneyText(s.mf, 'spent') + ' so far' : unpricedText(s.unpricedItems) || 'Nothing yet'),
       sub: (s) => unpricedNote(s) },
@@ -288,7 +288,7 @@ export function moneyPathState(ev, spend) {
   const sp = spend || {};
   // The one money model (budget audit class E, 12/5/2026), each figure printed
   // by its kind, so the steps print what the sheet and its bar print.
-  const mf = moneyFigures({ planned: b.total, expected: sp.expected, committed: sp.committed, spent: sp.spent, booked: sp.booked, notBooked: sp.notBooked });
+  const mf = moneyFigures({ planned: b.total, expected: sp.expected, committed: sp.committed, spent: sp.spent, booked: sp.booked, notBooked: sp.notBooked, leftOut: sp.leftOut, listOnly: sp.listOnly });
   return {
     trip: tripKind(ev) ? String((ev && ev.type) || '') : null,
     qs: partQuestions(MONEY_PART, ev),
@@ -301,6 +301,8 @@ export function moneyPathState(ev, spend) {
     committed: mf.committed,
     booked: mf.booked,
     notBooked: mf.notBooked,
+    leftOut: sp.leftOut || [],
+    listOnly: !!sp.listOnly,
     owed: Number(sp.vendorOwed) || 0,
     mf,
   };
@@ -376,7 +378,7 @@ export function vendorsPathState(ev) {
     // HIRED means booked (isVendorBooked) and named; a named vendor still deciding is one she is considering, and an
     // unnamed slot is an open role (12/29/2026: "1 hired · 1 of 4 covered" over one unnamed, deciding slot).
     const roleRows = rows.map((r) => {
-      const fits = all.filter((v) => v.id === r.vendorId || vendorFitsRole(v.category, r.category)).filter(isVendorNamed);
+      const fits = all.filter((v) => v.id === r.vendorId || vendorFitsRole(v.category, r.category, rows.map((x) => x.category))).filter(isVendorNamed);
       const booked = fits.find(isVendorBooked) || null;
       const on = booked || fits[0] || null;
       return { category: r.category, vendorId: on ? on.id : r.vendorId || null, hired: !!booked, named: !!on, diy: !on && !!flags[r.category] };

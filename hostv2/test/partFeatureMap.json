@@ -3588,11 +3588,11 @@
    "where": "'The money' rows open their sheets; total against the budget (a row, not a step: section 4, Q3)",
    "anchor": {
     "file": "src/AfterPage.jsx",
-    "contains": "{isPast ? 'Recorded spent' : 'Expected total'}"
+    "contains": "{isPast ? 'Recorded spent' : expectedLabel(moneyFigures(money), 'Expected total')}"
    },
    "reach": {
     "file": "src/AfterPage.jsx",
-    "contains": "label: isPast ? 'Recorded spent' : 'Expected total'"
+    "contains": "label: isPast ? 'Recorded spent' : expectedLabel(moneyFigures(money), 'Expected total')"
    }
   },
   {

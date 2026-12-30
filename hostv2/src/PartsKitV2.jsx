@@ -32,7 +32,7 @@ import { notedRepliesPatch } from '@app/lib/dietRows';
 import { repliesNotedReceipt } from '@app/lib/playbooks';
 import { contactHref } from './ContactLink.jsx';
 import NeuMenuCalls, { menuCallsOf, menuCallsKeyLabel, settleAllPatch, pickedCalls, tidyPick } from './NeuMenuCalls.jsx';
-import { moneyFigures, moneyBar, moneyText, headroomLabel, MONEY_LABELS } from '@app/lib/moneyFigures';
+import { moneyFigures, moneyBar, moneyText, headroomLabel, MONEY_LABELS, expectedLabel, expectedPhrase, costsSubline, wellFillsText, shareOfText } from '@app/lib/moneyFigures';
 import { sliceExtents } from '@app/lib/sliceFloor';
 import { sourcingTier } from '@app/lib/sourcing';
 import { settleChoicePatch } from '@app/lib/choiceProvenance';
@@ -350,7 +350,7 @@ function MoneyWell({ mf, rows, owed, a, foot = null, event = null }) {
   const wayGo = (c) => { const r = c.route || {}; if (r.vendorId && a.openVendor) return a.openVendor(r.vendorId); return a.openWay(c); };
   const pickWay = (c, i) => (c.skipId ? a.pickWay(c, i) : wayGo(c));
   const anyPick = ways.some((c) => c.skipId);
-  const tally = <p className="neu-wq-tally" data-money-tally aria-live="polite">{picks.length ? 'Skipped: −' + formatMoney(savedBy) + ' · ' + (over ? 'now ' + formatMoney(overBy) + ' over' : 'back under your budget') : 'Pick what to skip. You’ll see what’s still over.'}</p>;
+  const tally = <p className="neu-wq-tally" data-money-tally aria-live="polite">{picks.length ? 'Skipped: −' + formatMoney(savedBy) + (over ? ' · now ' + formatMoney(overBy) + ' over' : mf.notPriced ? '' : ' · back under your budget') : 'Pick what to skip. You’ll see what’s still over.'}</p>;
   // Both layouts' key, the words' wrapper aside.
   const wayKey = (c, i, words) => (
     <li key={c.id}>
@@ -386,7 +386,7 @@ function MoneyWell({ mf, rows, owed, a, foot = null, event = null }) {
             </button>
           </li>
         ))}
-        <li className="neu-wl-total"><span>What it should cost</span><b>{moneyText(mf, 'expected')}</b></li>
+        <li className="neu-wl-total"><span>{expectedLabel(mf, 'What it should cost')}</span><b>{moneyText(mf, 'expected')}</b></li>
       </ul>
     </div>);
   }
@@ -430,7 +430,7 @@ function MoneyWell({ mf, rows, owed, a, foot = null, event = null }) {
         </span>
         <span className="neu-wq-shade" aria-hidden="true" />
       </div>
-      ); const legend = <NeuWellLegend planned={moneyText(mf, 'planned')} expected={moneyText(mf, 'expected')} spent={mf.spent > 0 ? moneyText(mf, 'spent') : formatMoney(0)} toPay={phone ? null : formatMoney(Math.max(0, mf.expected - mf.spent))}
+      ); const legend = <NeuWellLegend planned={moneyText(mf, 'planned')} line={wellFillsText(mf, moneyText(mf, 'expected'))} spent={mf.spent > 0 ? moneyText(mf, 'spent') : formatMoney(0)} toPay={phone || mf.notPriced ? null : formatMoney(Math.max(0, mf.expected - mf.spent))}
         bands={sorted.map((b) => ({ label: b.label, amount: formatMoney(b.est) }))} picked={pick} onPick={toggle} />;
       const beside = phone && ways.length > 0;
       return (<>
@@ -440,7 +440,7 @@ function MoneyWell({ mf, rows, owed, a, foot = null, event = null }) {
       {picked ? (
         <div className="neu-wq-stats is-pick" data-money-pick>
           <span className="neu-wq-cell"><small>{picked.label}</small><b>{formatMoney(picked.est)}</b></span>
-          <span className="neu-wq-cell"><small>of what it should cost</small><b>{Math.round((picked.est / (mf.expected || total || 1)) * 100)}%</b></span>
+          <span className="neu-wq-cell"><small>{shareOfText(mf)}</small><b>{Math.round((picked.est / (mf.expected || total || 1)) * 100)}%</b></span>
           {picked.go
             ? <button type="button" className="neu-wq-open" onClick={picked.go}>Open {picked.label.toLowerCase()}{chevron}</button>
             : <ul className="neu-wq-members" data-pick-members>{picked.members.map((m) => (
@@ -480,7 +480,7 @@ function MoneyWell({ mf, rows, owed, a, foot = null, event = null }) {
 // function by the shell (it holds no hooks of its own), so that null reaches the plate as nothing rather than as an empty element.
 export function NeuMoneyPlateBody({ event, spend, costRows, a }) {
   const { s } = partPathFor('money', { event, spend, engine: null });
-  const mf = moneyFigures({ planned: s.budget, expected: s.expected, committed: s.committed, spent: s.spent, booked: s.booked, notBooked: s.notBooked });
+  const mf = moneyFigures({ planned: s.budget, expected: s.expected, committed: s.committed, spent: s.spent, booked: s.booked, notBooked: s.notBooked, leftOut: s.leftOut, listOnly: s.listOnly });
   const mb = moneyBar(mf);
   if (!(mb && (costRows || []).some((r) => Number(r.est) > 0))) return null;
   const sized = (() => { try { const r = sizingRange(event); return r && (r.spread || r.plannedOverRoster) ? r.label : null; } catch { return null; } })();
@@ -488,7 +488,7 @@ export function NeuMoneyPlateBody({ event, spend, costRows, a }) {
   return (
     <div className="neu-vp-cols neu-dp-cols" data-dp-money>
       <div className="neu-vp-col">
-        {left == null ? null : (
+        {left == null && !mf.notPriced ? null : (
           <div className="neu-vp-head"><span className="neu-vp-head-l">{headroomLabel(mf) + (spend && spend.expectedEstimated > 0 ? ' (est.)' : '')}</span>
             <b className="neu-vp-fig" data-dp-fig role="heading" aria-level={3}>{moneyText(mf, 'headroom')}</b></div>
         )}
@@ -513,7 +513,7 @@ function MoneyPage({ event, spend, costRows, engine, a, common, hero, onBack = n
   // the sheet's bar, from moneyFigures. Its room was budget − committed, a left
   // of its own beside a headline of budget − expected, and its lead ("$142 spent
   // · $150 booked, not paid · of $600") added up to nothing on the page.
-  const mf = moneyFigures({ planned: s.budget, expected: s.expected, committed: s.committed, spent: s.spent, booked: s.booked, notBooked: s.notBooked });
+  const mf = moneyFigures({ planned: s.budget, expected: s.expected, committed: s.committed, spent: s.spent, booked: s.booked, notBooked: s.notBooked, leftOut: s.leftOut, listOnly: s.listOnly });
   const mb = moneyBar(mf);
   const bar = mb ? [...mb.segments.map((g) => [g.key, g.amount]), ['room', Math.max(0, mf.headroom)]].filter(([, n]) => n > 0) : [];
   // THE GUEST COUNT IT IS SIZED FOR (coordinator ruling 12/2/2026): the old
@@ -530,7 +530,7 @@ function MoneyPage({ event, spend, costRows, engine, a, common, hero, onBack = n
       {(() => { const w = sliceExtents(bar.map(([, n]) => n), mb.scale, 1); return bar.map(([k], i) => <i key={k} className={k} style={{ flex: w[i] }} />); })()}
     </div>}
     <p className="fine" data-part-lead>
-      {mf.expected > 0 ? <><b>{moneyText(mf, 'expected')}</b> expected{s.isSet ? <> against your <b>{moneyText(mf, 'planned')}</b> budget</> : null}. </> : (s.isSet && !neu ? <>Your budget is <b>{moneyText(mf, 'planned')}</b>; nothing is priced yet. </> : null)}<button className="link" data-how onClick={a.budget}>How we got this</button>
+      {mf.expected > 0 ? <><b>{moneyText(mf, 'expected')}</b> {expectedPhrase(mf)}{s.isSet ? <> against your <b>{moneyText(mf, 'planned')}</b> budget</> : null}. </> : (s.isSet && !neu ? <>Your budget is <b>{moneyText(mf, 'planned')}</b>; nothing is priced yet. </> : null)}<button className="link" data-how onClick={a.budget}>How we got this</button>
     </p>
   </>);
   const disagree = ((spend && spend.moneyDiscrepancies) || []).length > 0;
@@ -540,7 +540,7 @@ function MoneyPage({ event, spend, costRows, engine, a, common, hero, onBack = n
   const engineEl = <EngineBlock engine={engine} path={path} />;
   const disagreeEl = disagree && <p className="fine warn" data-money-disagree>Your payment records disagree. <button className="link" onClick={a.vendors}>Review vendor payments</button></p>;
   const costsEl = neu && (costRows || []).length > 0 && (<>{wide
-    ? <div className="neu-vp-chead"><h2 className="psh">Expected costs</h2><p className="neu-vp-sub" data-vp-sub>What’s booked, plus estimates for the rest.</p></div>
+    ? <div className="neu-vp-chead"><h2 className="psh">Expected costs</h2><p className="neu-vp-sub" data-vp-sub>{costsSubline(mf)}</p></div>
     : <h2 className="psh">Expected costs</h2>}
       <div className="neu-costcard" data-part-rows="costs">
         {costRows.map((r, i) => {
@@ -551,9 +551,9 @@ function MoneyPage({ event, spend, costRows, engine, a, common, hero, onBack = n
           </button>);
         })}
       </div>
-      {mf.expected > 0 && <div className="neu-costtotal" data-money-total><span>What it should cost</span><b>{moneyText(mf, 'expected')}</b></div>}
+      {mf.expected > 0 && <div className="neu-costtotal" data-money-total><span>{expectedLabel(mf, 'What it should cost')}</span><b>{moneyText(mf, 'expected')}</b></div>}
       {spend && spend.optionalLines > 0 && spend.optionalHigh > 0 && <p className="neu-niceline" data-money-nice>Nice-to-haves, not in this total: {formatMoney(spend.optionalLow)}–{formatMoney(spend.optionalHigh)} for {spend.optionalLines} {spend.optionalLines === 1 ? 'line' : 'lines'}.</p>}
-      <NeuNotInTotal spend={spend} go={{ budget: a.budget, food: a.list || a.budget }} /></>);
+      <NeuNotInTotal spend={spend} go={{ budget: a.budget, food: a.list || a.budget, hiring: a.vendors }} /></>);
   const sponsorsEl = sponsors && <PartRows data="sponsors" rows={[{ key: 'sponsors', label: 'Sponsors', go: a.sponsors }]} />;
   const after = (<>
     {engineEl}
@@ -570,12 +570,12 @@ function MoneyPage({ event, spend, costRows, engine, a, common, hero, onBack = n
   const wideAfter = wide ? (
     <div className="neu-vp-cols" data-vp="money">
       <div className="neu-vp-col neu-vp-a">
-        {hero ? <div className="neu-vp-head" data-part-hero><span className="neu-vp-head-l">{hero.label}</span><b className={'neu-vp-fig' + (hero.tone === 'warn' ? ' is-warn' : '')} role="heading" aria-level={2}>{hero.figure}</b>{hero.note ? <span className="neu-vp-head-l">{hero.note}</span> : null}</div> : null}
+        {hero ? <div className="neu-vp-head" data-part-hero data-head-count={mf.notPriced && mf.headroom == null ? '' : undefined}><span className="neu-vp-head-l">{hero.label}</span><b className={'neu-vp-fig' + (hero.tone === 'warn' ? ' is-warn' : '')} role="heading" aria-level={2}>{hero.figure}</b>{hero.note ? <span className="neu-vp-head-l">{hero.note}</span> : null}</div> : null}
         {plateAct ? <button type="button" className="neu-af-cta neu-am-act" data-part-action={plateAct.kind} onClick={plateAct.go}><i className="neu-light is-now" aria-hidden="true" />{plateAct.label}</button> : null}
         <MoneyWell event={event} mf={mf} rows={costRows} owed={s.owed} a={a} />
         {s.isSet && sized && <p className="neu-vp-fine" data-money-sized>This budget is sized for {sized} guests.</p>}
         <p className="neu-vp-fine" data-part-lead>
-          {mf.expected > 0 ? <><b>{moneyText(mf, 'expected')}</b> expected{s.isSet ? <> against your <b>{moneyText(mf, 'planned')}</b> budget</> : null}. </> : null}<button className="link" data-how onClick={a.budget}>How we got this</button>
+          {mf.expected > 0 ? <><b>{moneyText(mf, 'expected')}</b> {expectedPhrase(mf)}{s.isSet ? <> against your <b>{moneyText(mf, 'planned')}</b> budget</> : null}. </> : null}<button className="link" data-how onClick={a.budget}>How we got this</button>
         </p>
       </div>
       <div className="neu-vp-col neu-vp-b">

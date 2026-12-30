@@ -6,7 +6,7 @@
 // left. The word meanings fold under a quiet "What these mean". Every figure is moneyFigures /
 // moneyBar, the same model the flat sheet reads; nothing here computes a number of its own.
 import { useState } from 'react';
-import { moneyText, moneyBar, MONEY_BAR_NOTE, headroomLabel } from '@app/lib/moneyFigures';
+import { moneyText, moneyBar, MONEY_BAR_NOTE, MONEY_LABELS, headroomLabel, expectedLabel } from '@app/lib/moneyFigures';
 import './neu-money-head.css';
 
 const TONE = { spent: 88, booked: 56, notBooked: 38, estimated: 22 };   // % of the muted ink, deep to light, like the well's bands
@@ -47,10 +47,10 @@ export default function NeuMoneyHead({ mf, lean, say, estimated, onBudget }) {
         {onBudget
           ? <button type="button" className="neu-mh-cell neu-mh-cell-key" data-mh-budget aria-label="Change the budget" onClick={onBudget}><small><i className="neu-mh-k-line" aria-hidden="true" />Budget</small><b>{moneyText(mf, 'planned')}</b></button>
           : <span className="neu-mh-cell"><small><i className="neu-mh-k-line" aria-hidden="true" />Budget</small><b>{moneyText(mf, 'planned')}</b></span>}
-        <span className="neu-mh-cell"><small>Expected</small><b>{moneyText(mf, 'expected')}</b></span>
-        <span className="neu-mh-cell"><small>{over ? 'Over by' : 'Left'}</small><b>{moneyText(mf, 'headroom')}</b></span>
+        <span className="neu-mh-cell"><small>{expectedLabel(mf, 'Expected')}</small><b>{moneyText(mf, 'expected')}</b></span>
+        <span className="neu-mh-cell"><small>{over ? 'Over by' : mf.headroom == null ? MONEY_LABELS.notPriced : 'Left'}</small><b>{moneyText(mf, 'headroom')}</b></span>
       </div>
-      {mf.leftToSpend > 0 ? <p className="neu-mh-topay">{moneyText(mf, 'leftToSpend')} still to pay</p> : null}
+      {mf.leftToSpend > 0 && !mf.notPriced ? <p className="neu-mh-topay">{moneyText(mf, 'leftToSpend')} still to pay</p> : null}
 
       <button type="button" className="neu-mh-what" aria-expanded={open} onClick={() => setOpen((o) => !o)}>What these mean</button>
       {open ? <p className="neu-mh-note" data-money-note>{MONEY_BAR_NOTE}</p> : null}

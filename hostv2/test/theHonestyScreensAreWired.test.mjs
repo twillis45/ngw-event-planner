@@ -25,3 +25,15 @@ describe('the contract reading', () => {
     expect(panel).not.toContain('{ex.disclaimer}');
   });
 });
+
+describe('a total with bookings unpriced', () => {
+  const kit = read('PartsKitV2.jsx');
+  it('every money screen reads the rule', () => {
+    expect(shell).toContain('leftOut: spend.leftOut || [], listOnly: !!spend.listOnly };');
+    expect(shell).toContain("costLabel={expectedLabel(moneyFigures(money), 'What it should cost')}");
+    expect(kit).not.toContain('<span>What it should cost</span>');
+    expect(kit).not.toContain('booked: s.booked, notBooked: s.notBooked });');
+    expect(read('NeuMoneyHead.jsx')).not.toContain('<small>Expected</small>');
+    expect(read('NeuNotInTotal.jsx')).toContain('data-notin-bookings');
+  });
+});

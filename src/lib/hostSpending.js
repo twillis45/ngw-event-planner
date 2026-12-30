@@ -24,6 +24,8 @@ import { guestCountIsConfirmed } from './guestCountFor';
 import { playbookFoodPlan, playbookCapacity } from './playbooks';
 import { buildCrabPlan } from './crabPlan';
 import { vendorOutstanding, moneyCategories, vendorIsCommitted } from './vendorMoney';
+import { buildVendorPlan, vendorFitsRole } from './vendorPlan';
+import { venueFor } from './venueFor';
 import { vendorDisplayName } from './vendorDisplayName';
 import { lodgingCommitted, lodgingIsHeld } from './lodgingIntel';
 import { foodSpanNote } from './foodSpan';
@@ -59,6 +61,32 @@ export function stillEstimated(c) {
   if (!c || c.source !== 'estimate' || ['Lodging', 'Crab order'].includes(c.label)) return 0;
   const n = (v) => Number(v) || 0;
   return Math.max(0, n(c.expected) - n(c.spent));
+}
+
+// THE HIDING RULE (owner ruling 12/29/2026; review 12/30/2026). A plan is a booking plan when its Hiring list has a role
+// it requires, or someone booked has no price. On such a plan every Hiring role stays listed until its price is IN THE
+// TOTAL (a committed vendor's price, a budget line she typed, a chosen stay) or she is doing it herself (a friend helping
+// counts; a home needs no venue). A quote is not in the total. Any other plan lists nothing, and "left" stands.
+function bookingsNotPriced(ev, unpricedBooked, stay) {
+  let rows = [];
+  try { const p = buildVendorPlan(ev); rows = p && p.relevant ? p.categories.filter(Boolean) : []; } catch (_e) { rows = []; }
+  let home = false;
+  try { home = !!venueFor(ev).isHome; } catch (_e) { home = false; }
+  rows = rows.filter((r) => !(home && /venue/i.test(r.category)));
+  const vendors = (Array.isArray(ev.vendors) ? ev.vendors : []).filter(Boolean);
+  const lines = (Array.isArray(ev.budget) ? ev.budget : []).filter((b) => b && Number(b.budgeted) > 0);
+  const inTotal = (v) => vendorIsCommitted(v) && (Number(v.cost) > 0 || (v.cost === 0 && v.costAgreed === true));
+  const names = rows.map((r) => r.category);
+  const covers = (cat, r) => vendorFitsRole(cat, r.category, names);
+  const fits = (v, r) => covers(v.category, r);
+  const unpriced = unpricedBooked.filter((u) => !vendors.some((v) => v.id === u.id && inTotal(v)));
+  if (!rows.some((r) => r.required) && !unpriced.length) return [];
+  const open = rows.filter((r) => !(ev.vendorDiy && ev.vendorDiy[r.category])
+    && !vendors.some((v) => fits(v, r) && (inTotal(v) || v.isInformal))
+    && !lines.some((b) => covers(b.category, r))
+    && !(stay > 0 && /lodging/i.test(r.category)));
+  const extra = unpriced.filter((u) => !vendors.some((v) => v.id === u.id && open.some((r) => fits(v, r))));
+  return [...open.map((r) => r.category), ...extra.map((u) => u.name)];
 }
 
 export function hostSpending(event, priceFactor, itemFactors) {
@@ -236,6 +264,9 @@ export function hostSpending(event, priceFactor, itemFactors) {
   // contradict that to the penny.
   const lodgingCommitted_ = (() => { try { return Math.max(0, lodgingCommitted(ev)); } catch (_e) { return 0; } })();
 
+  // What the total does not hold (the hiding rule above).
+  const leftOut = bookingsNotPriced(ev, unpricedBooked, lodgingCommitted_);
+
   // C1: source precedence is per category, not an addition of overlapping totals.
   // Vendor payments own contract categories; contradictory manual records remain visible.
   const drinkPlan = plan ? { list: (plan.list || []).filter(i => i.cat === 'beverage') } : null;
@@ -382,7 +413,10 @@ export function hostSpending(event, priceFactor, itemFactors) {
   // another until a source exists. Only when those prices are in the total.
   const priceSources = (hasFood || suppliesEstimate > 0) ? priceSourceNote(plan) : null;
 
-  return { priceSources, expected, expectedEstimated, booked, notBooked, spokenFor, listFloor, categories, moneyDiscrepancies, optionalLow, optionalHigh, optionalEstimate, optionalLines, priceBasis, total: roundCurrency(total), spent, unpricedItems, unpricedPlanned, committed, uncommitted, vendorOwed, unpricedBooked, lodgingCommitted: lodgingCommitted_, foodEstimate, foodBought, hasFood, foodListApplies, foodUnpriced, mealsOut: { ...mealsOutPlan, estimate: mealsOutEstimate }, mealsUnpriced: num(mealsOutPlan.unpricedMeals), suppliesEstimate, suppliesBought, capacityEstimate, capacityBought, hasCapacity: !!(cap && hasRealCount && cap.hasCost), crabEstimate, crabBought };
+  // The total is only the lists' rows: it is then named for them. An empty total holds nothing, so it is not.
+  const listOnly = categories.length > 0 && categories.every(c => LIST_ROWS.includes(c.label));
+
+  return { leftOut, listOnly, priceSources, expected, expectedEstimated, booked, notBooked, spokenFor, listFloor, categories, moneyDiscrepancies, optionalLow, optionalHigh, optionalEstimate, optionalLines, priceBasis, total: roundCurrency(total), spent, unpricedItems, unpricedPlanned, committed, uncommitted, vendorOwed, unpricedBooked, lodgingCommitted: lodgingCommitted_, foodEstimate, foodBought, hasFood, foodListApplies, foodUnpriced, mealsOut: { ...mealsOutPlan, estimate: mealsOutEstimate }, mealsUnpriced: num(mealsOutPlan.unpricedMeals), suppliesEstimate, suppliesBought, capacityEstimate, capacityBought, hasCapacity: !!(cap && hasRealCount && cap.hasCost), crabEstimate, crabBought };
 }
 
 export default hostSpending;

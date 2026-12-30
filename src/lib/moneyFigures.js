@@ -57,19 +57,24 @@ export function moneyFigures(money) {
   let notBooked = Math.min(expected - spent - booked, Math.max(0, cents(m.notBooked)));
   let estimated = expected - spent - booked - notBooked;
   if (notBooked > 0 && estimated < 100) { notBooked += estimated; estimated = 0; }   // the whole-dollar rounding is not a guess of its own
+  // With a booking unpriced, "under" is not known (owner ruling 12/29/2026): no room is stated. Over still is.
+  const notPriced = Array.isArray(m.leftOut) ? m.leftOut.length : 0;
+  const room = planned > 0 && !(notPriced && planned >= expected) ? dol(planned - expected) : null;
   return {
+    ...(notPriced ? { notPriced, listOnly: !!m.listOnly } : {}),
     planned: dol(planned), expected: dol(expected), committed: dol(committed), spent: dol(spent),
     booked: dol(booked),
     notBooked: dol(notBooked),
     estimated: dol(estimated),
     leftToSpend: dol(expected - spent),
-    headroom: planned > 0 ? dol(planned - expected) : null,
+    headroom: room,
     estimate: { expected: est, estimated: true, leftToSpend: est, headroom: est },
   };
 }
 
 /** One figure of moneyFigures, printed by its kind (lib/currency formatMoney). */
 export function moneyText(mf, key) {
+  if (key === 'headroom' && mf && mf.headroom == null && mf.notPriced) return bookingsText(mf.notPriced);
   return formatMoney(Math.abs((mf && mf[key]) || 0), { estimate: !!(mf && mf.estimate && mf.estimate[key]) });
 }
 
@@ -89,8 +94,47 @@ export const MONEY_LABELS = Object.freeze({
   estimated: 'still estimated',
   estimatedAll: 'estimated',   // when none of it is paid
   left: 'left',
+  notPriced: 'Not priced yet',
+  listsOnly: 'Food, drinks, rentals and supplies',
+  pricedSoFar: 'Priced so far',
 });
+const bookingsText = (n) => `${n} booking${n === 1 ? '' : 's'}`;
+/** "13 bookings not priced yet" */
+export const notPricedText = (n) => `${bookingsText(n)} not priced yet`;
+const count = (n, one, many) => (n === 1 ? one : many);
+/** "13 bookings have no price" */
+export const noPriceText = (n) => `${bookingsText(n)} ${count(n, 'has', 'have')} no price`;
+/** "13 bookings are not priced yet." */
+export const bookingsOutText = (n) => `${bookingsText(n)} ${count(n, 'is', 'are')} not priced yet.`;
+export const NOTHING_PRICED = 'Nothing is priced yet.';
+// WHILE BOOKINGS ARE OUT, THE TOTAL IS NEVER BARE (owner ruling 12/29/2026; review 12/30/2026): no "expected", no "for
+// the rest". Each sentence below says what the total holds.
+const outLists = (mf) => !!(mf && mf.notPriced && mf.listOnly);
+/** After the figure: "$X for food, drinks, rentals and supplies", "$X priced so far", else "$X expected". */
+export const expectedPhrase = (mf) => (outLists(mf) ? `for ${MONEY_LABELS.listsOnly.toLowerCase()}` : mf && mf.notPriced ? MONEY_LABELS.pricedSoFar.toLowerCase() : 'expected');
+/** The line under "Expected costs". */
+export const costsSubline = (mf) => (outLists(mf) ? 'Our estimates for food, drinks, rentals and supplies. Bookings are listed below.'
+  : mf && mf.notPriced ? 'What you’ve priced, plus our estimates. Bookings with no price are listed below.'
+    : 'What’s booked, plus estimates for the rest.');
+/** The money well's legend: what it has filled to. */
+export const wellFillsText = (mf, expected) => (outLists(mf) ? `Filled so far: ${MONEY_LABELS.listsOnly.toLowerCase()}, ${expected}`
+  : mf && mf.notPriced ? `Filled so far: ${expected} priced` : `The well fills to what it should cost: ${expected}`);
+/** "of …" beside a band's share. */
+export const shareOfText = (mf) => (outLists(mf) ? `of ${MONEY_LABELS.listsOnly.toLowerCase()}`
+  : mf && mf.notPriced ? 'of what’s priced so far' : 'of what it should cost');
+/** Under the headline: what "left" or "over" is measured on. */
+export const overBasis = (mf) => (!(mf && mf.notPriced) ? 'Based on what everything should cost, not what you’ve paid yet.'
+  : `Based on ${mf.listOnly ? MONEY_LABELS.listsOnly.toLowerCase() : 'what’s priced so far'}. ${bookingsOutText(mf.notPriced)}`);
+/** A caterer or a rental company still to price: the food and rentals estimates stand in the total until then. */
+export const listedRolesNote = (leftOut) => ((leftOut || []).some((r) => /cater|rental/i.test(r))
+  ? 'Food and rentals above are our estimates until you add a caterer’s or rental company’s price.' : '');
+/** The total's name: `plain` when nothing is missing, else what it does hold. */
+export function expectedLabel(figures, plain) {
+  if (!(figures && figures.notPriced)) return plain;
+  return figures.listOnly ? MONEY_LABELS.listsOnly : MONEY_LABELS.pricedSoFar;
+}
 export function headroomLabel(figures) {
+  if (figures && figures.headroom == null && figures.notPriced) return MONEY_LABELS.notPriced;
   return figures && figures.headroom != null && figures.headroom < 0 ? MONEY_LABELS.headroomOver : MONEY_LABELS.headroomUnder;
 }
 
@@ -106,7 +150,7 @@ export const MONEY_BAR_NOTE = 'Booked means you agreed a price and haven’t pai
  */
 export function moneyBar(mf, opts = {}) {
   if (!mf || !(mf.planned > 0)) return null;
-  const over = mf.headroom < 0;
+  const over = mf.headroom != null && mf.headroom < 0;
   const scale = Math.max(mf.planned, mf.expected) || 1;
   const pct = (x) => (x / scale) * 100;
   // THE SMALL SLICE RULE (lib/sliceFloor): a part under 2% of the bar is drawn at 2%, taken from the bigger parts; the amount stays the real one.
@@ -114,9 +158,10 @@ export function moneyBar(mf, opts = {}) {
   const drawn = sliceExtents(keys.map((k) => mf[k]), scale, 100);
   const segments = keys.map((k, i) => ({ key: k, amount: mf[k], pct: drawn[i] }));
   const parts = over
-    ? [{ key: 'expected', text: `${moneyText(mf, 'expected')} expected${opts.estimated ? ' (est.)' : ''}` }, { key: 'spent', text: `${moneyText(mf, 'spent')} ${MONEY_LABELS.spent}` }]
+    ? [{ key: 'expected', text: `${moneyText(mf, 'expected')} ${expectedPhrase(mf)}${opts.estimated ? ' (est.)' : ''}` }, { key: 'spent', text: `${moneyText(mf, 'spent')} ${MONEY_LABELS.spent}` }]
     : segments.filter((s) => s.amount > 0 || s.key === 'spent').map((s) => ({ key: s.key, text: `${moneyText(mf, s.key)} ${MONEY_LABELS[s.key]}` }));
-  const cap = over ? `your budget ${moneyText(mf, 'planned')} is the line` : `${moneyText(mf, 'headroom')} ${MONEY_LABELS.left}`;
+  const cap = over ? `your budget ${moneyText(mf, 'planned')} is the line`
+    : mf.headroom == null ? notPricedText(mf.notPriced) : `${moneyText(mf, 'headroom')} ${MONEY_LABELS.left}`;
   return { over, scale, left: mf.headroom, linePct: pct(mf.planned), segments, parts, cap, key: [...parts.map((p) => p.text), cap].join(' · ') };
 }
 
@@ -125,8 +170,8 @@ export function moneyPartsLine(mf) {
   if (!mf || !(mf.expected > 0)) return '';
   const bits = ['spent', 'booked', 'notBooked', 'estimated'].filter((k) => mf[k] > 0).map((k) => `${moneyText(mf, k)} ${MONEY_LABELS[k]}`);
   const list = bits.length > 1 ? bits.slice(0, -1).join(', ') + ' and ' + bits[bits.length - 1] : bits[0];
-  const toPay = mf.leftToSpend > 0 ? ` ${moneyText(mf, 'leftToSpend')} ${MONEY_LABELS.leftToSpend.toLowerCase()}.` : '';
-  return `${moneyText(mf, 'expected')} expected: ${list}.${toPay}`;
+  const toPay = mf.leftToSpend > 0 && !mf.notPriced ? ` ${moneyText(mf, 'leftToSpend')} ${MONEY_LABELS.leftToSpend.toLowerCase()}.` : '';
+  return `${moneyText(mf, 'expected')} ${expectedPhrase(mf)}: ${list}.${toPay}`;
 }
 
 /**

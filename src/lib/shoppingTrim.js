@@ -16,15 +16,19 @@
 import { expectedHeadroom } from './budgetCopy';
 import { lineFigure, countsOnList } from './shoppingPriceRule';
 import { formatCurrency } from './currency';
+import { notPricedText } from './moneyFigures';
 
 const fmt = formatCurrency;
 
 /** The pinned line: over (amber) or inside (green), or null with no budget. */
 export function trimGap(money) {
   const room = expectedHeadroom(money);
-  if (room == null) return null;
+  const out = (money && money.leftOut && money.leftOut.length) || 0;
+  // Inside budget with bookings out: the room is not known, but her list is inside, and the bar holds her way back.
+  if (room == null && !(out && Number(money.planned) > 0)) return null;
   const expected = Number((money && money.expected) || 0);
   const budget = Number((money && money.planned) || 0);
+  if (room == null) return { state: 'inside', over: 0, expected, budget, head: 'Your list is inside your budget', sub: notPricedText(out) };
   if (room < 0) {
     const over = Math.round(-room * 100) / 100;
     return { state: 'over', over, expected, budget,

@@ -5,6 +5,7 @@
 // (chairs, tables, coolers…), playbookFoodPlan (quantities) — once before the
 // write and once after, and says what changed. No new math: a number that is
 // not on a section is not in this line.
+import { expectedLabel } from './moneyFigures';
 import { hostSpending } from './hostSpending';
 import { playbookCapacity, playbookFoodPlan } from './playbooks';
 import { bringRows } from './bringRows';
@@ -25,6 +26,7 @@ function snapshot(event, priceFactor, itemFactors) {
   const fp = safe(() => playbookFoodPlan(event, { priceFactor, itemFactors }), null);
   const food = ((fp && fp.effectiveItems) || []).filter((i) => i && i.visible !== false && Number(i.qty) > 0);
   return {
+    money: expectedLabel({ notPriced: ((sp && sp.leftOut) || []).length, listOnly: !!(sp && sp.listOnly) }, 'Expected cost'),
     expected: sp && Number(sp.expected) > 0 ? Math.round(sp.expected) : null,
     bring: rows.map((r) => ({ key: r.label, label: r.label, qty: Number(r.need) || 0 })),
     food: food.map((i) => ({ key: i.id || i.name, label: i.displayName || i.name, qty: Number(i.qty) || 0, unit: i.unit || '' })),
@@ -51,7 +53,7 @@ export function whatMoved(before, after, priceFactor = 1, itemFactors) {
   const b = snapshot(after, priceFactor, itemFactors);
   const out = [];
   if (a.expected != null && b.expected != null && a.expected !== b.expected) {
-    out.push({ kind: 'money', label: 'Expected cost', from: a.expected, to: b.expected, unit: '$' });
+    out.push({ kind: 'money', label: b.money, from: a.expected, to: b.expected, unit: '$' });
   }
   const seatsFirst = (x) => (/chair|table/i.test(x.label) ? 0 : 1);
   out.push(...diffList(a.bring, b.bring, 'bring').sort((x, y) => seatsFirst(x) - seatsFirst(y)));

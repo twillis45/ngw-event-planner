@@ -37,11 +37,14 @@ const fmt = (n) => '$' + Math.round(Math.abs(n)).toLocaleString();
 const ROLE_FILLER = new Set(['and', 'the', 'for', 'with', 'party', 'room', 'service', 'services', 'other', 'misc', 'host', 'your', 'kids', 'free']);
 const roleWords = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/[^a-z0-9]+/)
   .filter((w) => w.length >= 4 && !ROLE_FILLER.has(w));
-export function vendorFitsRole(vendorCategory, roleCategory) {
+// A vendor whose category IS one of the plan's roles fills that one only (review 12/30/2026): a photographer is not the
+// videographer, though the keyword matcher reads both as photography. Pass the plan's role names in `roles`.
+export function vendorFitsRole(vendorCategory, roleCategory, roles = []) {
   const a = String(vendorCategory || '').trim().toLowerCase();
   const b = String(roleCategory || '').trim().toLowerCase();
   if (!a || !b) return false;
   if (a === b) return true;
+  if (roles.some((r) => String(r || '').trim().toLowerCase() === a)) return false;
   const na = normalizeCategory(a), nb = normalizeCategory(b);
   if (na !== 'other' || nb !== 'other') return na === nb;
   const wa = new Set(roleWords(a));
@@ -121,6 +124,7 @@ export function buildVendorPlan(event, opts = {}) {
   const guests = guestCountFor(ev).count || guestTally(ev).coming; // the one count; people, not rows
 
   const booked = Array.isArray(ev.vendors) ? ev.vendors.filter(Boolean) : [];
+  const roleNames = categories.map((c) => c.category);
 
   const metroFactor = num(opts.metroFactor) > 0 ? num(opts.metroFactor) : 1;
   const metroLabel = opts.metroLabel || null;
@@ -143,7 +147,7 @@ export function buildVendorPlan(event, opts = {}) {
     // caterer while their caterer sat one row up. normalizeCategory (the accountability
     // engine's own keyword matcher) maps both to 'catering'. Two categories that both
     // normalize to 'other' now match on a shared whole word (vendorFitsRole, owner 12/10: Buttercream).
-    const match = booked.find(v => vendorFitsRole(v && v.category, cat.category));
+    const match = booked.find(v => vendorFitsRole(v && v.category, cat.category, roleNames));
     const hasRealCost = !!(match && num(match.cost) > 0);
 
     const unit = vendorUnit(cat.costUnit);

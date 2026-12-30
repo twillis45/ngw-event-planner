@@ -21,7 +21,7 @@ import { parseSmartEventText } from './smartParseEvent';
 // The caller passes a route the UI can deep-link to for each answer type.
 
 import { unpricedText } from './shoppingSpent';
-import { MONEY_LABELS } from './moneyFigures';
+import { MONEY_LABELS, noPriceText, NOTHING_PRICED } from './moneyFigures';
 const money$ = (n) => '$' + Math.round(Number(n) || 0).toLocaleString('en-US');
 // How much of the plan's figure is still our guess, and apart from it how many ticked things have no price she paid
 // (owner ruling 1, 12/16/2026; words 12/29/2026).
@@ -139,9 +139,15 @@ export function answerPlanQuestion(questionRaw, ctx = {}) {
     const committed = Number(money.expected) > 0 ? Number(money.expected) : (Number(money.committed) || 0);
     const diff = amount - committed;
     // No "crab" (R2-17): this sentence was a crab feast's, on every event.
-    const basis = [`Your plan comes to about ${money$(committed)} so far — food, supplies, space, and anything you've priced, like vendors.`];
+    // A $0 plan is not a figure to state (review 12/30/2026): the answer says nothing is priced.
+    const basis = committed > 0 ? [`Your plan comes to about ${money$(committed)} so far — food, supplies, space, and anything you've priced, like vendors.`] : [];
     basis.push(...moneyNotes(money));
-    const answer = diff >= 0
+    const out = (money.leftOut || []).length;
+    const answer = out && !(committed > 0)
+      ? `I can’t say yet. ${NOTHING_PRICED}`
+      : diff >= 0 && out
+      ? `It covers the ${money$(committed)} priced so far. ${noPriceText(out)} yet, so I can’t say it covers everything.`
+      : diff >= 0
       ? `${money$(amount)} covers what your plan comes to so far — you're about ${money$(diff)} under.`
       : `${money$(amount)} is about ${money$(-diff)} short of what your plan already comes to (${money$(committed)}).`;
     return { answer, basis, matched: true, route: 'budget' };
@@ -159,8 +165,12 @@ export function answerPlanQuestion(questionRaw, ctx = {}) {
     const diff = Math.round(planned) - Math.round(committed);
     const basis = [`Your budget is ${money$(planned)}; your plan comes to about ${money$(committed)} so far — food, supplies, space, and anything you've priced, like vendors.`];
     basis.push(...moneyNotes(money));
+    const out = (money.leftOut || []).length;
+    const holds = money.listOnly ? `${MONEY_LABELS.listsOnly} come` : 'What’s priced so far comes';
     const answer = diff < 0
       ? `You're about ${money$(-diff)} over your ${money$(planned)} budget.`
+      : out
+      ? `I can’t say yet. ${holds} to about ${money$(committed)} of your ${money$(planned)}. ${noPriceText(out)}.`
       : diff === 0
         ? `You're right at your ${money$(planned)} budget.`
         : `You're not over — about ${money$(diff)} under your ${money$(planned)} budget.`;
@@ -189,7 +199,10 @@ export function answerPlanQuestion(questionRaw, ctx = {}) {
     const left = Math.round(Number(money.planned)) - Math.round(expected);
     const basis = [`Your budget is ${money$(money.planned)}; your plan comes to about ${money$(expected)} so far.`];
     basis.push(...moneyNotes(money));
-    const answer = left >= 0
+    const unpriced = (money.leftOut || []).length;
+    const answer = left >= 0 && unpriced
+      ? `I can’t say yet. ${noPriceText(unpriced)}: ${money.leftOut.join(', ')}.`
+      : left >= 0
       ? `About ${money$(left)} left after what the plan is expected to cost.`
       : `Your plan is expected to cost ${money$(expected)}, ${money$(-left)} over your ${money$(money.planned)} budget.`;
     return { answer, basis, matched: true, route: 'budget' };

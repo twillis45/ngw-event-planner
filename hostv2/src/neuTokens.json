@@ -454,6 +454,8 @@
     "$zoom": "Small screens and 200% zoom (reviewer 12/12/2026): the narrowest a Your plan key may be before the grid drops a column, and the narrowest the After count field may be before the stepper wraps.",
     "keyMin": 64,
     "countMin": 72,
+    "$moneyCellMin": "The least width of a money-head cell before the row wraps, so a figure never runs out of its box on a phone (review 12/30/2026; src/neu-money-head.css).",
+    "moneyCellMin": 100,
     "$ring": "A focus ring on a page-coloured halo (reviewer 12/12/2026): the halo reaches the ring's 2px offset, its 2px width and 3px beyond, so the ring is measured against the page and not against a neighbour, a progress segment or a key's own glow.",
     "$raiseReach": "How far a raised plate's shadow reaches past its box: the raise offset 7 plus its blur 14 (shadow.raise), 21. A scroller that clips at its box (.app in the side-rail stage) is padded by this and pulled back by the same margin, so the shadow of a plate flush with its edge (Your plan's right panel) is not cut (Opus review 12/24/2026: clipped halo).",
     "raiseReach": 21,

@@ -24,13 +24,13 @@
 // assertion, a file alone is never promoted to signed; no invented statuses.
 
 const isSigned = (v) => v?.contractSigned === true || v?.contract_signed === true;
-const hasFile = (v) => Boolean(v?.contractUrl || v?.contractFileName || v?.contractStoragePath);
+export const hasContractFile = (v) => Boolean(v?.contractUrl || v?.contractFileName || v?.contractStoragePath);
 const docusignInFlight = (v) => Boolean(v?.docusignEnvelopeId && v?.docusignStatus !== 'completed');
 
 // A vendor shows up in document/paperwork lists when any document signal
 // exists on the record — a file, a pasted link, or a DocuSign envelope.
 export function vendorHasDocumentSignal(vendor) {
-  return hasFile(vendor) || Boolean(vendor?.docusignEnvelopeId);
+  return hasContractFile(vendor) || Boolean(vendor?.docusignEnvelopeId);
 }
 
 // All vendors on an event that carry any document signal, in vendor order.
@@ -49,7 +49,7 @@ export function vendorDocumentsFor(event) {
 // envelope beats "needs signature"; a file with no signature asks for one.
 export function vendorDocumentStatus(vendor) {
   const signed = isSigned(vendor);
-  const file = hasFile(vendor);
+  const file = hasContractFile(vendor);
   if (signed && file) {
     return { key: 'signed', label: 'Signed', level: 'done', action: vendor.contractUrl ? 'Open file' : null };
   }
@@ -74,7 +74,7 @@ export function vendorDocumentStatus(vendor) {
 // never reached 'completed' still surfaces here, matching the legacy tab.
 export function vendorDocumentNeedsAttention(vendor) {
   const signed = isSigned(vendor);
-  const file = hasFile(vendor);
+  const file = hasContractFile(vendor);
   return (file && !signed) || (signed && !file) || docusignInFlight(vendor);
 }
 

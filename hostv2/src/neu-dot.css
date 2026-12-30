@@ -35,7 +35,7 @@
 [data-neu][data-neu][data-neu][data-neu] .neu-inv-sock.is-need .neu-inv-led,
 [data-neu][data-neu][data-neu][data-neu] .neu-cut-warn,
 [data-neu][data-neu][data-neu][data-neu] .neu-cut.is-trade::before,
-[data-neu][data-neu][data-neu][data-neu] .trim-gap b::before,
+[data-neu][data-neu][data-neu][data-neu] .trim-gap.over b::before,
 [data-neu][data-neu][data-neu][data-neu] .tag[style*="--warn"]::before,
 [data-neu][data-neu][data-neu][data-neu] .gk-ga .gk-ga-dot.is-waiting,
 [data-neu][data-neu][data-neu][data-neu] .vd-extract-flag::before,

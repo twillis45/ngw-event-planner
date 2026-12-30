@@ -20,6 +20,7 @@
 // This is a THIN COMPOSITION over hostSpending + playbookFoodPlan +
 // playbookCapacity + guestCountResolved — not a new engine.
 
+import { bookingsOutText } from './moneyFigures';
 import { hostSpending } from './hostSpending';
 import { vendorIsCommitted, vendorBalance, vendorPaid } from './vendorMoney';
 import { playbookFoodPlan, playbookCapacity, guestCountResolved } from './playbooks';
@@ -280,7 +281,7 @@ export function buildBudgetRecoveryPlan(event, priceFactor) {
       id: `vendor-ask-${v.id}`,
       class: 'ask',
       label: `Nothing is committed to ${v.name} yet`,
-      why: `Their quote is ${money(num(v.cost))} and no contract or deposit is on file. They may have scope options, but savings are not guaranteed — ask before changing the plan.`,
+      why: `Their quote is ${money(num(v.cost))} and no signed contract or deposit is on file. They may have scope options, but savings are not guaranteed — ask before changing the plan.`,
       estimatedSavings: null,
       savingsConfidence: 'none',
       source: 'vendor quote (uncommitted)',
@@ -356,7 +357,9 @@ export function buildBudgetRecoveryPlan(event, priceFactor) {
 
   const safeCount = suggestions.filter(s => s.class === 'safe_cut' || s.class === 'tradeoff').length;
   // Audit #51 (rule 4): "allocations" is app shorthand; say what is counted.
-  const headline = `Expected costs are ${money(over)} over your budget, counting what’s booked and estimates for the rest.`;
+  const out = (sp.leftOut || []).length;
+  const headline = out ? `Expected costs are ${money(over)} over your budget. ${bookingsOutText(out)}`
+    : `Expected costs are ${money(over)} over your budget, counting what’s booked and estimates for the rest.`;
   const summary = safeCount > 0
     ? 'Here’s how to get back on plan: start with what’s still flexible — unbought items you can adjust without touching anything already committed.'
     : 'The remaining costs look committed or protected. Don’t assume savings without checking with the people involved.';
