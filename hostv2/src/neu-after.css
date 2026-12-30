@@ -98,6 +98,7 @@
   border-radius:var(--neu-r-pill); background:var(--neu-c-page); box-shadow:0 0 0 1px var(--neu-c-line); color:var(--neu-c-ink2);
 }
 [data-neu] .neu-af-name{ max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:var(--neu-ty-small); color:var(--neu-c-muted); }
+[data-neu] .neu-af-word{ font-size:var(--neu-ty-small); color:var(--neu-c-ink2); }
 [data-neu] .neu-af-card{ display:flex; flex-direction:column; gap:var(--neu-sp-gapTight); padding:var(--neu-sp-gap); border-radius:var(--neu-r-card); background:var(--neu-c-page); box-shadow:var(--neu-raise); }
 [data-neu] .neu-af-card-head{ display:flex; flex-wrap:wrap; align-items:center; min-width:0; gap:var(--neu-sp-gapTight) var(--neu-sp-gap); font-weight:600; overflow-wrap:anywhere; }
 [data-neu] .neu-af-pair{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:var(--neu-sp-gapTight); }

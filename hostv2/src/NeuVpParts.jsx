@@ -46,7 +46,7 @@ export function NeuQuestionPlate({ kicker, q, options, why, fine, keyLabel, onKe
 const markOf =(state) => (state === 'done'
   ? <span className="neu-vp-mark is-done"><Glyph name="tick" size={12} /></span>
   : state === 'now' ? <span className="neu-vp-mark"><i className="neu-light is-now" aria-hidden="true" /></span>
-    : <span className="neu-vp-mark" />);
+    : <span className="neu-vp-mark"><i className="neu-light is-open" aria-hidden="true" /></span>);
 
 /** Start to finish: every step of the path in one carved well, its light first, its word in ink, its count under it. */
 export function NeuStartToFinish({ steps, tap, heading, title }) {

@@ -113,7 +113,7 @@ html[data-status-ink-text~="next"] [data-neu][data-neu][data-neu][data-neu] .boa
 [data-neu][data-neu][data-neu][data-neu] .neu-handoff-go:not(.soft):not(:disabled)::before,
 [data-neu][data-neu][data-neu][data-neu] .neu-live-done:not(.soft):not(:disabled)::before{ background-color:var(--neu-dot-now) !important; background-image:var(--neu-dot-bead) !important; }
 
-/* ─── THE STATUS MARKS: ONE RULE PER STATE: SIZE AND GLYPH (owner 12/29/2026). Every selector here shows a STATUS; its color and carve are above. ─── */
+/* ─── THE STATUS MARKS: ONE RULE PER STATE (owner 12/29/2026). Every selector here shows a STATUS; its color, carve, face and size are all in that rule. ─── */
 /* done */
 [data-neu][data-neu][data-neu][data-neu] .yp-legend [data-yp-legend-dot="done"],
 [data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row:has(.yp-st.is-done)::after,

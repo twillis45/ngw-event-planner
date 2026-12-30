@@ -8,6 +8,7 @@
 // the weather card the day-before plan shares).
 
 import NeuDayDial from './NeuDayDial.jsx';
+import { STATUS } from './statusLegend.js';
 import { REMINDERS_LABEL } from './RemindersSheet.jsx';
 import { clock12, clock24 } from '@app/lib/clock';
 import { announce } from './neuAnnounce.js';
@@ -604,7 +605,7 @@ export default function DayPage(props) {
                   <i className="neu-more-led" aria-hidden="true" />
                   <span className="neu-more-at">{r.time ? fmt12h(r.time) : ''}</span>
                   <span className="neu-more-what">{r.segment}
-                    {(isNow || behind) && <small className="neu-live-sub">{isNow ? 'On now' : 'Behind · ' + (-d >= 60 ? Math.floor(-d / 60) + ' hr ' + (-d % 60) + ' min' : -d + ' min')}</small>}
+                    <small className="neu-live-sub">{isNow ? 'On now' : behind ? 'Behind · ' + (-d >= 60 ? Math.floor(-d / 60) + ' hr ' + (-d % 60) + ' min' : -d + ' min') : STATUS.open.word}</small>
                   </span>
                 </button>
               );

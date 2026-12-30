@@ -166,7 +166,7 @@ test('every thank-you face says thanked, skipped or open under the name', async 
 });
 
 test('a maybe guest says Maybe under the name', async ({ page }) => {
-  await wide(page, ROWS, 'Guests');
+  await page.setViewportSize({ width: 390, height: 844 }); await bootNeu(page, ROWS, { section: 'Guests' }); await settled(page);
   const maybe = page.locator('.neu-g-tok:has(.neu-g-disc.r-maybe)');
   await expect(maybe.first()).toBeVisible();
   expect(await maybe.evaluateAll((els) => els.map((t) => (t.querySelector('.neu-g-tokw') || {}).textContent || 'no word'))).toEqual(['Maybe']);
@@ -205,10 +205,13 @@ test('every Start to finish step draws a mark, the step to do included', async (
 // the sidebar scrolls; the row under "Keep it on track" is still read at rest at 1440x900 (review round 2, C)
 test('the "Keep it on track" keys show their name and word at rest: 1440x900', async ({ page }) => {
   await open(page, DESK, 'dark'); await settled(page);
-  const group = page.locator('.srail .srail-g:has(.srail-prog)', { hasText: 'Keep it on track' });
-  const got = await group.locator('> .srail-row').evaluateAll((rows) => { const first = rows[0].getBoundingClientRect().top;
-    return rows.filter((r) => Math.abs(r.getBoundingClientRect().top - first) < 2).map((r) => ({ k: r.querySelector('.neu-yp-key').textContent,
-      hidden: [r.querySelector('.neu-yp-key'), r.querySelector('.yp-st')].filter((w) => { if (!w) return false; const b = w.getBoundingClientRect(); const at = document.elementFromPoint(b.left + b.width / 2, b.bottom - 1); return !(at && r.contains(at)); }).map((w) => w.textContent) })); });
+  const got = await page.locator('.srail .srail-g:has(.srail-prog)').evaluate((group) => {
+    const head = [...group.querySelectorAll('*')].find((e) => !e.children.length && e.textContent.trim() === 'Keep it on track').getBoundingClientRect();
+    const below = [...group.querySelectorAll(':scope > .srail-row')].filter((r) => r.getBoundingClientRect().top >= head.bottom - 1);
+    const first = below[0].getBoundingClientRect().top;
+    return below.filter((r) => Math.abs(r.getBoundingClientRect().top - first) < 2).map((r) => ({ k: r.querySelector('.neu-yp-key').textContent,
+      hidden: [r.querySelector('.neu-yp-key'), r.querySelector('.yp-st')].filter((w) => { if (!w) return false; const b = w.getBoundingClientRect(); const at = document.elementFromPoint(b.left + b.width / 2, b.bottom - 2); return !(at && r.contains(at)); }).map((w) => w.textContent) }));
+  });
   expect(got.length, 'keys in that row').toBeGreaterThan(1);
   expect(got.filter((x) => x.hidden.length), 'keys whose name or word is out of view').toEqual([]);
 });

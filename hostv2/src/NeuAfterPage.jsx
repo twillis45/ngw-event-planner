@@ -20,6 +20,7 @@ import { getLesson } from '@app/lib/eventMemory';
 import { useHandoff } from './NeuHandoff.js';
 import { announce } from './neuAnnounce.js';
 import { getEventSyncStatus, SYNC_STATUS } from '@app/lib/api/syncState';
+import { STATUS } from './statusLegend.js';
 import { useBx, BxPair, BxPane } from './NeuBx.jsx';
 import { useIpadP } from './NeuIpadP.jsx';
 import TOK from './neuTokens.json';
@@ -168,6 +169,7 @@ function Token({ x, pressed, onPick, onSwipe, tabIndex, onFocus }) {
         {g.giftReceived ? <span className="neu-af-badge" aria-hidden="true"><Glyph name="gift" size={12} /></span> : null}
       </span>
       <span className="neu-af-name">{first(g.name)}</span>
+      <span className="neu-af-word">{thanked ? 'Thanked' : skipped ? 'Skipped' : STATUS.open.word}</span>
     </button>
   );
 }

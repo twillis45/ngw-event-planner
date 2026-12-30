@@ -62,9 +62,11 @@
 [data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell][data-card] > .srail .srail-g:has(.srail-prog){ display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:var(--neu-sp-gapTight); margin-top:var(--neu-sp-gapRow); padding-top:var(--neu-sp-gap); border-top:1px solid var(--neu-c-line); }
 [data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell][data-card] > .srail .srail-prog{ grid-column:1 / -1; min-height:var(--neu-sz-tap); padding:0 var(--neu-sp-gapRow); border-radius:var(--neu-r-row); background:none; color:var(--neu-c-ink2); font-size:var(--neu-ty-note); font-weight:500; text-align:left; }
 [data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell][data-card] > .srail .srail-g:has(.srail-prog) > .srail-row{
-  position:relative; flex-direction:column; justify-content:flex-start; gap:0; height:var(--neu-sz-keyTileWord); min-height:var(--neu-sz-keyTileWord); padding:var(--neu-sp-gapRow); box-sizing:border-box;
+  position:relative; flex-direction:column; justify-content:flex-start; gap:0; min-height:var(--neu-sz-keyTileWord); padding:var(--neu-sp-gapRow); box-sizing:border-box;
   border-radius:var(--neu-r-keyBig); background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); color:var(--neu-c-ink); text-align:center;
 }
+/* the one two-line name: its row of keys is taller, and its neighbors stretch with it (grid) */
+[data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell][data-card] > .srail .srail-g:has(.srail-prog) > .srail-row[data-side-section="space"]{ min-height:var(--neu-sz-keyTileWordTwo); }
 [data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell][data-card] > .srail .srail-g:has(.srail-prog) > .srail-row:active{ box-shadow:var(--neu-press); transform:translateY(1px); }
 [data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell][data-card] > .srail .srail-g:has(.srail-prog) > .srail-row .srail-i{ width:var(--neu-sz-tokenBadge); height:var(--neu-sz-tokenBadge); flex:none; margin:0; }
 /* a key says ONE word (the plan's own short word for it, keyWord); the full name stays its accessible name */

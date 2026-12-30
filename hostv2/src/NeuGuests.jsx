@@ -206,6 +206,7 @@ export function Token({ g, label, ini, state, onOpen, plus, ring, helping }) {
     <button type="button" className={'neu-g-tok' + (plus ? ' is-plus' : '')} data-tok={g.id} data-state={state || undefined} onClick={onOpen} aria-label={(plus ? 'Plus one of ' : '') + (g.name || 'Guest') + (state ? ', ' + ({ yes: 'coming', maybe: 'maybe', no: 'can’t make it', pending: 'no reply' }[state] || '') : '') + (help ? ', ' + help : '')}>
       <span className={'neu-g-disc' + (state ? ' r-' + state : '') + (ring != null ? ' is-nudged' : '')} style={ring != null ? { '--neu-nudge': Math.round(ring * 360) + 'deg' } : undefined} data-nudge-ring={ring != null ? '' : undefined} aria-hidden="true">{ini}{help && <HelpingMark />}</span>
       <span className="neu-g-toklab">{label}</span>
+      {state === 'maybe' && <span className="neu-g-tokw">Maybe</span>}
     </button>
   );
 }

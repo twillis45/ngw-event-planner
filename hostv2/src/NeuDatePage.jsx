@@ -5,6 +5,7 @@
 // (a.commitDates, the From / To editor's confirm), the hour through writeStartTime (a.useTime, a.confirmTime),
 // the poll through patchEvent (a.poll.write, a.usePoll). The native date and time inputs are not on this page.
 import { useState } from 'react';
+import { STATUS } from './statusLegend.js';
 import { clockShort, parseClock } from '@app/lib/clock';
 import Sheet from '@app/guestsKit/Sheet.jsx';
 import { dateEditorSays, PICK_THE_DAY, DATES_OWED } from '@app/lib/eventDates';
@@ -48,7 +49,7 @@ export function NeuDateRows({ rows }) {
         <button key={r.key} type="button" className="neu-dt-row" data-dt-row={r.key} onClick={r.go}>
           {light(r.st)}
           <span className="neu-dt-row-w"><span className="neu-dt-row-t">{r.t}</span>{r.sub ? <small>{r.sub}</small> : null}</span>
-          {r.word ? <span className="neu-dt-row-s" data-dt-row-state={r.st}>{r.word}</span> : null}
+          <span className="neu-dt-row-s" data-dt-row-state={r.st}>{r.word || STATUS[r.st === 'done' ? 'done' : r.st === 'needs' ? 'needs' : r.st === 'now' ? 'next' : 'open'].word}</span>
           {chevron}
         </button>
       ))}

@@ -274,7 +274,8 @@ export function NeuBxSpace({ event, s, a, hero, buffetFor, save, spDone }) {
         <div className="neu-bx-faces" data-bx-faces>
           {people.map((p) => (
             <button key={p.id} type="button" className="neu-bx-facebtn" aria-label={p.name + ' · ' + helperItemCount(p.items.length)} onClick={a.helpersSheet}>
-              <Face name={p.name} ok={okP(p)} /><span className="neu-bx-facel">{p.name}</span>
+              <Face name={p.name} ok={okP(p) && !!words.row(p)} /><span className="neu-bx-facel">{p.name}</span>
+              {words.row(p) ? <span className="neu-bx-facew">{words.row(p)}</span> : null}
             </button>
           ))}
           <button type="button" className="neu-bx-facebtn" aria-label="Add a helper" data-bx-add onClick={a.helpersSheet}>

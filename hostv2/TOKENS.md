@@ -31,6 +31,6 @@ Every status mark (a tile's corner mark, a row's light, the legend's swatches, a
 | The glyphs (done check, on-now ring and dot, late "!") | `dot.glyph` | `--neu-dot-<state>-face` |
 | The size | `dot.mark.size` | every status mark |
 | A status color | `color.*` and `status.done / needs / now` | the floor; the word comes from `statusLegend.js` STATUS |
-| Which marks are on the recipe | `src/neu-dot.css`: add the selector to its state's color list and to its state's rule at the foot | it writes no color, px or shadow |
+| Which marks are on the recipe | `src/neu-dot.css`: add the selector once, to its state's rule at the foot (`test/aMarkIsSaidOnce`) | it writes no color, px or shadow |
 
-The guards: `e2e/everyStatusMarkIsCarved.spec.mjs` (one carve, each state's glyph, read from pixels), `e2e/everyDotIsTheOneDot.spec.mjs` (every surface), `e2e/everyMarkHasItsWord.spec.mjs` (a word beside every mark).
+The guards: `e2e/everyStatusMarkIsCarved.spec.mjs` (one carve, each state's glyph, read from pixels), `e2e/everyDotIsTheOneDot.spec.mjs` (every surface), `e2e/everyMarkHasItsWord.spec.mjs` (a word beside every mark), `test/theWordlessMarksAreOwned.test.mjs` (every mark in a component is worded or listed).
