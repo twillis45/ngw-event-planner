@@ -1,7 +1,8 @@
 // ─── A WORD BESIDE EVERY MARK, AND THE MARK INSIDE ITS PLATE (?neu=1; owner 12/29/2026, "Build B, with a word beside every mark") ──────────
 // A mark alone is color and shape; the word says which state. Checked where a mark names a part or a moment: the Your plan tiles, the sidebar's
 // tiles, The Day's whole list, and Next step's late rows (which also wear the "!", not plain amber). Over budget's mark stays inside its plate (phone).
-// NOT checked here (no state word today; the owner has not ruled): step trackers, tick rows and the small counted lights (guests, seats, sent).
+// Without a word by the owner's ruling (12/30/2026, step trackers and tick rows): test/wordlessMarkExceptions.json.
+// NOT checked here and still without a state word: open checklist steps, More for today's not-started rows, thank-you faces, the small counted lights (guests, seats, sent).
 import { test, expect, settled, goToStage, quietDateIn } from './fixtures.mjs';
 import { VPS, open, toPlan, collect } from './dotDomeFixture.mjs';
 import { bootDay, ROS, DONE_UP_TO } from './theDayParityFixture.mjs';
@@ -47,21 +48,25 @@ for (const vp of [DESK, { name: 'IL', width: 1180, height: 820 }, { name: 'W', w
   });
 }
 
-for (const vp of [{ width: 360, height: 780 }, { width: 390, height: 844 }, { width: 820, height: 1180 }]) {
+// The whole day is a list beside the dial from 768px up; under that the phone draws no list. Upright (under 1024) the finished rows fold into one
+// row that says how many are done; wider, each stands with its check.
+for (const vp of [{ width: 820, height: 1180 }, { width: 1194, height: 834 }, { width: 1440, height: 900 }]) {
   test(`The Day's whole list says done, late, on now or open beside every mark: ${vp.width}`, async ({ page }) => {
     await bootDay(page, vp);
     const go = page.locator('[data-neu-calm-go]'); if (await go.count()) await go.first().click();
     await goToStage(page, 'The Day'); await settled(page);
-    await page.locator('[data-neu-day-whole]').click(); await settled(page);
-    await page.locator('[data-neu-vpd-earlier]').click(); await settled(page);
-    const rows = await page.locator('[data-neu-whole-sheet] .neu-vpd-line').evaluateAll((els) => els.map((li) => {
-      const l = li.querySelector('.neu-light'); const w = li.querySelector('.neu-vpd-now');
-      return { mark: ['is-done', 'is-late', 'is-now', 'is-open'].find((c) => l.classList.contains(c)), word: w && w.getClientRects().length && w.scrollWidth <= w.clientWidth + 1 ? w.textContent : null };
+    const rows = await page.locator('[data-neu-vp-day] .neu-vpd-row').evaluateAll((els) => els.filter((b) => b.getClientRects().length).map((b) => {
+      const l = b.querySelector('.neu-light'), w = b.querySelector('.neu-vpd-now'), sum = b.hasAttribute('data-neu-vp-sum');
+      const mark = l ? ['is-late', 'is-now', 'is-open'].find((c) => l.classList.contains(c)) : b.querySelector('svg[data-glyph="tick"]') ? (sum ? 'sum' : 'is-done') : null;
+      const word = w && w.getClientRects().length && w.scrollWidth <= w.clientWidth + 1 ? w.textContent : sum && / done/.test(b.textContent) ? 'done' : null;
+      return { mark, word };
     }));
-    expect(rows).toHaveLength(ROS.length);
-    const WORD = { 'is-done': 'Done', 'is-late': 'Late', 'is-now': 'On now', 'is-open': 'Open' };
+    const WORD = { sum: 'done', 'is-done': 'Done', 'is-late': 'Late', 'is-now': 'On now', 'is-open': 'Open' };
     expect(rows.filter((r) => r.word !== WORD[r.mark]), 'rows whose word is not their mark\'s').toEqual([]);
-    expect(rows.filter((r) => r.mark === 'is-done').length, 'done rows are on the list').toBeGreaterThanOrEqual(DONE_UP_TO);
+    if (vp.width >= 1024) {
+      expect(rows).toHaveLength(ROS.length);
+      expect(rows.filter((r) => r.mark === 'is-done').length, 'done rows are on the list').toBeGreaterThanOrEqual(DONE_UP_TO);
+    } else expect(rows.filter((r) => r.mark === 'sum'), 'the finished rows are one row that says done').toHaveLength(1);
   });
 }
 
