@@ -12,14 +12,14 @@ const EV = {
   venue: 'Vida’s', venueCity: 'Baltimore', venueState: 'MD', guestMode: 'count', guestEstimate: 12, guestCountSource: 'host',
   guests: [], vendors: [], budget: [], timeline: [{ id: 'done-1', task: 'Pick the date', leadDays: -30, done: true }],
 };
-const boot = async (page, size) => {
+const boot = async (page, size, ev = EV) => {
   await page.setViewportSize(size);
   await page.addInitScript((e) => {
     if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1'); sessionStorage.setItem('ngw-neu-calm-seen', '1');
     localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e])); localStorage.setItem('ngw-hostv2-last-event', e.id);
     localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString());
     localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
-  }, EV);
+  }, ev);
   await page.goto('?neu=1');
   await settled(page);
 };
@@ -41,6 +41,8 @@ for (const size of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) 
     expect(n, 'the details send is the only late row').toBe(1);
     await key.click();
     await expect(lateList(page).locator('.cal-item').first().locator('button.cal-open'), 'focus on the oldest late row').toBeFocused();
+    const corner = await page.locator('.cal-open[data-landed]').evaluate((el) => parseFloat(getComputedStyle(el).borderTopLeftRadius));
+    expect(corner, 'the landing ring is rounded').toBeGreaterThan(0);
     await expect(lateList(page).locator('.cal-item')).toHaveCount(n);
     // none is text only, and no "Catch up" stands in for a way to finish it
     await expect(lateList(page).locator('.cal-item:has([data-cal-check]), .cal-item:has(button.cal-open)')).toHaveCount(n);
@@ -71,3 +73,39 @@ test('the "N late" beside Next step opens the Calendar on the late row (1440)', 
   await key.click();
   await expect(lateList(page).locator('.cal-item').first().locator('button.cal-open')).toBeFocused();
 });
+
+// THE ROWS ARE MEASURED AGAIN WHEN THE COUNT APPEARS (review 12/30/2026): today's row grows by the "N late" key. Tick the details
+// (0 late), turn to Months and back (the rows are measured at 0 late), then Undo (1 late) with the rail open.
+for (const size of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
+  test(`0 late to 1 late with the rail open: the rows do not overlap (${size.width})`, async ({ page }) => {
+    await boot(page, size);
+    await openSectionByName(page, 'Calendar');
+    await settled(page);
+    await detailsRow(page).locator('[data-cal-check]').click();
+    await expect(cal(page).locator('[data-neu-rail-late]')).toHaveCount(0);
+    await cal(page).locator('[data-neu-rail-zoom]').click();
+    await cal(page).locator('[data-neu-rail-zoom]').click();
+    await page.getByRole('button', { name: 'Undo', exact: true }).click();
+    await expect(cal(page).locator('[data-neu-rail-late]')).toHaveCount(1);
+    // the rail's own rule: each row at least 12px under the one above
+    await expect.poll(() => cal(page).locator('[data-neu-rail-b]').evaluateAll((rows) => {
+      const r = rows.map((x) => x.getBoundingClientRect()).sort((a, b) => a.top - b.top);
+      return Math.min(...r.slice(1).map((b, i) => Math.round(b.top - r[i].bottom)));
+    }), { message: 'the smallest gap between two rows' }).toBeGreaterThanOrEqual(11);
+  });
+}
+
+// NO LATE CALENDAR ROW, A LATE ASK (review 12/30/2026): a plan made today holds no late step, but the venue call is past its lead. The count
+// is that ask, and the tap lands on it, not on a checklist that does not hold it.
+const ASK_EV = { ...EV, id: 'e2e-late-ask', type: 'Wedding', date: dateIn(10), createdAt: new Date().toISOString(), venue: 'Vida', venueConfirmed: true, guestEstimate: 60, totalBudget: 5000, timeline: [] };
+for (const [name, key] of [['the rail beside Next step', '[data-vp-rail] [data-neu-rail-late]'], ["Today's session", '[data-dn-tile="session"] button.neu-ref']]) {
+  test(`no late Calendar row and a late ask: ${name} opens that ask (1440)`, async ({ page }) => {
+    await boot(page, { width: 1440, height: 900 }, ASK_EV);
+    await expect(page.locator(key)).toContainText(/\d+ late/);
+    await page.locator(key).click();
+    const board = page.locator('[data-neu-calls]');
+    await expect(board).toBeVisible({ timeout: 8000 });
+    await expect(board.getByText('Is Vida full-service?').first()).toBeVisible();
+    await expect(page.getByRole('dialog', { name: 'Your checklist' })).toHaveCount(0);
+  });
+}
