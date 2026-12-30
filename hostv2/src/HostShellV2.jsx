@@ -4609,7 +4609,11 @@ export default function HostShellV2() {
       // The question's own line: the block of the center that holds it.
       const askLine = [...center.children].find((el) => el.contains(ask)) || ask;
       const askTop = askLine.getBoundingClientRect().top - top0;
-      if (last + 12 - askTop > room - ctH) return 0;
+      if (last + 12 - askTop > room - ctH) {
+        // Not all of it can rest clear: the send step's lit key still does, whatever lines stand above it (12/30/2026).
+        const key = center.querySelector('.neu-ivstep-send, .neu-ivstep-look');
+        return key ? Math.max(0, Math.ceil(key.getBoundingClientRect().bottom - top0 + 12 - room)) : 0;
+      }
       // Scrolled at all, it rests past the large title, so the small title
       // shows and Search with it (option 1, PR #495): any scroll carries the
       // Search row off first, and resting between that and the large title's

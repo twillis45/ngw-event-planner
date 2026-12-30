@@ -278,8 +278,12 @@ for (const [what, over, lines] of [
       expect((await step.locator('.neu-ivstep-sub:not([data-ivstep-route])').allTextContents())).toEqual(lines);
       const send = page.getByRole('button', { name: /Send the invite/ }).first();
       await expect(send).toBeInViewport({ ratio: 1 });
-      // Its middle is the key itself, not the tab bar (with both lines the foot of the key starts a few px under the bar).
-      expect(await send.evaluate((e) => { const r = e.getBoundingClientRect(); return e.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)); })).toBe(true);
+      // Nothing of the key is under the tab bar, at rest, with no scroll of hers.
+      await expect.poll(() => page.evaluate(() => {
+        const key = document.querySelector('.neu-ivstep-send').getBoundingClientRect();
+        const bar = document.querySelector('[data-shell-tabs]').getBoundingClientRect();
+        return Math.max(0, Math.round(key.bottom - bar.top));
+      }), { message: 'px of "Send the invite" under the tab bar' }).toBe(0);
       if (process.env.PASS_SHOT && !Object.keys(over).length) await page.screenshot({ path: process.env.PASS_SHOT });
     } finally { await ctx.close(); }
   });
