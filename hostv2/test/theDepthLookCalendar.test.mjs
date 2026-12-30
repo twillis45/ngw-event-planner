@@ -58,7 +58,7 @@ describe('the calendar in the depth look', () => {
   });
   it("CA1's words: a quiet today names the next day; the day counts its own steps", () => {
     const RAIL = fs.readFileSync(path.join(SRC, 'NeuCalendarRail.jsx'), 'utf8');
-    expect(RAIL).toContain("'Nothing due today — next is ' + (d === 1 ? 'tomorrow' : dayName(nextOpen.date, { weekday: 'long' }))");
+    expect(RAIL).toContain("'Nothing due today — next is ' + nextDueWords(nextOpen.date, today)");
     expect(RAIL).toContain("`${b.count} step${b.count === 1 ? '' : 's'} on the day`");
     const b = railBeads([{ date: '2026-12-10', kind: 'task', label: 'A' }, { date: '2026-12-12', kind: 'task', label: 'B' }, { date: '2026-12-12', kind: 'task', label: 'C', done: true }], '2026-12-09', '2026-12-12');
     expect(b.find((x) => x.kind === 'day').count).toBe(1);

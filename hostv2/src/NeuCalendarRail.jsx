@@ -17,7 +17,7 @@ import { railBeads, railLayout, railMonths } from './neuMode.js';
 // Haptics follow the one switch in Look & sound, at a strength you can feel (owner 12/11/2026).
 import { buzz } from './neuPress.js';
 import { VIBE_BANDS } from '@app/lib/feedback';
-import { daysUntil } from '@app/lib/dates';
+import { nextDueWords } from '@app/lib/planCalendar';
 
 // `lateAlso`: late rows the plan's order carries that the calendar does not (a decision, a booking). A quiet today never
 // says "Nothing due today" over a late row, so it says how many are late (audit R2, 12/14/2026).
@@ -102,8 +102,7 @@ export default function NeuCalendarRail({ items, today, eventDate, dayName, onOp
   const nextOpen = beads.find((x) => x.kind === 'open');
   const nothingToday = () => {
     if (!nextOpen) return 'Nothing due today';
-    const d = daysUntil(nextOpen.date, new Date(today + 'T00:00:00'));
-    return 'Nothing due today — next is ' + (d === 1 ? 'tomorrow' : dayName(nextOpen.date, { weekday: 'long' }));
+    return 'Nothing due today — next is ' + nextDueWords(nextOpen.date, today);
   };
   const word = (b) => {
     if (b.kind === 'done') return [`${b.count} step${b.count === 1 ? '' : 's'} done`, ''];
