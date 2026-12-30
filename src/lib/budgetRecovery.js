@@ -65,7 +65,7 @@ export function withPickedWays(fresh, picks, foodSkip, limit, budget) {
   const pinned = (picks || []).filter((p) => foodSkip && foodSkip[p.skipId]).sort((a, b) => a.at - b.at);
   const out = fresh.filter((c) => !pinned.some((p) => p.id === c.id)).slice(0, Math.max(0, limit - pinned.length));
   pinned.forEach((p) => out.splice(Math.min(p.at, out.length), 0, p));
-  return (out).map(faceOf(foodSkip));
+  return out.map(faceOf(foodSkip));
 }
 
 export function buildBudgetRecoveryPlan(event, priceFactor) {
