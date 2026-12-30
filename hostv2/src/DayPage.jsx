@@ -21,6 +21,8 @@ import { localISO, getToday } from '@app/lib/dates';
 import { Glyph } from './glyphs';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import ContactLink from './ContactLink.jsx';
+import ContactActions from './ContactActions.jsx';
+import { contactOf, vendorPhone } from '@app/lib/contactOf';
 import { ASK_COMPACT, CtaRow, Eyebrow, Grounding } from './parity/askKit';
 import { DAY_COMPLETE_COPY } from '@app/lib/dayOfCopy';
 import { SCHEDULE_WORD, THE_SCHEDULE } from '@app/lib/scheduleWords';
@@ -800,8 +802,11 @@ export default function DayPage(props) {
                 // No screen here wrote it,
                 // so "X hasn't arrived" could not be cleared.
                 const arrivalOf = /^(?:ov|confirm)-(.+)$/.exec(String(a.id || ''));
+                // CALL FROM THE ALERT (GAPS6): the row that names a vendor carries their keys.
+                const namedOf = arrivalOf || /^pay-(.+)$/.exec(String(a.id || ''));
+                const named = namedOf ? contactOf(event, { kind: 'vendor', id: namedOf[1] }) : null;
                 return (
-                <div key={a.id} data-day-alert={a.id} style={{ display: 'flex', gap: 8, alignItems: 'stretch', marginBottom: 'var(--sp-2)' }}>
+                <div key={a.id} data-day-alert={a.id} style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-2)', alignItems: 'stretch', marginBottom: 'var(--sp-2)' }}>
                 <button onClick={() => alertSheet(a)}
                   style={{
                     display: 'block', flex: 1, minWidth: 0, textAlign: 'left', border: 'none', cursor: 'pointer',
@@ -834,9 +839,19 @@ export default function DayPage(props) {
                   <button className="mini" data-vendor-here style={{ flexShrink: 0, alignSelf: 'center', minHeight: 44 }}
                     onClick={() => { const ed = vendorArrivalEdit(event, arrivalOf[1], 'arrived'); if (ed) patchEvent(ed.patch, ed.msg); }}>They’re here</button>
                 )}
+                <ContactActions who={named} kinds={['call', 'text']} data-alert-contact style={{ flexBasis: '100%' }} />
                 </div>
                 );
               })}
+              {(() => {
+                const place = contactOf(event, { kind: 'venue' });
+                return place ? (
+                  <div data-day-venue>
+                    <p className="meta">{place.name || place.address}</p>
+                    <ContactActions who={place} kinds={['call', 'map']} />
+                  </div>
+                ) : null;
+              })()}
               {dayAllDone && neuClear ? null : dayAllDone ? (
                 // Shared DAY_COMPLETE_COPY (lib/dayOfCopy.js) — same words
                 // legacy renders, not a separately-authored version.
@@ -872,7 +887,7 @@ export default function DayPage(props) {
                   {(() => {
                     const v = (event.vendors || []).find(x => x && (x.id === nowCue.vendorId || (nowCue.vendorName && x.name === nowCue.vendorName)));
                     if (!v) return null;
-                    const phone = v.dayOfPhone || v.phone || '';
+                    const phone = vendorPhone(event, v);
                     const who = v.dayOfContactName || v.contactName || v.name;
                     if (!phone && !v.arrivalTime) return null;
                     return (

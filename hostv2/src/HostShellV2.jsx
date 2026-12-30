@@ -437,6 +437,8 @@ import { signInCode } from '@app/lib/signInCode';
 import { buildVendorBriefPayload } from '@app/lib/vendorBrief';
 import { NeuParkingNote, NeuHelperPart } from './NeuDayDrafts.jsx';
 import { rainCallMoment } from '@app/lib/rainCall';
+import ContactActions from './ContactActions.jsx';
+import { contactOf, vendorPhone } from '@app/lib/contactOf';
 import { buildVendorDetailsMessage, vendorGreetingName, detailsSmsHref, detailsMailtoHref, draftSmsHref, detailsLinkSentence } from '@app/lib/vendorDetailsMessage';
 import { polishMessage } from '@app/lib/polishMessage';
 import { summarizeWhoIsConfirmed, whoIsConfirmedLines, whoIsConfirmedGroups } from '@app/lib/whoIsConfirmed';
@@ -18795,7 +18797,7 @@ export default function HostShellV2() {
                     const msg = buildVendorDetailsMessage({ vendor: v, event, profile, link: vendorBrief.url });
                     const sent = pol.text ? pol.text + ' ' + detailsLinkSentence(vendorBrief.url) : msg.body;
                     out.body = sent;
-                    out.sms = detailsSmsHref(v.phone || v.dayOfPhone, sent);
+                    out.sms = detailsSmsHref(vendorPhone(event, v), sent);
                     out.mail = out.sms ? null : detailsMailtoHref(v.email, msg.subject, sent);
                   }
                 }
@@ -19126,6 +19128,7 @@ export default function HostShellV2() {
                     </div>
                   </div>
                 )}
+                <ContactActions who={contactOf(event, { kind: 'venue' })} data-venue-contact />
                 {renderVenueCapture({ wrapStyle: { display: 'flex', gap: 'var(--sp-2)', alignItems: 'flex-end' } })}
                 {vf.name && needsCity() && (
                   <div style={{ marginTop: 'var(--sp-3)' }}>
@@ -24309,7 +24312,7 @@ export default function HostShellV2() {
                   {reconfirmables.map(v => {
                     const st = v.reconfirmed72 ? 'answered' : (sweepState[v.id] || 'waiting');
                     const d = draftVendorReconfirm(event, v, profile);
-                    const phone = String(v.dayOfPhone || v.phone || '').trim();
+                    const phone = vendorPhone(event, v);
                     const arrival = String(v.arrivalTime || v.loadIn || v.arrival || '').trim();
                     return (
                       <div key={v.id} className={'sweep-row ' + st}>
@@ -25220,7 +25223,12 @@ export default function HostShellV2() {
               };
               const appLead = !!(invitePost && invitePost.ok) || !!emailTarget || !!helperMailTarget
                 || (!!(sheet.sendsInvite || sheet.sendsNudge) && draftListLead);
-              const shareLit = canShareDraft && !appLead;
+              // HER OWN MAIL AND MESSAGES LEAD ON A VENDOR DRAFT (owner, GAPS6): the app's send is the quiet one there.
+              const vendorWho = sheet.vendorId ? contactOf(event, { kind: 'vendor', id: sheet.vendorId }) : null;
+              const ownMail = vendorWho ? contactHref('email', vendorWho.email, { subject: sheet.subject || sheet.title || '', body: shownDraft() }) : null;
+              const ownText = vendorWho ? contactHref('text', vendorWho.phone) : null;
+              const ownLead = !!(ownMail || ownText);
+              const shareLit = canShareDraft && !appLead && !ownLead;
               const missingVendorEmail = (() => {
                 if (emailTarget || !sheet.vendorId) return null;
                 if (!isCommApiConfigured() || !session) return null;   // not a send build; say nothing
@@ -25596,7 +25604,8 @@ export default function HostShellV2() {
                     </button>
                   )}
                   {/* Opens the host's own Messages with the draft in it; nothing is sent from here. */}
-                  <ContactLink kind="text" draft disabled={noLink} href={noLink ? undefined : draftSmsHref(sheet.vendorId ? (event.vendors || []).find(v => v && v.id === sheet.vendorId) : helperReachNow ? { phone: helperReachNow.phone } : null, isInviteWords ? textMessageBody(shownDraft(), inviteSubject) : shownDraft())} onClick={() => recordSend('sms')} />
+                  {ownMail && !noLink && <ContactLink kind="email" draft href={ownMail} lit data-draft-mail onClick={() => recordSend('email')} />}
+                  <ContactLink kind="text" draft lit={!!ownText && !ownMail} disabled={noLink} href={noLink ? undefined : draftSmsHref(vendorWho ? { phone: vendorWho.phone } : helperReachNow ? { phone: helperReachNow.phone } : null, isInviteWords ? textMessageBody(shownDraft(), inviteSubject) : shownDraft())} onClick={() => recordSend('sms')} />
                   {noLink ? <button className="mini" disabled>Open WhatsApp</button>
                     : <a className="mini" style={{ textDecoration: 'none' }} href={'https://wa.me/?text=' + encodeURIComponent(shownDraft())} target="_blank" rel="noreferrer" onClick={() => recordSend('whatsapp')}>Open WhatsApp</a>}
                   <button className={mode === 'copy' && !noLink ? 'cta' : 'mini'} disabled={noLink} onClick={() => { copyDraft(shownDraft()); recordSend('copy'); }}>Copy it</button>
@@ -25612,7 +25621,7 @@ export default function HostShellV2() {
                     failed send left nothing behind. */}
                 {emailTarget && (
                   <div className="actions-row" style={{ marginTop: 'var(--sp-2)' }}>
-                    <button className="cta" disabled={sendingEmail || (sendEntry && sendEntry.status === 'accepted')}
+                    <button className={ownLead ? 'mini' : 'cta'} disabled={sendingEmail || (sendEntry && sendEntry.status === 'accepted')}
                       onClick={sendEmailNow}>
                       {sendingEmail ? 'Sending…' : `Send it to ${emailTarget.to}`}
                     </button>
@@ -29461,7 +29470,7 @@ export default function HostShellV2() {
                             {/* CONTACT OPENS THE PHONE'S OWN APPS (approved renders, 11/24/2026):
                                 tel:, sms: and mailto: links. Nothing is sent from here. */}
                             {(() => {
-                              const reach = v.dayOfPhone || v.phone;
+                              const reach = vendorPhone(event, v);
                               // Only a value that is real and well-formed draws a link (ContactLink).
                               const shown = ['call', 'text'].some((k) => contactHref(k, reach)) || contactHref('email', v.email) || contactHref('web', v.website);
                               if (!shown) return null;
@@ -30190,7 +30199,7 @@ export default function HostShellV2() {
                                     // only 'drafted' until they say it's gone.
                                     const msg = buildVendorDetailsMessage({ vendor: v, event, profile, link: vendorBrief.url });
                                     const who = vendorGreetingName(v) || 'them';
-                                    const sms = detailsSmsHref(v.phone || v.dayOfPhone, msg.body);
+                                    const sms = detailsSmsHref(vendorPhone(event, v), msg.body);
                                     const mail = sms ? null : detailsMailtoHref(v.email, msg.subject, msg.body);
                                     const canShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
                                     return (

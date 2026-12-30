@@ -7,6 +7,7 @@
 //   suggest  HR11  People this kind of event usually needs, for this type.
 // Nothing here is new data. Roles are the shell's own buildVendorPlan (`a.vendorPlan`); steps are VENDORS_PART via
 // partPathFor; money is the vendor's own fields. The DIY choice is `event.vendorDiy`, written by the shell (`a.setDiy`).
+import { vendorPhone } from '@app/lib/contactOf';
 import { useState } from 'react';
 import { clock12 } from '@app/lib/clock';
 import { possessive } from '@app/lib/partPaths';
@@ -111,8 +112,8 @@ export function HiringRoles({ rows, extras, helping, said, a, onSuggest, conflic
 }
 
 // Call | Text | Email: the phone's own apps, only for what the card really holds. Nothing sends from here.
-function Reach({ v }) {
-  const reach = v.dayOfPhone || v.phone;
+function Reach({ v, event }) {
+  const reach = vendorPhone(event, v);
   const keys = [['Call', contactHref('call', reach)], ['Text', contactHref('text', reach)], ['Email', contactHref('email', v.email)]];
   // A key that is off says why, in words, rather than by fading (round four: the fade read 2.42:1 in light).
   const noPhone = !contactHref('call', reach), noMail = !contactHref('email', v.email);
@@ -128,7 +129,7 @@ function Reach({ v }) {
 }
 
 /** HR2–HR4: the one card for the vendor the lit step is about. `step` is the step key, or 'done'. */
-export function HiringFocus({ v, step, row, a, said, onBack, strip, owed, onPaste = null }) {
+export function HiringFocus({ v, step, row, a, said, onBack, strip, owed, onPaste = null, event = null }) {
   const name = String(v.name || vendorKind(v).name || v.category || 'This vendor').trim();
   const cost = Number(v.cost) || 0;
   const dep = Number(v.depositAmt) || 0;
@@ -230,7 +231,7 @@ export function HiringFocus({ v, step, row, a, said, onBack, strip, owed, onPast
   return (<div className="neu-hr-focus" data-hr-focus={v.id} data-hr-focus-step={step}>
     {strip}
     {head}
-    <Reach v={v} />
+    <Reach v={v} event={event} />
     {card}
     {step === 'done'
       ? (v.arrivalTime ? <button type="button" className="neu-hr-link" data-hr-day onClick={a.openDay}>On the day: they show up on your dial</button> : null)
