@@ -1,0 +1,228 @@
+// ─── THE WORDS FOR TALKING TO THE PEOPLE SHE HIRES (GAPS6 part 5; owner approved 12/28/2026) ───────────────────────
+// Plain functions, no AI, one list by kind (lib/vendorKinds keys) and moment. RULES: a missing fact leaves its line
+// out, never a bracket; nothing says sent, confirmed, booked or all set; "I paid" only when she marked it paid; a
+// first message from a home gives the town only. She reads it, changes any word and sends it from her own apps.
+// The frozen old shell keeps doItForMe's drafts; hostv2 reads these.
+import { vendorKind, VENDOR_KINDS } from './vendorKinds';
+import { isVendorBooked } from './bookedVendor';
+import { fmtLongDate, outwardHeadCount, draftVendorOutreach, draftVendorReconfirm, draftVendorPaymentReminder } from './doItForMe';
+import { clock12 } from './clock';
+import { guestCountNotice } from './guestCountFor';
+import { venueFor } from './venueFor';
+import { hostNameFor } from './hostNameFor';
+import { vendorBalance, vendorPaid } from './vendorMoney';
+import { vendorGreetingName } from './vendorDetailsMessage';
+import { vendorDisplayName } from './vendorDisplayName';
+import { daysUntil, isEventDay } from './dates';
+
+const str = (x) => String(x == null ? '' : x).trim();
+const money = (n) => '$' + Math.round(Number(n)).toLocaleString('en-US');
+
+export const MOMENTS = ['ask', 'noAnswer', 'askPrice', 'yes', 'no', 'paid', 'time', 'changed', 'balance', 'where', 'problem', 'cancel', 'noShow', 'weekBefore', 'thanks'];
+
+const DEPOSIT = 'What deposit do you ask for, and what if I have to cancel?';
+const SICK = 'What happens if you are sick that day?';
+const FINAL = 'Is there anything you need from us first?';
+// noun: what she is looking for. free: the line after it. ask/more: price questions. week: the week-before questions
+// after the kind row's time question. thing: what "something isn't right" is about. thanks: the thank-you line.
+const WORDS = {
+  caterer: { noun: 'a caterer', ask: ['What would you serve, and what would it cost for our number?', 'What is included: servers, plates, setup, cleanup?', 'How do you handle food allergies?', DEPOSIT],
+    more: ['What does your kitchen setup need from us?', 'Can we taste the food first, and does that cost extra?', 'When do you need the final number?', 'What would cost extra?'],
+    week: ['What time will food be ready?', 'Do you have our final number and the food allergies?'], thing: 'the food', thanks: 'Thank you for the food at' },
+  venue: { noun: null, free: 'Is your place free that day?', ask: ['What does it cost, and what is included?', 'How many people can it hold, seated and standing?', 'What time can we get in, and when must we be out?', DEPOSIT],
+    more: ['Can we bring our own food and drinks?', 'Are tables and chairs included?', 'When does music have to stop?', 'Do you need insurance from us or from anyone we hire?', 'Where do people park, and is there a way in with no steps?', 'What happens if it rains?'],
+    week: ['Who do we call that day if a door is locked?', FINAL], thing: 'the space', thanks: 'Thank you for having us for' },
+  photographer: { noun: 'a photographer', ask: ['What would it cost, and how many hours is that?', 'How many photos do we get, and when?', 'Will you be the one taking the photos?', DEPOSIT],
+    more: ['Can I see one full event, not just the best shots?', SICK, 'What does an extra hour cost?'],
+    week: ['What time do you finish?', 'Do you have my list of photos we must get?'], thing: 'the photos', thanks: 'Thank you for taking the photos at' },
+  entertainment: { noun: 'music', ask: ['What would it cost, and how many hours is that?', 'Do you bring your own speakers and microphone?', 'Will you be the one playing?', DEPOSIT],
+    more: ['Can I give you songs to play and songs to skip?', 'Can I hear you play, live or on video?', 'How much room and how many outlets do you need?', SICK],
+    week: ['How long do you need to set up?', 'Do you have our songs to play and songs to skip?'], thing: 'the music', thanks: 'Thank you for the music at' },
+  baker: { noun: 'a cake', free: 'Could you do that day?', ask: ['What would you suggest for our number, and what would it cost?', 'Which flavors can you make?', 'Can you work around food allergies?', 'Do you deliver, or do I pick it up?'],
+    more: ['When do you need the final order and the words on the cake?', DEPOSIT, 'How should we store it until we cut it?'],
+    week: ['Can you read me back the words on the cake?', 'How should we store it until we cut it?'], thing: 'the cake', thanks: 'Thank you for the cake at' },
+  florist: { noun: 'flowers', ask: ['What could you do, and what would it cost?', 'Do you deliver and set up, or do I pick them up?', 'If a flower is not available, what would you use instead?', DEPOSIT],
+    more: ['When do you need the final count of tables?', 'Do you come back for the vases?', 'Can I see photos of flowers you did for a party this size?'],
+    week: ['How long do you need to set up?', 'Do the vases go back to you, and when?'], thing: 'the flowers', thanks: 'Thank you for the flowers at' },
+  rentals: { noun: 'tables, chairs and other rentals', free: 'Could you do that day?', ask: ['What would you suggest for our number, and what would it cost?', 'Are delivery and pickup included?', 'Who sets up and takes down?', 'What happens if something breaks?'],
+    more: [DEPOSIT, 'When is the last day I can change the count?', 'Do things need to be clean when you pick them up?'],
+    week: ['Can you send me the list of what is coming?', 'Who sets up and takes down?'], thing: 'the rentals', thanks: 'Thank you for the rentals at' },
+  bar: { noun: 'a bartender', ask: ['What would it cost, and how many hours is that?', 'How many bartenders would you bring for our number?', 'Who buys the drinks, ice and cups?', DEPOSIT],
+    more: ['Do you have what our area asks for to serve alcohol?', 'Do you carry insurance?', 'What do you need from us: a table, water, a bin?'],
+    week: ['What should I buy, and how much?', 'What time is last call?'], thing: 'the bar', thanks: 'Thank you for running the bar at' },
+  hired: { noun: 'a shuttle', ask: ['What would it cost, and how many hours is that?', 'How many people does it hold?', 'Will the driver wait, or come back for us?', DEPOSIT],
+    more: ['Can someone in a wheelchair ride?', 'Can we use our own car seats?', 'What happens if we run late?'],
+    week: ['What is the driver’s name and cell phone number?', 'Do you have both addresses?'], thing: 'the rides', thanks: 'Thank you for the rides at' },
+  cleaner: { noun: 'someone to clean up afterward', free: null, ask: ['Could you come the day after?', 'What would it cost, and what is included?', 'Do you bring your own supplies?', 'Do you take the trash with you?'],
+    more: ['How long would it take?', 'How do you like to be paid?', 'What if I have to change the day?'],
+    week: ['Do you bring your own supplies?', 'Is there anything we should do first?'], thing: 'the cleaning', thanks: 'Thank you for cleaning up after' },
+  hair: { noun: 'hair and makeup', ask: ['What would it cost for each person?', 'How long does each person take?', 'Do you come to us?', DEPOSIT],
+    more: ['Can we try it first, and what does that cost?', 'What should we have ready for you?'],
+    week: ['What do you need from us: a chair, a mirror, an outlet?'], thing: 'the hair and makeup', thanks: 'Thank you for the hair and makeup at' },
+  officiant: { noun: 'someone to lead the ceremony', ask: ['What would it cost, and what is included?', 'Can we choose or change the words?', 'Will you come to the rehearsal?', 'What paperwork do we need, and who files it?'],
+    more: ['Do you need a microphone?', SICK],
+    week: ['Do you have the final words and both names, and how to say them?'], thing: 'the ceremony', thanks: 'Thank you for leading the ceremony at' },
+  sitter: { noun: 'a sitter', ask: ['What do you charge an hour?', 'How many children can you watch at once?', 'Do you have first aid and CPR training?', 'Can you give me two families I can call?'],
+    more: ['How late can you stay?', 'What if I have to cancel?'],
+    week: ['Do you have my cell phone number and the children’s allergies?'], thing: 'the children’s care', thanks: 'Thank you for looking after the children at' },
+  other: { noun: null, ask: ['What would it cost, and what is included?', 'What do you need from us?', DEPOSIT], more: ['What would cost extra?'],
+    week: [FINAL], thing: null, thanks: 'Thank you for your help with' },
+};
+WORDS.chef = { ...WORDS.caterer, noun: 'a chef' };
+WORDS.foodtruck = { ...WORDS.caterer, noun: 'a food truck' };
+WORDS.cart = { ...WORDS.caterer, noun: 'a food cart' };
+WORDS.bounce = { ...WORDS.rentals, noun: 'a bounce house' };
+// The photographer's, less the two photo-count questions.
+WORDS.photobooth = { ...WORDS.photographer, noun: 'a photo booth', ask: WORDS.photographer.ask.filter((q) => !/photos/.test(q)), week: ['What time do you finish?'] };
+
+const NO_HIRING = new Set(['rides', 'order', 'shop', 'paper']);   // rides keeps its line for guests; an order keeps Call
+const wordsFor = (kind) => WORDS[kind] || WORDS.other;
+
+/** The questions for a kind: `ask` go in the message, `more` are hers to add. Null for a kind that gets no messages. */
+export function vendorQuestionsFor(kind, moment) {
+  if (NO_HIRING.has(kind)) return null;
+  const w = wordsFor(kind);
+  const q = ((VENDOR_KINDS[kind] || VENDOR_KINDS.other).time || {}).question;
+  if (moment === 'weekBefore') return { ask: [q, ...w.week].filter(Boolean), more: [] };
+  return { ask: w.ask, more: w.more };
+}
+
+/** The moment to open on, from facts on the record only. */
+export function momentFor(event, vendor) {
+  const v = vendor || {};
+  const date = event && event.date;
+  if (isVendorBooked(v)) {
+    if (date && daysUntil(date) < 0) return 'thanks';
+    if (!str(v.arrivalTime) && vendorKind(v).time && vendorKind(v).time.question) return 'time';
+    return 'weekBefore';
+  }
+  if (Number(v.cost) > 0) return 'yes';
+  return v.lastContactedAt ? 'noAnswer' : 'ask';
+}
+
+function facts(event, profile) {
+  const e = event || {};
+  const name = str(e.name);
+  const type = str(e.type).toLowerCase();
+  const vf = venueFor(e);
+  return {
+    name, type,
+    what: name || (type ? 'the ' + type : 'the event'),
+    planning: name || (type ? (/^[aeiou]/.test(type) ? 'an ' : 'a ') + type : 'an event'),
+    date: fmtLongDate(e.date),
+    start: e.startTimeSource === 'derived' ? '' : clock12(e.startTime) || '',
+    count: outwardHeadCount(e) || 0,
+    home: vf.isHome, venue: vf.isHome ? '' : str(vf.name), city: str(vf.city), address: vf.address ? str(vf.fullAddress) : '',
+    host: str(hostNameFor(e, profile)),
+  };
+}
+
+/** { subject, body, notice } for one kind and moment, or null when there is nothing true to say. */
+export function vendorMessage({ kind: given, moment, event, vendor, profile, questions, was } = {}) {
+  const v = vendor || {};
+  const kind = given || vendorKind(v).key;
+  if (NO_HIRING.has(kind)) return null;
+  const at = momentFor(event, v);
+  const m = moment || at;
+  const w = wordsFor(kind);
+  const row = VENDOR_KINDS[kind] || VENDOR_KINDS.other;
+  const f = facts(event, profile);
+  const greet = vendorGreetingName({ ...v, name: vendorDisplayName(v) });
+  const hi = greet ? `Hi ${greet},` : 'Hi there,';
+  const on = f.date ? ' on ' + f.date : '';
+  const about = `${f.what}${on}`;
+  const where = f.home ? (f.city ? ` at my home in ${f.city}` : '') : [f.venue ? ' at ' + f.venue : '', f.city ? ' in ' + f.city : ''].join('');
+  const arrival = clock12(v.arrivalTime) || str(v.arrivalTime);
+  const cost = Number(v.cost) || 0;
+  const paid = vendorPaid(v) || 0;
+  const bal = cost ? vendorBalance(v) : 0;
+  const dep = Number(v.depositAmt) || 0;
+  const bullets = (list) => list.map((q) => '• ' + q);
+  const sign = f.host ? ['', 'Thank you,', f.host] : ['', 'Thank you!'];
+  const note = (subject, lines, tail = sign) => ({ subject, body: [hi, '', ...lines.filter((x) => x !== null), ...tail].join('\n'), notice: f.count ? guestCountNotice(event) : null });
+  const ask = questions || (vendorQuestionsFor(kind, m) || {}).ask || [];
+  const forNumber = (q) => (f.count ? q : q.replace(' for our number', ''));
+
+  if (m === 'ask') {
+    const at_ = kind === 'venue' ? '' : where;
+    const open = `I’m planning ${f.planning}${on}${f.count ? ` for about ${f.count} people` : ''}${at_}.${w.noun ? ` I’m looking for ${w.noun}.` : ''}`;
+    const free = !f.date ? 'Which days are you free?' : w.free === undefined ? 'Are you free that day?' : w.free;
+    return note(f.date ? `${f.date}: are you free?` : 'Are you free?', [open, free, '', 'Could you tell me:', ...bullets(ask.map(forNumber))]);
+  }
+  if (m === 'noAnswer') return note('Checking back with you', [`I wrote to you about ${about} and I’m still looking. Are you free, and what would it cost?`, '', 'If you can’t do it, a quick no helps too.']);
+  if (m === 'askPrice') {
+    return note('A question about your price', [`${cost ? `Thank you for the price of ${money(cost)}. ` : ''}Before I decide, could you tell me:`,
+      ...bullets(['Does that include tax, tip and every fee?', 'What would cost extra?', 'How long can you hold the date for me?', ...(questions || [])])]);
+  }
+  if (m === 'yes') {
+    return note(f.date ? `Yes for ${f.date}` : 'Yes, let’s go ahead', [`I’d like to go ahead with you for ${about}${cost ? `, at ${money(cost)}` : ''}.`, '', 'Could you send me, in writing:',
+      ...bullets(['What is included and the full price', 'The deposit, when it is due and how to pay it', 'When the rest is due', 'What happens if either of us has to cancel']), '', 'Please tell me when the date is held.']);
+  }
+  if (m === 'no') {
+    if (cost) return note('Thank you for your time', [`Thank you for the price for ${about}. I’ve gone with someone else this time.`]);
+    if (!v.lastContactedAt) return null;
+    return note('Thank you for your time', [`I wrote to you about ${about}. I’ve gone with someone else this time. Thank you.`], f.host ? ['', f.host] : []);
+  }
+  if (m === 'paid') {
+    if (!v.depositPaid || !dep) return null;
+    return note('The deposit', [`I paid the deposit of ${money(dep)} for ${about}. Did it reach you?`, 'Could you send me a receipt, and tell me what is left and when it is due?']);
+  }
+  if (m === 'balance') {
+    if (cost ? bal <= 0 : v.balancePaid) return null;
+    return note('The rest of what I owe', [cost ? `I have ${money(bal)} left to pay you for ${about}. Is that right?` : `What do I still owe you for ${about}?`, 'When do you need it, and how would you like it paid?']);
+  }
+  if (m === 'time') {
+    const q = row.time && row.time.question;
+    if (!q || arrival) return null;
+    const place = f.venue ? ` at ${f.venue}${f.city ? ' in ' + f.city : ''}` : '';
+    return note(f.date ? `Your time for ${f.date}` : 'Your time', [`About ${about}${place}: ${q[0].toLowerCase()}${q.slice(1)}`, 'Who should I call that day, and at what number?']);
+  }
+  if (m === 'changed') {
+    // `was`: what they were last told. Nothing stored differs, nothing to write.
+    const old = was || {};
+    const lines = [
+      old.guests && f.count && old.guests !== f.count ? `• People: it was about ${old.guests}, now about ${f.count}` : null,
+      old.start && f.start && clock12(old.start) !== f.start ? `• Start: it was ${clock12(old.start)}, now ${f.start}` : null,
+      old.date && f.date && fmtLongDate(old.date) !== f.date ? `• Date: it was ${fmtLongDate(old.date)}, now ${f.date}` : null,
+      old.venue && f.venue && old.venue !== f.venue ? `• Place: it was ${old.venue}, now ${f.venue}` : null,
+    ].filter(Boolean);
+    if (!lines.length) return null;
+    return note('Something changed', [`Something changed for ${f.what}:`, ...lines, '', 'Can you still do it? Does the price change?', 'Please write back so I know you have the new details.']);
+  }
+  if (m === 'where') {
+    // A text, on the day.
+    return { subject: 'Are you on your way?', body: `Hi${greet ? ' ' + greet : ''}${f.host ? `, it’s ${f.host}` : ''}. ${arrival ? `You were due at ${arrival}. ` : ''}Are you on your way? What time will you get here? Please call me if anything is wrong.`, notice: null };
+  }
+  if (m === 'problem') {
+    return note('Something isn’t right', [w.thing ? `Something isn’t right with ${w.thing} for ${about}.` : `Something isn’t right for ${about}.`, 'What can you do about it, and by when?']);
+  }
+  if (m === 'cancel') {
+    return note(f.date ? `Canceling ${f.date}` : 'Canceling', [`I need to cancel our booking for ${about}.${paid ? ` I paid you ${money(paid)}.` : ''}`,
+      paid ? 'Could you tell me what I still owe, what comes back to me, and when?' : 'Could you tell me what I owe, if anything?', 'Please write back so I know you have this.']);
+  }
+  if (m === 'noShow') {
+    const due = arrival ? `You were due at ${arrival}${on} for ${f.what}` : `You were due${on} for ${f.what}`;
+    return note(f.date ? `${f.date}: nobody came` : 'Nobody came', [`${due}, and nobody came.`, paid ? `I paid you ${money(paid)}. Please tell me when it will be returned.` : null, 'Please call me or write back by tomorrow.'], f.host ? ['', f.host] : []);
+  }
+  if (m === 'weekBefore') {
+    const label = row.time && row.time.label;
+    const place = f.home ? f.address || (f.city ? `my home in ${f.city}` : '') : [f.venue, f.city].filter(Boolean).join(', ');
+    const have = [
+      arrival ? `• ${!label || label === 'Arrives' ? 'You arrive' : label}: ${arrival}` : null,
+      f.start ? `• Starts: ${f.start}` : null,
+      f.count ? `• People: about ${f.count}` : null,
+      place ? `• Where: ${place}` : null,
+    ].filter(Boolean);
+    const qs = arrival && row.time && !questions ? ask.filter((q) => q !== row.time.question) : ask;
+    return note(f.date ? `Before ${f.date}` : 'Before the day', [`Here is what I have for ${about}:`, ...have, '', have.length ? 'Is that what you have? Could you also tell me:' : 'Could you tell me:', ...bullets(qs)]);
+  }
+  if (m === 'thanks') return note('Thank you', [`${w.thanks} ${f.what}.`]);
+  return null;
+}
+
+// The shell's one door. A kind that gets no hiring messages (rides, an order, a shop, paper) keeps its own note.
+const OWN = { time: draftVendorReconfirm, weekBefore: draftVendorReconfirm, balance: draftVendorPaymentReminder };
+export function vendorDraft(event, vendor, profile, moment) {
+  if (!NO_HIRING.has(vendorKind(vendor || {}).key)) return vendorMessage({ event, vendor, profile, moment });
+  return (OWN[moment] || draftVendorOutreach)(event, vendor, profile);
+}

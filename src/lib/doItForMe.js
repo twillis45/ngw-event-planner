@@ -174,7 +174,7 @@ function headCount(event) {
 // WITHHOLDS, NEVER GUESSES DOWN. A vendor inquiry with no headcount is a normal
 // inquiry — the caterer asks. A vendor inquiry with OUR number in it is us
 // speaking for the host to a third party.
-const outwardHeadCount = (event) => (guestCountIsConfirmed(event) ? headCount(event) : null);
+export const outwardHeadCount = (event) => (guestCountIsConfirmed(event) ? headCount(event) : null);
 
 // Possessive that reads right: "Maya's" / "the family's". Falls back to the event
 // name when there's no honoree.

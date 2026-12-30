@@ -98,7 +98,8 @@ import SignInCheck, { signInCheckOn } from '@app/components/SignInCheck';
 import { signInSendDecision, signInErrorText } from '@app/lib/signInCheckGate';
 import { signUpData, MARKETING_OPT_IN_LABEL } from '@app/lib/marketingConsent';
 import { domainMove, moveNotice } from '@app/lib/domainMove';
-import { draftInvite, inviteVoicesFor, eventCulturalMeta, draftShoppingList, draftVendorOutreach, draftRsvpChase, draftHelperBrief, draftVendorReconfirm, hasToastMaterial, draftToast, draftGuestUpdate, draftParkingInstructions, draftDietaryNote, draftDayBeforeDetails, draftVendorPaymentReminder, draftLodgingNote, draftRidesNote, draftGettingHereNote, draftGuestBrief, timePhrase, decisionApproach, draftVenueInquiry, venueSearchUrl, vendorSearchUrl, draftTripDetails } from '@app/lib/doItForMe';
+import { draftInvite, inviteVoicesFor, eventCulturalMeta, draftShoppingList, draftRsvpChase, draftHelperBrief, hasToastMaterial, draftToast, draftGuestUpdate, draftParkingInstructions, draftDietaryNote, draftDayBeforeDetails, draftLodgingNote, draftRidesNote, draftGettingHereNote, draftGuestBrief, timePhrase, decisionApproach, draftVenueInquiry, venueSearchUrl, vendorSearchUrl, draftTripDetails } from '@app/lib/doItForMe';
+import { vendorDraft } from '@app/lib/vendorMessages';
 import { vendorKind, cardShows, vendorSearchWord, midSentence } from '@app/lib/vendorKinds';
 import RidesCard from './RidesCard';
 // A PER-UNIT RATE IS NOT FORMATTED BY `fmt`. See src/lib/perUnitText.js: whole
@@ -24281,7 +24282,7 @@ export default function HostShellV2() {
                       ? 'Nothing booked to reconfirm yet.'
                       : reconfirmedN === total
                         ? 'That’s everyone — the day is set.'
-                        // Says only what draftVendorReconfirm writes (11/21/2026): the
+                        // Says only what vendorDraft writes (11/21/2026): the
                         // date always; an arrival time and the place when on file.
                         : 'Each note has your date, plus their arrival time and your place when they’re on file. Send it from your own thread; nothing goes out by itself.'}
                   />
@@ -24311,7 +24312,7 @@ export default function HostShellV2() {
                   })()}
                   {reconfirmables.map(v => {
                     const st = v.reconfirmed72 ? 'answered' : (sweepState[v.id] || 'waiting');
-                    const d = draftVendorReconfirm(event, v, profile);
+                    const d = vendorDraft(event, v, profile, 'weekBefore') || { subject: '', body: '' };
                     const phone = vendorPhone(event, v);
                     const arrival = String(v.arrivalTime || v.loadIn || v.arrival || '').trim();
                     return (
@@ -29630,8 +29631,8 @@ export default function HostShellV2() {
                                   <p className="grounding" style={{ width: '100%', margin: 'var(--sp-1) 0 0' }}>
                                     {ask.why}{' '}
                                     <span role="button" tabIndex={0} className="mini rowlink"
-                                      onClick={(e) => { e.stopPropagation(); openDraft('Ask ' + v.name + ' for their arrival time', draftVendorReconfirm(event, v, profile), null, { vendorId: v.id }); }}
-                                      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); openDraft('Ask ' + v.name + ' for their arrival time', draftVendorReconfirm(event, v, profile), null, { vendorId: v.id }); } }}>
+                                      onClick={(e) => { e.stopPropagation(); openDraft('Ask ' + v.name + ' for their arrival time', vendorDraft(event, v, profile, 'time'), null, { vendorId: v.id }); }}
+                                      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); openDraft('Ask ' + v.name + ' for their arrival time', vendorDraft(event, v, profile, 'time'), null, { vendorId: v.id }); } }}>
                                       Write the ask →
                                     </span>
                                   </p>
@@ -29642,7 +29643,7 @@ export default function HostShellV2() {
                               {neuMode && (() => {
                                 const ask = (() => { try { return arrivalAsk(v, event); } catch (_e) { return null; } })();
                                 if (!ask) return null;
-                                let draft = null; try { draft = draftVendorReconfirm(event, v, profile); } catch (_e) { draft = null; }
+                                let draft = null; try { draft = vendorDraft(event, v, profile, 'time'); } catch (_e) { draft = null; }
                                 if (!draft || !draft.body) return null;
                                 return (
                                   <button type="button" className="neu-vc-draft" data-vendor-draft="ask"
@@ -29839,20 +29840,20 @@ export default function HostShellV2() {
                             {/* THE DRAFT, WHERE IT CAN BE READ (owner 12/10, HR workflow, HR7; depth look only): the app's own payment-reminder
                                 draft, as the words it will hand the host. Tapping opens the same draft sheet the "Payment reminder" key opens. */}
                             {neuMode && Number(v.cost) > 0 && !v.balancePaid && (() => {
-                              let draft = null; try { draft = draftVendorPaymentReminder(event, v, profile); } catch { draft = null; }
+                              let draft = null; try { draft = vendorDraft(event, v, profile, 'balance'); } catch { draft = null; }
                               const body = draft && draft.body;
                               if (!body) return null;
                               return (
                                 <button type="button" className="neu-vc-draft" data-vendor-draft="payment"
-                                  onClick={() => { try { openDraft('Payment reminder', draft, null, { vendorId: v.id }); } catch { toast('Couldn’t build that draft.'); } }}>
-                                  <span className="neu-vc-draft-l">Payment reminder · the app’s own draft</span>
+                                  onClick={() => { try { openDraft('Payment reminder', draft, null, { vendorId: v.id, heading: 'The rest of what I owe' }); } catch { toast('Couldn’t build that draft.'); } }}>
+                                  <span className="neu-vc-draft-l">The rest of what I owe · the app’s own draft</span>
                                   <span className="neu-vc-draft-b">{body}</span>
                                 </button>
                               );
                             })()}
                             <div className="actions-row" data-vmoney-more style={{ flexWrap: 'wrap' }}>
                             {Number(v.cost) > 0 && !v.balancePaid && (
-                              <button className="mini" data-vremind onClick={() => { try { openDraft('Payment reminder', draftVendorPaymentReminder(event, v, profile), null, { vendorId: v.id }); } catch { toast('Couldn’t draft it.'); } }}>{neuMode ? (Number(v.depositAmt) > 0 && !v.depositPaid ? 'Write them about the deposit' : 'Write them about the balance') : 'Payment note'}</button>
+                              <button className="mini" data-vremind onClick={() => { try { openDraft('Payment reminder', vendorDraft(event, v, profile, 'balance'), null, { vendorId: v.id, heading: 'The rest of what I owe' }); } catch { toast('Couldn’t draft it.'); } }}>{neuMode ? (Number(v.depositAmt) > 0 && !v.depositPaid ? 'Write them about the deposit' : 'Write them about the balance') : 'Payment note'}</button>
                             )}
                             {(() => { try {
                               const m = getSuggestedPayMethod(v); if (!m) return null;
@@ -30147,7 +30148,7 @@ export default function HostShellV2() {
                             </button>
                             <p className="grounding" style={{ margin: 'var(--sp-2) 0 0', textAlign: 'center' }}>
                               You read it first, then send it from your phone.{' '}
-                              <button className="mini" onClick={() => openDraft('Note to ' + (v.name || 'your vendor'), draftVendorOutreach(event, v, profile), null, { vendorId: v.id })}>Draft a note instead</button>
+                              <button className="mini" onClick={() => openDraft('Note to ' + (v.name || 'your vendor'), vendorDraft(event, v, profile), null, { vendorId: v.id })}>Draft a note instead</button>
                             </p>
                           </div>}
                           {briefSignIn === v.id && (

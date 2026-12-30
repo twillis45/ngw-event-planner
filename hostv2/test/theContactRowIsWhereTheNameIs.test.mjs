@@ -16,3 +16,11 @@ describe('contact from where the info is', () => {
     for (const f of ['HostShellV2.jsx', 'DayPage.jsx', 'NeuHiring.jsx']) expect([f, own.test(read(f))]).toEqual([f, false]);
   });
 });
+
+describe('every vendor draft button reads the one list of words', () => {
+  it('the shell calls vendorDraft, not the old generators', () => {
+    const shell = read('HostShellV2.jsx');
+    expect(shell).toContain("from '@app/lib/vendorMessages'");
+    expect(shell).not.toMatch(/draftVendor(Outreach|Reconfirm|PaymentReminder)\(/);
+  });
+});
