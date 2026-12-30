@@ -223,9 +223,9 @@ describe('a job that leaves the list does not leave quietly', () => {
   };
 
   test('the retired row reports whose it was', () => {
-    const res = retireWithOwner('Wanda');
-    expect(res.retiredOwners).toContain('Wanda');
-    expect(reconcileSummary(res)).toMatch(/Wanda had one of those/);
+    const res = retireWithOwner('Renna');
+    expect(res.retiredOwners).toContain('Renna');
+    expect(reconcileSummary(res)).toMatch(/Renna had one of those/);
   });
 
   test('an UNOWNED retirement says nothing about people', () => {
@@ -240,12 +240,12 @@ describe('a job that leaves the list does not leave quietly', () => {
     const stored = seedRows('Order steamed for pickup');
     let n = 0;
     for (let i = 0; i < stored.length; i++) {
-      if (/pickup slot|hot steamed crabs/i.test(stored[i].task)) { stored[i] = { ...stored[i], owner: n === 0 ? 'Wanda' : 'Marcus' }; n += 1; }
+      if (/pickup slot|hot steamed crabs/i.test(stored[i].task)) { stored[i] = { ...stored[i], owner: n === 0 ? 'Renna' : 'Marcus' }; n += 1; }
     }
     expect(n).toBe(2);
     const res = reconcileChecklist(stored, playbookChecklist(evOf('Steam them myself')));
     const line = reconcileSummary(res);
-    expect(line).toMatch(/Wanda/);
+    expect(line).toMatch(/Renna/);
     expect(line).toMatch(/Marcus/);
     expect(line).not.toMatch(/2 people/);
   });

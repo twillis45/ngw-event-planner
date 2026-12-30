@@ -1,8 +1,8 @@
-// ─── THE HOST IS NOT HER OWN HELPER (Wanda audit P1-6) ──────────────────────
+// ─── THE HOST IS NOT HER OWN HELPER (Renna audit P1-6) ──────────────────────
 //
-// Three of Wanda's steps are hers ("owner: 'Wanda'"). The helper engine only
+// Three of Renna's steps are hers ("owner: 'Renna'"). The helper engine only
 // knew the host as "host / you / me", so it filed her as a helper: the step
-// offered "Send Wanda their job", and the board read "Helpers 1 of 9".
+// offered "Send Renna their job", and the board read "Helpers 1 of 9".
 //
 // The host's own name is now read through hostNameFor — the one "who is the
 // host" reader — and isHostName decides, for every helper reader.
@@ -14,16 +14,16 @@ import { namedHelperCount } from '../playbooks';
 
 describe('who the host is', () => {
   test("the seed's host line is the event's host name", () => {
-    expect(hostNameFor(W)).toBe('Wanda Mundy');
+    expect(hostNameFor(W)).toBe('Renna Quill');
     // The event's own hostName still wins, then the profile.
-    expect(hostNameFor({ ...W, hostName: 'The Mundys' })).toBe('The Mundys');
+    expect(hostNameFor({ ...W, hostName: 'The Quills' })).toBe('The Quills');
     expect(hostNameFor({}, { name: 'Pat' })).toBe('Pat');
   });
 
   test.each([
-    ['Wanda', true], ['wanda mundy', true], ['Wanda Mundy', true],
+    ['Renna', true], ['renna quill', true], ['Renna Quill', true],
     ['host', true], ['me', true],
-    ['Vida Haynes', false], ['Cory', false], ['', false],
+    ['Nessa Ostby', false], ['Rory', false], ['', false],
   ])('%p is the host: %p', (name, yes) => {
     expect(isHostName(name, W)).toBe(yes);
   });
@@ -36,12 +36,12 @@ describe('who the host is', () => {
   });
 });
 
-describe('Wanda has helpers, and she is not one of them', () => {
+describe('Renna has helpers, and she is not one of them', () => {
   test('no responsibility is hers', () => {
     const names = deriveHelperResponsibilities(W).responsibilities.map((r) => r.helperName);
-    expect(names).not.toContain('Wanda');
-    expect(names).toContain('Vida Haynes');
-    expect(names).toContain('Cory Mundy');
+    expect(names).not.toContain('Renna');
+    expect(names).toContain('Nessa Ostby');
+    expect(names).toContain('Rory Quill');
   });
 
   // Six jobs held by three people. The board counts PEOPLE, as Space does: owner ruling 12/16/2026 (commit 0b17a9b21), applied to the
@@ -52,7 +52,7 @@ describe('Wanda has helpers, and she is not one of them', () => {
   });
 
   test('the plan’s helper count agrees on who is a helper', () => {
-    // Vida, Cory and the church singer — never Wanda.
+    // Nessa, Rory and the church singer — never Renna.
     expect(namedHelperCount(W)).toBe(3);
   });
 });

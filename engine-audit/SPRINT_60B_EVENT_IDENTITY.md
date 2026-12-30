@@ -30,7 +30,7 @@ as **top-level event keys** via `setEvent(e => ({ ...e, ...patch }))`, and the a
 `honoree_story`. The reader reads exactly those top-level keys — no nesting mismatch.
 
 - `identityStatement(event)` → one **assembled, factual** sentence ("This is recognition
-  of a career and a new chapter for Wanda."). A `TYPE_ESSENCE` lookup + soft
+  of a career and a new chapter for Renna."). A `TYPE_ESSENCE` lookup + soft
   contains-match for free-text types. Never poetry, never generated.
 - **Graceful degrade:** with no meaning captured *and* no honoree, `eventIdentity` returns
   `null` and the surface shows today's behavior. The intake fields are optional, so most
@@ -114,7 +114,7 @@ tests asserting the exact rendered strings.
 > single new engine, table, workflow, or intelligence system?*
 
 **Yes.** The event can now state what it *is* and who it's *for* at the top of the place the
-host plans it — "This is recognition of a career for Wanda," the one thing that must happen,
+host plans it — "This is recognition of a career for Renna," the one thing that must happen,
 what success looks like — and after the day, it asks the only question that matters most:
 *did the must-have happen?* Every word of that was already sitting in `event.data`, written
 at intake and read only by the day-of sheet. Nothing was computed, inferred, or invented.

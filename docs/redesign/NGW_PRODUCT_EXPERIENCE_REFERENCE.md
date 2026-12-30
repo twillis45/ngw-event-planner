@@ -160,7 +160,7 @@ reachable in the first viewport at every breakpoint.** No frame in the family
 spends a whole phone screen on photograph and statement.
 
 **ACCIDENT — the specific photograph.** Candle-lit tablescapes and dusk
-exteriors are the Wanda scenario, not a rule. The rule is that the plate is
+exteriors are the Renna scenario, not a rule. The rule is that the plate is
 photographic and the photograph is the event's own, which is why host-supplied
 cover media is a product requirement and why a fixture must be visibly labelled
 as a fixture.
@@ -209,7 +209,7 @@ tells you what to do next. Here's how it evolves."* Seven cards, one per domain:
 
 | Domain | State | One Move | Why |
 |---|---|---|---|
-| Your Event | Wanda's 50th + Army Retirement | Lock the food approach → | Catering affects budget, timeline and venue logistics |
+| Your Event | Renna's 50th + Army Retirement | Lock the food approach → | Catering affects budget, timeline and venue logistics |
 | Food | Food approach needed | Choose menu → | Locks pricing, sets headcount and dietary needs |
 | **People** | **Track invitations** | **Build guest list →** | **Drives RSVPs, seating and final headcount** |
 | Team | Book photographer | Compare & select → | Captures the moment and builds your story |
@@ -471,7 +471,7 @@ CREATE → UNDERSTAND → CLARIFY → REVEAL / INITIAL PLAN → YOUR EVENT
 Create frame leads with *"Tell me about your event"* and a free-text area
 pre-filled with prose the way a person would actually say it:
 
-> *"Wanda's 50th birthday and 30-year Army retirement, about 75 guests in the
+> *"Renna's 50th birthday and 30-year Army retirement, about 75 guests in the
 > Maryland/DC area, black and gold, formal Army recognition followed by a
 > celebration, food, bar, DJ and photography, budget $5,000."*
 

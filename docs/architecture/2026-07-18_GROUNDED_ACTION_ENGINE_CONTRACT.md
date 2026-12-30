@@ -93,7 +93,7 @@ the grounding "why" dot, and every state across the loop + runtime.
   loop-motion prototype — carry to runtime on build.
 
 ## Decisions (host ruling 2026-07-18 "do recommendation" — LOCKED)
-- **First domain: VENDOR CONFLICTS.** Richest `why`, clearest impact, Margaret/Wanda flagship.
+- **First domain: VENDOR CONFLICTS.** Richest `why`, clearest impact, Margaret/Renna flagship.
   Decisions is the generalizer, ships second.
 - **`why` = sentence in-hero; `sources` available on tap.** Keeps the hero calm; provenance is
   there when challenged, not cluttering the surface.
@@ -107,7 +107,7 @@ the grounding "why" dot, and every state across the loop + runtime.
 
 ## Build sequence (once approved)
 1. Define `ActionItem` + `Resolution` types in `lib/`; unit-test the producer for ONE domain
-   (vendor conflicts) with real seed data (Margaret / Wanda).
+   (vendor conflicts) with real seed data (Margaret / Renna).
 2. Wire the hero consumer behind `?elegant=1` for that one domain; drive the loop live.
 3. Add resolution controls one `kind` at a time (confirm → time → choice → message → locked).
 4. Motion/aliveness + completion payoff.

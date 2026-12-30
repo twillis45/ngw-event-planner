@@ -41,8 +41,8 @@ import { matchGuestIndexByName } from './guestMerge';
 import { isHostName } from './hostNameFor';
 import { stepIsDone } from './taskEngine';
 
-// The host is never her own helper — by word ("me") or by name ("Wanda"):
-// isHostName reads the one host-name reader (Wanda audit P1-6).
+// The host is never her own helper — by word ("me") or by name ("Renna"):
+// isHostName reads the one host-name reader (Renna audit P1-6).
 const isHelperNameFor = (ev) => (v) => {
   const s = String(v || '').trim();
   return !!s && !isHostName(s, ev);
@@ -86,7 +86,7 @@ const confirmMap = (ev) => (ev && ev.helperConfirmed && typeof ev.helperConfirme
 // summary on the event home) goes through deriveHelperResponsibilities, which
 // calls this. Returns 'handled' | 'confirmed' | 'assigned'.
 // THE ROLE, NOT "HELPER" (audit 2, lane E P2-3): a friend on the vendor list
-// as "Vida Haynes (day-of helper)" under the category "Helper" read "Helper".
+// as "Nessa Ostby (day-of helper)" under the category "Helper" read "Helper".
 // A generic category gives way to the role written in the name. The server's
 // helper page reads the same rule (helper_link.py helper_role). PURE.
 const GENERIC_HELP = /^(help|helper|helpers|helping out|volunteer|volunteers)$/i;
@@ -378,7 +378,7 @@ export function confirmHelpersKey(people) {
   return { label: 'Confirm ' + p.name + (p.open.length > 1 ? '\u2019s ' + helperItemCount(p.open.length) : ''), ids, name: p.name };
 }
 
-/** One person's confirm ask: "Confirm Vida is still bringing the pie" with one job open, else the confirm key's own words ("Confirm Vida’s 3 items"). */
+/** One person's confirm ask: "Confirm Nessa is still bringing the pie" with one job open, else the confirm key's own words ("Confirm Nessa’s 3 items"). */
 export const helperAskLine = (p) => (p.open.length === 1 ? 'Confirm ' + p.name + ' is still bringing ' + p.open[0].label : confirmHelpersKey([p]).label);
 
 /**

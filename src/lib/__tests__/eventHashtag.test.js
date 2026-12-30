@@ -14,8 +14,8 @@ describe('suggestions come from the event’s own words', () => {
     expect(s).toContain('#MargaretRetires2027');
   });
   test('a Friendsgiving uses the host, not an invented honoree', () => {
-    const s = suggestHashtags({ type: 'Friendsgiving', hostName: 'Vida Okafor', date: '2026-11-21' });
-    expect(s[0]).toBe('#VidasFriendsgiving2026');
+    const s = suggestHashtags({ type: 'Friendsgiving', hostName: 'Nessa Okafor', date: '2026-11-21' });
+    expect(s[0]).toBe('#NessasFriendsgiving2026');
     s.forEach((t) => expect(t).not.toMatch(/undefined|null/));
   });
   test('a wedding joins the two names when the name gives them', () => {
@@ -59,9 +59,9 @@ describe('the host line that builds a tag is a name', () => {
     expect(tags.length).toBeGreaterThan(0);
   });
   test('the sample seeds’ `host` spelling builds the tag, as on the invite', () => {
-    expect(suggestHashtags({ ...NYE, host: 'Wanda Mundy' })[0]).toMatch(/^#Wandas/);
+    expect(suggestHashtags({ ...NYE, host: 'Renna Quill' })[0]).toMatch(/^#Rennas/);
   });
   test('control: a real host first name still leads', () => {
-    expect(suggestHashtags({ ...NYE, hostName: 'Wanda Mundy' })[0]).toMatch(/^#Wandas/);
+    expect(suggestHashtags({ ...NYE, hostName: 'Renna Quill' })[0]).toMatch(/^#Rennas/);
   });
 });

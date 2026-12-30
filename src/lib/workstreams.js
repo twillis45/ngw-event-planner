@@ -73,7 +73,7 @@ export function isReconfirmable(vendor) {
   return isHiredVendor(vendor) && !!String(vendor.name || '').trim() && isVendorBooked(vendor);
 }
 
-// ── WHO COUNTS AS A VENDOR, ONCE (Wanda audit P0-9, 11/22/2026) ──────────────
+// ── WHO COUNTS AS A VENDOR, ONCE (Renna audit P0-9, 11/22/2026) ──────────────
 // "Single sources not duplicative sources" (owner). A friend on the vendor list
 // (`isInformal` — the church singer, a day-of helper) is help, not a hire: no
 // contract, no deposit, no insurance, counted with the helpers. The board left

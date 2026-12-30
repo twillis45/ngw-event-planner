@@ -1,5 +1,5 @@
 {
-  "name": "Wanda’s 50th & 30-Year Army Retirement — Black & Gold",
+  "name": "Renna’s 50th & 30-Year Army Retirement — Black & Gold",
   "type": "Retirement Party",
   "date": "2027-03-20",
   "startTime": "18:30",
@@ -8,7 +8,7 @@
   "dressCode": "All black — she’s the only gold in the room",
   "guestEstimate": 75,
   "guestCount": 75,
-  "hostName": "Wanda Mundy",
+  "hostName": "Renna Quill",
   "ros": [
     {
       "time": "6:30 PM",
@@ -16,7 +16,7 @@
     },
     {
       "time": "6:45 PM",
-      "label": "Wanda arrives in Army ceremonial dress"
+      "label": "Renna arrives in Army ceremonial dress"
     },
     {
       "time": "7:00 PM",
@@ -28,7 +28,7 @@
     },
     {
       "time": "8:30 PM",
-      "label": "Wardrobe change — Wanda returns in the gold dress"
+      "label": "Wardrobe change — Renna returns in the gold dress"
     },
     {
       "time": "8:45 PM",

@@ -2,7 +2,7 @@
 (cohesion batch G, owner 11/24/2026).
 
 guest_notices read `coalesce(hostName, hostNames)` only, so an event whose host
-line is in `host` (the Wanda sample stores host: 'Wanda Mundy') and a planner
+line is in `host` (the Renna sample stores host: 'Renna Quill') and a planner
 whose profile has her name both got "Your host answered your question". Every
 other outbound template asks real_host_name(<the profile's name>,
 host_name_for(<the event>)) (communication.py, invite_email.py). The reply
@@ -18,11 +18,11 @@ from tests import test_announcements as ta
 
 
 def test_the_reader_is_the_one_every_outbound_email_asks():
-    assert gn.host_first(None, {"host": "Wanda Mundy"}) == "Wanda"
+    assert gn.host_first(None, {"host": "Renna Quill"}) == "Renna"
     assert gn.host_first("Rosa Delgado", {"hostNames": "Casey Morgan"}) == "Rosa"          # the profile first
     assert gn.host_first("Your host", {"hostNames": "Casey Morgan"}) == "Casey"            # a placeholder is no name
-    assert gn.host_first(None, {"hostName": "Sam Lee", "host": "Wanda Mundy"}) == "Sam"     # host_name_for's order
-    assert gn.host_first("", json.dumps({"host": "Wanda Mundy"})) == "Wanda"               # jsonb read as text
+    assert gn.host_first(None, {"hostName": "Sam Lee", "host": "Renna Quill"}) == "Sam"     # host_name_for's order
+    assert gn.host_first("", json.dumps({"host": "Renna Quill"})) == "Renna"               # jsonb read as text
     assert gn.host_first(None, {}) == ""
     assert gn.host_first(None, None) == ""
 
@@ -39,13 +39,13 @@ def test_a_reply_notice_names_a_host_whose_name_is_only_in_host(monkeypatch):
     conn, c, sent = _setup(monkeypatch)
     data = conn.events[GOOD_CODE][1]
     data.pop("hostNames", None); data.pop("hostName", None)
-    data["host"] = "Wanda Mundy"
+    data["host"] = "Renna Quill"
     _ask(c)
     _opt_in(c)
     assert _reply(c, conn).status_code == 200
     m = sent[0]
-    assert m["from_name"] == "Wanda via No Guesswork"
-    assert m["subject"].startswith("Wanda answered your question — ")
+    assert m["from_name"] == "Renna via No Guesswork"
+    assert m["subject"].startswith("Renna answered your question — ")
 
 
 def test_a_reply_notice_signs_with_the_profile_name_first(monkeypatch):
@@ -59,9 +59,9 @@ def test_a_reply_notice_signs_with_the_profile_name_first(monkeypatch):
 
 def test_an_announcement_names_a_host_whose_name_is_only_in_host(monkeypatch):
     conn, sent = ta._Conn(), []
-    conn.event_data = {k: v for k, v in ta.EVENT.items() if k not in ("hostName", "hostNames")} | {"host": "Wanda Mundy"}
+    conn.event_data = {k: v for k, v in ta.EVENT.items() if k not in ("hostName", "hostNames")} | {"host": "Renna Quill"}
     ta._thread(conn, "lee.guest@example.test", token="tok-lee-bbbbbbbbbbbbbbbbbbbb")
     c = ta._client(monkeypatch, conn, sent=sent)
     assert ta._post(c, "Doors open at 4.").status_code == 200
-    assert sent[0]["from_name"] == "Wanda via No Guesswork"
-    assert sent[0]["subject"].startswith("Update from Wanda — ")
+    assert sent[0]["from_name"] == "Renna via No Guesswork"
+    assert sent[0]["subject"].startswith("Update from Renna — ")

@@ -12,7 +12,7 @@ import { test, expect, settled, openSectionByName, dateIn } from './fixtures.mjs
 const API = 'https://e2e-mock.invalid';
 const CODE = 'fam-' + 'b'.repeat(28);
 const PLAN = {
-  name: 'Vida’s Friendsgiving', type: 'Friendsgiving', date: '2026-11-21', startTime: '16:00', hostNames: 'Vida Ramos',
+  name: 'Nessa’s Friendsgiving', type: 'Friendsgiving', date: '2026-11-21', startTime: '16:00', hostNames: 'Nessa Ramos',
   venue: 'Pine Street Commons', venueCity: 'Alexandria', venueState: 'VA', hashtag: '#VidasFriendsgiving2026',
   replies: { yes: 12, no: 2, maybe: 1, waiting: 3 }, dressCode: 'Fall colors, comfy shoes',
   ros: [{ time: '16:00', label: 'Doors open' }, { time: '17:30', label: 'Dinner' }], rosEdited: true,
@@ -20,7 +20,7 @@ const PLAN = {
   vendors: [{ name: 'Harvest Table Catering', category: 'Catering', status: 'Booked' }, { name: 'Pie Shop', category: 'Bakery', status: 'Considering' }],
 };
 
-// The server's REAL family view of the fictional Wanda sample (audit lane E,
+// The server's REAL family view of the fictional Renna sample (audit lane E,
 // P0-2): backend/tests/test_family_view_privacy.py pins that this file equals
 // family_projection() of that sample, so the page is tested on what it gets.
 const WANDA = JSON.parse(fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), 'wandaFamilyPlan.json'), 'utf8'));
@@ -36,7 +36,7 @@ test('family sees the plan, and there is nothing to change', async ({ page }) =>
   await open(page);
   const page_ = page.locator('[data-surface="family-view-v2"]');
   await expect(page_).toBeVisible();
-  await expect(page_.locator('h1')).toHaveText('Vida’s Friendsgiving');
+  await expect(page_.locator('h1')).toHaveText('Nessa’s Friendsgiving');
   await expect(page_.locator('[data-family="where"]')).toContainText('Pine Street Commons');
   // Replies, not people (audit 2 E P2-1, 11/22/2026): a reply that brings a
   // plus-one is still one reply, so the line says who said yes, not "12 coming".
@@ -53,7 +53,7 @@ test('family sees the plan, and there is nothing to change', async ({ page }) =>
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
 });
 
-test('the Wanda plan keeps the footer’s promise: no money, no guest names, no helper among the hires', async ({ page }) => {
+test('the Renna plan keeps the footer’s promise: no money, no guest names, no helper among the hires', async ({ page }) => {
   await open(page, 200, WANDA);
   const page_ = page.locator('[data-surface="family-view-v2"]');
   await expect(page_.locator('[data-family="note"]')).toContainText('Guest names, contact details and money aren’t shared here.');
@@ -63,9 +63,9 @@ test('the Wanda plan keeps the footer’s promise: no money, no guest names, no 
   await expect(page_).toContainText('The checklist · 1 of 4 ticked off');
   await expect(page_.locator('[data-family="vendors"] li')).toHaveText([/VFW Post 1847.*Booked/, /Semper Catering.*Not booked yet/, /DJ Marcus Kane.*Booked/]);
   const words = await page_.innerText();
-  expect(words).not.toMatch(/\$|budget|4604|Grazin/i);
+  expect(words).not.toMatch(/\$|budget|7319|Lanternfern/i);
   // Every guest or helper by first name; the DJ's business name is not a guest.
-  for (const name of ['Cory', 'Gloria', 'Nia', 'Diane', 'Vida', 'Haynes']) expect(words).not.toContain(name);
+  for (const name of ['Rory', 'Gloria', 'Nia', 'Diane', 'Nessa', 'Ostby']) expect(words).not.toContain(name);
   expect(words.replace('DJ Marcus Kane', '')).not.toContain('Marcus');
 });
 

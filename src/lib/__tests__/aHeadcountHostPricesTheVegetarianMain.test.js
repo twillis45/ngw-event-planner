@@ -1,7 +1,7 @@
-// ─── A HEADCOUNT HOST WHO COOKS PRICES THE VEGETARIAN MAIN (Wanda audit follow-up, 11/22/2026) ──
+// ─── A HEADCOUNT HOST WHO COOKS PRICES THE VEGETARIAN MAIN (Renna audit follow-up, 11/22/2026) ──
 //
-// #224 made the guest rows count in headcount mode (dietCountsFor): Wanda's
-// Dietary needs reads "Vegetarian 1" from Vida Haynes's row. The food plan
+// #224 made the guest rows count in headcount mode (dietCountsFor): Renna's
+// Dietary needs reads "Vegetarian 1" from Nessa Ostby's row. The food plan
 // sizes the protein and the vegetarian main from a different reader,
 // appetite.js vegCount, which read guest rows only in roster mode. So a
 // headcount host who cooks was shown "Vegetarian 1" and no vegetarian main,

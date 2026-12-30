@@ -38,7 +38,7 @@ test('the vendor sheet, and every vendor opened, has no engine words', async ({ 
   const found = engineLines(await page.locator('.sheet').innerText());
   const cards = page.locator('.sheet .vcard');
   const n = await cards.count();
-  expect(n, 'premise: Wanda has vendors').toBeGreaterThan(3);
+  expect(n, 'premise: Renna has vendors').toBeGreaterThan(3);
   // By id, not by place: from 1194 an opened card takes its own column and the
   // list beside it is the part page, so the sheet holds that one card until it
   // closes (the part page is the default, 12/1/2026).

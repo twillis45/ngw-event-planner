@@ -12,7 +12,7 @@ const CLOCK = '2026-12-17T10:00:00';
 const EV = {
   id: 'search-tiles', name: 'Maya’s 30th', type: 'Birthday Party', createdAt: '2026-11-20', date: '2027-03-20', startTime: '18:00', startTimeSource: 'host',
   venue: 'Lakeside Pavilion', venueAddress: '12 Shore Rd, Annapolis, MD 21401', venueConfirmed: true,
-  guestMode: 'list', guestEstimate: 12, guestCountSource: 'host', guests: [{ id: 'g1', name: 'Wanda Quillfeather', rsvp: 'Yes', email: 'w@example.com' }],
+  guestMode: 'list', guestEstimate: 12, guestCountSource: 'host', guests: [{ id: 'g1', name: 'Renna Quillfeather', rsvp: 'Yes', email: 'w@example.com' }],
   vendors: [], budget: [], timeline: [], totalBudget: 1800, foodChoices: {},
 };
 const VPS = [{ name: '390', w: 390, h: 844, touch: true, mobile: true }, { name: '1440', w: 1440, h: 900 }];

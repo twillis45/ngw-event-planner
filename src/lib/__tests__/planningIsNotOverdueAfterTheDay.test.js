@@ -1,7 +1,7 @@
 // ─── A PLANNING STEP IS NOT OVERDUE ONCE THE DAY HAS PASSED (audit 2 lane C P0-4) ─
 //
 // After the date, the checklist counted planning steps as overdue and the count
-// CLIMBED with the calendar: Wanda's "Needs you — N overdue" read 12 the day
+// CLIMBED with the calendar: Renna's "Needs you — N overdue" read 12 the day
 // of, 21 the day after, 29 a week on. A step whose job was to get the day ready
 // is not late after the day — it simply did not happen. Steps owed AFTER the
 // day (thank-yous, returns) still come due, counted from the LAST day of a

@@ -29,7 +29,7 @@
    "venue": "Freedom Hall at VFW Post 1847",
    "venueCity": "Upper Marlboro, MD",
    "date": "2027-03-20",
-   "host": "Wanda Mundy"
+   "host": "Renna Quill"
   },
   "expect": {
    "line": "Freedom Hall at VFW Post 1847 · Upper Marlboro, MD",
@@ -40,7 +40,7 @@
    "kindState": "inferred",
    "isPublic": false,
    "days": "Saturday, March 20",
-   "host": "Wanda Mundy",
+   "host": "Renna Quill",
    "diets": {},
    "gaps": [
     "name"

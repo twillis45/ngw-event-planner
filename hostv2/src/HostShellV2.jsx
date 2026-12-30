@@ -878,7 +878,7 @@ const RSVP_VALUES = [['Yes', 'Yes'], ['No', 'No'], ['Maybe', 'Maybe'], ['', 'No 
 // timePhrase (lib/doItForMe) is NOT this: it answers "when is the event"
 // (startTime / part-of-day), not "format this clock string".
 // Who stays where, as the event lists it: `event.lodging` as an array of
-// { address, who, notes } rows (the Wanda sample's shape). The travel engine's
+// { address, who, notes } rows (the Renna sample's shape). The travel engine's
 // object shape ({ hotelName, … }) is not this and yields [].
 const stayRowsFor = (ev) => (Array.isArray(ev && ev.lodging) ? ev.lodging : [])
   .filter((r) => r && typeof r === 'object' && (String(r.address || '').trim() || String(r.who || '').trim()))
@@ -2190,7 +2190,7 @@ export default function HostShellV2() {
           )}
           </div>
         )}
-        {/* Not lit while there is nothing to save (Wanda audit P1-2). */}
+        {/* Not lit while there is nothing to save (Renna audit P1-2). */}
         <button className={venueSiteFound && ctaClass === 'cta' ? 'mini' : ctaClass} onClick={saveVenue} {...whyOff('why-save-venue', !String(venueDraft || '').trim(), town ? 'Type the town first.' : 'Type the place first.')}>{town ? 'Add the town' : 'Save'}</button>
       </div>
       {/* The reason sits UNDER the row, not in it: as a flex sibling of the field it took the field's width, the label wrapped to two lines, and on a phone turned sideways (740x360, 667x375) the "I'll sort this" key under the row was pushed out of the answer slot's scroll box (merge of dead-controls r2 into preview, 12/15/2026). */}
@@ -3593,7 +3593,7 @@ export default function HostShellV2() {
         {/* REVERTED TO UNCONDITIONAL, 2026-09-03. The gate above used
             `proposedOpt` as the signal for "an assurance is carrying this
             card", on the reasoning that both are emitted from the playbook's
-            `default`. THAT IS FALSE, and Wanda proves it: its hero renders
+            `default`. THAT IS FALSE, and Renna proves it: its hero renders
             "our pick" with NO assurance sentence, so suppressing the lead left
             that card naming the act NOWHERE — the Grandmother seat's original
             defect, restored by the fix meant to preserve it.
@@ -4087,7 +4087,7 @@ export default function HostShellV2() {
   // only her edits (lib/formPatch). The five boxes read `meaningDraft`, which
   // is the event's heart fields with her edits laid over them.
   const [meaningEdits, setMeaningEdits] = useState(null);
-  // WHAT SHE ALREADY SAID (Wanda audit P1-9, 11/22/2026): the creation story
+  // WHAT SHE ALREADY SAID (Renna audit P1-9, 11/22/2026): the creation story
   // and meaning fill the heart fields (heartFieldsFor) instead of an empty form.
   const buildMeaningDraft = () => ({
     ...heartFieldsFor(event),
@@ -6414,7 +6414,7 @@ export default function HostShellV2() {
     // string has exactly one author, always), but it is denied any decision
     // identity — so the panel can never claim a hero that is in fact talking
     // about something else.
-    // A foundational blocker's ask is NOT such a rung (Wanda audit P0-1,
+    // A foundational blocker's ask is NOT such a rung (Renna audit P0-1,
     // 11/22/2026). Its ask and its picks are the same blocker — blockerDecisionND
     // reads the very stage the ask came from — so denying it the panel left
     // "When does the ceremony happen?" with no options, no button and the
@@ -7282,7 +7282,7 @@ export default function HostShellV2() {
     //
     //    No fact is dropped — a RESTATEMENT is. Four of the five
     //    shipped sample events name their own type ("A repast for
-    //    Deacon Willie Hayes · REPAST"), and the fifth, "Wanda
+    //    Deacon Willie Hayes · REPAST"), and the fifth, "Renna
     //    turns 50 · BIRTHDAY", does not and keeps it. The old
     //    check was exact equality, which caught only the case
     //    where the name IS the type.
@@ -8368,7 +8368,7 @@ export default function HostShellV2() {
     // state with the pass door. Every lodging entry point funnels through this
     // function, so one check covers them all; the cockpit re-checks itself.
     if (destinationLocked(event)) { setSheet({ kind: 'lodging' }); return; }
-    // HER OWN STAYS OPEN HERE (Wanda audit P0-5, 11/22/2026). The cockpit loads
+    // HER OWN STAYS OPEN HERE (Renna audit P0-5, 11/22/2026). The cockpit loads
     // only events saved on this device and searches for a place to book, so a
     // sample or saved event that already lists who stays where opened an empty
     // demo ("Load the Santa Fe example"). A list of stays opens its own sheet.
@@ -9870,7 +9870,7 @@ export default function HostShellV2() {
   // `openN`). A third copy is how the bar and the panel come to disagree
   // about the same number on the same screen — the class that has cost this
   // repo twice today. Asked here, once, and read by everyone.
-  // ONE COUNT WITH THE HERO (Wanda audit P0-12, 11/22/2026): this counted the
+  // ONE COUNT WITH THE HERO (Renna audit P0-12, 11/22/2026): this counted the
   // host's picks over every authored choice, so a call a booked venue settles
   // read as open ("4 open" under the hero's "1 open") and was asked again in
   // the list. lib/playbooks menuChoicesTally is what phaseProgress counts.
@@ -11393,7 +11393,7 @@ export default function HostShellV2() {
     // something the host did in this session is worth a sentence.
     const first = !reconciledRef.current.has(event.id);
     reconciledRef.current.add(event.id);
-    // ONE UNDO FOR A PICK AND WHAT FOLLOWED (Wanda audit P0-3, 11/22/2026): this
+    // ONE UNDO FOR A PICK AND WHAT FOLLOWED (Renna audit P0-3, 11/22/2026): this
     // pass follows her last edit, so it joins that edit's Undo instead of
     // replacing it. Its own receipt restored only the timeline and left
     // "Host cooks" picked.
@@ -11572,7 +11572,7 @@ export default function HostShellV2() {
         // A write folded into the last edit goes where that edit's receipt went:
         // the pick that quiets the board is answered on the board, so its
         // receipt (now saying both) must not move to a toast and leave the
-        // board's Undo restoring only half (Wanda audit follow-up, 11/22/2026).
+        // board's Undo restoring only half (Renna audit follow-up, 11/22/2026).
         const toHero = folds ? !!last.toHero : (askModeRef.current && stage === 'plan' && !sheet);
         // Where and how she made it, for the finished-section move: a write that
         // folds into her last edit keeps that edit's tap and kind.
@@ -12487,7 +12487,7 @@ export default function HostShellV2() {
       // The ENGINE's dietary model: dietCounts adds a real priced veg main and
       // flags related lines; dietaryNoted closes the cue (headcount events).
       // Reads the ONE count (lib/dietRows: the host's tally, else the guest
-      // rows); writes only the host's own map (Wanda audit P0-13).
+      // rows); writes only the host's own map (Renna audit P0-13).
       const dc = event.dietCounts || {};
       const counts = dietCountsFor(event);
       const setD = (k, delta) => {
@@ -12929,7 +12929,7 @@ export default function HostShellV2() {
     // other five readers in the tree were each answering one of two questions by
     // accident; see lib/budgetFor.js.
     const bf = budgetFor(event);
-    // ONE "BUDGET IS SET" READER (Wanda audit P0-6, 11/22/2026). This asked
+    // ONE "BUDGET IS SET" READER (Renna audit P0-6, 11/22/2026). This asked
     // budgetFor's second question (did she give an OVERALL figure) while the
     // board asked the first, so the board read "Budget set · $5,000 · handled"
     // over her nine budget lines and this editor proposed "Use $13,600" as if
@@ -15376,7 +15376,7 @@ export default function HostShellV2() {
                   }
                 }
                 const dateLong = event.date ? new Date(event.date + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }) : '';
-                // THE PICK THAT QUIETS THE BOARD KEEPS ITS UNDO (Wanda audit
+                // THE PICK THAT QUIETS THE BOARD KEEPS ITS UNDO (Renna audit
                 // follow-up, 11/22/2026). The receipt lives inside the hero card,
                 // and the pick that empties the queue leaves no hero card: the one
                 // pick that could not be undone in place. The calm boards carry it.
@@ -15753,7 +15753,7 @@ export default function HostShellV2() {
                 // than the card it sits on ("Add the day." over "Everything depends on
                 // venue…", gold run GOLD-01) — so it stands down for that frame only.
                 // …and the same holds for every other way the shell's first card can
-                // differ from the engine's (Wanda audit P0-2, 11/22/2026): a settled
+                // differ from the engine's (Renna audit P0-2, 11/22/2026): a settled
                 // pick dropped from the queue, a demoted confirm, the venue leading the
                 // stay. "You chose 'Drop-off catering / buffet'… a caterer is not booked
                 // yet." printed under the allergy ask. The reason is the ENGINE's lead's
@@ -19126,7 +19126,7 @@ export default function HostShellV2() {
                     </div>
                   );
                 })()}
-                {/* A BOOKED VENUE ANSWERS IT (Wanda audit P1-2): "private home, or a
+                {/* A BOOKED VENUE ANSWERS IT (Renna audit P1-2): "private home, or a
                     venue?" was asked under her booked VFW hall. */}
                 {vf.kindState !== 'answered' && !vf.isDescription && !(event.vendors || []).some(x => x && !x.isInformal && /venue/i.test(String(x.category || '')) && isVendorBooked(x)) && (
                   <div style={{ margin: '0 0 var(--sp-3)' }}>
@@ -25758,7 +25758,7 @@ export default function HostShellV2() {
                     const isCvbRow = /visitors bureau|convention .{0,3}visitors|\bcvb\b/i.test(String(t.task || ''));
                     // ── ONE STEP, OPENED IN PLACE (cohesion batch D, owner D3 11/24/2026) ──
                     // The row was ONE button that checked the step off, with up to
-                    // five more buttons under it (~126 in Wanda's sheet). Now the
+                    // five more buttons under it (~126 in Renna's sheet). Now the
                     // check is its own 44px box, and the rest of the row opens the
                     // step under itself: its detail, who has it, its route, the
                     // hand-off and "Check it off". A tap to read never checks off.
@@ -25913,7 +25913,7 @@ export default function HostShellV2() {
                         )}
                         {owner && !t.done && tAnswer && tAnswer.state === 'confirmed' && (
                           // WHAT SHE SAID IS LOGGED (owner markup 12/11/2026: "are
-                          // we logging what Wanda said?"): her yes, when, and any
+                          // we logging what Renna said?"): her yes, when, and any
                           // question she asked with it — her words, from the
                           // server's record (helper_confirmations), never ours.
                           <span className="v-meta helper-answer" data-answer="confirmed" data-helper-said>
@@ -29649,7 +29649,7 @@ export default function HostShellV2() {
                                 placeholder="Parking, the load-in door, anything they should know before they arrive"
                                 value={v.briefNote || ''} onChange={e => writeVendor(v.id, { briefNote: e.target.value }, null)} /></label>
                           {/* HIDE MARKED SURPRISES (owner, 11/22/2026): a vendor marked as
-                              a surprise (Cory's church singer) is left out of the family
+                              a surprise (Rory's church singer) is left out of the family
                               link. Her crew still sees it: the helper and vendor links are
                               how the cue reaches them. */}
                           <button className="chip vendor-surprise" data-vendor-surprise
@@ -30826,7 +30826,7 @@ export default function HostShellV2() {
                         </div>
                       ))}
                       {swapPick && swapPick.row && (() => {
-                        // A cheaper bar before no bar (Wanda audit P2-9): when the
+                        // A cheaper bar before no bar (Renna audit P2-9): when the
                         // row is the bar and the drinks call has a cash bar the
                         // plan prices for less, that is the fix it offers.
                         const bar = (() => { try { return cheaperBarOption(event, swapPick, foodPP.priceFactor); } catch { return null; } })();

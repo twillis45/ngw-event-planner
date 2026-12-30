@@ -1,5 +1,5 @@
 // A BUNDLE HERO NAMES ITS FIRST ITEM (audit 2 lane C P1-6, 11/22/2026). From 14
-// days to 1 day out Wanda's hero read "Your next step. · past its window · See
+// days to 1 day out Renna's hero read "Your next step. · past its window · See
 // all 5": a bundle of late items whose own title fell past every rung, so the
 // headline named nothing. The bundle's first item is what "this one first"
 // points at; the headline speaks for it.
@@ -34,7 +34,7 @@ test('a lone long title with no act names itself', () => {
 });
 
 // A budget that is SET and over is not asked to be set (audit 2 follow-up,
-// 11/22/2026): with over/under judged on expected cost (owner ruling), Wanda's
+// 11/22/2026): with over/under judged on expected cost (owner ruling), Renna's
 // board raised "Expected costs are $225 over your budget" under the headline
 // "Set your budget." — over a $5,000 budget already set.
 // INPUT ONLY changed (six root causes, cause 1, part 2): the over-budget item

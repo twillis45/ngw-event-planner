@@ -1,8 +1,8 @@
 // ─── GIVING A JOB TO A PERSON ───────────────────────────────────────────────
 //
 // The review board ruled 6-2 to ship this narrowly, and Norman's condition of
-// vote was the copy: an "Owner: Wanda" chip that notifies nobody is a control
-// that lies -- the host believes the work is delegated and Wanda has never
+// vote was the copy: an "Owner: Renna" chip that notifies nobody is a control
+// that lies -- the host believes the work is delegated and Renna has never
 // heard of it. Every assertion about wording here is that condition, not taste.
 //
 // The board also required the 44px target be PROVEN by hit-test rather than

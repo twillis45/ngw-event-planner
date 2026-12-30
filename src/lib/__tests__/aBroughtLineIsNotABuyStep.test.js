@@ -12,7 +12,7 @@ test('with no one named, the host is asked to buy the beer', () => {
 });
 
 test('beer named for a helper: no buy step for beer, soda or water', () => {
-  const ev = { ...base, foodOwner: { p_drinks: 'Wanda' } };
+  const ev = { ...base, foodOwner: { p_drinks: 'Renna' } };
   const b = buys(ev);
   expect(b.includes('p_drinks')).toBe(false);
   expect(b.includes('p_drinks_soda')).toBe(false);
@@ -20,10 +20,10 @@ test('beer named for a helper: no buy step for beer, soda or water', () => {
 });
 
 test('NEGATIVE CONTROL: the beer line is still on the list, with her name', () => {
-  const ev = { ...base, foodOwner: { p_drinks: 'Wanda' } };
+  const ev = { ...base, foodOwner: { p_drinks: 'Renna' } };
   const line = playbookFoodPlan(ev).list.find((i) => i.id === 'p_drinks');
   expect(!!line).toBe(true);
-  expect(line.broughtBy).toBe('Wanda');
+  expect(line.broughtBy).toBe('Renna');
 });
 
 test('NEGATIVE CONTROL: "I will get it myself" puts the buy back', () => {

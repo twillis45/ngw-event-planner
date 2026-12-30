@@ -678,7 +678,7 @@ function StepMeaning({ data, onChange }) {
 
       <SectionHeading>WHAT THIS CELEBRATION MEANS</SectionHeading>
       <Field label="WHO'S HOSTING — AND WHAT DO THEY HOPE FOR THE NIGHT?">
-        <TextInput value={data.meaning_host} onChange={v => onChange('meaning_host', v)} placeholder="e.g. Wanda's daughter — wants her mom to feel honored after 30 years of service" multiline rows={2} />
+        <TextInput value={data.meaning_host} onChange={v => onChange('meaning_host', v)} placeholder="e.g. Renna's daughter — wants her mom to feel honored after 30 years of service" multiline rows={2} />
       </Field>
       <Field label={`GUEST OF HONOR — ${honoree ? honoree.toUpperCase() + "'S" : 'THEIR'} STORY / WHAT THEY'RE PROUDEST OF`}>
         <TextInput value={data.honoree_story} onChange={v => onChange('honoree_story', v)} placeholder="Who they are, the milestone, the moment that matters most…" multiline rows={2} />

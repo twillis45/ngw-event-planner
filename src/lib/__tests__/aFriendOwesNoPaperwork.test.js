@@ -1,7 +1,7 @@
-// ─── A FRIEND HELPING OWES NO PAPERWORK (Wanda audit P0-10) ─────────────────
+// ─── A FRIEND HELPING OWES NO PAPERWORK (Renna audit P0-10) ─────────────────
 //
-// Wanda's checklist asked her to get insurance from, pay a deposit to and sign
-// a contract with the church singer and Vida (the friend running her day). The
+// Renna's checklist asked her to get insurance from, pay a deposit to and sign
+// a contract with the church singer and Nessa (the friend running her day). The
 // singer's card read "Insurance still needed" beside the engine's own "No
 // paperwork needed — this is someone helping out". Both are `isInformal`, and
 // both carry `coiStatus: 'n/a'` — which the insurance gate read as an explicit

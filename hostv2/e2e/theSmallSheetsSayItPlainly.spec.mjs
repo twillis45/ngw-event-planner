@@ -1,7 +1,7 @@
 // ─── THE SMALL SHEETS SAY IT PLAINLY (cohesion batch G, owner 11/24/2026) ────
 //
 // The owner-approved renders and old → new copy table for batch G
-// (renders/cohesion-g/README.md), measured on the built-in Wanda sample:
+// (renders/cohesion-g/README.md), measured on the built-in Renna sample:
 //   G5, #50  You & settings: a toggle says "On" or "Off" (the control shows the
 //            state; the words name the setting). Hero "Your setup".
 //   #41      its two fields are labeled, with made-up examples.
@@ -108,7 +108,7 @@ test('What could go wrong: grouped by its tags, the quiet groups folded with the
   const sheet = partSurface(page);
   const groups = sheet.locator('[data-risk-group]');
   const names = await groups.evaluateAll((gs) => gs.map((g) => g.getAttribute('data-risk-group')));
-  // In the tags' own order; the two quiet ones are present on Wanda.
+  // In the tags' own order; the two quiet ones are present on Renna.
   expect(names.filter((n) => ['Keep an eye on it', 'Minor'].includes(n))).toEqual(['Keep an eye on it', 'Minor']);
   let total = 0;
   for (const n of names) {
@@ -159,7 +159,7 @@ test('Travel & stays: one name with its door, the address said once, and each st
   const stays = sheet.locator('[data-lodging-stay]');
   await expect(stays).toHaveCount(2);
   // The address once (the hero), never repeated over the rows.
-  expect((await sheet.innerText()).split('4604 Grazin Way').length - 1).toBe(1);
+  expect((await sheet.innerText()).split('7319 Lanternfern Way').length - 1).toBe(1);
   // Names in ink, not link blue; each row is a button that opens in place (▸).
   const first = stays.first();
   expect(await first.evaluate((b) => b.tagName)).toBe('BUTTON');
@@ -169,7 +169,7 @@ test('Travel & stays: one name with its door, the address said once, and each st
   const ed = sheet.locator('[data-stay-editor]');
   await expect(ed).toBeVisible();
   await expect(ed.getByLabel('Who’s staying')).toHaveValue('Marcus + Nia + the 2 boys (in from Denver, CO)');
-  await expect(ed.getByLabel('Where')).toHaveValue('4604 Grazin Way, Upper Marlboro, MD');
+  await expect(ed.getByLabel('Where')).toHaveValue('7319 Lanternfern Way, Upper Marlboro, MD');
   await ed.getByLabel('Who’s staying').fill('Marcus + Nia + the boys');
   await ed.getByRole('button', { name: 'Save this stay' }).click();
   await expect(stays.first().locator('.stay-who')).toHaveText('Marcus + Nia + the boys');

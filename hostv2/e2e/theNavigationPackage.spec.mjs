@@ -102,7 +102,7 @@ const seeded = async (browser, vp, ev) => {
   return { ctx, page };
 };
 // A long plan for the scroll tests at 13" (the Thanksgiving board fits one
-// 1366px screen): the Wanda sample, as aTallIPadGetsItsOwnBoard boots it.
+// 1366px screen): the Renna sample, as aTallIPadGetsItsOwnBoard boots it.
 const wanda = async (browser, vp) => {
   const ctx = await browser.newContext({ viewport: vp, hasTouch: true, isMobile: true });
   const page = await ctx.newPage();

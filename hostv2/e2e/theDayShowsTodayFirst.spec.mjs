@@ -75,5 +75,5 @@ test(`on the day, today’s list comes first — ${ev.label}, ${w}`, async ({ pa
 
   // A critical item never folds; nothing due today folds either.
   expect(opened.filter(today), 'a folded card that is critical or due today').toEqual([]);
-  if (ev.label === 'Wanda sample') expect(shown.some((c) => c.level === 'critical'), 'premise: Wanda has a critical card').toBe(true);
+  if (ev.label === 'Renna sample') expect(shown.some((c) => c.level === 'critical'), 'premise: Renna has a critical card').toBe(true);
 });

@@ -145,7 +145,7 @@ const retirementParty = {
     { id: 't_rsvp_chase', target: 'chase', facts: ['replies-chased'], milestoneId: 'rp_rsvp_close', phase: 'guest', label: 'Chase non-responders; lock final headcount + the dietary/accessibility list', when: 'T-4d' },
     { id: 't_pantry_shop', target: 'list', facts: [], shopClock: true, milestoneId: 'rp_shop_pantry', phase: 'shopping', label: 'Alcohol + favorite drink + mixers + paper goods + decor + memory-display frames/board + the big signing card (non-perishables)', when: 'T-3d' },
     { id: 't_print_photos', target: 'call:tribute', facts: [], milestoneId: 'rp_prep', phase: 'program', label: 'Print photos for the memory wall; finalize + export the slideshow to the device that plays day-of; charge it', when: 'T-1d' },
-    // A caterer or a restaurant cooks (Wanda audit P1-5, 11/22/2026): the
+    // A caterer or a restaurant cooks (Renna audit P1-5, 11/22/2026): the
     // make-ahead cooking is not hers, and the fresh run is the cake, flowers
     // and ice only.
     { id: 't_prep_food', target: 'none', facts: [], milestoneId: 'rp_prep', phase: 'food', label: 'Make-ahead food (anything reheatable), prep buffet pans, assemble cold items', when: 'T-1d evening', whenChoice: { id: 'food_style', in: ['Host cooks', 'Potluck'] } },
@@ -190,7 +190,7 @@ const retirementParty = {
     { id: 'p_beer', item: 'Beer (cans/bottles, on ice)', category: 'beverage', qtyPerGuest: 1.5, unit: 'cans', where: ['Grocery', 'Costco', 'Liquor store'], unitCostRange: [1.2, 2.5], essential: true, buyAt: 'T-3d', provenance: { tier: 'heuristic', confidence: 'med', verificationStatus: 'synthesized', note: 'Plan ~1 drink/guest/hour; beer/seltzer is the easy self-serve share of the mix over a 3h event.', claim: 'Beer and seltzer carry the self-serve portion of ~1 drink/guest/hour; ~1.5 cans/guest covers the beer share over 3 hours', sufficientWhen: 'consumption data from comparable 3h retirement-style parties confirms ~1.5 beer/seltzer units/guest when wine is also present' }, costProvenance: { tier: 'researched', confidence: 'low', verificationStatus: 'cited', sources: ['seltzer-retail-2026', 'beer-retail-2026', 'beer-budget-2026'], lastVerified: '2026-08-16', claim: 'This band is a sum of separately-priced drink families, not a single quoted item: hard seltzer about $1.33-1.60 a can ($15.99-22.99 a 12-pack); domestic lager $0.80-1.20 per 12oz (about $20-22 a 24-pack), craft $1.50-3.00. Each component is cited to its own registered source; the summed band is therefore low-confidence by construction.', sufficientWhen: 'Current shelf prices for one pack of each named component at the same store, summed to the per-serving band, confirm the range.' } },
     { id: 'p_beer_seltzer', partOf: 'p_beer', pricedWith: 'p_beer', item: 'Hard seltzer', category: 'beverage', qtyPerGuest: 1.5, unit: 'cans', where: ['Grocery', 'Costco', 'Liquor store'], essential: true, buyAt: 'T-3d', unitCostRange: [0, 0], provenance: { tier: 'heuristic', confidence: 'low', verificationStatus: 'synthesized', sources: [], note: 'Split from a combined line (owner ruling 11/23/2026, batch 4). No price of its own: the beer line\'s band covered the whole set and still does, so the total is unchanged. The quantity is that line\'s own.' } },
     { id: 'p_fav_drink', whenChoice: { id: 'bar', not: ['Beer + wine only'] }, item: "The honoree's favorite drink (their go-to spirit / wine / regional beer)", category: 'beverage', qtyFlat: 2, unit: 'bottles', where: ['Liquor store', 'Wine shop'], unitCostRange: [11, 70], essential: true, buyAt: 'T-3d', note: 'The signature personal touch — stock what they actually drink, plus mixers/garnish if it\'s a cocktail. Toast with it.' , provenance: { tier: 'estimate', confidence: 'low', verificationStatus: 'synthesized' }, costProvenance: { tier: 'researched', confidence: 'low', verificationStatus: 'cited', sources: ['retirementdrink-colonialspirits-2026', 'retirementdrink-target-2026', 'retirementwine-applejack-2026', 'retirementwine-winesearcher-2026'], lastVerified: '2026-08-18', claim: 'Spans three drink categories. Craft beer 6-pack: $11.99-13.49 (two retailers). Mid-range wine, 750ml: $10.98-17.95 (two sources). A mid-shelf spirit (750ml) runs $27-33 (single-source this pass, not independently corroborated). Band floor lowered to $11 to include a beer 6-pack, which was previously priced out.', sufficientWhen: 'A second independent spirit price would complete corroboration across all three categories.' } },
-    // Wanda audit P1-4 (11/22/2026): the signature pick buys the cited batch
+    // Renna audit P1-4 (11/22/2026): the signature pick buys the cited batch
     // line Engagement Party, Holiday Party and Dinner Party already price, and
     // so does the full bar, which never prices below one cocktail
     // (theBarPricesAtItsCitedRanges.test.js).
@@ -282,7 +282,7 @@ const retirementParty = {
   ],
 
   schedules: {
-    // A caterer or a restaurant cooks (Wanda audit follow-up, 11/22/2026): the
+    // A caterer or a restaurant cooks (Renna audit follow-up, 11/22/2026): the
     // same food_style gate t_prep_food and the chafing-dish rental read. Under
     // a caterer the beats keep only the host's own part.
     preparation: [

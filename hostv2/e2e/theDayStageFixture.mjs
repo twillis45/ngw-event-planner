@@ -40,7 +40,7 @@ export const OWN = {
 
 export const EVENTS = [
   { label: 'own plan', custom: OWN },
-  { label: 'Wanda sample', id: 'ev-x-wanda' },
+  { label: 'Renna sample', id: 'ev-x-wanda' },
 ];
 
 // The named moments, local time. `during` sits inside the 7:00 PM dinner cue.

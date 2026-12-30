@@ -17,7 +17,7 @@ describe('heart prompts belong to the event', () => {
     expect(r.meaning_why).not.toMatch(/celebrat/i);
   });
 
-  // Superseded 11/22/2026 (Wanda audit P1-9): the retirement set was "right for
+  // Superseded 11/22/2026 (Renna audit P1-9): the retirement set was "right for
   // its own type" until it sat beside a real retiree's own story. It keeps its
   // type's register and asserts nobody's life.
   test('the retirement set speaks to a retirement without telling a stranger’s story', () => {

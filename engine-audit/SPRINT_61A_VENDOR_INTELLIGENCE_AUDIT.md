@@ -68,7 +68,7 @@ NGW **cannot** honestly say **"Recommended"** today: that is a ranking/scoring c
 `n` of 0–3 it is invented confidence — a direct violation of *No Guesswork / No Fake
 Intelligence* (CLAUDE.md). It **can** honestly say **factual private history**:
 
-> **Used 4× · 3 on-time, 1 late · Rehired twice · Last used: Wanda Retirement**
+> **Used 4× · 3 on-time, 1 late · Rehired twice · Last used: Renna Retirement**
 
 That is pure recall — zero judgment, zero prediction, fully auditable. Confidence-tier it by
 sample size, never by a score:

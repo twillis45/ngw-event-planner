@@ -1,6 +1,6 @@
-// ─── A HEADCOUNT IS NOT RE-SIZED TO REPLY ROWS (Wanda audit P0-7) ───────────
+// ─── A HEADCOUNT IS NOT RE-SIZED TO REPLY ROWS (Renna audit P0-7) ───────────
 //
-// Your money offered Wanda "Re-size for 7 confirmed guests (plan is sized for
+// Your money offered Renna "Re-size for 7 confirmed guests (plan is sized for
 // 75)". Two things were wrong at once:
 //   · the 7 is ROWS — the seven Yes rows bring 17 people (plus-ones, P0-8);
 //   · she plans by headcount (`guestMode: 'count'`). Her guest rows are "just
@@ -15,7 +15,7 @@ import { buildBudgetRecoveryPlan } from '../budgetRecovery';
 const rightsize = (ev) => (buildBudgetRecoveryPlan(ev).suggestions || []).find((s) => s.id === 'guests-rightsize') || null;
 
 describe('guest right-sizing', () => {
-  test('premise: Wanda is over budget, so suggestions are offered', () => {
+  test('premise: Renna is over budget, so suggestions are offered', () => {
     expect(buildBudgetRecoveryPlan(W).status).not.toBe('not_over_budget');
     expect(buildBudgetRecoveryPlan(W).status).not.toBe('needs_more_data');
   });

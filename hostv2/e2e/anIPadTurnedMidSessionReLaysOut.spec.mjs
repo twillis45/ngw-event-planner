@@ -16,7 +16,7 @@
 // widths follow the layout viewport, and that one had not been updated.
 //
 // Playwright cannot rotate a real iPad. setViewportSize moves both widths at
-// once, and in WebKit that rotation is clean (measured 13" and 11", the Wanda
+// once, and in WebKit that rotation is clean (measured 13" and 11", the Renna
 // sample and a custom trip birthday, before this fix). So these tests put the
 // page in the state the screenshots show: the layout viewport keeps the old
 // width while innerWidth and visualViewport report the new one. They then

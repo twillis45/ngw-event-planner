@@ -22,7 +22,7 @@ const boot = async (page) => {
     localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString());
     localStorage.setItem('ngw-welcomed', '1');
     localStorage.setItem('ngw-v2-welcomed', '1');
-    // Wanda's guests carry no phone or email, so the rollup correctly renders
+    // Renna's guests carry no phone or email, so the rollup correctly renders
     // nothing there and every assertion would skip. Measured across the seeded
     // events: retirement, dmv-wedding and birthday have reachable guests.
     localStorage.setItem('ngw-hostv2-last-event', 'ev-x-retirement-party');
