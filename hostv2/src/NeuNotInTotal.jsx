@@ -33,7 +33,7 @@ export default function NeuNotInTotal({ spend, go }) {
             </button>
           </li>
         </ul>
-        {listedRolesNote(unpriced) ? <p className="neu-niceline" data-notin-note>{listedRolesNote(unpriced)}</p> : null}
+        {listedRolesNote(unpriced) ? <p className="neu-nit-lbl" data-notin-note>{listedRolesNote(unpriced)}</p> : null}
       </>)}
       {extras && (<>
       <p className="neu-nit-fig" data-notin-range>{range}</p>

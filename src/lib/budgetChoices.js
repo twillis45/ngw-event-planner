@@ -68,7 +68,7 @@ export function budgetChoices(event, prices) {
   const tiers = [['low', low], ['mid', typical], ['high', high]]
     .filter(([, n]) => n > 0 && !seen.has(n) && seen.add(n))
     .map(([key, amount]) => ({ key, label: LABELS[key], amount, perHead: per(amount) }));
-  const choices = tiers.some((t) => t.amount === cta.lit) ? tiers.slice() : [...tiers, { key: 'covers', label: 'Covers your plan', amount: cta.lit, perHead: per(cta.lit) }];
+  const choices = tiers.some((t) => t.amount === cta.lit) ? tiers.slice() : [...tiers, { key: 'covers', label: notPriced ? 'Covers what’s priced so far' : 'Covers your plan', amount: cta.lit, perHead: per(cta.lit) }];
   choices.sort((a, b) => a.amount - b.amount);
   choices.forEach((c) => { c.lit = c.amount === cta.lit; });
   // HOW EACH SITS AGAINST THE PLAN (budget audit class K, owner-approved
@@ -79,8 +79,8 @@ export function budgetChoices(event, prices) {
   const exp = Math.round(Number(expected) || 0);
   if (exp > 0) choices.forEach((c) => {
     // `under` picks the note's color: a shortfall wears the warning token, not green (owner 12/26/2026).
-    if (c.amount < exp) { c.under = true; c.note = `Less than your plan’s ${formatCurrency(exp)}`; }
-    else if (c.lit && c.key !== 'covers') c.note = `Covers your plan’s ${formatCurrency(exp)}`;
+    if (c.amount < exp) { c.under = true; c.note = notPriced ? `Less than the ${formatCurrency(exp)} priced so far` : `Less than your plan’s ${formatCurrency(exp)}`; }
+    else if (c.lit && c.key !== 'covers') c.note = notPriced ? `Covers the ${formatCurrency(exp)} priced so far` : `Covers your plan’s ${formatCurrency(exp)}`;
   });
   let notIncluded = [];
   try { notIncluded = notIncludedFor(ev.type, { isDestination: !!ev.isDestination }) || []; } catch (_e) { notIncluded = []; }

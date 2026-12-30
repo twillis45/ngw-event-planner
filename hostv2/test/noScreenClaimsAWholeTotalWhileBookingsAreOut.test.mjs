@@ -49,3 +49,8 @@ test('the bookings block says where to add a price, and what the food estimate i
   expect(notin).toContain('Add each price in Hiring.');
   expect(notin).toContain('listedRolesNote(unpriced)');
 });
+
+test('Hiring does not say the paperwork is all set over an unsigned contract', () => {
+  expect(shell).toMatch(/paper \? 'Everyone’s locked in\.' : 'Everyone’s locked in — confirms, times, and paperwork all set\.'/);
+  expect(shell).toContain("sourceCategory === 'documents'");
+});

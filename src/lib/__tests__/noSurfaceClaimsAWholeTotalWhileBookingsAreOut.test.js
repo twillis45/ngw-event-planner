@@ -5,6 +5,7 @@ import { moneyFigures, moneyPartsLine, moneyBar, expectedLabel } from '../moneyF
 import * as figures from '../moneyFigures';
 import { budgetHeroCopy, planHeadroomLine, afterSpendVerdict, expectedHeadroom, budgetAskCopy } from '../budgetCopy';
 import { answerPlanQuestion } from '../askPlan';
+import { budgetChoices } from '../budgetChoices';
 import { trimGap } from '../shoppingTrim';
 import { budgetOverPanel } from '../budgetOverPanel';
 import { buildBudgetRecoveryPlan } from '../budgetRecovery';
@@ -129,6 +130,12 @@ test('a budget proposal does not say it covers the plan while bookings are out',
   const a = budgetAskCopy({ expected: 23616, typical: 13000, guests: 120, type: 'Wedding', notPriced: 13 });
   expect(a.tag).not.toMatch(/covers your plan/);
   expect(a.grounding).toContain('13 bookings not priced yet');
+});
+
+test('the budget choices say they cover what is priced, never the plan', () => {
+  const c = budgetChoices(wedding({ totalBudget: undefined }));
+  expect(c).toBeTruthy();
+  expect(JSON.stringify([c.choices, c.ask])).not.toMatch(/covers your plan|your plan’s \$/i);
 });
 
 describe('a contract attached and not signed (review finding 5)', () => {

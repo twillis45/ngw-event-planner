@@ -17478,7 +17478,7 @@ export default function HostShellV2() {
                           owner-approved 12/5/2026): what is left of the budget
                           after what the plan is expected to cost, then expected
                           and spent, all from moneyFigures, each printed by its kind. */}
-                      {money.planned ? (() => { const mf = moneyFigures(money); return <>{mf.headroom >= 0 && mf.headroom != null ? <><b>{moneyText(mf, 'headroom')}</b> left · </> : null}<b>{moneyText(mf, 'expected')}</b> {mf.notPriced ? expectedLabel(mf).toLowerCase() + ' · ' + notPricedText(mf.notPriced) : 'expected'}{estNote(mf.expected, money.expectedEstimated)} · <b>{moneyText(mf, 'spent')}</b> {MONEY_LABELS.spent}{mf.headroom < 0 ? <>{' · '}<span className="over-seg">{moneyText(mf, 'headroom') + ' over'}</span></> : ''}{spend.moneyDiscrepancies && spend.moneyDiscrepancies.length > 0 ? ' · payment records differ' : ''}</>; })()
+                      {money.planned ? (() => { const mf = moneyFigures(money); return <>{mf.headroom >= 0 && mf.headroom != null ? <><b>{moneyText(mf, 'headroom')}</b> left · </> : null}<b>{moneyText(mf, 'expected')}</b> {mf.notPriced ? expectedLabel(mf).toLowerCase() : 'expected'}{estNote(mf.expected, money.expectedEstimated)}{mf.notPriced ? ' · ' + notPricedText(mf.notPriced) : ''} · <b>{moneyText(mf, 'spent')}</b> {MONEY_LABELS.spent}{mf.headroom < 0 ? <>{' · '}<span className="over-seg">{moneyText(mf, 'headroom') + ' over'}</span></> : ''}{spend.moneyDiscrepancies && spend.moneyDiscrepancies.length > 0 ? ' · payment records differ' : ''}</>; })()
                         : (suggestedTotal
                           /* NO POPULATION. This read "mid-range for an event
                              this size", and the comment here claimed it shared
@@ -17494,7 +17494,7 @@ export default function HostShellV2() {
                              tier `estimate`, confidence `low`.
                              So this says what the number IS. Same figure, same
                              claim, both surfaces (UX_08). */
-                          ? (money.expected > 0 ? 'suggested, covers your plan · est. Tap to use it or set your own.' : 'suggested · est. Tap to use it or set your own.')
+                          ? (money.expected > 0 ? 'suggested, covers ' + (moneyFigures(money).notPriced ? 'what’s priced so far' : 'your plan') + ' · est. Tap to use it or set your own.' : 'suggested · est. Tap to use it or set your own.')
                           : 'you haven’t set one yet — tap to lock a number in')}
                     </div>
                   </div>
@@ -28924,11 +28924,13 @@ export default function HostShellV2() {
                       // The Vendors part stays open while one is owed (isVendorSettled);
                       // this line used to say "paperwork all set" over it.
                       const owed = (event.vendors || []).filter(v => isVendorConfirmed(v) && vendorDepositOwed(v)).length;
+                      // Nor is a contract not marked signed, or none on file (review 12/30/2026): then paperwork is not claimed.
+                      const paper = (event.vendors || []).some(v => isVendorConfirmed(v) && !v.isInformal && (getVendorNextAction(v, event) || {}).sourceCategory === 'documents');
                       return toConfirm > 0
                         ? `All booked — ${toConfirm} still to confirm before the day.`
                         : owed > 0
                           ? `All locked in — ${owed === 1 ? 'one deposit' : owed + ' deposits'} still to pay.`
-                          : 'Everyone’s locked in — confirms, times, and paperwork all set.';
+                          : paper ? 'Everyone’s locked in.' : 'Everyone’s locked in — confirms, times, and paperwork all set.';
                     })()}
                   </GuideLine>
                 </div>
