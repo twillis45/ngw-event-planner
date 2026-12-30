@@ -1,7 +1,7 @@
 // ─── THE EVIDENCE STAMP, PROVED ON FIXTURE REPORTS (owner 12/23/2026, rules 6 and 10) ───
 // scripts/evidenceStamp.mjs writes the facts a review needs. What the known-red gate cannot say it adds: a test that ran at the
 // base and is gone, and a test that ran at the base and is now skipped. Each case is a tiny vitest report built in memory.
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, afterAll } from 'vitest';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -13,6 +13,13 @@ const SCRIPT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'sc
 const file = (name, ...a) => ({ name: `/x/hostv2/test/${name}`, status: a.some(([, s]) => s === 'failed') ? 'failed' : 'passed', assertionResults: a.map(([fullName, status]) => ({ fullName, status })) });
 const report = (...files) => ({ testResults: files });
 const id = (name, t) => `vitest:hostv2/test/${name} > ${t}`;
+
+// The gate the script runs starts with preflight (ccf76c037), and preflight judges the branch under test, not the stamp: a finding
+// there stops the gate before any report exists. So `node` on these spawns' PATH passes preflight only and runs everything else.
+const STAND_IN = fs.mkdtempSync(path.join(os.tmpdir(), 'stamp-node-'));
+fs.writeFileSync(path.join(STAND_IN, 'node'), `#!/bin/sh\ncase "$1" in */preflight.mjs) exit 0;; esac\nexec "${process.execPath}" "$@"\n`, { mode: 0o755 });
+afterAll(() => fs.rmSync(STAND_IN, { recursive: true, force: true }));
+const gateEnv = (target) => ({ ...process.env, PATH: `${STAND_IN}${path.delimiter}${process.env.PATH}`, KNOWN_RED_TARGET: target });
 
 describe('evidenceStamp: what the gate cannot say about a head against its base', () => {
   it('a test that ran at the base and is absent from the head is VANISHED', () => {
@@ -86,7 +93,7 @@ describe('evidenceStamp: the ratchet files are one checked-in list (owner 12/23/
 
 describe('evidenceStamp: it refuses to stamp what it cannot describe', () => {
   // KNOWN_RED_TARGET names no file: if the guard under test were broken, the script would run the gate on nothing, never on the whole suite.
-  const run = (...a) => spawnSync('node', [SCRIPT, ...a], { encoding: 'utf8', env: { ...process.env, KNOWN_RED_TARGET: 'test/no-such-file-for-the-stamp-test.mjs' } });
+  const run = (...a) => spawnSync('node', [SCRIPT, ...a], { encoding: 'utf8', env: gateEnv('test/no-such-file-for-the-stamp-test.mjs') });
   it('exits 2 when the head is not the checked-out commit (the stamp describes THIS tree)', () => {
     // A commit that is not HEAD, made here, so the test holds in a one-commit clone as CI makes (a HEAD~1 there does not exist; run 51473942259, 12/23/2026).
     const who = { GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@example.com', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@example.com' };
@@ -104,7 +111,7 @@ describe('evidenceStamp: it refuses to stamp what it cannot describe', () => {
 
 describe('evidenceStamp: what an earlier run left behind never becomes this stamp, and an error is a refusal', () => {
   // An unknown vitest option makes vitest crash before it writes a report. A target naming no file makes it write an EMPTY report (measured 12/23/2026).
-  const go = (target, ...a) => spawnSync('node', [SCRIPT, ...a], { encoding: 'utf8', env: { ...process.env, KNOWN_RED_TARGET: target } });
+  const go = (target, ...a) => spawnSync('node', [SCRIPT, ...a], { encoding: 'utf8', env: gateEnv(target) });
   const CRASH = '--no-such-option-for-the-stamp-test=1'; const NOTHING = 'test/no-such-file-for-the-stamp-test.mjs';
   const head = () => spawnSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8', cwd: path.dirname(SCRIPT) }).stdout.trim();
   const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'stamp-stale-'));
@@ -120,6 +127,7 @@ describe('evidenceStamp: what an earlier run left behind never becomes this stam
     try {
       const r = go(CRASH, head(), head(), out, `--base-report=${given}`);
       expect(r.stderr).toMatch(/gate wrote no/);
+      expect(fs.readFileSync(path.join(out, 'knownRedGate.log'), 'utf8')).toMatch(/vitest wrote no report/); // the crash itself, not an earlier stop
       expect(r.status).toBe(2);
       expect(fs.existsSync(path.join(out, 'STAMP.md'))).toBe(false);
     } finally { fs.rmSync(out, { recursive: true, force: true }); fs.rmSync(path.dirname(given), { recursive: true, force: true }); }

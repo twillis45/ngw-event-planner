@@ -633,7 +633,7 @@ function preProgress(ev, phase, daysOut, now = new Date(), prices = null) {
 // (HostShellV2 heroWorkKey), so the hero and the page say one thing.
 // The coverage gate (cueActionCoverage) scans the axes straight from the add('<id>', …) calls, so no second list of axes exists to drift.
 // An unknown cue gets NO label here (null), never a generic one: the hero then falls back to ctaLabelFor (HostShellV2 `nc.actionLabel || ctaLabelFor(null, …)`).
-export const cueActionLabel = (cue) => workWords(cue && (cue.label || cue.cueLabel)) || null;
+export const cueActionLabel = (cue) => workWords(cue && (cue.label || cue.cueLabel), Infinity) || null;
 
 // One cue: nearest meaningful finishable step, spec priority order.
 function pickCue(items) {
@@ -643,7 +643,7 @@ function pickCue(items) {
   const best = open.sort((a, b) => (a.priority || 9) - (b.priority || 9))[0];
   return {
     id: best.id, label: best.cueLabel, route: best.route, source: best.id,
-    actionLabel: workWords(best.cueLabel),
+    actionLabel: workWords(best.cueLabel, Infinity),
     // `records` names the decision rows this cue summarises. It was being
     // DROPPED here: axes declare it (food since wave 6, lodging since the
     // 2026-08-06 ruling) and this narrowing returned an object without it, so

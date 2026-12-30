@@ -27,9 +27,11 @@ def _list(src, name):
 def _answer_tags():
     body = re.search(r"const ANSWER_TAGS = Object\.freeze\(\{(.*?)\}\)", ROWS, re.S).group(1)
     said = {a or b: tag for a, b, tag in re.findall(r"(?:'([^']*)'|(\w+)): '([^']*)'", body)}
-    # The celiac entries are built from the one list, not written in the table.
+    # The celiac entries are built from the one list: read the table's own line for them, so a line gone from the web table fails here.
+    built = re.search(r"Object\.fromEntries\(CELIAC_WORDS\.map\(\(w\) => \[w, '([^']*)'\]\)\), \[`\$\{CELIAC_US\} disease`\]: '([^']*)'", body)
+    assert built, "dietRows.js ANSWER_TAGS has no celiac line"
     words = _list(OPTIONS, "CELIAC_WORDS")
-    return {**said, **{w: "Gluten-free" for w in [*words, f"{words[0]} disease"]}}
+    return {**said, **{w: built.group(1) for w in words}, f"{words[0]} disease": built.group(2)}
 
 
 def test_the_server_vocabulary_is_the_apps():
