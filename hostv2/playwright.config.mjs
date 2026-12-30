@@ -52,6 +52,10 @@ const SELF_PINNED = [
   '**/sidewaysShowsWholeThings.spec.mjs',
   // Its own viewports, 1024x768 to 1440x900, dark and light (Your plan beside the sidebar is a compact grid; owner 12/26/2026).
   '**/yourPlanCompactGrid.spec.mjs',
+  // Its own viewports, 1024x690 to 1280x720, light and dark (a sideways iPad inside a browser window shows whole keys and words; owner 12/29/2026).
+  '**/anIpadInABrowserShowsWholeThings.spec.mjs',
+  // Its own viewports, 667x375 to 1024x768 (Next step's keys end inside the middle panel).
+  '**/theNextStepKeysStayInTheirPanel.spec.mjs',
   // Its own viewport, 390x844 (a guest's bracketed words stay whole and only an allergy is called one; owner's iPad 12/26/2026).
   '**/aBracketStaysWhole.spec.mjs',
   // Its own viewports, 1180x820, 1210x834 and 1366x1024, clear of the iPad's status bar (a part page's progress line, name and menu stand clear; one rule in the sidebar; owner's iPad photos 12/26/2026).
