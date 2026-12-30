@@ -50,12 +50,12 @@ _ADDR = "host.person@example.com"
 
 
 def test_host_line_skips_an_address_and_takes_the_next_name():
-    assert O.host_name_for({"hostName": _ADDR, "host": "Wanda Mundy"}) == "Wanda Mundy"
+    assert O.host_name_for({"hostName": _ADDR, "host": "Renna Quill"}) == "Renna Quill"
     assert O.host_name_for({"hostName": _ADDR, "hostNames": _ADDR}) == ""
     assert O.host_name_for({"hostName": "Dana & Lee"}) == "Dana & Lee"
 
 
 def test_the_sender_is_never_an_address():
     # the profile's name first, then the host line: an address is neither
-    assert O.real_host_name(_ADDR, "Wanda Mundy") == "Wanda Mundy"
+    assert O.real_host_name(_ADDR, "Renna Quill") == "Renna Quill"
     assert O.real_host_name(_ADDR, _ADDR) == ""

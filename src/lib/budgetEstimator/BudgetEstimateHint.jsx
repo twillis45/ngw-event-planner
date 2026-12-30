@@ -136,7 +136,7 @@ export default function BudgetEstimateHint({
       </div>
 
       {verdict && (() => {
-        // Budget-stretch coaching (board 2026-06-12, Wanda dogfood): when the
+        // Budget-stretch coaching (board 2026-06-12, Renna dogfood): when the
         // budget is well UNDER the floor, "tight" undersells it — quantify the
         // gap and hand over concrete ways to stretch it, so the honest signal is
         // also actionable instead of just discouraging.

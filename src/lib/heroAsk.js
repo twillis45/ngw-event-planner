@@ -7,7 +7,7 @@
 // the dedup predicate over real seeded events instead of a hand-copied mirror of it.
 //
 // PURE display mappers: no React, no component state, no event mutation.
-import { normalizeAsk } from './askVoice';
+import { normalizeAsk, firstSentence } from './askVoice';
 import { stepOfAction, actionIsLate } from './actionReason';
 
 // REBALANCE 2026-07-17 — the ASK vocabulary. The display slot speaks the next
@@ -235,9 +235,7 @@ export function splitLeadingCondition(text) {
 // The first sentence of a step's words, kept to a title: cut at a clause, else at a word, past `max` (90). A step whose words are one short line is
 // returned whole. A cut never lands inside an open quotation (an example in quotes keeps its close), so that case may run to `hard` (140).
 export function shortLead(text, max = 90, hard = 140, first = false) {
-  let words = String(text || '').trim();
-  const m = /^(.+?[a-z0-9)”"'])\.\s+(?=[A-Z“"(])/.exec(words);
-  if (m) words = m[1];
+  const words = firstSentence(text);
   if (words.length <= max) return words;
   if (/[“"]/.test(words) && words.length <= hard) return words;   // a quoted example is part of its step; it stays whole
   const inQuote = (s) => ((s.match(/["“”]/g) || []).length % 2) === 1;

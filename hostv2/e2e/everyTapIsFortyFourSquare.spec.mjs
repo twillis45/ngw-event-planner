@@ -170,7 +170,7 @@ test.describe('the controls audit 2 measured under 44 (390, touch)', () => {
     expect(found).toEqual([]);
   });
 
-  // The vendors conflict bar, on the CONFLICTED plan (owner 12/26/2026, ruling 4): Wanda's sample has had no vendor conflict since
+  // The vendors conflict bar, on the CONFLICTED plan (owner 12/26/2026, ruling 4): Renna's sample has had no vendor conflict since
   // d820a0c20 filed its two signed contracts, so there is no bar on it to measure.
   test('the vendors conflict bar, on a plan with two conflicts', async ({ page }) => {
     await seedConflicted(page);
@@ -205,7 +205,7 @@ test.describe('the controls audit 2 measured under 44 (390, touch)', () => {
     found.push(...await judge(page, '.stagewrap', '.day-sec > .ev-eyebrow, [data-tt-bar] button, [data-shell-tabs] button'));
     // After's money rows as button.line are the old After stage's (#417), so
     // this step is pinned to ?parts=old. The new After page's own controls are
-    // held by "Wanda, new path: After's own controls", below.
+    // held by "Renna, new path: After's own controls", below.
     await page.goto('?elegant=1&parts=old');
     await settled(page);
     await viaMenu(page, 'After');
@@ -216,7 +216,7 @@ test.describe('the controls audit 2 measured under 44 (390, touch)', () => {
   // The new-path counterpart of the pinned After step above (#417): After is a
   // path since the flip (afterIsAPath), and every control on its page, the
   // money rows, the steps, the fold and the one bottom button, meets the floor.
-  test('Wanda, new path: After\'s own controls', async ({ page }) => {
+  test('Renna, new path: After\'s own controls', async ({ page }) => {
     test.setTimeout(90_000);
     await page.addInitScript(() => {
       if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1');

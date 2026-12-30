@@ -12,14 +12,14 @@ const wanda = summarizeWhoIsConfirmed(WANDA, {}, {});
 const groups = (cbv) => whoIsConfirmedGroups(WANDA, cbv || {}, {});
 
 describe('whoIsConfirmedGroups', () => {
-  test('Wanda: the group counts equal the chips', () => {
+  test('Renna: the group counts equal the chips', () => {
     const g = groups();
     expect(g.vendors.count).toBe(wanda.vendors.total - wanda.vendors.confirmed);
     expect(g.helpers.count).toBe(wanda.helpers.total - wanda.helpers.confirmed);
     expect(g.vendors.rows).toHaveLength(g.vendors.count);
     expect(g.helpers.rows).toHaveLength(g.helpers.count);
     expect(g.vendors.count).toBe(6);
-    // Three people hold Wanda's six jobs; a row is a person (owner ruling 12/16/2026, commit 0b17a9b21; the board 12/23/2026).
+    // Three people hold Renna's six jobs; a row is a person (owner ruling 12/16/2026, commit 0b17a9b21; the board 12/23/2026).
     expect(g.helpers.count).toBe(3);
   });
   test('every vendor row carries the vendor id it opens', () => {

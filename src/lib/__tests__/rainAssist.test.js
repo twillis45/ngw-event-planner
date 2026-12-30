@@ -46,7 +46,7 @@ describe('guestRainMessage (GUEST-RAIN-2)', () => {
   const INTERNAL = /vendor|load-in|load in|power|catering setup|tent|sound|setup protected|COI|invoice/i;
 
   test('structured plain text: line breaks, no markdown, ONE restrained glyph', () => {
-    const m = guestRainMessage({ name: "Wanda's celebration", ...venueEv });
+    const m = guestRainMessage({ name: "Renna's celebration", ...venueEv });
     expect(m.split('\n').length).toBeGreaterThanOrEqual(8);
     expect(m).not.toMatch(/\*\*|__|^#|^- /m);
     // GUEST-RAIN-3: sophistication = restraint. The umbrella glyph is the only

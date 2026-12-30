@@ -6,7 +6,7 @@ Owner question 02:53: "does this make sense to host?" Evidence: docs/audits/2026
 (`spaceHeadline`, src/lib/partPathsB.js), the row words (`helperRowWords`, `helperWord`) and the confirm key (`confirmHelpersKey`). Seven
 dishes for one cook is "1 helper, 7 items", one card, status said once; several people who stand the same say it once at the list; a person
 whose items differ names each item's word. "All covered" only when what to bring is covered, loans are back and every helper is confirmed.
-The key says who and how many ("Confirm Vida Hanyes's 7 items", "Confirm 3 helpers") and writes every item in one patch (`confirmHelpers`
+The key says who and how many ("Confirm Nessa Ostby's 7 items", "Confirm 3 helpers") and writes every item in one patch (`confirmHelpers`
 in HostShellV2; `confirmHelper` toggles one id and would race itself). The path's helper action reads the same key.
 
 **Data model.** A person is the job's `helperId`: the guest id when the typed name matches a guest, else the lower-cased name. Assumed: two

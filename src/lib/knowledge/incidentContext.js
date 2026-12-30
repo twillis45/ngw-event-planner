@@ -17,6 +17,7 @@
 import { venueFor } from '../venueFor';
 import { placeIsOutdoors } from '../placeIntelligence';
 import { FIRE_SAFETY_SOURCES } from './fireSafetyContext';
+import { emergencyCountry, EMERGENCY_WORDS } from './emergencyNumber';
 import { foodApproach } from '../playbooks';
 
 // Every id referenced by a line below resolves here — the same {org, url,
@@ -51,7 +52,9 @@ export const INCIDENT_SOURCES = {
     org: 'American Stroke Association — Stroke Warning Signs',
     url: 'https://www.stroke.org/en/about-stroke/stroke-symptoms',
     fetched: '2026-07-28',
-    claim: 'F.A.S.T.: Face drooping, Arm weakness, Speech difficulty — Time to call 911, even if the symptoms pass. Note when symptoms started.',
+    lastVerified: '2026-12-30',
+    steward: 'unassigned',
+    claim: 'B.E. F.A.S.T.: sudden loss of Balance, Eye (vision) changes, Face drooping, Arm weakness, Speech difficulty — Time to call 911, even if the symptoms go away. Check the time so you know when the first symptoms appeared.',
   },
   'nih-choking': {
     org: 'MedlinePlus (NIH) — Choking first aid',
@@ -163,7 +166,16 @@ export const INCIDENT_SOURCES = {
     org: 'NCMEC — Is Your Child Missing?',
     url: 'https://www.missingkids.org/gethelpnow/isyourchildmissing',
     fetched: '2026-07-28',
-    claim: 'A missing child is an IMMEDIATE call to local law enforcement — no waiting period exists — then 1-800-THE-LOST. At a venue, notify security in parallel, never instead. Have ready: name, age, height, weight, clothing, last-seen time.',
+    lastVerified: '2026-12-30',
+    steward: 'unassigned',
+    claim: 'Call local law enforcement immediately, then the National Center for Missing & Exploited Children at 1-800-THE-LOST. In a store, notify the manager or security office first, then immediately call law enforcement. Have ready: name, date of birth, height, weight, anything distinctive such as eyeglasses, clothing, and when you noticed the child was missing.',
+  },
+  'usc-missing-child-reports': {
+    org: '34 U.S. Code § 41308 — State requirements for reporting missing children (Cornell Legal Information Institute)',
+    url: 'https://www.law.cornell.edu/uscode/text/34/41308',
+    fetched: '2026-12-30',
+    sourceClass: 'independent',
+    claim: 'Federal law tells each reporting state to ensure that no law enforcement agency in it keeps a policy requiring "any waiting period before accepting a missing child or unidentified person report," and that the report is entered into the national databases within 2 hours of receipt.',
   },
   'mkca-lost-child-prevention': {
     org: 'Canadian Centre for Child Protection — Lost Child prevention',
@@ -181,7 +193,9 @@ export const INCIDENT_SOURCES = {
     org: 'NYC 311 / NYPD — noise from neighbor',
     url: 'https://portal.311.nyc.gov/article/?kanumber=KA-01017',
     fetched: '2026-07-28',
-    claim: 'The line, drawn by a city: 911 is for party noise CAUSING DANGER — fighting, screaming, gunshots. Routine loud-party complaints are non-emergency; officers must witness the noise to act, so the productive host move is turning it down before they arrive. (Municipal quiet hours commonly start 10 PM; parties don\u2019t get variances \u2014 Everett, WA.)',
+    lastVerified: '2026-12-30',
+    steward: 'unassigned',
+    claim: 'New York City only: call 911 to report fighting, screaming, gunshots, or noise from a large party or crowd that is causing danger. Other party noise is a 311 complaint; police respond within 8 hours when they are not handling emergencies and can act if the noise is still happening when they arrive. Our advice, not the page’s: turn it down before they do.',
   },
   'msu-family-gatherings': {
     org: 'Michigan State University Extension — Family gatherings',
@@ -240,23 +254,27 @@ export function incidentPlanFor(event) {
   const kidsAround = ev.kidsPolicy !== 'adults_only';
   const addr = vfv.fullAddress || vfv.displayLine || '';
 
+  const where = emergencyCountry(ev);
+  const call = `call ${EMERGENCY_WORDS[where]}`;
+  const us = where === 'us';
+
   const lines = [];
   lines.push({
     key: 'call',
-    label: 'When it’s a 911 call',
-    text: `Active danger — a fight happening now, a weapon, someone collapsing — is a 911 call, not a judgment call.${addr ? ` The words you’d need: “${addr}.”` : ' Know the address words you’d say before the day.'}`,
+    label: us ? 'When it’s a 911 call' : 'When it’s an emergency call',
+    text: `Active danger — a fight happening now, a weapon, someone collapsing — ${us ? 'is a 911 call, not a judgment call' : `is not a judgment call: ${call}`}.${addr ? ` The words you’d need: “${addr}.”` : ' Know the address words you’d say before the day.'}`,
     sources: ['sfpd-911', 'nd-event-eap'],
   });
   lines.push({
     key: 'collapse',
     label: 'If someone collapses',
-    text: 'Call 911, then hands-only CPR: push hard and fast in the center of the chest — the AHA’s two steps, made for untrained bystanders. Most cardiac arrests happen in homes.',
+    text: `C${call.slice(1)}, then hands-only CPR: push hard and fast in the center of the chest — the AHA’s two steps, made for untrained bystanders. Most cardiac arrests happen in homes.`,
     sources: ['aha-hands-only'],
   });
   lines.push({
     key: 'outofhand',
     label: 'If someone gets out of hand',
-    text: 'Stay calm — your response sets the temperature. Don’t argue with provocations; give space; offer simple choices. Lower-risk than confronting: distract, or bring in their own friend. If it turns violent, that’s the 911 line above.',
+    text: `Stay calm — your response sets the temperature. Don’t argue with provocations; give space; offer simple choices. Lower-risk than confronting: distract, or bring in their own friend. If it turns violent, that’s the ${us ? '911' : 'emergency'} line above.`,
     sources: ['cpi-deescalation', 'rochester-5ds'],
   });
   lines.push({
@@ -276,7 +294,7 @@ export function incidentPlanFor(event) {
     lines.push({
       key: 'fire',
       label: 'Grease or grill fire',
-      text: 'Lid on, burner off — never water on a grease fire (NFPA’s own words). Any doubt: everyone away and 911 from outside. A burn cools under running water for 5–30 minutes — never ice, never butter; palm-size or bigger, or on the face or hands, is a 911 call.',
+      text: `Lid on, burner off — never throw water on the fire (NFPA’s own words). Any doubt: everyone away and ${us ? '911' : call} from outside. A burn cools under running water for 5–30 minutes — never ice, never butter; palm-size or bigger, or on the face or hands, ${us ? 'is a 911 call' : call}.`,
       sources: ['nfpa-cooking-tips', 'nih-burns'],
     });
   }
@@ -284,7 +302,7 @@ export function incidentPlanFor(event) {
     lines.push({
       key: 'heat',
       label: 'Heat',
-      text: 'Heavy sweating and clammy skin → cooler spot, wet cloths, sips of water. Hot red skin, confusion, or passing out is heat stroke: 911, and no fluids.',
+      text: `Heavy sweating and clammy skin → cooler spot, wet cloths, sips of water. Hot red skin, confusion, or passing out is heat stroke: ${us ? '911' : call}, and no fluids.`,
       sources: ['nws-heat'],
     });
   }
@@ -299,7 +317,7 @@ export function incidentPlanFor(event) {
   lines.push({
     key: 'sick',
     label: 'If someone is sick on alcohol',
-    text: 'Confusion, can’t be woken, vomiting, seizures, slow or gapped breathing, clammy or bluish skin — call 911; NIAAA says do NOT wait for every sign, and never assume they’ll sleep it off. Don’t leave them alone; vomiting → lean them forward; unconscious → on their side, ear toward the ground. Coffee, cold showers, and walking don’t reverse it.',
+    text: `Confusion, can’t be woken, vomiting, seizures, slow or gapped breathing, clammy or bluish skin — ${call}; NIAAA says do NOT wait for every sign, and never assume they’ll sleep it off. Don’t leave them alone; vomiting → lean them forward; unconscious → on their side, ear toward the ground. Coffee, cold showers, and walking don’t reverse it.`,
     sources: ['niaaa-overdose', 'mayo-alcohol-poisoning'],
   });
   lines.push({

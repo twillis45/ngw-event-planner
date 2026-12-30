@@ -9,7 +9,7 @@
 // At 860x430 Your plan and the Calendar are drawn without raised plates (a window-wide sheet), so only the sidebar is measured there.
 // Venue at 860x430 draws its own “step 3 of 4” line over the plate; measured and printed, not held.
 // Where a sheet covers the whole stage and so the sidebar (Calendar at 860x430) there is no line to hold it to: printed, not asserted.
-// The plan is the Wanda sample (made-up people, nothing sent). Table of every top: the test's output. Shots when PANEL_TOPS_SHOTS=<label>:
+// The plan is the Renna sample (made-up people, nothing sent). Table of every top: the test's output. Shots when PANEL_TOPS_SHOTS=<label>:
 // review-artifacts/panel-tops/<label>-<screen>-<width>.png
 // SELF-PINNED (playwright.config.mjs): it sets its own three sizes.
 import fs from 'node:fs';
@@ -93,7 +93,7 @@ for (const [label, w, h] of SIZES)
 // stack, full width (src/neu-panel-top.css). Read from the words themselves, not their boxes, in both views: none broken inside a word, none past
 // or cut at a side of its plate, none drawn over another. 932 and wider keeps two columns.
 // A long cost name and a 4 or 5 digit price share a row only while both fit; else the price drops under the name (the phone included). Plan types read:
-// the Wanda sample (Milestone Birthday), and made-up Wedding, The Cookout and Couples Trip plans with long categories and large costs.
+// the Renna sample (Milestone Birthday), and made-up Wedding, The Cookout and Couples Trip plans with long categories and large costs.
 const PANEL_MIN = JSON.parse(fs.readFileSync(new URL('../src/neuTokens.json', import.meta.url), 'utf8')).size.moneyPanelMin;
 const TWO_FROM = 932;
 const COSTS = [['Photographer', 11100], ['Entertainment', 4800], ['Transportation', 16300], ['Furniture rental and installation', 42500], ['Catering', 6300], ['Decorations', 1500]];

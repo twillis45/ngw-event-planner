@@ -153,7 +153,7 @@ export function buildBudgetRecoveryPlan(event, priceFactor) {
     const plan = playbookFoodPlan(ev, priceFactor ? { priceFactor } : undefined);
     const got = (ev.foodGot && typeof ev.foodGot === 'object') ? ev.foodGot : {};
     const list = (plan && Array.isArray(plan.list)) ? plan.list : [];
-    // A VENDOR'S QUOTE IS NOT A SHOPPING LINE (Wanda audit follow-up,
+    // A VENDOR'S QUOTE IS NOT A SHOPPING LINE (Renna audit follow-up,
     // 11/22/2026). With a caterer who quoted or booked (catererPriceOf), the
     // catering line carries that vendor's figure (`quotedBy`). Trimming it is
     // a conversation with the vendor, which the vendor `ask` below already
@@ -249,7 +249,7 @@ export function buildBudgetRecoveryPlan(event, priceFactor) {
 
   // ── safe_cut · guest-count right-sizing — only with a real count AND a live
   //    roster showing fewer yeses than the number the plan is sized for.
-  //    PEOPLE, NOT ROWS, AND NEVER IN HEADCOUNT MODE (Wanda audit P0-7). It
+  //    PEOPLE, NOT ROWS, AND NEVER IN HEADCOUNT MODE (Renna audit P0-7). It
   //    read "Re-size for 7 confirmed guests" for seven Yes rows bringing 17
   //    people, on a host planning by headcount whose rows are tracking only.
   //    confirmedRsvpCovers is the one heads reader; guestCountFor the one count.

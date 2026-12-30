@@ -1,7 +1,7 @@
 // ─── AFTER SAYS WHAT THE MONEY DID, ON THE EXPECTED BASIS (audit 2 lane C P0-3) ─
 //
 // The day after, "Landed inside the $600 you planned" showed on an event with
-// no spend recorded at all, and Wanda read "$1,590 · Landed inside $5,000"
+// no spend recorded at all, and Renna read "$1,590 · Landed inside $5,000"
 // against $5,263 expected. Owner ruling D-03 (11/22/2026): over/under is
 // judged on EXPECTED cost (expectedHeadroom). So After:
 //   · never says "inside" without recorded spend;
@@ -18,7 +18,7 @@ test('no spend recorded: never "Landed inside"', () => {
   expect(planHeadroomLine(m(600, 0, 0, 0), true)).not.toMatch(/under/i);
 });
 
-test('Wanda: $5,263 expected against $5,000 is over, whatever was paid', () => {
+test('Renna: $5,263 expected against $5,000 is over, whatever was paid', () => {
   const v = afterSpendVerdict(m(5000, 5263, 1590, 1590));
   expect(v.state).toBe('over');
   expect(v.line).toMatch(/\$263 over the \$5,000/);

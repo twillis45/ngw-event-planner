@@ -105,7 +105,7 @@ export function derivePlaceIntelligence(event = {}) {
   const atHome = vf.isHome;
   const isPublic = vf.isPublic;
   const venueResolved = vf.isSet;
-  // ONE "ADDRESS SETTLED" RULE (Wanda audit P0-14, 11/22/2026): the board read
+  // ONE "ADDRESS SETTLED" RULE (Renna audit P0-14, 11/22/2026): the board read
   // venueFor's addressSettled ("handled") while this asked "Add the address…"
   // under the same named hall. A named venue IS the address here too; a home
   // still needs its street, because "our place" is not somewhere guests can find.
@@ -218,7 +218,7 @@ export function derivePlaceIntelligence(event = {}) {
   }
 
   // 6 · Venue contact — venue events only; at-home hosts ARE the contact.
-  // A BOOKED VENUE'S OWN CONTACT ANSWERS IT (Wanda audit follow-up, 11/22/2026;
+  // A BOOKED VENUE'S OWN CONTACT ANSWERS IT (Renna audit follow-up, 11/22/2026;
   // owner: "Make sure ask is not repeated"). Her hall's vendor record names
   // its contact, and Space still asked her to confirm who it is. Her own entry
   // wins; a venue still being considered answers nothing.

@@ -1,8 +1,8 @@
-// ─── A COMPOUND BOOKING STEP NEEDS A BOOKED VENDOR PER ROLE (Wanda audit P0-11) ──
+// ─── A COMPOUND BOOKING STEP NEEDS A BOOKED VENDOR PER ROLE (Renna audit P0-11) ──
 //
 // "Book photobooth + night-of photographer, or trim to fit budget" was marked
 // "done by your plan" while the photobooth and the night-of photographer were
-// both still at Considering. The one booked "photo" vendor was Wanda's friend
+// both still at Considering. The one booked "photo" vendor was Renna's friend
 // shooting her BEFORE the event for the 6-ft prints — a different job — and
 // the photobooth was not a role the rule knew, so the photographer match alone
 // closed the whole step.

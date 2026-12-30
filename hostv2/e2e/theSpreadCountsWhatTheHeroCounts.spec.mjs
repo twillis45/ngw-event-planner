@@ -1,6 +1,6 @@
-// ─── THE SPREAD COUNTS WHAT THE HERO COUNTS (Wanda audit P0-12, P0-13, P1-14) ─
+// ─── THE SPREAD COUNTS WHAT THE HERO COUNTS (Renna audit P0-12, P0-13, P1-14) ─
 //
-// On the Wanda sample (ev-x-wanda, 11/22/2026):
+// On the Renna sample (ev-x-wanda, 11/22/2026):
 //   - the Plan tab read "Your choices · 4 open" under a hero reading "1 open",
 //     and its list asked "At home, a restaurant, or the workplace?" for the
 //     booked VFW hall that Calls to make lists as settled;
@@ -73,7 +73,7 @@ test('noting the needs does not call the menu good to go while calls are open', 
   await expect(toast).toContainText('still open');
 });
 
-// (Wanda's guests name a Gluten-free need, so an allergy is known and the key reads "Those are all of them", never "Nobody".)
+// (Renna's guests name a Gluten-free need, so an allergy is known and the key reads "Those are all of them", never "Nobody".)
 // TWO KEYS, TWO ANSWERS (owner, 12/22/2026): on the food sheet's dietary panel the diets' note settles the diets only, and
 // the allergies have their own explicit key, "Those are all of them — noted". Tapped, never seeded.
 test('the diets key never says the allergies are noted; the allergies have their own key', async ({ page }) => {

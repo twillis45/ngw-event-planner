@@ -192,7 +192,7 @@ test.describe('the helper answers', () => {
   });
 
   test('after a yes she can ask a question; it rides on the yes and the host sees it, with when', async ({ page }) => {
-    // Owner markup 12/11/2026: "allow helper to ask question" / "are we logging what Wanda said?"
+    // Owner markup 12/11/2026: "allow helper to ask question" / "are we logging what Renna said?"
     const calls = await mockHelper(page);
     await openHelper(page);
     await page.getByRole('button', { name: 'I’ve got it', exact: true }).click();

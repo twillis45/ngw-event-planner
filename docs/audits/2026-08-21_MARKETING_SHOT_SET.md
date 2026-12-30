@@ -66,7 +66,7 @@ timeline rows, not by eye:
 |---|---|
 | `ev-dmv-wedding` — Marcus & Adaeze | Richest sample in the pool by a clear margin: 9 vendors, 8 budget lines, 11 timeline rows, 8 guests with meals + dietary, COI verified, 8 decisions past window |
 | `ev-x-bachelorette` — Priya's, Scottsdale | Best hero state in the pool: one overdue vendor payment with the amount, the age, and a one-tap settle |
-| `ev-x-wanda` — Wanda's 50th + retirement | The only rich sample whose guest count and budget are in a believable ratio (75 guests / $5,000) |
+| `ev-x-wanda` — Renna's 50th + retirement | The only rich sample whose guest count and budget are in a believable ratio (75 guests / $5,000) |
 | `test-day-of` — the cookout | The only T-0 state; 18 run-of-show beats |
 | `my-crab-feast` | Carries the set's single best-grounded line (a cited portion guide) |
 

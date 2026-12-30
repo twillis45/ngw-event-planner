@@ -1,6 +1,6 @@
-// ─── THE BOOKED VENUE NAMES ITS CONTACT (Wanda audit follow-up, 11/22/2026) ──
+// ─── THE BOOKED VENUE NAMES ITS CONTACT (Renna audit follow-up, 11/22/2026) ──
 //
-// Space asked "Confirm with the venue who your day-of contact is." on Wanda's
+// Space asked "Confirm with the venue who your day-of contact is." on Renna's
 // board while her booked hall, VFW Post 1847 — Freedom Hall, lists its contact
 // on the vendor record ("Hank Delgado, Post Quartermaster"). Owner: "Make sure
 // ask is not repeated." A BOOKED venue vendor's contact answers the row; the
@@ -17,7 +17,7 @@ const withVenue = (patch) => {
 };
 
 describe('a booked venue’s contact answers the day-of contact row', () => {
-  test('Wanda: handled, and it names who', () => {
+  test('Renna: handled, and it names who', () => {
     const row = contactRow(wanda());
     expect(row.state).toBe('handled');
     expect(row.detail).toContain('Hank Delgado, Post Quartermaster');
@@ -33,7 +33,7 @@ describe('a booked venue’s contact answers the day-of contact row', () => {
   });
 
   test('her own entry still wins', () => {
-    const row = contactRow(wanda({ venueContact: 'Vida Haynes' }));
+    const row = contactRow(wanda({ venueContact: 'Nessa Ostby' }));
     expect(row.state).toBe('handled');
     expect(row.detail).toBe('Day-of contact entered.');
   });

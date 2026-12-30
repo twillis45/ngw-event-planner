@@ -1,8 +1,8 @@
-// ─── THE CEREMONY'S DAY-OF CHECKS WAIT FOR THE ANSWER (Wanda audit follow-up, 11/22/2026) ──
+// ─── THE CEREMONY'S DAY-OF CHECKS WAIT FOR THE ANSWER (Renna audit follow-up, 11/22/2026) ──
 //
 // #224 asked once whether the official Army ceremony is part of this party
 // (owner: "Ask once"), and the run of show prints the official sequence only
-// when the answer is "this party". The day-of checklist did not ask: Wanda's
+// when the answer is "this party". The day-of checklist did not ask: Renna's
 // list carried "Folded-flag presentation" and "Reading the Retirement Order"
 // before the question was answered, and after "Held separately". It reads the
 // same answer now, officialCeremonyAnswer(event) === 'this-party'.
@@ -19,7 +19,7 @@ const ceremonyItems = (ev) => labels(ev).filter((l) => /Folded-flag presentation
 const rosHasSequence = (ev) => (playbookRunOfShow(ev) || []).some((r) => /retirement ceremony:/i.test(String(r.segment || '')));
 
 describe('the day-of checklist asks the same question the run of show asks', () => {
-  test('premise: Wanda has not answered it', () => {
+  test('premise: Renna has not answered it', () => {
     expect(officialCeremonyAnswer(wanda())).toBe(null);
   });
 

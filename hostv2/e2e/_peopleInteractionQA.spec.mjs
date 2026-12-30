@@ -41,7 +41,7 @@ const roster = (n) => Array.from({ length: n }, (_, i) => {
 
 const EV = {
   big: {
-    id: 'qa-big', name: "Wanda's 50th", type: 'Birthday', date: dateIn(45),
+    id: 'qa-big', name: "Renna's 50th", type: 'Birthday', date: dateIn(45),
     venueCity: 'Annapolis', state: 'MD', totalBudget: 12000, budget: [], vendors: [],
     guestMode: 'list', guests: roster(75),
     accessNeeds: [{ kind: 'step-free', phrase: 'she uses a walker', source: 'host-said' }],

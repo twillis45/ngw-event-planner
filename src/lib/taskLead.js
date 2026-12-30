@@ -128,7 +128,7 @@ export function taskDueInDays(task, event, now) {
 /**
  * A step whose job was to get the day ready, asked once the day has passed.
  * It is not late then — it simply did not happen — so it is never overdue and
- * never "past its window" (audit 2 lane C P0-4: Wanda's overdue count climbed
+ * never "past its window" (audit 2 lane C P0-4: Renna's overdue count climbed
  * 12 → 21 → 29 after the date). Steps owed after the day (lead > 0) still come due.
  */
 export function planningStepAfterTheDay(task, event, now) {

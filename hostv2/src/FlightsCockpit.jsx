@@ -23,6 +23,7 @@ import { logoFor, logoUrl } from '@app/lib/airlineLogos';import { emptyFilters, 
 import { parseFlightResults, looksLikeResults, pasteSourceLine, dayMark, withTravelers } from '@app/lib/flightResultsText';
 import { fareSearchFrom, fareTotals, travelerCount, normalizeFareResponse, isExpired, clockTime, localClock, legsLine, backLine, whyNotReached, fareModeNote, FARE_SOURCE } from '@app/lib/fareLookup';
 import { airlineSite } from '@app/lib/contactLinks';
+import { AIRLINE_CHOICES as AIRLINES } from '@app/lib/companyContacts';
 import { useFareServiceOn, useFareMode, findFares as defaultFindFares } from './fareService.js';
 import useWorldAirports from './useWorldAirports.js';
 import './neu-flights.css';
@@ -30,7 +31,6 @@ import { whyOff, WhyOff } from './whyOff.jsx';
 import { coveredByBar } from './coveredByBar.js';
 import { MONEY_HINT, typedMoney } from '@app/lib/vendorMoney';
 
-const AIRLINES = ['American', 'Delta', 'United', 'Southwest', 'JetBlue', 'Spirit', 'Frontier', 'Alaska'];
 const STEPS = ['Find a fare', 'Bring it back', 'Compare', 'Choose', 'Booked'];
 const VIEW = { // step number (1-5) and the step's own word
   find: [1, 'Find a fare'], empty: [1, 'Find a fare'], link: [2, 'Bring it back'], searching: [2, 'Searching'], results: [2, 'Results'],

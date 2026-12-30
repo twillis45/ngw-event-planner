@@ -1,6 +1,6 @@
 """THE GUEST'S INVITE IS THE ONE THE HOST PREVIEWED (audit 2, lane E P0-3).
 
-The host's preview printed her deck line, "Hosted by Wanda Mundy" and the
+The host's preview printed her deck line, "Hosted by Renna Quill" and the
 street; the guest holding the real link got a stock line, the town and no
 host, because the public payload left those fields out. The reply form asked
 about kids and plus-ones the host had ruled out (adults only, no plus-ones),
@@ -38,13 +38,13 @@ def _public(data):
 
 
 def test_the_guest_gets_the_host_the_deck_line_and_the_street():
-    ev = {**wanda(), "deckLine": "Thirty years of service, fifty years of Wanda",
+    ev = {**wanda(), "deckLine": "Thirty years of service, fifty years of Renna",
           "secondaryType": "Birthday", "venueStreet": "1847 Freedom Way", "venueZip": "20772",
           "venueKind": "venue", **RULES}
     pub = _public(ev)
     # The sample spells the host line `host`; hostNameFor reads it, so must the invite.
-    assert pub["hostName"] == "Wanda Mundy"
-    assert pub["deckLine"] == "Thirty years of service, fifty years of Wanda"
+    assert pub["hostName"] == "Renna Quill"
+    assert pub["deckLine"] == "Thirty years of service, fifty years of Renna"
     # The deck reader's second occasion (a retirement that is also her 50th).
     assert pub["secondaryType"] == "Birthday"
     assert pub["venueStreet"] == "1847 Freedom Way" and pub["venueZip"] == "20772"

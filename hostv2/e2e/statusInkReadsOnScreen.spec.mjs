@@ -143,7 +143,7 @@ for (const theme of ['dark', 'light']) {
       await page.setViewportSize({ width: 390, height: 844 });
     });
 
-    test('the board pills, the Sample chip and the progress line (Wanda)', async ({ page }) => {
+    test('the board pills, the Sample chip and the progress line (Renna)', async ({ page }) => {
       await seed(page, theme, [], 'ev-x-wanda');
       await page.goto('./?elegant=1');
       await settled(page);
@@ -163,7 +163,7 @@ for (const theme of ['dark', 'light']) {
       check(await page.evaluate(measure, ['.pass-status-needed', null]), 'the pass chip');
     });
 
-    test('the RSVP tags and the filter chips (Wanda)', async ({ page }) => {
+    test('the RSVP tags and the filter chips (Renna)', async ({ page }) => {
       await seed(page, theme, [], 'ev-x-wanda');
       await page.goto('./?elegant=1');
       await settled(page);

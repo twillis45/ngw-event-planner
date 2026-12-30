@@ -58,7 +58,7 @@ for (const cfg of CFGS) {
     const url = './?elegant=1' + (cfg.look === 'neu' ? '&neu=1' : '') + '&theme=' + cfg.theme;
     const boot = async () => { await page.evaluate(() => { try { sessionStorage.removeItem('zz-seeded'); } catch {} }).catch(() => {}); await page.goto(url); await page.waitForTimeout(1300); await inject(page); };
     const out = { id, cfg: { ...cfg, vp: cfg.vp.name, auth: AUTH }, planType: ev && ev.type, timeline: ev && (ev.timeline || []).length, screens: {}, obs: [], disabled: [], traps: [], empties: [], rows: [], notClicked: [], bootErrors: [] };
-    const seenCover = covered(); const SAMPLE = /Sample|Margaret Adeyemi|Wanda.s 50th|Priya.s 40th|Maya Restrepo|Marcus & Adaeze|Willie Hayes|My Crab Feast/; const sampleDone = new Set();
+    const seenCover = covered(); const SAMPLE = /Sample|Margaret Adeyemi|Renna.s 50th|Priya.s 40th|Maya Restrepo|Marcus & Adaeze|Willie Hayes|My Crab Feast/; const sampleDone = new Set();
 
     const finder = async (desc) => { const cs = await controls(page, { pointer: desc.why === 'pointer' }); const m = cs.filter((c) => c.name === desc.name); return m[desc.occ] || null; };
     const reach = async (path) => {

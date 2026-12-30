@@ -1,6 +1,6 @@
 // ─── THE PHOTO-DROP STEP OPENS THE ALBUM, NOT THE GUEST LIST (11/24/2026) ────
 //
-// Cohesion batch D render: Wanda's "Set up a shared photo/notes drop" lit
+// Cohesion batch D render: Renna's "Set up a shared photo/notes drop" lit
 // "Open your guest list". The card was right; the step's declared target was
 // wrong. Retirement Party's `t_memory_collect` SETS UP the drop weeks before
 // the day, which is the album target ("Add the album link"; the After stage's

@@ -373,7 +373,7 @@ function travelMixCall(event, d) {
   return pick ? { settled: { pick, because: fromPlan('everyone is flying in') } } : null;
 }
 
-// ── When the ceremony happens (Wanda audit P1-1, 11/22/2026) ────────────────
+// ── When the ceremony happens (Renna audit P1-1, 11/22/2026) ────────────────
 // A two-milestone event asks whether its ceremony comes before, during or
 // after the celebration. Her own run of show answers it when one of HER rows
 // names the ceremony: first row → before, last → after, between → during.

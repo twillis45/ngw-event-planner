@@ -8,7 +8,7 @@
 //
 // Rule 4: no app shorthand, engine ids or developer copy. This sweep reads the
 // visible text of every stage (Plan, The Day, After) for a host's own plan and
-// the Wanda sample, with the clock at the day before, the event day before
+// the Renna sample, with the clock at the day before, the event day before
 // and during the run of show, and two days after, and fails on any word in
 // src/lib/hostWords.json (the audit's jargon list) or a quote closed on
 // nothing. Fixed at the source (the engines' host-facing text), never masked.

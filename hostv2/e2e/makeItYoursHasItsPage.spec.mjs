@@ -1,7 +1,7 @@
 // ─── WAVE 2 GROUP C3: MAKE IT YOURS HAS ITS PAGE ─────────────────────────────
 // (Wave 2 spec §5, C3; owner approved the renders 12/2/2026: "Approved, keep
 // protocol one tap down".) Behind ?parts=new, Make it yours opens as a part
-// page: the headline is who it's for once she's said ("For Wanda Mundy"), and
+// page: the headline is who it's for once she's said ("For Renna Quill"), and
 // before that "What matters most about this one?" (owner, 12/2/2026: host
 // speak, not "What are we really protecting?"). One question at a time in one
 // card, with Skip for now; the bottom button saves it ("Saved. Your plan keeps
@@ -120,7 +120,7 @@ for (const vp of [[390, 844], [834, 1194], [1024, 768], [1194, 834], [390, 844, 
   test(`${at}: a military retirement keeps its protocol one tap down`, async ({ page }) => {
     await boot(page, vp, 'ev-x-wanda');
     const kit = await openPage(page);
-    await expect(kit.locator('[data-part-hero] .fig')).toHaveText('For Wanda Mundy');
+    await expect(kit.locator('[data-part-hero] .fig')).toHaveText('For Renna Quill');
     const protocol = kit.locator('[data-row="protocol"]');
     await expect(protocol).toContainText('U.S. Army retirement protocol');
     await expect(kit.locator('[data-row="toast"]')).toContainText('Draft the toast');

@@ -6,7 +6,7 @@
 // two), no Back, no visible page title, the ⋯ at least 6px inside its plate. With no rail (the phone, the tall iPad): Back and the title stay.
 // YOUR PLAN (owner 12/29/2026): its name is its own title at the top of the column of keys (.yp-title), not a name on the first plate, and it is
 // not said again in the right panel.
-// SELF-PINNED (playwright.config.mjs). INVENTORY=1 prints the table and the problems and asserts nothing. Made-up plan (the Wanda sample).
+// SELF-PINNED (playwright.config.mjs). INVENTORY=1 prints the table and the problems and asserts nothing. Made-up plan (the Renna sample).
 import { test, expect, settled, openSectionByName } from './fixtures.mjs';
 
 // Every size is visited and the rail is MEASURED (the sidebar is on the page and drawn), not assumed.

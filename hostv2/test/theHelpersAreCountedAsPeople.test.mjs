@@ -1,10 +1,10 @@
 // ─── THE HELPERS ARE COUNTED AS PEOPLE, EVERYWHERE (owner 12/16/2026, commit 0b17a9b21; applied to the board 12/23/2026, "Go with recommendations") ───
-// Wanda's plan read 3 helpers on Space and 6 on the board (theNumbersAgree). The board counted JOBS: "Helpers 0 of 6" over six rows,
-// two of them Vida's, two Cory's. The ruling of 12/16 is one person = one helper, however many jobs; the ONE grouping is helperPeople
+// Renna's plan read 3 helpers on Space and 6 on the board (theNumbersAgree). The board counted JOBS: "Helpers 0 of 6" over six rows,
+// two of them Nessa's, two Rory's. The ruling of 12/16 is one person = one helper, however many jobs; the ONE grouping is helperPeople
 // (lib/helperResponsibility). Every place that prints a helper count reads it, so a person is confirmed only when ALL their jobs are.
 //
 // The check is the relationship, not a pinned total: each reader's count equals helperPeople's, over every sample event, with and
-// without a helper's own answer through their link. A reader that counts jobs again goes red on Wanda (6 jobs, 3 people).
+// without a helper's own answer through their link. A reader that counts jobs again goes red on Renna (6 jobs, 3 people).
 // Red-proof (run 12/23/2026): count `resp.length` in whoIsConfirmed, or `unconfirmed.length` in dayBefore, or raise per job in the
 // registry, and the matching case below fails; type "people helping" in the shell and the source case fails.
 import { describe, it, expect } from 'vitest';
@@ -31,11 +31,11 @@ const openPeople = (ev) => peopleOf(ev).filter((p) => p.open.length);
 const WITH_HELPERS = [...new Map([W, ...ALL_SAMPLES].map((e) => [e.id, { ...e, date: iso(1), endDate: undefined }])).values()].filter((e) => jobsOf(e).length);
 const task = (id, owner, label) => ({ id, task: label || 'Job ' + id, owner });
 const BASE = { id: 'x', name: 'Winter Cookout', type: 'Cookout', date: iso(1), startTime: '15:00', startTimeSource: 'host', guests: [], guestMode: 'count', guestEstimate: 12, guestCountSource: 'host', venue: 'Our place', venueKind: 'home', totalBudget: 600 };
-// Vida: two jobs, one confirmed. Cory: one job. Rae: three jobs.
-const SPLIT = { ...BASE, timeline: [task('a', 'Vida Hanyes', 'Pie'), task('b', 'Vida Hanyes', 'Salad'), task('c', 'Cory Mundy', 'Ice'), task('d', 'Rae Whitfield', 'Chairs'), task('e', 'Rae Whitfield', 'Tables'), task('f', 'Rae Whitfield', 'Lights')], helperConfirmed: { a: true } };
+// Nessa: two jobs, one confirmed. Rory: one job. Rae: three jobs.
+const SPLIT = { ...BASE, timeline: [task('a', 'Nessa Ostby', 'Pie'), task('b', 'Nessa Ostby', 'Salad'), task('c', 'Rory Quill', 'Ice'), task('d', 'Rae Whitfield', 'Chairs'), task('e', 'Rae Whitfield', 'Tables'), task('f', 'Rae Whitfield', 'Lights')], helperConfirmed: { a: true } };
 
 describe('the premise: the samples hold what the check needs', () => {
-  it('Wanda has six jobs held by three people', () => {
+  it('Renna has six jobs held by three people', () => {
     expect(jobsOf(W).length).toBe(6);
     expect(peopleOf(W).length).toBe(3);
   });
@@ -79,7 +79,7 @@ describe('every reader counts the people helperPeople finds', () => {
   }
 });
 
-describe('Wanda, measured: three helpers on the board as on Space', () => {
+describe('Renna, measured: three helpers on the board as on Space', () => {
   const ev = { ...W, date: iso(1), endDate: undefined };
   it('the words', () => {
     expect(whoIsConfirmedLines(summarizeWhoIsConfirmed(ev, {}, {})).parts.find((p) => p.key === 'helpers').text).toBe('Helpers 0 of 3');
@@ -90,31 +90,31 @@ describe('Wanda, measured: three helpers on the board as on Space', () => {
   it('a person with several open jobs is one row that opens Space; a person with one keeps their job’s door', () => {
     const rows = whoIsConfirmedGroups(ev, {}, {}).helpers.rows;
     const by = Object.fromEntries(rows.map((r) => [r.name, r]));
-    expect(by['Vida Haynes'].route).toBeNull();            // three open jobs
-    expect(by['Church singer (Cory’s surprise)'].route).toEqual({ tab: 'Vendors', vendorId: 'ev-x-wanda-v8' });  // one open job
+    expect(by['Nessa Ostby'].route).toBeNull();            // three open jobs
+    expect(by['Church singer (Rory’s surprise)'].route).toEqual({ tab: 'Vendors', vendorId: 'ev-x-wanda-v8' });  // one open job
   });
 });
 
 describe('a person is confirmed only when all their jobs are', () => {
-  it('one of Vida’s two jobs confirmed: not confirmed, and the board lists only the open one', () => {
+  it('one of Nessa’s two jobs confirmed: not confirmed, and the board lists only the open one', () => {
     const s = summarizeWhoIsConfirmed(SPLIT, {}, {}).helpers;
     expect(s).toMatchObject({ total: 3, confirmed: 0 });
     const g = whoIsConfirmedGroups(SPLIT, {}, {}).helpers;
     expect(g.count).toBe(3);
-    const vida = g.rows.find((r) => r.name === 'Vida Hanyes');
+    const vida = g.rows.find((r) => r.name === 'Nessa Ostby');
     expect(vida.label).toBe('Salad');
     expect(vida.route).toEqual({ tab: 'Planning Tasks', taskId: 'b' });
     expect(g.rows.find((r) => r.name === 'Rae Whitfield')).toMatchObject({ label: 'Chairs and 2 more', route: null });
   });
-  it('all of Vida’s jobs confirmed: she counts, and drops off the board', () => {
+  it('all of Nessa’s jobs confirmed: she counts, and drops off the board', () => {
     const ev = { ...SPLIT, helperConfirmed: { a: true, b: true } };
     expect(summarizeWhoIsConfirmed(ev, {}, {}).helpers).toMatchObject({ total: 3, confirmed: 1 });
-    expect(whoIsConfirmedGroups(ev, {}, {}).helpers.rows.map((r) => r.name)).toEqual(['Cory Mundy', 'Rae Whitfield']);
+    expect(whoIsConfirmedGroups(ev, {}, {}).helpers.rows.map((r) => r.name)).toEqual(['Rory Quill', 'Rae Whitfield']);
   });
   it('a helper’s own answer through their link settles the person, every job at once; "can’t" still shows', () => {
     const jobs = jobsOf(SPLIT);
     const id = (name) => jobs.find((j) => j.helperName === name).helperId;
-    const said = { [id('Vida Hanyes')]: { state: 'confirmed' }, [id('Rae Whitfield')]: { state: 'declined' } };
+    const said = { [id('Nessa Ostby')]: { state: 'confirmed' }, [id('Rae Whitfield')]: { state: 'declined' } };
     const s = summarizeWhoIsConfirmed(SPLIT, {}, said).helpers;
     expect(s).toMatchObject({ total: 3, confirmed: 1 });
     const g = whoIsConfirmedGroups(SPLIT, {}, said).helpers;
@@ -132,15 +132,15 @@ describe('the asks are per person, so a bundle never reads "Confirm 1 helpers"',
     expect(surfaceMeta('helpers').bundleTitle(r.length)).toBe('Confirm 3 helpers');
   });
   it('one person with three dishes is one ask, in the confirm key’s own words, landing on Space', () => {
-    const one = { ...BASE, timeline: [task('a', 'Vida Hanyes', 'Pie'), task('b', 'Vida Hanyes', 'Salad'), task('c', 'Vida Hanyes', 'Rolls')] };
+    const one = { ...BASE, timeline: [task('a', 'Nessa Ostby', 'Pie'), task('b', 'Nessa Ostby', 'Salad'), task('c', 'Nessa Ostby', 'Rolls')] };
     const r = asks(one);
     expect(r).toHaveLength(1);
     expect(r[0].title).toBe(confirmHelpersKey(peopleOf(one)).label);
     expect(r[0].route).toEqual({ tab: 'Planning', focusField: 'space' });
   });
   it('a person with one open job is asked about that job, at its own row', () => {
-    const r = asks(SPLIT).find((x) => /Vida Hanyes/.test(x.title));
-    expect(r.title).toBe('Confirm Vida Hanyes is still bringing Salad');
+    const r = asks(SPLIT).find((x) => /Nessa Ostby/.test(x.title));
+    expect(r.title).toBe('Confirm Nessa Ostby is still bringing Salad');
     expect(r.route).toEqual({ tab: 'Planning Tasks', taskId: 'b' });
   });
 });
@@ -154,11 +154,11 @@ describe('the words are said once, in one place', () => {
     expect(andMore(['Plates', 'coffee mugs', 'forks', 'ice'], 2)).toBe('Plates, coffee mugs and 2 more');
     const two = { ...SPLIT, timeline: SPLIT.timeline.filter((t) => t.id !== 'f') };
     expect(whoIsConfirmedGroups(two, {}, {}).helpers.rows.find((r) => r.name === 'Rae Whitfield')).toMatchObject({ label: 'Chairs and 1 more', route: null });
-    // Wanda: Vida holds three jobs, so her row is her first job and "and 2 more"; Cory two, "and 1 more"; the singer one, as named.
+    // Renna: Nessa holds three jobs, so her row is her first job and "and 2 more"; Rory two, "and 1 more"; the singer one, as named.
     const rows = whoIsConfirmedGroups(W, {}, {}).helpers.rows;
-    expect(rows.find((r) => r.name === 'Vida Haynes').label).toMatch(/ and 2 more$/);
-    expect(rows.find((r) => r.name === 'Cory Mundy').label).toMatch(/ and 1 more$/);
-    expect(rows.find((r) => r.name === 'Vida Haynes').route).toBeNull();
+    expect(rows.find((r) => r.name === 'Nessa Ostby').label).toMatch(/ and 2 more$/);
+    expect(rows.find((r) => r.name === 'Rory Quill').label).toMatch(/ and 1 more$/);
+    expect(rows.find((r) => r.name === 'Nessa Ostby').route).toBeNull();
   });
   it('the board and Space share the one "and N more" helper', () => {
     for (const f of ['lib/whoIsConfirmed.js', 'lib/spaceWaiting.js']) expect(src(f), f).toMatch(/andMore/);

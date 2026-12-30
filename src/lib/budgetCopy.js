@@ -25,7 +25,7 @@ const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
 // Named HIRED vendors that still have no price — the "this can change" caveat.
 // UX_11 rule 12 (cohesion audit #20, 11/24/2026): it counted every row on the
-// vendor list, so Wanda's money read "4 vendors are still unpriced" while the
+// vendor list, so Renna's money read "4 vendors are still unpriced" while the
 // hiring screen showed two; the other two are friends helping, not hired, and
 // owe no price. It reads hiredVendors, the one vendor reader.
 export function unpricedVendorCount(event) {
@@ -376,7 +376,7 @@ export function stayOnTopOfTheRangeNote(est, stay, opts) {
   return `The rooms are on top of this. ${whose} showed ${fmt(floor)} for the stay, and this range covers the party — lodging beyond a group block, the flights and travel insurance all sit outside it.${outruns}`;
 }
 
-// ─── AFTER SAYS WHAT THE TOTAL BESIDE IT SAYS (Wanda audit P0-15, 11/22/2026) ─
+// ─── AFTER SAYS WHAT THE TOTAL BESIDE IT SAYS (Renna audit P0-15, 11/22/2026) ─
 // After's headline read "$3,410 of headroom against the $5,000 plan so far"
 // (budget less what is spoken for) directly above "Expected total $5,263 ·
 // against $5,000". One screen, two answers. The headline now reads the figure
@@ -415,7 +415,7 @@ export function planHeadroomLine(money, isPast) {
 
 // ─── AFTER THE DAY: WHAT THE MONEY DID (audit 2 lane C P0-3, 11/22/2026) ─────
 // "Landed inside the $600 you planned" showed with nothing recorded as spent,
-// and Wanda read "Landed inside $5,000" against $5,263 expected. Over/under is
+// and Renna read "Landed inside $5,000" against $5,263 expected. Over/under is
 // judged on EXPECTED cost (owner ruling D-03, expectedHeadroom); recorded spend
 // over the budget is over too. "Inside" needs recorded spend, and both bases
 // inside it. `money` is the shell's { planned, expected, committed, spent }.

@@ -1,6 +1,6 @@
-// ─── WANDA'S OWN NIGHT (audit of ev-x-wanda, 11/22/2026) ─────────────────────
+// ─── RENNA'S OWN NIGHT (audit of ev-x-wanda, 11/22/2026) ─────────────────────
 //
-// The schedule, venue, invite and lodging findings of the Wanda audit, each
+// The schedule, venue, invite and lodging findings of the Renna audit, each
 // held by data the sample already carries. Owner rulings (11/22/2026):
 //   Run of show — "Hers wins, beats suggested".
 //   Ceremony    — "Ask once": is the official retirement ceremony part of this
@@ -69,7 +69,7 @@ describe('P0-4: her run of show wins, the playbook only suggests', () => {
 describe('Ceremony: asked once, the answer decides', () => {
   const blockersOf = (e) => buildExperienceContext(e, null, 1).decisionBlockers;
 
-  test('Wanda is asked one question, in the event’s words', () => {
+  test('Renna is asked one question, in the event’s words', () => {
     expect(officialCeremonyAnswer(ev())).toBe(null);
     const bs = blockersOf(ev());
     const q = bs.filter((b) => b.type === 'official-ceremony');
@@ -114,7 +114,7 @@ describe('Ceremony: asked once, the answer decides', () => {
 describe('P1-11: the host is the guest of honor', () => {
   test('hostIsHonoree reads the sample’s host field', () => {
     expect(hostIsHonoree(ev())).toBe(true);
-    expect(hostIsHonoree(ev({ host: 'Cory Mundy' }))).toBe(false);
+    expect(hostIsHonoree(ev({ host: 'Rory Quill' }))).toBe(false);
   });
 
   test('"Surprise or announced?" is not asked of the honoree', () => {
@@ -162,7 +162,7 @@ describe('P1-9: Make it yours reads what she already said', () => {
     const f = heartFieldsFor(ev());
     expect(f.honoree_story).toBe('30 years in the Army, turning 50');
     expect(f.meaning_why).toMatch(/^Thirty years of Army service/);
-    expect(f.honoree).toBe('Wanda Mundy');
+    expect(f.honoree).toBe('Renna Quill');
   });
 
   test('her own typed answer wins over the creation story', () => {

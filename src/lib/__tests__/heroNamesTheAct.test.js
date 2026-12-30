@@ -36,7 +36,7 @@ describe('an option-row hero always names the act', () => {
 
   test('and it renders UNCONDITIONALLY — the gate attempt was withdrawn', () => {
     // The gate used `proposedOpt` as a proxy for "an assurance is carrying this
-    // card". False: Wanda renders "our pick" with no assurance, so the lead
+    // card". False: Renna renders "our pick" with no assurance, so the lead
     // vanished from a card that then named the act nowhere.
     //
     // This test's earlier version asserted the GATE existed, read the source,

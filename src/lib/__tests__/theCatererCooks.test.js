@@ -1,6 +1,6 @@
-// ─── THE CATERER COOKS (Wanda audit P1-5, 11/22/2026) ────────────────────────
+// ─── THE CATERER COOKS (Renna audit P1-5, 11/22/2026) ────────────────────────
 //
-// Picking drop-off catering on the Wanda sample left the cooking in place:
+// Picking drop-off catering on the Renna sample left the cooking in place:
 // "Make-ahead food… prep buffet pans", the "Deli/proteins, produce…" run, and
 // chafing dishes on both the spread and the rentals. A caterer or restaurant
 // pick (or booking, which settles the same call) retires the steps and lines

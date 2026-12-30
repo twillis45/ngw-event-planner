@@ -200,7 +200,7 @@ export function blockerDecisionND(blocker) {
     proposed: null,
     // The hero already asks `nextDecision`; a body that opens by restating it
     // ("When does the retirement presentation happen? Before, during…") would
-    // ask it twice, and the picks under it say the rest (Wanda audit, 11/22/2026).
+    // ask it twice, and the picks under it say the rest (Renna audit, 11/22/2026).
     why: (blocker.what && !(blocker.nextDecision && String(blocker.what).startsWith(String(blocker.nextDecision)))) ? blocker.what : null,
   };
 }

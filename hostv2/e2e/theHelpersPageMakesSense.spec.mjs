@@ -20,11 +20,11 @@ const tk = (id, owner, extra = {}) => ({ id, task: 'Dish ' + id, owner, week: 'T
 const plan = (timeline, helperConfirmed = {}) => PLAN({ id: 'e2e-helpers', name: 'Winter Cookout', type: 'Cookout', date: '2026-12-26', honoree: 'Todd', guestMode: 'count', guestEstimate: 12, timeline, helperConfirmed, ...COVERED });
 const L7 = ['a', 'b', 'c', 'd', 'e', 'f', 'g'];
 const SEEDS = {
-  ONE: plan(L7.map((k) => tk(k, 'Vida Hanyes'))),
+  ONE: plan(L7.map((k) => tk(k, 'Nessa Ostby'))),
   MANY: plan([tk('a', 'Jordan Ellis'), tk('b', 'Rae Whitfield'), tk('c', 'Kim Park')]),
   MIXED: plan([tk('a', 'Jordan Ellis'), tk('b', 'Jordan Ellis'), tk('c', 'Rae Whitfield')], { a: true, b: true }),
   SPLIT: plan([tk('a', 'Kim Park'), tk('b', 'Kim Park'), tk('c', 'Jordan Ellis')], { a: true, c: true }),
-  ALLOK: plan(L7.map((k) => tk(k, 'Vida Hanyes')), Object.fromEntries(L7.map((k) => [k, true]))),
+  ALLOK: plan(L7.map((k) => tk(k, 'Nessa Ostby')), Object.fromEntries(L7.map((k) => [k, true]))),
 };
 const PEOPLE = { ONE: 1, MANY: 3, MIXED: 2, SPLIT: 2, ALLOK: 1 };
 const VPS = [{ name: '1440', width: 1440, height: 900 }, { name: '820', width: 820, height: 1180 }, { name: '390', width: 390, height: 844 }];
@@ -72,14 +72,14 @@ for (const vp of VPS) {
       await page.screenshot({ path: SHOTS + 'one-' + vp.name + '-' + theme + '.png' });
       expect(r.head, 'headline never says covered over an open helper').not.toMatch(/covered/i);
       expect(r.head).toMatch(/1 helper to confirm/);
-      expect(r.list, 'the person is drawn once in the list').toEqual(['Vida Hanyes']);
-      expect(r.strip, 'and once in the strip').toEqual(['Vida Hanyes']);
+      expect(r.list, 'the person is drawn once in the list').toEqual(['Nessa Ostby']);
+      expect(r.strip, 'and once in the strip').toEqual(['Nessa Ostby']);
       expect(r.bare, 'every number has a unit').toEqual([]);
       expect(r.valWrapped, 'the status word stays on one line').toEqual([]);
       expect(r.listLine).toMatch(/1 helper, 7 items/);
       expect(r.words, 'one status word, for the one person').toEqual(['Not confirmed']);
       expect(r.lit, 'exactly one lit key, and it says who and how many').toHaveLength(1);
-      expect(r.lit[0]).toMatch(/Confirm Vida Hanyes.s 7 items/);
+      expect(r.lit[0]).toMatch(/Confirm Nessa Ostby.s 7 items/);
       expect(r.small, 'every control is 44px').toEqual([]);
     });
   }

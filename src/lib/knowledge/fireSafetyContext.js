@@ -12,7 +12,16 @@ export const FIRE_SAFETY_SOURCES = {
     org: 'NFPA — Grilling Safety Tips (agency PDF)',
     url: 'https://content.nfpa.org/-/media/project/storefront/catalog/files/safety-tip-sheets/grillingsafetytips.pdf',
     fetched: '2026-07-28',
-    claim: 'Grills are outdoor-only: well away from the home, deck railings, eaves and branches; a 3-foot kid-and-pet zone; never unattended; gas lid open before lighting; clean grease buildup (an uncleaned grill is the leading factor in grill fires). July is the peak grill-fire month; about half of grill injuries are thermal burns. Propane: yearly soapy-water leak check; if the flame goes out, turn everything off and wait 5 minutes before relighting.',
+    lastVerified: '2026-12-30',
+    steward: 'unassigned',
+    claim: 'Grills are outdoor-only: well away from the home, deck railings, eaves and branches; a 3-foot kid-and-pet zone; never unattended; gas lid open before lighting; clean grease buildup. July is the peak grill-fire month; about half of grill injuries are thermal burns. Propane: yearly soapy-water leak check; if the flame goes out, turn everything off and wait 5 minutes before relighting.',
+  },
+  'nfpa-grilling-fires-2026': {
+    org: 'NFPA — U.S. grilling fires peak during warmer months (news release, May 14, 2026)',
+    url: 'https://www.nfpa.org/about-nfpa/press-room/news-releases/2026/us-grilling-fires-peak-during-warmer-months',
+    fetched: '2026-12-30',
+    sourceClass: 'independent',
+    claim: '2020-2024: one-fifth (20 percent) of grilling fires were caused by grills that had not been cleaned, the leading contributing factor to ignition. Fire departments responded to an annual average of 12,141 home fires involving grills, hibachis or barbecues; July is the peak month, then June, May and August.',
   },
   'usfa-outdoor-fires': {
     org: 'US Fire Administration (FEMA) — Outdoor Fire Safety',
@@ -27,10 +36,10 @@ export const FIRE_SAFETY_SOURCES = {
     claim: 'Oil fryers: sturdy level surface at least 10 feet from the home, never under eaves; size the oil with a WATER test before frying; attach a thermometer (no thermostat means oil can overheat to ignition); food fully thawed — ice meets oil violently; 3-foot zone. NFPA goes further and discourages outdoor oil fryers outright.',
   },
   'nfpa-cooking-tips': {
-    org: 'NFPA — Cooking Safety (agency PDF)',
-    url: 'https://content.nfpa.org/-/media/project/storefront/catalog/files/safety-tip-sheets/cookingsafetytips.pdf',
-    fetched: '2026-07-28',
-    claim: 'Grease fire: slide a lid over the pan and turn off the burner — leave it covered until fully cool. Oven fire: heat off, door closed. Any doubt about fighting a small fire: get out, close the door behind you, call 911 from outside. Never water on a grease fire (state fire marshals state it verbatim).',
+    org: 'NFPA — Safety with cooking equipment',
+    url: 'https://www.nfpa.org/education-and-research/home-fire-safety/cooking',
+    fetched: '2026-12-30',
+    claim: 'Pan fire: slide a lid over the pan and turn off the burner; leave it covered until fully cool. "Never throw water on the fire." Oven fire: heat off, door closed. If the fire does not go out, or you are not comfortable sliding the lid on, get everyone out, close the door behind you, and call 911 from outside.',
   },
   'perc-cylinders': {
     org: 'Propane Education & Research Council — small-cylinder safety (PERC brochure)',

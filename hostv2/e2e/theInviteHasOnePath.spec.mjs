@@ -53,7 +53,7 @@ const heroOpensTheInvite = async (page) => {
   // longer repeats the step.
   await expect(page.locator('.hero h2.ask').first()).toHaveText(/^Send the invite\b/i);
   await expect(card).toBeVisible();
-  const cta = card.getByRole('button', { name: 'Open the invite' });
+  const cta = card.getByRole('button', { name: 'Send the invite' });
   await expect(cta).toBeVisible();
   await cta.click();
 };
@@ -118,10 +118,10 @@ const OLD_NUDGE = '[data-nudge-list]';
 for (const vp of [[390, 844], [1194, 834]]) {
   const at = `${vp[0]}`;
 
-  // ?shell=old: the hero card's own "Open the invite" is the old shell's board
+  // ?shell=old: the hero card's own "Send the invite" is the old shell's board
   // (the new shell, the default since #417, puts the step's action at the foot;
   // its counterpart is "the default shell · the owner's phone path" below).
-  test(`?shell=old · parts=new · the owner's phone path: the hero's "Open the invite", then choosing guests, is the kit · ${at}`, async ({ page }) => {
+  test(`?shell=old · parts=new · the owner's phone path: the hero's "Send the invite", then choosing guests, is the kit · ${at}`, async ({ page }) => {
     const sends = await boot(page, vp, LATE(), 'new', '&shell=old');
     await heroOpensTheInvite(page);
     const invite = page.locator('[data-guests-kit="invite"]');
@@ -249,13 +249,13 @@ for (const [vp, door] of [[[834, 1194], 'ribbon'], [[1194, 834], 'chip']]) {
 }
 
 // THE DEFAULT SHELL (#417): the owner's phone path on the shell everyone now
-// gets. The late step is the hero's ask, and its "Open the invite" is the
+// gets. The late step is the hero's ask, and its "Send the invite" is the
 // action at the foot of the screen. It opens the kit, never the old Guest list.
 for (const vp of [[390, 844], [1194, 834]]) {
-  test(`the default shell · the owner's phone path: "Open the invite", then choosing guests, is the kit · ${vp[0]}`, async ({ page }) => {
+  test(`the default shell · the owner's phone path: "Send the invite", then choosing guests, is the kit · ${vp[0]}`, async ({ page }) => {
     const sends = await boot(page, vp, LATE(), 'new');
     await expect(page.locator('h2').filter({ hasText: /^Send the invite\b/ }).first()).toBeVisible();
-    const cta = page.getByRole('button', { name: 'Open the invite', exact: true });
+    const cta = page.getByRole('button', { name: 'Send the invite', exact: true });
     await expect(cta).toBeVisible();
     await cta.click();
     const invite = page.locator('[data-guests-kit="invite"]');

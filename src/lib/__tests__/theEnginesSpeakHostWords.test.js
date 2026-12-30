@@ -41,7 +41,7 @@ const OWN = {
   ],
 };
 
-const EVENTS = [['Wanda sample', WANDA_GOLD_EVENT], ['own plan', OWN]];
+const EVENTS = [['Renna sample', WANDA_GOLD_EVENT], ['own plan', OWN]];
 // The day before, the event day, and two days after.
 const CLOCKS = ['2027-03-19T17:00:00', '2027-03-20T17:00:00', '2027-03-22T11:00:00'];
 

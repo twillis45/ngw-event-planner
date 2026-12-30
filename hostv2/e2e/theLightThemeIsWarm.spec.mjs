@@ -97,7 +97,7 @@ for (const [w, h] of [[390, 844], [834, 1194]]) {
     });
 
     // The day itself (#229's day-of hero on the board, "Run the day", and The
-    // Day's run-of-show) reads the same tokens; walk it on Wanda's date.
+    // Day's run-of-show) reads the same tokens; walk it on Renna's date.
     test('on the day: the board\'s day-of hero and The Day', async ({ page }) => {
       test.setTimeout(90_000);
       await page.clock.setFixedTime(new Date('2027-03-20T15:00:00'));

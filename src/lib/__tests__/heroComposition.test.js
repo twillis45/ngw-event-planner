@@ -136,7 +136,7 @@ describe('ruling B — the overdue scold is said once, not twice', () => {
     for (const rung of ['days === 0', 'conflict', 'coi']) {
       expect(block).toContain(rung);
     }
-    // A foundational blocker is NOT a rung that denies the panel (Wanda audit
+    // A foundational blocker is NOT a rung that denies the panel (Renna audit
     // P0-1, 11/22/2026): its ask and its picks are one blocker, so it keeps its
     // decision and renders its options. Denied, it dead-ended the hero.
     const rungs = block.slice(block.indexOf('const rungOwnsHero'), block.indexOf('const open ='));

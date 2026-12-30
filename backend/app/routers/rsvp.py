@@ -217,7 +217,7 @@ def _enforce(request: Request, code: str, *, per_code: bool):
 
 # ── THE TRIP BRIEF, NARROWED TO WHAT THE INVITE SHOWS (audit lane E, P0-1) ─────
 # These fields are lists or objects, and the whitelist above used to pass them
-# through whole. On the Wanda sample `lodging` is not the trip brief's hotel at
+# through whole. On the Renna sample `lodging` is not the trip brief's hotel at
 # all but the host's list of who stays where (a private house address, family
 # names, host notes), and the invite sent it to anyone with the link. Each one
 # is now cut to the keys InviteV2 renders; anything else the host keeps beside

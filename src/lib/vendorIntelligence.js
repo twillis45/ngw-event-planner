@@ -95,7 +95,7 @@ const RE_ONSITE   = /cater|venue|rental|furniture|staffing|lighting|\bav\b|produ
 const RE_VENUEREQ = /\bcoi\b|certificate of insurance|proof of insurance|insurance (is )?required|requires? (a )?(coi|insurance)/;
 
 // The host's recorded insurance status, in the gate's own words. `'n/a'` is a
-// host (and seed) spelling of "not required" (Wanda audit P0-10): read as an
+// host (and seed) spelling of "not required" (Renna audit P0-10): read as an
 // unknown explicit status, it fell through to "required" and raised "Insurance
 // still needed" beside "No paperwork needed".
 const coiStatusOf = (vendor) => {
