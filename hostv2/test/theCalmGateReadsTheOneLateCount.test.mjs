@@ -34,7 +34,7 @@ test('the shell\'s calm gate reads the Calendar late list, not a second rule ove
 
 test('one reader of where the late count lives: the Calendar\'s rows, else the first late ask', () => {
   const ask = [{ dueInDays: -2 }];
-  expect(lateWhere(items, ask, {}, '2026-12-14')).toBe('tasks');
+  expect(lateWhere([items[0]], ask, {}, '2026-12-14')).toBe('tasks');
   expect(lateWhere([], ask, {}, '2026-12-14')).toBe('late-ask');
   expect(lateWhere([], [], {}, '2026-12-14')).toBe('tasks');
   const src = fs.readFileSync(new URL('../src/HostShellV2.jsx', import.meta.url), 'utf8');

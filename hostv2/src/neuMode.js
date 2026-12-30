@@ -139,6 +139,12 @@ export function lateOpens(items, today) {
   if (late.some((i) => i.kind !== 'call' && i.kind !== 'task')) return 'late';
   return late.length > 0 && late.every((i) => i.kind === 'call') ? 'decisions' : 'tasks';
 }
+// WHERE THAT LATE COUNT LIVES, for the idle line and Today's session: the Calendar's late rows (lateOpens: 'late', 'decisions' or
+// 'tasks'); none there, so the count is the plan's late asks ('late-ask', the first of queueLateAsks); nothing late, 'tasks'.
+export function lateWhere(items, queue, event, today) {
+  if (lateItems(items, today).length) return lateOpens(items, today);
+  return queueLate(queue, event) ? 'late-ask' : 'tasks';
+}
 // The asks (decisions, bookings) the plan's order carries as late that the Calendar does not: the one place that counts them.
 export function queueLateAsks(queue, event) {
   return (Array.isArray(queue) ? queue : []).filter((a) => a && a.dueInDays != null && actionIsLate(a, event));

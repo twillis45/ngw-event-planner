@@ -584,7 +584,7 @@ import { questionsWaiting, questionsWaitingLine, photosWaitingLine } from '@app/
 // The host's word for the day's plan (owner: "Host doesn't use run of show language", 11/24/2026).
 import { SCHEDULE, THE_SCHEDULE, SCHEDULE_WORD } from '@app/lib/scheduleWords';
 import { randomId } from '@app/lib/eventIds';
-import { neuOn, planLights, keyWord, wxShort, lateItems, lateOpens, queueLate, queueLateAsks, lateCount, partsStanding, heldToday } from './neuMode.js';
+import { neuOn, planLights, keyWord, wxShort, lateItems, lateWhere, queueLate, queueLateAsks, lateCount, partsStanding, heldToday } from './neuMode.js';
 import { planDoorGroups, planGroups, planLegendEntries, planLegendFull, planLegendWords, PLAN_STATES, PLAN_NEXT_MARK, heroDoorId } from './planDoors.js';
 import { PASS_DOOR, SIDEBAR_DOORS } from './planDoorIds.js';
 import NeuShellRail from './NeuShellRail.jsx';
@@ -6908,8 +6908,8 @@ export default function HostShellV2() {
   const shellRibbon = tallRibbon || (shellOn ? planRibbon(phaseCues, askMode ? queue[0] : null) : null);
   // The late count and the lit ask, read once, for the one parts counter (neuMode.partsStanding) and the aside's "Nothing else is waiting".
   const partsLate = (() => { try { return lateCount(calendarItems(event).items, queue, event, localISO(getToday())); } catch { return 0; } })();
-  // Where that late count lives, from the same Calendar list (neuMode.lateOpens): the aside names it in its words, the tile opens it.
-  const partsLateTo = (() => { try { return lateOpens(calendarItems(event).items, localISO(getToday())); } catch { return 'tasks'; } })();
+  // Where that late count lives (neuMode.lateWhere): the aside names it in its words, the tile opens it.
+  const partsLateTo = (() => { try { return lateWhere(calendarItems(event).items, queue, event, localISO(getToday())); } catch { return 'tasks'; } })();
   const partsStands = shellRibbon ? partsStanding(shellRibbon, { late: partsLate, ask: askMode }) : null;
   // The part the hero question is about, as the ribbon marks it (NOW).
   const tallNowPart = (tallRibbon && (tallRibbon.parts.find((p) => p.now) || {}).id) || undefined;
@@ -13603,9 +13603,8 @@ export default function HostShellV2() {
       const items = calendarItems(event).items;
       // late: the rail's own count, else the late rows the plan's order lists (the same number the rail's today bead says)
       const late = lateCount(items, queue, event, today);
-      // lateTo: where `late` opens. The Calendar's late rows: neuMode.lateOpens ('late' the Late list, 'decisions' when all are calls, else
-      // 'tasks'). None there, so the count is the plan's late asks: 'late-ask', which openLate takes to the first one.
-      const lateTo = lateItems(items, today).length ? lateOpens(items, today) : queueLate(queue, event) ? 'late-ask' : 'tasks';
+      // lateTo: where `late` opens (the idle line's reader too); openLate takes 'late-ask' to the ask itself.
+      const lateTo = lateWhere(items, queue, event, today);
       return { n: items.filter((i) => heldToday(i, today) && i.kind !== 'event' && !i.done && !i.setAside).length, late, lateTo };
     } catch { return null; }
   };
@@ -13624,6 +13623,12 @@ export default function HostShellV2() {
   const thenList = () => (queue || []).slice(1).map((a) => (a && !a.route && actionRoute(event, a) ? { ...a, route: actionRoute(event, a) } : a))
     .filter((a) => a && a.level !== 'critical' && !!resolveRoute(actionRoute(event, a)) && !(!vf.isSet && asksForTheVenue(a)));
   const thenTitle = (a) => String(a.title || '').replace(/\s+—\s.*$/, '').replace(/\.+$/, '');
+  // The idle line over late rows: where they are, or, for the plan's late asks (no list holds them), the first one's name.
+  const lateLine = () => {
+    if (partsLateTo !== 'late-ask') return `${partsLate} late, in ${partsLateTo === 'decisions' ? 'Calls to make' : partsLateTo === 'late' ? 'your Calendar' : 'your checklist'}.`;
+    const name = thenTitle(queueLateAsks(queue, event)[0] || {});
+    return `${partsLate === 1 ? '1 late:' : `${partsLate} late. First:`} ${name}${/[?!]$/.test(name) ? '' : '.'}`;
+  };
   // ONE NUMBER (click audit 12/18/2026): every open call, the one "Resolve N decisions" and the Calls page say; a lone call is the card itself.
   const restOfCalls = () => {
     const q0 = (queue || [])[0];
@@ -14756,7 +14761,7 @@ export default function HostShellV2() {
                       })}
                     </div>
                   );
-                  return <p className="shell-pane-empty" data-shell-empty>{dayHero ? 'Nothing else on today’s schedule.' : (partsLate > 0 ? `${partsLate} late, in ${partsLateTo === 'decisions' ? 'Calls to make' : partsLateTo === 'late' ? 'your Calendar' : 'your checklist'}.` : 'Nothing else is waiting.')}</p>;
+                  return <p className="shell-pane-empty" data-shell-empty>{dayHero ? 'Nothing else on today’s schedule.' : (partsLate > 0 ? lateLine() : 'Nothing else is waiting.')}</p>;
                 })()}
               </>)}
               {/* Event switching lives in the app-bar switcher (events sheet) —
