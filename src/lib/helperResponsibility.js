@@ -37,6 +37,7 @@
 // guestHelperRoles(event, guestId) → responsibility[] for one guest's row
 
 import { playbookFoodPlan, playbookCapacity } from './playbooks';
+import { namedRows } from './whoBrings';
 import { matchGuestIndexByName } from './guestMerge';
 import { isHostName } from './hostNameFor';
 import { stepIsDone } from './taskEngine';
@@ -201,12 +202,12 @@ export function deriveHelperResponsibilities(event) {
   // lines (capacityOwned) read as handled — the supply already showed up.
   try {
     const cap = playbookCapacity(ev);
-    const capHelpers = (ev.capacityHelpers && typeof ev.capacityHelpers === 'object') ? ev.capacityHelpers : {};
+    const named = new Map(namedRows(ev, null, cap).map((r) => [r.id, r.by]));
     const owned = (ev.capacityOwned && typeof ev.capacityOwned === 'object') ? ev.capacityOwned : {};
     for (const it of (cap && Array.isArray(cap.items) ? cap.items : [])) {
-      if (!it || it.skipped || !isHelperName(capHelpers[it.key])) continue;
+      if (!it || it.skipped || !isHelperName(named.get(it.key))) continue;
       const status = statusFor(ev, it.key, owned[it.key] === true);
-      const who = resolveHelper(capHelpers[it.key], guests);
+      const who = resolveHelper(named.get(it.key), guests);
       responsibilities.push({
         helperName: who.name, guestId: who.guestId,
         itemType: 'supply', itemId: it.key, label: it.short || it.item,

@@ -18,6 +18,7 @@ import { guestTally, tallyLine, rosterPeople, listedPeople } from '../guestTally
 import { isHostName, hostIsHonoree } from '../hostNameFor';
 import { cookDecisionFor, cookTasksFor, cookRisksFor, cookLeverOf } from './cookLever';
 import { aOccasion } from '../occasionWords';
+import { namedRows, CATERING_LINE_ID } from '../whoBrings';
 import { sharedSafetyRisksFor, inWarmMonths } from './sharedSafety';
 import { emergencyWords } from '../knowledge/emergencyNumber';
 import { sharedCommonRisksFor, VENUE_RUNS_THE_ROOM } from './sharedCommon';
@@ -223,6 +224,19 @@ const DECISION_INJECTORS = [
 // capacity list. Both under-count rather than over-count on the edge cases, and
 // under-counting is the safe direction: it can only leave the "you're on your
 // own" copy standing, never assert help the host does not have.
+/** Named rows of the food list and What to bring, or null when there is no plan
+ *  to read (or we are already inside one). */
+let _countingRows = false;
+function namedOnPlan(ev) {
+  const named = (m) => m && typeof m === 'object' && Object.keys(m).length > 0;
+  if (_countingRows || !(named(ev.foodOwner) || named(ev.capacityHelpers) || (ev.foodAdd || []).length)) return null;
+  _countingRows = true;
+  try {
+    const plan = playbookFoodPlan(ev);
+    return plan ? namedRows(ev, plan, playbookCapacity(ev)) : null;
+  } catch { return null; } finally { _countingRows = false; }
+}
+
 // The host is never her own helper, by word or by name (isHostName, the one
 // reader helperResponsibility also uses — Renna audit P1-6).
 export function namedHelperCount(event) {
@@ -236,14 +250,21 @@ export function namedHelperCount(event) {
   const capSkip = (ev.capacitySkip && typeof ev.capacitySkip === 'object') ? ev.capacitySkip : {};
   const capHelpers = (ev.capacityHelpers && typeof ev.capacityHelpers === 'object') ? ev.capacityHelpers : {};
   const names = [];
-  // Who brings each dish is one record, `foodOwner` (playbook lines and
-  // host-added dishes alike); a not-yet-migrated foodAdd owner still counts.
+  // WHO BRINGS IT: ONLY ROWS STILL ON THE PLAN (12/30/2026). A name on the
+  // caterer line, or on a row a later answer removed, counted a helper nobody
+  // could see. Read through lib/whoBrings; the plan asks this count back (see
+  // above), so the inner pass reads the raw record.
   const foodOwner = foodOwnerMap(ev);
-  for (const id of Object.keys(foodOwner)) {
-    if (!foodSkip[id] && isNamedBringer(foodOwner[id]) && isNamedHelper(foodOwner[id])) names.push(foodOwner[id]);
-  }
-  for (const a of (Array.isArray(ev.foodAdd) ? ev.foodAdd : [])) {
-    if (a && a.name && !foodSkip[a.id] && !(a.id in foodOwner) && isNamedHelper(a.owner)) names.push(a.owner);
+  const onPlan = namedOnPlan(ev);
+  if (onPlan) {
+    for (const r of onPlan) if (isNamedHelper(r.by)) names.push(r.by);
+  } else {
+    for (const id of Object.keys(foodOwner)) {
+      if (!foodSkip[id] && id !== CATERING_LINE_ID && isNamedBringer(foodOwner[id]) && isNamedHelper(foodOwner[id])) names.push(foodOwner[id]);
+    }
+    for (const a of (Array.isArray(ev.foodAdd) ? ev.foodAdd : [])) {
+      if (a && a.name && !foodSkip[a.id] && !(a.id in foodOwner) && isNamedHelper(a.owner)) names.push(a.owner);
+    }
   }
   for (const t of (Array.isArray(ev.timeline) ? ev.timeline : [])) {
     if (t && t.task && !t.retired && isNamedHelper(t.owner)) names.push(t.owner);
@@ -251,8 +272,10 @@ export function namedHelperCount(event) {
   for (const r of (Array.isArray(ev.ros) ? ev.ros : [])) {
     if (r && r.segment && r.type !== 'vendor' && isNamedHelper(r.owner)) names.push(r.owner);
   }
-  for (const k of Object.keys(capHelpers)) {
-    if (!capSkip[k] && isNamedHelper(capHelpers[k])) names.push(capHelpers[k]);
+  if (!onPlan) {
+    for (const k of Object.keys(capHelpers)) {
+      if (!capSkip[k] && isNamedHelper(capHelpers[k])) names.push(capHelpers[k]);
+    }
   }
   for (const v of (Array.isArray(ev.vendors) ? ev.vendors : [])) {
     if (v && v.isInformal && isNamedHelper(v.name)) names.push(v.name);
@@ -7054,28 +7077,6 @@ export function playbookFoodPlan(event, opts = {}) {
     it.high = 0;
   }
 
-  // A NAME IS AN ASSIGNMENT, WHEREVER THE DISH STARTED (owner's iPad,
-  // 11/21/2026: "Items need place to assign helpers"). The playbook's rule
-  // above decides the DEFAULT; the host's own answer in `foodOwner` wins. A
-  // dish she names someone for is brought — listed, off what she buys — even
-  // when the default had it on her list. A host-added dish keeps the cost she
-  // typed (her number, not ours); a playbook line drops to $0 as above.
-  // `broughtBy` is the one name every surface prints: Bringing, Shop, Plan,
-  // the helpers panel, the guest rows, the day-before list.
-  for (const it of list) {
-    if (!it) continue;
-    const o = _ownerMap[it.id];
-    const named = typeof o === 'string' && isNamedBringer(o) ? o.trim() : '';
-    if (!it.broughtByCommunity && (named || (it.added && isNamedBringer(it.owner)))) {
-      const p = _purchaseById.get(it.id);
-      it.broughtByCommunity = true;
-      it.broughtByLabel = (p && p.bringerLabel) || 'Your friends';
-      it.friendBrings = true;
-      if (!it.added) { it.low = 0; it.high = 0; }
-    }
-    it.broughtBy = it.broughtByCommunity ? (named || (isNamedBringer(it.owner) ? String(it.owner).trim() : '')) : '';
-  }
-
   // Food-approach: caterer chosen → inject the per-guest catering line (the homemade food rows
   // were dropped by hostCooksIt above). Same row shape as a host-added dish, so it flows into the
   // food total, the Food group, and effectiveItems like any other line. pf = regional factor.
@@ -7089,7 +7090,7 @@ export function playbookFoodPlan(event, opts = {}) {
     const [cgLow, cgHigh] = _cateringRate || [0, 0];
     const _qName = _quote ? (vendorDisplayName(_quote.vendor) || String(_quote.vendor.name || 'Your caterer')) : '';
     list.unshift({
-      id: 'fa-catering', group: 'Food', short: _quote ? `Catering (the food) · ${_qName} ${_quote.booked ? 'booked' : 'quote'}` : 'Catering (the food)',
+      id: CATERING_LINE_ID, group: 'Food', short: _quote ? `Catering (the food) · ${_qName} ${_quote.booked ? 'booked' : 'quote'}` : 'Catering (the food)',
       item: _quote ? `Catering — ${_qName}${_quote.booked ? ', booked' : '’s quote'}` : 'Catering — the caterer provides the food', owner: '', qty: guests,
       // The price buys for the turnout; where that is past the planned number, the line says both ("21 guests (20 planned, 1 extra)").
       unit: shortUnit('guest', guests) + (_planned > 0 && guests > _planned ? ` (${_planned} planned, ${guests - _planned} extra)` : ''),
@@ -7106,8 +7107,8 @@ export function playbookFoodPlan(event, opts = {}) {
       // Was missing skipped/locked entirely (found in the 2026-07-11 food-plan
       // audit) — the caterer line couldn't be skipped OR have a real price
       // locked in, unlike every other row in this list.
-      skipped: !!skip['fa-catering'],
-      locked: ('fa-catering' in lockedMap) ? Math.max(0, roundCurrency(Number(lockedMap['fa-catering']) || 0)) : null,
+      skipped: !!skip[CATERING_LINE_ID],
+      locked: (CATERING_LINE_ID in lockedMap) ? Math.max(0, roundCurrency(Number(lockedMap[CATERING_LINE_ID]) || 0)) : null,
     });
   }
 
@@ -7207,6 +7208,28 @@ export function playbookFoodPlan(event, opts = {}) {
     });
   }
 
+  // A NAME IS AN ASSIGNMENT, WHEREVER THE DISH STARTED (owner's iPad,
+  // 11/21/2026: "Items need place to assign helpers"). The playbook's rule
+  // above decides the DEFAULT; the host's own answer in `foodOwner` wins. A
+  // dish she names someone for is brought — listed, off what she buys — even
+  // when the default had it on her list. A host-added dish keeps the cost she
+  // typed (her number, not ours); a playbook line drops to $0 as above.
+  // `broughtBy` is the one name every surface prints: Bringing, Shop, Plan,
+  // the helpers panel, the guest rows, the day-before list.
+  for (const it of list) {
+    if (!it || it.id === CATERING_LINE_ID) continue;
+    const o = _ownerMap[it.id];
+    const named = typeof o === 'string' && isNamedBringer(o) ? o.trim() : '';
+    if (!it.broughtByCommunity && (named || (it.added && isNamedBringer(it.owner)))) {
+      const p = _purchaseById.get(it.id);
+      it.broughtByCommunity = true;
+      it.broughtByLabel = (p && p.bringerLabel) || 'Your friends';
+      it.friendBrings = true;
+      if (!it.added) { it.low = 0; it.high = 0; }
+    }
+    it.broughtBy = it.broughtByCommunity ? (named || (isNamedBringer(it.owner) ? String(it.owner).trim() : '')) : '';
+  }
+
   // ── A PART OF A DISH GOES WITH ITS DISH (owner ruling, 11/23/2026) ────────
   // "Separate combined shopping lines into individual items": "Potatoes, butter
   // & cream (the mash)" became three lines, so each has its own store term and
@@ -7264,6 +7287,11 @@ export function playbookFoodPlan(event, opts = {}) {
       dish.priceNote = `Price covers the ${said} too`;
     }
   }
+
+  // A PRICE SHE TYPED DOES NOT STAY ON A ROW SOMEONE ELSE TOOK (12/30/2026):
+  // it was still counted, so naming them saved less than the row. Her record is
+  // untouched and counts again if she takes the row back.
+  for (const it of list) if (it && it.broughtByCommunity && !it.added) it.locked = null;
 
   // THE OTHER REPLIES (owner OK, 12/2/2026), placed after the brought and
   // priced-with marks are set so it can see them: gluten-free buns, a dessert when
@@ -7361,7 +7389,8 @@ export function playbookFoodPlan(event, opts = {}) {
 
   // Supplies — the 'Supplies' group of the list. Derived totals mirror the food
   // ones (eff() so a locked supply is a fixed cost; got tracks check-offs).
-  const supItems = list.filter((i) => i.group === 'Supplies' && !i.skipped);
+  // A supply someone else is bringing is not hers to buy or count (12/30/2026).
+  const supItems = list.filter((i) => i.group === 'Supplies' && !i.skipped && hostBuys(i));
   const supSum = (k) => supItems.reduce((s, i) => s + eff(i, k), 0);
   const supGot = (k) => supItems.filter((i) => got[i.id]).reduce((s, i) => s + eff(i, k), 0);
   const supplies = list.filter((i) => i.group === 'Supplies');

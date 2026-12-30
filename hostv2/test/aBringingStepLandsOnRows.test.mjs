@@ -7,12 +7,14 @@ import { it as test, expect } from 'vitest';
 const shell = readFileSync(new URL('../src/HostShellV2.jsx', import.meta.url), 'utf8');
 const target = readFileSync(new URL('../../src/lib/stepTarget.js', import.meta.url), 'utf8');
 
+// Owner, 12/30/2026: the hand-off list shows with or without a step, drinks included (the rows: lib/whoBrings).
 test('opened from a step, Bringing renders when only her own lines exist', () => {
   expect(shell).toContain("const fromStep = sheet.kind === 'bringing';");
-  expect(shell).toContain('if (!rows.length && !taken.length && !(fromStep && yours.length)) return null;');
+  expect(shell).toContain('const yours = handOffRows(event, foodPlan)');
+  expect(shell).toContain('if (!rows.length && !taken.length && !yours.length) return null;');
 });
-test('drinks can be handed off when a step sent her here, and the list opens', () => {
-  expect(shell).toContain("(fromStep || i.group !== 'Drinks')");
+test('drinks can be handed off, and a step opens the list', () => {
+  expect(shell).not.toContain("i.group !== 'Drinks'");
   expect(shell).toContain('(fromStep && !rows.length)');
 });
 test('the button says what it opens, not "each dish" for a drinks step', () => {

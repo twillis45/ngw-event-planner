@@ -36,6 +36,8 @@
 
 const clientDinner = {
   type: 'Client Dinner',
+  // A work event: nobody is asked to bring food or drinks (owner, 12/30/2026). Gear can still be.
+  noFoodHandOff: true,
   // The meatless main when any guest is vegan, declared free of every animal product.
   vegMainVegan: 'Roasted cauliflower steak with salsa verde & lentils',
   // What the time she types means (lib/eventAnchor, cause 5; owner ruling 11/23/2026):

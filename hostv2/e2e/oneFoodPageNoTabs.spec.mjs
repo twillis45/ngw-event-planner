@@ -109,12 +109,13 @@ test('all choices settled: "Your choices" shrinks to the two-line green "Choices
   await expect(sheet(page).locator('[data-food-section="choices"] .fstat-l', { hasText: 'Menu' })).toBeVisible();
 });
 
-test('no brought dishes, no Bringing section', async ({ page }) => {
+// Owner 12/30/2026: with nobody bringing anything the section is the one quiet hand-off door.
+test('no brought dishes, only the hand-off door', async ({ page }) => {
   // A birthday at home: nobody else carries a dish.
   await boot(page, seed('e2e-onepage-nobring', { type: 'Birthday Party', name: 'Sam turns 40', foodChoices: {}, snoozed: {} }));
   await openSpread(page);
   expect(await sheet(page).locator('[data-bringer-row]').count()).toBe(0);
-  expect(await sheet(page).locator('[data-food-section="bringing"]').count()).toBe(0);
+  await expect(sheet(page).locator('[data-food-section="bringing"] [data-yours-door]')).toBeVisible();
   await expect(sheet(page).locator('[data-food-section="list"]')).toBeVisible();
   expect(await sheet(page).locator('[role="tab"], .fmodes').count()).toBe(0);
 });

@@ -15,6 +15,7 @@
 // a name, `false` ("I'll make it myself"), or absent (the playbook default).
 // `foodSkip` stays its own fact: the dish is not being served.
 import { playbookFoodPlan, foodOwnerMap, isNamedBringer } from './playbooks';
+import { ownersPatch } from './whoBrings';
 
 /** The dishes someone else is carrying and that are being served. A part of a
  *  dish (`partOf`: the mash's butter) goes with its dish and is not asked for
@@ -59,7 +60,7 @@ export function migrateBringing(event) {
   const candidates = Object.keys(skip).filter((k) => skip[k] && !(k in owner));
   if (candidates.length) {
     let plan = null;
-    try { plan = playbookFoodPlan({ ...event, foodSkip: {}, foodOwner: owner }); } catch { plan = null; }
+    try { plan = playbookFoodPlan({ ...event, foodSkip: {}, ...ownersPatch(owner) }); } catch { plan = null; }
     const byDefault = new Set(((plan && plan.list) || [])
       .filter((i) => i && i.broughtByCommunity && !i.added).map((i) => i.id));
     const meantBrought = candidates.filter((k) => byDefault.has(k));
@@ -70,7 +71,7 @@ export function migrateBringing(event) {
     }
   }
 
-  if (Object.keys(owner).length !== Object.keys(owner0).length) patch.foodOwner = owner;
+  if (Object.keys(owner).length !== Object.keys(owner0).length) Object.assign(patch, ownersPatch(owner));
   return Object.keys(patch).length ? patch : null;
 }
 

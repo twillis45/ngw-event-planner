@@ -179,7 +179,10 @@ test('NO DEAD CHROME: an event with nothing to bring gets no BRINGING tab', asyn
   // ONE FOOD PAGE (11/24/2026): no tab control at all, no Bringing section for
   // the empty room, and the planning rows are on the page.
   expect(await page.locator('.fmode, [role="tab"]').count()).toBe(0);
-  expect(await page.locator('[data-food-section="bringing"]').count()).toBe(0);
+  // Owner 12/30/2026: the hand-off door shows even with nobody bringing anything;
+  // still no dish listed as brought or waiting on a name.
+  await expect(page.locator('[data-food-section="bringing"] [data-yours-door]')).toBeVisible();
+  expect(await page.locator('[data-food-section="bringing"] [data-bringer-row]').count()).toBe(0);
   await expect(page.locator('[data-food-section="choices"]')).toBeVisible();
 });
 

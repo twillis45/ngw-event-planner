@@ -253,6 +253,7 @@ import { budgetFor, budgetTotal } from '@app/lib/budgetFor';
 import { guestCountNotice, guestCountFor, lockedHeadcount, listOverTyped } from '@app/lib/guestCountFor';
 import { guestTally, rosterPeople, reachedPatch } from '@app/lib/guestTally';
 import { bringRowFor } from '@app/lib/bringRows';
+import { canBeNamed, handOffRows, nameFoodPatch, nameFoodsPatch, takeMyselfPatch, handBackPatch, notServingPatch, nameGearPatch } from '@app/lib/whoBrings';
 import { plusOneCount, plusOneLabel } from '@app/lib/plusOneCount';
 import { serviceStyle } from '@app/lib/serviceStyle';
 import { marketFor } from '@app/lib/marketFor';
@@ -9588,23 +9589,22 @@ export default function HostShellV2() {
   //   "Not serving it"       a skip, with false beside it so the load-time
   //                          migration never reads it as "a friend brings it"
   const bringerNamesExtra = (helperData.helpers || []).map((h) => h.name);
-  const bringerRow = (r) => {
+  // `at` is which copy of the row opened (the Bringing list, or the opened shop line).
+  const bringerRow = (r, at = 'bring') => {
     const dish = r.short || r.item;
     const saved = r.broughtBy || '';
-    const editing = bringerEdit && bringerEdit.id === r.id;
-    const owners = () => ({ ...foodOwnerMap(event) });
+    const editing = bringerEdit && bringerEdit.id === r.id && (bringerEdit.at || 'bring') === at;
     const commit = (val) => {
       const v = String((val !== undefined ? val : (bringerEdit && bringerEdit.value)) || '').trim();
       setBringerEdit(null);
       if (v === saved) return;
-      const next = owners();
-      if (v) next[r.id] = v; else delete next[r.id];
+      const patch = nameFoodPatch(event, r.id, v);
       // Cleared: is it still somebody else's (the playbook default), or hers again?
       const stillBrought = !v && (() => {
-        try { return !!((playbookFoodPlan({ ...event, foodOwner: next }).list || []).find((i) => i && i.id === r.id) || {}).broughtByCommunity; }
+        try { return !!((playbookFoodPlan({ ...event, ...patch }).list || []).find((i) => i && i.id === r.id) || {}).broughtByCommunity; }
         catch { return true; }
       })();
-      patchEvent({ foodOwner: next },
+      patchEvent(patch,
         v ? `${v} is bringing ${dish}.`
           : stillBrought ? `Cleared — nobody is named for ${dish} yet.` : `${dish} is back on your list.`);
     };
@@ -9633,7 +9633,7 @@ export default function HostShellV2() {
                 or "Someone not on the list…" for the church kitchen or a neighbor. */}
             <BringerPicker guests={event.guests} extra={bringerNamesExtra} id={'bringer-' + r.id} autoFocus
               value={bringerEdit.value}
-              onChange={(v) => setBringerEdit({ id: r.id, value: v })}
+              onChange={(v) => setBringerEdit({ id: r.id, value: v, at })}
               onCommit={(v) => commit(v)} onCancel={() => setBringerEdit(null)} />
           </div>
           {(pending && pending !== saved) || r.broughtByCommunity ? (
@@ -9646,7 +9646,7 @@ export default function HostShellV2() {
                 <button type="button" className="mini" onMouseDown={(e) => e.preventDefault()}
                   onClick={() => {
                     setBringerEdit(null);
-                    patchEvent({ foodOwner: { ...owners(), [r.id]: false } }, `You’re making ${dish} — it’s on your list.`);
+                    patchEvent(takeMyselfPatch(event, r.id), `You’re making ${dish} — it’s on your list.`);
                   }}>I’ll make it myself</button>
               ) : null}
             </div>
@@ -9657,7 +9657,7 @@ export default function HostShellV2() {
                 <button type="button" className="mini" onMouseDown={(e) => e.preventDefault()}
                   onClick={() => {
                     setBringerEdit(null);
-                    patchEvent({ foodOwner: { ...owners(), [r.id]: false }, foodSkip: { ...(event.foodSkip || {}), [r.id]: true } },
+                    patchEvent(notServingPatch(event, r.id),
                       `${dish} is off the menu.`);
                   }}>Not serving it</button>
               </div>
@@ -9669,7 +9669,7 @@ export default function HostShellV2() {
     }
     return (
       <button key={r.id} className="fstat" data-bringer-row={r.id} data-bringer-group={r.group}
-        onClick={() => setBringerEdit({ id: r.id, value: saved })}>
+        onClick={() => setBringerEdit({ id: r.id, value: saved, at })}>
         <span className="fstat-l">
           <span className="fstat-dish">{dish}</span>
           {dietText ? <span className="tag plan fstat-tag">{dietText}</span> : null}
@@ -10800,8 +10800,7 @@ export default function HostShellV2() {
     // panel at once. It used to ride on the line as `owner`, read by nothing
     // but the helper engine.
     const bringer = foodAddOwner.trim();
-    const ownerPatch = isNamedBringer(bringer)
-      ? { foodOwner: { ...foodOwnerMap(event), ...Object.fromEntries(added.map(a => [a.id, bringer])) } } : {};
+    const ownerPatch = isNamedBringer(bringer) ? nameFoodsPatch(event, added.map(a => a.id), bringer) : {};
     patchEvent({ foodAdd: [...(event.foodAdd || []), ...added], ...ownerPatch },
       (names.length === 1 ? names[0] + ' added to the plan.' : names.length + ' items added to the plan.')
       + (twins.length ? ' Your list already has “' + twins[0] + '”' + (twins.length > 1 ? ' and ' + (twins.length - 1) + ' more like these' : '') + ' — remove one if they’re the same.' : ''));
@@ -19856,7 +19855,7 @@ export default function HostShellV2() {
                               value={have || ''} placeholder="0" aria-label={'How many ' + (it.short || it.item) + ' you have'}
                               onChange={e => setHave(parseInt(e.target.value, 10) || 0)} />
                             <BringerPicker guests={event.guests} extra={bringerNamesExtra} value={helperName} label="Helper supplying this" placeholder="helper brings?" noneLabel="helper brings?"
-                              onChange={(n) => patchEvent({ capacityHelpers: { ...(event.capacityHelpers || {}), [it.key]: n } }, null)} />
+                              onChange={(n) => patchEvent(nameGearPatch(event, it.key, n), null)} />
                             {remaining > 0 && <span className="of">still need {remaining}{helperName ? ' — ask ' + helperName : ''}</span>}
                             {remaining === 0 && helperName && <span className="of" style={{ color: 'var(--ok)' }}>{helperName} has it covered</span>}
                           </div>
@@ -27076,10 +27075,10 @@ export default function HostShellV2() {
                   // shows her own lines to hand off, drinks included (the steps
                   // ask about drinks), open, so naming who brings one is one tap.
                   const fromStep = sheet.kind === 'bringing';
-                  const yours = (foodPlan.list || []).filter((i) => i && !i.broughtByCommunity && !i.skipped
-                    && !i.hostTakes && i.group !== 'Supplies' && (fromStep || i.group !== 'Drinks'))
+                  // Drinks, ice and supplies too, always shown (owner, 12/30/2026): the rule is lib/whoBrings.
+                  const yours = handOffRows(event, foodPlan)
                     .sort((a, b) => (fromStep ? (b.group === 'Drinks') - (a.group === 'Drinks') : 0));
-                  if (!rows.length && !taken.length && !(fromStep && yours.length)) return null;
+                  if (!rows.length && !taken.length && !yours.length) return null;
                   const enteredCost = rows.reduce((t, r) => t + (Number(r.low) || 0), 0);
                   const allNamed = bringingTally.total > 0 && bringingTally.named === bringingTally.total;
                   const folded = !reopened.isOpen('bring', allNamed) && allNamed
@@ -27103,7 +27102,7 @@ export default function HostShellV2() {
                                 const are = /\b(friends|neighbors|families|guests)\b/i.test(who) ? 'are' : 'is';
                                 const allOfIt = !(foodPlan.list || []).some((i) => i && !i.broughtByCommunity && !i.skipped && i.group === 'Food');
                                 return allOfIt ? `${who} ${are} carrying the food. You are buying the table around it.`
-                                  : `${who} ${are} bringing these dishes. You are buying the rest.`;
+                                  : `${who} ${are} bringing these${rows.every((r) => r.group === 'Food' || r.group === 'Dessert') ? ' dishes' : ''}. You are buying the rest.`;
                               })()}
                               {' '}{enteredCost > 0 ? `Nothing here costs you anything but the ${fmt(enteredCost)} you entered.` : 'Nothing here costs you anything.'}
                             </p>
@@ -27121,8 +27120,7 @@ export default function HostShellV2() {
                           <div className="fstat-list">
                             {taken.map((r) => (
                               <button key={r.id} className="fstat" onClick={() => {
-                                const next = { ...foodOwnerMap(event) }; delete next[r.id];
-                                patchEvent({ foodOwner: next }, `${r.short || r.item} is back with ${String(who).toLowerCase() === 'the community' ? 'the community' : 'your guests'} to bring.`);
+                                patchEvent(handBackPatch(event, r.id), `${r.short || r.item} is back with ${String(who).toLowerCase() === 'the community' ? 'the community' : 'your guests'} to bring.`);
                               }}>
                                 <span className="fstat-l">{r.short || r.item}</span>
                                 <RowValue status="open" style={{ whiteSpace: 'nowrap', flex: '0 0 auto' }}>Hand it back</RowValue>
@@ -28554,6 +28552,8 @@ export default function HostShellV2() {
                                   </form>
                                 );
                               })()}
+                              {canBeNamed(event, it) && !it.broughtByCommunity && !(event.foodGot || {})[it.id]
+                                ? <div className="fstat-list" data-ni-bring>{bringerRow(it, 'line')}</div> : null}
                               <div className="ni-rows">
                                 {/* The share sheet's "Search on Instacart · one search per item" runs on lines that are still
                                     to buy (not skipped, not bought, not brought by someone) with the same term and builder. */}
@@ -28826,8 +28826,10 @@ export default function HostShellV2() {
                         onKeyDown={e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); commitFoodAdd(); } }} />
                       <p className="of" style={{ margin: 'var(--sp-1) 0 0' }}>One item per line — press Return for the next one, or paste a list. Then tap Add.</p>
                       <div className="actions-row" style={{ marginTop: 'var(--sp-2)', flexWrap: 'wrap' }}>
+                        {canBeNamed(event, { group: 'Food' }) && (
                         <BringerPicker guests={event.guests} label="Who's bringing it (optional)" placeholder="Who's bringing it (optional)"
                           style={{ maxWidth: 260, flex: 1 }} value={foodAddOwner} onChange={setFoodAddOwner} />
+                        )}
                         <span data-food-add-cost-wrap style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-1)', border: '1px solid var(--line)', borderRadius: 'var(--r-md)', padding: '0 10px' }}>
                           <span className="of">$</span>
                           <input data-food-add-cost type="text" inputMode="decimal" autoComplete="off" placeholder="cost (optional)"

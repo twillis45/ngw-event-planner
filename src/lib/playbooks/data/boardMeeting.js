@@ -13,6 +13,8 @@
 
 const boardMeeting = {
   type: 'Board Meeting',
+  // A work event: nobody is asked to bring food or drinks (owner, 12/30/2026). Gear can still be.
+  noFoodHandOff: true,
   // What the time she types means (lib/eventAnchor, cause 5): when guests arrive.
   timeAnchor: { means: 'arrival' },
   solveFamily: 'board',
