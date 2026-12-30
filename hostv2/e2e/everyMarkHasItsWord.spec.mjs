@@ -41,7 +41,9 @@ for (const vp of [DESK, { name: 'IL', width: 1180, height: 820 }, { name: 'W', w
     const got = await page.evaluate(([src, words]) => {
       const shown = new Function('return ' + src)();
       return [...document.querySelectorAll('.srail .srail-g:has(.srail-prog) > .srail-row')].filter((r) => r.getClientRects().length && r.querySelector('.yp-st'))
-        .map((r) => { const w = r.querySelector('.yp-st'); return { k: r.textContent, bad: shown(w, '.srail-row') || (words.includes(w.textContent) ? null : 'not a status word') }; });
+        // the word is the mark's: amber (something left before the day, or needs you) says Needs you, the check says Done, the empty well Open
+        .map((r) => { const w = r.querySelector('.yp-st'); const want = r.hasAttribute('data-before-day') || w.classList.contains('is-now') ? words[1] : w.classList.contains('is-done') ? words[0] : words[2];
+          return { k: r.textContent, bad: shown(w, '.srail-row') || (w.textContent === want ? null : 'says ' + w.textContent + ', the mark is ' + want) }; });
     }, [shown.toString(), WORDS]);
     expect(got.length, 'sidebar tiles with a mark').toBeGreaterThan(5);
     expect(got.filter((x) => x.bad), 'sidebar tiles whose word is missing or cut').toEqual([]);
@@ -59,8 +61,12 @@ for (const vp of [{ width: 820, height: 1180 }, { width: 1194, height: 834 }, { 
       const l = b.querySelector('.neu-light'), w = b.querySelector('.neu-vpd-now'), sum = b.hasAttribute('data-neu-vp-sum');
       const mark = l ? ['is-late', 'is-now', 'is-open'].find((c) => l.classList.contains(c)) : b.querySelector('svg[data-glyph="tick"]') ? (sum ? 'sum' : 'is-done') : null;
       const word = w && w.getClientRects().length && w.scrollWidth <= w.clientWidth + 1 ? w.textContent : sum && / done/.test(b.textContent) ? 'done' : null;
-      return { mark, word };
+      // the time stays on one line: the column is as wide as its longest time
+      const at = b.querySelector('.neu-vpd-row-at'); let lines = 1;
+      if (at && at.firstChild && at.firstChild.nodeType === 3) { const range = document.createRange(); range.selectNodeContents(at.firstChild); lines = range.getClientRects().length; }
+      return { mark, word, lines };
     }));
+    expect(rows.filter((r) => r.lines > 1), 'times that wrap').toEqual([]);
     const WORD = { sum: 'done', 'is-done': 'Done', 'is-late': 'Late', 'is-now': 'On now', 'is-open': 'Open' };
     expect(rows.filter((r) => r.word !== WORD[r.mark]), 'rows whose word is not their mark\'s').toEqual([]);
     if (vp.width >= 1024) {
