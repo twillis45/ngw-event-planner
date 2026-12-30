@@ -231,6 +231,32 @@ test.describe('2 · a line taken back stays taken back', () => {
       expect(await paidOf(page, id)).toEqual([false, false, null]);
     });
   }
+  for (const how of ['the right swipe', 'the Uncheck key']) {
+    test(`Undo after ${how} puts the amount back in the box`, async ({ page }) => {
+      const { id, pane, box, body } = await typed(page);
+      await expect.poll(() => paidOf(page, id), 'the pause saved it').toEqual([true, true, 5]);
+      await pane.locator('.fo-name').click();
+      if (how === 'the right swipe') await drag(body, 160); else await pane.locator('[data-pane-act]').click();
+      await expect.poll(async () => got(page, id)).toBe(false);
+      await page.locator('.sheet .toast.on').getByRole('button', { name: 'Undo' }).click();
+      await expect.poll(() => paidOf(page, id)).toEqual([true, true, 5]);
+      await expect(box).toHaveValue('5');
+    });
+  }
+  test('Not bought on a ticked line drops an amount not yet saved', async ({ page }) => {
+    const list = await boot(page, IPAD);
+    const id = await secondId(list);
+    await openRow(list, id);
+    const pane = page.locator('.fopen.fo-pane');
+    await pane.locator('[data-pane-act]').click();   // ticked, not priced
+    await expect.poll(async () => got(page, id)).toBe(true);
+    const box = pane.locator('.fo-paid');
+    await box.click(); await box.fill('5');
+    await drag(pane.locator('.ni-amount').first(), 160);   // before the box's 600 ms save
+    await page.waitForTimeout(900);
+    expect(await paidOf(page, id)).toEqual([false, false, null]);
+    await expect(box).toHaveValue('');
+  });
   test('a left swipe before the save keeps what was typed as the Skip key does, and writes nothing later', async ({ page }) => {
     const { id, body } = await typed(page);
     await drag(body, -160);
