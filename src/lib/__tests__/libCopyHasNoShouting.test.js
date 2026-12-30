@@ -63,7 +63,8 @@ const count = (src) => {
 // appeared in costProvenance.js). Net 1087 measured, not 1088.
 // 1087 -> 1083 (12/24/2026): 'DELIVERY IS THE STEP CHANGE' (costProvenance.js:764) was lowercased so the STEP
 // acronym entry does not mask a real shout; the count is measured, never slack.
-const BASELINE = 1083;
+// 1083 -> 1070 (12/30/2026): the AI failure messages in aiProxy.js became one sentence, AI_DOWN; measured.
+const BASELINE = 1070;
 
 describe('the lib’s copy does not shout', () => {
   const perFile = files(LIB).map((f) => [path.relative(LIB, f), count(fs.readFileSync(f, 'utf8'))]).filter(([, n]) => n);

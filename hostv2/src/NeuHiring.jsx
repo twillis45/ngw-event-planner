@@ -12,7 +12,7 @@ import { clock12 } from '@app/lib/clock';
 import { vendorBalance, vendorBalanceAfterDeposit } from '@app/lib/vendorMoney';
 import HoldToConfirm from './HoldToConfirm.jsx';
 import NeuItemSheet from './NeuItemSheet.jsx';
-import { parseVendorReply, isAiProxyConfigured } from '@app/lib/aiProxy';
+import { parseVendorReply, isAiProxyConfigured, AI_DOWN } from '@app/lib/aiProxy';
 import { classifyReply } from '@app/lib/vendorReplyParse';
 import { contactHref } from './ContactLink.jsx';
 
@@ -265,7 +265,7 @@ export function NeuPasteReply({ v, a, onClose }) {
       setRows(classifyReply(data.fields, v, text).filter((r) => r.evidenceVerified));
     } catch (e) {
       const m = (e && e.message) || '';
-      setErr(/sign in/i.test(m) ? 'Sign in to have it read the message. Nothing was saved, and what you pasted is still here.' : (m || 'Could not read that message. Try again.'));
+      setErr(/sign in/i.test(m) ? 'Sign in to have it read the message. Nothing was saved, and what you pasted is still here.' : (m || AI_DOWN));
     } finally { setBusy(false); }
   };
   const confirm = () => {
