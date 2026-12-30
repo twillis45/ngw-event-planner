@@ -112,8 +112,6 @@ export function buildVendorBriefPayload(vendor, event, ros, profile) {
     arrivalTime: v.arrivalTime,
     // vendor-facing note ONLY — never v.notes (host-private bookkeeping)
     briefNote:   v.briefNote || '',
-    // Where to park, as she wrote it for the day (6.V4).
-    parkingNotes: e.parkingNotes || '',
     // event basics — what/when/where the vendor is showing up for
     eventId:   e.id,
     eventName: e.name,

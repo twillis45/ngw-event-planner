@@ -459,12 +459,7 @@ def test_confirm_tells_the_host_with_the_servers_ids(monkeypatch):
     assert calls == [("e1", "vendor", "v1")]
 
 
-# ── Batch 8 (6.V4, 6.V5, 6.V6): parking, a change after "confirmed", link off ──
-def test_brief_carries_parking():
-    out = vb_mod.build_vendor_brief_payload({"id": "v1"}, "e1", {"parkingNotes": "Back lot"})
-    assert out["parkingNotes"] == "Back lot"
-
-
+# ── Batch 8 (6.V5, 6.V6): a change after "confirmed", link off ──
 def test_a_change_after_their_answer_retires_it():
     from datetime import datetime, timezone
     at = datetime(2026, 5, 1, tzinfo=timezone.utc)

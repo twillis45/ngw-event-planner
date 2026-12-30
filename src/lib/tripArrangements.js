@@ -9,7 +9,7 @@ export const GROUND_KINDS = Object.freeze([
   { key: 'rental', label: 'Rental car' },
   { key: 'transfer', label: 'Shuttle or private transfer' },
   { key: 'train', label: 'Train or bus' },
-  { key: 'rideshare', label: 'Rideshare or taxi' },
+  { key: 'rideshare', label: 'Rideshare or taxi', noCompany: true },   // no one to name: where and when (5.T)
   { key: 'parking', label: 'Parking' },
 ]);
 export const groundKindLabel = (k) => (GROUND_KINDS.find((x) => x.key === k) || {}).label || 'Ride or rental';
@@ -20,8 +20,10 @@ export const groundBookings = (event) => {
 };
 
 let n = 0;
-export function addGround(event, { kind, name, confirmation = '', when = '', note = '' } = {}) {
-  if (!str(name)) return {};
+export const groundNeedsCompany = (kind) => !(GROUND_KINDS.find((x) => x.key === kind) || {}).noCompany;
+export function addGround(event, { kind, name: given, confirmation = '', when = '', note = '' } = {}) {
+  const name = str(given) || (groundNeedsCompany(kind) ? '' : groundKindLabel(kind));
+  if (!name) return {};
   const gt = (event && event.groundTransport) || {};
   const id = 'gr' + Date.now().toString(36) + (n++).toString(36);
   const k = GROUND_KINDS.some((x) => x.key === kind) ? kind : 'rental';

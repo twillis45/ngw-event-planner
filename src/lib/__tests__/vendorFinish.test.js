@@ -3,9 +3,11 @@ import { arrivalTimeOf, getsHeadCount } from '../vendorKinds';
 import { momentsFor, momentFor, vendorMessage, vendorDraft, MOMENTS, MOMENT_WORDS } from '../vendorMessages';
 import { withVendorChange, vendorChange, confirmationStale, toldPatch } from '../vendorChange';
 import { encodeReply, readReply } from '../vendorBriefConfirm';
-import { buildVendorBriefPayload } from '../vendorBrief';
 import { buildVendorDetailsMessage } from '../vendorDetailsMessage';
 import { getVendorChallengeSummary } from '../vendorIntelligence';
+import { addGround } from '../tripArrangements';
+import { venuePatchFromSite } from '../venueRead';
+import { contactOf } from '../contactOf';
 
 const ymd = (days) => { const d = new Date(Date.now() + days * 86400000); return d.toLocaleDateString('en-CA'); };
 const ev = (more = {}) => ({ name: 'Dana’s 50th', date: ymd(40), startTime: '18:00', venue: 'Oak Hall', venueCity: 'Denver', guestCount: 60, vendors: [], ...more });
@@ -93,14 +95,20 @@ describe('6.V1-V3: what a vendor can answer', () => {
   });
 });
 
-describe('6.V4: the page has the day’s parking', () => {
-  test('parking is carried', () => expect(buildVendorBriefPayload(who(), ev({ parkingNotes: 'Back lot' }), [], {}).parkingNotes).toBe('Back lot'));
-});
-
 describe('5.4: one vendor state', () => {
   test('agreed is not called unconfirmed or not expected', () => {
     const s = getVendorChallengeSummary(who({ status: 'Contracted' }), ev());
     expect(s.booking.note).toBe('Agreed, not locked in yet.');
     expect(s.documents.note).not.toBe('Contract not yet expected.');
+  });
+});
+
+describe('5.T and G6-C4', () => {
+  test('a rideshare booking needs no company', () => expect(addGround({}, { kind: 'rideshare', note: 'Curb B' }).groundTransport.providers[0].name).toBe('Rideshare or taxi'));
+  test('other rides still do', () => expect(addGround({}, { kind: 'rental' })).toEqual({}));
+  test('the venue website she pasted is saved and read back', () => {
+    const { patch } = venuePatchFromSite({}, { name: 'Oak Hall', sourceHost: 'oak.example.com' }, { website: 'oak.example.com/visit' });
+    expect(patch.venueWebsite).toBe('oak.example.com/visit');
+    expect(contactOf(patch, { kind: 'venue' }).website).toBe('oak.example.com/visit');
   });
 });

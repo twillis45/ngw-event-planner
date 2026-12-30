@@ -107,7 +107,7 @@ export function siteSummary(f) {
  * The venue the facts make, or null when they hold no name and no place. { patch, msg } for the caller's save.
  * `phone` is a number the host typed herself when the page gave none: it carries no site as its source.
  */
-export function venuePatchFromSite(event, f, { phone = '' } = {}) {
+export function venuePatchFromSite(event, f, { phone = '', website = '' } = {}) {
   const name = str(f.name);
   const pick = sitePick(f);
   if (!name && !pick.street && !pick.cityName && !str(f.addressText)) return null;
@@ -121,6 +121,7 @@ export function venuePatchFromSite(event, f, { phone = '' } = {}) {
     ...(fromPage || typed ? { venuePhone: fromPage || typed } : {}),
     ...(mail ? { venueEmail: mail } : {}),
     venueContactFrom: fromPage || mail ? str(f.sourceHost) : '',
+    ...(str(website) ? { venueWebsite: str(website) } : {}),   // the link she pasted (G6-C4)
   };
   return { patch: { ...patch, ...contact }, msg: `Venue on the plan, read from ${str(f.sourceHost) || 'the page'}.` };
 }

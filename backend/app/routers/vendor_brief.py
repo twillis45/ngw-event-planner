@@ -206,8 +206,6 @@ def build_vendor_brief_payload(vendor: dict, event_id: str, data: dict) -> dict:
         "arrivalTime": v.get("arrivalTime"),
         # vendor-facing note ONLY — never v["notes"] (host-private bookkeeping)
         "briefNote":   v.get("briefNote") or "",
-        # where to park, as the host wrote it for the day (batch 8, 6.V4)
-        "parkingNotes": data.get("parkingNotes") or "",
         # event basics — what/when/where the vendor is showing up for
         "eventId":   event_id,
         "eventName": data.get("name"),

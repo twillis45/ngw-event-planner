@@ -28,7 +28,8 @@ import { BRAND } from '@app/lib/brand';
 import { recruitHref } from '@app/lib/acquisition';
 import { invitePalette } from '@app/lib/inviteTone';
 import { fetchPublicVendorBrief, isVendorBriefApiConfigured, looksLikeBriefCode, submitVendorBriefConfirmation, vendorBriefIdempotencyKey } from '@app/lib/api/vendorBrief';
-import { buildConfirmationPayload } from '@app/lib/vendorBriefConfirm';
+import { buildConfirmationPayload, encodeReply } from '@app/lib/vendorBriefConfirm';
+import { vendorKind } from '@app/lib/vendorKinds';
 import { snapshotStillLive } from '@app/lib/vendorBriefSunset';
 import { briefShowsHeadcount, briefFeedsGuests, briefDietLine } from '@app/lib/vendorBrief';
 import { formatPhoneUS } from '@app/lib/contactFormat';
@@ -181,6 +182,7 @@ function BriefPage({ brief: b, briefCode }) {
               <p className="inv2-fine vb2-when" data-brief="when">{[days, starts].filter(Boolean).join(' · ')}</p>
             )}
             {where && <p className="inv2-fine vb2-tight" data-brief="where">{where}</p>}
+            {where && b.venueKind !== 'home' && <div className="vb2-links"><ContactLink kind="map" value={where} /></div>}
             <hr className="inv2-rule" />
 
             {b.contactName && <p className="inv2-fine">Hi {b.contactName},</p>}
@@ -239,7 +241,8 @@ function BriefPage({ brief: b, briefCode }) {
             </>)}
 
             {briefCode && (
-              <ConfirmBlock briefCode={briefCode} contactName={b.contactName || ''} priorState={b.confirmState || null} sender={sender} />
+              <ConfirmBlock briefCode={briefCode} contactName={b.contactName || ''} priorState={b.confirmState || null} sender={sender}
+                timeAsk={b.arrivalTime ? '' : ((vendorKind(b.category).time || {}).question || '')} changed={!!b.changedSinceAnswer} />
             )}
 
             <div className="actions-row vb2-tools">
@@ -270,22 +273,28 @@ function BriefPage({ brief: b, briefCode }) {
 // Confirm-back (Phase 2A — capture only). Submits to the server keyed by the
 // brief code; idempotent, so retries and changed answers update one row. It
 // never mutates the event, vendor status, or logs.
-function ConfirmBlock({ briefCode, contactName, priorState, sender }) {
+function ConfirmBlock({ briefCode, contactName, priorState, sender, timeAsk, changed }) {
   const [mode, setMode] = useState('idle');   // idle | choose | form | submitting | done | error
-  const [state, setState] = useState('confirmed');
+  const [state, setState] = useState('confirm');
   const [name, setName] = useState(contactName || '');
   const [phone, setPhone] = useState('');
   const [note, setNote] = useState('');
+  const [arrival, setArrival] = useState('');
   const [doneState, setDoneState] = useState(priorState);
   const to = sender || 'the host';
 
   const startForm = (s) => { setState(s); setMode('form'); };
+  const confirming = state === 'confirm';
+  // No time on the plan: she is asked for it before anything reads "confirmed" (6.V1).
+  const needsTime = confirming && !!timeAsk && !arrival;
+  const needsNote = state === 'question' && !note.trim();
   const submit = async () => {
     setMode('submitting');
     try {
+      const reply = encodeReply(state, { arrival: confirming ? arrival : '', note });
       await submitVendorBriefConfirmation(
         briefCode,
-        buildConfirmationPayload(vendorBriefIdempotencyKey(briefCode), state, { onSiteName: name, onSitePhone: phone, note }),
+        buildConfirmationPayload(vendorBriefIdempotencyKey(briefCode), reply.state, { onSiteName: name, onSitePhone: phone, note: reply.note }),
       );
       setDoneState(state);
       setMode('done');
@@ -295,10 +304,10 @@ function ConfirmBlock({ briefCode, contactName, priorState, sender }) {
   };
 
   if (mode === 'done' || (mode === 'idle' && doneState)) {
-    const confirmed = doneState === 'confirmed';
+    const confirmed = doneState === 'confirmed' || doneState === 'confirm';
     return (
       <div className="vb2-confirm" data-confirm={confirmed ? 'confirmed' : 'issue'} role="status">
-        <div className="inv2-val">{confirmed ? 'You’re confirmed — thanks.' : `Your note was sent to ${to}.`}</div>
+        <div className="inv2-val">{confirmed ? 'You’re confirmed — thanks.' : doneState === 'question' ? `Your question was sent to ${to}.` : doneState === 'cant' ? `Your answer was sent to ${to}.` : `Your note was sent to ${to}.`}</div>
         <button className="mini" onClick={() => setMode('choose')}>Update your response</button>
       </div>
     );
@@ -307,10 +316,13 @@ function ConfirmBlock({ briefCode, contactName, priorState, sender }) {
   if (mode === 'idle' || mode === 'choose') {
     return (
       <div className="vb2-confirm">
+        {changed && <p className="inv2-fine" data-brief="changed">This changed since you answered. Please check again.</p>}
         <div className="inv2-label">Confirm with {to}</div>
         <div className="actions-row vb2-choices">
-          <button className="cta" onClick={() => startForm('confirmed')}>All good — I'm confirmed</button>
-          <button className="mini" onClick={() => startForm('issue_reported')}>Something's off</button>
+          <button className="cta" onClick={() => startForm('confirm')}>All good — I'm confirmed</button>
+          <button className="mini" onClick={() => startForm('cant')}>I can’t make it</button>
+          <button className="mini" onClick={() => startForm('question')}>Ask a question</button>
+          <button className="mini" onClick={() => startForm('off')}>Something's off</button>
         </div>
       </div>
     );
@@ -318,17 +330,21 @@ function ConfirmBlock({ briefCode, contactName, priorState, sender }) {
 
   return (
     <div className="vb2-confirm">
-      <div className="inv2-label">{state === 'confirmed' ? 'Confirm your details' : `Tell ${to} what’s off`}</div>
+      <div className="inv2-label">{confirming ? 'Confirm your details' : state === 'question' ? `Ask ${to} a question` : state === 'cant' ? `Tell ${to} you can’t make it` : `Tell ${to} what’s off`}</div>
+      {confirming && timeAsk && (<>
+        <p className="inv2-fine">{timeAsk}</p>
+        <input className="field" type="time" aria-label="Your time" value={arrival} onChange={(e) => setArrival(e.target.value)} />
+      </>)}
       <input className="field" placeholder="On-site contact name" aria-label="On-site contact name" value={name} onChange={(e) => setName(e.target.value)} />
       <ContactInput kind="phone" label="On-site phone" className="field" placeholder="On-site phone" value={phone} onWrite={setPhone} problemClassName="inv2-fine contact-problem-guest" />
       <textarea className="field" rows={3} aria-label="Note"
-        placeholder={state === 'confirmed' ? `Anything ${to} should know (optional)` : 'What’s off?'}
+        placeholder={confirming ? `Anything ${to} should know (optional)` : state === 'question' ? 'Your question' : state === 'cant' ? 'What happened (optional)' : 'What’s off?'}
         value={note} onChange={(e) => setNote(e.target.value)} />
       {mode === 'error' && (
         <p className="grounding vb2-error" role="alert">That didn’t go through. Check your connection and try again.</p>
       )}
       <div className="actions-row">
-        <button className="cta" onClick={submit} disabled={mode === 'submitting'}>
+        <button className="cta" onClick={submit} disabled={mode === 'submitting' || needsTime || needsNote}>
           {mode === 'submitting' ? 'Sending…' : `Send to ${to}`}
         </button>
         <button className="mini" onClick={() => setMode(doneState ? 'done' : 'idle')}>Cancel</button>

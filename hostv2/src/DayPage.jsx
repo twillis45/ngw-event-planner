@@ -20,7 +20,7 @@ import { calendarItems, leadWords, stepItemId } from '@app/lib/planCalendar';
 import { stepOfAction } from '@app/lib/actionReason';
 import { localISO, getToday } from '@app/lib/dates';
 import { Glyph } from './glyphs';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, Fragment } from 'react';
 import ContactLink, { contactHref } from './ContactLink.jsx';
 import ContactActions from './ContactActions.jsx';
 import { vendorMessage } from '@app/lib/vendorMessages';
@@ -914,6 +914,7 @@ export default function DayPage(props) {
                       <p className="meta" style={{ display: 'flex', gap: 'var(--sp-2)', alignItems: 'center', flexWrap: 'wrap' }}>
                         {[savedTimeOf(v) ? timeWordOf(v) + ' ' + fmt12h(savedTimeOf(v)) : null, who && who !== v.name ? 'on-site: ' + who : null].filter(Boolean).join(' · ')}
                         <ContactLink kind="call" value={phone} name={who !== v.name ? who : undefined} />
+                        <ContactLink kind="text" value={phone} />
                       </p>
                     );
                   })()}
@@ -948,11 +949,13 @@ export default function DayPage(props) {
                   {cuesAfterNow.map((r, i) => {
                     const m = cueMins(r.time);
                     const behind = m !== null && m < nowMin;
+                    const cueVendor = (event.vendors || []).find(x => x && (x.id === r.vendorId || (r.vendorName && x.name === r.vendorName)));
                     return (
                       // Tappable: a behind-schedule host records finished-late work
                       // right on the row (same single-truth rosDone write) — the
                       // NOW card alone can't reach a cue whose time already passed.
-                      <button className={'then-row' + (behind ? ' is-behind' : i === 0 ? ' is-next' : '')} key={r.id || i}
+                      <Fragment key={r.id || i}>
+                      <button className={'then-row' + (behind ? ' is-behind' : i === 0 ? ' is-next' : '')}
                         style={{ width: '100%', textAlign: 'left', background: 'none', border: 'none', borderBottom: '1px solid var(--carbon-line)', color: 'inherit', font: 'inherit', cursor: 'pointer' }}
                         onClick={() => { if (r.id) patchEvent({ rosDone: { ...(event.rosDone || {}), [r.id]: true } }, 'Recorded: ' + String(r.segment || '').slice(0, 44) + '…'); }}>
                         <span className="dot" data-then-coming aria-hidden="true" />
@@ -960,10 +963,13 @@ export default function DayPage(props) {
                           {behind ? 'Behind · ' + fmt12h(r.time || '') : i === 0 ? 'Next · ' + fmt12h(r.time || '') : [STATUS.open.word, fmt12h(r.time)].filter(Boolean).join(' · ')}
                         </span>
                         <span>{r.segment}{r.vendorName ? ' — ' + r.vendorName : ''}{(() => {
-                          const v = (event.vendors || []).find(x => x && (x.id === r.vendorId || (r.vendorName && x.name === r.vendorName)));
+                          const v = cueVendor;
                           return savedTimeOf(v) ? <span style={{ color: 'var(--carbon-muted)' }}> · {timeWordOf(v)} {fmt12h(savedTimeOf(v))}</span> : null;
                         })()}</span>
                       </button>
+                      {/* Call and text beside the moment, never on its tap (G6-C5). */}
+                      {cueVendor && <ContactActions who={contactOf(event, { kind: 'vendor', id: cueVendor.id })} kinds={['call', 'text']} data-cue-contact />}
+                      </Fragment>
                     );
                   })}
 

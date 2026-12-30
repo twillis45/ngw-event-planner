@@ -25,7 +25,7 @@ export function contactOf(event, { kind, id } = {}) {
     const vf = venueFor(ev);
     if (!vf.isSet || vf.isHome) return null;   // at home there is no one to call
     // A number read from the venue's website is likely a desk phone: Call, not Text.
-    return { name: str(vf.name), phone: vf.phone, email: vf.email, website: '', address: str(vf.address ? vf.fullAddress : ''), textOk: !vf.contactFrom };
+    return { name: str(vf.name), phone: vf.phone, email: vf.email, website: str(ev.venueWebsite), address: str(vf.address ? vf.fullAddress : ''), textOk: !vf.contactFrom };
   }
   return null;
 }

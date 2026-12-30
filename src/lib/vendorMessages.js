@@ -151,6 +151,7 @@ function fits(moment, event, vendor) {
 /** The moments the picker offers for this vendor, in order. */
 export function momentsFor(event, vendor, profile) {
   const v = vendor || {};
+  if (NO_HIRING.has(vendorKind(v).key)) return [];   // rides, an order, a shop and paper keep their one note
   return MOMENTS.filter((m) => fits(m, event, v) && !!vendorDraft(event, v, profile, m));
 }
 
