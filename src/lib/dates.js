@@ -67,6 +67,12 @@ export const usShortDate = (iso, now) => {
   return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', ...(d.getFullYear() !== y ? { year: 'numeric' } : {}) });
 };
 
+/** A date a model wrote as 2027-01-15, alone or inside a sentence, as "January 15, 2027". Anything else is left as written. */
+export const isoDatesInWords = (text) => (typeof text !== 'string' ? text : text.replace(/(^|[^\d-])(\d{4})-(\d\d)-(\d\d)(?![\d-])/g, (hit, before, y, m, d) => {
+  const dt = new Date(+y, +m - 1, +d);
+  return dt.getMonth() === +m - 1 && dt.getDate() === +d ? before + dt.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) : hit;
+}));
+
 export const daysUntil = (d, now) => {
   if (!d) return null;
   const target = d instanceof Date ? getToday(d) : new Date(String(d).slice(0, 10) + 'T00:00:00');

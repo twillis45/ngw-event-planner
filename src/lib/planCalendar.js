@@ -126,6 +126,15 @@ export function markDetailsSent(event, nowIso) {
 // A vendor row's door: the vendor's own section, else the vendors page (a vendor saved with no id still has one).
 const vendorDoor = (v, section) => ({ tab: 'Vendors', ...(v.id ? { vendorId: v.id, vendorSection: section } : {}) });
 
+/** The next dated thing in words: "tomorrow", a weekday within the coming week, else the date itself ("November 30, 2027").
+ * A weekday alone read as this week for a step eleven months away (owner 12/30/2026). */
+export function nextDueWords(date, today) {
+  const d = daysUntil(date, new Date(today + 'T00:00:00'));
+  if (d === 1) return 'tomorrow';
+  const opts = d < 7 ? { weekday: 'long' } : { month: 'long', day: 'numeric', ...(date.slice(0, 4) === today.slice(0, 4) ? {} : { year: 'numeric' }) };
+  return new Date(date + 'T00:00:00').toLocaleDateString('en-US', opts);
+}
+
 /** The calendar item id of a checklist step, built here only. */
 export const stepItemId = (t) => 'task-' + (t.id || t.task);
 

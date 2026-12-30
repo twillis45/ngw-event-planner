@@ -62,7 +62,7 @@ import { METRO_MARKETS, METRO_TIER_LABEL, getMetroFactor, getRushFactor } from '
 import { whyOff, WhyOff } from './whyOff.jsx';
 import VenueSiteRow from './VenueSiteRow.jsx';
 import { trapTab } from './trapTab.js';
-import { parseVendorReply, isAiProxyConfigured, extractDocumentAI, callAiFeature } from '@app/lib/aiProxy';
+import { parseVendorReply, isAiProxyConfigured, extractDocumentAI, callAiFeature, AI_DOWN } from '@app/lib/aiProxy';
 import { buildReplyDiff, buildPatch, replyLogEntry } from '@app/lib/vendorReplyParse';
 import { positiveAttention } from '@app/lib/positiveAttention';
 import { isSolemnEvent } from '@app/lib/solemn';
@@ -173,7 +173,7 @@ import { engineStepFor, ENGINE_STEP_PARTS, goWithLabel, foodDoorKind, NOTHING_PR
 import { isContainerLabel, workWords } from '@app/lib/partPath';
 import { DAY_COMPLETE_COPY } from '@app/lib/dayOfCopy';
 import { identityStatement } from '@app/lib/eventIdentity';
-import { getToday, daysUntil, daysUntilEnd, eventDateStatus, rsvpDeadlineFor, taskTimeStatus, isDuringEvent, dayIndexOf, spanNights, spanEnd, targetMonthLabel, saturdaysOfMonth, localISO, usShortDate } from '@app/lib/dates';
+import { getToday, daysUntil, daysUntilEnd, eventDateStatus, rsvpDeadlineFor, taskTimeStatus, isDuringEvent, dayIndexOf, spanNights, spanEnd, targetMonthLabel, saturdaysOfMonth, localISO, usShortDate, isoDatesInWords } from '@app/lib/dates';
 import { dayOfHero, dayRunAfter } from '@app/lib/dayOfHero';
 import { dayState } from '@app/lib/dayState';
 import { todaysRos, editWithinRun, dayOfList, dayOfTickEdit, addMomentEdit, vendorArrivalEdit } from '@app/lib/dayOfEdits';
@@ -641,7 +641,7 @@ function VendorReplyParserV2({ vendor, event, writeVendor, signedIn, onSignIn })
       // A 401 from the AI service (#139): say it in the button's own words and
       // lead to sign-in; the pasted text stays (owner call A's rule, 11/16).
       const m = (e && e.message) || '';
-      setErr(/sign in/i.test(m) ? 'signed-out' : (m || 'Could not read that message — try again.'));
+      setErr(/sign in/i.test(m) ? 'signed-out' : (m || AI_DOWN));
     }
     finally { setBusy(false); }
   };
@@ -29996,7 +29996,7 @@ export default function HostShellV2() {
                                           const out = await extractDocumentAI({ documentUrl: link.url, vendorName: v.name, eventName: event.name });
                                           setContractExtracted(m => ({ ...m, [v.id]: out.extracted }));
                                         } catch (e) {
-                                          setContractExtractErr(m => ({ ...m, [v.id]: (e && e.message) || 'Analysis failed — try again.' }));
+                                          setContractExtractErr(m => ({ ...m, [v.id]: (e && e.message) || AI_DOWN }));
                                         } finally {
                                           setContractExtracting(m => ({ ...m, [v.id]: false }));
                                         }
@@ -30048,7 +30048,7 @@ export default function HostShellV2() {
                             return (
                               <div className="vd-extract" data-contract-extract style={{ border: '1px solid var(--line-soft)', borderRadius: 'var(--r-md)', padding: 'var(--sp-3)', margin: 'var(--sp-1) 0' }}>
                                 <div className="vd-extract-head" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--sp-2)' }}>
-                                  <span className="v-meta vd-extract-flag">AI-extracted — verify against the original</span>
+                                  <span className="v-meta vd-extract-flag">Read by AI. Check it against your contract.</span>
                                   <button className="vd-link" onClick={() => setContractExtracted(m => ({ ...m, [v.id]: null }))}>Dismiss</button>
                                 </div>
                                 {Array.isArray(ex.action_items) && ex.action_items.length > 0 && (
@@ -30056,7 +30056,7 @@ export default function HostShellV2() {
                                     <div className="v-meta vd-extract-label" style={{ fontWeight: 650 }}>Action items</div>
                                     {ex.action_items.map((a, ai) => (
                                       <div key={ai} className="v-meta vd-extract-row" data-priority={a.priority === 'high' ? 'high' : undefined} style={{ color: a.priority === 'high' ? 'var(--danger)' : 'var(--ink-soft)' }}>
-                                        {a.task}{a.due_date ? ` — ${a.due_date}` : ''}
+                                        {isoDatesInWords(a.task)}{a.due_date ? ` — ${isoDatesInWords(a.due_date)}` : ''}
                                       </div>
                                     ))}
                                   </div>
@@ -30065,15 +30065,12 @@ export default function HostShellV2() {
                                   <div className="vd-extract-sec" style={{ marginBottom: 'var(--sp-2)' }}>
                                     <div className="v-meta vd-extract-label" style={{ fontWeight: 650 }}>Key dates</div>
                                     {ex.key_dates.map((d, di) => (
-                                      <div key={di} className="v-meta vd-extract-row">{d.label}: {d.date}</div>
+                                      <div key={di} className="v-meta vd-extract-row">{isoDatesInWords(d.label)}: {isoDatesInWords(d.date)}</div>
                                     ))}
                                   </div>
                                 )}
                                 {ex.cancellation_policy && (
-                                  <p className="v-meta vd-extract-row" style={{ margin: '0 0 var(--sp-2)' }}>{ex.cancellation_policy}</p>
-                                )}
-                                {ex.disclaimer && (
-                                  <p className="v-meta vd-extract-note" style={{ margin: 0, fontStyle: 'normal' }}>{ex.disclaimer}</p>
+                                  <p className="v-meta vd-extract-row" style={{ margin: '0 0 var(--sp-2)' }}>{isoDatesInWords(ex.cancellation_policy)}</p>
                                 )}
                               </div>
                             );
