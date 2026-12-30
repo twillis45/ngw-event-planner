@@ -1,6 +1,7 @@
 // REVIEW-create.md (12/30/2026): the close variants that broke, in both directions.
 import { parseSmartEventText, unusedClauses } from '../smartParseEvent';
 import { heardNotUsedFor } from '../heardClauses';
+import { eventFromSentence } from '../eventFromSentence';
 import { ageBandPickFor } from '../heardFacts';
 import { lossIn } from '../griefWords.mjs';
 
@@ -51,10 +52,13 @@ describe('2 · only guests paying their share are asked about', () => {
     ['Party for 30, $3,000 for the band and food', 3000],
     ['Party for 30, $1,500 for venue and food', 1500],
   ])('a total: %s', (s, budget) => expect(read(s).budget).toBe(budget));
-  it('an unanswered share is still listed on the plan', () => {
-    const createdFromText = 'Reunion for 60, everyone pays $40';
-    expect(heardNotUsedFor({ createdFromText }).join(' ')).toContain('$40');
-    expect(heardNotUsedFor({ createdFromText, budget: 2400 }).join(' ')).not.toContain('$40');
+  it('an unanswered share is still listed on the plan she built', () => {
+    const made = (budget) => {
+      const text = 'Reunion for 60, everyone pays $40';
+      return eventFromSentence({ text, parsed: read(text), said: { fBudget: budget }, id: 'e', rsvpCode: 'r', now });
+    };
+    expect(heardNotUsedFor(made(null)).join(' ')).toContain('$40');
+    expect(heardNotUsedFor(made(2400)).join(' ')).not.toContain('$40');
   });
 });
 
@@ -129,4 +133,42 @@ describe('should fix', () => {
     expect(p.venue).toBe('');
     expect(p.honoree || '').toBe('');
   });
+});
+
+// Round 2.
+describe('a parent planning the wedding keeps the wedding', () => {
+  const day = (s) => read(s).date;
+  it.each([
+    ['My daughter’s wedding June 12 for 150, brunch Sunday', 150],
+    ['My daughter’s wedding is June 12, 150 guests, rehearsal dinner June 11', 150],
+    ['Our daughter’s wedding June 12, 150 guests, welcome dinner Friday', 150],
+    ['Planning a wedding June 12 for 100, hosting a brunch the day after', 100],
+    ['We’re planning the rehearsal dinner and wedding June 12 for 100', 100],
+  ])('%s', (s, guests) => expect([read(s).type, read(s).guests, day(s)]).toEqual(['Wedding', guests, '2027-06-12']));
+  it('the only day she gave stays with the dinner for another’s wedding', () => {
+    const s = 'Rehearsal dinner for Sam’s wedding Saturday, 20 people';
+    expect([read(s).type, day(s)]).toEqual(['Dinner Party', day('Rehearsal dinner Saturday, 20 people')]);
+  });
+});
+
+describe('a side event’s count is not the wedding’s', () => {
+  it.each([
+    'Our wedding June 12, rehearsal dinner for 20',
+    'Our wedding June 12, brunch the next day for 30',
+    'Our wedding June 12, welcome party for 60 guests June 11',
+  ])('%s', (s) => expect([read(s).type, read(s).guests]).toEqual(['Wedding', null]));
+});
+
+describe('the smaller misses', () => {
+  it.each(['Party this weekend at a hotel in Atlanta for 40', 'Party next weekend at a hotel in Atlanta for 40'])('a date, not a stay: %s', (s) => expect(read(s).overnight).toBe(null));
+  it.each(['A block at the Hilton hotel, wedding in Atlanta', 'Weekend in Miami at a nice hotel for 8'])('a stay: %s', (s) => expect(read(s).overnight).toBe(true));
+  it.each([
+    'RSVP to Dana Smith by June 1, party June 12',
+    'RSVP by midnight June 1, party June 12',
+    'Need your answer by June 1, party June 12',
+    'RSVP to party June 12',
+  ])('%s', (s) => expect(read(s).date).toBe('2027-06-12'));
+  it('"and" joins two relatives as "&" does', () => expect(read('Dinner at Uncle Ray and Aunt Jo’s').honoree || '').toBe(''));
+  it('St is never a person', () => expect(read('Birthday for St. John’s daughter').honoree || '').not.toMatch(/^St\b/));
+  it('money for "this" is not a share', () => expect(read('People are paying $5,000 for this, wedding for 100').moneyAsk).toBe(null));
 });

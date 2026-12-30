@@ -78,11 +78,14 @@ export default function CreatePage({ c }) {
 
   // Only a count she gave makes a total (REVIEW-create #2). "Each" is kept for the figure she answered it about,
   // and the total follows her count, including one she adds or changes afterward.
-  const [eachOn, setEachOn] = useState(null);
-  const shareEach = !!parsed.moneyAsk && eachOn === parsed.moneyAsk.amount;
+  const [answered, setAnswered] = useState(null);   // { amount, each }: the figure she answered about, and how
+  const asked = parsed.moneyAsk ? parsed.moneyAsk.amount : null;
+  const shareEach = !!answered && answered.each && answered.amount === asked;
+  // A changed figure is a new question: what the old answer set is cleared.
+  useEffect(() => { if (answered && answered.amount !== asked) { setAnswered(null); setFBudget(null); } }, [answered, asked, setFBudget]);
   const herCount = fGuests ?? parsed.guests ?? null;
-  const eachAmount = shareEach ? parsed.moneyAsk.amount : null;
-  useEffect(() => { if (eachAmount && herCount) setFBudget(eachAmount * herCount); }, [eachAmount, herCount, setFBudget]);
+  const eachTotal = shareEach && herCount ? asked * herCount : null;
+  useEffect(() => { if (eachTotal) setFBudget(eachTotal); }, [eachTotal, fBudget, setFBudget]);
   const share = !empty && effType && fBudget == null && !shareEach ? moneyQuestion(parsed.moneyAsk, herCount) : null;
 
   const rows = empty ? [] : heardRows({
@@ -232,12 +235,12 @@ export default function CreatePage({ c }) {
               amount={optsC.length === 3 ? fmtC(n) : null}
               selected={effBudget === n}
               pick={optsC.length === 3 && idx === 1}
-              onClick={() => { setOwnBudget(null); setEachOn(null); setFBudget(n); setCreateEdit(null); }}
+              onClick={() => { setOwnBudget(null); setAnswered(null); setFBudget(n); setCreateEdit(null); }}
               ariaLabel={(optsC.length === 3 ? LABELS_C[idx] + ' ' : '') + fmtC(n)} />
           ))}
           <input className="field" type="text" inputMode="decimal" autoComplete="off" placeholder="Your own number"
             value={ownBudget ?? fBudget ?? (parsed.budget ?? '')}
-            onChange={e => { const v = e.target.value; const n = typedMoney(v); setOwnBudget(v); setEachOn(null); setFBudget(n === '' || n === null ? null : Math.round(n)); }}
+            onChange={e => { const v = e.target.value; const n = typedMoney(v); setOwnBudget(v); setAnswered(null); setFBudget(n === '' || n === null ? null : Math.round(n)); }}
             aria-label="Total budget" />
           {ownBudget != null && typedMoney(ownBudget) === null ? <p className="grounding create-flush" role="alert">{MONEY_HINT}</p> : null}
           {estC && (
@@ -436,7 +439,7 @@ export default function CreatePage({ c }) {
             <h2 className="create-h">{share.heading}</h2>
             <div className="chips hc-row">
               {share.answers.map(a => (
-                <button key={a.label} type="button" className="chip" onClick={() => (a.each ? setEachOn(parsed.moneyAsk.amount) : setFBudget(a.budget))}>{a.label}</button>
+                <button key={a.label} type="button" className="chip" onClick={() => { setAnswered({ amount: asked, each: !!a.each }); if (!a.each) setFBudget(a.budget); }}>{a.label}</button>
               ))}
             </div>
           </div>

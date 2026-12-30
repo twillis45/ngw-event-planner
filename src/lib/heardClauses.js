@@ -207,7 +207,7 @@ export function heardNotUsedFor(event) {
   const out = clausesNotUsed(text);
   // A SHARE SHE NEVER ANSWERED IS STILL OWED (REVIEW-create): no budget was saved, so the figure is listed.
   let ask = null;
-  try { ask = event.budget ? null : parseSmartEventText(text).moneyAsk; } catch { ask = null; }
+  try { ask = event.totalBudget ? null : parseSmartEventText(text).moneyAsk; } catch { ask = null; }
   if (ask) {
     const said = text.split(/[;.]|,(?!\d{3}(?!\d))/).map((c) => c.trim())
       .find((c) => (c.match(/\$\s*[\d,]+/g) || []).some((m) => Number(m.replace(/\D/g, '')) === ask.amount));
