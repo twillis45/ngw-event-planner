@@ -74,8 +74,6 @@ const totalAndPlate = (page) => page.locator('[data-shop-bar]').evaluate((bar) =
 });
 const firstRow = (page) => page.locator('.frow.food-row:not(.skipped) .f-body').first();
 
-test.describe.configure({ timeout: 120_000 });
-
 for (const size of UPRIGHT) {
   const at = size.join('x');
   test(`a card of words keeps them off its edge, ${at}`, async ({ page }) => { await boot(page, size); await cardsKeepTheirWords(page); });

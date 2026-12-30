@@ -1739,6 +1739,7 @@ button.later-row .chev{ position:static; color:var(--faint); flex-shrink:0; marg
   content:''; position:absolute; inset:0; border-radius:inherit; pointer-events:none;
   background:linear-gradient(180deg, rgba(255,255,255,.05) 0%, rgba(255,255,255,0) 40%);
 }
+:root{ --toast-max:400px; }   /* the toast’s widest; read here and by neu-desk-plates.css */
 /* Bottom scrim (2026-07-17): content FADES beneath the floating nav instead of
    being sliced by it — no half-visible numerals under glass, at any scroll
    position. Sits behind the dock, never intercepts taps. */
@@ -1776,7 +1777,7 @@ button.later-row .chev{ position:static; color:var(--faint); flex-shrink:0; marg
   background:color-mix(in srgb, var(--steel) 30%, var(--card)); color:var(--ink);
   border:1px solid var(--steel-soft);
   font-size:var(--t-toast); font-weight:550;
-  padding:var(--sp-3) var(--sp-4) var(--sp-3) var(--sp-4); border-radius:var(--r-lg); width:max-content; --toast-max:400px; max-width:min(88vw,var(--toast-max)); text-align:left; line-height:1.45;
+  padding:var(--sp-3) var(--sp-4) var(--sp-3) var(--sp-4); border-radius:var(--r-lg); width:max-content; max-width:min(88vw,var(--toast-max)); text-align:left; line-height:1.45;
   /* A — LIT EDGE (owner pick, 11/16/2026): the steel glow the green "ok" toast
      already wears, so every note reads as lit rather than as one more card. */
   box-shadow:0 8px 32px var(--shadow-55), 0 0 0 1px color-mix(in srgb, var(--steel-soft) 40%, transparent),
