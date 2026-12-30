@@ -10,6 +10,7 @@
 // Every step is a module-level component (not one made inside a render): an input's focus must survive the page
 // re-rendering on a save (#417, the gift amount that was never stored).
 import { Fragment, useEffect, useRef, useState } from 'react';
+import { isSolemnEvent } from '@app/lib/solemn';
 import { Glyph } from './glyphs';
 import AfterGuestLines from './AfterGuestLines.jsx';
 import { NeuVenueKick } from './NeuVenuePage.jsx';
@@ -325,7 +326,7 @@ function RecapStep({ event, profile, isPast, patchEvent, recapDraft, setRecapDra
   const any = !!(note || clean);
   return (
     <Hero title="Say thank you to everyone."
-      sub={live && !dirty ? 'This is on your invite link now.' : (isPast ? 'Drafted for you; change anything. ' : 'On your invite link, guests see it once the party’s over. ') + 'One tap puts it on your invite link, and Undo takes it back.'}>
+      sub={live && !dirty ? 'This is on your invite link now.' : (isPast ? 'Drafted for you; change anything. ' : isSolemnEvent(event) ? 'On your invite link, guests see it afterward. ' : 'On your invite link, guests see it once the party’s over. ') + 'One tap puts it on your invite link, and Undo takes it back.'}>
       <label className="neu-af-label" htmlFor="v2-recap-note">A note to everyone</label>
       <textarea id="v2-recap-note" className="neu-af-field" placeholder="For example: “What a day. Thank you all for coming.”" value={recapDraft} onChange={(e) => setRecapDraft(e.target.value)} />
       <label className="neu-af-label" htmlFor="v2-recap-album">Photo album link</label>

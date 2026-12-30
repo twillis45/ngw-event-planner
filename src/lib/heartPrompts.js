@@ -24,11 +24,13 @@
 // the county to read") — and on Wanda's Army retirement that sat in the field
 // beside her own "30 years in the Army". Each example now names what to write,
 // in the register of the event, and asserts nothing about anyone.
+import { griefIn } from './griefWords.mjs';
+
 const SETS = [
   {
     id: 'memorial',
     // Repast / memorial / funeral. Solemn register: no "celebrate", no "loud".
-    match: /repast|memorial|funeral|celebration of life|wake|shiva|homegoing/i,
+    match: { test: (t) => !!griefIn(t) },
     honoree: 'Their name',
     honoree_story: 'What people will say about them, in a line',
     meaning_why: 'What the family needs from this day',

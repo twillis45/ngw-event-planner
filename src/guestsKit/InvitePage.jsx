@@ -21,6 +21,7 @@
 // The words sent are always what Message shows: her own edit while it stands,
 // else the saved voice's words, else As written from the facts.
 import { useMemo, useState } from 'react';
+import { shareWords } from '@app/lib/shareWords';
 import { inviteGaps } from '@app/lib/inviteGaps';
 import { draftInvite } from '@app/lib/doItForMe';
 import { LINK_PLACEHOLDER, savedInviteDraft, sentSummary } from '@app/lib/inviteMessageDraft';
@@ -89,7 +90,7 @@ export default function InvitePage({ ev, save, nav, status, onDesign, onMessage,
   const [sheet, setSheet] = useState(() => (openSheet === 'sent' ? (ev.invitesSentMessage ? 'sent' : null) : openSheet === 'words' || openSheet === 'copy' ? openSheet : null));
   const profile = useMemo(readProfile, []);
   const words = useMemo(() => inviteWords(ev, profile), [ev, profile]);
-  const subject = useMemo(() => { try { return draftInvite(ev, profile, { voice: words.voice }).subject || 'You’re invited'; } catch { return 'You’re invited'; } }, [ev, profile, words.voice]);
+  const subject = useMemo(() => { try { return draftInvite(ev, profile, { voice: words.voice }).subject || shareWords(ev).title; } catch { return shareWords(ev).title; } }, [ev, profile, words.voice]);
   const wentOut = sentSummary(ev);
 
   // Each missing fact's own fix, in its row. The first is lit; the rest are outlined.

@@ -10,14 +10,11 @@
 // Extracted so BOTH invite surfaces (the production app's RSVPFormView and the
 // V2 prototype's InviteV2) read one tone truth. The one App-specific piece —
 // the EVT_IDENT quiet-mark check — is injectable via opts.isQuiet(event); the
-// built-in default recognises the somber types by name.
+// built-in default is the one mourning flag (lib/solemn).
 
 import { TITLE_GROUND } from './inviteTitleGround.js';
 import { occasionHit } from './inviteOccasions';
-
-const SOMBER_DEFAULT = (event) =>
-  /memorial|remembrance|funeral|repast|celebration of life/i
-    .test(String((event && event.type) || '') + ' ' + String((event && event.name) || ''));
+import { isSolemnEvent } from './solemn';
 
 const FORMAL = /gala|client dinner|award|cocktail|board meeting|conference|product launch|networking|fundraiser|corporate/;
 
@@ -35,7 +32,7 @@ export const inviteTone = (event, opts = {}) => {
   }
   if (st.kind === 'paper') return isDarkHex(PAPER_BY_KEY[st.key].paper) ? 'dark' : 'light';
   if (st.kind === 'palette') { const pal = invitePaletteFor(event, opts); return pal && pal.dark ? 'dark' : 'light'; }
-  const isQuiet = opts.isQuiet || SOMBER_DEFAULT;
+  const isQuiet = opts.isQuiet || isSolemnEvent;
   if (isQuiet(event)) return 'muted';
   // CREAM BY DEFAULT, DARK ONLY FOR FORMAL (owner ruling, 11/19/2026). The hour
   // used to darken an invite too, so a 7 PM dinner at home went out on the
@@ -585,7 +582,7 @@ export function monthPalette(dateIso) {
 }
 export function autoInvitePalette(event, opts = {}) {
   const ev = event || {};
-  const isQuiet = opts.isQuiet || SOMBER_DEFAULT;
+  const isQuiet = opts.isQuiet || isSolemnEvent;
   if (isQuiet(ev)) return 'muted';
   if (FORMAL.test(String(ev.type || '').toLowerCase())) return 'dark';
   const text = String(ev.type || '') + ' ' + String(ev.name || '');

@@ -5,6 +5,7 @@
 // is the shell's own (state, writers, sheets), passed in; nothing here keeps a
 // second copy of a fact.
 import { useLayoutEffect, useRef } from 'react';
+import { isSolemnEvent } from '@app/lib/solemn';
 import { whyOff, WhyOff } from './whyOff.jsx';
 import AfterGuestLines from './AfterGuestLines.jsx';
 import { EAT_OUT } from '@app/lib/stayTypes';
@@ -293,7 +294,7 @@ function blocks(p, ui) {
                     {!recapDraft.trim() && !clean ? <p className="v-meta" style={{ margin: 0 }}>Guests see the invitation again.</p> : null}
                   </div>
                   <p className="grounding" style={{ margin: 'var(--sp-2) 0' }}>
-                    {isPast ? 'Anyone who opens your invite link sees this, in place of the invitation.' : 'Anyone who opens your invite link sees this once the party’s over.'} You can change it or take it down any time.
+                    {isPast ? 'Anyone who opens your invite link sees this, in place of the invitation.' : (isSolemnEvent(event) ? 'Anyone who opens your invite link sees this afterward.' : 'Anyone who opens your invite link sees this once the party’s over.')} You can change it or take it down any time.
                   </p>
                   <div className="actions-row" style={{ marginTop: 0 }}>
                     <button className="mini" data-recap-publish onClick={() => {
@@ -306,7 +307,7 @@ function blocks(p, ui) {
                 </div>
               ) : (
                 <>
-                  {!isPast && <p className="grounding" style={{ margin: '0 0 var(--sp-3)' }}>On your invite link, guests see it once the party’s over.</p>}
+                  {!isPast && <p className="grounding" style={{ margin: '0 0 var(--sp-3)' }}>{isSolemnEvent(event) ? 'On your invite link, guests see it afterward.' : 'On your invite link, guests see it once the party’s over.'}</p>}
                   <label className="of" htmlFor="v2-recap-note" style={{ display: 'block', marginBottom: 'var(--sp-1)' }}>A note to everyone</label>
                   <textarea id="v2-recap-note" className="field" style={{ maxWidth: 'none', minHeight: 52, resize: 'vertical', fontSize: 'var(--t-input)' }}
                     placeholder="For example: “What a day. Thank you all for coming.”"

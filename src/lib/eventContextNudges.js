@@ -44,6 +44,7 @@
 //     the "many hosts…" host-language nudge format doesn't fit.
 
 import { daysUntil } from './dates';
+import { griefIn } from './griefWords.mjs';
 
 const CONTEXTS = [
   {
@@ -103,7 +104,7 @@ const CONTEXTS = [
   },
   {
     key: 'memorial',
-    re: /memorial|celebration of life|repast|homegoing|remembrance/i,
+    re: { test: (t) => !!griefIn(t) },
     nudges: {
       program: {
         text: 'Tone leads here — many hosts open with a welcome and a moment of remembrance, then build from there.',
@@ -111,7 +112,7 @@ const CONTEXTS = [
         actionLabel: 'See the day plan', route: { tab: 'Event Day Schedule', focusField: 'ros-now' },
       },
       guests: {
-        text: 'A warm line on the tone — celebration, remembrance, or both — helps guests arrive ready.',
+        text: 'A plain line on the tone helps guests arrive ready.',
         why: 'People dress, speak, and bring differently for a memorial than a party; one sentence removes the uncertainty.',
         actionLabel: 'Draft guest update', route: { tab: 'Guests', focusFieldTemplate: 'guests-invites-{eventId}' },
       },

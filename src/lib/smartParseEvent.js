@@ -15,7 +15,7 @@ import { readIntlDestination } from './intlDestination';
 import { ALL_PLAYBOOKS } from './playbooks';
 import { matchVacationArea } from './vacationAreas';
 import { matchLandmark } from './knowledge/landmarkGazetteer';
-import { resolveCanonicalType, GENERIC_GATHERING_WORDS } from './eventTaxonomyAdapter';
+import { resolveCanonicalType, griefGatheringFor, GENERIC_GATHERING_WORDS } from './eventTaxonomyAdapter';
 import { parseVenueLocation, resolveSpokenCity, US_STATE_NAME_TO_ABBR, readState, isUsStateAbbr, STATE_CODE_IS_A_WORD } from './cityText';
 import { resolveHoliday } from './holidayDates.mjs';
 // ── EVERY DATE THIS PARSER EMITS IS A LOCAL CALENDAR DATE ───────────────────
@@ -134,7 +134,8 @@ export function parseSmartEventText(text, opts = {}) {
     const text = String(rawText || '').replace(/[‘’]/g, "'");
     let out = null;
     try { const c = resolveCanonicalType(text); if (c && HOST_TYPES.includes(c)) out = c; } catch { out = null; }
-    if (!out) {
+    // A mourning gathering with no plan of its own stays unpicked; no other word in the sentence may choose one.
+    if (!out && !griefGatheringFor(text)) {
       // WHOLE WORDS ONLY (clean-host run, 11/5/2026): a bare substring test made
       // "Day Party" → "day" match inside "Sunday", so "Book club … this Sunday"
       // was planned, and named, as a Day Party ("My Day"). A trailing "s" still
@@ -208,7 +209,7 @@ export function parseSmartEventText(text, opts = {}) {
   if (type) {
     let specific = null;
     try { specific = _resolveType(tType.replace(_GENERIC_PARTY_WORDS, ' ')); } catch { specific = null; }
-    typeBasis = specific === type ? 'named' : 'generic';
+    typeBasis = specific === type || griefGatheringFor(tType) ? 'named' : 'generic';
     // Inferred from "<Name>'s Nth" alone: still a guess, but not a "party" one,
     // so it is declared for what it is (the reveal names the milestone word).
     if (typeBasis === 'generic' && !_resolveType(tType) && _possMilestone) typeBasis = 'milestone';

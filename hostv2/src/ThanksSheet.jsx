@@ -23,7 +23,7 @@ export default function ThanksSheet({ event, profile, SheetHero, openDraft, writ
     let base = { body: '' };
     try { base = draftThankYou(event, profile); } catch { /* draft optional */ }
     const gift = thankYouGiftLine(g);   // names the gift when the log says what it was (11/21/2026)
-    return withGiftLine(first + ' — ' + String(base.body || 'Thank you for celebrating with us.').replace(/^\s*(hi|hey|hello)[^,\n]*,?\s*/i, ''), gift);
+    return withGiftLine(first + ' — ' + String(base.body || 'Thank you for being with us.').replace(/^\s*(hi|hey|hello)[^,\n]*,?\s*/i, ''), gift);
   };
   // The two writes of the run, one place for both renders (the old sheet and the depth look's deck): their words are the record.
   const markThanked = (g, i) => writeGuest(i, { thankYouSent: true }, queue.length > 1 ? g.name.split(' ')[0] + ' thanked — next up.' : (skipped ? 'That was the last in the queue — ' + skipped + ' skipped and still unthanked.' : 'That was the last one — every yes is thanked.'));

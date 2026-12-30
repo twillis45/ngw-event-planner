@@ -10,6 +10,7 @@
  */
 
 import { daysUntil, spanEnd } from './dates';
+import { isSolemnEvent } from './solemn';
 import { guestSafeText } from './guestFacing';
 import { venueFor, matchesOutdoorWord } from './venueFor';
 import { parseClock } from './clock';
@@ -660,7 +661,7 @@ export function travelHazard(row) {
 /** The guest note the heads-up drafts. Names the day and the weather, never an hour (the host may not have set one). */
 export function guestTravelMessage(event, hazard) {
   if (!hazard) return '';
-  const name = String((event && event.name) || 'the party').trim();
+  const name = String((event && event.name) || (isSolemnEvent(event) ? 'our gathering' : 'the party')).trim();
   const day = (() => { try { return new Date(String((event && event.date) || '') + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long' }); } catch { return ''; } })() || 'the day';
   const sky = { snow: 'snow', ice: 'sleet or freezing rain', storm: 'thunderstorms', rain: 'rain' }[hazard.kind];
   const tip = {
@@ -669,7 +670,7 @@ export function guestTravelMessage(event, hazard) {
     storm: 'Leave a little extra time to get here, and bring an umbrella.',
     rain: 'Leave a little extra time to get here, and bring an umbrella.',
   }[hazard.kind];
-  return `Heads-up for ${name} on ${day}: the forecast shows ${sky}. ${tip} If the weather changes our plans, I'll let you know. See you there!`;
+  return `Heads-up for ${name} on ${day}: the forecast shows ${sky}. ${tip} If the weather changes our plans, I'll let you know.${isSolemnEvent(event) ? '' : ' See you there!'}`;
 }
 
 // ─── THE DAY'S WEATHER, FOR ANY EVENT (owner, 11/26/2026: "Yes build the

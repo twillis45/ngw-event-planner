@@ -7,6 +7,8 @@
 // Saving, analytics, the reveal and the notices stay in each shell.
 import { occasionShortName } from './occasionWords';
 import { eventNameFrom } from './eventName';
+import { griefGatheringFor } from './eventTaxonomyAdapter';
+import { griefOccasion } from './griefWords.mjs';
 import { hostNameFor } from './hostNameFor';
 import { eventDatesPatch } from './eventDates';
 import { startTimeFieldsToPersist } from './startTimeFieldsToPersist';
@@ -122,7 +124,9 @@ export function eventFromSentence({ text, parsed, said = {}, profile = null, cus
   const secShort = parsed.secondaryType ? occasionShortName(parsed.secondaryType) : null;
   const occasions = [short, secShort].filter(Boolean);
   const cap = parsed.milestone ? parsed.milestone[0].toUpperCase() + parsed.milestone.slice(1) : null;
-  const milestoneName = (cap
+  // A mourning day keeps HER word ("Dad’s Funeral", never "Dad’s Repast"), and the
+  // name is how the one mourning flag travels when no plan fits (lib/solemn).
+  const milestoneName = (griefGatheringFor(smartText) && griefOccasion(smartText)) || (cap
     ? occasions.map((o) => (/birthday|anniversary/i.test(o) ? cap + ' ' + o : o))
     : occasions).join(' & ');
   const ev = {

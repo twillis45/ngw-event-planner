@@ -48,7 +48,19 @@ FOOT = "#8a8478"
 HUE = "#B84E1E"       # the app's hue
 SOMBRE_HUE = "#6f6152"
 
-SOMBRE = re.compile(r"funeral|memorial|shiva|celebration of life|life celebration|wake|remembrance|in memoriam|mourn|repast", re.I)
+# THE ONE MOURNING LIST, the server's copy of src/lib/griefWords.mjs, word for
+# word (griefIsNeverAParty.test.js and test_grief_is_never_a_party.py hold them
+# equal). GRIEF_PLACES comes out first: Memorial Day is not a mourning day.
+GRIEF_PLACES = r"""\b(?:memorial|remembrance)\s+(?:day|weekend)\b|\bmemorial\s+(?:park|hall|hospital|church|library|stadium|arena|coliseum|auditorium|gym|gymnasium|field|center|building|bridge|beach|school|plaza|highway|drive|pool|forest)\b|\bmemorial\s+(?!(?:at|in|for|service|dinner|and)\b)\w+\s+(?:church|hospital|school|stadium|center|library)\b|\b(?:lincoln|jefferson|war|veterans|vietnam)\s+memorial\b|\bwake[\s-]+(?:up|forest|county|island|tech|board\w*|surf\w*|park)\b|\bin\s+the\s+wake\s+of\b"""
+GRIEF_WORDS = r"""\b(?:repasts?|funerals?|homegoings?|home[\s-]going|celebrations?\s+of\s+life|life\s+celebration|memorials?|in\s+memoriam|in\s+loving\s+memory|remembrance|mourn(?:ing|ers)?|wake|shiva|yahrzeit|burial|graveside|interment|angelversary|nine[\s-]night|death\s+anniversary|(?:headstone|gravestone|tombstone)\s+unveiling|scattering\s+of\s+ashes|ash\s+scattering)\b"""
+_GRIEF_PLACES = re.compile(GRIEF_PLACES, re.I)
+_GRIEF_WORDS = re.compile(GRIEF_WORDS, re.I)
+
+
+def is_solemn(*words) -> bool:
+    """Whether any of the event's words (its type, its name) names a mourning
+    gathering: the server's copy of lib/solemn isSolemnEvent."""
+    return any(_GRIEF_WORDS.search(_GRIEF_PLACES.sub(" ", str(w or ""))) for w in words)
 
 # THE CARD IS PAPER (owner, 11/19/2026, on the first reminder in a dark-mode
 # inbox: "Needs image for paper like the other emails"). A mail app in dark
@@ -130,7 +142,7 @@ def theme_for(kind) -> str:
 def hue_for(*words) -> str:
     """The muted hue when any of the event's words (its type, its name) names a
     solemn gathering, else the app's hue."""
-    return SOMBRE_HUE if any(SOMBRE.search(str(w or "")) for w in words) else HUE
+    return SOMBRE_HUE if is_solemn(*words) else HUE
 
 
 def label_html(text: str, hue: str, matte: bool = False) -> str:

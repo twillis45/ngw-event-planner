@@ -14,6 +14,7 @@
 // (a picture cannot count down; it would go stale) and the reply (it is the
 // email's own buttons). hostv2/src/inviteCardImage.js draws it. PURE.
 import { inviteTone, invitePaletteFor } from './inviteTone';
+import { isSolemnEvent } from './solemn';
 import { inviteMessage } from './inviteDeck';
 import { eventTimeLine } from './eventWhen';
 import { venueLineParts } from './venueFor';
@@ -34,6 +35,7 @@ const dfmt = (iso, opts) => new Date(String(iso).slice(0, 10) + 'T12:00:00').toL
 export function inviteCardModel(event) {
   const ev = event || {};
   const tone = inviteTone(ev);
+  const solemn = isSolemnEvent(ev);   // the words follow the day, not the colors she picked
   let past = false;
   try { const d = daysUntilEnd(ev); past = d != null && d < 0; } catch { /* undated: not past */ }
   const facts = [];
@@ -70,7 +72,7 @@ export function inviteCardModel(event) {
       return { hue: pal.hue, hueDeep: pal.accent, ink: pal.ink, sub: pal.sub, body: pal.ink, paper: pal.dark ? 'dark' : 'light', paperHex: pal.paper, palette: pal.key };
     })(),
     mast: ['An invitation', ev.date ? dfmt(ev.date, { month: 'short', year: 'numeric' }) : ''],
-    eyebrow: past ? 'Thank you for coming' : tone === 'muted' ? 'Please join us' : '',
+    eyebrow: past ? 'Thank you for coming' : solemn ? 'Please join us' : '',
     name: String(ev.name || '').trim() || 'Our gathering',
     // The page's layout (InviteV2): where the host's photo sits on the picture
     // (owner, 11/24/2026: Classic beside the signature, At a glance in Hosted by).
@@ -79,7 +81,7 @@ export function inviteCardModel(event) {
     // name when she wrote them; else the suggested line, unsigned.
     ...(() => {
       try {
-        const m = inviteMessage(ev, { somber: tone === 'muted', past });
+        const m = inviteMessage(ev, { somber: solemn, past });
         return { deck: m.text || '', sig: m.signedBy ? `— ${m.signedBy}` : '' };
       } catch { return { deck: '', sig: '' }; }
     })(),

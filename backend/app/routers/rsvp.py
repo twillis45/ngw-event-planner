@@ -39,6 +39,7 @@ from ..going_count import going_count
 from ..guest_links import guest_for_token
 from ..db import get_pool
 from ..host_alerts import alert_host
+from ..email_frame import is_solemn
 from ..outward import host_name_for
 from ..sample_events import refuse_sample_event_id
 from ..auth import require_planner
@@ -665,7 +666,8 @@ def _reply_rules(public: dict, payload: "RsvpSubmit") -> dict:
     if public.get("kidsPolicy") == "adults_only" and kids:
         kids = 0
         dropped.append("kids")
-        notices.append("This party is adults only, so the kids weren’t added to your reply.")
+        what = "gathering" if is_solemn(public.get("type"), public.get("name")) else "party"
+        notices.append(f"This {what} is adults only, so the kids weren’t added to your reply.")
     plus = (_clip(payload.plus_one, MAX_NAME), _clip(payload.plus_one_meal, MAX_MEAL), _clip(payload.plus_one_needs, MAX_NEEDS))
     if public.get("plusOnePolicy") == "no_plus_ones" and plus[0]:
         dropped.append("plus_one")

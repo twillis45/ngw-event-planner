@@ -17,6 +17,8 @@ const paneTitle = (view) => (SHELL_TABS.find(([id]) => id === view) || [null, ''
 // (lib/eventIdentity), real sample events, real budget + run-of-show data.
 // Nothing invented — where data is missing, the UI says so.
 import { PICK_ALL } from './pickAll.js';
+import { shareWords } from '@app/lib/shareWords';
+import { searchOccasions } from '@app/lib/occasionSearch';
 import { reportFailure, recordPassFunnel } from '@app/lib/failureTelemetry';
 import { createVoice, speechCtor, voiceProblem, UNSUPPORTED } from '@app/lib/voiceInput';
 import { Fragment, useMemo, useState, useEffect, useLayoutEffect, useRef, useCallback, useSyncExternalStore, cloneElement, createElement } from 'react';
@@ -341,7 +343,7 @@ import {
   getHostHighestRiskVendor,
 } from '@app/lib/vendorIntelligence';
 import { isVendorBooked, isVendorConfirmed, vendorDepositOwed, isReconfirmable, hiredVendors, vendorCounts } from '@app/lib/workstreams';
-import { EVENT_TAXONOMY, resolveCanonicalType } from '@app/lib/eventTaxonomy.mjs';
+import { EVENT_TAXONOMY } from '@app/lib/eventTaxonomy.mjs';
 import { isPlausibleCityText } from '@app/lib/cityText';
 import { foodShopItems } from '@app/lib/foodShopItems';
 import { eventGeoQuery } from '@app/lib/eventGeoQuery';
@@ -2367,14 +2369,7 @@ export default function HostShellV2() {
 
   // Type-ahead over the catalog, backed by the REAL alias resolver — "bbq",
   // "crab boil", "40th" all resolve through the taxonomy's own regexes.
-  const typeMatches = typeQuery.trim() ? (() => {
-    const q = typeQuery.trim().toLowerCase();
-    let canon = null;
-    try { canon = resolveCanonicalType(typeQuery); } catch { canon = null; }
-    const list = HOST_TYPES.filter(t => t.toLowerCase().includes(q));
-    if (canon && HOST_TYPES.includes(canon) && !list.includes(canon)) list.unshift(canon);
-    return list;
-  })() : null;
+  const typeMatches = typeQuery.trim() ? searchOccasions(typeQuery, HOST_TYPES) : null;
 
   const pickType = (t) => {
     setFType(t); setFBudget(null); setTypeOpen(false); setTypeQuery('');
@@ -9324,7 +9319,7 @@ export default function HostShellV2() {
     if (!url) return;
     if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
       try {
-        await navigator.share({ title: 'You’re invited — ' + (event.name || 'our event'), text: 'You’re invited to ' + (event.name || 'our event') + '. RSVP here: ' + url, url });
+        await navigator.share({ ...shareWords(event, url), url });
         try { trackEvent(ANALYTICS.INVITE_SHARED, { method: 'native_share', rsvp_live: true, event_type: event && event.type }); } catch (_e) { /* a counter never blocks a share */ }
         // The share sheet completed: the invite went out (issue #100, D-10). This
         // is the proof taskEngine reads for "Send the invite"; nothing wrote it.
@@ -25245,7 +25240,7 @@ export default function HostShellV2() {
               // delivery answer). 429 is that cap; 403 an address the account
               // has not saved yet. Rules: lib/inviteBatch.js.
               const sendInviteTo = async (g) => {
-                const draftSubject = (draftInvite(event, profile, { voice: (sheet.voices && sheet.voices[draftTone]) ? draftTone : 'as-written' }) || {}).subject || 'You’re invited';
+                const draftSubject = (draftInvite(event, profile, { voice: (sheet.voices && sheet.voices[draftTone]) ? draftTone : 'as-written' }) || {}).subject || shareWords(event).title;
                 const { subject, body } = inviteSubjectAndBody(shownDraft(), draftSubject);
                 const pic = await ensureInviteCard(event);
                 const cardVersion = pic && pic.ok ? pic.version : null;
@@ -25285,7 +25280,7 @@ export default function HostShellV2() {
               const isInviteWords = sheet.editTitle === INVITE_EDIT_TITLE;
               const noLink = !!sheet.linkMissing;
               const inviteSubject = isInviteWords
-                ? ((draftInvite(event, profile, { voice: (sheet.voices && sheet.voices[draftTone]) ? draftTone : 'as-written' }) || {}).subject || 'You’re invited')
+                ? ((draftInvite(event, profile, { voice: (sheet.voices && sheet.voices[draftTone]) ? draftTone : 'as-written' }) || {}).subject || shareWords(event).title)
                 : '';
               const inviteSnapshotNow = (at) => {
                 const { subject, body } = inviteSubjectAndBody(shownDraft(), inviteSubject);

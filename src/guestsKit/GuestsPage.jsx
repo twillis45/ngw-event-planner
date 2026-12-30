@@ -11,6 +11,7 @@
 // saved by the shell. What this step does not build yet (the invite, sending,
 // nudges, locking the count, updates) says so and opens the current app.
 import { lateChange } from '@app/lib/lateChange';
+import { shareWords } from '@app/lib/shareWords';
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { typingIn } from './layout.js';
 import { escapeBelongsToField } from './escapeOwner.js';
@@ -633,10 +634,9 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
       setShareLine({ text: [n.head, n.why].filter(Boolean).join(' '), action: n.action, label: n.label });
       return;
     }
-    const text = 'You’re invited to ' + (ev.name || 'our event') + '. RSVP here: ' + x.url;
     if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
       try {
-        await navigator.share({ title: 'You’re invited — ' + (ev.name || 'our event'), text, url: x.url });
+        await navigator.share({ ...shareWords(ev, x.url), url: x.url });
         setShareLine('');
         const f = linkSharedFields(ev, new Date().toISOString());
         if (Object.keys(f).length) save({ patch: f, msg: 'Shared — the plan counts the invite as out.' });

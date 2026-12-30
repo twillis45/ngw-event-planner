@@ -23,6 +23,7 @@
 //
 // Light paper only (the guest invite's stationery), 390px-first, no host chrome.
 import { useEffect, useMemo, useState } from 'react';
+import { isSolemnEvent } from '@app/lib/solemn';
 import { BRAND } from '@app/lib/brand';
 import { recruitHref } from '@app/lib/acquisition';
 import { invitePalette } from '@app/lib/inviteTone';
@@ -251,7 +252,7 @@ function BriefPage({ brief: b, briefCode }) {
               their own family events too. The same quiet line as the invite's,
               tagged as coming from a vendor brief; never on a solemn event (the
               brief carries the event's name, not its type, so the name decides). */}
-          {!/repast|memorial|funeral|celebration of life|wake|shiva|homegoing/i.test(String(b.eventName || '')) && (
+          {!isSolemnEvent({ name: b.eventName }) && (
             <p className="grounding" style={{ marginTop: 'var(--sp-3)', textAlign: 'center' }}>
               <a data-plan-yours href={typeof window !== 'undefined' ? recruitHref(window.location.origin + window.location.pathname, { from: 'vendor' }) : '/'}
                 className="tap-44" style={{ color: 'inherit', fontWeight: 650, textDecoration: 'none' }}>

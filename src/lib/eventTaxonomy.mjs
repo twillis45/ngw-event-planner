@@ -31,6 +31,8 @@
 // import it via interop.
 
 // type → { parent, solveFamily, family, shareFamily, travel, multiDay, cultural }
+import { griefIn, isRepastText } from './griefWords.mjs';
+
 const EVENT_TAXONOMY = {
   // ── Weddings & Celebrations ───────────────────────────────────────────────
   'Wedding':            { parent: 'Weddings & Celebrations', solveFamily: 'wedding',          family: 'full_service', shareFamily: 'wedding'  },
@@ -228,10 +230,6 @@ const KEYWORDS = [
   // line below and every "Kwanzaa gathering … for 20" was planned as a
   // birthday, named and at $630 a head. Only the exact type name reached it.
   [/kwanzaa/, 'Kwanzaa Gathering'],
-  // A CELEBRATION OF LIFE IS A MEMORIAL (audit lane B): it fell to the generic
-  // "celebration" catch-all and was saved as "Ray's Birthday". The Repast
-  // playbook is the gathering after a funeral or memorial service.
-  [/celebration\s+of\s+life|memorial\s+service|funeral\s+reception|\brepast\b/, 'Repast'],
   [/diwali|deepavali|\beid\b|lunar\s*new\s*year|\blny\b|\btet\b|seollal|holi\b|nowruz|hanukkah|lohri|onam|vaisakhi/, 'Birthday'],
   // ── On-trend + specific ceremonies (most specific first) ──
   [/bachelorette|hen\s*(do|party)/, 'Bachelorette Party'],
@@ -427,6 +425,23 @@ const CULTURAL_FLAGS = [
  * canonical → keyword pass. null is meaningful: it signals "no recognised type"
  * so solve previews stay honest.
  */
+// A MOURNING GATHERING IS NEVER GUESSED INTO A PARTY (owner, 12/30/2026: "Fix
+// funerals first"). "Funeral for my dad" resolved to nothing, "life celebration"
+// to Birthday. The words are lib/griefWords.mjs; the Repast plan is given only
+// where it is that meal. Shiva, a yahrzeit or a memorial a year on gets no
+// borrowed plan: a dinner if she said dinner, else her own pick. An occasion she
+// named first ("Wedding with a memorial table") keeps its plan. null: not grief.
+// These name the meal or the date, not another occasion.
+const MEALS = new Set(['Dinner Party', 'Brunch', 'Get-Together', 'The Cookout', 'Fish Fry', 'Day Party', 'Anniversary']);
+function griefGatheringFor(raw) {
+  const t = String(raw || '').toLowerCase();
+  const hit = griefIn(t);
+  if (!hit) return null;
+  const before = t.slice(0, hit.index).replace(new RegExp(GENERIC_GATHERING_WORDS.source, 'g'), ' ');
+  if (KEYWORDS.some(([re, type]) => !MEALS.has(type) && re.test(before))) return null;
+  return { type: isRepastText(t) ? 'Repast' : /\b(?:dinner|supper)\b/.test(t) ? 'Dinner Party' : null };
+}
+
 function resolveCanonicalType(raw) {
   if (!raw) return null;
   const s = String(raw).trim();
@@ -435,6 +450,8 @@ function resolveCanonicalType(raw) {
   const t = s.toLowerCase();
   for (const k in EVENT_TAXONOMY) { if (k.toLowerCase() === t) return k; }
   for (const k in TYPE_ALIASES)   { if (k.toLowerCase() === t) return TYPE_ALIASES[k]; }
+  const grief = griefGatheringFor(t);
+  if (grief) return grief.type;
   for (const [re, type] of KEYWORDS) { if (re.test(t)) return type; }
   return null;
 }
@@ -494,6 +511,7 @@ export {
   TYPE_ALIASES,
   FAMILY_RECORD_KIND,
   resolveCanonicalType,
+  griefGatheringFor,
   intakeFamilyFor,
   budgetFamilyFor,
   solveFamilyFor,

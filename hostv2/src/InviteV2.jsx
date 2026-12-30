@@ -10,6 +10,8 @@
 // Honest states: delivered ("Thanks!") vs queued-offline ("Saved — we'll send
 // it"). No fake AI, no invented data: everything shown comes off the event.
 import { PICK_ALL } from './pickAll.js';
+import { shareWords } from '@app/lib/shareWords';
+import { isSolemnEvent } from '@app/lib/solemn';
 import { useMemo, useState, useEffect, useRef, lazy, Suspense } from 'react';
 import { BRAND } from '@app/lib/brand';
 import { splitList } from '@app/lib/splitList';
@@ -484,6 +486,8 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null,
   // by default, elegant dark for evening/formal, muted for somber — and the
   // host's inviteStyle override always wins.
   const tone = inviteTone(event || {});
+  // The words and the hidden share follow the day (lib/solemn), whatever colors she picked.
+  const somber = isSolemnEvent(event) || tone === 'muted';
   const pal = invitePalette(tone);
   const toneVars = useMemo(() => toneVarsFor(pal), [tone]); // eslint-disable-line react-hooks/exhaustive-deps
   // THE HOST'S COLORS (owner-approved palettes, 11/24/2026): a palette or a
@@ -500,8 +504,8 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null,
     // Span-aware (R1): past means past the LAST day — day 2 of a June 12–14
     // event must not read as a memory while guests are still living it.
     try { const d = daysUntilEnd(event); past = d != null && d < 0; } catch { /* undated → not past */ }
-    return inviteMessage(event, { somber: tone === 'muted', past });
-  }, [event, tone]);
+    return inviteMessage(event, { somber, past });
+  }, [event, somber]);
   // Opened from the reply's calendar door before a reply (11/24/2026).
   const [calOpen, setCalOpen] = useState(false);
 
@@ -619,7 +623,6 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null,
   // Only a date the HOST set is a date a guest can be held to. 'derived' is our own
   // event.date − 7d guess; printing it as "replies by" puts words in the host's mouth.
   const rsvpByIsReal = !!(rsvpBy && rsvpBy.iso && rsvpBy.source === 'override');
-  const somber = tone === 'muted';
   // Guest photos are offered on the event day and after, for an invite the
   // server resolved; the server decides when uploads actually open.
   const photosOffered = !localEvent && isGuestPhotosApiConfigured() && days != null && days <= 0;
@@ -867,16 +870,8 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null,
     // and her ?reply= would preselect her answer for him.
     let url = window.location.href;
     try { const u = new URL(url); u.searchParams.delete('g'); u.searchParams.delete('reply'); url = u.toString(); } catch { /* keep */ }
-    const evName = event.name || 'the celebration';
-    // Past events can't be RSVP'd to — "Share the memory" recruits nobody, it
-    // passes along the recap. Branch the copy so we never tell someone to "RSVP
-    // here" for a celebration that already happened (CTA-truthfulness).
-    const text = isPast
-      ? `Looking back on ${evName}: ${url}`
-      : own
-        ? `I’m going to ${evName} — come too! RSVP here: ${url}`
-        : `You’re invited to ${evName}. RSVP here: ${url}`;
-    const title = isPast ? `Looking back on ${evName}` : own ? `I’m going to ${evName}` : `You’re invited — ${evName}`;
+    // Past events can't be RSVP'd to: the words pass along the recap (lib/shareWords).
+    const { title, text } = shareWords(event, url, { own, past: isPast });
     let r = '';
     if (typeof navigator.share === 'function') {
       try { await navigator.share({ title, text, url }); r = 'shared'; }
@@ -976,7 +971,7 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null,
     style: previewEdit ? { transition: 'none' } : { transitionDelay: rvOn ? (0.15 + (rvIdx++) * 0.28) + 's' : '0s' },
   });
 
-  const toneClass = pal.dark ? 'inv2-dark' : somber ? 'inv2-muted' : '';
+  const toneClass = pal.dark ? 'inv2-dark' : tone === 'muted' ? 'inv2-muted' : '';
   // The countdown condenses once the reply is SENT (it used to on the first tap,
   // which yanked the reply buttons ~115px up under the guest's thumb).
   const condensed = submitted && !twoColumn;
@@ -1288,8 +1283,9 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null,
                   <p className="inv2-deck lp" style={{ margin: '0 0 12px', textAlign: 'center', fontStyle: 'italic' }}>“{recapNote}”</p>
                 )}
                 <p className="grounding" style={{ margin: '0 0 6px', textAlign: 'center' }}>
-                  {recapAttendance ? recapAttendance + ' — thank you for celebrating.' : 'Thank you for celebrating.'}
-                  {myPriorRsvp === 'Yes' ? ' You were in.' : ''}
+                  {somber ? (recapAttendance ? recapAttendance + '. Thank you for being with us.' : 'Thank you for being with us.')
+                    : recapAttendance ? recapAttendance + ' — thank you for celebrating.' : 'Thank you for celebrating.'}
+                  {myPriorRsvp === 'Yes' && !somber ? ' You were in.' : ''}
                 </p>
                 {/* "Got photos? Share them so everyone can relive it." promised a
                     feature this page didn't have (owner ruling B, 11/16/2026).
@@ -1352,7 +1348,7 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null,
                     one carries the fill, so two buttons never shout at once. */}
                 {linkedName && <p className="inv2-hello" data-guest-hello>Hi {linkedName.split(' ')[0]}</p>}
                 <div className={'chips inv2-replies' + (rsvp ? ' chosen' : '')} role="radiogroup" aria-label="Attendance">
-                  {[['Yes', 'Yes, I’m in'], ['No', 'Can’t make it'], ['Maybe', 'Maybe']].map(([val, label]) =>
+                  {[['Yes', somber ? 'Yes, I’ll be there' : 'Yes, I’m in'], ['No', 'Can’t make it'], ['Maybe', 'Maybe']].map(([val, label]) =>
                     chip(rsvp === val, label, () => { if (!twoColumn) pinSheet(); setRsvp(val); if (attendInvalid) { setAttendInvalid(false); setErr(nameInvalid ? 'Add your name to send.' : ''); } }, val, true, val === 'Yes' ? 'inv2-yes' : ''))}
                 </div>
                 {attendInvalid && <p className="grounding" style={{ margin: '6px 0 0', color: 'var(--danger)' }}>Let us know if you can make it.</p>}
@@ -1364,7 +1360,7 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null,
                   // (set imperatively — React 18 drops the inert attribute prop)
                   ref={el => { if (el) { if (rsvp) el.removeAttribute('inert'); else el.setAttribute('inert', ''); } }}>
                   <div className="inv2-label lp" style={{ textAlign: 'left', margin: '16px 0 6px' }}>
-                    {rsvp === 'Yes' ? 'Wonderful — just a few taps' : rsvp === 'Maybe' ? 'Noted — leave a name at least' : 'Thanks for telling us straight'}
+                    {somber ? 'Thank you for letting us know' : rsvp === 'Yes' ? 'Wonderful — just a few taps' : rsvp === 'Maybe' ? 'Noted — leave a name at least' : 'Thanks for telling us straight'}
                   </div>
                   <input className="field" ref={nameRef} style={{ maxWidth: 'none', ...(nameInvalid ? { borderColor: 'var(--danger)' } : {}) }}
                     autoComplete="name" maxLength={120} placeholder="Your name — first and last" aria-invalid={nameInvalid || undefined}
@@ -1597,7 +1593,7 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null,
                     <>
                       <div className="shelf-label" style={{ margin: '14px 0 6px' }}>{rsvp === 'No' ? 'Send a note anyway?' : 'A note for your host — optional'}</div>
                       <textarea className="field" style={{ maxWidth: 'none', minHeight: 52, resize: 'vertical', fontSize: 'var(--t-input)' }}
-                        placeholder={rsvp === 'No' ? 'Sorry to miss it — save me a plate!' : 'Can’t wait!'}
+                        placeholder={somber ? undefined : rsvp === 'No' ? 'Sorry to miss it — save me a plate!' : 'Can’t wait!'}
                         value={note} onChange={e => setNote(e.target.value)} aria-label="Note to host" />
                       {err && <p className="grounding" role="alert" style={{ marginTop: 10, color: 'var(--danger)' }}>{err}</p>}
                       <div className="actions-row" style={{ marginTop: 14 }}>
@@ -1652,13 +1648,13 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null,
                 ) : (
                   <>
                     <div className="inv2-eyebrow lp" style={{ color: rsvp === 'Yes' ? 'var(--ok)' : undefined }}>
-                      {queued ? 'Saved' : rsvp === 'Yes' ? 'You’re in' : rsvp === 'Maybe' ? 'Noted' : 'We’ll miss you'}
+                      {queued ? 'Saved' : somber ? 'Thank you' : rsvp === 'Yes' ? 'You’re in' : rsvp === 'Maybe' ? 'Noted' : 'We’ll miss you'}
                     </div>
                     <h3 className="lp-display" style={{ margin: '10px 0 0', fontSize: 21, fontFamily: 'var(--serif)' }}>
                       {queued ? (isRsvpApiConfigured()
                         ? 'Saved on this device — not delivered. We’ll retry when the connection returns.'
                         : 'Saved on this device only — online replies are not enabled. Tell your host directly.')
-                        : rsvp === 'Yes' ? 'See you there, ' + (first || 'friend') + '.'
+                        : rsvp === 'Yes' ? (somber ? 'Thank you for letting us know' + (first ? ', ' + first : '') + '.' : 'See you there, ' + (first || 'friend') + '.')
                         : rsvp === 'Maybe' ? 'Come back to this link when you know, ' + (first || 'friend') + '.'
                         : 'Thanks for letting us know, ' + (first || 'friend') + '.'}
                     </h3>
@@ -1746,7 +1742,7 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null,
               Fires PLAN_YOURS_TAPPED with its surface so footer-vs-card can be
               compared honestly if the payoff card is ever built. */}
           <div className="inv2-foot">
-          {!isPast && !/repast|memorial|funeral|celebration of life|wake|shiva|homegoing/i.test(String((event && event.type) || '')) && (
+          {!isPast && !somber && (
             <p className="grounding" style={{ marginTop: 16, textAlign: 'center' }}>
               <a
                 // The link says where it came from (Marketing & Pricing board,

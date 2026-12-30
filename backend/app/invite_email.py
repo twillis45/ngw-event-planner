@@ -20,7 +20,7 @@ stated. A solemn gathering gets the muted hue. PURE: returns (html, text).
 import html as _html
 import re
 
-from .email_frame import frame, hue_for, when_fact, where_fact
+from .email_frame import frame, hue_for, is_solemn, when_fact, where_fact
 from .guest_notices import invite_url
 from .outward import event_days, host_name_for, place_line, place_parts, real_host_name, time_line, venue_for, outward_gaps
 
@@ -111,11 +111,12 @@ def compose_invite_email(ev: dict, note: str, recipient_name, sender: str, stop_
            f'style="display:block;width:100%;max-width:520px;height:auto;border:0;border-radius:14px;margin:0 auto;"></a>'
            if card_url else None)
     # "Or pick your answer": each opens the page with that answer PRESELECTED (?reply=).
-    picks = [("Yes, I’m in", f"{e(url)}&amp;reply=Yes"), ("Can’t make it", f"{e(url)}&amp;reply=No"),
+    solemn = is_solemn(ev.get("type"), ev.get("name"))   # the invite page's own words for a mourning day
+    picks = [("Yes, I’ll be there" if solemn else "Yes, I’m in", f"{e(url)}&amp;reply=Yes"), ("Can’t make it", f"{e(url)}&amp;reply=No"),
              ("Maybe", f"{e(url)}&amp;reply=Maybe")]
     return frame(
         kind="invite", hue=hue, greeting=hi, top_html=top,
-        eyebrow="You’re invited", lede=f"{host} invites you to" if host else "You’re invited to", title=name,
+        eyebrow="Please join us" if solemn else "You’re invited", lede=f"{host} invites you to" if host else "You’re invited to", title=name,
         text_title=f"{host} invites you to {name}" if host else name,
         facts=facts, primary=("Open your invitation", url),
         secondary_label="Or pick your answer", secondary=picks, secondary_in_text=False,

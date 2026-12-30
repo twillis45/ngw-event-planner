@@ -6,6 +6,7 @@
 // honoree, head count). An AI key can polish later; the honest baseline is here.
 
 import { eventClock, eventTimeLine } from './eventWhen';
+import { isSolemnEvent } from './solemn';
 import { personNeeds, hostAllergyNames, CELIAC_TAG, allergyChoicesOf, briefAllergyExtras, hostFoodNotes, BRIEF_ASK } from './dietRows';
 import { isCeliacWord } from './dietOptions';
 import { isVendorBooked } from './workstreams';
@@ -34,7 +35,6 @@ import { AIR_BOOKING } from './knowledge/travelLeadTime';
 import { guestTally } from './guestTally';
 
 // A gathering that must carry a somber, respectful tone — never the festive template.
-const SOMBRE_RE = /funeral|memorial|shiva|celebration of life|life celebration|wake|remembrance|in memoriam|mourn|repast/i;
 
 const WD = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const MO = ['January', 'February', 'March', 'April', 'May', 'June',
@@ -178,6 +178,8 @@ const outwardHeadCount = (event) => (guestCountIsConfirmed(event) ? headCount(ev
 // Possessive that reads right: "Maya's" / "the family's". Falls back to the event
 // name when there's no honoree.
 function subjectThing(event) {
+  // A mourning day goes by its own name, never "Dad’s celebration".
+  if (isSolemnEvent(event) && hostedName(event)) return hostedName(event);
   const honoree = (event && event.honoree ? String(event.honoree) : '').trim();
   const type = (event && event.type ? String(event.type) : 'celebration').toLowerCase();
   if (honoree) return `${honoree}’s ${type}`;
@@ -195,6 +197,7 @@ function hostedName(event) {
 // "our Friendsgiving"), else the type. Seen in the 11/28/2026 real-delivery check:
 // the invite said "Thanksgiving at ours" and the nudge "our thanksgiving hosting".
 function planThing(event, honoree, type) {
+  if (isSolemnEvent(event)) return subjectThing(event);
   if (honoree) return `${honoree}’s ${type}`;
   return hostedName(event) || `our ${type}`;
 }
@@ -207,7 +210,7 @@ function inviteVoice(event) {
   // CRITICAL cultural guard: a somber gathering (memorial, shiva, funeral, celebration
   // of life) must NEVER get the festive template — no "🎉 You're invited!", no "come
   // celebrate," no party emoji. A generic festive invite here is the worst kind of miss.
-  if (SOMBRE_RE.test(type)) {
+  if (isSolemnEvent(event)) {
     return { sombre: true, emoji: '', head: 'You’re invited to gather',
       line: honoree
         ? `We’re gathering to remember ${honoree}. It would mean a great deal to have you with us.`
@@ -249,7 +252,7 @@ function inviteVoice(event) {
 // truth). Used as PostHog props on event_qualified and by the analytics readers.
 export function eventCulturalMeta(event) {
   const type = (event && event.type ? String(event.type) : '').toLowerCase();
-  if (SOMBRE_RE.test(type)) return { sombre: true, voice: 'remembrance' };
+  if (isSolemnEvent(event)) return { sombre: true, voice: 'remembrance' };
   const V = [
     [/graduat/, 'graduation'], [/wedding/, 'wedding'], [/quince/, 'quinceanera'],
     [/bar ?mitzvah|bat ?mitzvah|b['’]?nai ?mitzvah/, 'mitzvah'],
@@ -605,7 +608,7 @@ export function draftThankYou(event, profile) {
   const type = (event.type ? String(event.type) : 'celebration').toLowerCase();
   const host = hostName(profile);
   // Somber events get gratitude for PRESENCE, never for "celebrating."
-  if (SOMBRE_RE.test(type)) {
+  if (isSolemnEvent(event)) {
     const lines = [
       `Thank you for being with us as we remembered ${honoree || 'our loved one'}.`,
       'Your presence and kindness meant more to us than words can say.',
@@ -652,7 +655,7 @@ export function draftRsvpChase(event, profile, opts = {}) {
   // subject asks the way she would ("Can you make it to ...?", not "Quick RSVP
   // nudge — ...") and the one link is introduced plainly, not "Tap here".
   if (rsvpUrl) { lines.push('', 'You can reply here:', rsvpUrl); }
-  if (host) { lines.push('', `Thanks!\n${host}`); }
+  if (host) { lines.push('', v.sombre ? `— ${host}` : `Thanks!\n${host}`); }
   return { subject: v.sombre ? `A note about ${thing}` : `Can you make it to ${thing}?`, body: lines.join('\n').trim() };
 }
 
@@ -691,7 +694,7 @@ export function draftHelperBrief(event, profile, opts = {}) {
       for (const c of byOwner.get(owner)) lines.push(`  • ${c.t ? c.t + ' — ' : ''}${c.seg}`);
       lines.push('');
     }
-    lines.push('You’ve got this — text me if anything comes up!');
+    lines.push(isSolemnEvent(event) ? 'Text me if anything comes up.' : 'You’ve got this — text me if anything comes up!');
   }
   // Incident lines (host ask 2026-07-28) — the two facts helpers most need in a
   // bad moment, from the SAME sourced composer the Day stage renders (ONE
@@ -1177,8 +1180,8 @@ export function draftVendorReconfirm(event, vendor, profile) {
   confirm += '.';
   const lines = [greeting, '', confirm];
   if (arrival) lines.push(`Planned arrival/setup: ${arrival}.`);
-  else if (time) lines.push(`Things kick off ${time}.`);
-  lines.push('Anything you need from us beforehand? Looking forward to it.', '', 'Thanks so much!');
+  else if (time) lines.push(isSolemnEvent(event) ? `We begin at ${time}.` : `Things kick off ${time}.`);
+  lines.push(isSolemnEvent(event) ? 'Anything you need from us beforehand?' : 'Anything you need from us beforehand? Looking forward to it.', '', 'Thanks so much!');
   if (host) lines.push(host);
   return { subject: `Confirming ${date || 'our date'}${name ? ' — ' + name : ''}`, body: lines.join('\n').trim() };
 }
@@ -1222,12 +1225,12 @@ export function draftToast(event, profile) {
   const story = speakable(event.honoree_story);
   const why = speakable(event.meaning_why);
   const feeling = String(event.feeling_words || '').trim().replace(/\.$/, '');
-  const sombre = SOMBRE_RE.test(type);
+  const sombre = isSolemnEvent(event);
   // Build at most 5 lines: opener, the host's own 1–2 lines, a closer.
   const lines = [];
   if (sombre) {
     lines.push('If I could say a few words…');
-    lines.push(honoree ? `We’re here because of ${inLine} — and what ${inLine} meant to all of us.` : 'We’re here tonight to remember, and to hold each other close.');
+    lines.push(honoree ? `We’re here because of ${inLine} — and what ${inLine} meant to all of us.` : 'We’re here to remember, and to hold each other close.');
     if (story) lines.push(story);
     if (why) lines.push(why);
     lines.push('Thank you for being here.');
@@ -1251,7 +1254,8 @@ export function draftToast(event, profile) {
     lines.push(opener, ...middle, closer);
   }
   if (hostName(profile)) { /* a toast is spoken, not signed */ }
-  return { subject: honoree ? `A toast to ${inLine}` : 'A toast', body: lines.join('\n\n').replace(/\n{3,}/g, '\n\n').trim() };
+  const what = sombre ? 'A few words' : 'A toast';
+  return { subject: honoree ? `${what} ${sombre ? 'for' : 'to'} ${inLine}` : what, body: lines.join('\n\n').replace(/\n{3,}/g, '\n\n').trim() };
 }
 
 // One-tap hand-off: native share sheet on mobile, clipboard everywhere else.

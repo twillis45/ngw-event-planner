@@ -24,11 +24,15 @@
 // Kept as a PURE predicate with no React and no event mutation so both the shell and
 // the copy engine read one derivation.
 
+// THE ONE MOURNING FLAG (12/30/2026). Every outward text and every quiet screen asks
+// this, never its own word list; the words live in griefWords.mjs. It reads the saved
+// type and name, which every guest, vendor and email payload already carries.
+//
 // Repast is a real, fully-authored somber playbook (repast.js), not a guess. Feeds the
 // parity kit's `tone="solemn"`. See parity/MANIFEST.md fast-follow #1.
-export const SOLEMN_RE = /repast|memorial|funeral|celebration of life|homegoing|in memoriam/i;
+import { griefIn } from './griefWords.mjs';
 
 export function isSolemnEvent(event) {
-  try { return SOLEMN_RE.test(String((event && event.type) || '') + ' ' + String((event && event.name) || '')); }
+  try { return !!(griefIn(event && event.type) || griefIn(event && event.name)); }
   catch { return false; }
 }

@@ -3,6 +3,7 @@
 // the invitation PICTURE in the invite email (lib/inviteCard) prints the SAME
 // line as the page: one owner, no copy to drift. Unchanged otherwise.
 import { resolveEventIdentity } from './eventIdentityEngine';
+import { isSolemnEvent } from './solemn';
 import { hostNameFor } from './hostNameFor';
 import { OCCASIONS, occasionHit, occasionLine } from './inviteOccasions';
 
@@ -47,7 +48,7 @@ export function suggestedInviteLine(event) {
 
 /** { text, signedBy }: what the invite says under the name, and the first
  *  name that signs it ('' when unsigned). */
-export function inviteMessage(event, { somber = false, past = false } = {}) {
+export function inviteMessage(event, { somber = isSolemnEvent(event), past = false } = {}) {
   if (!event) return { text: '', signedBy: '' };
   // Past events become a recap. HER WORDS WIN (owner, 11/24/2026): when she
   // wrote a message (deckLine differs from our suggestion), a past invite shows
@@ -107,6 +108,7 @@ function rowFrom(field, event, t) {
 }
 
 function suggested(event) {
+  if (isSolemnEvent(event)) return 'In loving memory';
   const t = String(event.type || '') + ' ' + String(event.name || '');
   // Gathering rows (brunch, game night...) are tried only after every
   // celebration row has missed, so a "Birthday Brunch" still reads as a birthday.

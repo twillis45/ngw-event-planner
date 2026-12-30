@@ -16,6 +16,7 @@
 // Each phase carries `start` (ISO, '' for no date) so callers and tests can
 // check the order without reading labels.
 import { taskDueInDays, taskLeadDays } from './taskLead';
+import { isSolemnEvent } from './solemn';
 import { getToday } from './dates';
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -63,7 +64,7 @@ export function checklistPhases(event, rows, now = new Date()) {
     list.sort((a, b) => (a.dueIn == null ? 0 : a.dueIn) - (b.dueIn == null ? 0 : b.dueIn) || a.i - b.i);
     let label; let start;
     if (key === 'nodate') { label = 'No date set'; start = ''; }
-    else if (key === 'after') { label = 'After the party'; start = iso(addDays(E, 1)); }
+    else if (key === 'after') { label = isSolemnEvent(event) ? 'Afterward' : 'After the party'; start = iso(addDays(E, 1)); }
     else if (key === 'day') { label = `On the day · ${E.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}`; start = iso(E); }
     else if (key === 'week') { label = `The last week · ${range(addDays(E, -6), addDays(E, -1))}`; start = iso(addDays(E, -6)); }
     else {

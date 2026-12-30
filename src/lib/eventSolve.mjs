@@ -862,6 +862,7 @@ export {
   EVENT_TAXONOMY,
   resolveCanonicalType,
   GENERIC_GATHERING_WORDS,
+  griefGatheringFor,
   intakeFamilyFor,
   budgetFamilyFor,
   solveFamilyFor,

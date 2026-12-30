@@ -26,6 +26,7 @@
 
 import { daysUntil } from './dates';
 import { getVendorPlaybook } from './vendorAccountability/playbooks';
+import { isSolemnEvent } from './solemn';
 import { taskLeadDays } from './taskLead';
 import { holidayOn } from './holidayDates.mjs';
 import { stepIsDone } from './taskEngine';
@@ -104,6 +105,15 @@ export function proposeReplyBy(event, now) {
 
   // The deadline would already be behind us — do not print a date the guest cannot meet.
   const dueIn = toEvent + leadDays;
+  // A MOURNING DAY IS GIVEN DAYS, NOT WEEKS (12/30/2026): a repast 11 days out was
+  // offered tomorrow, and the guest page printed it. No date inside the week is
+  // suggested; she can still pick her own.
+  if (dueIn < DEFAULT_COUNT_LEAD && isSolemnEvent(ev)) {
+    return {
+      iso: null, days: dueIn, leadDays, driver, drivers, grounded, tooClose: true, holiday: null,
+      why: 'The day is close. Ask for replies as soon as they can.',
+    };
+  }
   if (dueIn < 0) {
     return {
       iso: null, days: dueIn, leadDays, driver, drivers, grounded, tooClose: true, holiday: null,
