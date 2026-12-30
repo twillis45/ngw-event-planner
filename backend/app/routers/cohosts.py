@@ -23,7 +23,7 @@ from ..guest_notices import may_email
 from ..auth import require_planner
 from ..config import APP_BASE_URL
 from ..db import get_pool
-from ..email_frame import frame, hue_for
+from ..email_frame import frame, hue_for, is_solemn
 from ..email_pictures import with_picture
 from ..emailer import _send_via_resend, failure_reason, is_email_configured
 from ..outward import host_name_for, real_host_name
@@ -145,6 +145,11 @@ async def _record_invite_email(event_id: str, email: str, subject: str, ok: bool
         log.error("cohost invite record failed event=%s error=%s", event_id, failure_reason(e))
 
 
+def cohost_subject(name: str) -> str:
+    # No "You're invited" on a mourning day (owner, 12/30/2026).
+    return f"Co-host {name[:80]}" if is_solemn(name) else f"You're invited to co-host {name[:80]}"
+
+
 def compose_cohost_invite(name: str, email: str, host=None) -> tuple[str, str]:
     """(html, text) in the shared frame (email_frame): to someone who will
     plan with the host, so no RSVP parts."""
@@ -152,7 +157,7 @@ def compose_cohost_invite(name: str, email: str, host=None) -> tuple[str, str]:
     words = (f"Open the app and sign in with this email address ({email}). "
              "The plan will be there for you to see and change.")
     return frame(
-        kind="cohost_invite", hue=hue_for(name), eyebrow="You’re invited to co-host", title=name,
+        kind="cohost_invite", hue=hue_for(name), eyebrow="Co-host" if is_solemn(name) else "You’re invited to co-host", title=name,
         blocks=[(_html.escape(words), words)],
         # The app is hostv2; the site root is the frozen CRA shell (audit 2, E P1-5).
         primary=("Open the app", APP_BASE_URL.rstrip("/") + "/hostv2/"),
@@ -203,7 +208,7 @@ async def invite_cohost(event_id: str, payload: CohostInvite, authorization: Opt
     emailed = False
     if created and not stopped and is_email_configured():
         name = (ev["name"] or "an event").strip()
-        subject = f"You're invited to co-host {name[:80]}"
+        subject = cohost_subject(name)
         result = None
         try:
             body, text = await with_picture(*compose_cohost_invite(name, email, _host_line(ev)))

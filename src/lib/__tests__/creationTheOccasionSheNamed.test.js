@@ -37,7 +37,7 @@ describe('2 · the occasion she named is the playbook', () => {
     const r = p('Celebration of life for my uncle Ray next Saturday at 2pm at the VFW, 75-100 people');
     expect(r.type).toBe('Repast');
     expect(r.typeBasis).toBe('named');
-    expect(r.honoree).toBe('Ray');
+    expect(r.honoree).toBe('Uncle Ray');
   });
   test('Kwanzaa is the Kwanzaa Gathering playbook, however it is said', () => {
     expect(p('Kwanzaa gathering Dec 26 – Jan 1 at our house for family, about 20').type).toBe('Kwanzaa Gathering');

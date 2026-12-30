@@ -42,7 +42,7 @@ from zoneinfo import ZoneInfo
 from . import analytics, host_email
 from .config import APP_BASE_URL
 from .going_count import roster_people
-from .email_frame import frame, hue_for
+from .email_frame import frame, hue_for, is_solemn
 from .email_pictures import with_picture
 from .emailer import ResendRejected, SenderMisconfigured, _send_via_resend, failure_reason, is_email_configured
 
@@ -125,7 +125,7 @@ def compose_week_before(event_name, day: _dt.date, stop_token: str, days_out: in
     subject = f"One week until {name}" if week else f"{days_out} days until {name}"
     words = "A good moment to look over your plan and settle anything still open."
     body, text = frame(
-        kind="week_before", hue=hue_for(name), eyebrow=("One week to go" if week else f"{days_out} days to go"), title=name,
+        kind="week_before", hue=hue_for(name), eyebrow=None if is_solemn(name) else ("One week to go" if week else f"{days_out} days to go"), title=name,
         facts=[("When", html.escape(when).replace(", ", ",<br>", 1), when)],
         fixed=[(html.escape(words), words)],
         primary=("Open your plan", plan_url()),

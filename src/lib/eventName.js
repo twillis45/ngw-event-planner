@@ -11,13 +11,13 @@
 // "My <Type>". A name this falls back to is a placeholder, and
 // lib/outwardReady asks her for a real one before anything goes out.
 
+import { MONTH_WORDS, DAY_WORDS, DATE_WORDS } from './dateWords.mjs';
+
 const STOP = /^(?:at|for|on|in|with|this|next|from|by|to|around|about|near|here|there|and|plus|w\/|@)$/i;
 const LEAD = /^(?:a|an|the|our|my|we're|were|we|i'm|im|i|am|are|having|hosting|throwing|planning|doing)$/i;
 const SMALL = /^(?:and|or|of|the|a|an|for|at|in|on|to|with|&)$/i;
 // Month and weekday words, whole or short. smartParseEvent's NOT_A_PLACE reads the two together.
-export const MONTH_WORDS = 'jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t|tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?';
-export const DAY_WORDS = 'mon(?:day)?|tue(?:s|sday)?|wed(?:nesday)?|thu(?:r|rs|rsday)?|fri(?:day)?|sat(?:urday)?|sun(?:day)?';
-export const DATE_WORDS = `${MONTH_WORDS}|${DAY_WORDS}`;
+export { MONTH_WORDS, DAY_WORDS, DATE_WORDS };
 export const PARTS_OF_DAY = 'morning|afternoon|evening|night';
 // The months in calendar order, by their first three letters: the one list every reader of a typed month indexes.
 export const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];

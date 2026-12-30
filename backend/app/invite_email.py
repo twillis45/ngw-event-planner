@@ -116,7 +116,7 @@ def compose_invite_email(ev: dict, note: str, recipient_name, sender: str, stop_
              ("Maybe", f"{e(url)}&amp;reply=Maybe")]
     return frame(
         kind="invite", hue=hue, greeting=hi, top_html=top,
-        eyebrow="Please join us" if solemn else "You’re invited", lede=f"{host} invites you to" if host else "You’re invited to", title=name,
+        eyebrow="Please join us" if solemn else "You’re invited", lede=f"{host} invites you to" if host else None if solemn else "You’re invited to", title=name,
         text_title=f"{host} invites you to {name}" if host else name,
         facts=facts, primary=("Open your invitation", url),
         secondary_label="Or pick your answer", secondary=picks, secondary_in_text=False,

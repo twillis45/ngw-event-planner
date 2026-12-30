@@ -26,6 +26,7 @@ import { exampleSentenceFor } from '@app/lib/acquisition';
 import { likelyAttendancePhrase } from '@app/lib/attendanceModel';
 import { landingStage } from '@app/lib/landingStage';
 import { heardRows, dayQuestion } from './createRows.js';
+import { noMatchLine } from '@app/lib/occasionSearch';
 import { Glyph } from './glyphs';
 import { speechCtor, MIC_DEBUG, micCheckLine } from '@app/lib/voiceInput';
 import { MONEY_HINT, typedMoney } from '@app/lib/vendorMoney';
@@ -105,7 +106,7 @@ export default function CreatePage({ c }) {
       {typeMatches ? (
         <div className="chips" style={{ marginTop: 'var(--sp-3)' }}>
           {typeMatches.length ? typeMatches.map(typeChip)
-            : <p className="grounding">Nothing matches — “bbq”, “boil”, and “get together” all work.</p>}
+            : <p className="grounding">{noMatchLine(typeQuery)}</p>}
         </div>
       ) : browseAllTypes ? (
         TYPE_GROUPS.map(([group, list]) => (

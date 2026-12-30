@@ -22,6 +22,12 @@ describe('one mourning flag in the shell', () => {
     expect(files.find(([f]) => f === 'HostShellV2.jsx')[1]).toContain('searchOccasions(typeQuery, HOST_TYPES)');
   });
   it('the invite takes its words from the day, not from the colors picked', () => {
-    expect(files.find(([f]) => f === 'InviteV2.jsx')[1]).toContain('const somber = isSolemnEvent(event)');
+    expect(files.find(([f]) => f === 'InviteV2.jsx')[1]).toContain('const mourning = isSolemnEvent(event);\n  const somber = mourning ||');
+  });
+  it('a mourning day is not counted down to: every countdown on the guest page asks the flag', () => {
+    const page = files.find(([f]) => f === 'InviteV2.jsx')[1];
+    const drawn = page.split('\n').filter((l) => /days > 0/.test(l));
+    expect(drawn.length).toBe(2);
+    expect(drawn.filter((l) => !l.includes('!mourning'))).toEqual([]);
   });
 });

@@ -10,11 +10,13 @@
 // the host to pick a real day from (see HostShellV2.jsx's date editor) rather
 // than guessing a specific day and silently committing it.
 
-import { DATE_WORDS, DAY_WORDS, MONTHS, PARTS_OF_DAY } from './eventName';
+import { DATE_WORDS, DAY_WORDS, MONTH_WORDS, MONTHS, PARTS_OF_DAY } from './eventName';
 import { readIntlDestination } from './intlDestination';
 import { ALL_PLAYBOOKS } from './playbooks';
 import { matchVacationArea } from './vacationAreas';
 import { matchLandmark } from './knowledge/landmarkGazetteer';
+import { mourningIn } from './griefWords.mjs';
+import { REL_WORDS, KIN_SOURCE, isTitle, isFamilyTitle } from './kinWords.mjs';
 import { resolveCanonicalType, griefGatheringFor, GENERIC_GATHERING_WORDS } from './eventTaxonomyAdapter';
 import { parseVenueLocation, resolveSpokenCity, US_STATE_NAME_TO_ABBR, readState, isUsStateAbbr, STATE_CODE_IS_A_WORD } from './cityText';
 import { resolveHoliday } from './holidayDates.mjs';
@@ -129,8 +131,7 @@ const startWords = (s) => s.replace(END_TIME, ' ').replace(/\bI\s+am\b/gi, 'I’
 // ONE PERSON'S FLIGHT IS NOT EVERYONE'S TRIP (GAPS4 #2, 12/30/2026): "at my house, my
 // aunt is flying in" told all 40 guests to book flights. One relative or friend, a
 // pair, or up to three guests; a family, "everyone" and larger numbers still count.
-const _KIN = '(?:step)?(?:aunt|auntie|uncle|mom|mother|dad|father|sister|brother|cousin|niece|nephew|son|daughter|grandma|grandmother|grandpa|grandfather|nana|husband|wife|partner|fianc[eé]e?|boss|roommate|neighbor|friend|parents|grandparents)(?:-in-law)?';
-const _ONE = `(?:(?:(?:my|our|his|her|their|a|an|one|the)\\s+)?(?:(?:best|good|old|older|oldest|younger|youngest|little|big|twin|great)\\s+)*${_KIN}(?:\\s+(?!group\\b|circle\\b|family\\b|and\\b)[\\w'’]+)?|s?he)`;
+const _ONE = `(?:(?:(?:my|our|his|her|their|a|an|one|the)\\s+)?(?:(?:best|good|old|older|oldest|younger|youngest|little|big|twin|great)\\s+)*${KIN_SOURCE}(?:\\s+(?!group\\b|circle\\b|family\\b|and\\b)[\\w'’]+)?|s?he)`;
 const _FEW = '(?:one|two|three|[123]|a\\s+couple(?:\\s+of)?)\\s+(?:(?:of\\s+)?(?:my|our)\\s+)?(?:guests?|people|person|friends?|cousins?|aunts?|uncles?|sisters?|brothers?|relatives?)';
 const _COMES_IN = "(?:\\s+(?:is|are|will|be|who|has|have|to)|['’]s)*\\s+(?:(?:fly|flies|flying|flew|driv(?:e|es|ing)|coming|travell?(?:s|ing)?)\\s+(?:in|out|up|down|over)(?:\\s+from)?|travell?ing)\\b";
 const ONE_TRAVELER = new RegExp(`\\b(?:${_ONE}(?:\\s+(?:and|&)\\s+${_ONE})?|${_FEW})${_COMES_IN}`, 'gi');
@@ -804,7 +805,7 @@ export function parseSmartEventText(text, opts = {}) {
   // and only there. The POSSESSIVE branch above it required a capital, so
   // "Mom's 80th" resolved and "mom's 80th" did not, which is how a host types
   // it in a hurry. Same list, both constructions, one definition.
-  const REL_WORDS = '(?:great[\\s-]*)?(?:grand)?(?:mom|mommy|mama|momma|mother|dad|daddy|father|pop|pops|ma|grandma|granny|grandmother|grandad|granddad|grandpa|grandfather|auntie|aunt|uncle|sister|brother|cousin|wife|husband|son|daughter|nephew|niece|godmother|godfather|bestie|best\\s+friend|friend|partner|fianc[\u00e9e]e?|boss|coach|teacher|mentor|pastor|neighbor|roommate|coworker|colleague)';
+  // It lives in kinWords.mjs, where the mourning reader finds it too.
   //
   // ── AND A POSSESSIVE IS NOT ALWAYS AN HONOREE ───────────────────────────
   // Measured 2026-09-27, on the CAPITALISED path that already shipped:
@@ -860,7 +861,25 @@ export function parseSmartEventText(text, opts = {}) {
       && !/\b(?:caterer|vendor|photographer|DJ)\s*$/i.test(t.slice(0, m.index))
       && !/\bat\s+(?:my\s+|our\s+)?$/i.test(t.slice(0, m.index))
       && !/^(?:caterer|vendor|photographer|DJ)\s/i.test(m[1])) || null;
+  const NOT_A_NAME = /^(?:turning|turns|turned|who|whose|and|or|is|was|will|for|at|in|on|to|with|from|after|before|during|since|because|when|while|until|this|that|next|last|the|a|an|his|her|their|our|my|birthday|bday|party|dinner|celebration|retirement|graduation|anniversary|shower|surprise|just|finally|today|tonight|tomorrow|weekend|monday|tuesday|wednesday|thursday|friday|saturday|sunday|january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sep|sept|oct|nov|dec|\d.*)$/i;
+  // The capitalized names that follow a title: " Rose", " Ray Smith". A day, a date
+  // ("June 5") or an occasion ("Birthday Dinner") is not one.
+  const namesAfter = (at, max) => {
+    let out = ''; let rest = t.slice(at);
+    for (let i = 0; i < max; i += 1) {
+      const w = rest.match(/^\s+([A-Z][a-zA-Z'’-]+)/);
+      const month = w && new RegExp(`^(?:${MONTH_WORDS})$`, 'i').test(w[1]);
+      if (!w || (month ? /^\s+(?:\d|the\s+\d)/.test(rest.slice(w[0].length)) : NOT_A_NAME.test(w[1]) || new RegExp(`^(?:${DAY_WORDS})$`, 'i').test(w[1]))) break;
+      if (resolveCanonicalType(w[1])) break;
+      out += ' ' + w[1].replace(/['’]s$/, ''); rest = rest.slice(w[0].length);
+    }
+    return out;
+  };
+  const mourned = griefGatheringFor(t) ? mourningIn(t) : null;
   const hm = (() => {
+    // She said who died and named no gathering: that person, or nobody. "Dinner for
+    // Mom" beside it is for the living.
+    if (mourned && mourned.onlyLoss) return ['', mourned.person];
     const rel = matchPerson(new RegExp('\\b(?:my\\s+|our\\s+)?(' + REL_WORDS + COUPLE_JOIN
       + REL_WORDS + ')[\u2019\']s\\b' + NOT_WHO, 'i'));
     if (rel) {
@@ -874,23 +893,27 @@ export function parseSmartEventText(text, opts = {}) {
     if (nm) return [nm[0], nm[1].replace(/\s*&\s*/, ' and ').replace(/\s+/g, ' ')];
     return null;
   })()
-    || matchPerson(new RegExp('([A-Z][a-zA-Z]+(?:\\s+[A-Z][a-zA-Z]+)?)[\u2019\']s\\b' + NOT_WHO))
+    || matchPerson(new RegExp('(?:\\b(?:Celebrating|Celebrate|Honoring|Remembering)\\s+)?([A-Z][a-zA-Z]+(?:\\s+[A-Z][a-zA-Z]+)?)[\u2019\']s\\b' + NOT_WHO))
     // "Jordan turns 50!" (50-host run, 11/16/2026): the name before turns/is
     // turning is who the party is for.
     || (() => {
-      const m = t.match(/\b([A-Z][a-zA-Z]+)\s+(?:turns|is\s+turning)\s+\d{1,3}\b/);
-      if (!m || /^(She|He|They|It|My|Our|Who)$/.test(m[1])) return null;
-      return m;
+      const m = t.match(/\b(?:([A-Z][a-z]+\.?)\s+)?([A-Z][a-zA-Z]+)\s+(?:turns|is\s+turning)\s+\d{1,3}\b/);
+      if (!m || /^(She|He|They|It|My|Our|Who)$/.test(m[2])) return null;
+      return [m[0], (m[1] && isTitle(m[1]) ? m[1] + ' ' : '') + m[2]];
     })()
     // "for Vida", "honoring Marcus" — the honoree named without a possessive
     // (host report 2026-07-27: "Birthday celebration for Vida" dropped the name).
     // Months/weekdays/pronouns/articles are excluded so "for November" or
     // "for My friends" never invents an honoree; "for Mom" stays valid.
     || (() => {
-      const m = t.match(/\b(?:for|honoring|celebrating)\s+([A-Z][a-zA-Z]+)\b/);
+      const m = t.match(/\b(?:for|honoring|celebrating|(?:life|memory)\s+of)\s+([A-Z][a-zA-Z]+\b)/);
       if (!m) return null;
       if (/^(January|February|March|April|May|June|July|August|September|October|November|December|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|My|Our|The|A|An|Me|Us|Him|Her|Them|Everyone|Family|Friends)$/i.test(m[1])) return null;
-      return m;
+      // "Grandma Rose", "Mrs. Ellis": the title and the name are one name (12/30/2026).
+      if (!isTitle(m[1])) return m;
+      const dot = t[m.index + m[0].length] === '.' ? '.' : '';
+      const names = namesAfter(m.index + m[0].length + dot.length, 2);
+      return [m[0], m[1] + (names ? dot + names : '')];
     })()
     // ── THE HONOREE IS USUALLY A RELATIONSHIP, NOT A NAME ──────────────────
     // Found by a systematic field sweep, 2026-09-23: only a CAPITALISED name
@@ -903,7 +926,7 @@ export function parseSmartEventText(text, opts = {}) {
     // possessive "my" is dropped so the label reads "for Mom" rather than
     // "for my mom".
     || (() => {
-      const m = matchPerson(new RegExp('\\b(?:for|honoring|celebrating)\\s+(?:my\\s+|our\\s+)?(' + REL_WORDS + ')\\b', 'i'));
+      const m = matchPerson(new RegExp('\\b(?:for|honoring|celebrating|(?:life|memory)\\s+of)\\s+(?:my\\s+|our\\s+)?(' + REL_WORDS + ')\\b', 'i'));
       if (!m) return null;
       // THE NAME AFTER THE RELATION IS THE HONOREE (run 2, R2-6): "for my son
       // jaxon turning 7" saved "Son's 7th Birthday". A relation followed at once
@@ -911,12 +934,14 @@ export function parseSmartEventText(text, opts = {}) {
       // a month — is how a host names the person. She said it, so it is used,
       // capitalized; nothing is guessed when no such word follows.
       const after = t.slice(m.index + m[0].length).match(/^\s+([A-Za-z][a-z'’-]{1,20}|[A-Z][a-zA-Z'’-]{1,20})\b/);
-      const STOP = /^(?:turning|turns|turned|who|whose|and|or|is|was|will|for|at|in|on|to|with|from|after|before|during|since|because|when|while|until|this|that|next|last|the|a|an|his|her|their|our|my|birthday|bday|party|dinner|celebration|retirement|graduation|anniversary|shower|surprise|just|finally|today|tonight|tomorrow|weekend|monday|tuesday|wednesday|thursday|friday|saturday|sunday|january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sep|sept|oct|nov|dec|\d.*)$/i;
       // "for my grandmother after the funeral" named her "After" (audit lane B,
       // 11/22/2026): a preposition or a conjunction is never a name.
-      if (after && !STOP.test(after[1])) {
+      if (after && !NOT_A_NAME.test(after[1])) {
         const nm = after[1];
-        return [m[0] + after[0], nm.charAt(0).toUpperCase() + nm.slice(1)];
+        // …with "Uncle" or "Grandma" kept in front (12/30/2026): "Uncle Ray" was named "Uncle" or "Ray".
+        const title = isFamilyTitle(m[1]) ? m[1].charAt(0).toUpperCase() + m[1].slice(1).toLowerCase() + ' ' : '';
+        const at = m.index + m[0].length + after[0].length;
+        return [m[0] + after[0], title + nm.charAt(0).toUpperCase() + nm.slice(1) + (title ? namesAfter(at, 1) : '')];
       }
       const word = m[1].replace(/\s+/g, ' ').toLowerCase();
       return [m[0], word.charAt(0).toUpperCase() + word.slice(1)];
@@ -2247,7 +2272,7 @@ export function parseSmartEventText(text, opts = {}) {
     startTimeBasis: startTimeParsed ? startTimeParsed.startTimeBasis : null,
     venueAddress: venueAddress || null,
     venueZip: venueZip || null,
-    honoree: hm ? hm[1] : null,
+    honoree: (hm && hm[1]) || (mourned && mourned.person) || null,
     // A NAMED ROOM IS A BOOKED VENUE. The church-hall/VFW/rec-center forms added
     // 2026-09-23 produced a venue NAME with an empty venueKind, so the shell
     // kept treating a booked hall as "no venue yet" — the exact lane this field

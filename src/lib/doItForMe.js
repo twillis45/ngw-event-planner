@@ -211,7 +211,8 @@ function inviteVoice(event) {
   // of life) must NEVER get the festive template — no "🎉 You're invited!", no "come
   // celebrate," no party emoji. A generic festive invite here is the worst kind of miss.
   if (isSolemnEvent(event)) {
-    return { sombre: true, emoji: '', head: 'You’re invited to gather',
+    // No heading (owner, 12/30/2026: "Remove you're invited"): the line below says it.
+    return { sombre: true, emoji: '', head: '',
       line: honoree
         ? `We’re gathering to remember ${honoree}. It would mean a great deal to have you with us.`
         : `We’re gathering to remember and support one another. It would mean a great deal to have you with us.` };
@@ -347,7 +348,7 @@ export function draftInvite(event, profile, opts = {}) {
     const t = String(event.deckLine || '').trim();
     try { return t && t !== suggestedInviteLine(event) ? t : ''; } catch { return ''; }
   })();
-  const lines = [v.emoji ? `${v.emoji} ${v.head}` : v.head, hers || v.line, ''];
+  const lines = [v.emoji ? `${v.emoji} ${v.head}` : v.head, hers || v.line, ''].filter((l, i) => i || l);
   if (when)  lines.push(when);
   if (place) lines.push(place);
   if (dress) lines.push(dress);
@@ -398,7 +399,7 @@ function inviteInVoice(event, profile, opts, voice) {
     if (voice === 'warmer') return { subject: `In remembrance${whom ? ' of' + whom : ''}`,
       body: join([`We’d be grateful to have you with us as we remember${whom || ' and support one another'}.`, 'Your being there would mean a great deal to the family.', '', ...facts, '', url ? 'When you can, please let us know if you’ll join us:' : '', url, '', host ? `With love, ${host}` : '']) };
     if (voice === 'formal') return { subject: `In remembrance${whom ? ' of' + whom : ''}`,
-      body: join([`You are invited to join us in remembering${whom || ' those we have lost'}.`, '', ...facts, '', url ? 'Kindly let us know whether you will attend:' : '', url, '', host ? `Respectfully, ${host}` : '']) };
+      body: join([`Please join us in remembering${whom || ' those we have lost'}.`, '', ...facts, '', url ? 'Kindly let us know whether you will attend:' : '', url, '', host ? `Respectfully, ${host}` : '']) };
     return null;   // no playful voice for a solemn gathering: the invite as written
   }
   if (voice === 'tighter') return { subject: `You’re invited — ${thing}`,
@@ -441,7 +442,7 @@ export function draftGuestBrief(event, profile, opts = {}) {
   const gw = (event.giftWish && typeof event.giftWish === 'object') ? event.giftWish : null;
   const when = [date, time].filter(Boolean).join(' · ');
 
-  const lines = [v.emoji ? `${v.emoji} ${v.head}` : v.head];
+  const lines = [v.emoji ? `${v.emoji} ${v.head}` : v.head].filter(Boolean);
   if (v.line) lines.push(v.line);
   lines.push('');
   if (when) lines.push(when);
@@ -490,12 +491,18 @@ export function draftGuestBrief(event, profile, opts = {}) {
   return { subject, body: lines.join('\n').replace(/\n{3,}/g, '\n\n').trim() };
 }
 
+// WHAT A VENDOR OR A VENUE IS TOLD IT IS. On a mourning day the saved type is only
+// the plan we lent it ("Repast", "Dinner Party"), so it is never the word used.
+const vendorKind = (event, fallback) => (isSolemnEvent(event) ? 'memorial gathering' : (event.type ? String(event.type) : fallback).toLowerCase());
+const planningLine = (event, kind) => (isSolemnEvent(event) ? `I’m arranging a ${kind}` : `I’m planning ${/^[aeiou]/i.test(kind) ? 'an' : 'a'} ${kind}`);
+const thanksLine = (event) => (isSolemnEvent(event) ? 'Thank you.' : 'Thanks so much!');
+
 // #2 — the vendor inquiry. Drafts the "are you available + what's your pricing" note
 // from the event facts. `vendor` is optional (category + name personalize it).
 export function draftVendorOutreach(event, vendor, profile) {
   if (!event) return { subject: '', body: '' };
   const cat = (vendor && vendor.category ? String(vendor.category) : 'help').toLowerCase();
-  const type = (event.type ? String(event.type) : 'event').toLowerCase();
+  const type = vendorKind(event, 'event');
   const date = fmtLongDate(event.date);
   // OUTWARD: our own typical never goes to a vendor. See outwardHeadCount.
   const count = outwardHeadCount(event);
@@ -527,7 +534,7 @@ export function draftVendorOutreach(event, vendor, profile) {
     if (Number(vendor.depositAmt) > 0 && !vendor.depositPaid) open.push('the deposit');
     if (open.length) lines.push('', `Still to sort out: ${open.join(' and ')}.`);
     if (/cater|food|bar|beverage|bak|cake|chef/i.test(cat)) lines.push(`I’ll send the final guest count closer to the date.`);
-    lines.push('', 'Does all of that match what you have? Thanks so much!');
+    lines.push('', `Does all of that match what you have? ${thanksLine(event)}`);
     if (host) lines.push(host);
     return {
       subject: `${type[0].toUpperCase()}${type.slice(1)}${date ? ' · ' + date : ''} — confirming the details`,
@@ -535,12 +542,12 @@ export function draftVendorOutreach(event, vendor, profile) {
       notice: guestCountNotice(event),
     };
   }
-  const bits = [`I’m planning ${/^[aeiou]/i.test(type) ? 'an' : 'a'} ${type}`];
+  const bits = [planningLine(event, type)];
   if (date)  bits.push(`on ${date}`);
   if (count) bits.push(`for about ${count} guests`);
   if (place && place !== 'our place') bits.push(`at ${place}`);
   const ask = `I’m looking for ${cat}. Are you available that date, and could you share your pricing and what’s included?`;
-  const lines = [greeting, '', `${bits.join(' ')}. ${ask}`, '', 'Thanks so much!'];
+  const lines = [greeting, '', `${bits.join(' ')}. ${ask}`, '', thanksLine(event)];
   if (host) lines.push(host);
   // The other half of withholding: silently dropping the headcount would leave
   // the host believing the vendor was told one. `notice` is null when there is
@@ -583,15 +590,15 @@ export function draftVenueInquiry(event, profile) {
   if (!event) return null;
   const vf = venueFor(event);
   if (vf.isHome || vf.isPublic) return null;
-  const type = (event.type ? String(event.type) : 'event').toLowerCase();
+  const type = vendorKind(event, 'event');
   const date = fmtLongDate(event.date);
   const count = outwardHeadCount(event);
   const town = vf.city ? (vf.state ? `${vf.city}, ${vf.state}` : vf.city) : '';
-  const bits = [`I’m planning ${/^[aeiou]/i.test(type) ? 'an' : 'a'} ${type}`];
+  const bits = [planningLine(event, type)];
   if (date) bits.push(`on ${date}`);
   if (count) bits.push(`for about ${count} guests`);
   if (town) bits.push(`in ${town}`);
-  const lines = ['Hi there,', '', `${bits.join(' ')}. I’m looking for a venue. Is that date open, and could you share your pricing, how many people the space holds, and what’s included?`, '', 'Thanks so much!'];
+  const lines = ['Hi there,', '', `${bits.join(' ')}. I’m looking for a venue. Is that date open, and could you share your pricing, how many people the space holds, and what’s included?`, '', thanksLine(event)];
   const host = hostName(profile);
   if (host) lines.push(host);
   return {

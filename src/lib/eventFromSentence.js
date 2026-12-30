@@ -8,7 +8,7 @@
 import { occasionShortName } from './occasionWords';
 import { eventNameFrom } from './eventName';
 import { griefGatheringFor } from './eventTaxonomyAdapter';
-import { griefOccasion } from './griefWords.mjs';
+import { griefOccasion, mourningIn } from './griefWords.mjs';
 import { hostNameFor } from './hostNameFor';
 import { eventDatesPatch } from './eventDates';
 import { startTimeFieldsToPersist } from './startTimeFieldsToPersist';
@@ -126,7 +126,8 @@ export function eventFromSentence({ text, parsed, said = {}, profile = null, cus
   const cap = parsed.milestone ? parsed.milestone[0].toUpperCase() + parsed.milestone.slice(1) : null;
   // A mourning day keeps HER word ("Dad’s Funeral", never "Dad’s Repast"), and the
   // name is how the one mourning flag travels when no plan fits (lib/solemn).
-  const milestoneName = (griefGatheringFor(smartText) && griefOccasion(smartText)) || (cap
+  const mourned = griefGatheringFor(smartText) ? mourningIn(smartText) : null;
+  const milestoneName = (mourned && griefOccasion(smartText)) || (cap
     ? occasions.map((o) => (/birthday|anniversary/i.test(o) ? cap + ' ' + o : o))
     : occasions).join(' & ');
   const ev = {
@@ -145,7 +146,7 @@ export function eventFromSentence({ text, parsed, said = {}, profile = null, cus
     // honoree or her own name when she gave one, else the occasion phrase
     // her sentence opens with — never "My <Type>". A bare occasion is a
     // placeholder that lib/outwardReady asks her to replace before a send.
-    name: eventNameFrom({ sentence: smartText, honoree: effName, hostName: parsed.hostName, milestoneName, date: effDate, endDate: effEndDate, phraseIsStale: !!parsed.typeRoutedFrom && effType !== parsed.typeRoutedFrom }).name,
+    name: eventNameFrom({ sentence: mourned && mourned.onlyLoss ? '' : smartText, honoree: effName, hostName: mourned ? '' : parsed.hostName /* never "Vida’s Memorial" for a host */, milestoneName, date: effDate, endDate: effEndDate, phraseIsStale: !!parsed.typeRoutedFrom && effType !== parsed.typeRoutedFrom }).name,
     honoree: effName || '',
     // …and when she did not name herself, the invitation is from the name
     // her profile already holds (hostNameFor), not a blank she is asked to fill.

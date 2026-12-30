@@ -1,3 +1,4 @@
+import { isSolemnEvent } from './solemn';
 import { guestCountFor, listOverTyped } from './guestCountFor';
 // ─── GUEST EDITS — built once, saved by both host shells (11/25/2026) ────────
 // hostv4's Guests page changes a plan exactly the way hostv2's does, so each
@@ -226,7 +227,7 @@ export function replyByProblem(event, iso, today) {
   const t = today || (() => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); })();
   if (!iso || iso <= t) return 'That date has already passed. Pick one after today.';
   const party = String((event && event.date) || '').slice(0, 10);
-  if (party && iso >= party) return 'Replies need to be in before the party. Pick an earlier date.';
+  if (party && iso >= party) return `Replies need to be in before the ${isSolemnEvent(event) ? 'day' : 'party'}. Pick an earlier date.`;
   return null;
 }
 

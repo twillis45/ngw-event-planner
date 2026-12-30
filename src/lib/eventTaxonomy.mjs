@@ -31,7 +31,7 @@
 // import it via interop.
 
 // type → { parent, solveFamily, family, shareFamily, travel, multiDay, cultural }
-import { griefIn, isRepastText } from './griefWords.mjs';
+import { mourningIn, isRepastText } from './griefWords.mjs';
 
 const EVENT_TAXONOMY = {
   // ── Weddings & Celebrations ───────────────────────────────────────────────
@@ -434,12 +434,13 @@ const CULTURAL_FLAGS = [
 // These name the meal or the date, not another occasion.
 const MEALS = new Set(['Dinner Party', 'Brunch', 'Get-Together', 'The Cookout', 'Fish Fry', 'Day Party', 'Anniversary']);
 function griefGatheringFor(raw) {
-  const t = String(raw || '').toLowerCase();
-  const hit = griefIn(t);
+  const hit = mourningIn(raw);
   if (!hit) return null;
-  const before = t.slice(0, hit.index).replace(new RegExp(GENERIC_GATHERING_WORDS.source, 'g'), ' ');
+  const t = String(raw || '').toLowerCase();
+  // "Birthday for my mom, my dad passed away last year": the loss is not the occasion, wherever it is said.
+  const before = (hit.onlyLoss ? t : t.slice(0, hit.index)).replace(new RegExp(GENERIC_GATHERING_WORDS.source, 'g'), ' ');
   if (KEYWORDS.some(([re, type]) => !MEALS.has(type) && re.test(before))) return null;
-  return { type: isRepastText(t) ? 'Repast' : /\b(?:dinner|supper)\b/.test(t) ? 'Dinner Party' : null };
+  return { type: isRepastText(raw) ? 'Repast' : /\b(?:dinner|supper)\b/.test(t) ? 'Dinner Party' : null };
 }
 
 function resolveCanonicalType(raw) {
@@ -450,7 +451,7 @@ function resolveCanonicalType(raw) {
   const t = s.toLowerCase();
   for (const k in EVENT_TAXONOMY) { if (k.toLowerCase() === t) return k; }
   for (const k in TYPE_ALIASES)   { if (k.toLowerCase() === t) return TYPE_ALIASES[k]; }
-  const grief = griefGatheringFor(t);
+  const grief = griefGatheringFor(s);
   if (grief) return grief.type;
   for (const [re, type] of KEYWORDS) { if (re.test(t)) return type; }
   return null;

@@ -12,7 +12,8 @@ import * as D from '../doItForMe';
 import { inviteMessage, suggestedInviteLine } from '../inviteDeck';
 import { inviteTone } from '../inviteTone';
 import { shareWords } from '../shareWords';
-import { searchOccasions } from '../occasionSearch';
+import { searchOccasions, noMatchLine } from '../occasionSearch';
+import { replyByProblem } from '../guestEdits';
 import { proposeReplyBy } from '../replyBy';
 import { guestTravelMessage } from '../weather';
 import { checklistPhases } from '../checklistPhases';
@@ -27,7 +28,8 @@ const URL = 'https://example.com/r';
 const said = (text, more = {}) => ({
   ...eventFromSentence({ text, parsed: parseSmartEventText(text, { now: NOW }), said: {}, id: 'e', rsvpCode: 'r', now: NOW }), date: '2027-01-20', ...more,
 });
-const PARTY = /You’re invited!|celebrating|\bparty\b|raise your glass|\btoast\b|See you (?:soon|there)|Can’t wait|kick off|Looking forward|You’ve got this|same without you|come too|Save the date|birthday|friendly nudge|Thanks!|You’re invited —|hosting/i;
+// Nor "You're invited" in any form (owner, 12/30/2026: "Remove you're invited").
+const PARTY = /(?:you(?:[’']re| are)|cordially) invited|celebrating|\bparty\b|raise your glass|\btoast\b|See you (?:soon|there)|Can’t wait|kick off|Looking forward|You’ve got this|same without you|come too|Save the date|birthday|friendly nudge|Thanks!|hosting/i;
 // The host's own words for the day ("Homegoing Celebration") are not ours.
 const ours = (ev, text) => String(text || '').split(ev.name).join('').split(URL).join('');
 
@@ -38,12 +40,15 @@ function everyOutwardText(ev) {
     'invite, no link': D.draftInvite(ev, HOST),
     brief: D.draftGuestBrief(ev, HOST, opts), nudge: D.draftRsvpChase(ev, HOST, opts), 'day before': D.draftDayBeforeDetails(ev, HOST, opts),
     thanks: D.draftThankYou(ev, HOST), recap: D.draftRecap(ev, HOST), words: D.draftToast(ev, HOST),
+    ...Object.fromEntries([['vendor inquiry', { category: 'Catering' }], ['booked vendor', { category: 'Catering', status: 'Booked' }]].map(([k, v]) => [k, D.draftVendorOutreach(ev, v, HOST)])),
+    'venue inquiry': D.draftVenueInquiry({ ...ev, venueKind: '', venue: '' }, HOST),
     helpers: D.draftHelperBrief({ ...ev, ros: [{ time: '16:00', segment: 'Set the tables' }] }, HOST), vendor: D.draftVendorReconfirm({ ...ev, startTime: '16:00', startTimeSource: 'host' }, { name: 'Ana' }, HOST),
     ...Object.fromEntries(['general', 'parking', 'rain', 'location', 'time', 'arrival'].map((type) => [`update ${type}`, D.draftGuestUpdate(ev, { type }, HOST)])),
   };
   const share = shareWords(ev, URL); const past = shareWords(ev, URL, { past: true }); const own = shareWords(ev, URL, { own: true });
   return {
     ...Object.fromEntries(Object.entries(drafts).map(([k, d]) => [k, `${d.subject}\n${d.body}`])),
+    'invite, her own line': (() => { const d = D.draftInvite({ ...ev, deckLine: 'Come and sit with us.' }, HOST, opts); return `${d.subject}\n${d.body}`; })(),
     share: `${share.title}\n${share.text}`, 'share, after': `${past.title}\n${past.text}`, 'share, own': `${own.title}\n${own.text}`,
     'line on the invite': inviteMessage(ev).text, 'suggested line': suggestedInviteLine(ev),
     weather: guestTravelMessage(ev, { kind: 'snow' }),
@@ -78,6 +83,61 @@ describe.each(CASES.notGrief.filter(Boolean))('%s', (text) => {
   });
 });
 
+// She says someone died and that people are coming; no word names the day.
+describe.each(CASES.loss)('%s', (text) => {
+  const ev = said(text);
+  test('is a memorial, by its saved name, and no outward text sounds like a party', () => {
+    expect(ev.name).toMatch(/Memorial$/);
+    expect(isSolemnEvent({ name: ev.name })).toBe(true);
+    const all = everyOutwardText(ev);
+    expect(Object.entries(all).filter(([, t]) => PARTY.test(ours(ev, t))).map(([k, t]) => `${k}: ${t}`)).toEqual([]);
+    expect(D.draftInvite(ev, HOST).body).toMatch(/^We’re gathering to remember/);
+  });
+});
+test.each(CASES.notLoss)('%s: is not a mourning day', (text) => {
+  const ev = said(text);
+  expect([isSolemnEvent(ev), ev.type === 'Repast']).toEqual([false, false]);
+});
+test.each([
+  ['My dad passed away, dinner for Mom Saturday', 'Dad'], ['Uncle Ray passed on Tuesday, family coming to my house', 'Uncle Ray'], ['Rosa passed away, lunch at my place for 30', 'Rosa'],
+  ['We lost Rosa. Get-together June 12 for 25', 'Rosa'], ['We lost my grandmother, dinner at the church hall June 12', 'Grandmother'], ['My uncle Ray died, dinner for my cousin Joe', 'Uncle Ray'],
+  ['My brother Marcus died, gathering June 12', 'Marcus'], ['Gathering for family after the passing of my aunt', ''], ['My husband has died, 50 people coming back to the house', ''], ['Vida is hosting a gathering, her father passed away', ''],
+])('%s remembers "%s", never the living', (text, who) => {
+  const ev = said(text);
+  expect(ev.honoree).toBe(who); expect(ev.name).toBe(who ? `${who}’s Memorial` : 'Memorial');
+});
+
+describe('a title and a name are one name', () => {
+  test.each([
+    ['Repast for Grandma Rose', 'Grandma Rose', 'Grandma Rose’s Repast'], ['Celebration of life for Uncle Ray', 'Uncle Ray', 'Uncle Ray’s Celebration of Life'], ['Homegoing for Mother Ellis', 'Mother Ellis', 'Mother Ellis’s Homegoing'],
+    ['Funeral for my uncle Ray', 'Uncle Ray', 'Uncle Ray’s Funeral'], ['Birthday for Grandma Rose', 'Grandma Rose', null], ['birthday for my grandma rose', 'Grandma Rose', null], ['Birthday for Uncle Ray Smith at my house', 'Uncle Ray Smith', null],
+    ['Birthday for Aunt Rosa in Miami, FL', 'Aunt Rosa', null], ['Birthday for Aunt May June 5', 'Aunt May', null], ['Party for Coach Ray', 'Coach Ray', null], ['Retirement dinner for Mrs. Ellis', 'Mrs. Ellis', null], ['Birthday for Nana Rose', 'Nana Rose', null], ['Uncle Ray turns 50 June 12', 'Uncle Ray', null],
+    // A day, a month or the party is not her name.
+    ['Birthday for Grandma June 5', 'Grandma', null], ['Birthday for Grandma Saturday', 'Grandma', null], ['Birthday for Mom Friday', 'Mom', null], ['For Grandma Birthday Dinner', 'Grandma', null], ['Birthday for my brother Marcus', 'Marcus', null], ['Birthday for Vida', 'Vida', null],
+  ])('%s: %s', (text, honoree, name) => {
+    const ev = said(text); expect(ev.honoree).toBe(honoree); if (name) expect(ev.name).toBe(name);
+  });
+});
+
+test('the note to a vendor or a venue says what it is, gently', () => {
+  for (const text of ['One year memorial dinner for my son', 'Funeral for my dad', 'Repast for Grandma Rose', 'Shiva for my father', 'My dad passed away, gathering for 40']) {
+    const ev = { ...said(text), venueKind: '', venue: '', guestCount: 40 };
+    const notes = [D.draftVendorOutreach(ev, { category: 'Catering' }, HOST), D.draftVenueInquiry(ev, HOST)];
+    for (const n of notes) {
+      expect(n.body).toContain('I’m arranging a memorial gathering on Wednesday, January 20');
+      expect(n.subject).toMatch(/^Memorial gathering · /);
+      expect(n.body).not.toMatch(/planning|\brepast\b|party|so much!/i);
+    }
+    expect(D.draftVendorOutreach(ev, { category: 'Catering', status: 'Booked' }, HOST).body).toContain('Confirming the details for the memorial gathering');
+  }
+  expect(D.draftVendorOutreach({ type: 'Birthday', date: '2027-01-20' }, { category: 'Catering' }, HOST).body).toContain('I’m planning a birthday');
+});
+
+test('a reply-by date is not said to be before "the party"', () => {
+  expect(replyByProblem({ type: 'Repast', date: '2027-01-10' }, '2027-01-10', '2026-12-30')).not.toMatch(/party/);
+  expect(replyByProblem({ type: 'Birthday', date: '2027-01-10' }, '2027-01-10', '2026-12-30')).toMatch(/party/);
+});
+
 describe('what creation saves', () => {
   test.each([
     ['Funeral for my dad', 'Repast', 'Dad’s Funeral'], ['Homegoing for Mother Ellis', 'Repast', null], ['Wake for my brother', 'Repast', 'Brother’s Wake'],
@@ -101,8 +161,12 @@ describe('what creation saves', () => {
 
 describe('the occasion search box', () => {
   const box = (q) => searchOccasions(q, HOST_TYPES);
-  test.each(['funeral', 'Funeral', 'memorial', 'wake', 'homegoing', 'celebration of life', 'burial', 'repast', 'shiva', 'yahrzeit', 'fune', 'memor'])('"%s" is answered, with the Repast first', (q) => {
+  test.each(['funeral', 'Funeral', 'memorial', 'wake', 'homegoing', 'celebration of life', 'burial', 'repast', 'visitation', 'viewing', 'passed away', 'fune', 'memor', 'celebration of l'])('"%s" is answered, with the Repast first', (q) => {
     expect(box(q)[0]).toBe('Repast');
+  });
+  // Creation gives these no plan, so the box offers none, and no bbq either.
+  test.each(['shiva', 'yahrzeit', 'nine night'])('"%s" is offered no plan that is not theirs', (q) => {
+    expect(box(q)).toEqual([]); expect(noMatchLine(q)).toBe('Nothing matches.');
   });
   test.each([['bbq', 'The Cookout'], ['boil', 'Crawfish Boil'], ['birthday', 'Birthday'], ['wedding', 'Wedding']])('"%s" still finds %s', (q, type) => {
     expect(box(q)).toContain(type); expect(box(q)).not.toContain('Repast');

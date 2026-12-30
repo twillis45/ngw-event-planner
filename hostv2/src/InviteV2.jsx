@@ -487,7 +487,8 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null,
   // host's inviteStyle override always wins.
   const tone = inviteTone(event || {});
   // The words and the hidden share follow the day (lib/solemn), whatever colors she picked.
-  const somber = isSolemnEvent(event) || tone === 'muted';
+  const mourning = isSolemnEvent(event);
+  const somber = mourning || tone === 'muted';
   const pal = invitePalette(tone);
   const toneVars = useMemo(() => toneVarsFor(pal), [tone]); // eslint-disable-line react-hooks/exhaustive-deps
   // THE HOST'S COLORS (owner-approved palettes, 11/24/2026): a palette or a
@@ -926,7 +927,7 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null,
   // lists the facts as tappable rows, says "In N days" in the masthead and
   // brings the reply up. Stored as event.inviteLayout; the paper is inviteStyle.
   const glance = event.inviteLayout === 'glance';
-  const mastRight = glance && days != null && days > 0
+  const mastRight = glance && !mourning && days != null && days > 0
     ? (days === 1 ? 'Tomorrow' : `In ${days} days`)
     : (event.date ? dfmt(event.date, { month: 'short', year: 'numeric' }) : '');
   // The facts, each read once, for both layouts.
@@ -1246,7 +1247,8 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null,
                 </div>
               ) : null}
             </div>
-            {!glance && days != null && days > 0 && (
+            {/* A mourning day is not counted down to (12/30/2026). */}
+            {!glance && !mourning && days != null && days > 0 && (
               <div {...rv('inv2-countflex')}>
                 {/* The countdown keeps its size after her reply (owner, 12/6/2026:
                     "sacrificing the days to go number size"). It shrank to make
