@@ -173,3 +173,28 @@ for (const size of [[390, 844], [1180, 820]]) {
     for (const r of await jobLines(page)) expect(r.lines).toBe(1);
   });
 }
+
+// A RECEIPT OVER THE SHOPPING LIST is on top of the box behind the list, not painted under it (review round 2, 12/30/2026).
+// elementFromPoint in the middle of its words: what the host would touch there is the receipt.
+const wordsOnTop = (page) => page.locator('.sheet-line .toast.on').evaluate((t) => {
+  const words = [...t.childNodes].flatMap((n) => { const w = document.createTreeWalker(n, NodeFilter.SHOW_TEXT); const out = n.nodeType === 3 ? [n] : []; while (w.nextNode()) out.push(w.currentNode); return out; })
+    .find((n) => n.textContent.trim() && !n.parentElement.closest('button'));
+  const g = document.createRange(); g.selectNodeContents(words); const r = g.getClientRects()[0];
+  const prev = t.style.pointerEvents; t.style.pointerEvents = 'auto';
+  const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+  t.style.pointerEvents = prev;
+  return { onTop: t.contains(hit), words: words.textContent.trim(), over: t.contains(hit) ? '' : hit?.className || hit?.tagName };
+});
+const tickFirst = async (page) => {
+  await page.locator('.frow.food-row:not(.skipped):not(.got) .fcheck-hit').first().click();
+  await expect(page.locator('.sheet-line .toast.on')).toBeVisible(); await page.waitForTimeout(600);
+};
+for (const [size, item] of [[[1024, 768], false], [[1180, 820], false], [[1180, 820], true], [[1440, 900], false]]) {
+  test(`a receipt over the shopping list is on top, ${size.join('x')}${item ? ', item open' : ''}`, async ({ page }, info) => {
+    await boot(page, size); await openList(page);
+    if (item) { await page.locator('.frow.food-row:not(.skipped) .f-body').nth(1).click(); await expect(page.locator('.fopen.fo-pane')).toBeVisible(); await sheetSettled(page); }
+    await tickFirst(page);
+    await page.screenshot({ path: info.outputPath(`receipt-${size[0]}${item ? '-item' : ''}.png`) });
+    expect(await wordsOnTop(page)).toMatchObject({ onTop: true });
+  });
+}
