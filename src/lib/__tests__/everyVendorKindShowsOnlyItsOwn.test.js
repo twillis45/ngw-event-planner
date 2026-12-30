@@ -85,9 +85,9 @@ describe('a kind is never asked for what it does not have', () => {
     const body = draftRideLine(home, { ...ride, ridePickup: 'the front porch', arrivalTime: '01:00', ridePays: 'host' }).body;
     expect(body).toContain('the front porch');
     expect(body).toContain('1:00 AM');
-    expect(body).toContain('I’m covering it');
+    expect(body).toContain('I’m paying for rides.');
     const bare = draftRideLine(home, ride).body;
-    expect(bare).not.toMatch(/undefined|Pickup|AM|covering/);
+    expect(bare).not.toMatch(/undefined|Pickup|AM|paying/);
   });
   test('lodging and paper have no arrival', () => {
     ['Lodging / room block', 'Event insurance / liability rider'].forEach((c) => {
@@ -105,8 +105,9 @@ describe('insurance at a private home', () => {
       .filter((r) => home0(r) !== 'not_needed');
     expect(asked).toEqual([]);
   });
-  test('a bounce house, a tent and a bartender still do', () => {
-    ['Bounce house / kids entertainer', 'Tent / canopy rental', 'Bartender', 'Bar / Beverage'].forEach((c) => expect([c, home0(c)]).toEqual([c, 'required']));
+  // A question only, never a required step (REVIEW-vendor, 12/30/2026; owner not yet ruled).
+  test('a bounce house, a tent and a bartender are asked about, not required', () => {
+    ['Bounce house / kids entertainer', 'Tent / canopy rental', 'Bartender', 'Bar / Beverage'].forEach((c) => expect([c, home0(c)]).toEqual([c, 'home_ask']));
   });
   test('the venue’s own words still ask', () => expect(home0('DJ', { houseRules: 'Certificate of insurance required' })).toBe('required'));
   test('away from home it is asked as before', () => expect(vendorCoiRequirement(at('Caterer'), hall).level).toBe('recommended'));
