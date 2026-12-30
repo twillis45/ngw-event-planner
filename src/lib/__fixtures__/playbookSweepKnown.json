@@ -1080,5 +1080,60 @@
   "PTA / Booster Fundraiser": ["park permit","step-free way in"],
   "Group Trip": ["park permit","step-free way in"],
   "Couples Trip": ["park permit","step-free way in"]
+ },
+ "occasion: grief never gets a party invite": {
+  "Funeral for my dad": ["a party invite","saved as nothing"],
+  "Homegoing for Mother Ellis": ["a party invite","saved as nothing"],
+  "Wake for my brother": ["a party invite","saved as nothing"],
+  "Shiva for my father": ["a party invite","saved as nothing"],
+  "One year memorial dinner for my son": ["a party invite","saved as Dinner Party"]
+ },
+ "occasion: a holiday weekend is not a mourning day": {
+  "Memorial Day cookout": ["read as a mourning day"]
+ },
+ "occasion: a faith or family day is not another party": {
+  "Baptism for baby James": ["saved as Baby Shower","the wrong party in the invite or name"],
+  "Christening for Ana": ["saved as Baby Shower","the wrong party in the invite or name"],
+  "First communion for Ana": ["saved as Baby Shower","the wrong party in the invite or name"],
+  "Confirmation for Eli": ["saved as Baby Shower","the wrong party in the invite or name"],
+  "Naming ceremony for our son": ["saved as Baby Shower","the wrong party in the invite or name"],
+  "Bar mitzvah for Eli": ["saved as Sweet 16","the wrong party in the invite or name"],
+  "Bat mitzvah for Leah": ["saved as Sweet 16","the wrong party in the invite or name"],
+  "Eid dinner": ["saved as Birthday","the wrong party in the invite or name"],
+  "Hanukkah party": ["saved as Birthday","the wrong party in the invite or name"],
+  "Diwali party": ["saved as Birthday","the wrong party in the invite or name"],
+  "Holi party": ["saved as Birthday","the wrong party in the invite or name"],
+  "Lunar New Year dinner": ["saved as Birthday","the wrong party in the invite or name"],
+  "Christmas party": ["saved as Birthday","the wrong party in the invite or name"]
+ },
+ "plan: no bar for a child or a teen": {
+  "Birthday @ a first birthday": ["step:t_after_invoices"],
+  "Birthday @ a child": ["step:t_after_invoices"],
+  "Birthday @ a teen": ["step:t_after_invoices"],
+  "Halloween Party @ kids": ["buy:p_beer_wine","buy:p_beer_wine_wine","step:t_shop_food"],
+  "Halloween Party @ trunk-or-treat": ["buy:p_beer_wine","buy:p_beer_wine_wine","step:t_shop_food"]
+ },
+ "plan: midnight is at midnight": {
+  "New Year's Eve Party @ 19:00": ["midnight at 22:00"],
+  "New Year's Eve Party @ 20:00": ["midnight at 23:00"],
+  "New Year's Eve Party @ 22:00": ["midnight at 01:00"]
+ },
+ "plan: packing up comes after the program": {
+  "Surprise Proposal": ["cleanup-11"],
+  "Board Meeting": ["cleanup-11"],
+  "Conference": ["cleanup-12"],
+  "Team Retreat": ["cleanup-11"],
+  "Client Dinner": ["cleanup-13"]
+ },
+ "plan: two days out, no step that says it takes longer": {
+  "Wedding": ["t_invites","t_keyvendors"],
+  "Conference": ["t_rfp"],
+  "Thanksgiving Hosting": ["t_thaw"]
+ },
+ "words: a work event is thanked like one": {
+  "Board Meeting": ["celebrating","with love"],
+  "Conference": ["celebrating","with love"],
+  "Client Dinner": ["celebrating","with love"],
+  "Team Retreat": ["celebrating","with love"]
  }
 }

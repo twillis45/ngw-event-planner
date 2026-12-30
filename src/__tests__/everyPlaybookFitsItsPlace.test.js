@@ -23,6 +23,7 @@ import { parseSmartEventText } from '../lib/smartParseEvent';
 import { clausesNotUsed } from '../lib/heardClauses';
 import { eventFromSentence } from '../lib/eventFromSentence';
 import { venueFor } from '../lib/venueFor';
+import { isSolemnEvent } from '../lib/solemn';
 
 const NOW = new Date('2026-12-30T12:00:00');
 jest.setTimeout(300000);
@@ -208,6 +209,45 @@ const deadChoices = (decide) => perType((type) => (pb.getPlaybook(type).decision
   .filter((d) => optionsOf(d).length > 1 && !['home', 'hall', 'park'].some((place) => moves(type, d, place, decide)))
   .map((d) => d.id));
 
+// ── the occasions a host types that are not on the list of types ─────────────
+// Second pass (12/30/2026, GAPS2-playbooks.md): the sweep above types each
+// playbook's own name, so it never met a funeral, a baptism or an Eid dinner.
+const hear = (what) => {
+  const text = `${what}, ${D}, 40 people`;
+  const made = eventFromSentence({ text, parsed: parseSmartEventText(text), said: {}, id: 'e', rsvpCode: 'r', now: NOW });
+  const event = made.event || made;
+  return { event, invite: drafts.draftInvite(event, { name: 'Sam' }).body };
+};
+const GRIEF = ['Repast for Grandma Rose', 'Celebration of life for Uncle Ray', 'Memorial service for Dad', 'Funeral for my dad', 'Homegoing for Mother Ellis', 'Wake for my brother', 'Shiva for my father', 'One year memorial dinner for my son'];
+const NOT_GRIEF = ['Memorial Day cookout', 'Memorial Day weekend party'];
+const OWN_DAY = ['Baptism for baby James', 'Christening for Ana', 'First communion for Ana', 'Confirmation for Eli', 'Naming ceremony for our son', 'Bar mitzvah for Eli', 'Bat mitzvah for Leah', 'Eid dinner', 'Hanukkah party', 'Diwali party', 'Holi party', 'Lunar New Year dinner', 'Christmas party'];
+const OTHER_PARTY = ['Birthday', 'Baby Shower', 'Sweet 16'];
+const over = (list, fn) => collect(list.flatMap((what) => fn(what).filter(Boolean).map((miss) => [what, miss])));
+
+// ── who is under 21, by the plan's own answer ───────────────────────────────
+const YOUNG = {
+  'Birthday @ a first birthday': ['Birthday', { age_band: 'A first birthday' }],
+  'Birthday @ a child': ['Birthday', { age_band: 'A child, 2 to 12' }],
+  'Birthday @ a teen': ['Birthday', { age_band: 'A teen' }],
+  'Halloween Party @ kids': ['Halloween Party', { audience: 'Kids party' }],
+  'Halloween Party @ trunk-or-treat': ['Halloween Party', { audience: 'Trunk-or-treat — driveway and street' }],
+  'Sweet 16': ['Sweet 16', {}],
+};
+// Only what she is told to buy, hire or do. A risk may name alcohol to warn about it.
+const BAR = /bartender|(?<!no-)cocktail|(?<!root )\bbeer\b|\bwine\b|liquor store|champagne|prosecco/i;
+const youngRows = (key) => rowsOf(eventAt(YOUNG[key][0], 'home', { foodChoices: YOUNG[key][1] })).filter((r) => r.on !== 'risk');
+
+// ── the order of The Day ────────────────────────────────────────────────────
+const PACK_UP = /^(tear down|pack down|collect \+ secure|write up what you learned|settle the venue)/i;
+const NYE = "New Year's Eve Party";
+const nyeRows = (start) => pb.effectiveRos(eventAt(NYE, 'home', { date: '2027-12-31', startTime: start, startTimeSource: 'host' }));
+
+// ── two days' notice ────────────────────────────────────────────────────────
+// Only a step whose own words say how long it takes, so no outside fact is needed.
+const TAKES_LONGER = /a year out|most of a week|\d+ ?(wks|weeks|months) out|\bRFP\b|back.?order/i;
+const twoDays = (type) => pb.playbookChecklist(eventAt(type, 'home', { date: '2027-01-01', createdAt: '2026-12-30T12:00:00' }), NOW).map((t) => ({ id: t.id.replace(/^pbt-e-/, ''), text: t.task }));
+const WORK = ['Board Meeting', 'Conference', 'Client Dinner', 'Team Retreat'];
+
 // ── the checks ──────────────────────────────────────────────────────────────
 const PLACE_WORDS = {
   'at my house': 'home', 'at a restaurant in Denver, CO': 'restaurant', 'at Coyote Grill': 'restaurant', 'at Olive Garden': 'restaurant',
@@ -264,6 +304,24 @@ const CHECKS = {
       after('park', { permitChecked: true }) === after('park', { permitChecked: false }) && 'park permit',
     ].filter(Boolean);
   }),
+  'occasion: grief never gets a party invite': (h, p, say = hear) => over(GRIEF, (what) => {
+    const { event, invite } = say(what);
+    return [event.type !== 'Repast' && `saved as ${event.type || 'nothing'}`, /You’re invited!|celebrating|party/i.test(invite) && 'a party invite'];
+  }),
+  'occasion: a holiday weekend is not a mourning day': (h, p, say = hear) => over(NOT_GRIEF, (what) => [isSolemnEvent(say(what).event) && 'read as a mourning day']),
+  'occasion: a faith or family day is not another party': (h, p, say = hear) => over(OWN_DAY, (what) => {
+    const { event, invite } = say(what);
+    return [OTHER_PARTY.includes(event.type) && `saved as ${event.type}`, /birthday|showering|sweet 16/i.test(`${invite} ${event.name}`) && 'the wrong party in the invite or name'];
+  }),
+  'plan: no bar for a child or a teen': (h, p, rows = youngRows) => collect(Object.keys(YOUNG).flatMap((k) => rows(k).filter((r) => BAR.test(r.text)).map((r) => [k, `${r.on}:${r.id}`]))),
+  'plan: midnight is at midnight': (h, p, rows = nyeRows) => collect(['19:00', '20:00', '21:00', '22:00'].flatMap((start) => rows(start)
+    .filter((r) => /^midnight: the count/i.test(r.segment) && r.time !== '00:00').map((r) => [`${NYE} @ ${start}`, `midnight at ${r.time}`]))),
+  'plan: packing up comes after the program': (h, p) => collect(TYPES.flatMap((t) => {
+    const day = dayAfter(p[t].hall);
+    return day.filter((r, i) => PACK_UP.test(r.text) && day.slice(i + 1).some((x) => x.time && !/cleanup/.test(x.id) && !PACK_UP.test(x.text))).map((r) => [t, r.id]);
+  })),
+  'plan: two days out, no step that says it takes longer': (h, p, rows = twoDays) => perType((t) => rows(t).filter((r) => TAKES_LONGER.test(r.text)).map((r) => r.id)),
+  'words: a work event is thanked like one': (h, p, note = drafts.draftThankYou) => collect(WORK.flatMap((t) => (note(eventAt(t, 'hall'), { name: 'Sam' }).body.toLowerCase().match(/celebrating|with love|party/g) || []).map((w) => [t, w]))),
 };
 
 // ── the known misses ────────────────────────────────────────────────────────
@@ -299,6 +357,14 @@ const CEILING = {
   'plan: US spelling': 6,
   'plan: a choice changes something': 145,
   'plan: a no at the door changes something': 98,
+  'occasion: grief never gets a party invite': 10,
+  'occasion: a holiday weekend is not a mourning day': 1,
+  'occasion: a faith or family day is not another party': 26,
+  'plan: no bar for a child or a teen': 9,
+  'plan: midnight is at midnight': 3,
+  'plan: packing up comes after the program': 5,
+  'plan: two days out, no step that says it takes longer': 4,
+  'words: a work event is thanked like one': 8,
 };
 
 describe('every playbook, at every kind of place', () => {
@@ -357,6 +423,14 @@ describe('each check catches a planted fault', () => {
     'plan: day times make sense': () => planWith('home', row({ on: 'day', text: 'Doors', time: null })),
     'plan: US spelling': () => planWith('home', row({ text: 'Set the favours out' })),
     'plan: a choice changes something': () => [heard(), plans(), () => 'the same plan'],
+    'occasion: grief never gets a party invite': () => [heard(), plans(), (w) => (/^Repast/.test(w) ? { ...hear(w), invite: 'You’re invited!' } : hear(w))],
+    'occasion: a holiday weekend is not a mourning day': () => [heard(), plans(), () => ({ event: { type: 'Repast', name: 'Repast' }, invite: '' })],
+    'occasion: a faith or family day is not another party': () => [heard(), plans(), (w) => ({ ...hear(w), event: { type: 'Birthday', name: 'Birthday' } })],
+    'plan: no bar for a child or a teen': () => [heard(), plans(), (k) => [...youngRows(k), { on: 'buy', id: 'planted', text: 'Beer' }]],
+    'plan: midnight is at midnight': () => [heard(), plans(), () => [{ segment: 'Midnight: the count', time: '18:00' }]],
+    'plan: packing up comes after the program': () => planWith('hall', (rows) => [{ on: 'day', id: 'planted', text: 'Tear down the tent', time: '08:00' }, ...rows]),
+    'plan: two days out, no step that says it takes longer': () => [heard(), plans(), () => [{ id: 'planted', text: 'Book the band a year out' }]],
+    'words: a work event is thanked like one': () => [heard(), plans(), () => ({ body: 'What a party' })],
   };
   // Every type already misses both halves of this one, so nothing worse can be planted: only "stale" can go red.
   const ALL_MISS_ALREADY = ['plan: a no at the door changes something'];
