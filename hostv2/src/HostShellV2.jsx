@@ -30044,7 +30044,7 @@ export default function HostShellV2() {
                             return (
                               <div className="vd-extract" data-contract-extract style={{ border: '1px solid var(--line-soft)', borderRadius: 'var(--r-md)', padding: 'var(--sp-3)', margin: 'var(--sp-1) 0' }}>
                                 <div className="vd-extract-head" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--sp-2)' }}>
-                                  <span className="v-meta vd-extract-flag">AI-extracted — verify against the original</span>
+                                  <span className="v-meta vd-extract-flag">Read by AI. Check it against your contract.</span>
                                   <button className="vd-link" onClick={() => setContractExtracted(m => ({ ...m, [v.id]: null }))}>Dismiss</button>
                                 </div>
                                 {Array.isArray(ex.action_items) && ex.action_items.length > 0 && (

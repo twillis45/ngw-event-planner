@@ -2,7 +2,7 @@
 // Both blocks already exist in the shell and render only when the AI service is configured. This change is class
 // names and data attributes in the JSX plus rules in neu-vendorcard.css; the behaviour is the old behaviour:
 // the reply read proposes, the host keeps or drops each change (the verbatim quote stays under it), and nothing is
-// saved until Apply; the contract read is labelled AI-extracted, dismissible, and writes nothing.
+// saved until Apply; the contract read is labelled as read by AI, dismissible, and writes nothing.
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -33,8 +33,8 @@ describe('the reply read (HR10), behind ?neu=1', () => {
 });
 
 describe('the contract read (HR9), behind ?neu=1', () => {
-  it('keeps its behaviour: AI-extracted flag, dismissible, shows only what the extraction returns', () => {
-    expect(shell).toContain('AI-extracted — verify against the original');
+  it('keeps its behaviour: the read-by-AI flag, dismissible, shows only what the extraction returns', () => {
+    expect(shell).toContain('Read by AI. Check it against your contract.');
     expect(shell).toContain('setContractExtracted(m => ({ ...m, [v.id]: null }))');
     for (const f of ['ex.action_items', 'ex.key_dates', 'ex.cancellation_policy']) expect(shell).toContain(f);
     // Owner 12/30/2026: the verify warning showed twice. The header's line above is the one; the server's disclaimer is not drawn.

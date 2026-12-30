@@ -21,7 +21,7 @@ describe('the contract reading', () => {
     for (const raw of ['a.task', 'a.due_date', 'd.label', 'd.date', 'ex.cancellation_policy']) expect(panel).toContain(`isoDatesInWords(${raw})`);
   });
   it('says to verify it once', () => {
-    expect(panel.match(/verify against the original/g)).toHaveLength(1);
+    expect(panel.match(/Check it against your contract/g)).toHaveLength(1);
     expect(panel).not.toContain('{ex.disclaimer}');
   });
 });
