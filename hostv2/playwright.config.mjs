@@ -123,6 +123,8 @@ const SELF_PINNED = [
   '**/aPlateHeaderNeverOrphansItsNextLine.spec.mjs',
   // Its own viewports, 390x844 to 1440x900 (Guests can always be passed; the add box stays whole with the keyboard up; owner 12/30/2026).
   '**/theGuestsPageCanBePassed.spec.mjs',
+  // Its own viewports, 390x844, 834x1159, 1210x696 and 1366x1024, each with a stand-in keyboard (a page opened over it fills the stage once it closes; owner 12/30/2026).
+  '**/aPageOpenedOverTheKeyboardFillsTheStage.spec.mjs',
   // Its own viewports, 390x844 and 1440x900 (the lit key's before/after crops; skipped unless KN_SHOTS is set).
   '**/theLitKeyCrops.spec.mjs',
   // Its own viewports, 390x844 and 1440x900 (a venue outside the US found by name, and a venue's website read and confirmed; the geocoder and the read endpoint are mocked; owner 12/15/2026).
