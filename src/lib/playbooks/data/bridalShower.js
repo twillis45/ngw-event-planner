@@ -141,7 +141,7 @@ const bridalShower = {
 
   schedules: {
     preparation: [
-      { when: 'T0 -3h', what: 'Plate food, build the coffee/mimosa bar, chill bubbly + juice' },
+      { when: 'T0 -3h', what: 'Plate food and keep it cold until guests arrive; build the coffee/mimosa bar, chill bubbly + juice' },
     ],
     setup: [
       { when: 'T0 -2:55', what: 'Decorate, set the table, food + dessert/cake table, gift-opening area with a chair for the bride' },

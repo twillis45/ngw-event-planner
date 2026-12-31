@@ -68,7 +68,7 @@ const backyardBbq = {
     { id: 't_fresh_shop', target: 'list', facts: [], shopClock: true, milestoneId: 'bbq_shop_fresh', phase: 'shopping', label: 'Proteins, buns, produce, condiments', when: 'T-1d' },
     { id: 't_prep', target: 'none', facts: [], milestoneId: 'bbq_setup', phase: 'food', label: 'Marinate proteins; prep cold sides', when: 'T-1d evening' },
     { id: 't_grill', target: 'day', facts: [], milestoneId: 'event', phase: 'food', label: 'Fire up the grill on the lead your fuel needs — the fire task on your checklist has the number; cook in batches', when: 'T0 -0:45' },
-    { id: 't_reset', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Cool + scrape the grill, pack leftovers, bag trash + recycling, fold chairs/canopy', when: 'T0 +4:00' },
+    { id: 't_reset', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Cool + scrape the grill, throw out anything perishable left out over 2 hours (1 hour above 90°F), bag trash + recycling, fold chairs/canopy', when: 'T0 +4:00' },
   ],
 
   purchases: [
@@ -130,13 +130,13 @@ const backyardBbq = {
 
   risks: [
     { id: 'r_fuel', target: 'list', trigger: 'Out of charcoal / empty propane tank', severity: 'high', mitigation: 'Check + buy fuel at 3 days out; keep a spare bag/tank.' },
-    { id: 'r_grillfire', hazard: 'fire', target: 'rain', trigger: 'Grill flare-up or grease fire', severity: 'critical', mitigation: 'Grill outdoors only, well away from the house, deck rails and eaves, with a 3-foot zone kids and pets stay out of. Scrape the grease first, and never leave it alone while lit.' },
+    { id: 'r_grillfire', hazard: 'fire', target: 'rain', trigger: 'Grill flare-up or grease fire', severity: 'critical', mitigation: 'Grill outdoors only, well away from the house, deck rails and eaves, with a 3-foot zone kids and pets stay out of. Scrape the grease first, and never leave it alone while lit. If a fire spreads, get back and call 911.' },
     { id: 'r_foodsafe', hazard: 'food-poisoning', target: 'food', trigger: 'Food left out in the heat', severity: 'critical', mitigation: 'Keep cold food on ice; don\'t leave perishables out >1h in 90°F+; grill to safe temps.' },
     { id: 'r_bugs', target: 'list', trigger: 'Mosquitoes / sun run guests off', severity: 'low', mitigation: 'Bug spray, citronella, shade, and water available.' },
   ],
 
   contingencies: [
-    { id: 'c_rain', when: 'r_weather', plan: 'Pop the canopy or move to the garage/indoors; grill under cover; notify guests the morning of.' },
+    { id: 'c_rain', when: 'r_weather', plan: 'Pop the canopy or move indoors. The grill never goes under a canopy, a roof or into the garage; if it rains, cook in the oven; notify guests the morning of.' },
     { id: 'c_fuel', when: 'r_fuel', plan: 'Send someone for a bag of charcoal / a swap propane tank; gas stations carry both.' },
     { id: 'c_heat', when: 'r_foodsafe', plan: 'Stage cold dishes over ice trays; bring perishables out in waves rather than all at once.' },
   ],
@@ -158,7 +158,7 @@ const backyardBbq = {
     preparation: [
     ],
     setup: [
-      { when: 'T0 -5h', what: 'Pull proteins from the fridge to temper; light the coals late but check you have enough fuel' },
+      { when: 'T0 -5h', what: 'Proteins stay cold until they go on the grill; check you have enough fuel' },
       { when: 'T0 -4h', what: 'Drinks into the cooler now so they’re cold by the time people arrive' },
       { when: 'T0 -3h', what: 'Check the forecast and make the rain call while there’s still time to move things' },
       { when: 'T0 -1h', what: 'Set up coolers + ice, canopy/shade, chairs, food + drinks tables' },
@@ -166,15 +166,15 @@ const backyardBbq = {
     ],
     program: [
       { when: 'T0', what: 'Doors: drinks on ice, music on, greet people at the gate' },
-      { when: 'T0 +30m', what: 'Grill starts serving — first plates to whoever’s been waiting' },
+      { when: 'T0 +30m', what: 'Grill starts serving — first plates to whoever’s been waiting. Leftovers go in the refrigerator or on ice within 2 hours of the food going out (1 hour above 90°F); pack take-home plates by then' },
       { when: 'T0 +1:15', what: 'Everything out: sides, condiments, second rounds' },
       { when: 'T0 +2h', what: 'The hang — yard games, music, let it run itself' },
       { when: 'T0 +3h', what: 'Dessert and the last call on the grill' },
-      { when: 'T0 +4:05', what: 'Wind down, to-go plates, coals out' },
+      { when: 'T0 +4:05', what: 'Wind down, coals out' },
     ],
     cleanup: [
       { when: 'during', what: 'Keep cold food on ice; bag cans for recycling as you go' },
-      { when: 'T0 +4h', what: 'Cool + scrape the grill, pack leftovers, bag trash/recycling, fold chairs/canopy' },
+      { when: 'T0 +4h', what: 'Cool + scrape the grill, throw out anything perishable left out over 2 hours (1 hour above 90°F), bag trash/recycling, fold chairs/canopy' },
     ],
   },
 

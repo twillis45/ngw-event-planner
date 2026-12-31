@@ -43,7 +43,7 @@ export const SHARED_SAFETY_RISKS = Object.freeze([
   {
     id: 'r_shared_grill_fire', hazard: 'fire', target: 'day', severity: 'critical',
     trigger: 'The grill flares up or burns someone',
-    mitigation: 'Set the grill well away from the house, deck railings and branches, with a 3-foot zone kids and pets stay out of. Someone stays with it while it is lit, and a grease fire gets the lid, never water.',
+    mitigation: 'Set the grill well away from the house, deck railings and branches, with a 3-foot zone kids and pets stay out of. Someone stays with it while lit; a grease fire gets the lid, never water, and if it spreads call 911.',
   },
   {
     id: 'r_shared_heat', hazard: 'heat', target: 'day', severity: 'critical',

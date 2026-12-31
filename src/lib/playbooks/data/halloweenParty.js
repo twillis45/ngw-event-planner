@@ -249,7 +249,7 @@ const halloweenParty = {
     ],
     program: [
       { when: 'T0', what: 'Arrivals: costumes admired at the door, kids pointed to the stations, adults to the drinks' },
-      { when: 'T0 +45m', what: 'Food out in full; the photo corner starts working the room' },
+      { when: 'T0 +45m', what: 'Food out in full; the photo corner starts working the room. Leftovers go in the refrigerator or on ice within 2 hours of the food going out (1 hour above 90°F); pack take-home plates by then' },
       { when: 'T0 +1:30', what: 'The costume contest: gather everyone, run the categories, keep it under fifteen minutes' },
       { when: 'T0 +1:50', what: 'Prizes handed out and the winners photographed while the room is still assembled' },
       { when: 'T0 +2:30', what: 'The shift: kids\' games wind down, the spooky zone and the dancing take over — or the kids party ends here, on time, as promised' },
@@ -258,7 +258,7 @@ const halloweenParty = {
     ],
     cleanup: [
       { when: 'during', what: 'Candy-wrapper and cup sweep each hour; face-paint wipes deployed on sight; the treat table consolidated as it empties' },
-      { when: 'T0 +4:45', what: 'The night-of teardown: food away, outdoor candy and breakables in, cobwebs down from anywhere weather reaches, trash out' },
+      { when: 'T0 +4:45', what: 'The night-of teardown: throw out anything perishable left out over 2 hours (1 hour above 90°F), outdoor candy and breakables in, cobwebs down from anywhere weather reaches, trash out' },
     ],
   },
 

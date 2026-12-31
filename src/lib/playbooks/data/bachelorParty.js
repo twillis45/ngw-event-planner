@@ -77,7 +77,7 @@ const bachelorParty = {
     // have live carriers (`T0 -3h` in the setup block, and `t_rides`).
     { id: 't_prep_protein', target: 'none', facts: [], milestoneId: 'bp_shop_fresh', phase: 'food', label: 'Prep or marinate the proteins the night before, or place the pizza order so it only needs a phone call on the day', when: 'T-1d' },
     { id: 't_setup', target: 'day', facts: [], milestoneId: 'bp_setup', phase: 'setup', label: 'Stock the base, build the bar + a visible water/food station, confirm rides', when: 'T0 -2h' },
-    { id: 't_reset', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Get the groom home/to bed safe, headcount the crew, pack leftovers, bag bottles/cans, settle the split', when: 'T0 +8:00' },
+    { id: 't_reset', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Get the groom home/to bed safe, headcount the crew, throw out anything perishable left out over 2 hours (1 hour above 90°F), bag bottles/cans, settle the split', when: 'T0 +8:00' },
   ],
 
   purchases: [
@@ -149,14 +149,14 @@ const bachelorParty = {
     program: [
       { when: 'T0', what: 'Everyone gathers at the meeting point; confirm the headcount before you move' },
       { when: 'T0 +45m', what: 'First activity — the thing he actually asked for' },
-      { when: 'T0 +2h', what: 'Food, and water alongside it' },
+      { when: 'T0 +2h', what: 'Food, and water alongside it. Leftovers go in the refrigerator or on ice within 2 hours of the food going out (1 hour above 90°F); pack take-home plates by then' },
       { when: 'T0 +3:30', what: 'The main event of the night' },
       { when: 'T0 +5h', what: 'Wind down; the point-person counts heads again' },
       { when: 'T0 +6h', what: 'Everyone home: rides confirmed, nobody left behind' },
     ],
     cleanup: [
       { when: 'during', what: 'Point-person keeps water + food flowing and watches the groom; bag bottles/cans as you go' },
-      { when: 'T0 +8h', what: 'Get the groom home/to bed safe, headcount the whole crew before anyone leaves, pack leftovers, bag trash/recycling, leave the rental clean, settle the split' },
+      { when: 'T0 +8h', what: 'Get the groom home/to bed safe, headcount the whole crew before anyone leaves, throw out anything perishable left out over 2 hours (1 hour above 90°F), bag trash/recycling, leave the rental clean, settle the split' },
     ],
   },
 

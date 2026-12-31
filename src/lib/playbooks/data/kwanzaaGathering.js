@@ -84,7 +84,7 @@ const kwanzaaGathering = {
     { id: 't_settable', target: 'day', facts: [], milestoneId: 'kw_setup', phase: 'setup', label: 'Lay the mkeka; set the kinara with the mishumaa saba (black center, three red left, three green right); place muhindi (one ear per child), mazao, the unity cup, and the zawadi', when: 'T0 -1:30' },
     { id: 't_ceremony', target: 'day', facts: [], milestoneId: 'event', phase: 'event', label: 'Before the meal: gather everyone, pour the libation honoring the ancestors, pass the unity cup, light the candle(s), read the principle, and open it for discussion — the meaning leads, then the meal', when: 'T0 +0:20' },
     { id: 't_gifts_give', target: 'day', facts: [], milestoneId: 'event', phase: 'event', label: 'Share the zawadi — especially with the children — tying each to a principle or to heritage', when: 'T0 +1:30' },
-    { id: 't_reset', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Safely extinguish the candles, pack leftovers, bag trash + recycling, store the kinara/mkeka/unity cup for next year, return borrowed dishes', when: 'T0 +3:00' },
+    { id: 't_reset', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Safely extinguish the candles, throw out anything perishable left out over 2 hours (1 hour above 90°F), bag trash + recycling, store the kinara/mkeka/unity cup for next year, return borrowed dishes', when: 'T0 +3:00' },
   ],
 
   purchases: [
@@ -166,15 +166,15 @@ const kwanzaaGathering = {
       { when: 'T0', what: 'Gather: greet everyone, the kinara set and ready' },
       { when: 'T0 +20m', what: 'Libation and the greeting — Habari gani' },
       { when: 'T0 +30m', what: 'Light the candle for tonight’s principle and speak on it' },
-      { when: 'T0 +45m', what: 'The meal: blessing, then serve, elders first' },
+      { when: 'T0 +45m', what: 'The meal: blessing, then serve, elders first. Leftovers go in the refrigerator or on ice within 2 hours of the food going out (1 hour above 90°F); pack take-home plates by then' },
       { when: 'T0 +1:45', what: 'Sharing — the children speak too' },
       { when: 'T0 +2:35', what: 'Music, and any gifts made by hand' },
-      { when: 'T0 +3:30', what: 'Close: thanks, and the plates for anyone traveling' },
+      { when: 'T0 +3:30', what: 'Close: thanks' },
     ],
     cleanup: [
       { when: 'during', what: 'Keep hot dishes warm and cold sides chilled; bag bottles/cans for recycling as you go' },
       { when: 'T0 +2:30', what: 'Set out to-go containers/foil so guests can take a plate of the Karamu home' },
-      { when: 'T0 +3h', what: 'Safely extinguish all candles, pack leftovers, bag trash/recycling, store the kinara/mkeka/unity cup for next year, return borrowed dishes' },
+      { when: 'T0 +3h', what: 'Safely extinguish all candles, throw out anything perishable left out over 2 hours (1 hour above 90°F), bag trash/recycling, store the kinara/mkeka/unity cup for next year, return borrowed dishes' },
     ],
   },
 

@@ -106,7 +106,7 @@ const engagementParty = {
     { id: 't_toast_pour', target: 'day', facts: [], milestoneId: 'event', phase: 'program', label: 'Pre-pour champagne, gather the room, cue speakers — The toast', when: 'T0 +1:15' },
     { id: 't_photo', target: 'day', facts: [], milestoneId: 'event', phase: 'program', label: 'Group photo of the couple right after the toast (peak-energy moment)', when: 'T0 +1:30' },
     { id: 't_clear', target: 'list', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Bus empties/plates into the staged tub continuously; do not wash mid-party', when: 'ongoing' },
-    { id: 't_reset', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Post-party reset: leftovers boxed, bottles to recycling, glassware staged for return/wash', when: 'T0 +3:30' },
+    { id: 't_reset', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Post-party reset: throw out anything perishable left out over 2 hours (1 hour above 90°F), bottles to recycling, glassware staged for return/wash', when: 'T0 +3:30' },
   ],
 
   purchases: [
@@ -192,7 +192,7 @@ const engagementParty = {
   schedules: {
     preparation: [
       { when: 'T0 -4h', what: 'Chill all champagne/wine/beer; finish-bake or stage anything that reheats fast' },
-      { when: 'T0 -1h', what: 'Final garnish prep; plate the grazing station; arrange passed-app trays for batch baking' },
+      { when: 'T0 -1h', what: 'Final garnish prep; plate the grazing station and keep it cold; arrange passed-app trays for batch baking' },
     ],
     setup: [
       { when: 'T0 -3:55', what: 'Start chilling bottles; set up the ice tubs (chilling vs drink ice, separate)' },
@@ -203,7 +203,7 @@ const engagementParty = {
     ],
     program: [
       { when: 'T0', what: 'Doors: welcome drinks poured, both families introduced to each other' },
-      { when: 'T0 +30m', what: 'Passed bites while everyone lands' },
+      { when: 'T0 +30m', what: 'Passed bites while everyone lands. Leftovers go in the refrigerator or on ice within 2 hours of the food going out (1 hour above 90°F); pack take-home plates by then' },
       { when: 'T0 +1h', what: 'The toast: whoever’s hosting, then a parent from each side' },
       { when: 'T0 +1:30', what: 'Food out' },
       { when: 'T0 +2:15', what: 'The couple works the room — make sure they eat something' },
@@ -213,7 +213,7 @@ const engagementParty = {
     cleanup: [
       { when: 'during', what: 'Bus empties/plates into the staged tub continuously; keep the recycling bin visible for bottles/cans; do not wash mid-party' },
       { when: 'after toast', what: 'Clear used flutes; refresh the grazing station + napkins for the back half of the party' },
-      { when: 'T0 +3:30', what: 'Leftovers boxed, bottles + cans to recycling, glassware staged for rental return or wash, linens to soak, trash out' },
+      { when: 'T0 +3:30', what: 'Throw out anything perishable left out over 2 hours (1 hour above 90°F), bottles + cans to recycling, glassware staged for rental return or wash, linens to soak, trash out' },
     ],
   },
 

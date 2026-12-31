@@ -164,8 +164,8 @@ const theCookout = {
     { id: 't_setup', target: 'day', facts: [], milestoneId: 'co_setup', phase: 'setup', label: 'Set up canopies + seating, coolers + ice, food + drink tables, spades table, music; light the pit early', when: 'T0 -2:00' },
     { id: 't_grill', target: 'day', facts: [], milestoneId: 'event', phase: 'food', label: 'Grill master fires the pit and works batches all afternoon; elders served first; bless the food before the plates go', when: 'T0',
       copyByAnswer: { grill_master: { 'Host grills': 'Fire the pit and work batches all afternoon; elders served first; bless the food before the plates go', 'Hire a pitmaster / caterer': 'The pitmaster works the pit all afternoon; elders served first; bless the food before the plates go' } } },
-    { id: 't_togo', target: 'day', facts: [], milestoneId: 'event', phase: 'food', label: 'Set out foil pans + to-go containers so everybody can make a plate to take home', when: 'T0 +4:00' },
-    { id: 't_cleanup', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Cool + scrape the grill, pack leftovers into to-go pans, bag trash + recycling, fold canopies/chairs', when: 'T0 +7:00' },
+    { id: 't_togo', target: 'day', facts: [], milestoneId: 'event', phase: 'food', label: 'Set out foil pans + to-go containers so everybody can make a plate to take home', when: 'T0 +2:00' },
+    { id: 't_cleanup', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Cool + scrape the grill, throw out anything perishable left out over 2 hours (1 hour above 90°F), bag trash + recycling, fold canopies/chairs', when: 'T0 +7:00' },
   ],
 
   purchases: [
@@ -255,7 +255,7 @@ const theCookout = {
   ],
 
   contingencies: [
-    { id: 'c_rain', when: 'r_weather', plan: 'Pop the canopies or move the spread to the garage/indoors; grill under cover; notify the family the morning of — the function still happens.' },
+    { id: 'c_rain', when: 'r_weather', plan: 'Pop the canopies or move the spread indoors. The grill never goes under a canopy, a roof or into the garage; if it rains, cook in the oven; notify the family the morning of — the function still happens.' },
     { id: 'c_grillmaster', when: 'r_grillmaster', plan: 'Tap the named backup; pre-cook ribs (oven/smoker) and finish on the grill to take pressure off; recruit a second set of hands on the pit.' },
     { id: 'c_fuel', when: 'r_fuel', plan: 'Send someone for charcoal/a swap propane tank — gas stations carry both; keep the pit covered to hold heat in the meantime.' },
     { id: 'c_ice', when: 'r_ice', plan: 'Midday ice run; consolidate coolers; prioritize ice for the red drink, water, and the grown-folks cooler.' },
@@ -275,7 +275,7 @@ const theCookout = {
     ],
     program: [
       { when: 'T0', what: 'Doors: drinks on ice, music on, first people at the grill' },
-      { when: 'T0 +45m', what: 'First plates off the grill — feed the elders and kids first' },
+      { when: 'T0 +45m', what: 'First plates off the grill — feed the elders and kids first. Leftovers go in the refrigerator or on ice within 2 hours of the food going out (1 hour above 90°F); pack take-home plates by then' },
       // The header of this file promises "shade and seating for every age
       // including the elders", and the beat above only sets SERVICE ORDER.
       // Ordering the line first is not the same act as somebody fixing a plate
@@ -289,13 +289,13 @@ const theCookout = {
       // vocabulary — the program just never marked the moment it happens.
       { when: 'T0 +2:45', what: 'The music turns over to the grown-folks set as the afternoon goes' },
       { when: 'T0 +3h', what: 'Dessert and the last round off the grill' },
-      { when: 'T0 +4h', what: 'Wind down: to-go plates, kill the coals safely' },
-      { when: 'T0 +5h', what: 'Last call at the grill; start pressing plates on people who are heading out' },
+      { when: 'T0 +4h', what: 'Wind down: kill the coals safely' },
+      { when: 'T0 +5h', what: 'Last call at the grill' },
       { when: 'T0 +6h', what: 'Music down, chairs pulled in, the long goodbyes on the porch' },
     ],
     cleanup: [
       { when: 'during', what: 'Keep cold sides on ice; bag cans for recycling as you go; refill ice and the red drink; set out to-go containers as people start making plates' },
-      { when: 'T0 +7:00', what: 'Cool + scrape the grill, pack leftovers into to-go pans, send everybody home with a plate, bag trash/recycling, fold canopies/chairs/tables, return rentals' },
+      { when: 'T0 +7:00', what: 'Cool + scrape the grill, throw out anything perishable left out over 2 hours (1 hour above 90°F), bag trash/recycling, fold canopies/chairs/tables, return rentals' },
     ],
   },
 

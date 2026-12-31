@@ -94,10 +94,10 @@ const dinnerParty = {
     { id: 't_chill', target: 'day', facts: [], milestoneId: 'dp_setup', phase: 'beverage', label: 'Chill white wine + sparkling 2-3h before; set up the bar/drinks station + ice', when: 'T0 -3h' },
     { id: 't_clean_pre', target: 'day', facts: [], milestoneId: 'dp_setup', phase: 'cleanup', label: 'Pre-clean: empty dishwasher, clear sink, set up a bus tub / trash + recycling station', when: 'T0 -2h' },
     { id: 't_appetizer', target: 'day', facts: [], milestoneId: 'event', phase: 'food', label: 'Plate/serve appetizer as guests arrive (room-temp friendly)', when: 'T0 +0:15' },
-    { id: 't_main', target: 'day', facts: [], milestoneId: 'event', phase: 'food', label: 'Reheat + plate mains; rest proteins; dress salad last-minute', when: 'T0 +1:00' },
+    { id: 't_main', target: 'day', facts: [], milestoneId: 'event', phase: 'food', label: 'Reheat + plate mains; rest proteins; dress salad last-minute. Leftovers go in the refrigerator or on ice within 2 hours of the food going out (1 hour above 90°F); pack take-home plates by then', when: 'T0 +1:00' },
     { id: 't_clear', target: 'none', facts: [], milestoneId: 'event', phase: 'cleanup', label: "Clear courses into the staged bus tub (don't wash mid-party)", when: 'ongoing' },
     { id: 't_coffee', target: 'day', facts: [], milestoneId: 'event', phase: 'beverage', label: 'Coffee/tea + dessert + digestifs', when: 'T0 +2:30' },
-    { id: 't_reset', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Post-party reset: leftovers into containers, run dishwasher, hand-wash delicates, trash out, linens to soak', when: 'T0 +4:00' },
+    { id: 't_reset', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Post-party reset: throw out anything perishable left out over 2 hours (1 hour above 90°F), run dishwasher, hand-wash delicates, trash out, linens to soak', when: 'T0 +4:00' },
   ],
 
   purchases: [
@@ -149,7 +149,7 @@ const dinnerParty = {
   schedules: {
     cooking: [
       { when: 'T0 -4h', what: 'Slow-cook/roast items; prep salad components (dress later)' },
-      { when: 'T0 -1h', what: 'Reheat make-ahead; bring proteins to room temp' },
+      { when: 'T0 -1h', what: 'Reheat make-ahead; keep proteins cold until they cook' },
       { when: 'T0 -15m', what: 'Plate appetizer; finish/plate mains; dress salad' },
     ],
     setup: [
@@ -159,7 +159,7 @@ const dinnerParty = {
     ],
     program: [
       { when: 'T0', what: 'Doors: coats taken, first drink in every hand within a minute' },
-      { when: 'T0 +30m', what: 'Passed bites while the last guests land' },
+      { when: 'T0 +30m', what: 'Passed bites while the last guests land. Leftovers go in the refrigerator or on ice within 2 hours of the food going out (1 hour above 90°F); pack take-home plates by then' },
       { when: 'T0 +1h', what: 'Seated: first course out, wine poured' },
       { when: 'T0 +1:45', what: 'Main course; keep the table’s glasses filled' },
       { when: 'T0 +2:45', what: 'Dessert' },
@@ -168,7 +168,7 @@ const dinnerParty = {
     ],
     cleanup: [
       { when: 'during', what: 'Clear courses into the staged bus tub; do not wash mid-party' },
-      { when: 'T0 +4h', what: 'Leftovers into containers (send some home), run dishwasher, hand-wash delicates, bottles to recycling, linens to soak' },
+      { when: 'T0 +4h', what: 'Throw out anything perishable left out over 2 hours (1 hour above 90°F), run dishwasher, hand-wash delicates, bottles to recycling, linens to soak' },
     ],
   },
 
@@ -196,7 +196,7 @@ const dinnerParty = {
     { id: 'c_behind', trigger: "You're running 30+ minutes behind", plan: 'Pour another round and serve the most complex course family-style instead of plated, or cut it entirely. Guests remember the mood, never the missing course.', severity: 'med' },
     { id: 'c_shortfood', trigger: 'Not enough food', plan: "Open with bread + cheese, stretch with a fast pasta or a big salad, and slow the pacing. Calm reframes 'short' as 'relaxed'.", severity: 'med' },
     { id: 'c_oven', trigger: 'Oven or a key appliance fails', plan: 'Pivot to stovetop / grill / no-cook (charcuterie + salad + pasta). Know in advance which dish is your appliance-independent fallback.', severity: 'high' },
-    { id: 'c_unknownallergy', trigger: "A guest reveals a restriction you didn't know about", plan: 'The plated vegetarian main + a side of plain protein/grain is your universal safe plate. This is exactly why one safe veg main is non-negotiable.', severity: 'critical' },
+    { id: 'c_unknownallergy', trigger: "A guest reveals a restriction you didn't know about", plan: 'Ask the guest what they cannot eat and check each dish with them. The vegetarian main may suit them, but it is not safe for every allergy. If unsure, offer a sealed packaged food they can read.', severity: 'critical' },
     { id: 'c_winelow', trigger: 'Wine/drinks running low', plan: 'The ½-bottle-per-drinker rule should prevent this; if it happens, the nearest store run or the BYOB ask covers it. Never let it run fully dry — switch to a punch/spritz to stretch.', severity: 'low' },
     { id: 'c_spill', trigger: 'Spill or breakage', plan: 'Club soda + the spare place setting you kept aside. Reset and move on without a fuss — your calm sets the table’s mood.', severity: 'low' },
   ],

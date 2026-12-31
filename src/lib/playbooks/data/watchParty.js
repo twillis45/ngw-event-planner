@@ -466,7 +466,7 @@ const watchParty = {
       'Hockey (NHL)': 'First intermission: restock food, swap empties for fresh trash bag, top up ice',
       'Soccer': 'Half-time: restock food, swap empties for fresh trash bag, top up ice',
     } } },
-    { id: 't_reset', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Pack leftovers, bag trash + recycling (cans/bottles), wipe surfaces, run the dishwasher', when: 'T0 +4:00' },
+    { id: 't_reset', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Throw out anything perishable left out over 2 hours (1 hour above 90°F), bag trash + recycling (cans/bottles), wipe surfaces, run the dishwasher', when: 'T0 +4:00' },
     // Multi-day tournament format only, and only once the host says this is
     // more than one sitting — a repeatable list, not a re-invented one each time.
     { id: 't_repeatable_list', target: 'list', facts: ['then:food-bought'], milestoneId: 'wp_invite', phase: 'shopping', label: 'Set up a repeatable shopping list — you\'re hosting this again, not once, so build a list you can restock quickly rather than one big shop', when: 'T-7d', whenChoice: { id: 'tourney_span', in: ['A few key games', 'Following the whole run'] } },
@@ -685,7 +685,7 @@ const watchParty = {
       { when: 'T0 -4h', what: 'Confirm the stream or channel works — actually load it, don’t assume' },
       { when: 'T0 -3h', what: 'Drinks on ice; seating arranged so everyone can see the screen' },
       { when: 'T0 -1h', what: 'Coolers + ice, food + drinks table, extra seating toward the screen' },
-      { when: 'T0 -0:30', what: 'Food out and ready; slow cooker on; trash + recycling bins set; stream/channel confirmed' },
+      { when: 'T0 -0:30', what: 'Food out and ready; slow cooker on; trash + recycling bins set; stream/channel confirmed. Leftovers go in the refrigerator or on ice within 2 hours of the food going out (1 hour above 90°F); pack take-home plates by then' },
     ],
     program: [
       { when: 'T0', what: 'Doors: TV on the pre-game, drinks on ice, seats claimed',
@@ -755,7 +755,7 @@ const watchParty = {
           'Awards Show': 'The night\'s biggest award — ballots get scored on the spot',
           'World Series': 'The final outs — let the room have it',
         } } },
-      { when: 'T0 +4:05', what: 'Wind down: to-go plates, rides checked for anyone who’s been drinking' },
+      { when: 'T0 +4:05', what: 'Wind down: rides checked for anyone who’s been drinking' },
     ],
     cleanup: [
       { when: 'during', what: 'Keep hot food refreshed at the breaks and cold drinks on ice; watch anyone who’s drinking through a long game' },
@@ -780,7 +780,7 @@ const watchParty = {
       // World Series — whose beat renders as "the 7th-inning stretch" — still
       // matches 'halftime' and still gets its cleanup lap.
       { when: 'after halftime', what: 'Restock food, swap trash bag, bag cans for recycling, top up ice' },
-      { when: 'T0 +4h', what: 'Pack leftovers, bag trash/recycling, wipe surfaces, run the dishwasher' },
+      { when: 'T0 +4h', what: 'Throw out anything perishable left out over 2 hours (1 hour above 90°F), bag trash/recycling, wipe surfaces, run the dishwasher' },
     ],
   },
 

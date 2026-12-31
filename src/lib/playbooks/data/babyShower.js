@@ -125,7 +125,7 @@ const babyShower = {
 
   schedules: {
     preparation: [
-      { when: 'T0 -3h', what: 'Plate food, set mocktail station' },
+      { when: 'T0 -3h', what: 'Plate food and keep it cold until guests arrive; set mocktail station' },
     ],
     setup: [
       { when: 'T0 -2:55', what: 'Decorate, set table, food + dessert table' },

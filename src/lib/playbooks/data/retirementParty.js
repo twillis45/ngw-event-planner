@@ -156,11 +156,11 @@ const retirementParty = {
     { id: 't_mic_test', target: 'day', facts: [], milestoneId: 'rp_setup', phase: 'setup', label: 'Test the mic + speaker and cue the slideshow; set music volume so the speeches will be heard', when: 'T0 -1h' },
     { id: 't_clean_pre', target: 'day', facts: [], milestoneId: 'rp_setup', phase: 'cleanup', label: 'Pre-clean: empty dishwasher, stage a bus tub + trash/recycling for bottles', when: 'T0 -2h' },
     { id: 't_arrival', target: 'day', facts: [], milestoneId: 'event', phase: 'program', label: 'Guests in and settled by the arrive-by time; greet the honoree when they arrive', copyByAnswer: { surprise: { 'Full surprise': 'Surprise choreography: guests in + quiet by the arrive-by time; co-conspirator brings the honoree in on cue', 'Soft surprise (honoree knows, not the details)': 'Guests in and settled by the arrive-by time; co-conspirator times the honoree\'s arrival so the room is ready' } }, when: 'T0 -10m' },
-    { id: 't_serve', target: 'day', facts: [], milestoneId: 'event', phase: 'food', label: 'Open the buffet/apps once the honoree has greeted people; keep stations stocked and the bar flowing', when: 'T0 +0:20' },
+    { id: 't_serve', target: 'day', facts: [], milestoneId: 'event', phase: 'food', label: 'Open the buffet/apps once the honoree has greeted people; keep stations stocked and the bar flowing. Leftovers go in the refrigerator or on ice within 2 hours of the food going out (1 hour above 90°F); pack take-home plates by then', when: 'T0 +0:20' },
     { id: 't_tribute', target: 'day', facts: [], milestoneId: 'event', phase: 'program', label: 'Gather the room, pour the toast, run the slideshow + speeches in order — The tribute', when: 'T0 +1:15' },
     { id: 't_card', target: 'none', facts: [], milestoneId: 'event', phase: 'program', label: 'Make sure everyone signs the card / leaves a note before they drift off; hand it to the honoree at the end', when: 'ongoing' },
     { id: 't_clear', target: 'list', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Bus empties/plates into the staged tub continuously; do not wash mid-party', when: 'ongoing' },
-    { id: 't_reset', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Post-party reset: leftovers boxed, bottles to recycling, send the honoree home with the card, photos, and gifts', when: 'T0 +3:30' },
+    { id: 't_reset', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Post-party reset: throw out anything perishable left out over 2 hours (1 hour above 90°F), bottles to recycling, send the honoree home with the card, photos, and gifts', when: 'T0 +3:30' },
 
     // ── AFTER THE DAY ───────────────────────────────────────────────────────
     { id: 't_photo_collect', target: 'call:tribute', facts: [], milestoneId: 'rp_photos_out', phase: 'photo', label: 'Ask the room for their phone photos into the same shared album you used to collect the slideshow pictures — people will upload while it is still fresh and not a week later', when: 'T0 +3d' },
@@ -296,7 +296,7 @@ const retirementParty = {
       { when: 'T0 -3h', what: 'Set the room: ample accessible seating, clear walkways, a buffet table low enough to reach from a chair (36 inches or lower), bar, cake/display tables; reserve front-row seats near the speakers' },
       { when: 'T0 -2h', what: 'Stage the memory/photo display, the signing card + pens, and the slideshow screen; place coffee/tea station, decor, centerpieces' },
       { when: 'T0 -55m', what: 'Test the mic + speaker and the slideshow on the actual screen; set music volume; pre-clean — empty dishwasher, stage bus tub + recycling bin' },
-      { when: 'T0 -30m', what: 'Final setup check: greet early arrivals, confirm the buffet/bar and seating are ready, first appetizers out', copyByAnswer: { surprise: { 'Full surprise': 'Surprise prep: get guests in and quiet, brief the co-conspirator and the lookout, position the surprise guest out of sight, first appetizers out', 'Soft surprise (honoree knows, not the details)': 'Get guests settled in and greeted, quietly confirm arrival timing with your co-conspirator for the honoree, first appetizers out' } } },
+      { when: 'T0 -30m', what: 'Final setup check: greet early arrivals, confirm the buffet/bar and seating are ready, first appetizers out. Leftovers go in the refrigerator or on ice within 2 hours of the food going out (1 hour above 90°F); pack take-home plates by then', copyByAnswer: { surprise: { 'Full surprise': 'Surprise prep: get guests in and quiet, brief the co-conspirator and the lookout, position the surprise guest out of sight, first appetizers out', 'Soft surprise (honoree knows, not the details)': 'Get guests settled in and greeted, quietly confirm arrival timing with your co-conspirator for the honoree, first appetizers out' } } },
     ],
     program: [
       { when: 'T0', what: 'Doors: guests in and settled, drinks out, sign the card on the way in' },
@@ -312,7 +312,7 @@ const retirementParty = {
     cleanup: [
       { when: 'during', what: 'Bus empties/plates into the staged tub continuously; keep the recycling bin and to-go containers visible; do not wash mid-party' },
       { when: 'after the toast', what: 'Clear used flutes/cake plates; refresh the buffet, napkins, and coffee station for the back half of the party' },
-      { when: 'T0 +3:30', what: 'Leftovers boxed, bottles + cans to recycling, glassware staged for rental return or wash, linens to soak; send the honoree home with the card, photos, flowers, and gifts' },
+      { when: 'T0 +3:30', what: 'Throw out anything perishable left out over 2 hours (1 hour above 90°F), bottles + cans to recycling, glassware staged for rental return or wash, linens to soak; send the honoree home with the card, photos, flowers, and gifts' },
     ],
   },
 

@@ -66,8 +66,8 @@ const pupusaGathering = {
     { id: 't_curtido', target: 'none', facts: [], milestoneId: 'pup_curtido', phase: 'food', label: 'Make curtido (cabbage, carrot, onion, oregano, vinegar) — jar it and let it sour in the fridge', when: 'T-4d' },
     { id: 't_salsa_beans', target: 'spread', facts: [], milestoneId: 'pup_prep', phase: 'food', label: 'Make salsa roja + refried beans; mix revueltas filling; grate/portion quesillo; check the comal and have oil ready', when: 'T-1d' },
     { id: 't_setup', target: 'day', facts: [], milestoneId: 'pup_setup', phase: 'setup', label: 'Heat the comal, set the shaping table (masa bowl, water dish, fillings), lay the toppings line (curtido + salsa)', when: 'T0 -0:45' },
-    { id: 't_griddle', target: 'day', facts: [], milestoneId: 'event', phase: 'food', label: 'Shape + griddle in batches — keep a steady rotation; pass the first ones hot off the comal', when: 'T0' },
-    { id: 't_reset', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Cool + scrape the comal, jar leftover masa/fillings, pack pupusas, wash the griddle, bag trash', when: 'T0 +4:00' },
+    { id: 't_griddle', target: 'day', facts: [], milestoneId: 'event', phase: 'food', label: 'Shape + griddle in batches — keep a steady rotation; pass the first ones hot off the comal. Leftovers go in the refrigerator or on ice within 2 hours of the food going out (1 hour above 90°F); pack take-home plates by then', when: 'T0' },
+    { id: 't_reset', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Cool + scrape the comal, jar leftover masa/fillings, throw out anything perishable left out over 2 hours (1 hour above 90°F), wash the griddle, bag trash', when: 'T0 +4:00' },
   ],
 
   purchases: [
@@ -131,15 +131,15 @@ const pupusaGathering = {
     ],
     program: [
       { when: 'T0', what: 'Doors: comal hot, curtido and salsa out, drinks poured' },
-      { when: 'T0 +30m', what: 'First round off the comal — serve as they come, don’t stack them' },
+      { when: 'T0 +30m', what: 'First round off the comal — serve as they come, don’t stack them. Leftovers go in the refrigerator or on ice within 2 hours of the food going out (1 hour above 90°F); pack take-home plates by then' },
       { when: 'T0 +1:15', what: 'Second round; refill curtido and salsa, start any new fillings' },
       { when: 'T0 +2h', what: 'Third round for whoever’s still eating' },
       { when: 'T0 +2:45', what: 'Sweets and coffee' },
-      { when: 'T0 +3:30', what: 'Wind down: comal off, leftovers portioned to take' },
+      { when: 'T0 +3:30', what: 'Wind down: comal off' },
     ],
     cleanup: [
       { when: 'during', what: 'Keep curtido/salsa replenished; jar refrigerated fillings between batches; pass pupusas hot so they don\'t stack and steam' },
-      { when: 'T0 +4h', what: 'Cool + scrape the comal, jar leftover masa/fillings, pack pupusas to send home, wash the griddle, bag trash' },
+      { when: 'T0 +4h', what: 'Cool + scrape the comal, jar leftover masa/fillings, throw out anything perishable left out over 2 hours (1 hour above 90°F), wash the griddle, bag trash' },
     ],
   },
 

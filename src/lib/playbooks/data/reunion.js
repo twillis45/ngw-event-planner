@@ -557,15 +557,15 @@ const reunion = {
     program: [
       { when: 'T0', what: 'Registration table opens: name tags, sign-in, contact updates' },
       { when: 'T0 +45m', what: 'The group photo — do it early while everyone’s here and clean' },
-      { when: 'T0 +1:15', what: 'Blessing, then the meal; elders and small kids first' },
+      { when: 'T0 +1:15', what: 'Blessing, then the meal; elders and small kids first. Leftovers go in the refrigerator or on ice within 2 hours of the food going out (1 hour above 90°F); pack take-home plates by then' },
       { when: 'T0 +2h', what: 'The program: welcome, oldest and youngest present, anyone we lost this year' },
       { when: 'T0 +2:30', what: 'Games and the spades table; kids’ activities running in parallel' },
       { when: 'T0 +3:30', what: 'Dessert and the last of the visiting' },
-      { when: 'T0 +4:05', what: 'Send-off: to-go plates, confirm the next reunion’s host' },
+      { when: 'T0 +4:05', what: 'Send-off: confirm the next reunion’s host' },
     ],
     cleanup: [
       { when: 'during', what: 'Keep cold food on ice and the drink station stocked; keep an eye on kids near water, grills and the parking area' },
-      { when: 'T0+4h', do: 'Start consolidating food, send leftovers home in guests’ own containers.' },
+      { when: 'T0+4h', do: 'Throw out anything perishable left out over 2 hours (1 hour above 90°F).' },
       { when: 'T0+4.5h', do: 'Bag all trash and recycling; collect coolers, rentals, and shared supplies.' },
       { when: 'T0+5h', do: 'Walk the entire site for litter and left-behind items; return the space cleaner than found.' },
     ],

@@ -260,7 +260,7 @@ const genderReveal = {
       { when: 'T0 +1:15', what: 'The reveal' },
       { when: 'T0 +1:30', what: 'Photos with both families' },
       { when: 'T0 +2:15', what: 'Cake' },
-      { when: 'T0 +3h', what: 'Wind down, to-go plates' },
+      { when: 'T0 +3h', what: 'Wind down' },
     ],
     cleanup: [
       { when: 'during', what: 'Bus plates/cups into a tub between rounds; keep a trash bag near the reveal spot' },
