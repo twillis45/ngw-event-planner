@@ -16,7 +16,7 @@
 // "Copy caption". Never "posted" or "shared" as a fact (lib/photoShare).
 import { useEffect, useRef, useState } from 'react';
 import {
-  isGuestPhotosApiConfigured, uploadGuestPhoto, fetchMyGuestPhotos, deleteMyGuestPhoto,
+  isGuestPhotosApiConfigured, uploadGuestPhotoWhenFree, fetchMyGuestPhotos, deleteMyGuestPhoto,
   fetchApprovedGuestPhotos, setMyPhotosPrivate,
 } from '@app/lib/api/guestPhotos';
 import { rsvpIdempotencyKey, existingRsvpKey } from '@app/lib/api/rsvp';
@@ -117,7 +117,7 @@ export default function GuestPhotosV2({ code, event, eventKey, guestName, anchor
     let added = 0;
     for (const file of files) {
       try {
-        await uploadGuestPhoto(code, { guestKey: key(), name: name.trim(), file, keepPrivate });
+        await uploadGuestPhotoWhenFree(code, { guestKey: key(), name: name.trim(), file, keepPrivate });
         added += 1;
       } catch (e) {
         setErr(e && e.message && e.status && e.status !== 500 ? e.message : 'A photo didn’t upload. Try it again.');

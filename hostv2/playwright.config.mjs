@@ -255,6 +255,8 @@ const SELF_PINNED = [
   '**/theStoreHeaderAndTheCart.spec.mjs',
   // Its own viewport, 390x844 at 2x, light and dark (a stock is drawn from its own tile, owner-approved study 12/10/2026).
   '**/aStockIsDrawnFromItsTile.spec.mjs',
+  // Its own viewport, 390x844 (a backup place name does not crash the stay form, owner 12/25/2026).
+  '**/aBackupPlaceNameDoesNotCrashTheStayForm.spec.mjs',
   // Its own viewports, 390x844 and 1194x834 (a receipt can be read from a photo, owner approved 12/8/2026).
   '**/aReceiptCanBeReadFromAPhoto.spec.mjs',
   // Its own viewports, 390x844 and 1194x834, light (the budget follows the planned count, owner 12/6/2026).

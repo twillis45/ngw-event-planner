@@ -3,7 +3,8 @@
 // Photo receipts (owner approved a real parse, 12/8/2026). A vision model reads
 // the photo on the server (POST /api/ai/parse-receipt, which validates it); this
 // file is the client's one rule for what that reading may do to the receipt
-// sheet's draft, and the one place the photo is shrunk before it is sent.
+// sheet's draft, and the one place a photo is shrunk before it is sent (the
+// receipt's and the guest's).
 //
 // A reading is a DRAFT the host checks (06_AI_GROUNDING review-first):
 //   - it fills the total and the store ONLY where the host has not typed;
@@ -12,11 +13,13 @@
 //     can edit, never the raw reading (the sheet's save reads draft.total).
 // The line items are kept as a read-only list to check against. Matching them
 // to shopping lines is a later step and is NOT done here.
-// PURE except shrinkPhoto, which needs a browser.
+// PURE except shrinkPhoto and shrinkForUpload, which need a browser.
 
 export const READ_NOTE = 'Read from your photo by a model. Check it against the receipt.';
 export const MAX_SIDE = 1600;
 export const JPEG_QUALITY = 0.8;
+export const UPLOAD_MAX_SIDE = 2560;      // a guest photo: what the server keeps (guest_photos.MAX_EDGE)
+export const UPLOAD_JPEG_QUALITY = 0.92;  // high, since the server encodes it once more
 
 const isNum = (v) => typeof v === 'number' && Number.isFinite(v) && v >= 0;
 
@@ -146,6 +149,32 @@ export function fitWithin(w, h, max = MAX_SIDE) {
   return { width: Math.max(1, Math.round(w * k)), height: Math.max(1, Math.round(h * k)) };
 }
 
+/** The opened picture drawn at this size as a JPEG on white, or null. Closes the source. */
+async function drawJpeg(src, { width, height }, quality) {
+  const canvas = document.createElement('canvas');
+  canvas.width = width; canvas.height = height;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return null;
+  ctx.fillStyle = 'white'; ctx.fillRect(0, 0, width, height); // a transparent PNG reads on white
+  ctx.drawImage(src, 0, 0, width, height);
+  if (src.close) src.close();
+  return new Promise((ok) => canvas.toBlob(ok, 'image/jpeg', quality));
+}
+
+/**
+ * shrinkForUpload(file) → the file to send: a JPEG no longer than UPLOAD_MAX_SIDE
+ * when the photo is larger than that, otherwise the file itself. Never throws:
+ * anything this browser can't do is left to the server, which answers for it.
+ */
+export async function shrinkForUpload(file) {
+  if (!file || !/^image\/(jpe?g|png|webp)$/i.test(file.type || '') || typeof createImageBitmap !== 'function') return file;
+  try {
+    const src = await createImageBitmap(file, { imageOrientation: 'from-image' });
+    if (Math.max(src.width, src.height) <= UPLOAD_MAX_SIDE) { if (src.close) src.close(); return file; }
+    return (await drawJpeg(src, fitWithin(src.width, src.height, UPLOAD_MAX_SIDE), UPLOAD_JPEG_QUALITY)) || file;
+  } catch { return file; }
+}
+
 /**
  * shrinkPhoto(file) → { base64, mediaType: 'image/jpeg', blob }.
  * The photo is drawn at no more than 1600px on its long side and saved as JPEG
@@ -177,15 +206,7 @@ export async function shrinkPhoto(file) {
       w = src.naturalWidth; h = src.naturalHeight;
     }
   } catch { throw fail(); }
-  const { width, height } = fitWithin(w, h);
-  const canvas = document.createElement('canvas');
-  canvas.width = width; canvas.height = height;
-  const ctx = canvas.getContext('2d');
-  if (!ctx) throw fail();
-  ctx.fillStyle = 'white'; ctx.fillRect(0, 0, width, height); // a transparent PNG reads on white
-  ctx.drawImage(src, 0, 0, width, height);
-  if (src.close) src.close();
-  const blob = await new Promise((ok) => canvas.toBlob(ok, 'image/jpeg', JPEG_QUALITY));
+  const blob = await drawJpeg(src, fitWithin(w, h), JPEG_QUALITY);
   if (!blob) throw fail();
   const base64 = await new Promise((ok, no) => {
     const fr = new FileReader();

@@ -42,7 +42,7 @@ from ..rate_counter import bump
 from ..db import get_pool
 from ..sample_events import refuse_sample_event_id
 from .guest_photos import (SIGNED_URL_TTL_SECONDS, PhotoRefused, _storage_configured,
-                           _storage_put, _storage_remove, _storage_sign, clean_photo)
+                           _storage_put, _storage_remove, _storage_sign, clean_photo, on_decoder)
 from .rsvp import _assert_event_studio_read
 
 router = APIRouter(tags=["receipt-photos"])
@@ -67,6 +67,10 @@ def photo_path(event_id: str, photo_id) -> str:
 def keep_image(raw: bytes) -> bytes:
     """The pixels, nothing else, at most STORED_EDGE on the long side. Raises PhotoRefused."""
     clean, _w, _h = clean_photo(raw)
+    return on_decoder(_to_stored_edge, clean)
+
+
+def _to_stored_edge(clean: bytes) -> bytes:
     img = Image.open(io.BytesIO(clean))
     if max(img.size) <= STORED_EDGE:
         return clean
@@ -120,10 +124,13 @@ async def keep_receipt_photo(
             raise HTTPException(429, "You've kept as many receipt photos as we allow in a day. Try again tomorrow.")
         if await conn.fetchval("select count(*) from public.receipt_photos where event_id=$1", event_id) >= PER_PLAN_MAX:
             raise HTTPException(409, "This plan already keeps as many receipt photos as it can. Remove one first.")
-        try:
-            data = await run_in_threadpool(keep_image, raw)
-        except PhotoRefused as e:
-            raise HTTPException(e.status, e.message)
+    # No connection is held while the photo waits its turn to be decoded: the
+    # pool is small.
+    try:
+        data = await run_in_threadpool(keep_image, raw)
+    except PhotoRefused as e:
+        raise HTTPException(e.status, e.message)
+    async with pool.acquire() as conn:
         pid = uuid.uuid4()
         path = photo_path(event_id, pid)
         if not await _storage_put(path, data, "image/jpeg"):

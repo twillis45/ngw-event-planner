@@ -163,7 +163,13 @@ const CALLED_FROM_OUTSIDE = {
 // EMPTY IS A CLAIM, NOT AN ABSENCE OF ONE. It says "nothing in this repo is
 // built and unwired", and the two tests below are what keep it true. It was
 // empty from 2026-09-23 to 2026-10-13 for the same reason.
-const BUILT_NOT_WIRED = {};
+const BUILT_NOT_WIRED = {
+  // 2026-12-19: the backend ships ahead of the front end (owner: backend deploy first, then the host shell that calls
+  // these). Each entry MUST leave this list when hostv2 reaches main, and the staleness test below makes it.
+  '/api/fares/status': 'Duffel fare lookup: the host shell that calls it is on neu-preview and reaches main after the backend deploy.',
+  '/api/fares/search': 'Duffel fare search: the host shell that calls it is on neu-preview and reaches main after the backend deploy.',
+  '/api/venue/read': 'Venue page read: the host shell that calls it is on neu-venue-find, held until this backend is deployed.',
+};
 
 describe('every backend route has someone who calls it', () => {
   test('(premise) the backend is actually being read', () => {

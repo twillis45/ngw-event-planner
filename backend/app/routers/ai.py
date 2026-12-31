@@ -1,13 +1,13 @@
 """
 Backend AI proxy — Sprint 61 (switched to OpenAI)
 
-Routes AI calls through the server using OpenAI GPT-4o.
+Routes AI calls through the server using OpenAI.
 Frontend BYOK (vendor copilot) still uses the planner's own Anthropic key
 directly in the browser — that path is unchanged.
 
 This server-side proxy handles:
-  - Named, server-owned AI features (/api/ai/feature) via gpt-4o-mini
-  - Document AI extraction (/api/ai/extract-document) via gpt-4o (vision)
+  - Named, server-owned AI features (/api/ai/feature) via gpt-6-luna
+  - Document AI extraction (/api/ai/extract-document) via gpt-6-luna (vision)
 
 REMOVED 2026-07-30 — /api/ai/complete. It accepted a caller-supplied `system`
 prompt and so was a general-purpose LLM running on the server's key: exactly
@@ -61,8 +61,15 @@ router = APIRouter(prefix="/api/ai", tags=["ai"])
 OPENAI_KEY      = os.environ.get("OPENAI_API_KEY")
 MAX_TOKENS      = int(os.environ.get("AI_MAX_TOKENS", "500"))
 OPENAI_URL      = "https://api.openai.com/v1/chat/completions"
-COMPLETIONS_MODEL = "gpt-4o-mini"   # fast + cheap for text completions
-VISION_MODEL      = "gpt-4o"        # vision-capable for document extraction
+# gpt-4o and gpt-4o-mini shut down 2027-01-14; this is their listed replacement
+# (developers.openai.com/api/docs/deprecations). One model for text and documents.
+OPENAI_MODEL      = "gpt-6-luna"
+COMPLETIONS_MODEL = OPENAI_MODEL    # text completions
+VISION_MODEL      = OPENAI_MODEL    # document extraction (images and PDFs)
+# It is a reasoning model that defaults to "medium", and reasoning tokens count
+# against max_completion_tokens: under our caps the visible answer could come
+# back empty. The old models did no reasoning, so ask for none.
+OPENAI_REASONING_EFFORT = "none"
 
 # ── Sprint 2 · B2: grounded orchestrator (Claude tool-calling) ──────────────
 # D1 decision: add a Claude tool-calling path ALONGSIDE the OpenAI feature proxy
@@ -290,7 +297,8 @@ async def ai_feature(
     user_content = prompt if not ctx_str else f"{prompt}\n\nContext (JSON):\n{ctx_str}"
     payload = {
         "model":      AI_FEATURE_MODEL,
-        "max_tokens": AI_FEATURE_MAX_TOKENS,
+        "max_completion_tokens": AI_FEATURE_MAX_TOKENS,
+        "reasoning_effort": OPENAI_REASONING_EFFORT,
         "messages": [
             {"role": "system", "content": system},
             {"role": "user",   "content": user_content},
@@ -494,7 +502,7 @@ async def extract_document(
 ):
     """
     Sprint 62: Fetch a document from Storage and extract structured data
-    using GPT-4o vision. Returns tasks, key dates, contacts, payment terms.
+    using a vision model. Returns tasks, key dates, contacts, payment terms.
 
     All AI output is labeled as AI-generated and requires planner review.
 
@@ -539,9 +547,9 @@ async def extract_document(
     import base64
     doc_b64 = base64.standard_b64encode(doc_bytes).decode()
 
-    # Determine how to send this document to GPT-4o.
+    # Determine how to send this document to the model.
     # OpenAI vision (image_url) supports: JPEG, PNG, GIF, WebP.
-    # PDFs must be sent via the "file" content block (Chat Completions v1 with gpt-4o).
+    # PDFs must be sent via the "file" content block (Chat Completions takes PDF files only).
     is_pdf = "pdf" in content_type or body.document_url.lower().endswith(".pdf")
 
     if "png" in content_type:
@@ -579,7 +587,7 @@ Return ONLY valid JSON:
 Use null for fields that cannot be determined."""
 
     # Build message content based on document type.
-    # PDFs: use the "file" content block (gpt-4o native PDF support).
+    # PDFs: use the "file" content block (text and page images reach the model).
     # Images: use image_url with base64.
     if is_pdf:
         content = [
@@ -600,7 +608,8 @@ Use null for fields that cannot be determined."""
 
     payload = {
         "model":      VISION_MODEL,
-        "max_tokens": 1500,
+        "max_completion_tokens": 1500,
+        "reasoning_effort": OPENAI_REASONING_EFFORT,
         "messages":   [{"role": "user", "content": content}],
         "response_format": {"type": "json_object"},
     }
@@ -782,7 +791,8 @@ async def parse_vendor_reply(
             else:
                 payload = {
                     "model":      AI_FEATURE_MODEL,
-                    "max_tokens": AI_FEATURE_MAX_TOKENS,
+                    "max_completion_tokens": AI_FEATURE_MAX_TOKENS,
+                    "reasoning_effort": OPENAI_REASONING_EFFORT,
                     "messages": [
                         {"role": "system", "content": system},
                         {"role": "user",   "content": user_content},

@@ -13,8 +13,8 @@ to learn which AI is behind which button.
 
 | Surface | Where it runs | Provider | Model(s) | Key source | Trust level |
 |---|---|---|---|---|---|
-| **Document AI extraction** (contract / proposal vision parse) | Server (`POST /api/ai/extract-document`) | **OpenAI** | `gpt-4o` (vision) | Server env `OPENAI_API_KEY` | DRAFT-ONLY — planner reviews extracted fields. |
-| **Server-side text completions** (`POST /api/ai/complete`) | Server | **OpenAI** | `gpt-4o-mini` | Server env `OPENAI_API_KEY` | DRAFT-ONLY. |
+| **Document AI extraction** (contract / proposal vision parse) | Server (`POST /api/ai/extract-document`) | **OpenAI** | `gpt-6-luna` (vision) | Server env `OPENAI_API_KEY` | DRAFT-ONLY — planner reviews extracted fields. |
+| **Server-side text completions** (`POST /api/ai/complete`) | Server | **OpenAI** | `gpt-6-luna` | Server env `OPENAI_API_KEY` | DRAFT-ONLY. |
 | **Vendor Copilot — drafting & readiness** | Browser (BYOK direct call) | **Anthropic (Claude)** | `claude-haiku-4-5` | Planner's own key from Studio Setup, stored in browser only | DRAFT-ONLY. |
 
 Both providers return drafts. **No AI output is auto-applied**, ever. See
@@ -33,7 +33,8 @@ Both providers return drafts. **No AI output is auto-applied**, ever. See
 - **Document AI (server)** came later for vision PDF/image extraction. PDFs in
   a browser BYOK loop are slow and rate-throttled, and we wanted a single
   vetted model + version. Running it server-side through OpenAI's
-  Chat-Completions vision (`gpt-4o`) is the practical choice today.
+  Chat-Completions vision (`gpt-6-luna` since the
+  `gpt-4o` retirement) is the practical choice today.
   (`backend/app/routers/ai.py` — Sprint 61 / S62.)
 
 If `OPENAI_API_KEY` is not set, the server routes return `503` and the

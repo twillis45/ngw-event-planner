@@ -249,6 +249,8 @@ def test_the_helper_page_gets_the_invites_paper_and_nothing_more():
     h = hl_mod.build_helper_payload({**EVENT, "type": "Cookout", "inviteStyle": "paper:ivory"}, "g1")
     assert h["inviteStyle"] == "paper:ivory" and h["type"] == "Cookout"
     assert "inviteStyle" not in hl_mod.build_helper_payload(dict(EVENT), "g1")
+    for j in h["jobs"]:
+        assert set(j) <= {"kind", "label", "time"}
 
 
 def test_resolve_never_exposes_anything_off_the_whitelist(monkeypatch):
