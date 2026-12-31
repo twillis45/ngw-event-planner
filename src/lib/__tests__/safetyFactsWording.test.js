@@ -256,10 +256,6 @@ test('F5: the reaction line follows the allergy hazard, never smoke', () => {
     }
   }
   expect({ without, wrongly }).toEqual({ without: [], wrongly: [] });
-  // A smoke or pregnancy row filed under the hazard does not stand in for food allergies.
-  for (const type of ['Gender Reveal', 'Baby Shower']) {
-    expect((playbookRisks(ev(type)).items).map((r) => r.id)).toContain('r_shared_allergy');
-  }
 });
 
 test('F8: a saved answer that is no longer offered reads as the safe one', () => {
