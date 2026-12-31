@@ -5514,7 +5514,7 @@ export default function HostShellV2() {
   // WRITE TO THEM (GAPS6): the moment is chosen from the record and she can change it. One ledger title; her edits are kept per moment.
   const writeToVendor = (v, moment) => {
     const m = moment || momentFor(event, v);
-    openDraft('Note to ' + (v.name || 'your vendor'), vendorDraft(event, v, profile, m), null, { vendorId: v.id, moment: m, editTitle: 'Note to ' + v.id + ' · ' + m });
+    openDraft('Note to ' + (v.name || 'your vendor'), vendorDraft(event, v, profile, m), null, { vendorId: v.id, editTitle: 'Note to ' + v.id + ' · ' + m, moment: m });
   };
 
   // THE "SET STATUS" PILL LANDS ON ITS PICKER (dead-ends audit F2, 12/14/2026). The ladder is always on the open card now, so the
@@ -12721,6 +12721,10 @@ export default function HostShellV2() {
                   value={clock24(event.startTime)}
                   onChange={e => writeStartTime({ startTime: e.target.value }, 'Start time set — the day now runs on a real clock.')}
                   aria-label={startTimeFieldWords(event).aria} />
+                {/* WHEN IT ENDS (5.10): optional; vendors and pickups read it. */}
+                <label className="of" htmlFor={'end-time-' + (a.only || 'all')}>When it ends</label>
+                <input id={'end-time-' + (a.only || 'all')} className="field" type="time" style={{ width: 'auto' }}
+                  value={clock24(event.endTime)} onChange={(e) => patchEvent({ endTime: e.target.value }, 'End time saved.')} />
                 {/* WHEN ONLY THE EVENT TYPE IS KNOWN the proposal is a guess about a fact only she knows (owner 12/24/2026, Q1): the lit key WAITS for her time, and "Start at 3:00 PM" is the quiet key.
                     Where the time is grounded (a real sunset, or her own word) the proposal is the lit key. */}
                 <div data-key-column={lit ? '' : undefined}>
@@ -17758,11 +17762,14 @@ export default function HostShellV2() {
                             <div className="tt-who-g" data-who-group="vendors">
                               <h3 className="tt-who-h"><span>Vendors</span><span data-who-count>{g.vendors.count} not confirmed</span></h3>
                               {cap('vendors', g.vendors.rows).map((r) => (
-                                <button key={r.id} type="button" className="tt-row" data-who-row onClick={() => setSheet({ kind: 'vendors', focus: r.id })}>
-                                  <span className="tt-row-t">{r.label}</span>
-                                  {r.note && <span className="tt-row-w">{r.note}</span>}
-                                  <Glyph name="chevron" size={12} className="chev" />
-                                </button>
+                                <Fragment key={r.id}>
+                                  <button type="button" className="tt-row" data-who-row onClick={() => setSheet({ kind: 'vendors', focus: r.id })}>
+                                    <span className="tt-row-t">{r.label}</span>
+                                    {r.note && <span className="tt-row-w">{r.note}</span>}
+                                    <Glyph name="chevron" size={12} className="chev" />
+                                  </button>
+                                  <ContactActions who={contactOf(event, { kind: 'vendor', id: r.id })} kinds={['call', 'text']} data-who-contact />
+                                </Fragment>
                               ))}
                               {moreRow('vendors', g.vendors.rows)}
                             </div>
@@ -18905,6 +18912,7 @@ export default function HostShellV2() {
               forecast: (dayWx && forecastLine(dayWx)) || null,
               proposal: (() => { try { return proposeStartTime(event, wx); } catch { return null; } })(),
               useTime: (hhmm) => writeStartTime({ startTime: hhmm }, 'Start time set — the day now runs on a real clock.'),
+              setEnd: (hhmm) => patchEvent({ endTime: hhmm }, 'End time saved.'),
               confirmTime: () => writeStartTime({ confirm: true }, 'Start time confirmed — your invite and the details you send vendors can name it now.'),
               usePoll: (id) => { const p = dateOptionPatch(event, id); const r = datePollTally(event).rows.find(x => x.id === id); if (p) patchEvent(p, 'Dates set: ' + (r ? r.label : 'from the poll') + ' — every countdown counts back from them now.'); },
               calendar: over({ kind: 'calendar' }),
@@ -24390,6 +24398,7 @@ export default function HostShellV2() {
                             <button className="mini" data-sweep-read onClick={() => openDraft('Reconfirm — ' + v.name, d, null, { vendorId: v.id })}>Read it first</button>
                           </div>
                         )}
+                        <ContactActions who={contactOf(event, { kind: 'vendor', id: v.id })} kinds={['call', 'text']} data-sweep-contact />
                         {st !== 'answered' && (
                           <div className="actions-row" style={{ marginTop: 6 }}>
                             <button className="mini" onClick={() => writeVendor(v.id, { reconfirmed72: true }, v.name + ' is confirmed — ' + (total - reconfirmedN - 1) + ' to go.')}>They answered — all set</button>
@@ -25188,7 +25197,7 @@ export default function HostShellV2() {
                   // host attesting they sent it themselves — those are handoffs.
                   // Told of the change: the next one compares with today's facts.
                   logVendorContact(sheet.vendorId, channel === 'copy' ? 'drafted' : 'host-logged', channel === 'other',
-                    sheet.moment === 'changed' && channel !== 'copy' ? toldPatch() : null);
+                    sheet.moment === 'changed' && channel === 'other' ? toldPatch() : null);
                   return;
                 }
                 // SENT, MARKED, AND STILL ASKED FOR (owner, live, 11/18/2026): the
@@ -29651,11 +29660,11 @@ export default function HostShellV2() {
                               {(() => {
                                 const r = readReply(vConfirm);
                                 const word = vendorSearchWord(v);
-                                const q = [word, venueFor(event).city].filter(Boolean).join(' near ');
+                                const found = vendorSearchUrl(v.category, (() => { try { return eventGeoQuery(event, profile); } catch { return ''; } })());
                                 return (
                                   <div className="actions-row" data-vreply-actions style={{ flexWrap: 'wrap' }}>
                                     {r.arrival && clock24(v.arrivalTime) !== clock24(r.arrival) && <button type="button" className="mini" data-vuse-time onClick={() => writeVendor(v.id, { arrivalTime: r.arrival }, 'Time saved.')}>Use {clock12(r.arrival)} as their time</button>}
-                                    {r.kind === 'cant' && word && <a className="mini" data-vother target="_blank" rel="noopener noreferrer" href={'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q)}>Find another {midSentence(word)} · opens maps</a>}
+                                    {r.kind === 'cant' && word && found && <a className="mini" data-vother target="_blank" rel="noopener noreferrer" href={found}>Find another {midSentence(word)} · opens maps</a>}
                                     {r.kind === 'cant' && v.backup && <span className="grounding" style={{ margin: 0 }}>Your backup: {v.backup}</span>}
                                   </div>
                                 );
@@ -30304,7 +30313,7 @@ export default function HostShellV2() {
                                               .then(() => logVendorContact(v.id, 'drafted'))
                                               .catch(() => toast('Couldn’t copy on this browser — long-press the message to select it.'));
                                           }}>Copy message</button>
-                                          <button className="mini" onClick={() => logVendorContact(v.id, 'host-logged', true)}>Mark it sent</button>
+                                          <button className="mini" onClick={() => logVendorContact(v.id, 'host-logged', true, toldPatch())}>Mark it sent</button>
                                         </div>
                                         {!sms && !mail && (
                                           <p className="vc-detail" style={{ margin: 'var(--sp-1) 0 0' }}>Add {who === 'them' ? 'their' : who + '’s'} phone or email on this card to send it in one tap.</p>

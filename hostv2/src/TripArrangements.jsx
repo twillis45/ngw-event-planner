@@ -24,12 +24,12 @@ export default function TripArrangements({ event, patch }) {
     <div data-trip-arrangements>
       <h2 className="psh">Rides and rentals</h2>
       <p className="pt-sub" data-arr-count>{lines.done + ' of ' + lines.of + ' saved: a ride or rental booked, and your travel cover'}</p>
-      <PartRows data="ground" rows={rows.map((g) => ({ key: g.id, label: g.name, sub: [groundKindLabel(g.kind), g.confirmation && 'Confirmation ' + g.confirmation, g.when && usWhen(g.when)].filter(Boolean).join(' · '),
+      <PartRows data="ground" rows={rows.map((g) => ({ key: g.id, label: g.name, sub: [g.name !== groundKindLabel(g.kind) && groundKindLabel(g.kind), !groundNeedsCompany(g.kind) && g.note && 'Pickup spot: ' + g.note, g.confirmation && 'Confirmation ' + g.confirmation, g.when && usWhen(g.when)].filter(Boolean).join(' · '),
         val: 'Remove', go: () => patch(removeGround(event, g.id), 'Removed') }))} />
       {adding ? (
         <div className="pt-plate cc-form" data-arr-form="ground">
           <label className="pt-f"><span className="pt-l">What is it</span>
-            <select className="cc-in" value={f.kind} onChange={set('kind')} aria-label="What kind of ride">{GROUND_KINDS.map((k) => <option key={k.key} value={k.key}>{k.label}</option>)}</select></label>
+            <select className="cc-in" value={f.kind} onChange={(e) => setF({ kind: e.target.value, name: '', confirmation: '', when: f.when, note: '' })} aria-label="What kind of ride">{GROUND_KINDS.map((k) => <option key={k.key} value={k.key}>{k.label}</option>)}</select></label>
           {company ? (<>
             <label className="pt-f"><span className="pt-l">Company</span><input className="cc-in" value={f.name} onChange={set('name')} aria-label="Company" /></label>
             <label className="pt-f"><span className="pt-l">Confirmation number</span><input className="cc-in" value={f.confirmation} onChange={set('confirmation')} aria-label="Confirmation number" /></label>

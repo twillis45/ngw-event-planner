@@ -3,7 +3,7 @@
 // out, never a bracket; nothing says sent, confirmed, booked or all set; "I paid" only when she marked it paid; a
 // first message from a home gives the town only. She reads it, changes any word and sends it from her own apps.
 // The frozen old shell keeps doItForMe's drafts; hostv2 reads these.
-import { vendorKind, VENDOR_KINDS } from './vendorKinds';
+import { vendorKind, VENDOR_KINDS, timeLabelOf } from './vendorKinds';
 import { isVendorBooked } from './bookedVendor';
 import { fmtLongDate, outwardHeadCount, draftVendorOutreach, draftVendorReconfirm, eventWord, planningLine, thanksLine } from './doItForMe';
 import { isSolemnEvent } from './solemn';
@@ -16,7 +16,7 @@ import { vendorBalance, vendorPaid } from './vendorMoney';
 import { vendorGreetingName } from './vendorDetailsMessage';
 import { vendorDisplayName } from './vendorDisplayName';
 import { daysUntil } from './dates';
-import { vendorChange } from './vendorChange';
+import { vendorChange, factsFor, changedFacts } from './vendorChange';
 
 const str = (x) => String(x == null ? '' : x).trim();
 
@@ -128,6 +128,7 @@ function facts(event, profile) {
     bye: solemn ? thanksLine(e) : 'Thank you!',
     date: fmtLongDate(e.date),
     start: e.startTimeSource === 'derived' ? '' : clock12(e.startTime) || '',
+    end: clock12(e.endTime) || '',
     count: outwardHeadCount(e) || 0,
     home: vf.isHome, venue: vf.isHome ? '' : str(vf.name), city: str(vf.city), address: vf.address ? str(vf.fullAddress) : '',
     host: str(hostNameFor(e, profile)),
@@ -219,13 +220,13 @@ export function vendorMessage({ kind: given, moment, event, vendor, profile, que
   }
   if (m === 'changed') {
     // `was`: what they were last told. Nothing stored differs, nothing to write.
+    // The same facts that stamped the change (lib/vendorChange), so every stamp has its line.
     const old = was || {};
-    const lines = [
-      old.guests && f.count && old.guests !== f.count ? `• People: it was about ${old.guests}, now about ${f.count}` : null,
-      old.start && f.start && clock12(old.start) !== f.start ? `• Start: it was ${clock12(old.start)}, now ${f.start}` : null,
-      old.date && f.date && fmtLongDate(old.date) !== f.date ? `• Date: it was ${fmtLongDate(old.date)}, now ${f.date}` : null,
-      old.venue && f.venue && old.venue !== f.venue ? `• Place: it was ${old.venue}, now ${f.venue}` : null,
-    ].filter(Boolean);
+    const now = factsFor(event, v);
+    const say = { date: fmtLongDate, start: clock12, end: clock12, arrival: clock12, guests: (n) => `about ${n}`, venue: (x) => x };
+    const name = { date: 'Date', start: 'Start', end: 'End', arrival: timeLabelOf(v), guests: 'People', venue: 'Place' };
+    const order = ['guests', 'start', 'end', 'date', 'venue', 'arrival'];
+    const lines = changedFacts(old, now).sort((a, b) => order.indexOf(a) - order.indexOf(b)).map((k) => `• ${name[k]}: it was ${say[k](old[k]) || old[k]}, now ${say[k](now[k]) || now[k]}`);
     if (!lines.length) return null;
     return note('Something changed', [`Something changed for ${f.what}:`, ...lines, '', 'Can you still do it? Does the price change?', 'Please write back so I know you have the new details.']);
   }
@@ -252,6 +253,7 @@ export function vendorMessage({ kind: given, moment, event, vendor, profile, que
     const have = [
       arrival ? `• ${!label || label === 'Arrives' ? 'You arrive' : label}: ${arrival}` : null,
       f.start ? `• Starts: ${f.start}` : null,
+      f.end ? `• Ends: ${f.end}` : null,
       f.count ? `• People: about ${f.count}` : null,
       place ? `• Where: ${place}` : null,
     ].filter(Boolean);

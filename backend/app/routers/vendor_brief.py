@@ -214,6 +214,7 @@ def build_vendor_brief_payload(vendor: dict, event_id: str, data: dict) -> dict:
         # lane E P1-1, P1-2). An hour the app derived is not hers: withheld.
         "endDate":   data.get("endDate") or "",
         "startTime": "" if str(data.get("startTimeSource") or "") == "derived" else (data.get("startTime") or ""),
+        "endTime": data.get("endTime") or "",
         "venue":     data.get("venue"),
         # The parts of the one place line (venueFor.formatVenueAddress), so the
         # page prints street, City, ST ZIP: a vendor is working there (E P0-4).

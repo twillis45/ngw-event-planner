@@ -29,7 +29,7 @@ import { recruitHref } from '@app/lib/acquisition';
 import { invitePalette } from '@app/lib/inviteTone';
 import { fetchPublicVendorBrief, isVendorBriefApiConfigured, looksLikeBriefCode, submitVendorBriefConfirmation, vendorBriefIdempotencyKey } from '@app/lib/api/vendorBrief';
 import { buildConfirmationPayload, encodeReply } from '@app/lib/vendorBriefConfirm';
-import { vendorKind } from '@app/lib/vendorKinds';
+import { vendorKind, timeLabelOf } from '@app/lib/vendorKinds';
 import { clock24 } from '@app/lib/clock';
 import { snapshotStillLive } from '@app/lib/vendorBriefSunset';
 import { briefShowsHeadcount, briefFeedsGuests, briefDietLine } from '@app/lib/vendorBrief';
@@ -144,6 +144,10 @@ function BriefPage({ brief: b, briefCode }) {
     venueCity: b.venueCity, venueState: b.venueState, venueZip: b.venueZip, venueKind: b.venueKind, venueConfirmed: b.venueConfirmed };
   const days = b.eventDate ? (fmtLongSpan(ev) || fmtDate(b.eventDate)) : '';
   const starts = fmtTime12(b.startTime);
+  const ends = fmtTime12(b.endTime);
+  // Their time in the kind's own word, "Your arrival time" for a vendor who arrives (5.10).
+  const word = timeLabelOf({ category: b.category });
+  const timeWord = word === 'Arrives' ? 'Your arrival time' : word;
   const where = formatVenueAddress(ev);
 
   const textBrief = [
@@ -151,10 +155,11 @@ function BriefPage({ brief: b, briefCode }) {
     `Event: ${b.eventName || 'Event'}`,
     days,
     starts ? `Guests arrive: ${starts}` : '',
+    ends ? `Ends: ${ends}` : '',
     where ? `Venue: ${where}` : '',
     '',
     `${b.vendorName}${b.category ? ` — ${b.category}` : ''}`,
-    b.arrivalTime ? `Arrival: ${fmtTime12(b.arrivalTime)}` : '',
+    b.arrivalTime ? `${word === 'Arrives' ? 'Arrival' : word}: ${fmtTime12(b.arrivalTime)}` : '',
     guestCount ? `Guests: ${guestCount}` : '',
     dietLine ? `Dietary: ${dietLine}` : '',
     '',
@@ -179,8 +184,8 @@ function BriefPage({ brief: b, briefCode }) {
             <div className="inv2-mast lp"><span>The details</span><span className="mr" aria-hidden /><span className="vb2-from">{fromLine}</span></div>
             {logo && <img className="vb2-logo" src={logo} alt={sender} />}
             <h1 className="inv2-name lp-display">{b.eventName || 'Event'}</h1>
-            {(days || starts) && (
-              <p className="inv2-fine vb2-when" data-brief="when">{[days, starts].filter(Boolean).join(' · ')}</p>
+            {(days || starts || ends) && (
+              <p className="inv2-fine vb2-when" data-brief="when">{[days, starts, ends && `ends ${ends}`].filter(Boolean).join(' · ')}</p>
             )}
             {where && <p className="inv2-fine vb2-tight" data-brief="where">{where}</p>}
             {where && <div className="vb2-links"><ContactLink kind="map" value={where} /></div>}
@@ -191,7 +196,7 @@ function BriefPage({ brief: b, briefCode }) {
             {b.category && <p className="inv2-fine vb2-tight">{b.category}</p>}
 
             {b.arrivalTime && (<>
-              <div className="inv2-label">Your arrival time</div>
+              <div className="inv2-label" data-brief="time-word">{timeWord}</div>
               <div className="vb2-arrival">{fmtTime12(b.arrivalTime)}</div>
             </>)}
 
@@ -289,6 +294,7 @@ function ConfirmBlock({ briefCode, contactName, priorState, sender, timeAsk, cha
   // No time on the plan: she is asked for it before anything reads "confirmed" (6.V1).
   const needsTime = confirming && !!timeAsk && !arrival;
   const needsNote = state === 'question' && !note.trim();
+  const missing = needsTime ? 'Add your time first.' : needsNote ? 'Type your question first.' : '';
   const submit = async () => {
     setMode('submitting');
     try {
@@ -345,11 +351,12 @@ function ConfirmBlock({ briefCode, contactName, priorState, sender, timeAsk, cha
         <p className="grounding vb2-error" role="alert">That didn’t go through. Check your connection and try again.</p>
       )}
       <div className="actions-row">
-        <button className="cta" onClick={submit} disabled={mode === 'submitting' || needsTime || needsNote}>
+        <button className="cta" onClick={submit} disabled={mode === 'submitting' || !!missing}>
           {mode === 'submitting' ? 'Sending…' : `Send to ${to}`}
         </button>
         <button className="mini" onClick={() => setMode(doneState ? 'done' : 'idle')}>Cancel</button>
       </div>
+      {missing && <p className="inv2-fine" data-brief="send-missing">{missing}</p>}
     </div>
   );
 }
