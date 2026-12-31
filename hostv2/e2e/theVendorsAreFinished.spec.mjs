@@ -63,6 +63,19 @@ test('G6-C5: in the depth look the day’s moments have Call and Text', async ({
   await expect(page.locator('[data-neu-live-day] [data-cue-contact] a[data-contact="text"]').first()).toBeVisible();
 });
 
+test('N1: on a wide screen no unnamed second pair of keys floats under the Done key', async ({ page }) => {
+  await page.setViewportSize({ width: 1194, height: 834 });
+  await pinToday(page, '2026-12-19');
+  const two = [EV.vendors[0], { id: 'v-dj', name: 'Night Owl DJ', category: 'DJ', status: 'Confirmed', phone: '(410) 555-0199' }];
+  const ros = [{ id: 'cue-a', time: '17:00', segment: 'Food arrives', vendorId: 'v-cat' }, { id: 'cue-b', time: '18:00', segment: 'Music starts', vendorId: 'v-dj' }, { id: 'cue-c', time: '19:00', segment: 'Dancing', vendorId: 'v-dj' }];
+  await bootNeu(page, { ...EV, date: '2026-12-19', startTime: '8:00 AM', startTimeSource: 'host', vendors: two, ros });
+  await goToStage(page, 'The Day');
+  const keys = page.locator('[data-neu-live-day] [data-cue-contact]:visible');
+  await expect(keys).toHaveCount(1);   // the moment that is on; the rows below are not shown here, so neither are their keys
+  const on = (await page.locator('[data-neu-live-name]').textContent()).includes('Food') ? 'Harvest Table Catering' : 'Night Owl DJ';
+  await expect(keys).toHaveAccessibleName(on);
+});
+
 test('5.10: the vendor page says the time’s own word and when it ends', async ({ page }) => {
   await page.route(`${API}/api/public/vendor-brief/${CODE}`, (r) => r.fulfill({ status: 200, json: { ok: true, brief: {
     vendorId: 'v1', vendorName: 'Sweet Flour', category: 'Bakery', eventName: 'Dana’s 50th', eventDate: dateIn(30), venue: 'Oak Hall', ros: [], hostName: 'Robin',
@@ -195,8 +208,10 @@ test('confirming them again clears "Check with them", and Undo brings it back', 
   await seed(page, TOLD({ guests: 60 }));
   const c = await card(page);
   await expect(c.locator('.vc-chip')).toHaveText('Check with them');
-  await c.getByRole('button', { name: /^Locked in/ }).last().click();
+  await c.locator('[data-vaction="booking"]').click();   // the ladder is folded behind the status key
+  await c.locator('.vc-statuspick').getByRole('button', { name: /^Locked in/ }).click();
   await expect(page.locator('.vcard', { hasText: 'Harvest Table Catering' }).locator('.vc-chip', { hasText: 'Check with them' })).toHaveCount(0);
+  await expect.poll(() => stillHeld(page)).toBe(false);
   await page.getByRole('button', { name: 'Undo', exact: true }).first().click();
   await expect.poll(() => stillHeld(page)).toBe(true);
 });

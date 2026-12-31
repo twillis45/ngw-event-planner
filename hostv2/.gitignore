@@ -10,3 +10,6 @@ dist-passsignin/
 # in CI and never committed.
 blob-report/
 all-blob-reports/
+
+# Built by the specs that import them; never committed.
+e2e/.gen-*
