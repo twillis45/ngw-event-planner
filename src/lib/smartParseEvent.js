@@ -274,9 +274,11 @@ function setSideEventsAside(text, setAside, plan) {
 }
 
 // AN AGE SHE SAID, never a date or a street ("June 12th", "5th Avenue"): "turns 5", "50th party", "Dad's 50th".
-const AGE_SAID = new RegExp('\\bturn(?:s|ing)\\s+\\d{1,3}\\b'
-  + `|(?<!(?:\\b(?:${MONTH_WORDS})\\.?|\\bthe)\\s+)\\b\\d{1,3}(?:st|nd|rd|th)\\s+(?:birthday|bday|party|bash|celebration|fiesta|shindig|soiree)\\b`
-  + "|(?:\\b(?:his|her|their|my)|['’]s)\\s+\\d{1,3}(?:st|nd|rd|th)\\b(?!\\s+(?:of|avenue|ave|street|st|floor|holy|communion|anniversary|reunion|grade)\\b)", 'i');
+const _TURNS = /\bturn(?:s|ing)\s+\d{1,3}\b|(?:\b(?:his|her|their|my)|['’]s)\s+\d{1,3}(?:st|nd|rd|th)\b(?!\s+(?:of|avenue|ave|street|st|floor|holy|communion|anniversary|reunion|grade)\b)/i;
+const _NTH_PARTY = /\b\d{1,3}(?:st|nd|rd|th)\s+(?:birthday|bday|party|bash|celebration|fiesta|shindig|soiree)\b/gi;
+const _BEFORE_A_DATE = new RegExp(`(?:\\b(?:${MONTH_WORDS})\\.?|\\bthe)\\s+$`, 'i');
+const ageSaid = (s) => _TURNS.test(s) || [...s.matchAll(_NTH_PARTY)].some((m) => !_BEFORE_A_DATE.test(s.slice(0, m.index)));
+
 
 // TWO PLACES IN ONE DAY (12/30/2026): the reception's, named after the ceremony's.
 const _PLACE_WORD = `(?!(?:${MONTH_WORDS}|${DAY_WORDS})\\b)[A-Z][\\w'’&.-]*`;
@@ -416,7 +418,7 @@ export function parseSmartEventText(text, opts = {}) {
     if (typeBasis === 'generic' && !_resolveType(tType) && _possMilestone) typeBasis = 'milestone';
     // "PARTY" NAMES NO KIND (owner, 12/30/2026: ask instead of guessing). An age she said ("turns 5") still does.
     if (typeBasis === 'generic') {
-      if (AGE_SAID.test(tType) && type === 'Birthday') typeBasis = 'milestone';
+      if (ageSaid(tType) && type === 'Birthday') typeBasis = 'milestone';
       else type = null; // the basis stays 'generic': the Create page quotes her word when it asks
     }
   }

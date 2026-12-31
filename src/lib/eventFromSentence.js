@@ -35,7 +35,7 @@ import { asksIfAnyoneTravels } from './destinationAsk';
 // Her words for a party of no kind: the word she used with what she put before it ("5 years sober party",
 // "Welcome home party"), stopping at articles, verbs, dates and counts.
 const NOT_HER_WORD = `a|an|the|my|our|his|her|their|your|we|i|im|we['’]re|i['’]m|am|is|are|be|having|hosting|throwing|planning|plan|want|need|have|for|at|in|on|to|of|and|or|with|some|just|this|that|big|little|people|guests|${MONTH_WORDS}|${DAY_WORDS}`;
-const PARTY_AS_SHE_SAID = new RegExp(`(?<![\\w'’-])(?:(?!(?:${NOT_HER_WORD})(?![\\w'’-]))(?!\\d+(?:st|nd|rd|th)?\\s+(?!years?\\b))[\\w-]+\\s+){0,3}(?:${GENERIC_GATHERING_WORDS.source})`, 'i');
+const PARTY_AS_SHE_SAID = new RegExp(`(?:^|[^\\w'’-])((?:(?!(?:${NOT_HER_WORD})(?![\\w'’-]))(?!\\d+(?:st|nd|rd|th)?\\s+(?!years?\\b))[\\w-]+\\s+){0,3}(?:${GENERIC_GATHERING_WORDS.source}))`, 'i');
 // `said` holds her corrections on the create screen; any left out are unset.
 export function effectiveAnswers(parsed, said = {}) {
   const { fType = null, fGuests = null, fDate = '', fEndDate = '', fName = '', fCity = '', fBudget = null, fIsDestination = null, fOvernight = null, fTravelMode = null } = said;
@@ -139,7 +139,7 @@ export function eventFromSentence({ text, parsed, said = {}, profile = null, cus
   // A day with no plan of its own keeps her word for it, whichever plan she picks ("Leo’s Baptism").
   const noPlanName = parsed.noPlanFor ? parsed.noPlanFor.replace(/(^|\s)([a-z])/g, (m, a, b) => a + b.toUpperCase()) : '';
   // A party of no kind yet keeps her word ("Party"), never "Event".
-  const partyWord = !effType && (smartText.match(PARTY_AS_SHE_SAID) || [''])[0].trim();
+  const partyWord = !effType && ((smartText.match(PARTY_AS_SHE_SAID) || [])[1] || '').trim();
   const milestoneName = (mourned && griefOccasion(smartText, answers.memorial)) || noPlanName || (partyWord && partyWord.replace(/(^|\s)([a-z])/g, (m, a, b) => a + b.toUpperCase())) || (OWN_GATHERINGS[answers.plan] ? OWN_GATHERINGS[answers.plan].name
     : (cap ? occasions.map((o) => (/birthday|anniversary/i.test(o) ? cap + ' ' + o : o)) : occasions).join(' & '));
   const ev = {

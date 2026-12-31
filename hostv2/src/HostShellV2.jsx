@@ -196,6 +196,7 @@ import { tweenNumber } from '@app/lib/tweenNumber';
 import { isTold, guestToldMap, toldRollup } from '@app/lib/guestTold';
 import { lateInvite, couplesHint } from '@app/lib/guestRows';
 import { rowsOn } from '@app/lib/spanEdit';
+import DinnerTimeRow from './DinnerTimeRow.jsx';
 import { proposeStartTime, defaultStartTime, startTimeIsConfirmed, clock12 } from '@app/lib/startTime';
 import { startTimeReading } from '@app/lib/startTimeFieldsToPersist';
 import { clock24, clockShort } from '@app/lib/clock';
@@ -20083,14 +20084,7 @@ export default function HostShellV2() {
                   )}
                   {/* The dinner's time is set here: the dinner sheet itself only links out (owner 11/21/2026). */}
                   {trip.cel && (
-                    <div>
-                      <label className="shelf-label" htmlFor="dinner-time" style={{ display: 'block', marginTop: 'var(--sp-3)' }}>What time is the dinner?</label>
-                      <input key={(event.celebration && event.celebration.time) || ''} id="dinner-time" data-dinner-time className="field" type="time" defaultValue={clock24((event.celebration && event.celebration.time) || '')}
-                        style={{ fontSize: 'var(--t-input)', padding: 'var(--field-compact)' }}
-                        onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }}
-                        // Saved on leaving the field, so Undo returns the whole earlier time, not the last part typed.
-                        onBlur={(e) => e.target.value !== clock24((event.celebration && event.celebration.time) || '') && patchEvent({ celebration: { ...(event.celebration || {}), time: e.target.value } }, e.target.value ? `The dinner is at ${clock12(e.target.value)}.` : 'Dinner time cleared.')} />
-                    </div>
+                    <DinnerTimeRow key={(event.celebration && event.celebration.time) || ''} event={event} patchEvent={patchEvent} />
                   )}
                   {/* WHAT KIND OF STAY (owner 12/15/2026): the one question that decides the food, asked here once from the one table
                       (src/lib/stayTypes.js). The stay's own food questions are calls on the Food page. Unanswered, it keeps the kitchen-ask hook. */}

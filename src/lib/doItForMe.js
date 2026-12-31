@@ -16,6 +16,7 @@ import { transportDecision } from './travelPlan';
 import { venueFor } from './venueFor';
 import { retailerById, retailerSearchUrl } from './retailers';
 import { clock12 } from './clock';
+import { secondPlaceLine } from './secondPlace';
 import { guestSafeText } from './guestFacing';
 import { guestCountFor, guestCountIsConfirmed, guestCountNotice } from './guestCountFor';
 import { arrivalLines } from './lodgingArrival';
@@ -204,9 +205,6 @@ function asHerOwn(event, profile) {
   const lead = [who + '’s ', who + "'s "].find((p) => name.toLowerCase().startsWith(p.toLowerCase()));
   return { ...event, honoree: '', name: lead ? 'My ' + name.slice(lead.length) : name };
 }
-
-// The second place of the day, one line for every message to guests ('' when none).
-export const secondPlaceLine = (event) => (event && event.secondPlace && event.secondPlace.name ? `${event.secondPlace.label}: ${event.secondPlace.name}` : '');
 
 // The plan as her sentence names it, in the nudge and the thank-you: the honoree's
 // event, else the plan's own name as the invite uses it ("My Friendsgiving" reads

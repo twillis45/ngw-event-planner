@@ -41,7 +41,7 @@ import { hashtagLine } from '@app/lib/eventHashtag';
 import { venueFor, formatVenueAddress, venueGeoQuery, venueLineParts } from '@app/lib/venueFor';
 import { useBreakpoint } from '@app/lib/viewport';
 import { guestFacingDays, dayLabelFor } from '@app/lib/itinerary';
-import { secondPlaceLine } from '@app/lib/doItForMe';
+import { secondPlaceLine } from '@app/lib/secondPlace';
 // GUEST PAYLOAD: this page used buildExperienceContext for exactly ONE thing —
 // ctx.eventIdentity, to choose a headline. But experienceContext imports
 // assembleRevealEngines, which drags the whole planning engine (and the 40
