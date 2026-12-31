@@ -61,8 +61,8 @@ export function SupplySkipKey({ name, added, onSkip, onRemove }) {
 /** The skipped line, gray, at the foot of its list. */
 export function SkippedSupply({ name, onRestore }) {
   return (
-    <button type="button" className="fstat supply-skipped" data-supply-skipped aria-label={'Bring back ' + name} onClick={onRestore}>
-      <span className="fstat-l"><s>{name}</s> <span className="tag plan">skipped — tap to restore</span></span>
+    <button type="button" className="row gk-go hp-row supply-skipped" data-supply-skipped aria-label={'Bring back ' + name} onClick={onRestore}>
+      <span className="nm"><s>{name}</s> <span className="tag plan">skipped — tap to restore</span></span>
     </button>
   );
 }

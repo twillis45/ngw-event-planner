@@ -21,7 +21,7 @@
 .gk .fine { font-size: .875rem; color: var(--ink-3); margin: 0 2px 14px; }
 .gk .grp { background: var(--raised); border-radius: 12px; overflow: hidden; }
 .gk .row { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 10px 14px; font-size: 1.0625rem; position: relative; }
-.gk .row + .row::before { content: ""; position: absolute; top: 0; right: 0; left: 14px; border-top: 1px solid var(--hair); }
+.gk .row + .row::before, .gk .supply-row:not(:first-child) > .row::before, .gk .supply-row + .row::before { content: ""; position: absolute; top: 0; right: 0; left: 14px; border-top: 1px solid var(--hair); }
 .gk .val { margin-left: auto; color: var(--ink-3); font-size: 1rem; white-space: nowrap; }
 /* A LONG VALUE WRAPS IN ITS OWN COLUMN (live check of .06.9, 12/6/2026): at 390
    Food's "Dietary needs · New from a reply: gluten-free, shellfish · …" ran over

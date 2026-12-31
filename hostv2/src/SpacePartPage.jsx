@@ -30,6 +30,7 @@ import { helperWord } from '@app/lib/helperResponsibility';
 import { tableCountBasis } from '@app/lib/seatingPlan';
 import { rowStatus } from '@app/lib/rowStatus';
 import { spaceDoneCopy } from './partDone.js';
+import { SupplySwipe, SupplySkipKey, SkippedSupply } from './SupplyRow.jsx';
 import './helpers.css';
 
 export const SPACE_TITLE = 'Gear';
@@ -49,12 +50,16 @@ function Row({ id, selected, label, sub, val, status, onOpen }) {
   );
 }
 
-function Group({ id, label, items, selectedId, onOpen, bring }) {
+function Group({ id, label, items, selectedId, onOpen, bring, skips }) {
   if (!items.length) return null;
   return (<>
     <h3 className="lbl" data-gear-group={id}>{label}</h3>
     <div className="grp" data-gear-list={id} data-space-bring={bring ? '' : undefined}>
-      {items.map((x) => <Row key={x.id} id={x.id} selected={x.id === selectedId} label={x.label} sub={x.sub} val={x.val} status={x.status} onOpen={() => onOpen(x.id)} />)}
+      {items.map((x) => {
+        const row = <Row key={x.id} id={x.id} selected={x.id === selectedId} label={x.label} sub={x.sub} val={x.val} status={x.status} onOpen={() => onOpen(x.id)} />;
+        // a thing to bring swipes to Skip; a borrowed thing does not
+        return x.r && skips ? <SupplySwipe key={x.id} added={x.r.added} onSkip={() => skips.skip(x.r.key, x.label)} onRemove={() => skips.remove(x.r.key, x.label)}>{row}</SupplySwipe> : row;
+      })}
     </div>
   </>);
 }
@@ -122,7 +127,7 @@ function Act({ k, title, sub, onClick, ...rest }) {
 }
 
 /** One item: who's got it, then the other ways to cover it. */
-function ItemDetail({ r, raw, event, a, save }) {
+function ItemDetail({ r, raw, event, a, save, onGone }) {
   const [name, setName] = useState(r.helper || '');
   const [rentals, setRentals] = useState(false);
   useEffect(() => { setName(r.helper || ''); }, [r.helper]);
@@ -202,6 +207,7 @@ function ItemDetail({ r, raw, event, a, save }) {
         </div>
       ) : null}
       {a.decor ? <Act k="list" title="On your shopping list" sub="decor, cleanup and rentals" onClick={a.decor} /> : null}
+      <SupplySkipKey name={cap(r.label)} added={r.added} onSkip={() => { onGone(); a.supplySkips.skip(r.key, cap(r.label)); }} onRemove={() => { onGone(); a.supplySkips.remove(r.key, cap(r.label)); }} />
     </div>
   );
 }
@@ -316,14 +322,19 @@ export default function SpacePartPage({ event, capacity, engine, a, common, onBa
   const sel = wide && shown ? shown.id : null;
   const list = (<>
     {spDone ? <DoneCard copy={spDone} part="space" onBack={onBack} /> : null}
-    {!all.length ? <p className="fine" data-space-empty>Nothing to set up or borrow for this one.</p> : null}
+    {!all.length && !g.skipped.length ? <p className="fine" data-space-empty>Nothing to set up or borrow for this one.</p> : null}
     {/* the old sheet's own words, once nothing is left to get or to confirm (the depth look's done card says them itself) */}
     {!spDone && g.total && !g.toGet.length && !g.brought.length ? <p className="fine" data-gear-covered>Everything is covered.</p> : null}
     {/* data-space-bring: where "Also to borrow or rent" lands, the first list of things to bring that has a row */}
-    <Group bring={brought.length > 0} id="brought" label="Someone is bringing it" items={brought} selectedId={sel} onOpen={setOpenId} />
-    <Group bring={!brought.length && toGet.length > 0} id="toget" label="Still to get" items={toGet} selectedId={sel} onOpen={setOpenId} />
-    <Group bring={!brought.length && !toGet.length && covered.length > 0} id="covered" label="Covered" items={covered} selectedId={sel} onOpen={setOpenId} />
+    <Group bring={brought.length > 0} skips={a.supplySkips} id="brought" label="Someone is bringing it" items={brought} selectedId={sel} onOpen={setOpenId} />
+    <Group bring={!brought.length && toGet.length > 0} skips={a.supplySkips} id="toget" label="Still to get" items={toGet} selectedId={sel} onOpen={setOpenId} />
+    <Group bring={!brought.length && !toGet.length && covered.length > 0} skips={a.supplySkips} id="covered" label="Covered" items={covered} selectedId={sel} onOpen={setOpenId} />
     <Group id="borrowed" label="Borrowed" items={borrowed} selectedId={sel} onOpen={setOpenId} />
+    {g.skipped.length ? (
+      <div className="grp" data-gear-skipped>
+        {g.skipped.map((r) => <SkippedSupply key={r.key} name={cap(r.label)} onRestore={() => a.supplySkips.restore(r.key, cap(r.label))} />)}
+      </div>
+    ) : null}
     {tablesRow ? (
       <div className="grp" data-gear-tables>
         <button type="button" className="row gk-go" onClick={a.seatingPage}>
@@ -337,7 +348,7 @@ export default function SpacePartPage({ event, capacity, engine, a, common, onBa
       {how ? <p className="fine" data-how-text>{cap(capacity.sizingWhy) + '.'}</p> : null}
     </>) : null}
   </>);
-  const detail = (x) => (x.r ? <ItemDetail key={x.id} r={x.r} raw={rawOf[x.r.key]} event={event} a={a} save={save} /> : <LoanDetail key={x.id} r={x.loan} event={event} save={save} />);
+  const detail = (x) => (x.r ? <ItemDetail key={x.id} r={x.r} raw={rawOf[x.r.key]} event={event} a={a} save={save} onGone={() => setOpenId(null)} /> : <LoanDetail key={x.id} r={x.loan} event={event} save={save} />);
   const sheets = (<>
     {sheet === 'add' ? <AddBorrowedSheet event={event} a={a} save={save} onDone={() => setSheet(null)} /> : null}
     {sheet === 'more' ? (

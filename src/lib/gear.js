@@ -11,5 +11,7 @@ export function gearGroups(event, capacity) {
   const brought = rows.filter((r) => r.remaining > 0 && r.helper && !r.confirmed);
   const toGet = rows.filter((r) => r.remaining > 0 && !r.helper);
   const covered = rows.filter((r) => r.remaining === 0 || r.confirmed);
-  return { rows, toGet, brought, covered, total: rows.length };
+  // Skipped lines are in no group or count; they are listed apart so each can be brought back.
+  const skipped = ((capacity && capacity.items) || []).filter((it) => it && it.skipped).map((it) => ({ key: it.key, label: String(it.short || it.item || ''), added: !!it.added }));
+  return { rows, toGet, brought, covered, skipped, total: rows.length };
 }
