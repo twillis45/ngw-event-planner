@@ -306,7 +306,7 @@ const crabFeast = {
     ],
     program: [
       { when: 'T0', what: 'Doors: paper down, mallets out, drinks on ice' },
-      { when: 'T0 +30m', what: 'The crabs hit the table hot from the pickup — Old Bay, vinegar, shell bucket. ' + PUT_AWAY_BY, copyByAnswer: { steam_vs_order: { 'Steam them myself': 'First steam hits the table — Old Bay, vinegar, shell bucket', 'Buy live, steam in batches': 'First steam hits the table — Old Bay, vinegar, shell bucket' } } },
+      { when: 'T0 +30m', what: 'The crabs hit the table hot from the pickup — Old Bay, vinegar, shell bucket. ' + PUT_AWAY_BY, copyByAnswer: { steam_vs_order: { 'Steam them myself': 'First steam hits the table — Old Bay, vinegar, shell bucket. ' + PUT_AWAY_BY, 'Buy live, steam in batches': 'First steam hits the table — Old Bay, vinegar, shell bucket. ' + PUT_AWAY_BY } } },
       { when: 'T0 +1:15', what: 'Sides out; the rest of the crabs stay hot in the cooler', copyByAnswer: { steam_vs_order: { 'Steam them myself': 'Sides out and the second steam goes on', 'Buy live, steam in batches': 'Sides out and the second steam goes on' } } },
       { when: 'T0 +2h', what: 'Second round to the table; refill the seasoning and the paper towels' },
       { when: 'T0 +3h', what: 'Dessert and the last of the picking' },

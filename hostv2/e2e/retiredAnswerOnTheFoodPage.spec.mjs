@@ -21,11 +21,10 @@ test('a saved "Carport / open garage" never shows on the food page', async ({ pa
   await toFoodSheet(page);
   await sheetSettled(page);
   const sheet = partSurface(page);
-  // Every question answered folds to one green line: open it to read the answers.
-  const fold = sheet.locator('[data-food-section="choices"] [data-done-fold]');
-  if (await fold.count()) await fold.click();
+  // The answered calls sit behind the "Menu" row of "Your choices".
   const choices = sheet.locator('[data-food-section="choices"]');
-  const saved = choices.locator('.line, .fstat, .settled-card').filter({ hasText: 'Backyard / driveway' });
-  await expect(saved.first()).toBeVisible();
+  await choices.locator('.fstat', { hasText: 'Menu' }).click();
+  await expect(sheet.getByText('Where the fryer goes').first()).toBeVisible();
+  await expect(sheet.getByText('Backyard / driveway').first()).toBeVisible();
   await expect(sheet).not.toContainText(/open garage|carport/i);
 });
