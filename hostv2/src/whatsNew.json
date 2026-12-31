@@ -1,5 +1,14 @@
 [
   {
+    "date": "2026-12-31",
+    "through": "next",
+    "headline": "Safer food and fire tips",
+    "bullets": [
+      "Food, fire and cooking safety tips are shorter and clearer.",
+      "Allergy tips now say what to do in a severe reaction: use their epinephrine and call 911."
+    ]
+  },
+  {
     "date": "2026-12-09",
     "through": "v2026.12.09.13",
     "headline": "Read a receipt from a photo, and keep it",
