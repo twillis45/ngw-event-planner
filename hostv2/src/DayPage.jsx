@@ -90,7 +90,7 @@ export default function DayPage(props) {
   const cueKeys = (r) => {
     const v = vendorOfCue(r);
     const who = v && contactOf(event, { kind: 'vendor', id: v.id });
-    return who && who.phone ? <ContactActions who={who} kinds={['call', 'text']} data-cue-contact /> : null;
+    return who && who.phone ? <ContactActions who={who} kinds={['call', 'text']} data-cue-contact role="group" aria-label={v.name || v.category} /> : null;
   };
   const nowId = nowCue ? nowCue.id : null;
   useEffect(() => { setLiveIdx(null); }, [nowId]);
