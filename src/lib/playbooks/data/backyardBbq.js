@@ -8,6 +8,7 @@
 // ESM default export.
 
 import { barSpiritsLines } from '../barSpirits';
+import { PUT_AWAY_BY, TOSS_LATE } from '../sharedSafety';
 const backyardBbq = {
   type: 'Get-Together',
   // What the time she types means (lib/eventAnchor, cause 5): when guests arrive.
@@ -68,7 +69,7 @@ const backyardBbq = {
     { id: 't_fresh_shop', target: 'list', facts: [], shopClock: true, milestoneId: 'bbq_shop_fresh', phase: 'shopping', label: 'Proteins, buns, produce, condiments', when: 'T-1d' },
     { id: 't_prep', target: 'none', facts: [], milestoneId: 'bbq_setup', phase: 'food', label: 'Marinate proteins; prep cold sides', when: 'T-1d evening' },
     { id: 't_grill', target: 'day', facts: [], milestoneId: 'event', phase: 'food', label: 'Fire up the grill on the lead your fuel needs — the fire task on your checklist has the number; cook in batches', when: 'T0 -0:45' },
-    { id: 't_reset', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Cool + scrape the grill, throw out anything perishable left out over 2 hours (1 hour above 90°F), bag trash + recycling, fold chairs/canopy', when: 'T0 +4:00' },
+    { id: 't_reset', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Cool + scrape the grill, ' + TOSS_LATE + ', bag trash + recycling, fold chairs/canopy', when: 'T0 +4:00' },
   ],
 
   purchases: [
@@ -166,7 +167,7 @@ const backyardBbq = {
     ],
     program: [
       { when: 'T0', what: 'Doors: drinks on ice, music on, greet people at the gate' },
-      { when: 'T0 +30m', what: 'Grill starts serving — first plates to whoever’s been waiting. Leftovers go in the refrigerator or on ice within 2 hours of the food going out (1 hour above 90°F); pack take-home plates by then' },
+      { when: 'T0 +30m', what: 'Grill starts serving — first plates to whoever’s been waiting. ' + PUT_AWAY_BY },
       { when: 'T0 +1:15', what: 'Everything out: sides, condiments, second rounds' },
       { when: 'T0 +2h', what: 'The hang — yard games, music, let it run itself' },
       { when: 'T0 +3h', what: 'Dessert and the last call on the grill' },
@@ -174,7 +175,7 @@ const backyardBbq = {
     ],
     cleanup: [
       { when: 'during', what: 'Keep cold food on ice; bag cans for recycling as you go' },
-      { when: 'T0 +4h', what: 'Cool + scrape the grill, throw out anything perishable left out over 2 hours (1 hour above 90°F), bag trash/recycling, fold chairs/canopy' },
+      { when: 'T0 +4h', what: 'Cool + scrape the grill, ' + TOSS_LATE + ', bag trash/recycling, fold chairs/canopy' },
     ],
   },
 

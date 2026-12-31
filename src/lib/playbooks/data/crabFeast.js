@@ -17,6 +17,7 @@
 // foreground verification pass attaches citations. ESM default export.
 
 import { CRAB_SERVING_GUIDE } from '../../crabServing.js';
+import { PUT_AWAY_BY, TOSS_LATE } from '../sharedSafety';
 
 const crabFeast = {
   type: 'Crab Feast',
@@ -154,8 +155,8 @@ const crabFeast = {
     { id: 't_steam', target: 'day', facts: [], milestoneId: 'cf_pickup_steam', phase: 'food', label: 'Pick up the hot steamed crabs at your locked slot and get them to the table fast', when: 'T0', whenChoice: { id: 'steam_vs_order', in: ['Order steamed for pickup'] } },
     { id: 't_steam_self', target: 'day', facts: [], milestoneId: 'cf_pickup_steam', phase: 'food', label: 'Steam your own: water + apple-cider vinegar + beer below the rack, layer crabs, heavy Old Bay per layer, ~20–30 min until bright red', when: 'T0', whenChoice: { id: 'steam_vs_order', in: ['Steam them myself', 'Buy live, steam in batches'] } },
     { id: 't_setup', target: 'day', facts: [], milestoneId: 'cf_setup', phase: 'setup', label: 'Cover the tables in newspaper/brown paper, set tools and butter/vinegar, ice the drinks, stage a trash/recycle station and a shell bucket', when: 'T0 -0:30' },
-    { id: 't_dump', target: 'day', facts: [], milestoneId: 'event', phase: 'food', label: 'Dump the hot crabs down the middle of the table, dust with extra Old Bay, and let everyone dig in; refill sides, drinks, and paper towels. Leftovers go in the refrigerator or on ice within 2 hours of the food going out (1 hour above 90°F); pack take-home plates by then', when: 'T0' },
-    { id: 't_clean', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Roll the shell and paper straight off the table into trash bags; bag/double-bag the shell, wash mallets & dishes, throw out anything perishable left out over 2 hours (1 hour above 90°F)', when: 'T0 +4:00' },
+    { id: 't_dump', target: 'day', facts: [], milestoneId: 'event', phase: 'food', label: 'Dump the hot crabs down the middle of the table, dust with extra Old Bay, and let everyone dig in; refill sides, drinks, and paper towels. ' + PUT_AWAY_BY, when: 'T0' },
+    { id: 't_clean', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Roll the shell and paper straight off the table into trash bags; bag/double-bag the shell, wash mallets & dishes, ' + TOSS_LATE, when: 'T0 +4:00' },
   ],
 
   purchases: [
@@ -305,7 +306,7 @@ const crabFeast = {
     ],
     program: [
       { when: 'T0', what: 'Doors: paper down, mallets out, drinks on ice' },
-      { when: 'T0 +30m', what: 'The crabs hit the table hot from the pickup — Old Bay, vinegar, shell bucket. Leftovers go in the refrigerator or on ice within 2 hours of the food going out (1 hour above 90°F); pack take-home plates by then', copyByAnswer: { steam_vs_order: { 'Steam them myself': 'First steam hits the table — Old Bay, vinegar, shell bucket', 'Buy live, steam in batches': 'First steam hits the table — Old Bay, vinegar, shell bucket' } } },
+      { when: 'T0 +30m', what: 'The crabs hit the table hot from the pickup — Old Bay, vinegar, shell bucket. ' + PUT_AWAY_BY, copyByAnswer: { steam_vs_order: { 'Steam them myself': 'First steam hits the table — Old Bay, vinegar, shell bucket', 'Buy live, steam in batches': 'First steam hits the table — Old Bay, vinegar, shell bucket' } } },
       { when: 'T0 +1:15', what: 'Sides out; the rest of the crabs stay hot in the cooler', copyByAnswer: { steam_vs_order: { 'Steam them myself': 'Sides out and the second steam goes on', 'Buy live, steam in batches': 'Sides out and the second steam goes on' } } },
       { when: 'T0 +2h', what: 'Second round to the table; refill the seasoning and the paper towels' },
       { when: 'T0 +3h', what: 'Dessert and the last of the picking' },
@@ -313,7 +314,7 @@ const crabFeast = {
     ],
     cleanup: [
       { when: 'during', what: 'Keep a shell bucket on the table; refill Old Bay, paper towels, drinks, and ice; do an interim roll-and-bag if the shell piles up' },
-      { when: 'T0 +4:00', what: 'Roll the paper-and-shell straight off the table into heavy bags, double-bag and move it outside (it sours fast in heat); wash mallets/knives/dishes; throw out anything perishable left out over 2 hours (1 hour above 90°F); break down tables and coolers' },
+      { when: 'T0 +4:00', what: 'Roll the paper-and-shell straight off the table into heavy bags, double-bag and move it outside (it sours fast in heat); wash mallets/knives/dishes; ' + TOSS_LATE + '; break down tables and coolers' },
     ],
   },
 

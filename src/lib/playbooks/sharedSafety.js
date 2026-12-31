@@ -24,6 +24,12 @@
 // tips: "well away", no number of feet), and the National Weather Service's
 // heat-illness signs (nws-heat). PURE: no I/O, no clock, no storage.
 
+// The two put-away lines (FSIS "Danger Zone": 2 hours, 1 above 90°F), written once: the
+// playbooks read them here. PUT_AWAY_BY goes where the food goes out; TOSS_LATE on later rows.
+export const PUT_AWAY_BY = 'Leftovers go in the refrigerator or on ice within 2 hours of the food going out (1 hour above 90°F); pack take-home plates by then';
+export const TOSS_LATE = 'throw out anything perishable left out over 2 hours (1 hour above 90°F)';
+export const TOSS_LATE_FIRST = TOSS_LATE[0].toUpperCase() + TOSS_LATE.slice(1);
+
 export const SHARED_SAFETY_RISKS = Object.freeze([
   {
     id: 'r_shared_impaired_driving', hazard: 'impaired-driving', target: 'rides', severity: 'critical',

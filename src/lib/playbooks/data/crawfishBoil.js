@@ -12,6 +12,8 @@
 // boiling-water, and live-crawfish handling are treated as real risks.
 // ESM default export.
 
+import { PUT_AWAY_BY, TOSS_LATE } from '../sharedSafety';
+
 const crawfishBoil = {
   type: 'Crawfish Boil',
   // What the time she types means (lib/eventAnchor, cause 5): when guests arrive.
@@ -70,8 +72,8 @@ const crawfishBoil = {
     { id: 't_pickup', target: 'list', facts: [], milestoneId: 'cb_pickup', phase: 'food', label: 'Pick up the live crawfish in the sack; keep cool, damp, and shaded — never sealed/airtight or submerged; boil same day if possible', when: 'T-1d / T0 morning' },
     { id: 't_purge', target: 'day', facts: [], milestoneId: 'cb_purge', phase: 'food', label: 'Purge the live crawfish in a tub of clean water (cull the dead/crushed), rinse until water runs clear; cut potatoes/corn/sausage/onions; mix the seasoning', when: 'T0 -2:00' },
     { id: 't_heat', target: 'day', facts: [], milestoneId: 'cb_setup', phase: 'setup', label: 'Set burner on level ground, fill pot ~½-⅔ with water + seasoning, cover table in paper, bring to a rolling boil; never leave the pot unattended', when: 'T0 -1:00' },
-    { id: 't_boil', target: 'day', facts: [], milestoneId: 'event', phase: 'food', label: 'Boil potatoes/onions/garlic first, then corn + sausage, then crawfish for ~3-5 min; cut the heat and soak ~20-30 min for flavor; dump on the table. Leftovers go in the refrigerator or on ice within 2 hours of the food going out (1 hour above 90°F); pack take-home plates by then', when: 'T0' },
-    { id: 't_cool', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Cut the propane, let the pot/water cool before moving; roll up the paper with the shells, bag it, throw out anything perishable left out over 2 hours (1 hour above 90°F), break down the rig', when: 'T0 +5:00' },
+    { id: 't_boil', target: 'day', facts: [], milestoneId: 'event', phase: 'food', label: 'Boil potatoes/onions/garlic first, then corn + sausage, then crawfish for ~3-5 min; cut the heat and soak ~20-30 min for flavor; dump on the table. ' + PUT_AWAY_BY, when: 'T0' },
+    { id: 't_cool', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Cut the propane, let the pot/water cool before moving; roll up the paper with the shells, bag it, ' + TOSS_LATE + ', break down the rig', when: 'T0 +5:00' },
   ],
 
   purchases: [
@@ -160,7 +162,7 @@ const crawfishBoil = {
       // jobs everybody assumes somebody else took, and the strip is the one
       // nobody volunteers for once the eating is done.
       { when: 'T0', what: 'Doors: table papered and taped down by two people before anyone arrives, drinks on ice, burner lit and attended' },
-      { when: 'T0 +45m', what: 'First boil dumps on the table — corn, potatoes, sausage with it. Leftovers go in the refrigerator or on ice within 2 hours of the food going out (1 hour above 90°F); pack take-home plates by then' },
+      { when: 'T0 +45m', what: 'First boil dumps on the table — corn, potatoes, sausage with it. ' + PUT_AWAY_BY },
       { when: 'T0 +1:30', what: 'Second sack goes in; keep the seasoning and the drinks moving' },
       { when: 'T0 +2:15', what: 'Second dump; show the first-timers how to pinch and suck' },
       { when: 'T0 +3h', what: 'Dessert and the last of the picking' },
@@ -168,7 +170,7 @@ const crawfishBoil = {
     ],
     cleanup: [
       { when: 'during', what: 'Keep the pot attended at all times; pull each boil into the basket; cut the heat and let it soak before the dump; restock napkins, drinks, and ice' },
-      { when: 'T0 +5h', what: 'Cut the propane and let the pot/water cool before moving; roll the paper up with the shells and bag it; throw out anything perishable left out over 2 hours (1 hour above 90°F); break down the rig and bag trash' },
+      { when: 'T0 +5h', what: 'Cut the propane and let the pot/water cool before moving; roll the paper up with the shells and bag it; ' + TOSS_LATE + '; break down the rig and bag trash' },
     ],
   },
 

@@ -43,6 +43,8 @@
 // totaled above the split default. The ×1.3 "host cooks the whole meal" and the
 // dead ×1.9 "ordered" factor are gone too: the line rule already restores the
 // sides when the host cooks them, and an ordered dinner is the vendor's rate.
+import { PUT_AWAY_BY } from '../sharedSafety';
+
 const GUESTS_BRING_SIDES = { id: 'hosting_model', in: ['Host cooks the turkey and core dishes, guests bring sides and desserts', 'Full potluck — Friendsgiving style, host assigns dishes'] };
 
 const thanksgivingHosting = {
@@ -331,7 +333,7 @@ const thanksgivingHosting = {
     program: [
       { when: 'T0', what: 'Arrivals: coats, first drinks, travelers landed and settled; helpers given real jobs away from the stove' },
       { when: 'T0 +20m', what: 'Arriving dishes landed, labeled, and slotted into the oven map; serving spoons matched to dishes' },
-      { when: 'T0 +1h', what: 'Dinner: everything to the table at once — carve, sauce boats out, sides in their places; the grazing table goes back somewhere cold; sit down yourself. Leftovers go in the refrigerator or on ice within 2 hours of the food going out (1 hour above 90°F); pack take-home plates by then' },
+      { when: 'T0 +1h', what: 'Dinner: everything to the table at once — carve, sauce boats out, sides in their places; the grazing table goes back somewhere cold; sit down yourself. ' + PUT_AWAY_BY },
       { when: 'T0 +1:45', what: 'Seconds round; kids table check; the thankful-for moment if your table does one' },
       { when: 'T0 +2:30', what: 'Dessert and coffee: pies out with the whipped cream, the table cleared to make room' },
       { when: 'T0 +3:00', what: 'Leftovers packed into send-home containers — inside the two-hour safety window, dressed as hospitality' },

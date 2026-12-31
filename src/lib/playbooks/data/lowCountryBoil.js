@@ -12,6 +12,8 @@
 // safety. Quantities reflect common Lowcountry-boil norms (see `knowledge`),
 // authored honestly and labeled `synthesized` until verified. ESM default export.
 
+import { PUT_AWAY_BY, TOSS_LATE } from '../sharedSafety';
+
 const lowCountryBoil = {
   type: 'Low Country Boil',
   // What the time she types means (lib/eventAnchor, cause 5): when guests arrive.
@@ -68,8 +70,8 @@ const lowCountryBoil = {
     { id: 't_shrimp', target: 'list', facts: [], shopClock: true, milestoneId: 'lcb_shop_shrimp', phase: 'shopping', label: 'Buy fresh head-on or shell-on shrimp (and crab/crawfish/clams if doing add-ins) the day before', when: 'T-1d' },
     { id: 't_prep', target: 'day', facts: [], milestoneId: 'lcb_prep', phase: 'food', label: 'Scrub potatoes, shuck and halve corn, slice sausage into rounds, mix cocktail sauce, melt butter, set out hot sauce + lemon; ice down the drinks', when: 'T0 -3:00' },
     { id: 't_heat', target: 'day', facts: [], milestoneId: 'lcb_setup', phase: 'setup', label: 'Set burner on level ground away from the house, fill the pot no more than ~2/3, add Old Bay/crab boil, bring to a rolling boil; cover the table with newspaper/kraft paper', when: 'T0 -1:00' },
-    { id: 't_boil', target: 'day', facts: [], milestoneId: 'event', phase: 'food', label: 'Staged drop: potatoes ~15 min, add sausage ~5 min, add corn ~3 min, then shrimp last ~3 min until just pink; lift the basket to drain, dump down the middle of the table. Leftovers go in the refrigerator or on ice within 2 hours of the food going out (1 hour above 90°F); pack take-home plates by then', when: 'T0' },
-    { id: 't_cool', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Cut the propane, let the pot and water cool fully before moving, roll up the paper with the shells inside, throw out anything perishable left out over 2 hours (1 hour above 90°F), bag trash', when: 'T0 +4:00' },
+    { id: 't_boil', target: 'day', facts: [], milestoneId: 'event', phase: 'food', label: 'Staged drop: potatoes ~15 min, add sausage ~5 min, add corn ~3 min, then shrimp last ~3 min until just pink; lift the basket to drain, dump down the middle of the table. ' + PUT_AWAY_BY, when: 'T0' },
+    { id: 't_cool', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Cut the propane, let the pot and water cool fully before moving, roll up the paper with the shells inside, ' + TOSS_LATE + ', bag trash', when: 'T0 +4:00' },
   ],
 
   purchases: [
@@ -179,7 +181,7 @@ const lowCountryBoil = {
       // one nobody volunteers for once the eating is done. Naming a pair at the
       // start is what makes the wind-down beat land on a person.
       { when: 'T0', what: 'Doors: table papered and taped down by two people before anyone arrives, drinks on ice, pot on and attended' },
-      { when: 'T0 +45m', what: 'The dump: everything onto the table at once, butter and sauce down the line. Leftovers go in the refrigerator or on ice within 2 hours of the food going out (1 hour above 90°F); pack take-home plates by then' },
+      { when: 'T0 +45m', what: 'The dump: everything onto the table at once, butter and sauce down the line. ' + PUT_AWAY_BY },
       { when: 'T0 +1:30', what: 'Second round for anyone still going; restock lemon and sauce' },
       { when: 'T0 +2:15', what: 'Sides and bread out' },
       { when: 'T0 +3h', what: 'Dessert' },
@@ -187,7 +189,7 @@ const lowCountryBoil = {
     ],
     cleanup: [
       { when: 'during', what: 'Keep the burner attended at all times; restock butter, sauce, and lemon on the table; clear shells into buckets' },
-      { when: 'T0 +4h', what: 'Cut the propane and let the pot and water cool fully before moving; roll up the paper with shells and cobs inside; throw out anything perishable left out over 2 hours (1 hour above 90°F); fold tables/chairs; bag trash' },
+      { when: 'T0 +4h', what: 'Cut the propane and let the pot and water cool fully before moving; roll up the paper with shells and cobs inside; ' + TOSS_LATE + '; fold tables/chairs; bag trash' },
     ],
   },
 

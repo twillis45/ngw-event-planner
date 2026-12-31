@@ -12,6 +12,8 @@
 // guest/hour, ~1-1.5 lb ice/guest). The home is the centerpiece, so decor stays
 // minimal and a house-tour flow + a gift landing spot are first-class concerns.
 
+import { PUT_AWAY_BY, TOSS_LATE, TOSS_LATE_FIRST } from '../sharedSafety';
+
 const housewarming = {
   type: 'Housewarming',
   // The meatless main when any guest is vegan, declared free of every animal product.
@@ -91,7 +93,7 @@ const housewarming = {
     { id: 't_after_thanks', target: 'guest-list', facts: [], milestoneId: 'event', phase: 'guest', label: 'Send the thank-yous for housewarming gifts off the log you made on the night', when: 'T0 +1d' },
     { id: 't_greet', target: 'day', facts: [], milestoneId: 'event', phase: 'event', label: 'Greet at the door, take coats, point to drinks + gift spot, offer a quick tour to each cluster as they arrive', when: 'T0 +0:00' },
     { id: 't_refill', target: 'list', facts: [], milestoneId: 'event', phase: 'food', label: 'Quietly top up the board, refill ice, and clear stray cups into the staged tub through the party', when: 'ongoing' },
-    { id: 't_reset', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Quick reset: throw out anything perishable left out over 2 hours (1 hour above 90°F), glasses to the dishwasher, bottles to recycling, trash out — finish the rest in the morning', when: 'T0 +3:30' },
+    { id: 't_reset', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Quick reset: ' + TOSS_LATE + ', glasses to the dishwasher, bottles to recycling, trash out — finish the rest in the morning', when: 'T0 +3:30' },
   ],
 
   purchases: [
@@ -182,14 +184,14 @@ const housewarming = {
     program: [
       { when: 'T0', what: 'Doors: drinks out, coats somewhere obvious, music on' },
       { when: 'T0 +30m', what: 'The tour — do it once, for whoever’s here, not five times' },
-      { when: 'T0 +1h', what: 'Grazing table opens; keep it topped up in waves. Leftovers go in the refrigerator or on ice within 2 hours of the food going out (1 hour above 90°F); pack take-home plates by then' },
+      { when: 'T0 +1h', what: 'Grazing table opens; keep it topped up in waves. ' + PUT_AWAY_BY },
       { when: 'T0 +1:45', what: 'The toast: short, thank whoever helped you move' },
       { when: 'T0 +2:15', what: 'The hang; let people find their own corners' },
       { when: 'T0 +3:35', what: 'Wind down: cups cleared quietly' },
     ],
     cleanup: [
       { when: 'during', what: 'Quietly clear stray cups into the staged tub, top up the board + ice, blot any spills immediately — do not do a full wash mid-party' },
-      { when: 'T0 +3:30', what: 'Throw out anything perishable left out over 2 hours (1 hour above 90°F), glasses to the dishwasher, bottles/cans to recycling, trash out, gift spot tidied' },
+      { when: 'T0 +3:30', what: TOSS_LATE_FIRST + ', glasses to the dishwasher, bottles/cans to recycling, trash out, gift spot tidied' },
     ],
   },
 

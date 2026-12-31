@@ -8,6 +8,8 @@
 // general, not legal advice (see knowledge.note). The reader (../index.js)
 // consumes `purchases` first for the operational candidate.
 
+import { PUT_AWAY_BY, TOSS_LATE } from '../sharedSafety';
+
 const holidayParty = {
   type: 'Holiday Party',
   // What the time she types means (lib/eventAnchor, cause 5): when guests arrive.
@@ -119,7 +121,7 @@ const holidayParty = {
       copyByAnswer: { alcohol_service: { 'Zero-proof / dry': 'Keep apps + drinks + water replenished; assign a helper to watch the food' } } },
     { id: 't_make_toast', target: 'day', facts: [], milestoneId: 'event', phase: 'event', label: 'Lower music, make the host/leadership toast, raise a glass', when: 'T0 +1:15' },
     { id: 't_wind_down', target: 'day', facts: [], milestoneId: 'event', phase: 'event', label: 'Wind-down: coffee/dessert out, slow the music, surface rideshare/DD plan to anyone impaired', when: 'T0 +3:30' },
-    { id: 't_reset', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Post-party reset: bottles to recycling, rentals stacked for return, throw out anything perishable left out over 2 hours (1 hour above 90°F), trash out', when: 'T0 +4:30' },
+    { id: 't_reset', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Post-party reset: bottles to recycling, rentals stacked for return, ' + TOSS_LATE + ', trash out', when: 'T0 +4:30' },
     { id: 't_left_car', target: 'none', facts: [], milestoneId: 'hp_morning_after', phase: 'guest', label: 'Text whoever left a car overnight before you need the driveway — tell them the car is fine, and agree on a pickup time', when: 'T0 +1d' },
     { id: 't_lost_found', target: 'updates', facts: [], milestoneId: 'hp_morning_after', phase: 'guest', label: 'Photograph the coats, scarves, and dishes left behind and post them once to the group — one message now beats six one-off texts in January', when: 'T0 +1d' },
     { id: 't_rentals_back', target: 'space', facts: [], milestoneId: 'hp_rental_return', phase: 'cleanup', label: 'Return the glassware, linens, and cocktail tables by the hour on the contract — read the return time before you sleep in, because December windows are short and the late fee is per day', when: 'T0 +1d' },
@@ -234,7 +236,7 @@ const holidayParty = {
     ],
     program: [
       { when: 'T0', what: 'Doors: coats, first drink, music on' },
-      { when: 'T0 +45m', what: 'Food out — buffet keeps the room moving better than a seated meal. Leftovers go in the refrigerator or on ice within 2 hours of the food going out (1 hour above 90°F); pack take-home plates by then' },
+      { when: 'T0 +45m', what: 'Food out — buffet keeps the room moving better than a seated meal. ' + PUT_AWAY_BY },
       { when: 'T0 +1:30', what: 'The program: the toast, the thanks, any awards' },
       { when: 'T0 +2h', what: 'Gift exchange if you’re doing one — set the rules before you start' },
       { when: 'T0 +2:45', what: 'Dessert and coffee' },
@@ -244,7 +246,7 @@ const holidayParty = {
     cleanup: [
       { when: 'during', what: 'Bus empties into trash/recycling; keep stations consolidated and tidy; do not deep-clean mid-party' },
       { when: 'T0 +3:30', what: 'Close the bar ~30-45 min before end; coffee/dessert out; surface rideshare/DD plan to anyone impaired' },
-      { when: 'T0 +4:30', what: 'Bottles/cans to recycling, rentals scraped + stacked for return, throw out anything perishable left out over 2 hours (1 hour above 90°F), trash out, linens to laundry' },
+      { when: 'T0 +4:30', what: 'Bottles/cans to recycling, rentals scraped + stacked for return, ' + TOSS_LATE + ', trash out, linens to laundry' },
     ],
   },
 

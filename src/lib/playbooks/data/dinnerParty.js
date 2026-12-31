@@ -8,6 +8,7 @@
 // candidate, with the rest available as the engine grows.
 
 import { barSpiritsLines } from '../barSpirits';
+import { PUT_AWAY_BY, TOSS_LATE, TOSS_LATE_FIRST } from '../sharedSafety';
 const dinnerParty = {
   type: 'Dinner Party',
   // What the time she types means (lib/eventAnchor, cause 5; owner ruling 11/23/2026):
@@ -94,10 +95,10 @@ const dinnerParty = {
     { id: 't_chill', target: 'day', facts: [], milestoneId: 'dp_setup', phase: 'beverage', label: 'Chill white wine + sparkling 2-3h before; set up the bar/drinks station + ice', when: 'T0 -3h' },
     { id: 't_clean_pre', target: 'day', facts: [], milestoneId: 'dp_setup', phase: 'cleanup', label: 'Pre-clean: empty dishwasher, clear sink, set up a bus tub / trash + recycling station', when: 'T0 -2h' },
     { id: 't_appetizer', target: 'day', facts: [], milestoneId: 'event', phase: 'food', label: 'Plate/serve appetizer as guests arrive (room-temp friendly)', when: 'T0 +0:15' },
-    { id: 't_main', target: 'day', facts: [], milestoneId: 'event', phase: 'food', label: 'Reheat + plate mains; rest proteins; dress salad last-minute. Leftovers go in the refrigerator or on ice within 2 hours of the food going out (1 hour above 90°F); pack take-home plates by then', when: 'T0 +1:00' },
+    { id: 't_main', target: 'day', facts: [], milestoneId: 'event', phase: 'food', label: 'Reheat + plate mains; rest proteins; dress salad last-minute. ' + PUT_AWAY_BY, when: 'T0 +1:00' },
     { id: 't_clear', target: 'none', facts: [], milestoneId: 'event', phase: 'cleanup', label: "Clear courses into the staged bus tub (don't wash mid-party)", when: 'ongoing' },
     { id: 't_coffee', target: 'day', facts: [], milestoneId: 'event', phase: 'beverage', label: 'Coffee/tea + dessert + digestifs', when: 'T0 +2:30' },
-    { id: 't_reset', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Post-party reset: throw out anything perishable left out over 2 hours (1 hour above 90°F), run dishwasher, hand-wash delicates, trash out, linens to soak', when: 'T0 +4:00' },
+    { id: 't_reset', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Post-party reset: ' + TOSS_LATE + ', run dishwasher, hand-wash delicates, trash out, linens to soak', when: 'T0 +4:00' },
   ],
 
   purchases: [
@@ -159,7 +160,7 @@ const dinnerParty = {
     ],
     program: [
       { when: 'T0', what: 'Doors: coats taken, first drink in every hand within a minute' },
-      { when: 'T0 +30m', what: 'Passed bites while the last guests land. Leftovers go in the refrigerator or on ice within 2 hours of the food going out (1 hour above 90°F); pack take-home plates by then' },
+      { when: 'T0 +30m', what: 'Passed bites while the last guests land. ' + PUT_AWAY_BY },
       { when: 'T0 +1h', what: 'Seated: first course out, wine poured' },
       { when: 'T0 +1:45', what: 'Main course; keep the table’s glasses filled' },
       { when: 'T0 +2:45', what: 'Dessert' },
@@ -168,7 +169,7 @@ const dinnerParty = {
     ],
     cleanup: [
       { when: 'during', what: 'Clear courses into the staged bus tub; do not wash mid-party' },
-      { when: 'T0 +4h', what: 'Throw out anything perishable left out over 2 hours (1 hour above 90°F), run dishwasher, hand-wash delicates, bottles to recycling, linens to soak' },
+      { when: 'T0 +4h', what: TOSS_LATE_FIRST + ', run dishwasher, hand-wash delicates, bottles to recycling, linens to soak' },
     ],
   },
 

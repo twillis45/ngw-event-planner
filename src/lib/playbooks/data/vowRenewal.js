@@ -13,6 +13,7 @@
 // candidate; the rest is available as the engine grows.
 import { SCHEDULE_WORD, THE_SCHEDULE } from '../../scheduleWords';
 import { barSpiritsLines } from '../barSpirits';
+import { PUT_AWAY_BY, TOSS_LATE, TOSS_LATE_FIRST } from '../sharedSafety';
 
 const vowRenewal = {
   type: 'Vow Renewal',
@@ -106,11 +107,11 @@ const vowRenewal = {
     { id: 't_seat', target: 'day', facts: [], milestoneId: 'event', phase: 'ceremony', label: 'Seat guests; reserve a front zone for elders/mobility; cue the processional music', when: 'T0 +0:00' },
     { id: 't_vows', target: 'day', facts: [], milestoneId: 'event', phase: 'ceremony', label: 'Run the ceremony: processional, welcome, readings, vows, ring/keepsake exchange, pronouncement', when: 'T0 +0:10' },
     { id: 't_toast', target: 'day', facts: [], milestoneId: 'event', phase: 'ceremony', label: 'Pour champagne; give/receive the toast to the couple right after the vows', when: 'T0 +0:35' },
-    { id: 't_food', target: 'day', facts: [], milestoneId: 'event', phase: 'food', label: 'Move to the reception: serve the meal / open the app stations; keep the bar stocked. Leftovers go in the refrigerator or on ice within 2 hours of the food going out (1 hour above 90°F); pack take-home plates by then', when: 'T0 +0:50' },
+    { id: 't_food', target: 'day', facts: [], milestoneId: 'event', phase: 'food', label: 'Move to the reception: serve the meal / open the app stations; keep the bar stocked. ' + PUT_AWAY_BY, when: 'T0 +0:50' },
     { id: 't_guestbook', target: 'guests', facts: [], milestoneId: 'event', phase: 'memory', label: 'Point arriving + seated guests to the guest book; make sure everyone signs', when: 'ongoing' },
     { id: 't_cake', target: 'day', facts: [], milestoneId: 'event', phase: 'food', label: 'Cut + serve the cake; do a photo of the cut', when: 'T0 +2:15' },
     { id: 't_clear', target: 'list', facts: [], milestoneId: 'event', phase: 'cleanup', label: "Clear into the staged bus tub (don't wash mid-party); keep trash/recycling moving", when: 'ongoing' },
-    { id: 't_reset', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Post-event reset: throw out anything perishable left out over 2 hours (1 hour above 90°F), run dishwasher, break down the arch, return rentals box, bottles to recycling', when: 'T0 +4:00' },
+    { id: 't_reset', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Post-event reset: ' + TOSS_LATE + ', run dishwasher, break down the arch, return rentals box, bottles to recycling', when: 'T0 +4:00' },
   ],
 
   purchases: [
@@ -212,7 +213,7 @@ const vowRenewal = {
       { when: 'T0', what: 'Doors: seat guests, music on, hand out any programs' },
       { when: 'T0 +20m', what: 'The renewal: walk in together, the vows you wrote, rings if you’re exchanging' },
       { when: 'T0 +45m', what: 'Photos with family while the room resets and drinks go out' },
-      { when: 'T0 +1:15', what: 'Meal: blessing, then serve — elders and anyone with mobility needs first. Leftovers go in the refrigerator or on ice within 2 hours of the food going out (1 hour above 90°F); pack take-home plates by then' },
+      { when: 'T0 +1:15', what: 'Meal: blessing, then serve — elders and anyone with mobility needs first. ' + PUT_AWAY_BY },
       { when: 'T0 +2h', what: 'Toasts and any tribute — the kids or the friend who was there the first time' },
       { when: 'T0 +2:30', what: 'Cake and the first dance again' },
       { when: 'T0 +4:05', what: 'Wind down, send people home' },
@@ -220,7 +221,7 @@ const vowRenewal = {
     cleanup: [
       { when: 'during', what: 'Clear courses/plates into the staged bus tub; keep trash + recycling moving; do not wash mid-party' },
       { when: 'after the cake', what: 'Box leftover cake to send home; consolidate open bottles; collect the signed guest book somewhere safe' },
-      { when: 'T0 +4h', what: 'Throw out anything perishable left out over 2 hours (1 hour above 90°F), run dishwasher, hand-wash delicates, bottles to recycling, break down + return the arch and rentals, music gear away, linens to soak' },
+      { when: 'T0 +4h', what: TOSS_LATE_FIRST + ', run dishwasher, hand-wash delicates, bottles to recycling, break down + return the arch and rentals, music gear away, linens to soak' },
     ],
   },
 

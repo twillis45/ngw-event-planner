@@ -9,6 +9,7 @@
 // Labeled `synthesized` until citations are attached. ESM default export.
 
 import { barSpiritsLines } from '../barSpirits';
+import { PUT_AWAY_BY, TOSS_LATE } from '../sharedSafety';
 const gameNight = {
   type: 'Game Night',
   // The meatless main when any guest is vegan, declared free of every animal product.
@@ -74,9 +75,9 @@ const gameNight = {
     { id: 't_shop', target: 'list', facts: ['then:food-bought'], shopClock: true, milestoneId: 'gn_shop', phase: 'shopping', label: 'Main shop: snacks, drinks, ice, napkins/hand wipes, cups/plates, trash bags', when: 'T-1d' },
     { id: 't_prep', target: 'list', facts: [], milestoneId: 'gn_shop', phase: 'food', label: 'Pre-portion dips, assemble the snack/charcuterie board, start chilling all drinks', when: 'T-1d evening' },
     { id: 't_space', target: 'day', facts: [], milestoneId: 'gn_space', phase: 'setup', label: 'Clear + wipe the main table; a seat per guest; bright over-table lighting; queue a low playlist', when: 'T0 -1:00' },
-    { id: 't_station', target: 'day', facts: [], milestoneId: 'gn_space', phase: 'setup', label: 'Set the snack + drink station (and a food tray) away from the game table; ice out; napkins/hand wipes + scorepad + pen on the table; trash + recycling spot visible. Leftovers go in the refrigerator or on ice within 2 hours of the food going out (1 hour above 90°F); pack take-home plates by then', when: 'T0 -0:30' },
+    { id: 't_station', target: 'day', facts: [], milestoneId: 'gn_space', phase: 'setup', label: 'Set the snack + drink station (and a food tray) away from the game table; ice out; napkins/hand wipes + scorepad + pen on the table; trash + recycling spot visible. ' + PUT_AWAY_BY, when: 'T0 -0:30' },
     { id: 't_refresh', target: 'day', facts: [], milestoneId: 'event', phase: 'food', label: 'Mid-night refresh: top up bowls, restock drinks + ice, swap a full trash bag', when: 'T0 +1:30' },
-    { id: 't_reset', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Clear cups/plates, bag trash + recycling, throw out anything perishable left out over 2 hours (1 hour above 90°F); reshelve every game (pieces back in the box)', when: 'T0 +3:00' },
+    { id: 't_reset', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Clear cups/plates, bag trash + recycling, ' + TOSS_LATE + '; reshelve every game (pieces back in the box)', when: 'T0 +3:00' },
   ],
 
   purchases: [
@@ -150,7 +151,7 @@ const gameNight = {
       { when: 'T0 -4h', what: 'Pull the games and open every box — count pieces, cards and dice now, not at the table' },
       { when: 'T0 -3h', what: 'Snacks portioned into bowls; drinks chilled and kept off the playing surface' },
       { when: 'T0 -1h', what: 'Clear + wipe the main table; a seat per guest; bright over-table lighting; low playlist' },
-      { when: 'T0 -0:30', what: 'Snack + drink station (and food tray) away from the table; ice out; napkins/hand wipes + scorepad + pen on the table; trash/recycling spot; first game laid out. Leftovers go in the refrigerator or on ice within 2 hours of the food going out (1 hour above 90°F); pack take-home plates by then' },
+      { when: 'T0 -0:30', what: 'Snack + drink station (and food tray) away from the table; ice out; napkins/hand wipes + scorepad + pen on the table; trash/recycling spot; first game laid out. ' + PUT_AWAY_BY },
     ],
     program: [
       { when: 'T0', what: 'Doors: snacks out, drinks poured, table cleared' },
@@ -164,7 +165,7 @@ const gameNight = {
     cleanup: [
       { when: 'during', what: 'Keep snacks topped up and drinks off the board; return pieces to their boxes between games' },
       { when: 'T0 +1:30', what: 'Mid-night: refresh snack bowls, restock drinks + ice, swap any full trash bag' },
-      { when: 'T0 +3h', what: 'Clear cups/plates, bag trash + recycling, throw out anything perishable left out over 2 hours (1 hour above 90°F), reshelve every game (pieces back in the box)' },
+      { when: 'T0 +3h', what: 'Clear cups/plates, bag trash + recycling, ' + TOSS_LATE + ', reshelve every game (pieces back in the box)' },
     ],
   },
 

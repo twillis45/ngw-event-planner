@@ -10,6 +10,8 @@
 // `synthesized` until verified. Hot-oil safety is treated as a real risk.
 // ESM default export.
 
+import { PUT_AWAY_BY, TOSS_LATE } from '../sharedSafety';
+
 const fishFry = {
   type: 'Fish Fry',
   // What the time she types means (lib/eventAnchor, cause 5): when guests arrive.
@@ -67,8 +69,8 @@ const fishFry = {
     { id: 't_fish', target: 'list', facts: [], shopClock: true, milestoneId: 'ff_shop_fish', phase: 'shopping', label: 'Buy fresh whiting/catfish/porgies + slaw cabbage, potatoes, sides produce', when: 'T-1d' },
     { id: 't_season', target: 'spread', facts: [], milestoneId: 'ff_prep', phase: 'food', label: 'Season/soak the fish; set up the seasoned-cornmeal dredge station; make slaw, potato salad, spaghetti sauce ahead', when: 'T-1d evening' },
     { id: 't_heatoil', target: 'day', facts: [], milestoneId: 'ff_setup', phase: 'setup', label: 'Set fryer on level ground, fill oil to the line (never over), bring to ~350°F; never leave it unattended', when: 'T0 -1:00' },
-    { id: 't_fry', target: 'day', facts: [], milestoneId: 'event', phase: 'food', label: 'Fry in small batches hot and fresh; hold on a sheet-pan rack; keep the line moving. Leftovers go in the refrigerator or on ice within 2 hours of the food going out (1 hour above 90°F); pack take-home plates by then', when: 'T0' },
-    { id: 't_cooloil', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Cut the propane, let the oil cool fully before moving it, strain/store or dispose of oil, throw out anything perishable left out over 2 hours (1 hour above 90°F), bag trash', when: 'T0 +4:00' },
+    { id: 't_fry', target: 'day', facts: [], milestoneId: 'event', phase: 'food', label: 'Fry in small batches hot and fresh; hold on a sheet-pan rack; keep the line moving. ' + PUT_AWAY_BY, when: 'T0' },
+    { id: 't_cooloil', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Cut the propane, let the oil cool fully before moving it, strain/store or dispose of oil, ' + TOSS_LATE + ', bag trash', when: 'T0 +4:00' },
   ],
 
   purchases: [
@@ -161,7 +163,7 @@ const fishFry = {
       // of service. Conditional in the same voice the T-10d task uses, because
       // the fundraiser framing is a decision, not the default.
       { when: 'T0 +15m', what: 'If you sold plates: box the pre-orders first and put a name on each one, so they go out before the walk-up line starts' },
-      { when: 'T0 +30m', what: 'First batch out — serve while it’s hot, elders first. Leftovers go in the refrigerator or on ice within 2 hours of the food going out (1 hour above 90°F); pack take-home plates by then' },
+      { when: 'T0 +30m', what: 'First batch out — serve while it’s hot, elders first. ' + PUT_AWAY_BY },
       { when: 'T0 +1:15', what: 'Second batch; sides and bread down the line' },
       { when: 'T0 +2h', what: 'Third batch for the late arrivals and anyone going back' },
       { when: 'T0 +2:45', what: 'Dessert' },
@@ -169,7 +171,7 @@ const fishFry = {
     ],
     cleanup: [
       { when: 'during', what: 'Keep the fryer attended at all times; box to-go plates; restock bread, hot sauce, and lemon on the line' },
-      { when: 'T0 +4h', what: 'Cut the propane and let oil cool fully before moving; strain/store or jug used oil (never the drain); throw out anything perishable left out over 2 hours (1 hour above 90°F); fold tables/chairs; bag trash' },
+      { when: 'T0 +4h', what: 'Cut the propane and let oil cool fully before moving; strain/store or jug used oil (never the drain); ' + TOSS_LATE + '; fold tables/chairs; bag trash' },
     ],
   },
 

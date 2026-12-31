@@ -36,6 +36,7 @@
 // from "about six flutes" to five-to-six to match the source. No fabricated
 // sources, no fabricated costProvenance. ESM default export.
 import { SCHEDULE_WORD } from '../../scheduleWords';
+import { PUT_AWAY_BY, TOSS_LATE } from '../sharedSafety';
 
 const newYearsEveParty = {
   type: "New Year's Eve Party",
@@ -230,7 +231,7 @@ const newYearsEveParty = {
       { when: 'T0 -0:45', what: 'Midnight station final check: flutes out, glasses-per-guest counted, the toast spot cleared, balloon drop rigged if there is one' },
     ],
     program: [
-      { when: 'T0', what: 'Doors: coats, first drinks, the evening spread open. Leftovers go in the refrigerator or on ice within 2 hours of the food going out (1 hour above 90°F); pack take-home plates by then' },
+      { when: 'T0', what: 'Doors: coats, first drinks, the evening spread open. ' + PUT_AWAY_BY },
       { when: 'T0 +1h', what: 'The party proper: music up, spread replenished, the room mixing' },
       { when: 'T0 +2h', what: 'Pour crew recruited and briefed; midnight wave moved from refrigerator to oven-ready; around eleven on the default nine-o-clock doors' },
       { when: 'T0 +2:40', what: 'Pouring starts at the station — every flute filled ahead of the gather, spares held back' },
@@ -243,7 +244,7 @@ const newYearsEveParty = {
     ],
     cleanup: [
       { when: 'during', what: 'Bottles to the staged recycling as they empty; abandoned glasses swept each hour; the spread consolidated as it thins' },
-      { when: 'T0 +4:30', what: 'The honest minimum before bed: throw out anything perishable left out over 2 hours (1 hour above 90°F), bottles out, flutes soaking — the rest belongs to the new year\'s slow morning' },
+      { when: 'T0 +4:30', what: 'The honest minimum before bed: ' + TOSS_LATE + ', bottles out, flutes soaking — the rest belongs to the new year\'s slow morning' },
     ],
   },
 

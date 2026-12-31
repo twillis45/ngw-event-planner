@@ -16,6 +16,7 @@
 // export.
 
 import { barSpiritsLines } from '../barSpirits';
+import { PUT_AWAY_BY, TOSS_LATE } from '../sharedSafety';
 const theCookout = {
   type: 'The Cookout',
   // What the time she types means (lib/eventAnchor, cause 5): when guests arrive.
@@ -165,7 +166,7 @@ const theCookout = {
     { id: 't_grill', target: 'day', facts: [], milestoneId: 'event', phase: 'food', label: 'Grill master fires the pit and works batches all afternoon; elders served first; bless the food before the plates go', when: 'T0',
       copyByAnswer: { grill_master: { 'Host grills': 'Fire the pit and work batches all afternoon; elders served first; bless the food before the plates go', 'Hire a pitmaster / caterer': 'The pitmaster works the pit all afternoon; elders served first; bless the food before the plates go' } } },
     { id: 't_togo', target: 'day', facts: [], milestoneId: 'event', phase: 'food', label: 'Set out foil pans + to-go containers so everybody can make a plate to take home', when: 'T0 +2:00' },
-    { id: 't_cleanup', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Cool + scrape the grill, throw out anything perishable left out over 2 hours (1 hour above 90°F), bag trash + recycling, fold canopies/chairs', when: 'T0 +7:00' },
+    { id: 't_cleanup', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Cool + scrape the grill, ' + TOSS_LATE + ', bag trash + recycling, fold canopies/chairs', when: 'T0 +7:00' },
   ],
 
   purchases: [
@@ -275,7 +276,7 @@ const theCookout = {
     ],
     program: [
       { when: 'T0', what: 'Doors: drinks on ice, music on, first people at the grill' },
-      { when: 'T0 +45m', what: 'First plates off the grill — feed the elders and kids first. Leftovers go in the refrigerator or on ice within 2 hours of the food going out (1 hour above 90°F); pack take-home plates by then' },
+      { when: 'T0 +45m', what: 'First plates off the grill — feed the elders and kids first. ' + PUT_AWAY_BY },
       // The header of this file promises "shade and seating for every age
       // including the elders", and the beat above only sets SERVICE ORDER.
       // Ordering the line first is not the same act as somebody fixing a plate
@@ -295,7 +296,7 @@ const theCookout = {
     ],
     cleanup: [
       { when: 'during', what: 'Keep cold sides on ice; bag cans for recycling as you go; refill ice and the red drink; set out to-go containers as people start making plates' },
-      { when: 'T0 +7:00', what: 'Cool + scrape the grill, throw out anything perishable left out over 2 hours (1 hour above 90°F), bag trash/recycling, fold canopies/chairs/tables, return rentals' },
+      { when: 'T0 +7:00', what: 'Cool + scrape the grill, ' + TOSS_LATE + ', bag trash/recycling, fold canopies/chairs/tables, return rentals' },
     ],
   },
 

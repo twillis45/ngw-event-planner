@@ -15,6 +15,7 @@
 // citations are attached. ESM default export.
 
 import { barSpiritsLines } from '../barSpirits';
+import { PUT_AWAY_BY, TOSS_LATE } from '../sharedSafety';
 const cardParty = {
   type: 'Card Party',
   // The meatless main when any guest is vegan, declared free of every animal product.
@@ -81,9 +82,9 @@ const cardParty = {
     { id: 't_prep', target: 'none', facts: [], milestoneId: 'cp_shop', phase: 'food', label: 'Prep ahead: boil + fill deviled eggs, build the charcuterie, portion dips, season/marinate proteins, mix the punch base, start chilling all drinks', when: 'T-1d evening' },
     { id: 't_cook', target: 'day', facts: [], milestoneId: 'cp_cook', phase: 'food', label: 'Put the pot on (chili/gumbo) low and slow; bake/fry the wings + meatballs so they hit warm as the first table sits down', when: 'T0 -3:00' },
     { id: 't_space', target: 'day', facts: [], milestoneId: 'cp_space', phase: 'setup', label: 'Square up the tables with a real seat per player, bright even light over each, partners able to sit across; queue a low playlist (grown and groovy — under the table talk)', when: 'T0 -1:00' },
-    { id: 't_station', target: 'day', facts: [], milestoneId: 'cp_space', phase: 'setup', label: 'Set the food station and the bar away from the tables: spread laid out, punch + water + ice out, cups/plates/napkins stacked; decks + score pad + pen on every table; trash + recycling visible. Leftovers go in the refrigerator or on ice within 2 hours of the food going out (1 hour above 90°F); pack take-home plates by then', when: 'T0 -0:30' },
+    { id: 't_station', target: 'day', facts: [], milestoneId: 'cp_space', phase: 'setup', label: 'Set the food station and the bar away from the tables: spread laid out, punch + water + ice out, cups/plates/napkins stacked; decks + score pad + pen on every table; trash + recycling visible. ' + PUT_AWAY_BY, when: 'T0 -0:30' },
     { id: 't_refresh', target: 'day', facts: [], milestoneId: 'event', phase: 'food', label: 'Snack refresh ~2 hours in: top up the spread, refill the pot bowl, restock the bar + ice + water, swap a full trash bag — keep the room fed without breaking the tables', when: 'T0 +2:00' },
-    { id: 't_reset', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Wind down: clear cups/plates, bag trash + recycling, throw out anything perishable left out over 2 hours (1 hour above 90°F), gather every deck (count back to 52 / 54), fold and stack the card tables', when: 'T0 +4:00' },
+    { id: 't_reset', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Wind down: clear cups/plates, bag trash + recycling, ' + TOSS_LATE + ', gather every deck (count back to 52 / 54), fold and stack the card tables', when: 'T0 +4:00' },
   ],
 
   purchases: [
@@ -162,7 +163,7 @@ const cardParty = {
       { when: 'T0 -4h', what: 'Set the tables and check you have enough chairs, decks and score pads' },
       { when: 'T0 -2:55', what: 'Drinks on ice; decide and write down the stakes before anyone arrives' },
       { when: 'T0 -1h', what: 'Square up the card tables (one per four), real seat per player, bright even light over each, partners able to sit across; queue a low grown-and-groovy playlist' },
-      { when: 'T0 -0:30', what: 'Food station + bar set away from the tables; punch + water + ice out; cups/plates/napkins stacked; 2 decks + score pad + pen on every table; trash/recycling visible. Leftovers go in the refrigerator or on ice within 2 hours of the food going out (1 hour above 90°F); pack take-home plates by then' },
+      { when: 'T0 -0:30', what: 'Food station + bar set away from the tables; punch + water + ice out; cups/plates/napkins stacked; 2 decks + score pad + pen on every table; trash/recycling visible. ' + PUT_AWAY_BY },
     ],
     program: [
       { when: 'T0', what: 'Doors: tables set, drinks poured, partners sorted' },
@@ -175,7 +176,7 @@ const cardParty = {
     cleanup: [
       { when: 'during', what: 'Keep drinks and snacks moving without crowding the table; settle each hand’s score before the next deal' },
       { when: 'T0 +2:00', what: 'Snack refresh: top up the spread + pot bowl, restock the bar + ice + water, swap any full trash bag' },
-      { when: 'T0 +4:00', what: 'Clear cups/plates, bag trash + recycling, throw out anything perishable left out over 2 hours (1 hour above 90°F), gather + count every deck back to 52/54, fold and stack the card tables' },
+      { when: 'T0 +4:00', what: 'Clear cups/plates, bag trash + recycling, ' + TOSS_LATE + ', gather + count every deck back to 52/54, fold and stack the card tables' },
     ],
   },
 

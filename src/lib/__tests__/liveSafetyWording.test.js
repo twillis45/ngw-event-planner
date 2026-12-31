@@ -53,9 +53,8 @@ test('no burner, fryer, steam pot or grill goes under a roof, canopy or garage',
 
 test('a saved pick of a retired unsafe option reads as the safe one', () => {
   const pick = (type, id, v) => choicePickFor({ id: 'e', type, date: '2027-06-12', foodChoices: { [id]: v } }, id);
-  for (const old of ['Roast indoors with strong ventilation', 'Roast outdoors / by an open door']) {
-    expect(pick('Ethiopian Coffee Ceremony', 'roast_location', old)).toBe('Roast outdoors in the open air');
-  }
+  expect(pick('Ethiopian Coffee Ceremony', 'roast_location', 'Roast indoors with strong ventilation')).toBe('Stovetop roast under a vent hood');
+  expect(pick('Ethiopian Coffee Ceremony', 'roast_location', 'Roast outdoors / by an open door')).toBe('Roast outdoors, away from doors and windows');
   expect(pick('Fish Fry', 'cooklocation', 'Carport / open garage (door up)')).toBe('Backyard / driveway');
 });
 
@@ -106,6 +105,13 @@ test('every plan that serves food says when the leftovers go cold, on a row insi
     if (!said) missing.push(p.type);
   }
   expect(missing).toEqual([]);
+});
+
+test('each put-away line is written once, in sharedSafety.js', () => {
+  const fs = require('fs'); const path = require('path');
+  const dir = path.join(__dirname, '../playbooks/data');
+  const typed = fs.readdirSync(dir).filter((f) => /Leftovers go in the refrigerator|hrow out anything perishable left out/.test(fs.readFileSync(path.join(dir, f), 'utf8')));
+  expect(typed).toEqual([]);
 });
 
 test('nothing is plated hours ahead and left out, and nothing is tempered on the counter', () => {
