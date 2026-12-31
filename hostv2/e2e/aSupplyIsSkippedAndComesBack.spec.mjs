@@ -30,3 +30,8 @@ test('the open item has a Skip button, and Undo puts the line back', async ({ pa
   await page.getByRole('button', { name: 'Undo' }).click();
   await expect(page.locator('[data-supply-skipped]')).toHaveCount(0);
 });
+
+test('Gear says the swipe once, above what there is to bring', async ({ page }) => {
+  await boot(page);
+  await expect(page.locator('[data-swipe-hint="gear"]')).toHaveText('Swipe left to skip.');
+});

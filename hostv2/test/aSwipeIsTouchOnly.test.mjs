@@ -42,6 +42,11 @@ describe('swipeHint', () => {
     expect(swipeHint()).toBe('Swipe right for bought, left to skip.');
     expect(swipeHint({ added: true })).toBe('Swipe right for bought, left to remove.');
   });
+  // A list with nothing to buy (supplies and rentals on Gear) says the one swipe it has (owner 12/31/2026).
+  it('says only the left swipe where there is no right one', () => {
+    expect(swipeHint(null, { bought: false })).toBe('Swipe left to skip.');
+    expect(swipeHint({ added: true }, { bought: false })).toBeNull();   // her own lines only: no words approved for it
+  });
 });
 
 describe('swipeLabel', () => {
