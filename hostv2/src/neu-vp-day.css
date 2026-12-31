@@ -30,7 +30,8 @@
   [data-neu] .neu-vp-main .neu-dial{ width:min(var(--neu-sz-dialUp), 100%, 100dvh - var(--neu-sz-dialRest)); }
   [data-neu][data-neu][data-neu] .neu-vp-main .neu-live-done{ width:min(var(--neu-sz-ctaWide), 100%); min-height:var(--neu-sz-cta); }
   /* The list is the way round the day now, so what it already says is not said twice. */
-  [data-neu] .neu-vp-main .neu-live-count, [data-neu] .neu-vp-main .neu-dial-turn, [data-neu] .neu-vp-main .neu-live-row{ display:none; }
+  [data-neu] .neu-vp-main .neu-live-count, [data-neu] .neu-vp-main .neu-dial-turn, [data-neu] .neu-vp-main .neu-live-row,
+  [data-neu] .neu-vp-main .neu-live-row + [data-cue-contact]{ display:none; }   /* a row's keys go with the row */
   /* THE WHOLE DAY */
   [data-neu] .neu-vp-day{ display:flex; flex-direction:column; gap:var(--neu-sp-gapTight); min-width:0; margin-top:var(--neu-sp-gapWide); }
   [data-neu] .neu-vp-day-h{ margin:0; padding:0 var(--neu-sp-gapRow); font-size:var(--neu-ty-label); color:var(--neu-c-muted); }

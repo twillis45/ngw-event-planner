@@ -120,7 +120,7 @@ describe('the shell wiring (draft sheet)', () => {
 
   test('a vendor-directed handoff also logs vendor contact — one gesture, both ledgers', () => {
     // The vendor Draft note carries its vendor into the sheet…
-    expect(SHELL).toMatch(/openDraft\('Note to ' \+ \(v\.name \|\| 'your vendor'\), vendorDraft\(event, v, profile\), null, \{ vendorId: v\.id \}\)/);
+    expect(SHELL).toMatch(/openDraft\('Note to ' \+ \(v\.name \|\| 'your vendor'\), vendorDraft\(event, v, profile, m\), null, \{ vendorId: v\.id, editTitle: 'Note to ' \+ v\.id \+ ' · ' \+ m, moment: m \}\)/);
     // …and recordSend routes the vendor case through logVendorContact, so the
     // silence clock (contactState) starts on the same tap.
     const fn = fnAfter('const recordSend = ', 'const sendEntry');

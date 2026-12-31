@@ -100,6 +100,16 @@ export async function mintVendorBriefLinkResult(eventId, vendorId) {
   }
 }
 
+/** The host turns a vendor's link off. True when the server said so; NEVER throws. */
+export async function revokeVendorBriefLink(eventId, vendorId) {
+  if (!BASE || !eventId || !vendorId) return false;
+  try {
+    const res = await authedFetch(`${BASE}/api/events/${encodeURIComponent(eventId)}/vendor-brief-links/${encodeURIComponent(vendorId)}`,
+      { method: 'DELETE', headers: await authHeaders() });
+    return !!res.ok;
+  } catch { return false; }
+}
+
 // The status CLASS for telemetry — never the raw body, never an identifier.
 export function mintStatusClass(result) {
   if (!result || result.ok) return null;

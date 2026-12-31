@@ -11,7 +11,7 @@ from the SHA under test.
 - **public** routes take no sign-in on purpose. The reason names what stands in for it,
   usually an unguessable code or token in the path or body.
 
-149 method-and-path pairs: 94 gated, 55 public.
+150 method-and-path pairs: 95 gated, 55 public.
 
 | Method | Path | Access | Source |
 |---|---|---|---|
@@ -101,6 +101,7 @@ from the SHA under test.
 | GET | `/api/events/{event_id}/receipt-photos/url` | gate: require_planner | `app/routers/receipt_photos.py receipt_photo_url()` |
 | GET | `/api/events/{event_id}/rsvps` | gate: require_planner | `app/routers/rsvp.py list_rsvps()` |
 | POST | `/api/events/{event_id}/vendor-brief-links` | gate: require_planner | `app/routers/vendor_brief.py mint_vendor_brief_link()` |
+| DELETE | `/api/events/{event_id}/vendor-brief-links/{vendor_id}` | gate: require_planner | `app/routers/vendor_brief.py revoke_vendor_brief_link()` |
 | GET | `/api/events/{event_id}/vendor-confirmations` | gate: require_planner | `app/routers/vendor_brief.py list_vendor_confirmations()` |
 | POST | `/api/fares/search` | gate: require_planner | `app/routers/fares.py fares_search()` |
 | GET | `/api/fares/status` | public: config presence only | `app/routers/fares.py fares_status()` |

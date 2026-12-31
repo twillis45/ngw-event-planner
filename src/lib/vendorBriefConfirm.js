@@ -109,3 +109,28 @@ export function describeConfirmation(row) {
     detail: [contact, date].filter(Boolean).join(' — '),
   };
 }
+
+// ── WHAT A VENDOR CAN ANSWER (GAPS6: 6.V1-V3) ────────────────────────────────
+// The server keeps two states and one note; the kind of answer and an arrival
+// time ride in the note's first lines, written and read only here.
+export const REPLY_WORDS = { cant: 'I can’t make it', question: 'Question' };
+const ARRIVING = 'Arriving at ';
+
+export function encodeReply(kind, { arrival = '', note = '' } = {}) {
+  const lines = [];
+  if (REPLY_WORDS[kind]) lines.push(REPLY_WORDS[kind] + ':');
+  if (arrival) lines.push(ARRIVING + arrival);
+  if (String(note).trim()) lines.push(String(note).trim());
+  return { state: kind === 'confirm' ? 'confirmed' : 'issue_reported', note: lines.join('\n') };
+}
+
+export function readReply(row) {
+  const lines = String((row && row.note) || '').split('\n');
+  let kind = row && row.state === 'confirmed' ? 'confirm' : 'off';
+  const tag = Object.keys(REPLY_WORDS).find((k) => lines[0] === REPLY_WORDS[k] + ':');
+  if (tag) { kind = tag; lines.shift(); }
+  let arrival = '';
+  const m = /^Arriving at (\d{1,2}:\d{2})$/.exec(lines[0] || '');
+  if (m) { arrival = m[1]; lines.shift(); }
+  return { kind, arrival, note: lines.join('\n').trim() };
+}

@@ -132,7 +132,8 @@ describe('vendorIntelligence reads the canonical sets', () => {
 
   it.each(BOOKED_ONLY)('%s stays on the booked-not-confirmed rung', (status) => {
     const cs = getVendorChallengeSummary(vendorAt(status), EVENT);
-    expect(cs.booking.note).toBe('Booking in progress — not yet confirmed.');
+    // Words changed by audit 5.4 (batch 8, 12/30/2026): one vendor state, the card's own "Agreed" and "Locked in".
+    expect(cs.booking.note).toBe('Agreed, not locked in yet.');
     // NEGATIVE CONTROL: the widening must NOT have promoted these to confirmed.
     expect(contractOf(status)).toBe('pending');
   });

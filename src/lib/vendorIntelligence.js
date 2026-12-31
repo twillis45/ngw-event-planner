@@ -432,7 +432,7 @@ export function getVendorChallengeSummary(vendor, event) {
   // Reached only when NOT confirmed (the two branches above), so "booked but not
   // confirmed" is exactly isCommitted here — the canonical middle rung, rather
   // than a third private spelling of {Deposit Paid, Contracted}.
-  else if (isCommitted) booking = { level: 'attention', note: 'Booking in progress — not yet confirmed.' };
+  else if (isCommitted) booking = { level: 'attention', note: 'Agreed, not locked in yet.' };
   else if (status === 'Quoted') booking = { level: 'attention', note: 'Got a price — your call to book them or pass.' };
   else if (status === 'Considering' || !status) booking = { level: 'not_started', note: 'Not booked yet.' };
   else booking = { level: 'attention', note: `Status: ${status}.` };

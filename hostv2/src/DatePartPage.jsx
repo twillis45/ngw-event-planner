@@ -102,6 +102,7 @@ export default function DatePartPage({ event, engine, a, common, onBack = null }
     const closeDay = () => { const back = arrival.current && !saved.current; arrival.current = false; setSheet(null); if (back && onBack) onBack(); };
     const sheets = (<>
       {(sheet === 'day' || sheet === 'range') && <NeuDaySheet key={sheet} event={event} a={a} isPlan title={hasDay ? 'Move everything' : PICK_THE_DAY} from0={event.date || ''} to0={committedEnd} onCommit={(f, t) => { const ok = a.commitDates(f, t); if (ok) saved.current = true; return ok; }} onClose={closeDay} />}
+      {sheet === 'end' && <NeuTimeSheet title="When does it end?" start={event.endTime || ''} proposal="" onSet={(hhmm) => a.setEnd(hhmm)} onClose={closeSheet} />}
       {sheet === 'time' && <NeuTimeSheet title={timeAsk} why={s.proposal && !hasTime ? s.proposal.why : ''} start={event.startTime || ''} proposal={s.proposal && s.proposal.hhmm} onSet={(hhmm) => a.useTime(hhmm)} onClose={closeSheet} />}
       {sheet && typeof sheet === 'object' && sheet.poll && (() => {
         const o = sheet.poll === 'new' ? null : sheet.poll;
@@ -147,7 +148,9 @@ export default function DatePartPage({ event, engine, a, common, onBack = null }
     const dayRow = hasDay
       ? { key: 'change-day', t: 'Change the day', sub: event.datesToConfirm ? DATES_OWED : 'Move everything to this date — with Undo', go: () => setSheet('day') }
       : { key: 'more-days', t: 'More than one day?', sub: 'Which dates? From and To — the span line shows the nights', go: () => setSheet('range') };
-    const rows = hasDay ? [doorsRow, dayRow, pollRow, calendarRow, daysRow] : [dayRow, { ...(pollRow || { key: 'poll', st: 'open', t: 'Not sure yet', go: () => setView('poll') }), t: 'Not sure yet', sub: 'Offer guests dates to choose from', go: () => setView('poll') }];
+    // WHEN IT ENDS (5.10): asked for quietly once the day has a time.
+    const endRow = hasDay && hasTime ? { key: 'ends', t: twelveOf(event.endTime) ? 'Ends at ' + twelveOf(event.endTime) : 'When it ends', sub: 'The details you send vendors name it', go: () => setSheet('end') } : null;
+    const rows = hasDay ? [doorsRow, endRow, dayRow, pollRow, calendarRow, daysRow] : [dayRow, { ...(pollRow || { key: 'poll', st: 'open', t: 'Not sure yet', go: () => setView('poll') }), t: 'Not sure yet', sub: 'Offer guests dates to choose from', go: () => setView('poll') }];
     const neuHero = hasDay ? { label: countdown(event.date), figure: s.span || shortDay(event.date) } : { label: null, figure: 'When is it?' };
     return (<>
       <PartPage {...common} actionOff pathAside={false} hidePath part="date" sub="" question={null} kicker={kick} hero={neuHero}

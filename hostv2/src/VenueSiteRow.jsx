@@ -37,7 +37,7 @@ export default function VenueSiteRow({ event, draft, onApply, onFound }) {
     if (r.ok) { setFacts(r.facts); setPhase('found'); } else { setSaid(r.reason); setPhase('said'); }
   };
   const use = () => {
-    const out = venuePatchFromSite(event, facts, { phone: isValidPhone(phone) ? phone : '' });
+    const out = venuePatchFromSite(event, facts, { phone: isValidPhone(phone) ? phone : '', website: link.trim() });
     if (!out) { setSaid('We couldn’t read that page. Type the venue instead.'); setPhase('said'); return; }
     onApply(out.patch, out.msg);
     reset();

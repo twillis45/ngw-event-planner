@@ -76,3 +76,14 @@ test('the moment opens from facts', () => {
   expect(momentFor(full, { ...who, status: 'Contracted' })).toBe('weekBefore');
   expect(momentFor({ ...full, date: '2020-01-01' }, { ...who, status: 'Contracted' })).toBe('thanks');
 });
+
+// Review N3 (12/31/2026): a date has passed once the LAST day has, the same rule every message draft uses.
+describe('day 2 of a trip has not passed', () => {
+  const iso = (d) => { const x = new Date(Date.now() + d * 86400000); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; };
+  const trip = { type: 'Group Trip', name: 'Trip', date: iso(-1), endDate: iso(2), startTime: '15:00' };
+  const v = { name: 'Jo', category: 'Catering', status: 'Contracted' };
+  test('it does not open on Thank you', () => {
+    expect(momentFor(trip, v)).not.toBe('thanks');
+    expect(momentFor({ ...trip, endDate: iso(-1) }, v)).toBe('thanks');
+  });
+});

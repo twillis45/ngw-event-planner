@@ -26,7 +26,7 @@ Security model:
 
 Phase 1 guardrails (do NOT extend without a new mandate):
   - NO vendor confirmation submission endpoint.
-  - NO revoke/rotate endpoints (revoked_at is honored on read, never written).
+  - Revoke: the host's DELETE below writes revoked_at (batch 8). No rotate.
   - NO planner read-back of confirmations.
 
 See supabase/migrations/013_vendor_brief_links.sql for the table.
@@ -34,6 +34,7 @@ See supabase/migrations/013_vendor_brief_links.sql for the table.
 import os
 import secrets
 import time
+from datetime import datetime
 from typing import Literal, Optional
 
 from fastapi import APIRouter, BackgroundTasks, Header, HTTPException, Request
@@ -213,6 +214,7 @@ def build_vendor_brief_payload(vendor: dict, event_id: str, data: dict) -> dict:
         # lane E P1-1, P1-2). An hour the app derived is not hers: withheld.
         "endDate":   data.get("endDate") or "",
         "startTime": "" if str(data.get("startTimeSource") or "") == "derived" else (data.get("startTime") or ""),
+        "endTime": data.get("endTime") or "",
         "venue":     data.get("venue"),
         # The parts of the one place line (venueFor.formatVenueAddress), so the
         # page prints street, City, ST ZIP: a vendor is working there (E P0-4).
@@ -232,6 +234,17 @@ def build_vendor_brief_payload(vendor: dict, event_id: str, data: dict) -> dict:
         "guestCount": _brief_guest_count(data),
         "dietCounts": _brief_diet_counts(data),
     }
+
+
+def _answer_is_stale(vendor: dict, answered_at) -> bool:
+    """The plan changed after their answer (src/lib/vendorChange confirmationStale)."""
+    changed = str((vendor or {}).get("changedAt") or "")
+    if not changed or answered_at is None:
+        return False
+    try:
+        return answered_at < datetime.fromisoformat(changed.replace("Z", "+00:00"))
+    except (TypeError, ValueError):
+        return False
 
 
 # ── Schemas ─────────────────────────────────────────────────────────────────────
@@ -326,6 +339,28 @@ async def mint_vendor_brief_link(
         if not winner:
             raise HTTPException(500, "could not mint brief link")
         return {"ok": True, "code": winner}
+
+
+# ── DELETE /api/events/{event_id}/vendor-brief-links/{vendor_id} — link off ──
+@router.delete("/api/events/{event_id}/vendor-brief-links/{vendor_id}")
+async def revoke_vendor_brief_link(
+    event_id: str,
+    vendor_id: str,
+    authorization: Optional[str] = Header(default=None),
+    x_planner_token: Optional[str] = Header(default=None),
+):
+    """The host turns a vendor's link off (batch 8, 6.V6). Same gate as mint;
+    the public resolver already answers 404 for a revoked row."""
+    principal = await require_planner(authorization, x_planner_token)
+    pool = await get_pool()
+    async with pool.acquire() as conn:
+        await _assert_event_studio_read(conn, event_id, principal)
+        await conn.execute(
+            """update public.vendor_brief_links set revoked_at=now()
+               where event_id=$1 and vendor_id=$2 and revoked_at is null""",
+            event_id, vendor_id,
+        )
+    return {"ok": True}
 
 
 # ── THE PASS, ENFORCED WHERE THE LINK IS MADE (S9-5, 11/11/2026) ───────────────
@@ -430,7 +465,14 @@ async def public_vendor_brief(code: str, request: Request):
                order by coalesce(updated_at, submitted_at) desc limit 1""",
             code,
         )
-        payload["confirmState"] = latest["state"] if latest else None
+        answered = await conn.fetchval(
+            """select max(coalesce(updated_at, submitted_at))
+               from public.vendor_brief_confirmations where code=$1""",
+            code,
+        ) if latest and vendor.get("changedAt") else None
+        stale = _answer_is_stale(vendor, answered)
+        payload["confirmState"] = latest["state"] if latest and not stale else None
+        payload["changedSinceAnswer"] = stale
         return {"ok": True, "brief": payload}
 
 
