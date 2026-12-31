@@ -55,7 +55,7 @@ export const isTripEvent = (event) => !!event && (/trip/i.test(String(event.type
 // the stay is asked again. The question and what each answer writes, for both venue pages.
 export const stayHereAsk = (event, vf) => {
   const ev = event || {};
-  if (!vf || vf.placeKind !== 'hotel' || !vf.name || ev.stayAtVenue !== undefined) return null;
+  if (!vf || !vf.isSet || vf.placeKind !== 'hotel' || ev.stayAtVenue !== undefined) return null;
   if (!(String(ev.endDate || '') > String(ev.date || '')) || String((ev.lodging && ev.lodging.hotelName) || '').trim()) return null;
   return {
     question: `Is everyone staying at ${vf.name} too?`,
