@@ -6522,7 +6522,8 @@ export function playbookFoodPlan(event, opts = {}) {
   // WHO BRINGS EACH DISH, ONE RECORD (owner's iPad, 11/21/2026). See foodOwnerOf.
   const _ownerMap = foodOwnerMap(event);
   // A ROW SHE HAS PAID FOR IS HERS (release review of push2, 12/31/2026): no
-  // name and no potluck pick takes money already spent out of the count.
+  // name and no answer (potluck, guests bring, dry, menu) takes money already
+  // spent off the list, so out of the count.
   const _paidByHer = (id) => !!(event.foodGot && event.foodGot[id] && event.foodReal && event.foodReal[id] === true
     && event.foodLocked && event.foodLocked[id] != null);
 
@@ -6638,7 +6639,7 @@ export function playbookFoodPlan(event, opts = {}) {
     ? Math.max(total, Math.round(Number(p.minimumSpend[end]) * ppf)) : total);
   // The grounded shopping list, scaled by guest count, grouped + costed.
   const list = playbook.purchases
-    .filter((p) => (p.category === 'food' || p.category === 'beverage') && purchaseShown(p) && regionShown(p) && hostBuysIt(p) && hostCooksIt(p))
+    .filter((p) => (p.category === 'food' || p.category === 'beverage') && (_paidByHer(p.id) || (purchaseShown(p) && regionShown(p) && hostBuysIt(p) && hostCooksIt(p))))
     .map((p0) => {
       // PHASE 5C.10 — governance enters here, once, for every host-visible line.
       // Everything below (sizing, pricing, copy) reads the GOVERNED purchase, so a
@@ -7170,7 +7171,7 @@ export function playbookFoodPlan(event, opts = {}) {
 
   for (const p0 of playbook.purchases) {
     if (p0.category === 'food' || p0.category === 'beverage') continue;
-    if (!p0.buyAt || !purchaseShown(p0) || !regionShown(p0)) continue;
+    if (!p0.buyAt || !(_paidByHer(p0.id) || (purchaseShown(p0) && regionShown(p0)))) continue;
     if (!p0.essential) {
       const c = supplyCost(p0);
       const lo = Math.round(c.units * c.uLow * pf);
