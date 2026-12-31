@@ -341,7 +341,7 @@ const thanksgivingHosting = {
       { when: 'T0 -6h', what: 'Turkey prepped and into the oven on the map\'s schedule; timer set for the first check' },
       { when: 'T0 -4:30', what: 'Baste and rotate the bird; potatoes peeled into cold water' },
       { when: 'T0 -3h', what: 'Drinks iced — away from the kitchen on purpose; kids table stocked' },
-      { when: 'T0 -2h', what: `Casseroles out now, one hour before they go in; potatoes on to boil; check the bird’s temperature against the map, and if dinner has to slip, call it now` },
+      { when: 'T0 -2h', what: `Casseroles come out now, one hour before they go in; potatoes on to boil; check the bird’s temperature against the map, and if dinner has to slip, call it now` },
       { when: 'T0 -1h', what: 'Turkey out to rest under foil — the freed oven starts the side rotation: casseroles in, stuffing browning' },
       { when: 'T0 -0:30', what: `Mash done and held warm; gravy finished with the drippings; rolls in for ten minutes; grazing table out` },
     ],

@@ -31,7 +31,7 @@ const APPROVED = {
   'Crawfish Boil': ['If it only boils over, cut the propane, step back', 'Cool a burn under running water and get care.'],
   'Low Country Boil': ['fill the pot two-thirds at most and never leave it alone', 'The burner never goes under any roof', 'If the burner flares or anything catches fire, get everyone away and call 911 now.', "if it's a washout, use the rain date", 'Cover the table and set a rain date.'],
   'Fish Fry': ['Fry on level ground 10+ feet from the house, never under any roof', 'If the oil flares or catches fire, get everyone away and call 911 now.', 'Never overfill it or leave it alone.'],
-  'Thanksgiving Hosting': ['Pack leftovers within 2 hours of serving (1 hour above 90°F), and send everyone home with a plate', 'Casseroles out now, one hour before they go in', 'Mash done and held warm', 'Carve, sauce boats out, grazing food back somewhere cold'],
+  'Thanksgiving Hosting': ['Pack leftovers within 2 hours of serving (1 hour above 90°F), and send everyone home with a plate', 'Casseroles come out now, one hour before they go in', 'Mash done and held warm', 'Carve, sauce boats out, grazing food back somewhere cold'],
   'Ethiopian Coffee Ceremony': ['Set the brazier somewhere steady and heatproof', 'warn smoke-sensitive guests; keep incense light.', 'then bring the jebena in to pour', 'If smoke builds up, stop, open doors and windows, run fans, finish outdoors. Never silence a detector.', 'A censer'],
   'Dinner Party': ["Ask what they can't eat and check dishes and labels together.", "The veg main may work, but isn't safe for every allergy.", 'keep meat and fish cold until they cook'],
   'Holiday Party': ["The veg + GF station isn't safe for every allergy.", 'A nice way to close the night.'],

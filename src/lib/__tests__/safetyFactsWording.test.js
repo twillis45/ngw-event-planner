@@ -158,7 +158,7 @@ const sched = (type) => Object.values(pb(type).schedules).flat();
 const atOf = (type, re) => mins((sched(type).find((r) => re.test(r.what || '')) || {}).when);
 
 test('R1: Thanksgiving casseroles come out within two hours of the oven, and the grazing table near arrival (FSIS)', () => {
-  const out = atOf('Thanksgiving Hosting', /casseroles out now/i);
+  const out = atOf('Thanksgiving Hosting', /casseroles come out now/i);
   const cooked = atOf('Thanksgiving Hosting', /casseroles in\b/i);
   expect(cooked - out).toBeGreaterThan(0);
   expect(cooked - out).toBeLessThanOrEqual(120);
