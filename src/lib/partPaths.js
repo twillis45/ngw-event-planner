@@ -5,6 +5,7 @@
 // to ask, the steps start to finish, and the one button for the step that is
 // now. Every value is read from the lib the old sheet already reads, so the
 // page and the sheet never disagree (UX_11 rule 12).
+import { vendorKind, owesNoPaperwork, VENDOR_KINDS } from './vendorKinds';
 import { moneyFigures, moneyText, expectedLabel, notPricedText, NOTHING_PRICED } from './moneyFigures';
 import { unpricedText } from './shoppingSpent';
 import { foodApproach, whoCooksCallId, openFoodChoices, dietaryNoted, allergiesNoted, isDietaryChoice, menuCallsIn, getPlaybook, playbookFoodPlan } from './playbooks';
@@ -316,8 +317,8 @@ export function moneyPathState(ev, spend) {
 // sheet's hero and cards use. A step shows done only from a saved fact; "They
 // have the details" counts the shared details link (briefSharedVendorIds) and
 // nothing else, since a note sent by hand leaves no record to read.
-const vname = (v) => String((v && (v.name || v.category)) || 'this vendor').trim();
-const possessive = (n) => n + (/s$/i.test(n) ? '’' : '’s');
+const vname = (v) => String((v && (v.name || vendorKind(v).name || v.category)) || 'this vendor').trim();
+export const possessive = (n) => n + (/s$/i.test(n) ? '’' : '’s');
 export const VENDORS_PART = {
   key: 'vendors',
   questions: [],
@@ -335,8 +336,8 @@ export const VENDORS_PART = {
       value: (s) => (s.owed.length ? s.owed.length + ' owed' : 'All paid') },
     { k: 'paperwork', label: 'Insurance', when: (s) => s.coi.length > 0 || s.coiDone, done: (s) => !s.coi.length,
       value: (s) => (s.coi.length ? s.coi.length + ' to get' : 'All set') },
-    { k: 'details', label: (s) => (s.trip ? tripWord({ type: s.trip }, 'vendorsDetails') : 'They have the details'), when: (s) => s.bookedList.length > 0, done: (s) => !s.unsent.length,
-      value: (s) => (s.bookedList.length - s.unsent.length) + ' of ' + s.bookedList.length + ' sent' },
+    { k: 'details', label: (s) => (s.trip ? tripWord({ type: s.trip }, 'vendorsDetails') : 'They have the details'), when: (s) => s.toSend > 0, done: (s) => !s.unsent.length,
+      value: (s) => (s.toSend - s.unsent.length) + ' of ' + s.toSend + ' sent' },
     { k: 'confirmed', label: (s) => (s.trip ? tripWord({ type: s.trip }, 'vendorsConfirmed') : 'Confirmed for the day'), when: (s) => s.total > 0, done: (s) => s.confirmed === s.total,
       value: (s) => s.confirmed + ' of ' + s.total + ' confirmed' },
   ],
@@ -344,7 +345,7 @@ export const VENDORS_PART = {
     const one = (step, list, label, section) => (list[0] ? { step, kind: step, label: label(vname(list[0])), id: list[0].id, section: section || null } : null);
     if (current === 'who') return { step: 'who', kind: 'who', label: 'Add who you’re hiring' };
     // A key role with no one on the list yet (s.toBook) is booked by adding who: the engine can lead this step with no vendor to name.
-    if (current === 'booked') return one('booked', s.unbooked, (n) => 'Book ' + n) || ((s.toBook || [])[0] ? { step: 'booked', kind: 'who', label: 'Book ' + s.toBook[0] } : null);
+    if (current === 'booked') return one('booked', s.unbooked, (n) => (n === VENDOR_KINDS.rides.name ? 'Set the plan for rides home' : 'Book ' + n)) || ((s.toBook || [])[0] ? { step: 'booked', kind: 'who', label: 'Book ' + s.toBook[0] } : null);
     if (current === 'paid') return one('paid', s.owed, (n) => 'Pay ' + possessive(n) + ' deposit', 'payment');
     if (current === 'paperwork') return one('paperwork', s.coi, (n) => 'Get ' + possessive(n) + ' insurance', 'coi');
     if (current === 'details') return one('details', s.unsent, (n) => 'Send ' + n + ' the details');
@@ -399,13 +400,14 @@ export function vendorsPathState(ev) {
     helping: all.length - hiredAll.length,
     unbooked: hired.filter((v) => !isVendorBooked(v)),
     bookedList,
+    toSend: bookedList.filter((v) => vendorKind(v).card !== 'plan').length,
     unconfirmed: hired.filter((v) => !isVendorConfirmed(v)),
     withDeposit: hired.filter((v) => Number(v.depositAmt) > 0).length,
-    owed: hired.filter(vendorDepositOwed),
+    owed: hired.filter((v) => !owesNoPaperwork(v) && vendorDepositOwed(v)),
     coi: coiAll.filter((x) => x.act && coiHoldsStep(x.v, ev)).map((x) => x.v),
     // An insurance step stays on the path once one was asked and handled.
     coiDone: bookedList.some((v) => v.coiVerified === true || v.coiStatus === 'received'),
-    unsent: bookedList.filter((v) => !shared.has(v.id)),
+    unsent: bookedList.filter((v) => !shared.has(v.id) && vendorKind(v).card !== 'plan'),
   };
 }
 

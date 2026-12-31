@@ -18,10 +18,12 @@ import { rainPlanStatus, RAIN_PLAN_TARGET, dayWeather, guestTravelMessage } from
 import { deriveHelperResponsibilities, helpersToConfirm, helperAskLine, helperNoun } from './helperResponsibility';
 import { isVendorConfirmed, hiredVendors, isReconfirmable } from './workstreams';
 import { openSteps, lateAndDueNowWords } from './openSteps';
+import { stepIsOwedAfterTheDay } from './taskLead';
 import { mayBeOutdoors } from './placeIntelligence';
 import { daysUntil } from './dates';
 import { coiHoldsStep } from './vendorIntelligence';
 import { byGuestMode } from './guestMode';
+import { vendorKind } from './vendorKinds';
 
 const daysTo = (dateStr, now = new Date()) => {
   if (!dateStr) return null;
@@ -53,7 +55,10 @@ export function buildDayBeforePlan(event, now = new Date(), forecast = null) {
   // resolution) that stay V2-side; this engine reads the shared predicate only.
   // ONE COUNT (owner, 11/26/2026): lib/openSteps — `left` here, `past` the
   // same number the day-of alert and the checklist row print.
-  const { left: openTasks, past: pastTasks, late: lateTasks } = openSteps(ev, now);
+  // The plan runs up to the day, so a step owed after it is not counted here (owner 12/30/2026: the Checklist tile said
+  // "Needs you" for three steps due after the party).
+  const { left, past: pastTasks, late: lateTasks } = openSteps(ev, now);
+  const openTasks = left.filter((t) => !stepIsOwedAfterTheDay(t));
 
   // 2 · Still to get — unbought food lines + unchecked supplies (same single
   // sources the Plan tab checks off against).
@@ -111,7 +116,7 @@ export function buildDayBeforePlan(event, now = new Date(), forecast = null) {
     !isVendorConfirmed(v)
     || (Number(v.depositAmt) > 0 && v.depositPaid !== true)
     || (v.coiStatus === 'required' && coiHoldsStep(v, ev))
-    || !String(v.arrivalTime || '').trim()
+    || (vendorKind(v).card !== 'plan' && !String(v.arrivalTime || '').trim())
     // THE RECONFIRM IS PART OF READY (owner screenshot 12/11/2026, "Does this
     // match real status"): the day before sits inside the 72-hour reconfirm
     // window, and the board showed "Reconfirm your vendors · 1 of 2 already

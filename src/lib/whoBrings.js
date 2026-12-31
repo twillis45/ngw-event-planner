@@ -28,7 +28,9 @@ export function canBeNamed(event, row) {
 
 /** Her own rows that can be handed to someone. */
 export function handOffRows(event, plan) {
-  return ((plan && plan.list) || []).filter((r) => canBeNamed(event, r) && !r.broughtByCommunity && !r.hostTakes);
+  // A bought row is done: there is nothing left to hand off.
+  const got = (event && event.foodGot) || {};
+  return ((plan && plan.list) || []).filter((r) => canBeNamed(event, r) && !r.broughtByCommunity && !r.hostTakes && !got[r.id]);
 }
 
 /** Every row on the list and on What to bring that carries a name. */

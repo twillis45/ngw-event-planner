@@ -6521,6 +6521,10 @@ export function playbookFoodPlan(event, opts = {}) {
   const skip = (event.foodSkip && typeof event.foodSkip === 'object') ? event.foodSkip : {};
   // WHO BRINGS EACH DISH, ONE RECORD (owner's iPad, 11/21/2026). See foodOwnerOf.
   const _ownerMap = foodOwnerMap(event);
+  // A ROW SHE HAS PAID FOR IS HERS (release review of push2, 12/31/2026): no
+  // name and no potluck pick takes money already spent out of the count.
+  const _paidByHer = (id) => !!(event.foodGot && event.foodGot[id] && event.foodReal && event.foodReal[id] === true
+    && event.foodLocked && event.foodLocked[id] != null);
 
   // 64 — costs the host has LOCKED: event.foodLocked[id] = a committed dollar amount
   // (they picked a source/price). A locked item is a fixed cost, not a range.
@@ -7049,7 +7053,7 @@ export function playbookFoodPlan(event, opts = {}) {
     : null;
   if (_communityBrings) {
     for (const it of list) {
-      if (!it || !_communityFoodIds.has(it.id)) continue;
+      if (!it || !_communityFoodIds.has(it.id) || _paidByHer(it.id)) continue;
       // The host said she is making this one herself: hers, priced.
       if (_ownerMap[it.id] === false) { it.hostTakes = true; continue; }
       it.broughtByCommunity = true;
@@ -7067,7 +7071,7 @@ export function playbookFoodPlan(event, opts = {}) {
   // nameable in the Bringing tab — only when that choice is made.
   const _purchaseById = new Map((playbook.purchases || []).filter(Boolean).map((p) => [p.id, p]));
   for (const it of list) {
-    if (!it || it.broughtByCommunity) continue;
+    if (!it || it.broughtByCommunity || _paidByHer(it.id)) continue;
     const p = _purchaseById.get(it.id);
     if (!p || !p.friendsBringWhen || !choiceShown(event, p.friendsBringWhen)) continue;
     if (_ownerMap[it.id] === false) { it.hostTakes = true; continue; }
@@ -7227,7 +7231,7 @@ export function playbookFoodPlan(event, opts = {}) {
     if (!it || it.id === CATERING_LINE_ID) continue;
     const o = _ownerMap[it.id];
     const named = typeof o === 'string' && isNamedBringer(o) ? o.trim() : '';
-    if (!it.broughtByCommunity && (named || (it.added && isNamedBringer(it.owner)))) {
+    if (!it.broughtByCommunity && !_paidByHer(it.id) && (named || (it.added && isNamedBringer(it.owner)))) {
       const p = _purchaseById.get(it.id);
       it.broughtByCommunity = true;
       it.broughtByLabel = (p && p.bringerLabel) || 'Your friends';
@@ -7261,7 +7265,7 @@ export function playbookFoodPlan(event, opts = {}) {
       if (!dish) continue;
       it.partOf = p.partOf;
       if (dish.skipped) it.skipped = true;
-      if (dish.broughtByCommunity) {
+      if (dish.broughtByCommunity && !_paidByHer(it.id)) {
         it.broughtByCommunity = true;
         if (dish.everyoneBrings) { it.everyoneBrings = true; it.broughtBy = ''; }
         it.broughtByLabel = dish.broughtByLabel;

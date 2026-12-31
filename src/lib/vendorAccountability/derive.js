@@ -4,11 +4,12 @@
 // follow-up questions, brief readiness, conflicts, next action.
 
 // An order (restaurant, chain, takeout) has no promises to chase either (owner 12/11/2026).
-import { isOrderVendor } from '../orderVendor.js';
+import { owesNoPaperwork, keepsPromises } from '../vendorKinds.js';
 import { getVendorPlaybook, normalizeCategory, UNIVERSAL_VENDOR_QUESTIONS } from './playbooks.js';
 import { makePromise, PROMISE_STATUS_SEVERITY } from './promiseModel.js';
 import { daysUntil, localISO, usShortDate } from '../dates.js';
 import { isVendorBooked } from '../workstreams.js';
+import { isPrivateHome, venueAsksInsurance } from '../venueFor.js';
 
 // Internal accountability tier (machine-internal). UI maps to display labels.
 export const ACCOUNTABILITY_TIERS = Object.freeze([
@@ -49,7 +50,7 @@ export function deriveVendorExpectedPromises(vendor, event) {
   // Informal helper (friend/family, not a paid booking) — never expect
   // professional promises. Mirrors vendorCoiRequirement's isInformal gate
   // (vendorIntelligence.js) at the accountability-engine root.
-  if (vendor.isInformal || isOrderVendor(vendor)) return [];
+  if (vendor.isInformal || !keepsPromises(vendor)) return [];
   const playbook = getVendorPlaybook(vendor.category);
   const eventDate = event.date || null;
   // A DEADLINE IS NEVER EARLIER THAN THE PLAN (run 2, R2-11): an event created
@@ -62,7 +63,9 @@ export function deriveVendorExpectedPromises(vendor, event) {
     const d = at ? new Date(at) : null;
     return d && !isNaN(d) ? localISO(d) : null;
   })();
-  return playbook.commonPromises.map(pp => {
+  // At a private home no insurance line is listed unless her venue notes ask (owner, 12/28/2026).
+  const noInsurance = isPrivateHome(event) && !venueAsksInsurance(event);
+  return playbook.commonPromises.filter(pp => !(pp.insurance && noInsurance)).map(pp => {
     let dueDate = eventDate
       ? new Date(new Date(eventDate).getTime() - pp.daysBefore * 86_400_000).toISOString().slice(0, 10)
       : null;
@@ -132,7 +135,7 @@ export function deriveVendorAccountability(vendor, event, promises = []) {
   // above) would still read playbook.requiredConfirmations independently and
   // score every one of them "criticalUnconfirmed", making an informal helper
   // look WORSE than an untouched vendor instead of exempt.
-  if (vendor.isInformal || isOrderVendor(vendor)) {
+  if (vendor.isInformal || !keepsPromises(vendor)) {
     return { tier: 'on_track', score: 100, reasons: [], openIssues: 0, dueSoon: 0, overdue: 0, missingProof: 0, criticalUnconfirmed: 0, missedPromiseCount: 0, eventDays: daysUntil(event.date) };
   }
   const eventDays = daysUntil(event.date);
@@ -235,7 +238,7 @@ export function deriveVendorAccountability(vendor, event, promises = []) {
 // ──────────────────────────────────────────────────────────────────────────
 export function deriveVendorFollowUpQuestions(vendor, event, promises = []) {
   if (!vendor) return [];
-  if (vendor.isInformal || isOrderVendor(vendor)) return { items: [], suggestedQuestions: [] };
+  if (vendor.isInformal || !keepsPromises(vendor)) return { items: [], suggestedQuestions: [] };
   const playbook = getVendorPlaybook(vendor.category);
   const open = (promises || []).filter(p => p.status !== 'completed' && p.status !== 'not_required' && p.status !== 'confirmed');
   const openKeys = new Set(open.map(p => p.promiseKey));
@@ -263,7 +266,7 @@ export function deriveVendorBriefReadiness(vendor, event, promises = []) {
   if (!vendor || !event) return { readyCount: 0, totalCount: 0, percentage: 0, missingItems: [], readyItems: [], recommendedNextAction: null };
   // Informal helper — no vendor brief applies; vacuously "ready" (no
   // blockers), not "0% ready" which would read as a problem.
-  if (vendor.isInformal || isOrderVendor(vendor)) return { readyCount: 0, totalCount: 0, percentage: 100, missingItems: [], readyItems: [], recommendedNextAction: null };
+  if (vendor.isInformal || owesNoPaperwork(vendor)) return { readyCount: 0, totalCount: 0, percentage: 100, missingItems: [], readyItems: [], recommendedNextAction: null };
   const playbook = getVendorPlaybook(vendor.category);
   const sections = playbook.briefSections || [];
   // Map brief section -> playbook promise key (best-effort by case-insensitive substring match).
