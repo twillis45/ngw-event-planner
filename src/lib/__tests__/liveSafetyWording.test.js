@@ -107,6 +107,28 @@ test('every plan that serves food says when the leftovers go cold, on a row insi
   expect(missing).toEqual([]);
 });
 
+// A row's wording for a particular answer replaces its default, so each one says it too.
+test('every answer wording of a put-away row keeps the put-away line', () => {
+  const PUT_AWAY = /within 2 hours of the food going out \(1 hour above 90°F\)|anything perishable left out over 2 hours \(1 hour above 90°F\)/i;
+  let read = 0;
+  const dropped = [];
+  for (const p of ALL_PLAYBOOKS) {
+    for (const r of rows(p)) {
+      if (!PUT_AWAY.test(r.what || r.label)) continue;
+      for (const [id, map] of Object.entries(r.copyByAnswer || {})) {
+        for (const [answer, words] of Object.entries(map)) {
+          const t = typeof words === 'string' ? words : (words && (words.what || words.label));
+          if (t == null) continue;
+          read += 1;
+          if (!PUT_AWAY.test(t)) dropped.push(`${p.type} ${r.when} ${id}=${answer}: ${t.slice(0, 70)}`);
+        }
+      }
+    }
+  }
+  expect(dropped).toEqual([]);
+  expect(read).toBeGreaterThan(3);
+});
+
 test('each put-away line is written once, in sharedSafety.js', () => {
   const fs = require('fs'); const path = require('path');
   const dir = path.join(__dirname, '../playbooks/data');
