@@ -251,11 +251,15 @@ test('F5: the reaction line follows the allergy hazard, never smoke', () => {
   for (const p of ALL_PLAYBOOKS) {
     for (const r of (playbookRisks(ev(p.type)) || { items: [] }).items) {
       const said = /epinephrine at the first sign and call 911/.test(r.mitigation);
-      if (r.hazard === 'allergy' && !said) without.push(`${p.type}: ${r.id}`);
-      if (/smoke/i.test(r.trigger) && (said || r.hazard === 'allergy')) wrongly.push(`${p.type}: ${r.id}`);
+      if (r.hazard === 'allergy' && !r.notFoodAllergy && !said) without.push(`${p.type}: ${r.id}`);
+      if (/smoke/i.test(r.trigger) && (said || (r.hazard === 'allergy' && !r.notFoodAllergy))) wrongly.push(`${p.type}: ${r.id}`);
     }
   }
   expect({ without, wrongly }).toEqual({ without: [], wrongly: [] });
+  // A smoke or pregnancy row filed under the hazard does not stand in for food allergies.
+  for (const type of ['Gender Reveal', 'Baby Shower']) {
+    expect((playbookRisks(ev(type)).items).map((r) => r.id)).toContain('r_shared_allergy');
+  }
 });
 
 test('F8: a saved answer that is no longer offered reads as the safe one', () => {

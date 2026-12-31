@@ -3907,7 +3907,7 @@ export function playbookRisks(event, domain) {
   // plan already shows names the same hazard.
   const shown = authoredRisks.filter((r) => r && choiceShown(event, r.whenChoice) && (!r.whenAnswered || standsDown(event, r.whenAnswered)));
   const facts = safetyFactsFor(event, pb);
-  const sharedRisks = sharedSafetyRisksFor(facts, shown.map((r) => r.hazard).filter(Boolean))
+  const sharedRisks = sharedSafetyRisksFor(facts, shown.filter((r) => !r.notFoodAllergy).map((r) => r.hazard).filter(Boolean))
     .map((r) => ({ ...r, mitigation: r.mitigation.replace(/\b911\b/g, emergencyWords(event)) }));
   // THE SHARED COMMON RISKS (owner, 12/2/2026; playbooks/sharedCommon.js): one
   // copy per recurring problem, unless a shown risk carries its `topic`; a
@@ -3969,6 +3969,7 @@ export function playbookRisks(event, domain) {
         mitigation: resolveAnsweredCopy(String(byGuestMode(event, { list: r.mitigation, count: r.mitigationByMode && r.mitigationByMode.count })).trim(), r.copyByAnswer && r.copyByAnswer.mitigation, event),
         severity: sev, rank: (sev in RISK_RANK) ? RISK_RANK[sev] : 2,
         hazard: r.hazard || null,
+        ...(r.notFoodAllergy ? { notFoodAllergy: true } : {}),
         topic: r.topic || null,
       };
     })

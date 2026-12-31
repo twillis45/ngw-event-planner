@@ -117,7 +117,7 @@ const babyShower = {
   headcountLockDays: 4,
 
   risks: [
-    { id: 'r_dietary', sources: ['foodsafety-pregnant', 'cdc-pregnant-foods'], hazard: 'pregnancy-food', target: 'food', trigger: 'Menu not screened for pregnancy-safe foods', severity: 'critical', mitigation: 'Avoid raw fish, soft/unpasteurized cheese, deli meats unless heated to 165°F, refrigerated smoked fish, high-mercury fish; label items; offer mocktails.' },
+    { id: 'r_dietary', sources: ['foodsafety-pregnant', 'cdc-pregnant-foods'], hazard: 'allergy', notFoodAllergy: true, target: 'food', trigger: 'Menu not screened for pregnancy-safe foods', severity: 'critical', mitigation: 'Avoid raw fish, soft/unpasteurized cheese, deli meats unless heated to 165°F, refrigerated smoked fish, high-mercury fish; label items; offer mocktails.' },
     { id: 'r_gifts', target: 'gifts', trigger: 'No gift-tracking plan', severity: 'med', mitigation: 'Assign someone to log gifts as opened for thank-you notes.' },
     { id: 'r_overwhelm', target: 'schedule', trigger: 'Guest of honor over-scheduled with games', severity: 'low', mitigation: 'Keep it to 1–2 short games; protect rest time for a pregnant guest of honor.' },
   ],

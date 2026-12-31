@@ -45,7 +45,7 @@ export const withFireLine = (r) => (r.hazard === 'fire' && /fryer|burner|grill/i
 
 // Said on every food-allergy risk, the shared one and a playbook's own (FARE, fare-reaction).
 export const ALLERGY_REACTION_LINE = 'If it looks severe, use their epinephrine at the first sign and call 911.';
-export const withReactionLine = (r) => (r.hazard === 'allergy' ? { ...r, mitigation: `${r.mitigation} ${ALLERGY_REACTION_LINE}`, sources: [...(r.sources || []), 'fare-reaction'] } : r);
+export const withReactionLine = (r) => (r.hazard === 'allergy' && !r.notFoodAllergy ? { ...r, mitigation: `${r.mitigation} ${ALLERGY_REACTION_LINE}`, sources: [...(r.sources || []), 'fare-reaction'] } : r);
 
 export const SHARED_SAFETY_RISKS = Object.freeze([
   {
