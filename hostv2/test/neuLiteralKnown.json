@@ -2026,8 +2026,6 @@
   "neu-panel-top.css | .stagewrap[data-neu][data-shell=\"side\"][data-rail=\"1\"] .gk.gk-part .tablet .gk-app:has(> .view > .partpage) > .action | top | 6px",
   "neu-panel-top.css | .stagewrap[data-neu][data-shell=\"side\"][data-rail=\"1\"] .gk.gk-part .tablet .view:has(> .partpage) > .ltrow | z-index | 5",
   "neu-panel-top.css | .stagewrap[data-neu][data-shell=\"side\"][data-rail=\"1\"] .gk[data-guests-kit] .tablet .view:is([data-view=\"guests\"], [data-view=\"updates\"]) > .ltrow | z-index | 5",
-  "neu-panel-top.css | .stagewrap[data-neu][data-shell=\"side\"][data-rail=\"1\"] .neu-screen-name | left | 16px",
-  "neu-panel-top.css | .stagewrap[data-neu][data-shell=\"side\"][data-rail=\"1\"] .neu-screen-name | max-width | 16px",
   "neu-panel-top.css | .stagewrap[data-neu][data-shell=\"side\"][data-rail=\"1\"] .neu-screen-name | max-width | 64px",
   "neu-panel-top.css | .stagewrap[data-neu][data-shell=\"side\"][data-rail=\"1\"] .neu-screen-name | top | 14px",
   "neu-panel-top.css | .stagewrap[data-neu][data-shell=\"side\"][data-rail=\"1\"] .neu-screen-name | z-index | 6",

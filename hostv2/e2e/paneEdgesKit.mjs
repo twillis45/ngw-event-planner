@@ -4,7 +4,8 @@ export const readPanes = () => {
   const probe = document.createElement('div'); probe.style.cssText = 'position:absolute;visibility:hidden;width:var(--neu-sp-pad)'; document.querySelector('.stagewrap').appendChild(probe);
   const pad = probe.getBoundingClientRect().width; probe.remove();
   const vis = (e) => { const c = getComputedStyle(e); return c.visibility !== 'hidden' && c.display !== 'none' && +c.opacity > 0.05 && e.getClientRects().length; };
-  const paints = (c) => c.boxShadow !== 'none' || c.backgroundImage !== 'none' || !/^(transparent|rgba\(.*, 0\))$/.test(c.backgroundColor) || (parseFloat(c.borderLeftWidth) > 0 && !/^(transparent|rgba\(.*, 0\))$/.test(c.borderLeftColor));   // a hairline over a row is not a box
+  const boxed = (l) => { const n = (l.replace(/\w+\([^)]*\)/g, '').match(/-?[\d.]+px/g) || []).map(parseFloat); return !/\binset\b/.test(l) || n[2] > 0; };   // an inset line with no blur is a hairline
+  const paints = (c) => (c.boxShadow !== 'none' && c.boxShadow.split(/,\s(?=rgba?\(|color\()/).some(boxed)) || c.backgroundImage !== 'none' || !/^(transparent|rgba\(.*, 0\))$/.test(c.backgroundColor) || (parseFloat(c.borderLeftWidth) > 0 && !/^(transparent|rgba\(.*, 0\))$/.test(c.borderLeftColor));   // a hairline over a row is not a box
   const raised = (c) => c.boxShadow !== 'none' && c.boxShadow.split(/,\s(?=rgba?\()/).some((l) => !/\binset\b/.test(l));
   const name = (e) => e.tagName.toLowerCase() + '.' + String(e.getAttribute('class') || '').trim().split(/\s+/).slice(0, 2).join('.') + [...e.attributes].filter((a) => a.name.startsWith('data-')).slice(0, 1).map((a) => `[${a.name}]`).join('');
   const panes = [];

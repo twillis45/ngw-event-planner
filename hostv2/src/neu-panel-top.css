@@ -68,7 +68,7 @@
   font:600 var(--neu-sn-size)/var(--neu-sn-line) var(--font-display, inherit); letter-spacing:-.01em; color:var(--ink, inherit);
 }
 .stagewrap[data-neu][data-shell="side"][data-rail="1"] .neu-screen-name{
-  position:absolute; z-index:6; top:var(--sn-top, 14px); left:var(--sn-left, 16px); max-width:calc(100% - var(--sn-left, 16px) - 64px);
+  position:absolute; z-index:6; top:var(--sn-top, 14px); left:var(--sn-left, var(--neu-sp-pad)); max-width:calc(100% - var(--sn-left, var(--neu-sp-pad)) - 64px);
   white-space:nowrap; overflow:hidden; text-overflow:ellipsis; pointer-events:none;
   /* the clip stands a hair outside the words: at the words' own edge it shaved the first and last letters (Make it yours) */
   padding-inline:var(--neu-sp-gapRow); margin-left:calc(-1 * var(--neu-sp-gapRow));
@@ -216,7 +216,7 @@
 .stagewrap[data-neu][data-neu][data-rail="1"] .app > .content{ margin-inline:0 !important; padding-inline:0 !important; }
 .stagewrap[data-neu][data-neu][data-rail="1"] .app > .content:has(> .day-sec, > section.neu-af){ padding-top:0 !important; }
 /* part pages */
-.stagewrap[data-neu][data-neu][data-neu][data-rail="1"] .gk.gk-part .tablet .view:not(.neu-bx){ padding-inline:var(--neu-col-x) !important; padding-top:var(--neu-panel-top) !important; }
+.stagewrap[data-neu][data-neu][data-neu][data-rail="1"] .gk.gk-part .tablet .view:not(.neu-bx, .neu-bx-venue .view){ padding-inline:var(--neu-col-x) !important; padding-top:var(--neu-panel-top) !important; }
 /* Calls: the card in the first column, the open calls in the second. They WRAP to one column where the pane cannot give each --neu-sz-callsSide
    (a sheet open beside it, owner 12/29/2026: the headline broke inside its words); on one line the second takes all but a hair of the spare. */
 .stagewrap[data-neu][data-neu][data-neu][data-rail="1"] .gk.gk-part .neu-calls{ display:flex !important; flex-direction:row !important; flex-wrap:wrap; gap:var(--neu-sp-gapWide) !important; margin-top:0 !important; align-items:flex-start; }
@@ -293,6 +293,16 @@
 .stagewrap[data-neu][data-neu][data-neu][data-neu][data-rail="1"] #app .board[data-shell-view="next"] > :is(.keep-ask, .shell-wc, #whats-counted){ grid-row:6 !important; }
 .stagewrap[data-neu][data-neu][data-neu][data-neu][data-rail="1"] #app .board[data-shell-view="next"] > :is(.neu-dn-tiles, .hero > .then-fold, .shell-pane-run, .shell-pane-empty){ max-width:var(--neu-sz-mainMax) !important; }
 .stagewrap[data-neu][data-neu][data-neu][data-neu][data-rail="1"] #app .board[data-shell-view="next"] > #neu-vp-rail{ box-sizing:border-box; margin:0 !important; position:sticky; top:0; height:calc(100dvh - 2 * var(--neu-panel-top)); overflow:hidden auto; padding:var(--neu-sp-pad) !important; border-radius:var(--neu-r-tray); box-shadow:var(--neu-raise); }
+/* ONE CONTENT EDGE IN EVERY PANE (owner 12/31/2026, Venue: "Did we fix width"): what a pane holds, and the screen's name on it, stands --neu-sp-pad
+   from its sides. A page inside a pane adds no inset of its own (Venue's view, above); a plate that drew its own takes the shared one here.
+   Pinned by e2e/oneEdgeInEveryPane.spec.mjs. */
+.stagewrap[data-neu][data-neu][data-rail="1"] :is(.neu-calls-card, .neu-calls-done, .neu-bxp){ padding-inline:var(--neu-sp-pad); }
+.stagewrap[data-neu][data-neu][data-rail="1"] .partpage[data-part="date"] > .neu-dt-rows > .neu-dt-row{ padding-inline:var(--neu-sp-pad); }
+/* The venue pane's inner scroller reaches to the pane's sides and pads back in, so it does not cut its keys' shadows. */
+.stagewrap[data-neu][data-neu][data-rail="1"] .gk.gk-part .tablet .neu-bx-venue .view:not(.neu-bx){ margin-inline:calc(-1 * var(--neu-sp-pad)) !important; padding-inline:var(--neu-sp-pad) !important; }
+/* Messages: a plate has no reading cap on what it holds (the kit's 680 left 72 free on the right of a wide pane). The sheet beside the list (Risks) too. */
+.stagewrap[data-neu][data-neu][data-rail="1"] .gk[data-guests-kit] .tablet .view[data-view="updates"] > :not(.scrim){ max-width:none; }
+.stagewrap[data-neu][data-neu][data-neu][data-neu][data-neu][data-rail="1"][data-parts-beside] > .sheet[aria-modal="false"] > .sheet-body{ padding-inline:var(--neu-sp-pad) !important; }
 /* ── WITHOUT THE SIDEBAR: ONE PLATE, ONE TOP LINE (owner 12/25/2026, option A) ──
    The scroller of every screen IS its plate and starts on one line; the way back, the page's name and its keys stand above it, outside the
    scroller. The line is the screen's own top inset (a phone's notch, in the installed app), two tap rows and a rem step, so it grows with the

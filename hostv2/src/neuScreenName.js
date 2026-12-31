@@ -193,7 +193,7 @@ const run = () => {
   const pt = parseFloat(cs.paddingTop) || 0; const pl = parseFloat(cs.paddingLeft) || 0;
   host.style.setProperty('--sn-pt', pt + 'px');
   host.style.setProperty('--sn-top', Math.max(pt, 14) + 'px');
-  host.style.setProperty('--sn-left', Math.max(pl, 16) + 'px');
+  host.style.setProperty('--sn-left', Math.max(pl, tok(stage, '--neu-sp-pad')) + 'px');
   if (cs.position === 'static') { host.style.position = 'relative'; host.setAttribute('data-sn-pos', ''); }
   host.setAttribute('data-sn-host', '');
   if (!mine) {
