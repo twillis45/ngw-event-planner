@@ -9027,6 +9027,7 @@ export default function HostShellV2() {
     // The spread with no row named lands on the tab the work is on (Plan while
     // the menu is open; see openSpread). A row or a section keeps its landing.
     if (r.kind === 'food' && r.focus == null) { openSpread(); return true; }
+    if (r.kind === 'space' && r.focus === 'bring') { openWhatToBring(sheet); return true; }   // a supplies or rentals route opens the list
     // Sheet landings: open the named sheet on its row/section. vendorSection is
     // carried through only for vendor routes (money/insurance sub-sections).
     const s = { kind: r.kind, focus: r.focus != null ? r.focus : null, ...(over || {}) };
@@ -10066,7 +10067,7 @@ export default function HostShellV2() {
     return skipFoodLine(it);
   };
   // "Also to borrow or rent" opens What to bring, from the sheet and from the Food page.
-  const openWhatToBring = (from) => { setSheet({ kind: 'space', legacy: true, focus: 'bring', from }); focusLanding(['[data-space-bring]']); };
+  const openWhatToBring = (from) => { setSheet({ kind: 'space', legacy: true, focus: 'bring', from }); focusLanding(['[data-space-bring] button']); };
   // ── THE DINNER INSIDE THE TRIP (owner decision 11/21/2026, "B with A's money") ──
   // One read of the trip's food for every surface: the board card, the dinner
   // sheet, Your days, the Spread and Your money. The money is ONE calculation
@@ -10201,7 +10202,8 @@ export default function HostShellV2() {
     food: () => openSpread(),
     drinks: () => openSpread(),
     supplies: () => { if (supplGroupName) setFoodGroupsOpen(m => ({ ...m, [supplGroupName]: true })); setSheet({ kind: 'food' }); },
-    space: () => setSheet({ kind: 'space' }),
+    // Money's "space" part is the rentals: it opens their list, not the shut sheet (owner 12/31/2026).
+    space: () => openWhatToBring(sheet),
     crabs: () => setSheet({ kind: 'crabs' }),
     vendors: () => setSheet({ kind: 'vendors' }),
     budget: () => setSheet({ kind: 'budget' }),
@@ -18739,7 +18741,7 @@ export default function HostShellV2() {
             status={toastMsg && !partsUnder ? { msg: toastMsg, ok: toastTone === 'ok', action: toastAction ? (toastAction.label || 'Undo') : null, onAction: runToastAction, dismiss: toastMeta.dismiss ? dismissReplyNotice : null } : null}
             foodPlan={foodPlan} noKitchen={noKitchen} capacity={capacity} spend={spend} shop={{ plan: shopPlan, storeTotals: shopStoreTotals }}
             engine={engineFor(partPage)}
-            costRows={hostRows.map(r => ({ ...r, go: r.kind === 'budget' ? pay(r.budgetRowIds[0]) : r.kind === 'vendors' ? legacy('vendors', { focus: r.vendorIds.length === 1 ? r.vendorIds[0] : null }) : r.kind === 'space' ? over({ kind: 'space' }) : legacy('budget') }))}
+            costRows={hostRows.map(r => ({ ...r, go: r.kind === 'budget' ? pay(r.budgetRowIds[0]) : r.kind === 'vendors' ? legacy('vendors', { focus: r.vendorIds.length === 1 ? r.vendorIds[0] : null }) : r.kind === 'space' ? () => openWhatToBring(here) : legacy('budget') }))}
             calls={{ board: decisionBoard, ordered: callsOrdered, ndFor: playbookDecisionND }}
             risks={{ rows: riskRows.map(x => ({ ...x, mitigation: x.r.mitigation, route: riskRouteFor(x.r) })) }}
             dinnerIds={partDinnerIds()}

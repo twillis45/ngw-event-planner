@@ -61,6 +61,7 @@ export default function NeuSpaceSheet({
   const suppliesRef = useRef(null);
   const waitRef = useRef(null);
   useEffect(() => { if (openKey) setAboutOpen(true); }, [openKey]);
+  useEffect(() => { if (focus === 'bring') setSuppliesOpen(true); }, [focus]);   // asked again with the sheet already up
   // "Return the borrowed projector" opens the sheet on the borrowed rows: bring the first one into view.
   useEffect(() => {
     if (!askedBorrowed || !waitRef.current) return;
