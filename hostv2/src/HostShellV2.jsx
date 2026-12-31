@@ -102,7 +102,7 @@ import { signUpData, MARKETING_OPT_IN_LABEL } from '@app/lib/marketingConsent';
 import { domainMove, moveNotice } from '@app/lib/domainMove';
 import { draftInvite, inviteVoicesFor, eventCulturalMeta, draftShoppingList, draftRsvpChase, draftHelperBrief, hasToastMaterial, draftToast, draftGuestUpdate, draftParkingInstructions, draftDietaryNote, draftDayBeforeDetails, draftLodgingNote, draftRidesNote, draftGettingHereNote, draftGuestBrief, timePhrase, decisionApproach, draftVenueInquiry, venueSearchUrl, vendorSearchUrl, draftTripDetails } from '@app/lib/doItForMe';
 import { vendorDraft, momentFor, momentsFor, MOMENT_WORDS } from '@app/lib/vendorMessages';
-import { withVendorChange, toldPatch, confirmationStale, guestsMoved } from '@app/lib/vendorChange';
+import { withVendorChange, vendorChange, toldPatch, confirmationStale, guestsMoved } from '@app/lib/vendorChange';
 import { readReply } from '@app/lib/vendorBriefConfirm';
 import { vendorKind, getsHeadCount, cardShows, vendorSearchWord, midSentence, savedTimeOf, timeWordOf, rideFrom } from '@app/lib/vendorKinds';
 import RidesCard from './RidesCard';
@@ -25695,7 +25695,8 @@ export default function HostShellV2() {
                   <button className={mode === 'copy' && !noLink ? 'cta' : 'mini'} disabled={noLink} onClick={() => { copyDraft(shownDraft()); recordSend('copy'); }}>Copy it</button>
                   {/* "I sent it earlier from my phone" — a RECORD, not an act
                       (UX_07:46): the label says Mark, the state says attested. */}
-                  {!sendChip && (
+                  {/* A change they have not been told of keeps it up after Mail opens: only her word clears it (F5). */}
+                  {(!sendChip || (sheet.moment === 'changed' && vendorChange(event, (event.vendors || []).find(x => x && x.id === sheet.vendorId)))) && (
                     <button className="mini" disabled={noLink} onClick={() => recordSend('other')}>Mark it sent — I sent it myself</button>
                   )}
                 </div>

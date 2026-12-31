@@ -134,7 +134,7 @@ test('F4: a new guest count keeps them confirmed and says to check with them', a
   await seed(page, TOLD({ guests: 60 }));
   const c = await card(page);
   await expect(c.locator('.vc-chip')).toHaveText('Check with them');
-  await expect(c.locator('[data-vaction="booking"]')).toContainText(/confirmed/i);
+  await expect(c.locator('[data-vaction="booking"]')).toContainText('Locked in');   // the confirmed pill's words
 });
 
 test('F5: opening Mail does not count as telling them; "Mark it sent" does', async ({ page }) => {
@@ -154,7 +154,13 @@ test('a link to a paid, settled vendor opens the fold and shows their card', asy
   await seed(page, { ...EV, id: 'cust-fold', totalBudget: 2000, vendors: [{ id: 'v-cat', name: 'Harvest Table Catering', category: 'Catering', status: 'Confirmed', cost: 900, quotedPrice: 900,
     depositAmt: 900, depositPaid: true, amountPaid: 900, balancePaid: true, coi: 'on_file', arrivalTime: '14:00', phone: '(410) 555-0142', email: 'x@example.com' }] });
   await page.goto('?elegant=1'); await settled(page);
+  // First the fold as it rests: their card is behind it.
+  await openVendorCards(page); await settled(page);
+  await expect(page.locator('.fold-btn', { hasText: /1 settled/ })).toBeVisible();
+  await expect(page.locator('.vcard', { hasText: 'Harvest Table Catering' })).toHaveCount(0);
+  await page.goto('?elegant=1'); await settled(page);
   await openSectionByName(page, /money|budget/i); await settled(page);
+  console.log('PROBE', JSON.stringify(await page.locator('button:visible, [role="button"]:visible').evaluateAll((els) => els.map((e) => (e.getAttribute('data-bop-part') || '') + '|' + e.innerText.replace(/\s+/g, ' ').slice(0, 40)))));
   // Her money's own row for that vendor is the link.
   await page.locator('button:visible', { hasText: /^Catering|Harvest Table/ }).first().click();
   const card = page.locator('.vcard', { hasText: 'Harvest Table Catering' }).first();
