@@ -193,7 +193,7 @@ const clientDinner = {
     ],
     cleanup: [
       { when: 'during', what: 'Keep the check away from the table; note every promise as it is made' },
-      { when: 'T0 +1h', what: 'Write up what you learned and what you promised, while it is still exact' },
+      { when: 'End', what: 'Write up what you learned and what you promised, while it is still exact' },
     ],
   },
 

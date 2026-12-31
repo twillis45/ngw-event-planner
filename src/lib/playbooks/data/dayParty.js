@@ -179,7 +179,6 @@ const dayParty = {
     ],
     cleanup: [
       { when: 'during', what: 'Refresh the grazing table in waves; keep cold bites on ice; bag cans/bottles for recycling as you go; keep water flowing' },
-      { when: 'T0 +4.5h', what: 'Last call ~30 min before end; fade the music down at the posted hour' },
       { when: 'T0 +5h', what: 'Pack leftovers + punch, bag trash + recycling, return rentals, take down the photo wall + decor, settle safe rides for any over-served guest' },
     ],
   },

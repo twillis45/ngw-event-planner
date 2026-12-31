@@ -135,7 +135,7 @@ const boardMeeting = {
     ],
     cleanup: [
       { when: 'during', what: 'Minute-taker logs motions, votes (roll call), and action items live; coordinator monitors the remote feed' },
-      { when: 'T0 +1h', what: 'Collect + secure/shred printed packets, revoke portal access as needed, clear catering' },
+      { when: 'End', what: 'Collect + secure/shred printed packets, revoke portal access as needed, clear catering' },
     ],
   },
 

@@ -147,7 +147,7 @@ const surpriseProposal = {
     ],
     cleanup: [
       { when: 'during', what: 'Keep the ring on your person the whole time — never in a bag, a coat or someone else’s pocket' },
-      { when: 'T0 +0:15', what: 'Pack down décor immediately (especially in a permitted public spot); collect candles/sign/petals' },
+      { when: 'End', what: 'Pack down décor immediately (especially in a permitted public spot); collect candles/sign/petals' },
       { when: 'T0 +0:30', what: 'Champagne toast + portraits, then move to dinner / the family + friends reveal' },
     ],
   },

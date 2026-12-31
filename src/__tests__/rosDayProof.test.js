@@ -17,7 +17,9 @@ describe('ROS day dimension', () => {
   test('the authored Day 1/2/3 agenda is finally read, verbatim, clockless', () => {
     const rows = playbookRunOfShow(RETREAT3) || [];
     const agenda = rows.filter(r => r.day != null && /Day \d/.test(String(r.rel || '')));
-    expect(agenda.length).toBeGreaterThanOrEqual(8);
+    // Day 1 is the timed program (batch 3, 2.15: it was said twice); the agenda speaks days 2 and 3.
+    expect(agenda.map(r => r.day)).toEqual([2, 2, 2, 2, 3, 3]);
+    expect(rows.some(r => (r.day || 1) === 1 && r.time && /session one/i.test(r.segment))).toBe(true);
     const day2 = agenda.filter(r => r.day === 2);
     expect(day2.some(r => /team-building activity/i.test(r.segment))).toBe(true);
     // No invented clocks: day rows speak the authored bucket, never a time.
