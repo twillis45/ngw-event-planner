@@ -406,7 +406,7 @@ test('IT CARRIES THE VERDICT’S OWN SENTENCE, not a generic nudge', async ({ pa
   await openVendorsTab(page);
   const t = await topLine(page);
   expect(t.text.length).toBeGreaterThan(20);
-  expect(t.text).toMatch(/not on file|not yet confirmed|Not booked|no due date|overdue|needs|Decide/i);
+  expect(t.text).toMatch(/not on file|not locked in yet|Not booked|no due date|overdue|needs|Decide/i);
 });
 
 test('TAPPING IT OPENS THAT VENDOR’S CARD', async ({ page }) => {

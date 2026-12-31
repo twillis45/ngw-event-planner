@@ -29,6 +29,7 @@ import { fmtLongDate } from './doItForMe';
 import { startTimeIsConfirmed, parseClock } from './startTime';
 import { briefGuestCount, briefDietCounts, briefFeedsGuests, dietParts } from './vendorBrief';
 import { hostNameFor } from './hostNameFor';
+import { getsHeadCount, savedTimeOf, timeLabelOf } from './vendorKinds';
 
 const HOMEISH = /^(backyard|back\s?yard|home|house|my place|host'?s home|our (place|home|backyard))$/i;
 const clean = (s) => String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
@@ -133,7 +134,7 @@ export function buildVendorDetailsMessage({ vendor, event, profile, link } = {})
   const cat = v.category;
   // Every vendor gets the host's guest count (owner ruling 11/15/2026); diet
   // counts stay with vendors who feed guests.
-  const count = briefGuestCount(e);
+  const count = getsHeadCount(v) ? briefGuestCount(e) : null;
   let guests = '';
   if (count && count > 0) {
     const diet = briefFeedsGuests(cat) ? dietPhrase(briefDietCounts(e)) : '';
@@ -141,6 +142,12 @@ export function buildVendorDetailsMessage({ vendor, event, profile, link } = {})
   }
   if (hosting) sentences.push(`${hosting}${guests ? ', ' + guests : ''}.`);
   else if (guests) sentences.push(`It’s ${guests}.`);
+
+  // Their time in the kind's own word, and when it ends (5.10). Only what she saved.
+  const theirs = clock12(savedTimeOf(v));
+  if (theirs) sentences.push(timeLabelOf(v) === 'Arrives' ? `You arrive at ${theirs}.` : `${timeLabelOf(v)}: ${theirs}.`);
+  const ends = clock12(e.endTime);
+  if (ends) sentences.push(`It ends at ${ends}.`);
 
   const word = categoryWord(cat);
   if (word) sentences.push(roleSentence(word));

@@ -24,23 +24,18 @@
 // followed on site — not host bookkeeping, so they stay.)
 import { rowOrder } from './dayAlerts';
 import { venueFor } from './venueFor';
+import { getsHeadCount } from './vendorKinds';
 import { guestCountFor } from './guestCountFor';
 import { DIET_TAGS, dietCountsFor, briefAllergyExtras, asAllergy, CELIAC_TAG, BRIEF_OTHER, BRIEF_HOST, BRIEF_ASK, BRIEF_NOTE } from './dietRows';
 import { hostNameFor } from './hostNameFor';
 
-// ── WHO NEEDS THE HEADCOUNT (board 2026-11-12, follow-up 1, finding 1) ──────
-// A caterer cannot size an order without a guest count, and the brief carried
-// none. Food & drink vendors (the "Food & Drink" group of App.js
-// CATEGORY_GROUPS — catering, bar, cake, grazing, coffee cart, food truck —
-// plus the free-text spellings hosts type) and rentals size to it; a DJ does
-// not. Kept as two zero-import regexes rather than importing vendorQuestions'
-// CATEGORY_MAP: that module pulls the playbooks into whatever imports it, and
-// the public brief chunk must stay small. vendorBrief.test.js checks these
-// against getVendorCategoryKey so the two cannot drift apart silently.
+// ── WHO FEEDS THE GUESTS (board 2026-11-12, finding 1) ──────────────────────
+// Diet counts go only to them. Who gets the COUNT is vendorKinds getsHeadCount.
+// A regex rather than vendorQuestions' CATEGORY_MAP, which pulls the playbooks
+// into the public brief chunk; vendorBrief.test.js checks the two agree.
 const FEEDS_GUESTS = /cater|food|\bbar\b|bartend|beverage|drink|cake|baker|bakery|dessert|pastry|grazing|coffee|espresso|specialty cart/i;
-const SIZES_TO_GUESTS = /rental|furniture|linen|\btents?\b|structure/i;
 export const briefFeedsGuests = (category) => FEEDS_GUESTS.test(String(category || ''));
-export const briefShowsHeadcount = (category) => briefFeedsGuests(category) || SIZES_TO_GUESTS.test(String(category || ''));
+export const briefShowsHeadcount = (category) => getsHeadCount(category);
 
 // The headcount a vendor may be told: a NUMBER, never a name. Only a count the
 // host gave (guestCountFor's outward gate) — a playbook typical the app filled
@@ -127,6 +122,7 @@ export function buildVendorBriefPayload(vendor, event, ros, profile) {
     // (vendor_brief.py), read on the page through formatVenueAddress.
     endDate:   e.endDate || '',
     startTime: String(e.startTimeSource || '') === 'derived' ? '' : (e.startTime || ''),
+    endTime: e.endTime || '',
     venue:     venueFor(e).name,
     ...Object.fromEntries(VENUE_PARTS.filter((k) => e[k] !== undefined && e[k] !== null && e[k] !== '' && typeof e[k] !== 'object').map((k) => [k, e[k]])),
     // planner contact + branding — intended for vendor use

@@ -101,8 +101,10 @@ import { signInSendDecision, signInErrorText } from '@app/lib/signInCheckGate';
 import { signUpData, MARKETING_OPT_IN_LABEL } from '@app/lib/marketingConsent';
 import { domainMove, moveNotice } from '@app/lib/domainMove';
 import { draftInvite, inviteVoicesFor, eventCulturalMeta, draftShoppingList, draftRsvpChase, draftHelperBrief, hasToastMaterial, draftToast, draftGuestUpdate, draftParkingInstructions, draftDietaryNote, draftDayBeforeDetails, draftLodgingNote, draftRidesNote, draftGettingHereNote, draftGuestBrief, timePhrase, decisionApproach, draftVenueInquiry, venueSearchUrl, vendorSearchUrl, draftTripDetails } from '@app/lib/doItForMe';
-import { vendorDraft } from '@app/lib/vendorMessages';
-import { vendorKind, cardShows, vendorSearchWord, midSentence, savedTimeOf, timeWordOf, rideFrom } from '@app/lib/vendorKinds';
+import { vendorDraft, momentFor, momentsFor, MOMENT_WORDS } from '@app/lib/vendorMessages';
+import { withVendorChange, vendorChange, toldPatch, confirmationStale, guestsMoved } from '@app/lib/vendorChange';
+import { readReply } from '@app/lib/vendorBriefConfirm';
+import { vendorKind, getsHeadCount, cardShows, vendorSearchWord, midSentence, savedTimeOf, timeWordOf, rideFrom } from '@app/lib/vendorKinds';
 import RidesCard from './RidesCard';
 // A PER-UNIT RATE IS NOT FORMATTED BY `fmt`. See src/lib/perUnitText.js: whole
 // dollars turned $0.20/lb of ice into "$0/lb" on 84 of the corpus's 440
@@ -449,7 +451,7 @@ import { contactOf, vendorPhone } from '@app/lib/contactOf';
 import { buildVendorDetailsMessage, vendorGreetingName, detailsSmsHref, detailsMailtoHref, draftSmsHref, detailsLinkSentence } from '@app/lib/vendorDetailsMessage';
 import { polishMessage } from '@app/lib/polishMessage';
 import { summarizeWhoIsConfirmed, whoIsConfirmedLines, whoIsConfirmedGroups } from '@app/lib/whoIsConfirmed';
-import { mintVendorBriefLinkResult, mintStatusClass, isVendorBriefApiConfigured, fetchVendorConfirmations } from '@app/lib/api/vendorBrief';
+import { mintVendorBriefLinkResult, mintStatusClass, isVendorBriefApiConfigured, fetchVendorConfirmations, revokeVendorBriefLink } from '@app/lib/api/vendorBrief';
 import { isSendGated } from '@app/lib/sendGated';
 import { mintHelperLinkResult, isHelperLinkApiConfigured, fetchHelperConfirmations, emailHelperJob, helperEmailWords } from '@app/lib/api/helperLink';
 import { helperMessageFor, helperReach, helperLinkPatch, helperLinkNotice, helperPageUrl, helperEmailOffered } from '@app/lib/helperJob';
@@ -2252,6 +2254,8 @@ export default function HostShellV2() {
             // Venue sheet kept offering "Find venues near…" under "Currently:
             // House of Blues Anaheim" — help for a question already answered.
             if (venueFor(event).isSet) return null;
+            // A trip has a place to stay, not a venue to hunt (5.12).
+            if (isTripEvent(event)) return sortVenueBtn();
             const searchUrl = venueSearchUrl(event);
             const inquiry = draftVenueInquiry(event, profile);
             if (!searchUrl && !inquiry) return sortVenueBtn();
@@ -5512,6 +5516,12 @@ export default function HostShellV2() {
     }, 60);
   };
 
+  // WRITE TO THEM (GAPS6): the moment is chosen from the record and she can change it. One ledger title; her edits are kept per moment.
+  const writeToVendor = (v, moment) => {
+    const m = moment || momentFor(event, v);
+    openDraft('Note to ' + (v.name || 'your vendor'), vendorDraft(event, v, profile, m), null, { vendorId: v.id, editTitle: 'Note to ' + v.id + ' · ' + m, moment: m });
+  };
+
   // THE "SET STATUS" PILL LANDS ON ITS PICKER (dead-ends audit F2, 12/14/2026). The ladder is always on the open card now, so the
   // pill opened nothing the host could see. It lands the Status tab, brings the ladder to the middle of the view and puts focus on
   // the current rung (the first when none is set), with the same pulse the "Next:" links give.
@@ -5532,12 +5542,12 @@ export default function HostShellV2() {
   };
 
   // `marked`: she said it went. Opening Mail or copying only says she started.
-  const logVendorContact = (id, source = 'host-logged', marked = false) => {
+  const logVendorContact = (id, source = 'host-logged', marked = false, extra = null) => {
     const v = (event.vendors || []).find(x => x && x.id === id);
     const name = (v && String(v.name || '').trim()) || 'them';
     const drafted = source === 'drafted';
     const record = recordContact({ source });
-    writeVendor(id, marked ? { ...record, markedSentAt: record.lastContactedAt } : record,
+    writeVendor(id, { ...(marked ? { ...record, markedSentAt: record.lastContactedAt } : record), ...extra },
       // Names the act in the host's own words, and says what it BUYS them —
       // otherwise "logged" reads as bookkeeping rather than as the thing that
       // makes silence visible later. The drafted wording promises nothing about
@@ -5582,7 +5592,8 @@ export default function HostShellV2() {
   // never reached what's spent and stayed owed, with "Mark deposit paid" still
   // offered beside it. Saying it now records it, the same fact the "Mark
   // deposit paid" chip writes; money reads the fact, never the word.
-  const statusPatch = (status) => (status === 'Deposit Paid' ? { status, depositPaid: true } : { status });
+  // Marking them locked in is her record that they confirmed: they hold today's facts (owner ruling on "Check with them").
+  const statusPatch = (status) => (status === 'Deposit Paid' ? { status, depositPaid: true } : status === 'Confirmed' ? { status, ...toldPatch() } : { status });
   const cycleVendorStatus = (v) => {
     const cur = (v.status === 'Booked' || v.status === 'Paid') ? 'Confirmed' : v.status;
     const next = VENDOR_STATUS_LADDER[(VENDOR_STATUS_LADDER.indexOf(cur) + 1) % VENDOR_STATUS_LADDER.length];
@@ -5796,7 +5807,8 @@ export default function HostShellV2() {
     // patch path, deduped, silent (no toast — the share UI already speaks).
     try {
       const cur = Array.isArray(event.briefSharedVendorIds) ? event.briefSharedVendorIds : [];
-      if (v.id && !cur.includes(v.id)) patchEvent({ briefSharedVendorIds: [...cur, v.id] });
+      const off = Array.isArray(event.briefOffVendorIds) ? event.briefOffVendorIds : [];   // a new link turns it back on
+      if (v.id && (!cur.includes(v.id) || off.includes(v.id))) patchEvent({ briefSharedVendorIds: cur.includes(v.id) ? cur : [...cur, v.id], briefOffVendorIds: off.filter((x) => x !== v.id) });
     } catch { /* ledger write is best-effort; the share itself already happened */ }
   };
   // Signed in with a send waiting: go back to that vendor and send it.
@@ -9098,6 +9110,7 @@ export default function HostShellV2() {
       // 'copy' (Invite text: the hand-offs, Copy lit). `editTitle` keys her
       // edits, so the invite's words are the same whichever door opened it.
       mode: (opts && opts.mode) || null,
+      moment: (opts && opts.moment) || null,   // a vendor note's kind of message (lib/vendorMessages)
       heading: (opts && opts.heading) || null,
       editTitle: (opts && opts.editTitle) || null,
       // No reply link (owner, 11/24/2026): nothing that carries the link can go
@@ -11473,6 +11486,8 @@ export default function HostShellV2() {
   const patchEvent = (obj, msg, opts) => {
     // A new day, time or place with the invites out keeps what guests were told (lib/lateChange).
     obj = withToldFacts(event, obj);
+    // And what each vendor already told now holds old (lib/vendorChange).
+    obj = withVendorChange(event, obj, undefined, vendorConfirmations);
     // The host's stored tick is never rewritten by what a surface read (withDerivedDone).
     if (obj && obj.timeline) obj = { ...obj, timeline: restoreTicks(obj.timeline) };
     // GENERIC UNDO (build-map #8): patchEvent is the ONE write path every edit
@@ -11771,9 +11786,10 @@ export default function HostShellV2() {
   // Latest confirmation per vendor id (server returns newest-first, so first wins).
   const confirmationByVendor = useMemo(() => {
     const m = {};
-    for (const c of vendorConfirmations) { const vid = String(c && c.vendor_id); if (vid && !m[vid]) m[vid] = c; }
+    const byId = new Map(((event && event.vendors) || []).map((v) => [String(v && v.id), v]));
+    for (const c of vendorConfirmations) { const vid = String(c && c.vendor_id); if (vid && !m[vid] && !confirmationStale(c, byId.get(vid))) m[vid] = c; }
     return m;
-  }, [vendorConfirmations]);
+  }, [vendorConfirmations, event]);
 
   // ── HELPER LINK (owner-approved 11/15/2026, FREE — never pass-gated) ──────
   // "Send Jordan their job": mint Jordan's link (lib/api/helperLink, the vendor
@@ -11898,7 +11914,7 @@ export default function HostShellV2() {
     const vConfirm = confirmationByVendor[String(v.id)] || null;
     // The fold says "nothing owed": money still due on a known price is owed (vendorMoney holds the sum).
     const owed = vendorBalance(v) > 0 && vendorOwes(v);
-    return !!good && !owed && !worry && !coiAct && !(vConfirm && vConfirm.state !== 'confirmed');
+    return !!good && !owed && !worry && !coiAct && !(vConfirm && vConfirm.state !== 'confirmed') && !guestsMoved(event, v, vConfirm);
   }, [event, confirmationByVendor]);
 
   // ── WHO CAN BE GIVEN A JOB (ownership ruling clause 4, 2026-08-21) ─────────
@@ -12715,6 +12731,12 @@ export default function HostShellV2() {
                   value={clock24(event.startTime)}
                   onChange={e => writeStartTime({ startTime: e.target.value }, 'Start time set — the day now runs on a real clock.')}
                   aria-label={startTimeFieldWords(event).aria} />
+                {/* WHEN IT ENDS (5.10): optional; vendors and pickups read it. Never inside the one question being asked (a.only). */}
+                {a.only !== 'time' && (<>
+                  <label className="of" htmlFor={'end-time-' + (a.only || 'all')}>When it ends</label>
+                  <input id={'end-time-' + (a.only || 'all')} className="field" type="time" style={{ width: 'auto' }}
+                    value={clock24(event.endTime)} onChange={(e) => patchEvent({ endTime: e.target.value }, 'End time saved.')} />
+                </>)}
                 {/* WHEN ONLY THE EVENT TYPE IS KNOWN the proposal is a guess about a fact only she knows (owner 12/24/2026, Q1): the lit key WAITS for her time, and "Start at 3:00 PM" is the quiet key.
                     Where the time is grounded (a real sunset, or her own word) the proposal is the lit key. */}
                 <div data-key-column={lit ? '' : undefined}>
@@ -17750,11 +17772,14 @@ export default function HostShellV2() {
                             <div className="tt-who-g" data-who-group="vendors">
                               <h3 className="tt-who-h"><span>Vendors</span><span data-who-count>{g.vendors.count} not confirmed</span></h3>
                               {cap('vendors', g.vendors.rows).map((r) => (
-                                <button key={r.id} type="button" className="tt-row" data-who-row onClick={() => setSheet({ kind: 'vendors', focus: r.id })}>
-                                  <span className="tt-row-t">{r.label}</span>
-                                  {r.note && <span className="tt-row-w">{r.note}</span>}
-                                  <Glyph name="chevron" size={12} className="chev" />
-                                </button>
+                                <Fragment key={r.id}>
+                                  <button type="button" className="tt-row" data-who-row onClick={() => setSheet({ kind: 'vendors', focus: r.id })}>
+                                    <span className="tt-row-t">{r.label}</span>
+                                    {r.note && <span className="tt-row-w">{r.note}</span>}
+                                    <Glyph name="chevron" size={12} className="chev" />
+                                  </button>
+                                  <ContactActions who={contactOf(event, { kind: 'vendor', id: r.id })} kinds={['call', 'text']} data-who-contact />
+                                </Fragment>
                               ))}
                               {moreRow('vendors', g.vendors.rows)}
                             </div>
@@ -18897,6 +18922,7 @@ export default function HostShellV2() {
               forecast: (dayWx && forecastLine(dayWx)) || null,
               proposal: (() => { try { return proposeStartTime(event, wx); } catch { return null; } })(),
               useTime: (hhmm) => writeStartTime({ startTime: hhmm }, 'Start time set — the day now runs on a real clock.'),
+              setEnd: (hhmm) => patchEvent({ endTime: hhmm }, 'End time saved.'),
               confirmTime: () => writeStartTime({ confirm: true }, 'Start time confirmed — your invite and the details you send vendors can name it now.'),
               usePoll: (id) => { const p = dateOptionPatch(event, id); const r = datePollTally(event).rows.find(x => x.id === id); if (p) patchEvent(p, 'Dates set: ' + (r ? r.label : 'from the poll') + ' — every countdown counts back from them now.'); },
               calendar: over({ kind: 'calendar' }),
@@ -24387,6 +24413,7 @@ export default function HostShellV2() {
                             <button className="mini" data-sweep-read onClick={() => openDraft('Reconfirm — ' + v.name, d, null, { vendorId: v.id })}>Read it first</button>
                           </div>
                         )}
+                        <ContactActions who={contactOf(event, { kind: 'vendor', id: v.id })} kinds={['call', 'text']} data-sweep-contact />
                         {st !== 'answered' && (
                           <div className="actions-row" style={{ marginTop: 6 }}>
                             <button className="mini" onClick={() => writeVendor(v.id, { reconfirmed72: true }, v.name + ' is confirmed — ' + (total - reconfirmedN - 1) + ' to go.')}>They answered — all set</button>
@@ -25183,7 +25210,9 @@ export default function HostShellV2() {
                   // The clipboard proves a draft exists, not that it left the
                   // room. Every other channel here opens a composer or is the
                   // host attesting they sent it themselves — those are handoffs.
-                  logVendorContact(sheet.vendorId, channel === 'copy' ? 'drafted' : 'host-logged', channel === 'other');
+                  // Told of the change: the next one compares with today's facts.
+                  logVendorContact(sheet.vendorId, channel === 'copy' ? 'drafted' : 'host-logged', channel === 'other',
+                    sheet.moment === 'changed' && channel === 'other' ? toldPatch() : null);
                   return;
                 }
                 // SENT, MARKED, AND STILL ASKED FOR (owner, live, 11/18/2026): the
@@ -25331,7 +25360,7 @@ export default function HostShellV2() {
                 } catch (e) { ok = false; err = (e && e.message) || 'request failed'; gated = isSendGated(e); }
                 noteEmail(emailTarget.to, ok ? 'accepted' : 'failed', ok ? {} : { error: err }, {},
                   ok ? null : gated ? err : 'The email didn’t go out — nothing was sent. Your other ways still work.');
-                if (ok) { logVendorContact(sheet.vendorId, 'host-logged', true); }
+                if (ok) { logVendorContact(sheet.vendorId, 'host-logged', true, sheet.moment === 'changed' ? toldPatch() : null); }
                 setSendingEmail(false);
               };
               // ── THE INVITE TO THE WHOLE LIST (owner, 11/19/2026) ───────────
@@ -25549,6 +25578,16 @@ export default function HostShellV2() {
                   {draftBody != null && <div className="of" style={{ marginTop: 6, color: 'var(--steel-soft)' }}>Your words — showing your edits</div>}
                   </div>
                 </div>
+                {sheet.vendorId && sheet.moment && (() => {
+                  const v = (event.vendors || []).find(x => x && x.id === sheet.vendorId);
+                  const offered = v ? momentsFor(event, v, profile) : [];
+                  return offered.length > 1 ? (
+                    <label className="vd-field"><span className="of vd-label">What this is about</span>
+                      <select className="field vd-input" data-vendor-moment aria-label="What this is about" value={sheet.moment} onChange={(e) => writeToVendor(v, e.target.value)}>
+                        {offered.map((m) => <option key={m} value={m}>{MOMENT_WORDS[m]}</option>)}
+                      </select></label>
+                  ) : null;
+                })()}
                 <textarea className="draft-body draft-edit" value={shownDraft()} aria-label="Edit the draft"
                   onChange={e => { setDraftBody(e.target.value); draftEditsRef.current[draftEditKey(sheet.editTitle || sheet.title)] = e.target.value; }}
                   rows={Math.min(14, shownDraft().split('\n').length + 2)} />
@@ -25664,7 +25703,8 @@ export default function HostShellV2() {
                   <button className={mode === 'copy' && !noLink ? 'cta' : 'mini'} disabled={noLink} onClick={() => { copyDraft(shownDraft()); recordSend('copy'); }}>Copy it</button>
                   {/* "I sent it earlier from my phone" — a RECORD, not an act
                       (UX_07:46): the label says Mark, the state says attested. */}
-                  {!sendChip && (
+                  {/* A change they have not been told of keeps it up after Mail opens: only her word clears it (F5). */}
+                  {(!sendChip || (sheet.moment === 'changed' && vendorChange(event, (event.vendors || []).find(x => x && x.id === sheet.vendorId)))) && (
                     <button className="mini" disabled={noLink} onClick={() => recordSend('other')}>Mark it sent — I sent it myself</button>
                   )}
                 </div>
@@ -29217,7 +29257,7 @@ export default function HostShellV2() {
                     const all = (event.vendors || []).filter(v => {
                       if (!v) return false;
                       if (q && !((String(v.name || '') + ' ' + String(v.category || '')).toLowerCase().includes(q))) return false;
-                      if (vendorLens === 'open') return !vendorSettled(v);
+                      if (vendorLens === 'open') return v.id === sheet.focus || !vendorSettled(v);
                       if (vendorLens === 'settled') return vendorSettled(v);
                       if (vendorLens === 'informal') return !!v.isInformal;
                       return true;
@@ -29240,13 +29280,13 @@ export default function HostShellV2() {
                     <Panel on={panels}>
                     {gi === 1 && group.length > 0 && (
                       <button className="fold-btn" style={{ color: 'var(--ok)' }}
-                        onClick={(e) => { e.stopPropagation(); setSettledVendorsOpen(o => !o); }}>
+                        onClick={(e) => { e.stopPropagation(); const open = settledVendorsOpen || group.some(v => v.id === sheet.focus); setSettledVendorsOpen(!open); if (open) setSheet(s => ({ ...s, focus: null })); }}>
                         {group.length} settled — nothing owed, nothing outstanding
-                        <span className="chev" aria-hidden="true">{settledVendorsOpen ? '▾' : '›'}</span>
+                        <span className="chev" aria-hidden="true">{settledVendorsOpen || group.some(v => v.id === sheet.focus) ? '▾' : '›'}</span>
                       </button>
                     )}
                     </Panel>
-                    {(gi === 1 && !settledVendorsOpen ? [] : group).map(v => {
+                    {(gi === 1 && !settledVendorsOpen && !group.some(v => v.id === sheet.focus) ? [] : group).map(v => {
                     let acct = null;
                     try { acct = quickAccountabilityForVendor(v, event); } catch { acct = null; }
                     const worry = acct && acct.tier && acct.tier !== 'on_track' && (acct.reasons || []).length ? acct.reasons[0] : null;
@@ -29371,6 +29411,8 @@ export default function HostShellV2() {
                           let chip = null;
                           if (vConfirm && vConfirm.state !== 'confirmed') {
                             chip = { text: 'They flagged something', tone: 'warn' };
+                          } else if (guestsMoved(event, v, vConfirm)) {
+                            chip = { text: 'Check with them', tone: 'warn' };
                           } else if (cs2 && cs2.silent) {
                             chip = { text: `Silent ${cs2.daysSince} days`, tone: 'warn' };
                           } else if (worry) {
@@ -29626,13 +29668,25 @@ export default function HostShellV2() {
                           {vConfirm && (
                             <div className="brow" style={{ marginBottom: 'var(--sp-3)' }}>
                               <div className="f-name" style={{ marginBottom: 3 }}>
-                                {vConfirm.state === 'confirmed' ? 'They confirmed the details' : 'They flagged something'}
+                                {({ confirm: 'They confirmed the details', cant: 'They can’t make it', question: 'They asked a question', off: 'They flagged something' })[readReply(vConfirm).kind]}
                                 <span className="tag plan" style={vConfirm.state === 'confirmed' ? { color: 'var(--ok)', background: 'var(--ok-tint)' } : { color: 'var(--warn)', background: 'var(--warn-tint)' }}>{vConfirm.state === 'confirmed' ? 'confirmed' : 'issue'}</span>
                               </div>
                               {(vConfirm.on_site_name || vConfirm.on_site_phone) && (
                                 <p className="grounding" style={{ margin: '0 0 2px' }}>On-site: {[vConfirm.on_site_name, formatPhoneUS(vConfirm.on_site_phone)].filter(Boolean).join(' · ')}</p>
                               )}
-                              {vConfirm.note && <p className="grounding" style={{ margin: '0 0 2px' }}>“{vConfirm.note}”</p>}
+                              {readReply(vConfirm).note && <p className="grounding" style={{ margin: '0 0 var(--sp-1)' }}>“{readReply(vConfirm).note}”</p>}
+                              {(() => {
+                                const r = readReply(vConfirm);
+                                const word = vendorSearchWord(v);
+                                const found = vendorSearchUrl(v.category, (() => { try { return eventGeoQuery(event, profile); } catch { return ''; } })());
+                                return (
+                                  <div className="actions-row" data-vreply-actions style={{ flexWrap: 'wrap' }}>
+                                    {r.arrival && clock24(v.arrivalTime) !== clock24(r.arrival) && <button type="button" className="mini" data-vuse-time onClick={() => writeVendor(v.id, { arrivalTime: r.arrival }, 'Time saved.')}>Use {clock12(r.arrival)} as their time</button>}
+                                    {r.kind === 'cant' && word && found && <a className="mini" data-vother target="_blank" rel="noopener noreferrer" href={found}>Find another {midSentence(word)} · opens maps</a>}
+                                    {r.kind === 'cant' && v.backup && <span className="grounding" style={{ margin: 0 }}>Your backup: {v.backup}</span>}
+                                  </div>
+                                );
+                              })()}
                               <p className="grounding" style={{ margin: 0, color: 'var(--faint)' }}>Answered {(() => { try { return new Date(vConfirm.updated_at || vConfirm.submitted_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); } catch { return 'recently'; } })()} — from the details link you sent.</p>
                             </div>
                           )}
@@ -29730,6 +29784,10 @@ export default function HostShellV2() {
                             <div className="shelf-label vd-group-label"><span>Money</span>{axesBy.financial ? <span className={'vd-group-state' + (axisWarn('financial') ? ' warn' : '')}>{axesBy.financial.note}</span> : null}</div>
                           {/* WHAT HAS GONE OUT, AT A GLANCE (owner 12/10, HR workflow, HR7; depth look only). Both figures are the vendor's own
                               (vendorPaid / vendorBalance read depositAmt, depositPaid, balancePaid, cost); nothing is estimated. */}
+                          {show('cost') && [['priceUntil', 'Price good until', 'date'], ['included', 'What’s included', 'text'], ['cancelTerms', 'Their cancel terms', 'text']].map(([key, label, type]) => (
+                            <label key={key} className="vd-field" htmlFor={'v-' + key + '-' + v.id}><span className="of vd-label">{label}</span>
+                              <input id={'v-' + key + '-' + v.id} data-vanswer={key} className="field vd-input" type={type} value={v[key] || ''} onChange={e => writeVendor(v.id, { [key]: e.target.value }, null)} /></label>
+                          ))}
                           {neuMode && Number(v.cost) > 0 && (() => {
                             const cost = Number(v.cost), paid = vendorPaid(v), bal = vendorBalance(v);
                             const money = (n) => '$' + n.toLocaleString('en-US', { maximumFractionDigits: 2 });
@@ -30165,7 +30223,7 @@ export default function HostShellV2() {
                                     pills above. */}
                                 <button className="vd-link" onClick={() => writeVendor(v.id, { promiseEvidence: { ...(v.promiseEvidence || {}), [p.promiseKey]: 'attached' } },
                                   p.promiseText + ' — marked done.')}>
-                                  {p.evidenceRequired ? 'Mark proof on file' : 'Mark done'}
+                                  {p.evidenceRequired ? 'I have this on file' : 'Mark done'}
                                 </button>
                               </div>
                             )), more > 0 ? (
@@ -30199,7 +30257,7 @@ export default function HostShellV2() {
                             </button>
                             <p className="grounding" style={{ margin: 'var(--sp-2) 0 0', textAlign: 'center' }}>
                               You read it first, then send it from your phone.{' '}
-                              <button className="mini" onClick={() => openDraft('Note to ' + (v.name || 'your vendor'), vendorDraft(event, v, profile), null, { vendorId: v.id })}>Draft a note instead</button>
+                              <button className="mini" data-vwrite onClick={() => writeToVendor(v)}>Draft a note instead</button>
                             </p>
                           </div>}
                           {briefSignIn === v.id && (
@@ -30273,7 +30331,7 @@ export default function HostShellV2() {
                                               .then(() => logVendorContact(v.id, 'drafted'))
                                               .catch(() => toast('Couldn’t copy on this browser — long-press the message to select it.'));
                                           }}>Copy message</button>
-                                          <button className="mini" onClick={() => logVendorContact(v.id, 'host-logged', true)}>Mark it sent</button>
+                                          <button className="mini" onClick={() => logVendorContact(v.id, 'host-logged', true, toldPatch())}>Mark it sent</button>
                                         </div>
                                         {!sms && !mail && (
                                           <p className="vc-detail" style={{ margin: 'var(--sp-1) 0 0' }}>Add {who === 'them' ? 'their' : who + '’s'} phone or email on this card to send it in one tap.</p>
@@ -30303,7 +30361,15 @@ export default function HostShellV2() {
                                   <label className="vd-field" htmlFor={'v-dayof-phone-' + v.id}><span className="of vd-label">Their phone</span>
                                     <ContactInput kind="phone" label="Day-of contact phone vendors see" id={'v-dayof-phone-' + v.id} className="field vd-input" placeholder="their phone"
                                       value={event.briefContactPhone} onWrite={(x) => patchEvent({ briefContactPhone: x })} problemClassName="grounding warn-note" /></label>
-                                  <p className="vc-detail" style={{ margin: 'var(--sp-2) 0 0' }}>{(v.name || 'They')} will see only their arrival time, your address, their part of the day, who to call, and — if they bring food, drink or rentals — your guest count. Nothing about budget, payments, guests’ names, or other vendors.</p>
+                                  <p className="vc-detail" style={{ margin: 'var(--sp-2) 0 0' }}>{(v.name || 'They')} will see only their arrival time, your address, their part of the day, who to call{getsHeadCount(v) ? ', and your guest count if you’ve given one' : ''}. Nothing about budget, payments, guests’ names, or other vendors.</p>
+                                  {/* HER OFF SWITCH (6.V6): the server answers a turned-off link with "not live". */}
+                                  {isVendorBriefApiConfigured() && (event.briefSharedVendorIds || []).includes(v.id) && !(event.briefOffVendorIds || []).includes(v.id) && (
+                                    <button type="button" className="mini" data-vlink-off onClick={async () => {
+                                      if (!(await revokeVendorBriefLink(event.id, v.id))) { toast('Couldn’t turn the link off. Try again.'); return; }
+                                      setVendorBrief(null);
+                                      patchEvent({ briefOffVendorIds: [...(event.briefOffVendorIds || []), v.id] }, 'Their link is off. It no longer opens.', { noUndo: true });
+                                    }}>Turn their link off</button>
+                                  )}
                                 </>
                               )}
                             </div>

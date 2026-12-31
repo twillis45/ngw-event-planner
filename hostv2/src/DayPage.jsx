@@ -20,7 +20,7 @@ import { calendarItems, leadWords, stepItemId } from '@app/lib/planCalendar';
 import { stepOfAction } from '@app/lib/actionReason';
 import { localISO, getToday } from '@app/lib/dates';
 import { Glyph } from './glyphs';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, Fragment } from 'react';
 import ContactLink, { contactHref } from './ContactLink.jsx';
 import ContactActions from './ContactActions.jsx';
 import { vendorMessage } from '@app/lib/vendorMessages';
@@ -85,6 +85,13 @@ export default function DayPage(props) {
   // The dial turns on the live day too (owner screenshot 12/9 9:50 PM: "Dial is not moving"): turn it to look at any
   // moment; Done always acts on the moment that is on, and "Back to now" (or the next moment coming on) returns it.
   const [liveIdx, setLiveIdx] = useState(null);
+  // A moment's vendor, and Call and Text for them, in both looks (G6-C5).
+  const vendorOfCue = (r) => (r && (event.vendors || []).find(x => x && (x.id === r.vendorId || (r.vendorName && x.name === r.vendorName)))) || null;
+  const cueKeys = (r) => {
+    const v = vendorOfCue(r);
+    const who = v && contactOf(event, { kind: 'vendor', id: v.id });
+    return who && who.phone ? <ContactActions who={who} kinds={['call', 'text']} data-cue-contact role="group" aria-label={v.name || v.category} /> : null;
+  };
   const nowId = nowCue ? nowCue.id : null;
   useEffect(() => { setLiveIdx(null); }, [nowId]);
   // STAND IT UP (canvas BG1/BG2) and the Return key (canvas TD5-D "marks it done"): on a big screen only. The board is the
@@ -572,14 +579,18 @@ export default function DayPage(props) {
           nowMin={nowMin} minsOf={cueMins} startMin={parseStartMinutes(event.startTime)} live fmt12h={fmt12h} still={stageWide} />
         {/* on a phone on its side the dial is too small for the name, so it stands beside it; everywhere else the face says it (neu-vp-day.css) */}
         <p className="neu-live-name" data-neu-live-name>{momentName(ros.filter(Boolean)[shown])}</p>
+        {cueKeys(ros.filter(Boolean)[shown])}
         {shown !== nowIdx && <button type="button" className="neu-key neu-live-back" data-neu-live-back onClick={() => setLiveIdx(null)}>Back to now</button>}
         <button type="button" className="cta neu-live-done" data-neu-live-done onClick={markNowDone}>{cueDoneLabel({ solemn, last: openCues.length === 1 })}</button>
         {cuesAfterNow.slice(0, 2).map((c, i) => (
-          <div className="neu-live-row" key={c.id || i} data-neu-live-next>
+          <Fragment key={c.id || i}>
+          <div className="neu-live-row" data-neu-live-next>
             <span className="neu-live-at">{c.time ? fmt12h(c.time) : ''}</span>
             <span className="neu-live-what">{c.segment}{(() => { const sub = rowSub(c); return sub ? <small className={'neu-live-sub' + (sub.late ? ' is-late' : '')}>{sub.t}</small> : null; })()}</span>
             {c.owner && !/^(you|host|me)$/i.test(String(c.owner).trim()) && <i className="neu-live-av" aria-label={String(c.owner)}>{ini(c.owner)}</i>}
           </div>
+          {cueKeys(c)}
+          </Fragment>
         ))}
         <button type="button" className="neu-key neu-live-more" aria-expanded={neuMore || neuSheet} aria-haspopup={neuMore ? undefined : 'dialog'} data-neu-live-more onClick={() => (neuMore ? setNeuMore(false) : setNeuSheet(true))}>
           {neuMore ? 'Less' : 'More for today'}
@@ -917,6 +928,7 @@ export default function DayPage(props) {
                       <p className="meta" style={{ display: 'flex', gap: 'var(--sp-2)', alignItems: 'center', flexWrap: 'wrap' }}>
                         {[savedTimeOf(v) ? timeWordOf(v) + ' ' + fmt12h(savedTimeOf(v)) : null, who && who !== v.name ? 'on-site: ' + who : null].filter(Boolean).join(' · ')}
                         <ContactLink kind="call" value={phone} name={who !== v.name ? who : undefined} />
+                        <ContactLink kind="text" value={phone} />
                       </p>
                     );
                   })()}
@@ -951,22 +963,27 @@ export default function DayPage(props) {
                   {cuesAfterNow.map((r, i) => {
                     const m = cueMins(r.time, r);
                     const behind = m !== null && m < nowMin;
+                    const cueVendor = vendorOfCue(r);
+                    const keys = cueKeys(r);
                     return (
                       // Tappable: a behind-schedule host records finished-late work
                       // right on the row (same single-truth rosDone write) — the
                       // NOW card alone can't reach a cue whose time already passed.
-                      <button className={'then-row' + (behind ? ' is-behind' : i === 0 ? ' is-next' : '')} key={r.id || i}
-                        style={{ width: '100%', textAlign: 'left', background: 'none', border: 'none', borderBottom: '1px solid var(--carbon-line)', color: 'inherit', font: 'inherit', cursor: 'pointer' }}
+                      <Fragment key={r.id || i}>
+                      <button className={'then-row' + (behind ? ' is-behind' : i === 0 ? ' is-next' : '')}
+                        style={{ width: '100%', textAlign: 'left', background: 'none', border: 'none', borderBottom: keys ? 'none' : '1px solid var(--carbon-line)', color: 'inherit', font: 'inherit', cursor: 'pointer' }}
                         onClick={() => { if (r.id) patchEvent({ rosDone: { ...(event.rosDone || {}), [r.id]: true } }, 'Recorded: ' + String(r.segment || '').slice(0, 44) + '…'); }}>
                         <span className="dot" data-then-coming aria-hidden="true" />
                         <span className="d" style={behind ? { color: 'var(--warn)', fontWeight: 800 } : i === 0 ? { color: 'var(--steel-soft)', fontWeight: 800 } : undefined}>
                           {behind ? 'Behind · ' + fmt12h(r.time || '') : i === 0 ? 'Next · ' + fmt12h(r.time || '') : [STATUS.open.word, fmt12h(r.time)].filter(Boolean).join(' · ')}
                         </span>
                         <span>{r.segment}{r.vendorName ? ' — ' + r.vendorName : ''}{(() => {
-                          const v = (event.vendors || []).find(x => x && (x.id === r.vendorId || (r.vendorName && x.name === r.vendorName)));
+                          const v = cueVendor;
                           return savedTimeOf(v) ? <span style={{ color: 'var(--carbon-muted)' }}> · {timeWordOf(v)} {fmt12h(savedTimeOf(v))}</span> : null;
                         })()}</span>
                       </button>
+                      {keys && <div style={{ borderBottom: '1px solid var(--carbon-line)', paddingBottom: 'var(--sp-2)' }}>{keys}</div>}
+                      </Fragment>
                     );
                   })}
 

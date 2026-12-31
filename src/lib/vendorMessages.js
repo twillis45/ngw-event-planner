@@ -3,7 +3,7 @@
 // out, never a bracket; nothing says sent, confirmed, booked or all set; "I paid" only when she marked it paid; a
 // first message from a home gives the town only. She reads it, changes any word and sends it from her own apps.
 // The frozen old shell keeps doItForMe's drafts; hostv2 reads these.
-import { vendorKind, VENDOR_KINDS } from './vendorKinds';
+import { vendorKind, VENDOR_KINDS, timeLabelOf } from './vendorKinds';
 import { isVendorBooked } from './bookedVendor';
 import { fmtLongDate, outwardHeadCount, draftVendorOutreach, draftVendorReconfirm, eventWord, planningLine, thanksLine } from './doItForMe';
 import { isSolemnEvent } from './solemn';
@@ -15,9 +15,17 @@ import { hostNameFor } from './hostNameFor';
 import { vendorBalance, vendorPaid } from './vendorMoney';
 import { vendorGreetingName } from './vendorDetailsMessage';
 import { vendorDisplayName } from './vendorDisplayName';
-import { daysUntil } from './dates';
+import { daysUntil, isPastEvent, spanEnd } from './dates';
+import { vendorChange, factsFor, changedFacts } from './vendorChange';
 
 const str = (x) => String(x == null ? '' : x).trim();
+
+/** The picker's names (GAPS6 part 5 headings). */
+export const MOMENT_WORDS = {
+  ask: 'Ask the price and date', noAnswer: 'No answer yet', askPrice: 'Ask about their price', yes: 'Say yes', no: 'Say no thank you',
+  paid: 'I paid the deposit', time: 'Ask for the time', changed: 'Something changed', balance: 'Ask about the balance', where: 'Where are you?',
+  problem: 'Something isn’t right', cancel: 'Cancel them', noShow: 'They didn’t come', weekBefore: 'The week before', thanks: 'Thank you',
+};
 
 export const MOMENTS = ['ask', 'noAnswer', 'askPrice', 'yes', 'no', 'paid', 'time', 'changed', 'balance', 'where', 'problem', 'cancel', 'noShow', 'weekBefore', 'thanks'];
 
@@ -94,9 +102,10 @@ export function vendorQuestionsFor(kind, moment) {
 /** The moment to open on, from facts on the record only. */
 export function momentFor(event, vendor) {
   const v = vendor || {};
-  const date = event && event.date;
+  const past = isPastEvent(spanEnd(event || {})); // once the LAST day has gone (every message draft's rule)
+  if (vendorChange(event, v) && !past) return 'changed';
   if (isVendorBooked(v)) {
-    if (date && daysUntil(date) < 0) return 'thanks';
+    if (past) return 'thanks';
     if (!str(v.arrivalTime) && vendorKind(v).time && vendorKind(v).time.question) return 'time';
     return 'weekBefore';
   }
@@ -119,17 +128,40 @@ function facts(event, profile) {
     bye: solemn ? thanksLine(e) : 'Thank you!',
     date: fmtLongDate(e.date),
     start: e.startTimeSource === 'derived' ? '' : clock12(e.startTime) || '',
+    end: clock12(e.endTime) || '',
     count: outwardHeadCount(e) || 0,
     home: vf.isHome, venue: vf.isHome ? '' : str(vf.name), city: str(vf.city), address: vf.address ? str(vf.fullAddress) : '',
     host: str(hostNameFor(e, profile)),
   };
 }
 
+// When each moment can be true. The words themselves refuse the rest (a missing price, deposit or change).
+const BEFORE_YES = ['ask', 'noAnswer', 'askPrice', 'yes', 'no'];
+function fits(moment, event, vendor) {
+  const until = event && event.date ? daysUntil(event.date) : null;
+  const booked = isVendorBooked(vendor);
+  const past = isPastEvent(spanEnd(event || {}));
+  if (BEFORE_YES.includes(moment)) return !booked && !past && (moment !== 'noAnswer' || !!vendor.markedSentAt);
+  if (moment === 'thanks') return booked && past;
+  if (moment === 'where') return booked && until === 0;
+  if (moment === 'noShow') return booked && until !== null && until <= 0;
+  if (moment === 'cancel' || moment === 'weekBefore' || moment === 'time') return booked && !past;
+  if (moment === 'problem') return booked;
+  return true;
+}
+
+/** The moments the picker offers for this vendor, in order. */
+export function momentsFor(event, vendor, profile) {
+  const v = vendor || {};
+  if (NO_HIRING.has(vendorKind(v).key)) return [];   // rides, an order, a shop and paper keep their one note
+  return MOMENTS.filter((m) => fits(m, event, v) && !!vendorDraft(event, v, profile, m));
+}
+
 /** { subject, body, notice } for one kind and moment, or null when there is nothing true to say. */
 export function vendorMessage({ kind: given, moment, event, vendor, profile, questions, was } = {}) {
   const v = vendor || {};
   const kind = given || vendorKind(v).key;
-  if (NO_HIRING.has(kind)) return null;
+  if (NO_HIRING.has(kind) && moment !== 'changed') return null;
   const at = momentFor(event, v);
   const m = moment || at;
   const w = wordsFor(kind);
@@ -148,6 +180,8 @@ export function vendorMessage({ kind: given, moment, event, vendor, profile, que
   const bullets = (list) => list.map((q) => '• ' + q);
   const sign = f.host ? ['', 'Thank you,', f.host] : ['', f.bye];
   const note = (subject, lines, tail = sign) => ({ subject, body: [hi, '', ...lines.filter((x) => x !== null), ...tail].join('\n'), notice: f.count ? guestCountNotice(event) : null });
+  // Beside the words, never in them: what she paid and their terms (6.4), or who else she has (6.3).
+  const beside = (msg, lines) => ({ ...msg, notice: lines.filter(Boolean).join(' ') });
   const ask = questions || (vendorQuestionsFor(kind, m) || {}).ask || [];
   const forNumber = (q) => (f.count ? q : q.replace(' for our number', ''));
 
@@ -187,13 +221,13 @@ export function vendorMessage({ kind: given, moment, event, vendor, profile, que
   }
   if (m === 'changed') {
     // `was`: what they were last told. Nothing stored differs, nothing to write.
+    // The same facts that stamped the change (lib/vendorChange), so every stamp has its line.
     const old = was || {};
-    const lines = [
-      old.guests && f.count && old.guests !== f.count ? `• People: it was about ${old.guests}, now about ${f.count}` : null,
-      old.start && f.start && clock12(old.start) !== f.start ? `• Start: it was ${clock12(old.start)}, now ${f.start}` : null,
-      old.date && f.date && fmtLongDate(old.date) !== f.date ? `• Date: it was ${fmtLongDate(old.date)}, now ${f.date}` : null,
-      old.venue && f.venue && old.venue !== f.venue ? `• Place: it was ${old.venue}, now ${f.venue}` : null,
-    ].filter(Boolean);
+    const now = factsFor(event, v);
+    const say = { date: fmtLongDate, start: clock12, end: clock12, arrival: clock12, guests: (n) => `about ${n}`, venue: (x) => x };
+    const name = { date: 'Date', start: 'Start', end: 'End', arrival: timeLabelOf(v), guests: 'People', venue: 'Place' };
+    const order = ['guests', 'start', 'end', 'date', 'venue', 'arrival'];
+    const lines = changedFacts(old, now).sort((a, b) => order.indexOf(a) - order.indexOf(b)).map((k) => `• ${name[k]}: it was ${say[k](old[k]) || old[k]}, now ${say[k](now[k]) || now[k]}`);
     if (!lines.length) return null;
     return note('Something changed', [`Something changed for ${f.what}:`, ...lines, '', 'Can you still do it? Does the price change?', 'Please write back so I know you have the new details.']);
   }
@@ -205,12 +239,14 @@ export function vendorMessage({ kind: given, moment, event, vendor, profile, que
     return note('Something isn’t right', [w.thing ? `Something isn’t right with ${w.thing} for ${about}.` : `Something isn’t right for ${about}.`, 'What can you do about it, and by when?']);
   }
   if (m === 'cancel') {
-    return note(f.date ? `Canceling ${f.date}` : 'Canceling', [`I need to cancel our booking for ${about}.${paid ? ` I paid you ${formatMoney(paid, { estimate: true })}.` : ''}`,
-      paid ? 'Could you tell me what I still owe, what comes back to me, and when?' : 'Could you tell me what I owe, if anything?', 'Please write back so I know you have this.']);
+    return beside(note(f.date ? `Canceling ${f.date}` : 'Canceling', [`I need to cancel our booking for ${about}.${paid ? ` I paid you ${formatMoney(paid, { estimate: true })}.` : ''}`,
+      paid ? 'Could you tell me what I still owe, what comes back to me, and when?' : 'Could you tell me what I owe, if anything?', 'Please write back so I know you have this.']),
+    ['Read what you signed first. It may say how to cancel and what you owe.', paid ? `You have paid ${formatMoney(paid, { estimate: true })}.` : '', str(v.cancelTerms) ? `Their cancel terms: ${str(v.cancelTerms)}` : '']);
   }
   if (m === 'noShow') {
     const due = arrival ? `You were due at ${arrival}${on} for ${f.what}` : `You were due${on} for ${f.what}`;
-    return note(f.date ? `${f.date}: nobody came` : 'Nobody came', [`${due}, and nobody came.`, paid ? `I paid you ${formatMoney(paid, { estimate: true })}. Please tell me when it will be returned.` : null, 'Please call me or write back by tomorrow.'], f.host ? ['', f.host] : []);
+    const said = note(f.date ? `${f.date}: nobody came` : 'Nobody came', [`${due}, and nobody came.`, paid ? `I paid you ${formatMoney(paid, { estimate: true })}. Please tell me when it will be returned.` : null, 'Please call me or write back by tomorrow.'], f.host ? ['', f.host] : []);
+    return str(v.backup) ? beside(said, [`Your backup: ${str(v.backup)}`]) : said;
   }
   if (m === 'weekBefore') {
     const label = row.time && row.time.label;
@@ -218,6 +254,7 @@ export function vendorMessage({ kind: given, moment, event, vendor, profile, que
     const have = [
       arrival ? `• ${!label || label === 'Arrives' ? 'You arrive' : label}: ${arrival}` : null,
       f.start ? `• Starts: ${f.start}` : null,
+      f.end ? `• Ends: ${f.end}` : null,
       f.count ? `• People: about ${f.count}` : null,
       place ? `• Where: ${place}` : null,
     ].filter(Boolean);
@@ -231,6 +268,8 @@ export function vendorMessage({ kind: given, moment, event, vendor, profile, que
 // The shell's one door. A kind that gets no hiring messages (rides, an order, a shop, paper) keeps its own note.
 const OWN = { time: draftVendorReconfirm, weekBefore: draftVendorReconfirm };
 export function vendorDraft(event, vendor, profile, moment) {
-  if (!NO_HIRING.has(vendorKind(vendor || {}).key)) return vendorMessage({ event, vendor, profile, moment });
+  const was = vendorChange(event, vendor);
+  // A change is said to every kind, orders and rides too.
+  if (!NO_HIRING.has(vendorKind(vendor || {}).key) || (moment === 'changed' && was)) return vendorMessage({ event, vendor, profile, moment, was });
   return moment === 'balance' ? null : (OWN[moment] || draftVendorOutreach)(event, vendor, profile);   // no balance note for these
 }
