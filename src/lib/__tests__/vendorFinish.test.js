@@ -228,6 +228,6 @@ describe('owner ruling: when a vendor confirms again, "Check with them" clears',
 test('a copied event starts with nothing held or changed on its vendors', () => {
   const e = planned();
   const next = apply(e, { guestCount: 70, date: ymd(47) });
-  const copy = require('../duplicateEvent').duplicateEvent(next);
+  const copy = require('../duplicateEvent').duplicateEvent(next, { id: 'copy-1' });
   ['toldWas', 'changedAt', 'changedBefore', 'guestsChangedAt'].forEach((k) => expect(copy.vendors[0][k]).toBeUndefined());
 });
