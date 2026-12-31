@@ -19,7 +19,7 @@ if "asyncpg" not in sys.modules:
     _stub.Pool = object
     sys.modules["asyncpg"] = _stub
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.testclient import TestClient
 import pytest
 
@@ -501,3 +501,19 @@ def test_end_time_reaches_the_vendor_page():
 
 def test_a_cleared_change_is_not_stale():
     assert vb_mod._answer_is_stale({"changedAt": None}, _dt.datetime(2026, 12, 1, tzinfo=_dt.timezone.utc)) is False
+
+
+def test_a_stranger_cannot_turn_a_link_off(monkeypatch):
+    conn = _Conn(event_row={"id": "e1", "data": {}})
+    ran = []
+
+    async def execute(q, *a):
+        ran.append((q, a))
+    conn.execute = execute
+    c = _client(monkeypatch, conn)
+
+    async def refuse(*a, **k):
+        raise HTTPException(status_code=403, detail="not yours")
+    monkeypatch.setattr(vb_mod, "_assert_event_studio_read", refuse)
+    assert c.delete("/api/events/e1/vendor-brief-links/v1").status_code == 403
+    assert ran == []

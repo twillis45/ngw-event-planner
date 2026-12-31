@@ -173,3 +173,20 @@ test('a link to a paid, settled vendor opens the fold and shows their card', asy
   await expect(card).toBeVisible();
   await expect(page.locator('.fold-btn', { hasText: /settled/ })).toContainText('▾');
 });
+
+test('Undo puts a vendor with a change still waiting back exactly as they were', async ({ page }) => {
+  const plan = TOLD({ date: dateIn(33), end: '20:00' });
+  plan.endTime = '20:00';
+  plan.vendors[0].changedAt = '2026-12-01T00:00:00.000Z';
+  await seed(page, plan);
+  await page.goto('?elegant=1&parts=new'); await settled(page);
+  const vendor = () => page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'))[0].vendors[0]);
+  const before = await vendor();
+  const chip = page.locator('button.chip', { hasText: /^Date & time$/ }).first();
+  if (await chip.isVisible().catch(() => false)) await chip.click();
+  else { await openSectionByName(page, 'Space, seats & helpers', { settle: 700 }); await page.locator('[data-parts-kit="space"] [data-row="dates"]').click(); }
+  await page.getByLabel('When it ends').first().fill('21:00');
+  await expect.poll(async () => (await vendor()).changedAt).not.toBe(before.changedAt);
+  await page.getByRole('button', { name: 'Undo', exact: true }).first().click();
+  await expect.poll(vendor).toEqual(before);
+});
