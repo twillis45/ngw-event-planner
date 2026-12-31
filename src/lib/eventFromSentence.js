@@ -25,6 +25,7 @@ import { timeAnchorFields } from './eventAnchor';
 import { heardGameStyle } from './heardGameStyle';
 import { getPlaybook, playbookChecklist, playbookFoodPlan, playbookTypicalGuests } from './playbooks';
 import { celebrationFieldsToPersist } from './tripMeals';
+import { storedStep } from './checklistReconcile';
 import { celebrationApplies } from './tripFood';
 import { heardFoods, uncoveredFoods } from './heardFoods';
 import { passVerdictAtCreation } from './passGate';
@@ -382,7 +383,7 @@ export function eventFromSentence({ text, parsed, said = {}, profile = null, cus
     if (celebrationApplies({ ...ev, celebration: said })) ev.celebration = said;
   } catch (_e) { /* the dinner sheet asks what it must */ }
   // (No step is dated before the plan was made: the cap lives in playbookChecklist, so the reconcile cannot undo it.)
-  try { ev.timeline = (playbookChecklist(ev) || []).map(r => ({ id: r.id, week: r.week || '', leadDays: r.leadDays != null ? r.leadDays : null, task: r.task || '', done: false, owner: '', category: r.category || '' })); } catch {}
+  try { ev.timeline = (playbookChecklist(ev) || []).map(storedStep); } catch {}
   // A FOOD SHE NAMED IS ON THE MENU (GOLD-05, 11/5/2026). One the playbook
   // already carries stays as it is; any other becomes a host-named line.
   try {

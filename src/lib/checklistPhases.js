@@ -17,6 +17,7 @@
 // check the order without reading labels.
 import { taskDueInDays, taskLeadDays, taskWasReachable, planningStepAfterTheDay } from './taskLead';
 import { isSolemnEvent } from './solemn';
+import { stepIsDone } from './taskEngine';
 import { getToday, daysUntil, SHORT_NOTICE_DAYS } from './dates';
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -41,7 +42,7 @@ export function stepWhen(task, event, now) {
   const lead = taskLeadDays(task);
   if (!E || dueIn == null || lead == null) return { due: null, dueIn: null, key: 'nodate' };
   // DUE NOW IS DATED TODAY: a step whose day passed before the plan was made (the calendar's same rule).
-  const dueNow = dueIn < 0 && !task.done && !taskWasReachable(task, event) && !planningStepAfterTheDay(task, event, now);
+  const dueNow = dueIn < 0 && !stepIsDone(event, task) && !taskWasReachable(task, event) && !planningStepAfterTheDay(task, event, now);
   const due = addDays(getToday(now), dueNow ? 0 : dueIn);
   if (lead > 0) return { due, dueIn, key: 'after' };
   if (lead === 0) return { due, dueIn, key: 'day' };

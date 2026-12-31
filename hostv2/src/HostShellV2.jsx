@@ -189,7 +189,7 @@ import { taskLeadDays, taskDueLabel, taskIsOverdue, taskWindowClosed, planningSt
 // frozen CRA rendered it and the shipping shell never did (audit 2026-08-21).
 import { playbookDayOfChecklist, foodOwnerMap, isNamedBringer, openFoodChoices, dietaryNotedReceipt, isAllergyDecision, allergiesNoted, menuChoicesTally, menuBoardRowSub, ALL_PLAYBOOKS, getPlaybook, withheldPlaybookBeats, rosSuggestions, hostRosRows, playbookDuringCues, playbookFoodPlan, effectiveRos, classifyRos, hostIsCooking, foodApproach, guestCountResolved, attendanceBand, sizingRange, playbookDecisionBoard, playbookDecisionOptions, playbookCapacity, playbookRisks, supplyRetailLinks, playbookHeartMoments, playbookChecklist, playbookContingencyForWeather, crabPriceLadder, playbookOpenDecisionAffects, playbookGuestBand, allergyKeyFor, normalizeAlternative, computeMomentum, dietaryNoted, playbookPacing, injectedDecisionsFor, isPairEvent, dietaryCountsToAsk } from '@app/lib/playbooks';
 import { settleChoicePatch, choiceStateFor, choiceAttribution } from '@app/lib/choiceProvenance';
-import { reconcileChecklist, reconcileSummary } from '@app/lib/checklistReconcile';
+import { reconcileChecklist, reconcileSummary, storedStep } from '@app/lib/checklistReconcile';
 import { measureRows, playReorder } from '@app/lib/flipReorder';
 import { tweenNumber } from '@app/lib/tweenNumber';
 import { isTold, guestToldMap, toldRollup } from '@app/lib/guestTold';
@@ -9431,7 +9431,7 @@ export default function HostShellV2() {
     // lead, the runtime threw it away at the moment of persistence, and every consumer was
     // left re-parsing a sentence. (lib/taskLead.js can still recover a lossy lead from the
     // prose for legacy events — but a T-5d task deserves to stay a T-5d task.)
-    const tasks = rows.map(r => ({ id: r.id, week: r.week || '', leadDays: r.leadDays != null ? r.leadDays : null, task: r.task || '', done: false, owner: '', category: r.category || '' }));
+    const tasks = rows.map(storedStep);
     patchEvent({ timeline: tasks }, tasks.length + ' steps drafted, timed back from your date and shaped by what you’ve decided.');
   };
 
