@@ -30,11 +30,16 @@ export function rolesFromRow(row) {
   return { money: pick('can_money', 'money'), message: pick('can_message', 'message'), runOfShow: pick('can_run_of_show', 'runOfShow'), handOff: pick('can_hand_off', 'handOff') };
 }
 
-// ── The three prints (mirrored in supabase/migrations/041_cohost_roles.sql) ──
+/** "Is it the same money?" moves paid and owed, so only money rights see it.
+ *  No roles (the host, or 041 not live) sees it. */
+export const seesMoneyAsk = (roles) => !roles || !!roles.money;
+
+// ── The three prints (mirrored in supabase/migrations/041_cohost_roles.sql;
+// 041 does not yet guard `loggedPart`, so only the app does) ──
 // Key order is fixed and arrays keep their order, so two prints are equal
 // exactly when the guarded fields are.
 const pickKeys = (o, keys) => keys.reduce((acc, k) => { acc[k] = (o && o[k] !== undefined) ? o[k] : null; return acc; }, {});
-const VENDOR_MONEY = ['cost', 'depositAmt', 'depositPaid', 'balancePaid', 'payDueDate', 'paymentNote', 'payVia'];
+const VENDOR_MONEY = ['cost', 'depositAmt', 'depositPaid', 'balancePaid', 'payDueDate', 'paymentNote', 'payVia', 'loggedPart'];
 
 export function moneyPrint(ev) {
   const e = ev || {};

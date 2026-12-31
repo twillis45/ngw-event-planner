@@ -184,10 +184,10 @@ function VenuePage({ event, save, engine, a, common, onBack = null }) {
 }
 
 // ── YOUR MONEY ───────────────────────────────────────────────────────────────
-function MoneyPage({ event, save, spend, costRows, engine, a, common, hero, onBack = null }) {
+function MoneyPage({ event, save, spend, costRows, engine, a, common, hero, onBack = null, asksMoney = true }) {
   // IS IT THE SAME MONEY? (owner, 12/31/2026; lib/vendorMoney): the answer she
   // gave stays checked, so she can change it; the saved line carries Undo.
-  const asks = ((spend && spend.categories) || []).filter((c) => c.ask).map((c) => (
+  const asks = ((asksMoney && spend && spend.categories) || []).filter((c) => c.ask).map((c) => (
     <div className="gk-card" data-money-ask key={c.label}>
       <ChoiceQuestion q={moneyPartQuestion(c.ask)} options={MONEY_PART_ANSWERS.map(([v, label]) => ({ label, on: c.ask.answer === v,
         onPick: () => { if (c.ask.answer !== v) save({ patch: moneyPartPatch(event, c.ask.vendorId, v), msg: label }); } }))} />
@@ -257,7 +257,7 @@ function MoneyPage({ event, save, spend, costRows, engine, a, common, hero, onBa
  * @param {object} p.status    the shell's saved line ({ msg, ok, action, onAction })
  * @param {object} p.actions   the shell's own sheets and closures for each step
  */
-export default function PartsKitV2({ event, page, tapRef = null, backTo, onBack, save, status = null, foodPlan, noKitchen, capacity, spend, costRows, calls = null, heroes = null, engine = null, beside = false, under = false, auto = false, dinnerIds = null, risks = null, cardOwnsAction = false, actions }) {
+export default function PartsKitV2({ event, page, tapRef = null, backTo, onBack, save, status = null, foodPlan, noKitchen, capacity, spend, costRows, calls = null, heroes = null, engine = null, beside = false, under = false, auto = false, dinnerIds = null, risks = null, cardOwnsAction = false, actions, asksMoney = true }) {
   const layout = useLayout();
   const box = useKitBox();
   const [wide1440, setWide1440] = useState(() => { try { return window.matchMedia('(min-width: 1440px)').matches; } catch { return false; } });
@@ -340,7 +340,7 @@ export default function PartsKitV2({ event, page, tapRef = null, backTo, onBack,
     <div className="gk-app pushed" key={page}>
       {page === 'food' && <FoodPage key={event.id} event={event} save={save} foodPlan={foodPlan} noKitchen={noKitchen} capacity={capacity} engine={engine} a={a} common={common} hero={heroes && heroes.food} onBack={onBack} />}
       {page === 'venue' && <VenuePage key={event.id} event={event} save={save} engine={engine} a={a} common={common} onBack={onBack} />}
-      {page === 'money' && <MoneyPage key={event.id} event={event} save={save} spend={spend} costRows={costRows} engine={engine} a={a} common={common} hero={heroes && heroes.money} onBack={onBack} />}
+      {page === 'money' && <MoneyPage asksMoney={asksMoney} key={event.id} event={event} save={save} spend={spend} costRows={costRows} engine={engine} a={a} common={common} hero={heroes && heroes.money} onBack={onBack} />}
       {page === 'vendors' && <VendorsPartPage key={event.id} event={event} engine={engine} a={a} common={common} auto={auto} />}
       {page === 'date' && <DatePartPage key={event.id} event={event} engine={engine} a={a} common={common} />}
       {page === 'space' && <SpacePartPage key={event.id} event={event} capacity={capacity} engine={engine} a={a} common={common} />}

@@ -243,7 +243,7 @@ import ThanksSheet from './ThanksSheet.jsx';
 import AfterGuestLines from './AfterGuestLines.jsx';
 import DeviceNotificationsRow from './DeviceNotificationsRow.jsx';
 import { claimCohostInvites, myCohostRoles } from '@app/lib/api/cohosts';
-import { cohostRefusal } from '@app/lib/cohostRoles';
+import { cohostRefusal, seesMoneyAsk } from '@app/lib/cohostRoles';
 import { partOwners, peopleOnPlan, handOffPart } from '@app/lib/partOwners';
 import { isMultiDecision, answerList, answerText } from '@app/lib/decisionType';
 import { unfilledBlanks } from '@app/lib/guestFacing';
@@ -17324,7 +17324,7 @@ export default function HostShellV2() {
           };
         };
         return (
-          <PartsKitV2 event={event} page={partPage} tapRef={lastTapRef} beside={!!partsBeside} under={!!partsUnder}
+          <PartsKitV2 asksMoney={seesMoneyAsk(event._cohostOf ? cohostRoles : null)} event={event} page={partPage} tapRef={lastTapRef} beside={!!partsBeside} under={!!partsUnder}
             backTo={here.from ? (here.from.kind === 'sections' ? 'All sections' : 'Back') : 'Your plan'}
             onBack={partsBeside ? () => setSheet(here.from || null) : closeSheet}
             // From 1194 beside the sidebar the third column is always showing: a
@@ -27960,7 +27960,7 @@ export default function HostShellV2() {
                   {/* IS IT THE SAME MONEY? (owner, 12/31/2026): asked here, beside
                       the totals it moves. The chosen chip stays pressed, so the
                       answer can be changed; the toast carries Undo. */}
-                  {(spend.categories || []).filter(c => c.ask).map(c => (
+                  {seesMoneyAsk(event._cohostOf ? cohostRoles : null) && (spend.categories || []).filter(c => c.ask).map(c => (
                     <div className="card" role="group" aria-label={moneyPartQuestion(c.ask)} data-money-ask key={c.label} style={{ padding: 'var(--sp-3)' }}>
                       <p className="grounding">{moneyPartQuestion(c.ask)}</p>
                       <div className="actions-row" style={{ marginTop: 'var(--sp-2)' }}>

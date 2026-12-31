@@ -147,13 +147,16 @@ export function vendorBudgetCategory(vendor, rows = []) {
 // answer on the vendor beside (never over) the amounts.
 export const MONEY_PART_ANSWERS = [['part', "Yes, it's part of it"], ['extra', "No, it's extra"]];
 
+const answerOf = (v) => (MONEY_PART_ANSWERS.some(([key]) => key === v.loggedPart) ? v.loggedPart : null);
+
 // The approved words name one vendor's price and fit money up to it. Two priced
-// vendors, or more logged than the price, are not asked.
+// vendors, or more logged than the price, are not asked a NEW question; an answer
+// she already gave keeps counting when another vendor is booked.
 function moneyPartAsk(vendors, logged) {
   const priced = vendors.filter(v => vendorIsCommitted(v) && num(v.cost) > 0);
-  if (priced.length !== 1 || !(logged > 0)) return null;
-  const v = priced[0];
-  const answer = MONEY_PART_ANSWERS.some(([key]) => key === v.loggedPart) ? v.loggedPart : null;
+  const v = priced.find(answerOf) || (priced.length === 1 ? priced[0] : null);
+  if (!v || !(logged > 0)) return null;
+  const answer = answerOf(v);
   if (!answer && roundCurrency(logged) > num(v.cost)) return null;
   // "Food truck" and "Photo booth" are filed as catering and rentals.
   const filed = normalizeCategory(v.category);
@@ -201,9 +204,28 @@ export function moneyCategories(event, estimates = []) {
     const held = matches.some(g => g.rows.length || g.vendors.some(v => vendorPaid(v) > 0 || (vendorIsCommitted(v) && num(v.cost) > 0)));
     ((named && !held && named) || exact || (matches.length > 0 ? matches[0] : group(e.label))).estimates.push(e);
   });
+  // Log a payment saves the host's word for a part ("Drinks"), which files no
+  // vendor. That line and the booked bartender are asked about together; the two
+  // lines become one only once she answers.
+  Object.entries(ESTIMATE_PART_NAMES).forEach(([key, word]) => {
+    const named = groups.get(categoryLabel(word));
+    if (!named || named.vendors.length || !named.rows.length) return;
+    const booked = [...groups.values()].find(g => g !== named
+      && g.vendors.some(v => normalizeCategory(vendorBudgetCategory(v, rows)) === normalizeCategory(key)));
+    if (!booked) return;
+    const logged = [...booked.rows, ...named.rows].reduce((s, r) => s + num(r.actual), 0);
+    const ask = moneyPartAsk(booked.vendors, logged);
+    if (!ask) return;
+    if (!ask.answer) { booked.askAlone = ask; return; }
+    booked.adopted = named.rows;
+    booked.estimates.push(...named.estimates);
+    groups.delete(categoryLabel(word));
+  });
   return [...groups.values()].map(g => {
-    const allocated = g.rows.reduce((s, r) => s + num(r.budgeted), 0);
-    const actual = g.rows.reduce((s, r) => s + num(r.actual), 0);
+    // Lines taken in by an answer count here; the part keeps its own name.
+    const lines = g.adopted ? [...g.rows, ...g.adopted] : g.rows;
+    const allocated = lines.reduce((s, r) => s + num(r.budgeted), 0);
+    const actual = lines.reduce((s, r) => s + num(r.actual), 0);
     const contract = g.vendors.filter(vendorIsCommitted).reduce((s, v) => s + num(v.cost), 0);
     const paid = g.vendors.reduce((s, v) => s + savedPaid(v), 0);
     const bought = g.estimates.reduce((s, e) => s + num(e.spent), 0);
@@ -213,7 +235,7 @@ export function moneyCategories(event, estimates = []) {
     // caterer card read "agreed to pay $0" — the $3,300 was the food plan's
     // estimate). With an estimate in the group, the figure is that estimate and
     // is labeled one; the vendor still rides on `vendorIds`.
-    const source = contract > 0 || (!g.rows.length && g.vendors.length && !g.estimates.length) ? 'vendor' : g.rows.length ? 'budget' : 'estimate';
+    const source = contract > 0 || (!lines.length && g.vendors.length && !g.estimates.length) ? 'vendor' : lines.length ? 'budget' : 'estimate';
     // The group's key is a normalized category ("catering") when a vendor opened
     // it; an estimate's display label ("Catering") is the one a host reads.
     // With no estimate, the first vendor's own category ("DJ", never "dj_entertainment").
@@ -223,10 +245,11 @@ export function moneyCategories(event, estimates = []) {
       : keyed && g.vendors.length ? (g.vendors[0].category || g.vendors[0].name || g.label) : g.label;
     // An allocation owns the forecast, not the shopping receipt. Unpriced
     // bookings cannot replace known payments with an invented zero.
-    const ask = moneyPartAsk(g.vendors, actual);
+    const ask = g.askAlone || moneyPartAsk(g.vendors, actual);
     const answer = ask && ask.answer;
+    const mine = answer ? savedPaid(g.vendors.find(v => v.id === ask.vendorId)) : 0;
     // Her word on the logged money: inside the price, or on top of it.
-    const byHand = answer === 'extra' ? paid + actual : answer === 'part' ? Math.max(paid, actual) : null;
+    const byHand = answer === 'extra' ? paid + actual : answer === 'part' ? paid - mine + Math.max(mine, actual) : null;
     const owed = answer === 'extra' ? contract + actual : contract;
     const vendorMoneyOut = byHand != null ? byHand : source === 'vendor' && contract > 0 ? paid : actual;
     const spent = Math.max(0, vendorMoneyOut, bought, paid);
@@ -235,13 +258,13 @@ export function moneyCategories(event, estimates = []) {
     // plan's estimate (owner acceptance run 11/5/2026, issue #100 D-9): filing a
     // $62.48 grocery payment under Food set expected to $62.48 and the rest of
     // the food estimate vanished. Allocation owns expected only when one was set.
-    const expected = Math.max(committed, contract > 0 ? owed : allocated > 0 ? allocated : g.rows.length && !g.estimates.length ? allocated : estimate);
+    const expected = Math.max(committed, contract > 0 ? owed : allocated > 0 ? allocated : lines.length && !g.estimates.length ? allocated : estimate);
     return { label, source, expected: roundCurrency(expected), committed: roundCurrency(committed), spent: roundCurrency(spent),
       spentEstimated: bought > Math.max(contract > 0 ? paid : actual, paid)
         ? Math.min(spent, Math.max(0, g.estimates.reduce((s, e) => s + num(e.spentEstimated), 0))) : 0,
-      budgetRowIds: g.rows.map(r => r.id), vendorIds: g.vendors.map(v => v.id),
+      budgetRowIds: lines.map(r => r.id), vendorIds: g.vendors.map(v => v.id),
       ...(ask ? { ask } : {}),
-      discrepancy: (contract > 0 && g.rows.length > 0 && actual !== paid && !answer) || (bought > 0 && ((contract > 0 && bought !== paid) || (actual > 0 && bought !== actual)))
+      discrepancy: (contract > 0 && lines.length > 0 && actual !== paid && !answer) || (bought > 0 && ((contract > 0 && bought !== paid) || (actual > 0 && bought !== actual)))
         ? { budgetActual: actual, vendorPaid: paid, shoppingPaid: bought } : null };
   });
 }

@@ -5,7 +5,8 @@
 import * as pb from '../playbooks/index';
 import { hostSpending } from '../hostSpending';
 import { moneyCategories, moneyPartQuestion, moneyPartPatch, MONEY_PART_ANSWERS, bookedPriceLabel,
-  vendorPaid, vendorBalance, vendorOutstanding, vendorAsPaid } from '../vendorMoney';
+  vendorPaid, vendorBalance, vendorOutstanding, vendorAsPaid, ESTIMATE_PART_NAMES } from '../vendorMoney';
+import { cohostRefusal, seesMoneyAsk } from '../cohostRoles';
 import { calendarItems } from '../planCalendar';
 import { draftVendorPaymentReminder } from '../doItForMe';
 import { getVendorChallengeSummary, getVendorPlanningState, getVendorNextAction, getVendorCloseoutState } from '../vendorIntelligence';
@@ -187,4 +188,60 @@ test('paid and owed follow the answer on every playbook and vendor kind', () => 
     });
   });
   expect(misses).toEqual([]);
+});
+
+// ── REVIEW-money-ask.md, 12/31/2026 ─────────────────────────────────────────
+const second = (event, more) => ({ ...event, vendors: [...event.vendors, caterer({ id: 'v2', name: 'Lee', cost: 300, ...more })] });
+const kindsOf = () => PLAYBOOK_KEYS.map((k) => (k === 'other' ? 'Keepsakes' : getVendorPlaybook(k).label || k));
+
+test('a saved answer survives a second vendor being booked, on every playbook and kind', () => {
+  const misses = [];
+  pb.ALL_PLAYBOOKS.forEach(({ type }) => [...kindsOf(), 'Food'].forEach((label) => {
+    const vendorKind = label === 'Food' ? 'Food truck' : label;
+    ['part', 'extra'].forEach((answer) => {
+      const one = answered(due({ category: label }, { type, budget: [row({ category: label })] }), answer);
+      const two = second(one, { category: vendorKind });
+      const [a, b] = [hostSpending(one), hostSpending(two)];
+      const got = [b.spent - a.spent, vendorBalance(two.vendors[0], two) - vendorBalance(one.vendors[0], one), b.expected - a.expected];
+      if (got[0] !== 0 || got[1] !== 0 || got[2] !== 300) misses.push(`${type} / ${label} / ${answer}: ${got}`);
+    });
+  }));
+  expect(misses).toEqual([]);
+});
+
+test('the second vendor’s own payments still add to what she spent', () => {
+  const two = second(answered(plan(), 'part'), { depositPaid: true, depositAmt: 100 });
+  expect(figures(only(two))).toEqual([700, 700, 250]);
+});
+
+test('two priced vendors are still not asked a new question', () => {
+  expect(moneyCategories(second(plan(), {})).filter((c) => c.ask)).toEqual([]);
+});
+
+test('a "Drinks" payment and a booked bartender are asked about, on every playbook', () => {
+  const bars = ['Bartender', 'Bar', 'Mobile bar', 'Bar / Beverage', 'bar_beverage'];
+  const misses = [];
+  pb.ALL_PLAYBOOKS.forEach(({ type }) => bars.forEach((category) => {
+    const event = due({ category }, { type, budget: [row({ category: ESTIMATE_PART_NAMES['Bar / Beverage'] })] });
+    const bare = hostSpending({ ...event, budget: [] });
+    const today = hostSpending(event);
+    const asked = today.categories.filter((c) => c.ask);
+    if (asked.length !== 1 || moneyPartQuestion(asked[0].ask) !== `Is your $150 part of the ${asked[0].ask.role}'s $400?`) {
+      misses.push(`${type} / ${category}: asked ${asked.length}`); return;
+    }
+    const [part, extra] = ['part', 'extra'].map((a) => hostSpending(answered(event, a)));
+    const got = [today.expected - bare.expected, part.expected - bare.expected, extra.expected - bare.expected,
+      part.spent, extra.spent, vendorOutstanding(answered(event, 'part'))];
+    if (String(got) !== String([150, 0, 150, 150, 150, 250])) misses.push(`${type} / ${category}: ${got}`);
+    if (part.categories.some((c) => c.label === 'bar_beverage')) misses.push(`${type} / ${category}: raw key shown`);
+  }));
+  expect(misses).toEqual([]);
+});
+
+test('a co-host without money rights cannot answer, and is not asked', () => {
+  const event = due();
+  const answer = { ...event, ...moneyPartPatch(event, 'v1', 'part') };
+  expect(cohostRefusal(event, answer, { money: false }).key).toBe('money');
+  expect(cohostRefusal(event, answer, { money: true })).toBeNull();
+  expect([null, { money: true }, { money: false }].map(seesMoneyAsk)).toEqual([true, true, false]);
 });
