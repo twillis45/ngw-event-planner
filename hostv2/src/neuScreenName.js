@@ -88,12 +88,17 @@ const markLineEnd = (stage, host, nameEl) => {
 };
 
 /* What rides the name's line is taller than it: a pill that wrapped, and the menu and add keys (a tap row against the name's one line). Where one would be
-   drawn over the page's own words (the headline under the name, Guests' "Planning for" line), the page's content starts under it (--sn-under,
-   neu-panel-top.css), as the column beside Make it yours already does. Measured as the page sits unscrolled. */
+   drawn over the page's own words (the headline under the name), the page's content starts under it (--sn-under, neu-panel-top.css), as the column beside
+   Make it yours already does. The menu and add keys ARE the name's line: the words start under them whether or not they stand in the same column, so the
+   gap under the line never hangs on how far in the name stands (12/31/2026: 8px further right, "Planning for 10" touched "Guests"). Measured as the
+   page sits unscrolled. */
 const clearUnderLine = (stage, host, nameEl) => {
   host.style.removeProperty('--sn-under');
   const app = host.closest('.gk-app'); const pill = app && app.matches('[' + LINE_END + ']') && app.querySelector(':scope > .action > *');
-  const over = [pill, ...stage.querySelectorAll(DOT)].filter(Boolean).map((e) => e.getBoundingClientRect()).filter((r) => r.width >= 4);
+  const box = (e) => e.getBoundingClientRect(); const nr = box(nameEl);
+  const keys = [...stage.querySelectorAll(DOT)].map(box).filter((r) => r.width >= 4)
+    .map((r) => (r.top < nr.bottom && r.bottom > nr.top ? { left: -Infinity, right: Infinity, top: r.top, bottom: r.bottom } : r));
+  const over = [...(pill ? [box(pill)] : []), ...keys].filter((r) => r.right - r.left >= 4);
   if (!over.length) return;
   const range = document.createRange(); const walker = document.createTreeWalker(host, NodeFilter.SHOW_TEXT);
   let under = 0;

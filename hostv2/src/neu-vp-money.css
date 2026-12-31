@@ -67,7 +67,7 @@
    nothing. The swatch hangs in the row's own indent, so a wrapped figure starts where the name does. */
 [data-neu] .neu-vp-band{
   --neu-leg-under:max(0%, (var(--neu-sz-legendStack) - 100%) * 999);
-  --neu-leg-gap:var(--neu-sp-gap); position:relative; display:flex; flex-wrap:wrap; align-items:center; align-content:center; column-gap:var(--neu-leg-gap); width:100%; min-height:var(--neu-sz-tap); padding:0 0 0 calc(var(--neu-sz-swatch) + var(--neu-leg-gap)); border:0; background:none;
+  --neu-leg-gap:var(--neu-sp-gap); position:relative; display:flex; flex-wrap:wrap; align-items:center; align-content:center; column-gap:var(--neu-leg-gap); box-sizing:border-box; width:calc(100% + 2 * var(--neu-sp-gapTight)); margin:0 calc(-1 * var(--neu-sp-gapTight)); min-height:var(--neu-sz-tap); padding:0 var(--neu-sp-gapTight) 0 calc(var(--neu-sp-gapTight) + var(--neu-sz-swatch) + var(--neu-leg-gap)); border:0; background:none;
   font:inherit; font-size:var(--neu-ty-body); color:var(--neu-c-ink); text-align:left; cursor:pointer;
 }
 /* stacked, half a row gap stands above the name and under the figure, so a figure reads with its own name */
@@ -76,7 +76,7 @@
 [data-neu] .neu-vp-band.is-dim{ opacity:.5; }
 [data-neu] .neu-vp-band:focus-visible{ outline:2px solid var(--neu-c-focus); outline-offset:2px; border-radius:var(--neu-r-row); }
 [data-neu] .neu-vp-swatch{
-  position:absolute; left:0; top:50%; transform:translateY(-50%); width:var(--neu-sz-swatch); height:var(--neu-sz-swatch); border-radius:var(--neu-r-swatch);
+  position:absolute; left:var(--neu-sp-gapTight); top:50%; transform:translateY(-50%); width:var(--neu-sz-swatch); height:var(--neu-sz-swatch); border-radius:var(--neu-r-swatch);
   background:color-mix(in srgb, var(--neu-c-ink) calc(var(--neu-well-ink-from) + (var(--neu-well-ink-to) - var(--neu-well-ink-from)) * var(--k)), var(--neu-c-page));
   box-shadow:inset 0 0 0 1px var(--neu-c-line);
 }
@@ -101,9 +101,10 @@
 [data-neu] .neu-vp-psh{ margin:0; padding:0 var(--neu-sp-gapTight); font-size:var(--neu-ty-note); font-weight:500; color:var(--neu-c-muted); text-transform:none; letter-spacing:0; }
 [data-neu] .neu-vp-well{ display:flex; flex-direction:column; padding:var(--neu-sp-gap) var(--neu-sp-heroPad); border-radius:var(--neu-r-group); background:var(--neu-c-well); box-shadow:var(--neu-carve); }
 [data-neu] .neu-vp-row{
-  display:flex; align-items:center; gap:var(--neu-sp-gap); width:100%; box-sizing:border-box; min-height:var(--neu-sz-tap); padding:var(--neu-sp-gapRow) 0; border:0; background:none;
+  display:flex; align-items:center; gap:var(--neu-sp-gap); width:calc(100% + 2 * var(--neu-sp-gapTight)); margin:0 calc(-1 * var(--neu-sp-gapTight)); box-sizing:border-box; min-height:var(--neu-sz-tap); padding:var(--neu-sp-gapRow) var(--neu-sp-gapTight); border:0; background:none;
   font:inherit; color:var(--neu-c-ink2); text-align:left;
 }
+/* a row's ring stands --neu-sp-gapTight off what the row says: the row reaches that far into its plate's padding, so its words keep the plate's edge (12/31/2026) */
 [data-neu] button.neu-vp-row{ cursor:pointer; }
 [data-neu] .neu-vp-row + .neu-vp-row, [data-neu] .neu-vp-grp + .neu-vp-grp{ border-top:1px solid var(--neu-c-line); }
 [data-neu] .neu-vp-grp > .neu-vp-row + .neu-vp-row{ border-top:1px solid var(--neu-c-line); }
@@ -118,7 +119,6 @@
 [data-neu] .neu-vp-val{ flex:none; font-size:var(--neu-ty-label); color:var(--neu-c-muted); font-variant-numeric:tabular-nums; }
 [data-neu] .neu-vp-chev{ flex:none; color:var(--neu-c-faint); }
 [data-neu] .neu-vp-grow .neu-vp-rn{ font-weight:600; color:var(--neu-c-ink); }
-[data-neu] .neu-vp-line{ padding-left:0; }
 
 /* a step's light: a carved round mark; done takes the tick, the step it is on takes the blue light */
 [data-neu] .neu-vp-mark{ flex:none; display:flex; align-items:center; justify-content:center; width:var(--neu-sz-stepMark); height:var(--neu-sz-stepMark); border-radius:var(--neu-r-pill); background:var(--neu-c-well); box-shadow:var(--neu-carve); }
