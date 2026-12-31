@@ -364,7 +364,7 @@ const sweet16 = {
       essential: true,
       buyAt: 'T-1d',
       note: 'Dancing teens drink a lot of water. Water should be the largest share of total pours.',
-     provenance: { tier: 'estimate', confidence: 'low', verificationStatus: 'synthesized' }, costProvenance: { tier: 'researched', confidence: 'medium', verificationStatus: 'cited', sources: ['bottledwater-case-2026', 'target-water-2026', 'walmart-water-2026', 'dollargeneral-dasani-2026'], lastVerified: '2026-11-23', claim: 'Bottled water per 16.9oz bottle: store brands $0.12-0.17 and a name brand $0.24 in a larger pack; Target 11/23/2026, Good & Gather 24 for $4.19 ($0.17) to spring-water 32-packs at $5.99-7.69 ($0.19-0.24). Corrected from $0.30-0.75 a serving; premium brands (FIJI $1.17) are not this line.', sufficientWhen: 'A shelf price at the host\'s own store.' } },
+     provenance: { tier: 'estimate', confidence: 'low', verificationStatus: 'synthesized' }, costProvenance: { tier: 'researched', confidence: 'medium', verificationStatus: 'cited', sources: ['bottledwater-case-2026', 'target-water-2026', 'walmart-water-2026', 'dollargeneral-dasani-2026'], lastVerified: '2026-11-23', claim: 'Bottled water per 16.9oz bottle: store brands $0.12-0.17 and a name brand $0.24 in a larger pack (store pages read 12/30/2026); Target 11/23/2026, Good & Gather 24 for $4.19 ($0.17) to spring-water 32-packs at $5.99-7.69 ($0.19-0.24). Corrected from $0.30-0.75 a serving; premium brands (FIJI $1.17) are not this line.', sufficientWhen: 'A shelf price at the host\'s own store.' } },
     {
       id: 'p_ice',
       item: 'Ice (≈1-1.5 lb/guest)',

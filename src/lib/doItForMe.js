@@ -1265,7 +1265,7 @@ export function draftVendorReconfirm(given, vendor, profile) {
 // Rides home: the reader is the guest, not a vendor. Only what the host saved.
 export function draftRideLine(given, ride) {
   if (!given) return { subject: '', body: '' };
-  const { past, event } = opening(given, null);
+  const { past } = opening(given, null);
   if (past) return past;
   const r = ride || {};
   const spot = String(r.ridePickup || '').trim();
@@ -1419,7 +1419,7 @@ export function draftVendorPaymentReminder(event, vendor, profile = null) {
 // confirmed" claims (test-banned). Internal draft copy; never enters the
 // public brief payload; never auto-sends.
 export function draftVendorBriefAsk(given, vendor, profile = null) {
-  const { past, event } = opening(given, profile);
+  const { past } = opening(given, profile);
   if (past) return past;
   const v = vendor || {};
   const name = String(v.name || '').trim();
