@@ -98,10 +98,22 @@ test('5.T: the pickup spot is on the saved row, and the kind is said once', asyn
   expect((await rows.innerText()).match(/Rideshare or taxi/g)).toHaveLength(1);
 });
 
-test('5.10: the end time is asked and kept on Date & time', async ({ page }) => {
-  await seed(page, { ...EV, id: 'cust-end', date: quietDateIn(40), startTime: '18:00', startTimeSource: 'host', venue: 'Oak Hall', venueKind: 'venue' });
-  await page.goto('?elegant=1'); await settled(page);
-  await openSectionByName(page, 'Date & time');
-  await page.getByLabel('When it ends').first().fill('21:00');
-  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'))[0].endTime)).toBe('21:00');
-});
+const endSaved = (page) => expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'))[0].endTime));
+const DAY = { ...EV, id: 'cust-end', date: quietDateIn(40), startTime: '18:00', startTimeSource: 'host', venue: 'Oak Hall', venueKind: 'venue' };
+for (const look of ['?elegant=1', '?elegant=1&neu=1']) {
+  test(`5.10: the end time is asked and kept on Date & time (${look})`, async ({ page }) => {
+    await seed(page, DAY);
+    await page.goto(look); await settled(page);
+    if (await page.locator('[data-neu-calm]').count()) { await page.keyboard.press('Escape'); await page.waitForTimeout(400); }
+    await goToStage(page, 'Your plan'); await settled(page);
+    await page.locator('[data-your-plan] [data-yp-part="datetime"], [data-your-plan] [data-yp-section="date"]').first().click();
+    await expect(page.locator('[data-parts-kit="date"]').first()).toBeVisible();
+    if (look.includes('neu')) {
+      await page.locator('[data-dt-row="ends"]').click();
+      await page.locator('[data-dt-hour="9"]').click();
+      await page.locator('[data-dt-ampm="pm"]').click();
+      await page.locator('[data-dt-commit]').click();
+    } else await page.getByLabel('When it ends').first().fill('21:00');
+    await endSaved(page).toBe('21:00');
+  });
+}
