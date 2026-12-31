@@ -55,7 +55,7 @@ for (const theme of ['light', 'dark']) for (const [w, h] of [[360, 780], [390, 8
       await boot(page, { ...BRUNCH, id: 'pe' });   // boot sets dark; light is asked for after it
       if (theme === 'light') { await page.addInitScript(() => localStorage.setItem('ngw-theme', 'light')); await page.goto('?elegant=1&neu=1&theme=light'); await settled(page); const go = page.locator('[data-neu-calm-go]'); if (await go.count()) await go.first().click(); await page.waitForTimeout(700); }
       await openSectionByName(page, 'Guests & invite'); await sheetSettled(page);
-      const ask = page.getByRole('heading', { name: 'Can guests bring someone?' }); await expect(ask).toBeVisible({ timeout: 15_000 });
+      const ask = page.getByText('Can guests bring someone?', { exact: true }).filter({ visible: true }).first(); await expect(ask).toBeVisible({ timeout: 15_000 });
       await page.waitForTimeout(800);
       // how far the question's words reach past the card's inner sides
       const past = await ask.evaluate((el) => {
