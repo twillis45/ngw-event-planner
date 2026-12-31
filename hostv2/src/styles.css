@@ -1089,7 +1089,8 @@ h2.ask .ask-keep{ white-space:nowrap; }
   .board[data-shell-view="next"] .decopts .decopt-name{ font-size:var(--t-meta); }
   .board[data-shell-view="next"] .decopts .decopt-line{ flex-wrap:nowrap; }
   .board[data-shell-view="next"] .decopts .decopt-badge{ padding-block:0; }
-  .stagewrap .board[data-shell-view="next"] .decopts .decopt.decopt.pick[data-told]{ padding-block:var(--sp-2); min-height:0; }
+  .stagewrap .board[data-shell-view="next"] .decopts .decopt.decopt.pick[data-told]{ padding-block:var(--sp-1); min-height:0; }
+  .board[data-shell-view="next"] .decopts{ gap:var(--sp-1); }
   .board[data-shell-view="next"] .decopts .decopt-line{ column-gap:var(--sp-1); }
   .board[data-shell-view="next"] .decopts .decopt-acts > .decopt-disc{ font-size:var(--t-pill); }
 }
