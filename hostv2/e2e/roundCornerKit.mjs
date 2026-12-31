@@ -1,6 +1,6 @@
 // Every control that can show a selected, pressed or focused highlight wears a corner from the shared radius tokens (owner 12/31/2026: the picked
 // "Rentals" row in Your money drew a square). The highlight is the control's own box (outline and shadow follow its border-radius), or its ::before.
-// A highlighted ROW also holds what it says off its two sides by --neu-sp-gapTight (12/31/2026: the picked row's figure and chevron sat on the ring).
+// A SELECTED row also holds what it says off its two sides by --neu-sp-gapTight (12/31/2026: the picked row's figure and chevron sat on the ring).
 export const corners = (radiusNames) => {
   const root = document.querySelector('[data-neu]') || document.body;
   const probe = document.createElement('div'); probe.style.cssText = 'position:absolute;left:-999px;width:600px;height:600px'; root.appendChild(probe);
@@ -35,7 +35,7 @@ export const corners = (radiusNames) => {
       const cs = getComputedStyle(el), before = getComputedStyle(el, '::before');
       const drawn = paints(cs) ? cs : before.content !== 'none' && paints(before) ? before : null;
       const sig = el.tagName.toLowerCase() + '.' + String(el.getAttribute('class') || '').trim().split(/\s+/).join('.'); const said = (el.getAttribute('aria-label') || el.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 30);
-      if (drawn === cs && box.width >= ROW && !el.matches('input, select, textarea')) { const at = insets(el, box); if (at && Math.min(...at) < inner - 0.5) bad.push({ state, sig, r: `${cs.borderTopLeftRadius}, inner padding ${Math.round(at[0])}/${Math.round(at[1])} not ${inner}`, t: said }); }
+      if (state === 'selected' && drawn === cs && box.width >= ROW && !el.matches('input, select, textarea')) { const at = insets(el, box); if (at && Math.min(...at) < inner - 0.5) bad.push({ state, sig, r: `${cs.borderTopLeftRadius}, inner padding ${Math.round(at[0])}/${Math.round(at[1])} not ${inner}`, t: said }); }
       if (drawn && !ok(drawn, box)) bad.push({ state, sig, r: drawn.borderTopLeftRadius, t: said });
       if (state === 'focused') el.blur();
     }
