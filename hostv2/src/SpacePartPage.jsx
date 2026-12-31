@@ -32,6 +32,7 @@ import { rowStatus } from '@app/lib/rowStatus';
 import { spaceDoneCopy } from './partDone.js';
 import { SupplySwipe, SupplySkipKey, SkippedSupply } from './SupplyRow.jsx';
 import { swipeHint } from './rowSwipe';
+import { nameGearPatch } from '@app/lib/whoBrings';
 import './helpers.css';
 
 export const SPACE_TITLE = 'Gear';
@@ -152,9 +153,7 @@ function ItemDetail({ r, raw, event, a, save, onGone }) {
   const bring = (v) => {
     const n = String(v || '').trim();
     if (n === r.helper) return;
-    const next = { ...(event.capacityHelpers || {}) };
-    if (n) next[r.key] = n; else delete next[r.key];
-    save({ patch: { capacityHelpers: next }, msg: n ? n + ' is bringing ' + r.label + '.' : 'Cleared — nobody is named for ' + r.label + ' yet.' });
+    save({ patch: nameGearPatch(event, r.key, n), msg: n ? n + ' is bringing ' + r.label + '.' : 'Cleared — nobody is named for ' + r.label + ' yet.' });
   };
   let links = null; try { links = supplyRetailLinks(r.label, (venueFor(event) || {}).name); } catch { links = null; }
   const linkList = links ? [...(links.kind === 'rent' && links.rentUrl ? [{ label: 'Find rentals nearby', url: links.rentUrl }] : []), ...(links.buy || []).slice(0, links.kind === 'rent' ? 1 : 3)] : [];

@@ -1824,7 +1824,6 @@
   "neu-money.css | [data-neu] .neu-wq-card | border-radius | 30px",
   "neu-money.css | [data-neu] .neu-wq-card | padding | 14px",
   "neu-money.css | [data-neu] .neu-wq-cell b | font-size | 17px",
-  "neu-money.css | [data-neu] .neu-wq-cell small | font-size | 12px",
   "neu-money.css | [data-neu] .neu-wq-cell | border-radius | 16px",
   "neu-money.css | [data-neu] .neu-wq-cell | gap | 2px",
   "neu-money.css | [data-neu] .neu-wq-cell | padding | 10px",

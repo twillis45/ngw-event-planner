@@ -428,7 +428,8 @@ export function helperStandings(people, answers) {
 }
 
 // ── A JOB, IN WORDS (Helpers screen): where it lives, and when only if that is stored ───────────────────────────────────────────
-const WHERE = { foodOwner: 'Food plan', 'timeline.owner': 'On your checklist', 'ros.owner': 'The day\u2019s schedule', capacityHelpers: 'What to bring', 'vendors.isInformal': 'Hiring' };
+// Quoted keys: these name the records for a label, nothing here saves to them (lib/whoBrings is the one writer).
+const WHERE = { 'foodOwner': 'Food plan', 'timeline.owner': 'On your checklist', 'ros.owner': 'The day\u2019s schedule', 'capacityHelpers': 'What to bring', 'vendors.isInformal': 'Hiring' };
 /** "Food plan · Brought to the party", "The day's schedule · 3:00 PM". A time appears only on a job that stores one (a run-of-show cue); a dish or supply has none, so it says brought. */
 export function helperJobLine(job) {
   const j = job || {};

@@ -4,7 +4,7 @@
 // giveJobPatch writes each job where it already lives, so both sides read the same record.
 import { bringingRows } from './foodBringing';
 import { bringRows } from './bringRows';
-import { foodOwnerMap } from './playbooks';
+import { nameFoodPatch, nameGearPatch } from './whoBrings';
 import { isHostName } from './hostNameFor';
 import { stepIsDone } from './taskEngine';
 import { withOwner } from './partOwners';
@@ -25,7 +25,7 @@ export function openJobs(event, { foodPlan = null, capacity = null } = {}) {
 /** The patch that puts `name` on the job (a picked guest's id rides on a step, so two guests with one name stay two people). */
 export function giveJobPatch(event, job, name, guestId) {
   const ev = event || {};
-  if (job.kind === 'food') return { foodOwner: { ...foodOwnerMap(ev), [job.id]: name } };
-  if (job.kind === 'gear') return { capacityHelpers: { ...(ev.capacityHelpers || {}), [job.id]: name } };
+  if (job.kind === 'food') return nameFoodPatch(ev, job.id, name);
+  if (job.kind === 'gear') return nameGearPatch(ev, job.id, name);
   return { timeline: (ev.timeline || []).map((t) => (t && t.id === job.id ? { ...withOwner(t, name), ...(guestId ? { guestId } : {}) } : t)) };
 }
