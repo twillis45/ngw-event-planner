@@ -217,8 +217,10 @@ describe('1 — the source universe is what we think it is', () => {
     // results that day.)
     // (469 since 12/1/2026, the full bar's pours: `niaaa-standard-drink-2026`
     // in QTY_SOURCES, NIAAA's "What Is A Standard Drink?" read that day.)
-    expect(cat.reduce((n, g) => n + g.sources.length, 0)).toBe(469);
-    expect(unionIds().size).toBe(469);        // therefore every id is globally unique
+    // (470 since 12/31/2026, the turkey fryer warning: `nfpa-thanksgiving` in
+    // FIRE_SAFETY_SOURCES, NFPA's Thanksgiving page, read that day.)
+    expect(cat.reduce((n, g) => n + g.sources.length, 0)).toBe(470);
+    expect(unionIds().size).toBe(470);        // therefore every id is globally unique
   });
 
   test('no id appears in two axes', () => {
