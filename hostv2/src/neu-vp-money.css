@@ -57,9 +57,11 @@
 /* the names live in the legend; the well is the picture */
 [data-neu] .neu-vp-wellrow .neu-wq-band > span, [data-neu] .neu-vp-wellrow .neu-wq-band > b{ display:none; }
 
-[data-neu] .neu-vp-leg{ display:flex; flex-direction:column; justify-content:space-between; gap:var(--neu-sp-gap); min-width:0; margin-right:calc(-1 * var(--neu-sp-gapTight)); }
+[data-neu] .neu-vp-leg{ display:flex; flex-direction:column; justify-content:space-between; gap:var(--neu-sp-gap); min-width:0; }
 /* a picked band's ring stands --neu-sp-gapTight off what it says, so the whole legend column stands that far in and keeps one left edge; the legend
-   scrolls and stands a gap from the well, so its rows never reach outside it (12/31/2026) */
+   scrolls, so its rows never reach outside it. Beside the well on the money page past a phone, the column itself takes that room from the gutter and the
+   plate's padding, so the words stand where they stood and the legend still fits beside the well at 1024 (12/31/2026) */
+@media (min-width:601px){ [data-neu][data-neu] .neu-vp-cols[data-vp="money"] .neu-vp-wellrow > .neu-vp-leg{ margin-inline:calc(-1 * var(--neu-sp-gapTight)); } }
 [data-neu] .neu-vp-leg-top, [data-neu] .neu-vp-spent{ padding-inline:var(--neu-sp-gapTight); }
 [data-neu] .neu-vp-leg-top{ display:flex; flex-direction:column; gap:var(--neu-sp-gapRow); }
 [data-neu] .neu-vp-leg-l{ font-size:var(--neu-ty-label); line-height:1.4; color:var(--neu-c-muted); }
@@ -70,7 +72,7 @@
    nothing. The swatch hangs in the row's own indent, so a wrapped figure starts where the name does. */
 [data-neu] .neu-vp-band{
   --neu-leg-under:max(0%, (var(--neu-sz-legendStack) - 100%) * 999);
-  --neu-leg-gap:var(--neu-sp-gapTight); position:relative; display:flex; flex-wrap:wrap; align-items:center; align-content:center; column-gap:var(--neu-leg-gap); box-sizing:border-box; width:100%; min-height:var(--neu-sz-tap); padding:0 var(--neu-sp-gapTight) 0 calc(var(--neu-sp-gapTight) + var(--neu-sz-swatch) + var(--neu-leg-gap)); border:0; background:none;
+  --neu-leg-gap:var(--neu-sp-gap); position:relative; display:flex; flex-wrap:wrap; align-items:center; align-content:center; column-gap:var(--neu-leg-gap); box-sizing:border-box; width:100%; min-height:var(--neu-sz-tap); padding:0 var(--neu-sp-gapTight) 0 calc(var(--neu-sp-gapTight) + var(--neu-sz-swatch) + var(--neu-leg-gap)); border:0; background:none;
   font:inherit; font-size:var(--neu-ty-body); color:var(--neu-c-ink); text-align:left; cursor:pointer;
 }
 /* stacked, half a row gap stands above the name and under the figure, so a figure reads with its own name */
