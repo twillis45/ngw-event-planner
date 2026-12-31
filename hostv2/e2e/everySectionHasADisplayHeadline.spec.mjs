@@ -38,7 +38,8 @@ const biggest = (page) => page.evaluate(() => {
   for (const el of root.querySelectorAll('*')) {
     if (!el.offsetParent) continue;
     const own = [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent.trim()).join(' ').trim();
-    if (own.length < 2) continue;
+    // UPDATED 12/31/2026 (owner approved 12/28): Gear opens on its count, which is one digit. A digit is read; a lone mark is not.
+    if (own.length < 2 && !/^[0-9]$/.test(own)) continue;
     if (el.getBoundingClientRect().top > innerHeight) continue;
     const cs = getComputedStyle(el); const fs = parseFloat(cs.fontSize);
     if (!best || fs > best.fs) best = { fs, w: Number(cs.fontWeight), t: own.slice(0, 40), title: el.id === 'sheet-title' || el.classList.contains('lt') };

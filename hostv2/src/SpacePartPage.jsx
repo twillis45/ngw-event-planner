@@ -43,9 +43,10 @@ const verbAlone = (v) => (v === 'Have the' ? '' : cap(v));
 const firstOf = (name) => String(name || '').trim().split(/\s+/)[0] || 'They';
 const est = (r) => ((r.costLow || r.costHigh) ? moneyRange(r.costLow, r.costHigh, usd) + ' est.' : 'No price');
 
-function Row({ id, selected, label, sub, val, status, onOpen }) {
+function Row({ id, selected, label, sub, val, status, onOpen, swipe: { className, under, ...swipe } = {} }) {
   return (
-    <button type="button" className="row gk-go hp-row" data-gear={id} aria-current={selected ? 'true' : undefined} onClick={onOpen}>
+    <button type="button" {...swipe} className={'row gk-go hp-row' + (className ? ' ' + className : '')} data-gear={id} aria-current={selected ? 'true' : undefined} onClick={onOpen}>
+      {under}
       <span className="nm">{label}{sub ? <small>{sub}</small> : null}</span>
       {val ? <span className="val" data-status={status}>{val}</span> : null}
     </button>
@@ -58,9 +59,9 @@ function Group({ id, label, items, selectedId, onOpen, bring, skips }) {
     <h3 className="lbl" data-gear-group={id}>{label}</h3>
     <div className="grp" data-gear-list={id} data-space-bring={bring ? '' : undefined}>
       {items.map((x) => {
-        const row = <Row key={x.id} id={x.id} selected={x.id === selectedId} label={x.label} sub={x.sub} val={x.val} status={x.status} onOpen={() => onOpen(x.id)} />;
+        const row = (swipe) => <Row key={x.id} id={x.id} selected={x.id === selectedId} label={x.label} sub={x.sub} val={x.val} status={x.status} onOpen={() => onOpen(x.id)} swipe={swipe} />;
         // a thing to bring swipes to Skip; a borrowed thing does not
-        return x.r && skips ? <SupplySwipe key={x.id} added={x.r.added} onSkip={() => skips.skip(x.r.key, x.label)} onRemove={() => skips.remove(x.r.key, x.label)}>{row}</SupplySwipe> : row;
+        return x.r && skips ? <SupplySwipe key={x.id} added={x.r.added} onSkip={() => skips.skip(x.r.key, x.label)} onRemove={() => skips.remove(x.r.key, x.label)}>{row}</SupplySwipe> : row();
       })}
     </div>
   </>);
@@ -160,7 +161,7 @@ function ItemDetail({ r, raw, event, a, save, onGone }) {
   const lineup = Array.isArray(event.gameLineup) ? event.gameLineup : [];
   const writeGames = (list, msg) => save({ patch: { gameLineup: list, ...coverPatch(Math.min(r.need, list.length)) }, msg });
   return (
-    <div className="hp-detail" data-gear-detail={r.key}>
+    <div className="hp-detail" data-item data-gear-detail={r.key}>
       <p className="fine" data-gear-line>{line}</p>
       <div data-gear-who><label className="lbl" htmlFor="gear-who">Who’s got it</label>
         <BringerPicker id="gear-who" {...whoProps(a.who, name)} onChange={setName} label="Who’s got it" textLabel="Who’s got it: name" noneLabel="Nobody yet" onCommit={bring} /></div>

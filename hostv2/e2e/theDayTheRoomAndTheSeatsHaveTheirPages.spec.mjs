@@ -53,6 +53,10 @@ const openDate = async (page) => {
   if (await chip.isVisible().catch(() => false)) await chip.click();
   else if (await page.locator('[data-shell-tabs]').count() && !(await page.locator('.srail-row').count())) {
     // the phone: Date & time is a part row on Your plan, not a section row, so the section door does not find it
+    // UPDATED 12/31/2026 (owner approved 12/28: Gear and Helpers replace the Space page): a finished Date & time now goes on to
+    // the Venue page, which covers the tabs, so she closes it first.
+    const back = page.getByRole('dialog').getByRole('button', { name: /^Back to / });
+    if (await back.isVisible().catch(() => false)) { await back.click(); await page.waitForTimeout(700); }
     await page.locator('[data-shell-tabs]').getByRole('button', { name: 'Your plan', exact: true }).click();
     await page.locator('[data-your-plan] :is([data-yp-section], [data-yp-part])', { hasText: 'Date & time' }).first().click();
     await page.waitForTimeout(700);

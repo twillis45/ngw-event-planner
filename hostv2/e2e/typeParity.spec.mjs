@@ -30,7 +30,8 @@ const EVENT = {
 // test below fails if the rail and this list ever part).
 // Date & time joined the list with the new shell's sidebar (theShellHasFourTabs
 // "Your plan has Date & time, and it opens").
-const SECTIONS = ['Date & time', 'Venue', 'Guests & invite', 'Food & supplies', 'Your money', 'People you’re hiring',
+// UPDATED 12/31/2026 (owner approved 12/28: the Helpers page, handoff/2026-12-28/PLAN-finish.md): Helpers joined the list.
+const SECTIONS = ['Date & time', 'Venue', 'Guests & invite', 'Helpers', 'Food & supplies', 'Your money', 'People you’re hiring',
   'Gear', 'Who sits where', 'Your checklist', 'Calendar', 'Calls to make', 'What could go wrong',
   'Messages', 'Split the costs', 'Make it yours', 'Share with family', 'Co-hosts', 'Ask No Guesswork',
   'The One-Event Pass', 'Feeling stuck?'];

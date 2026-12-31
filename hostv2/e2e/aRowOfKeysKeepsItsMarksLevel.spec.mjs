@@ -65,6 +65,15 @@ for (const [width, height] of [[188, 400], [320, 700], [360, 780], [390, 844], [
         await check('Your plan, a two-line name');
       }
     }
+    // UPDATED 12/31/2026 (owner approved 12/28): at 820 wide only the sidebar is read, and its wrapping row, "Space, seats & helpers",
+    // is now "Gear" and "Helpers". With still no key wrapped, one sidebar key wears those words again.
+    if (!seen.some((x) => x.kind !== 'other' && x.lines > 1) && await page.locator(KINDS.rail).count()) {
+      await page.locator(KINDS.rail, { hasText: 'Helpers' }).first().evaluate((key) => {
+        const walk = document.createTreeWalker(key, NodeFilter.SHOW_TEXT);
+        for (let n = walk.nextNode(); n; n = walk.nextNode()) if (n.data.trim() === 'Helpers') n.data = 'Space, seats & helpers';
+      });
+      await check('the sidebar, a two-line name');
+    }
     const door = page.locator('[data-settings-key]:visible').first();
     if (await door.count()) await door.click(); else await openMenuDoor(page, 'You & settings');
     await expect(page.locator('[data-set-key]').first()).toBeVisible();
