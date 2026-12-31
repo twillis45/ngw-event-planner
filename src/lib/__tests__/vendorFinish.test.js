@@ -1,7 +1,7 @@
 // Audit batch 8, "Vendors: finish" (handoff/2026-12-28/GAP-RANK.md).
 import { arrivalTimeOf, getsHeadCount } from '../vendorKinds';
 import { momentsFor, momentFor, vendorMessage, vendorDraft, MOMENTS, MOMENT_WORDS } from '../vendorMessages';
-import { withVendorChange, vendorChange, confirmationStale, toldPatch } from '../vendorChange';
+import { withVendorChange, vendorChange, confirmationStale, toldPatch, guestsMoved } from '../vendorChange';
 import { encodeReply, readReply } from '../vendorBriefConfirm';
 import { buildVendorDetailsMessage } from '../vendorDetailsMessage';
 import { buildVendorBriefPayload } from '../vendorBrief';
@@ -139,11 +139,12 @@ describe('F1: every fact that can stamp a change gives a note that says it', () 
 });
 
 describe('F2 and F3: put it back (Undo or by hand) and the vendor is as they were', () => {
-  test.each(FACTS)('%s', (_n, eventPatch, vendorPatch) => {
+  test.each(FACTS)('%s', (name, eventPatch, vendorPatch) => {
     const e = planned();
     const patch = patchFor(e, eventPatch, vendorPatch);
     const changed = apply(e, patch);
-    expect(changed.vendors[0].changedAt).toBeTruthy();
+    expect(changed.vendors[0].toldWas).toBeTruthy();
+    expect(!!changed.vendors[0].changedAt).toBe(name !== 'guests');
     // Undo writes back the old value of each key the edit touched (patchEvent).
     const back = apply(changed, Object.fromEntries(Object.keys(withVendorChange(e, patch)).map((k) => [k, e[k]])));
     expect(back.vendors[0]).toEqual(e.vendors[0]);
@@ -185,4 +186,30 @@ describe('F12: an order or a ride says what changed too', () => {
     const next = apply(e, { date: ymd(47) });
     expect(vendorDraft(next, next.vendors[0], null, 'changed').body).toMatch(/Date: it was .+, now /);
   });
+});
+
+describe('F4 (owner ruling): a new guest count keeps them confirmed and says to check with them', () => {
+  const answer = { state: 'confirmed', submitted_at: '2026-12-10T00:00:00Z' };
+  test.each([61, 70, 200, 10])('%s guests, any size', (guestCount) => {
+    const e = planned();
+    const next = apply(e, { guestCount });
+    expect(next.vendors[0].status).toBe('Confirmed');
+    expect(confirmationStale(answer, next.vendors[0])).toBe(false);
+    expect(guestsMoved(next, next.vendors[0])).toBe(true);
+    expect(guestsMoved(apply(next, { guestCount: e.guestCount }), apply(next, { guestCount: e.guestCount }).vendors[0])).toBe(false);
+  });
+  test('a date change still ages the answer, and a count after it does not age a newer one', () => {
+    const e = planned();
+    const dated = apply(e, { date: ymd(47) });
+    expect(confirmationStale(answer, dated.vendors[0])).toBe(true);
+    const later = { ...dated, ...withVendorChange(dated, { guestCount: 70 }, '2026-12-25T00:00:00.000Z') };
+    expect(confirmationStale({ state: 'confirmed', submitted_at: '2026-12-22T00:00:00Z' }, later.vendors[0])).toBe(false);
+  });
+  test('the date put back with the count still new: confirmed again, still flagged', () => {
+    const e = planned();
+    const back = apply(apply(apply(e, { guestCount: 70 }), { date: ymd(47) }), { date: e.date });
+    expect(confirmationStale(answer, back.vendors[0])).toBe(false);
+    expect(guestsMoved(back, back.vendors[0])).toBe(true);
+  });
+  test('the card says it', () => expect(require('fs').readFileSync(require('path').resolve(__dirname, '../../../hostv2/src/HostShellV2.jsx'), 'utf8')).toMatch(/guestsMoved\(event, v\)[\s\S]{0,80}Check with them/));
 });

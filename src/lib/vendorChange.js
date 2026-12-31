@@ -35,6 +35,14 @@ function unstamped(v, changedBefore) {
   return changedBefore ? { ...rest, changedAt: changedBefore } : rest;
 }
 
+const agesAnswer = (fact) => fact !== 'guests';
+
+/** The guest count is no longer the one they were told. */
+export function guestsMoved(event, vendor) {
+  const was = vendorChange(event, vendor);
+  return !!was && changedFacts(was, factsFor(event, vendor)).includes('guests');
+}
+
 /** The patch about to be written, with each told vendor's record of the change. */
 export function withVendorChange(event, patch, now = new Date().toISOString()) {
   const ev = event || {};
@@ -51,7 +59,11 @@ export function withVendorChange(event, patch, now = new Date().toISOString()) {
     const held = old.toldWas || a;
     touched = true;
     if (old.toldWas && !changedFacts(held, b).length) return unstamped(v, old.changedBefore);
-    return { ...v, changedAt: now, toldWas: held, changedBefore: old.toldWas ? old.changedBefore || null : old.changedAt || null };
+    // A new guest count alone never ages their answer (owner ruling, F4): no stamp, the card says to check with them.
+    const prior = old.toldWas ? old.changedBefore || null : old.changedAt || null;
+    const changedAt = !changedFacts(held, b).some(agesAnswer) ? prior : changedFacts(a, b).some(agesAnswer) ? now : old.changedAt || null;
+    const { changedAt: _c, ...rest } = v;
+    return { ...rest, ...(changedAt ? { changedAt } : {}), toldWas: held, changedBefore: prior };
   });
   return touched ? { ...patch, vendors } : patch;
 }

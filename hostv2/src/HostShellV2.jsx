@@ -102,7 +102,7 @@ import { signUpData, MARKETING_OPT_IN_LABEL } from '@app/lib/marketingConsent';
 import { domainMove, moveNotice } from '@app/lib/domainMove';
 import { draftInvite, inviteVoicesFor, eventCulturalMeta, draftShoppingList, draftRsvpChase, draftHelperBrief, hasToastMaterial, draftToast, draftGuestUpdate, draftParkingInstructions, draftDietaryNote, draftDayBeforeDetails, draftLodgingNote, draftRidesNote, draftGettingHereNote, draftGuestBrief, timePhrase, decisionApproach, draftVenueInquiry, venueSearchUrl, vendorSearchUrl, draftTripDetails } from '@app/lib/doItForMe';
 import { vendorDraft, momentFor, momentsFor, MOMENT_WORDS } from '@app/lib/vendorMessages';
-import { withVendorChange, toldPatch, confirmationStale } from '@app/lib/vendorChange';
+import { withVendorChange, toldPatch, confirmationStale, guestsMoved } from '@app/lib/vendorChange';
 import { readReply } from '@app/lib/vendorBriefConfirm';
 import { vendorKind, getsHeadCount, cardShows, vendorSearchWord, midSentence, savedTimeOf, timeWordOf, rideFrom } from '@app/lib/vendorKinds';
 import RidesCard from './RidesCard';
@@ -11904,7 +11904,7 @@ export default function HostShellV2() {
     try { coiAct = coiNextAction(v, event, v.name || 'this vendor'); } catch { coiAct = null; }
     const good = (() => { try { return isVendorConfirmed(v); } catch { return false; } })();
     const vConfirm = confirmationByVendor[String(v.id)] || null;
-    return !!good && !worry && !coiAct && !(vConfirm && vConfirm.state !== 'confirmed');
+    return !!good && !worry && !coiAct && !(vConfirm && vConfirm.state !== 'confirmed') && !guestsMoved(event, v);
   }, [event, confirmationByVendor]);
 
   // ── WHO CAN BE GIVEN A JOB (ownership ruling clause 4, 2026-08-21) ─────────
@@ -29395,6 +29395,8 @@ export default function HostShellV2() {
                           let chip = null;
                           if (vConfirm && vConfirm.state !== 'confirmed') {
                             chip = { text: 'They flagged something', tone: 'warn' };
+                          } else if (guestsMoved(event, v)) {
+                            chip = { text: 'Check with them', tone: 'warn' };
                           } else if (cs2 && cs2.silent) {
                             chip = { text: `Silent ${cs2.daysSince} days`, tone: 'warn' };
                           } else if (worry) {
