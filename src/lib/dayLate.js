@@ -2,7 +2,8 @@
 // The Calendar keeps every late item. The event day's list keeps only the ones a host can still act on with the day under way:
 //   step     hands-on work (HANDS_ON phases) that was due in the last DAY_LATE_REACH days; a step she typed herself stays,
 //            and so does a safe-ride step, whatever its phase or date (owner 12/31/2026)
-//            A step its playbook marks `protects` (a child, water, fire, food, a safe ride, an alcohol cutoff or ID check) is never dropped
+//            A step its playbook marks `protects` (a child, water, fire, food, a safe ride, an alcohol cutoff or ID check,
+//            heat or storm) is never dropped, and its row is its own words, never cut
 //   vendor   what the vendor needs today: when, where, who, how many, power, cleanup and pickup
 //   decision only allergies and diets (a plate can still be changed)
 //   money    a vendor's deposit or balance (not a lodging date that has passed)
@@ -10,7 +11,7 @@
 // Invitations, replies, bookings, ordering ahead and planning choices drop out. `hidden` says which and why.
 import { lateItems } from './planCalendar';
 import { getPlaybook, playbookChecklist } from './playbooks';
-import { shortStepName, SAFE_RIDE } from './dayOfEdits';
+import { shortStepName, SAFE_RIDE, SHORT_NAME } from './dayOfEdits';
 
 export const DAY_LATE_REACH = 7;
 const HANDS_ON = new Set(['shopping', 'purchasing', 'preparation', 'food', 'beverage', 'setup', 'prep', 'decor', 'safety', 'photo', 'payment']);
@@ -44,7 +45,11 @@ export function dayLate(event, items, today) {
   for (const i of lateItems(items, today)) {
     const why = whyNot(i, phaseOf, protective);
     if (why) { hidden.push({ label: i.label, why }); continue; }
-    const s = i.kind === 'task' ? shortStepName(i.label) : { name: i.label, short: true };
+    let s = i.kind === 'task' ? shortStepName(i.label) : { name: i.label, short: true };
+    if (i.kind === 'task' && protective.has(i.stepId)) {
+      const name = i.label.trim().replace(/\.$/, '');
+      s = { name, short: name.length <= SHORT_NAME, safety: true };
+    }
     rows.push({ ...i, name: s.name, short: s.short, safety: !!s.safety });
   }
   return { rows, hidden };
