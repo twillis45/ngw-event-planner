@@ -1138,6 +1138,22 @@ const AddressAnswer = ({ children, ...rest }) => (
   <button type="button" className="decopt" {...rest}><span className="decopt-main"><span className="decopt-name">{children}</span></span></button>
 );
 
+// EVERY ANSWER IS THE OPTION ROW (styling diag 12/31/2026): radio, then the name with "our pick" beside it on one line,
+// then the reasons. One builder for every answer row on any screen (everyAnswerRowIsTheOptionRow).
+const optBody = (label, mark, reasons = [], why = null) => (
+  <>
+    <span className="optdot" aria-hidden="true" />
+    <span className="decopt-main">
+      <span className="decopt-line">
+        <span className="decopt-name">{label}</span>
+        {mark && <span className="decopt-badge">{mark}</span>}
+      </span>
+      {reasons.filter(Boolean).map((r) => <span key={r} className="decopt-note">{r}</span>)}
+      {why && <span className="decopt-why">{why}</span>}
+    </span>
+  </>
+);
+
 // ONE LOOKUP'S STATE for every address input: the answer, "Searching…" while it runs (a second Find for the same words
 // is not sent), and only the latest search lands or goes on asking.
 const NO_ANSWER = { sugs: [], failed: false, empty: false, searching: false };
@@ -3541,21 +3557,6 @@ export default function HostShellV2() {
     const disc = alts.length > 0 && !showAll ? (open
       ? <button className="decopt-disc" onClick={() => setDecDiscloseId(null)}>Other ways  ▾</button>
       : <button className="decopt-disc" onClick={() => setDecDiscloseId(nd.id)}>Other ways  ▸</button>) : null;
-    // EVERY ANSWER IS THE OPTION ROW (styling diag 12/31/2026): radio, then the name with "our pick" beside it on one line,
-    // then the reasons. One builder for the rows that are tapped, the told pick and the chosen state.
-    const optBody = (label, mark, reasons = [], why = null) => (
-      <>
-        <span className="optdot" aria-hidden="true" />
-        <span className="decopt-main">
-          <span className="decopt-line">
-            <span className="decopt-name">{label}</span>
-            {mark && <span className="decopt-badge">{mark}</span>}
-          </span>
-          {reasons.filter(Boolean).map((r) => <span key={r} className="decopt-note">{r}</span>)}
-          {why && <span className="decopt-why">{why}</span>}
-        </span>
-      </>
-    );
     const optRow = (o, isPick) => (
       // Tapping a row SETTLES the choice in place (nd.settle → patchEvent); no arrow, it does not navigate (host 2026-07-21).
       <button key={o.value} className={'decopt' + (isPick ? ' pick' : '')} onClick={() => decide(nd, o.value)}>
@@ -12125,7 +12126,7 @@ export default function HostShellV2() {
       <div className="decopts" data-key-column={lit ? '' : undefined}>
         {rows.map(([id, label, fn]) => (
           <button key={id} className={id === pick ? 'cta' : 'decopt'} onClick={fn}>
-            <span className="decopt-main"><span className="decopt-name">{label}</span></span>
+            {id === pick ? <span className="decopt-main"><span className="decopt-name">{label}</span></span> : optBody(label)}
             {/* No "→": the number rows settle the count in place, they don't navigate. */}
           </button>
         ))}
@@ -16480,10 +16481,10 @@ export default function HostShellV2() {
                               <p className="decopts-lead">Tap one — some settle here, some open the vendor.</p>
                               {branches.map((b, bi) => (
                                 <button key={bi} className={'decopt' + (bi === 0 ? ' pick' : '')} onClick={() => doB(b)}>
-                                  <span className="decopt-main"><span className="decopt-name">{b.label}</span></span>
+                                  {optBody(b.label)}
                                   {/* Arrow only on the rt() branches that open the vendor's documents;
                                       ip() branches settle the COI step in place — no false nav. */}
-                                  <span className="decopt-right">{b.route ? <span className="decopt-arrow" aria-hidden="true">{b.glyph || '→'}</span> : null}</span>
+                                  {b.route ? <span className="decopt-arrow" aria-hidden="true">{b.glyph || '→'}</span> : null}
                                 </button>
                               ))}
                             </div>

@@ -1082,15 +1082,14 @@ h2.ask .ask-keep{ white-space:nowrap; }
   .board[data-shell-view="next"] .decopts > .decopt-acts{ order:-1; }
   .stagewrap .board[data-shell-view="next"] .decopts > .decopt-acts{ grid-template-columns:minmax(0, 1fr) !important; min-width:0; }
   .stagewrap .board[data-shell-view="next"] .decopts .decopt-acts .cta.decopt-go.decopt-go{ width:100% !important; min-width:0 !important; max-width:100% !important; justify-self:stretch !important; margin:0 !important; box-sizing:border-box; white-space:normal !important; }
-  .stagewrap .board[data-shell-view="next"] .decopts .decopt.decopt.pick[data-told]{ padding-block:var(--sp-1); min-height:0; }
 }
 /* A SIDEWAYS PHONE KEEPS THE ROWS SHORT, so every answer and the key stay whole in the first screen (heroTellsTheTruth R3b): the name at
-   the small size, "our pick" on its line, no extra height on the told row. */
+   the small size, "our pick" on its line. The told row keeps every row's side inset, and its words keep clear of its raised edges. */
 @media (orientation:landscape) and (max-height:420px){
   .board[data-shell-view="next"] .decopts .decopt-name{ font-size:var(--t-meta); }
   .board[data-shell-view="next"] .decopts .decopt-line{ flex-wrap:nowrap; }
   .board[data-shell-view="next"] .decopts .decopt-badge{ padding-block:0; }
-  .stagewrap .board[data-shell-view="next"] .decopts .decopt.decopt.pick[data-told]{ padding:0 var(--sp-2); gap:var(--sp-2); min-height:0; }
+  .stagewrap .board[data-shell-view="next"] .decopts .decopt.decopt.pick[data-told]{ padding-block:var(--sp-2); min-height:0; }
   .board[data-shell-view="next"] .decopts .decopt-line{ column-gap:var(--sp-1); }
   .board[data-shell-view="next"] .decopts .decopt-acts > .decopt-disc{ font-size:var(--t-pill); }
 }
@@ -1233,7 +1232,7 @@ h2.ask .ask-keep{ white-space:nowrap; }
 /* Card headings sit on one inset, --sp-4, in both themes (owner 12/4/2026: "Fixes
    have to be systematic"; theSweepHoldsTheShell). Dark had it at --sp-3. */
 .who-confirmed{ margin-top:var(--sp-3); padding:var(--sp-4); border:1px solid var(--line-soft); border-radius:var(--r-md); min-width:0; }
-.decopt-arrow{ color:var(--faint); font-weight:800; flex:0 0 auto; }
+.decopt-arrow{ color:var(--faint); font-weight:800; flex:0 0 auto; margin-left:auto; }
 /* WORDS APART, STILL TWINS (board re-sit, 2026-07-30 — flagged as a CSS-side fix).
    The repoint gave this control and the bundle's "See all N ▸" different words, but
    left them visually identical: 13px/--muted/500 here against 12.5px/--faint/450

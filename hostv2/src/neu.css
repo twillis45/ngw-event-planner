@@ -438,8 +438,8 @@
 [data-neu][data-neu] .decopt.decopt.pick{ border:0; background:var(--neu-c-key-face); box-shadow:var(--neu-lit); }
 [data-neu][data-neu] .decopt.decopt:active{ box-shadow:var(--neu-press); }
 /* our pick where "Go with …" shows is told, not tapped (owner 12/28/2026), and it is the chosen row of the option list: the Budget
-   list's recipe (raised, 12px inset, lit radio), no press, not the lit key (styling diag 12/31/2026, owner: "Don't think it's consistent") */
-[data-neu][data-neu] .decopt.decopt.pick[data-told], [data-neu][data-neu] .decopt.decopt.pick[data-told]:active{ background:var(--neu-c-page); border:0; box-shadow:var(--neu-lift), var(--neu-lip-now); padding-inline:var(--sp-3); border-radius:var(--neu-r-key); cursor:default; }
+   list's recipe (raised, lit radio; its inset is every answer row's, so the names share one line), no press, not the lit key (styling diag 12/31/2026, owner: "Don't think it's consistent") */
+[data-neu][data-neu] .decopt.decopt.pick[data-told], [data-neu][data-neu] .decopt.decopt.pick[data-told]:active{ background:var(--neu-c-page); border:0; box-shadow:var(--neu-lift), var(--neu-lip-now); border-radius:var(--neu-r-key); cursor:default; }
 /* "our pick" has no pill here, so it has no side inset: under a long name it starts where the name does. */
 [data-neu] .decopt-line .decopt-badge{ padding-inline:0; }
 /* Every hairline takes the canvas's line, not the linen one. */
