@@ -4,6 +4,7 @@ import { momentsFor, momentFor, vendorMessage, vendorDraft, MOMENTS, MOMENT_WORD
 import { withVendorChange, vendorChange, confirmationStale, toldPatch } from '../vendorChange';
 import { encodeReply, readReply } from '../vendorBriefConfirm';
 import { buildVendorDetailsMessage } from '../vendorDetailsMessage';
+import { buildVendorBriefPayload } from '../vendorBrief';
 import { getVendorChallengeSummary } from '../vendorIntelligence';
 import { addGround } from '../tripArrangements';
 import { venuePatchFromSite } from '../venueRead';
@@ -111,4 +112,69 @@ describe('5.T and G6-C4', () => {
     expect(patch.venueWebsite).toBe('oak.example.com/visit');
     expect(contactOf(patch, { kind: 'venue' }).website).toBe('oak.example.com/visit');
   });
+});
+
+// ── Review of 2a7b95d45 (REVIEW-audit-b8.md) ──
+const told = (more = {}) => who({ status: 'Confirmed', markedSentAt: '2026-12-01', arrivalTime: '14:00', ...more });
+const planned = (more = {}) => ev({ endTime: '21:00', vendors: [told()], ...more });
+const FACTS = [
+  ['date', { date: ymd(47) }, null, /Date: it was .+, now /],
+  ['start', { startTime: '19:00' }, null, /Start: it was 6:00 PM, now 7:00 PM/],
+  ['end', { endTime: '22:00' }, null, /End: it was 9:00 PM, now 10:00 PM/],
+  ['venue', { venue: 'Elm Court' }, null, /Place: it was Oak Hall, now Elm Court/],
+  ['guests', { guestCount: 70 }, null, /People: it was about 60, now about 70/],
+  ['arrival', {}, { arrivalTime: '15:30' }, /Arrives: it was 2:00 PM, now 3:30 PM/],
+];
+const patchFor = (e, eventPatch, vendorPatch) => ({ ...eventPatch, ...(vendorPatch ? { vendors: e.vendors.map((v) => ({ ...v, ...vendorPatch })) } : {}) });
+const apply = (e, patch) => ({ ...e, ...withVendorChange(e, patch, '2026-12-20T00:00:00.000Z') });
+
+describe('F1: every fact that can stamp a change gives a note that says it', () => {
+  test.each(FACTS)('%s', (_n, eventPatch, vendorPatch, line) => {
+    const e = planned();
+    const next = apply(e, patchFor(e, eventPatch, vendorPatch));
+    const v = next.vendors[0];
+    expect(momentFor(next, v)).toBe('changed');
+    expect((vendorDraft(next, v, null) || {}).body).toMatch(line);
+  });
+});
+
+describe('F2 and F3: put it back (Undo or by hand) and the vendor is as they were', () => {
+  test.each(FACTS)('%s', (_n, eventPatch, vendorPatch) => {
+    const e = planned();
+    const patch = patchFor(e, eventPatch, vendorPatch);
+    const changed = apply(e, patch);
+    expect(changed.vendors[0].changedAt).toBeTruthy();
+    // Undo writes back the old value of each key the edit touched (patchEvent).
+    const back = apply(changed, Object.fromEntries(Object.keys(withVendorChange(e, patch)).map((k) => [k, e[k]])));
+    expect(back.vendors[0]).toEqual(e.vendors[0]);
+  });
+  test('by hand, without the old vendor list', () => {
+    const e = planned();
+    const back = apply(apply(e, { date: ymd(47) }), { date: e.date });
+    expect(vendorChange(back, back.vendors[0])).toBeNull();
+    expect(confirmationStale({ submitted_at: '2026-12-10T00:00:00Z' }, back.vendors[0])).toBe(false);
+  });
+  test('an older change they were told of still ages an older answer', () => {
+    const e = planned();
+    const once = apply(e, { date: ymd(47) });
+    const marked = { ...once, vendors: once.vendors.map((v) => ({ ...v, ...toldPatch() })) };
+    const back = apply(apply(marked, { date: ymd(54) }), { date: marked.date });
+    expect(back.vendors[0].changedAt).toBe(once.vendors[0].changedAt);
+  });
+});
+
+describe('5.10: the details say pickup or arrival, and when it ends', () => {
+  const body = (v, e = planned()) => buildVendorDetailsMessage({ vendor: v, event: e, link: 'x' }).body;
+  test('an order or a cake says its own word', () => expect(body(who({ category: 'Bakery', arrivalTime: '14:00' }))).toContain('Pickup or delivery: 2:00 PM.'));
+  test('a vendor who arrives', () => expect(body(who({ arrivalTime: '14:00' }))).toContain('You arrive at 2:00 PM.'));
+  test('the end', () => expect(body(who())).toContain('It ends at 9:00 PM.'));
+  test('no time saved, no line', () => expect(body(who(), ev())).not.toMatch(/You arrive|It ends/));
+  test('the vendor page carries the end', () => expect(buildVendorBriefPayload(who(), planned(), [], {}).endTime).toBe('21:00'));
+});
+
+describe('F5: only "Mark it sent" (or an email the server took) clears a change', () => {
+  const SHELL = require('fs').readFileSync(require('path').resolve(__dirname, '../../../hostv2/src/HostShellV2.jsx'), 'utf8');
+  test('opening Mail or Messages does not', () => expect(SHELL).not.toMatch(/channel !== 'copy' \? toldPatch\(\)/));
+  test('the note: marked by hand', () => expect(SHELL).toMatch(/sheet\.moment === 'changed' && channel === 'other' \? toldPatch\(\) : null/));
+  test('the details: marked by hand', () => expect(SHELL).toMatch(/logVendorContact\(v\.id, 'host-logged', true, toldPatch\(\)\)\}>Mark it sent/));
 });

@@ -492,3 +492,12 @@ def test_host_can_turn_a_link_off(monkeypatch):
     res = TestClient(app).delete("/api/events/e1/vendor-brief-links/v1")
     assert res.status_code == 200
     assert "set revoked_at" in ran[0][0] and ran[0][1] == ("e1", "v1")
+
+
+def test_end_time_reaches_the_vendor_page():
+    out = vb_mod.build_vendor_brief_payload({"id": "v1"}, "e1", {"endTime": "21:00"})
+    assert out["endTime"] == "21:00"
+
+
+def test_a_cleared_change_is_not_stale():
+    assert vb_mod._answer_is_stale({"changedAt": None}, _dt.datetime(2026, 12, 1, tzinfo=_dt.timezone.utc)) is False

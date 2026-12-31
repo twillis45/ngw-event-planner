@@ -1,10 +1,10 @@
 // Audit batch 8, "Vendors: finish": she picks what to write, and a vendor can answer more than yes. Nothing is sent: the
 // server is a mock and every name is made up.
-import { test, expect, settled, dateIn, openVendorCards } from './fixtures.mjs';
+import { test, expect, settled, dateIn, openVendorCards, openSectionByName, quietDateIn, pinToday, goToStage } from './fixtures.mjs';
+import { bootNeu } from './neuBoardMeasure.mjs';
 
 const EV = { id: 'cust-vfin', name: 'Dana’s 50th', type: 'Birthday', date: dateIn(40), guestEstimate: 60, guestMode: 'count', guestCountSource: 'host',
   budget: [], guests: [], timeline: [], vendors: [{ id: 'v-cat', name: 'Harvest Table Catering', category: 'Catering', status: 'Confirmed', cost: 900, phone: '(410) 555-0142', email: 'x@example.com' }] };
-const SIZES = [[360, 780], [390, 844], [412, 915], [834, 1194], [1194, 834], [1440, 900], [1920, 1080], [2560, 1440], [3440, 1440]];
 const API = 'https://e2e-mock.invalid';
 const CODE = 'abcdefghij1234567890xy';
 
@@ -21,14 +21,11 @@ test('she picks "Cancel them" and the words and the note follow', async ({ page 
   await settled(page);
   const card = page.locator('.vcard', { hasText: 'Harvest Table Catering' }).first();
   await card.evaluate((c) => c.click());
-  const shot = async (name) => { if (!process.env.B8_SHOTS) return; for (const [w, h] of SIZES) { await page.setViewportSize({ width: w, height: h }); await settled(page); await page.screenshot({ path: `${process.env.B8_SHOTS}/${name}-${w}x${h}.png` }); } await page.setViewportSize({ width: 390, height: 844 }); await settled(page); };
-  await shot('card');
   await card.getByRole('button', { name: 'Draft a note instead', exact: true }).click();
   const sheet = page.locator('.sheet').last();
   await sheet.locator('[data-vendor-moment]').selectOption('cancel');
   await expect(sheet.getByLabel('Edit the draft')).toHaveValue(/I need to cancel our booking/);
   await expect(sheet).toContainText('Read what you signed first.');
-  await shot('write');
 });
 
 test('the vendor page asks the time, and "I can’t make it" is its own answer', async ({ page }) => {
@@ -40,7 +37,6 @@ test('the vendor page asks the time, and "I can’t make it" is its own answer',
   await page.goto('?vendor=' + CODE);
   await page.getByRole('button', { name: "All good — I'm confirmed" }).click();
   const send = page.getByRole('button', { name: /^Send to/ });
-  if (process.env.B8_SHOTS) for (const [w, h] of SIZES) { await page.setViewportSize({ width: w, height: h }); await page.screenshot({ path: `${process.env.B8_SHOTS}/vendor-page-${w}x${h}.png`, fullPage: true }); }
   await expect(send).toBeDisabled();
   await page.getByLabel('Your time').fill('15:00');
   await expect(send).toBeEnabled();
@@ -49,4 +45,63 @@ test('the vendor page asks the time, and "I can’t make it" is its own answer',
   await send.click();
   await expect(page.getByText('Your answer was sent to Robin.')).toBeVisible();
   expect(sent[0]).toMatchObject({ state: 'issue_reported', note: 'I can’t make it:' });
+});
+
+// ── Review of 2a7b95d45 ──
+const seed = (page, ev) => page.addInitScript((e) => {
+  localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e])); localStorage.setItem('ngw-hostv2-last-event', e.id);
+  localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
+}, ev);
+const CUE = { id: 'cue-food', time: '17:00', segment: 'Food arrives', vendorId: 'v-cat', vendorName: 'Harvest Table Catering' };
+
+test('G6-C5: in the depth look the day’s moments have Call and Text', async ({ page }) => {
+  await pinToday(page, '2026-12-19');
+  await bootNeu(page, { ...EV, date: '2026-12-19', startTime: '8:00 AM', startTimeSource: 'host', ros: [
+    { id: 'cue-a', time: '08:00', segment: 'Set the tables', vendorId: 'v-cat', vendorName: 'Harvest Table Catering' }, CUE, { id: 'cue-c', time: '18:00', segment: 'Cake' }] });
+  await goToStage(page, 'The Day');
+  await expect(page.locator('[data-neu-live-day] [data-cue-contact] a[data-contact="call"]').first()).toBeVisible();
+  await expect(page.locator('[data-neu-live-day] [data-cue-contact] a[data-contact="text"]').first()).toBeVisible();
+});
+
+test('5.10: the vendor page says the time’s own word and when it ends', async ({ page }) => {
+  await page.route(`${API}/api/public/vendor-brief/${CODE}`, (r) => r.fulfill({ status: 200, json: { ok: true, brief: {
+    vendorId: 'v1', vendorName: 'Sweet Flour', category: 'Bakery', eventName: 'Dana’s 50th', eventDate: dateIn(30), venue: 'Oak Hall', ros: [], hostName: 'Robin',
+    arrivalTime: '14:00', startTime: '18:00', endTime: '21:00' } } }));
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('?vendor=' + CODE);
+  await expect(page.locator('[data-brief="time-word"]')).toHaveText('Pickup or delivery');
+  await expect(page.locator('[data-brief="when"]')).toContainText('9:00 PM');
+});
+
+test('F14: the send key says what is missing', async ({ page }) => {
+  await page.route(`${API}/api/public/vendor-brief/${CODE}`, (r) => r.fulfill({ status: 200, json: { ok: true, brief: {
+    vendorId: 'v1', vendorName: 'Harvest Table Catering', category: 'Catering', eventName: 'Dana’s 50th', eventDate: dateIn(30), ros: [], hostName: 'Robin' } } }));
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('?vendor=' + CODE);
+  await page.getByRole('button', { name: 'Ask a question' }).click();
+  await expect(page.locator('[data-brief="send-missing"]')).toHaveText('Type your question first.');
+});
+
+test('5.T: the pickup spot is on the saved row, and the kind is said once', async ({ page }) => {
+  await seed(page, { id: 'c-ride', name: 'Charleston', type: 'Couples Trip', date: dateIn(90), endDate: dateIn(94), isDestination: true, venueCity: 'Charleston', venueState: 'SC',
+    guestMode: 'count', guestEstimate: 2, guestCountSource: 'host', guests: [], vendors: [] });
+  await page.goto('./?neu=1'); await settled(page);
+  if (await page.locator('[data-neu-calm]').count()) { await page.keyboard.press('Escape'); await page.waitForTimeout(400); }
+  await openSectionByName(page, 'Bookings');
+  const arr = page.locator('[data-trip-arrangements]').first();
+  await arr.locator('[data-arr-add="ground"]').click();
+  await arr.getByLabel('What kind of ride').selectOption('rideshare');
+  await arr.getByLabel('Pickup spot').fill('Curb B');
+  await arr.locator('[data-arr-save="ground"]').click();
+  const rows = arr.locator('[data-part-rows="ground"]');
+  await expect(rows).toContainText('Curb B');
+  expect((await rows.innerText()).match(/Rideshare or taxi/g)).toHaveLength(1);
+});
+
+test('5.10: the end time is asked and kept on Date & time', async ({ page }) => {
+  await seed(page, { ...EV, id: 'cust-end', date: quietDateIn(40), startTime: '18:00', startTimeSource: 'host', venue: 'Oak Hall', venueKind: 'venue' });
+  await page.goto('?elegant=1'); await settled(page);
+  await openSectionByName(page, 'Date & time');
+  await page.getByLabel('When it ends').first().fill('21:00');
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'))[0].endTime)).toBe('21:00');
 });
