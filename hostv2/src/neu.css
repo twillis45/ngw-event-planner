@@ -1257,5 +1257,17 @@ html:has([data-neu]), html:has([data-neu]) body{ background-color:var(--neu-c-pa
 
 /* A ROW WITH NO FACE OF ITS OWN HOLDS ITS FOCUS RING OFF WHAT IT SAYS (12/31/2026), by the same --neu-sp-gapTight a picked row holds: these rows'
    words stand at their plate's edge, so the ring stands outside them and nothing moves (e2e/roundCornerKit measures it, and that nothing cuts it). */
-[data-neu][data-neu][data-neu][data-neu] :is(.tt-title, .tt-row, .pulse-rw, .yp-prog, .watch-row, .tile, .neu-nit-row, .neu-rail-day, .neu-rail-b, .cal-trow-nm, .neu-cal-once, .neu-calm-row, .neu-dn-line):focus-visible{ outline-offset:var(--neu-sp-gapTight); }
+[data-neu][data-neu][data-neu][data-neu] .tt-title:focus-visible,
+[data-neu][data-neu][data-neu][data-neu] .tt-row:focus-visible,
+[data-neu][data-neu][data-neu][data-neu] .pulse-rw:focus-visible,
+[data-neu][data-neu][data-neu][data-neu] .yp-prog:focus-visible,
+[data-neu][data-neu][data-neu][data-neu] .watch-row:focus-visible,
+[data-neu][data-neu][data-neu][data-neu] .tile:focus-visible,
+[data-neu][data-neu][data-neu][data-neu] .neu-nit-row:focus-visible,
+[data-neu][data-neu][data-neu][data-neu] .neu-rail-day:focus-visible,
+[data-neu][data-neu][data-neu][data-neu] .neu-rail-b:focus-visible,
+[data-neu][data-neu][data-neu][data-neu] .cal-trow-nm:focus-visible,
+[data-neu][data-neu][data-neu][data-neu] .neu-cal-once:focus-visible,
+[data-neu][data-neu][data-neu][data-neu] .neu-calm-row:focus-visible,
+[data-neu][data-neu][data-neu][data-neu] .neu-dn-line:focus-visible{ outline-offset:var(--neu-sp-gapTight); }
 [data-neu][data-neu][data-neu][data-neu] .link:focus-visible{ outline-offset:var(--neu-sp-gapKey); }   /* a link already holds --neu-sp-gapKey of its own */
