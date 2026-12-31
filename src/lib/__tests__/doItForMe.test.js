@@ -1,6 +1,10 @@
 // "Do it for me" draft engine — proves the app WRITES a ready-to-send message from
 // the event facts it already has, never inventing what the host didn't give.
 import { draftInvite, draftVendorOutreach, draftThankYou, draftRecap, draftRsvpChase, draftHelperBrief, draftHelperMessage, draftDietaryNote, draftShoppingList, buildShoppingPlan, localityAnchor, draftDayBeforeDetails, draftVendorReconfirm, draftToast, hasToastMaterial, eventCulturalMeta, isAtHome, fmtLongDate, placePhrase, timePhrase, draftLodgingNote, draftRidesNote, draftGettingHereNote } from '../doItForMe';
+import { useFrozenClock } from '../../testUtils/frozenClock';
+
+// The fixtures' dates are ahead of this day: a passed date gets different words (batch 3, J7).
+useFrozenClock('2026-06-01T12:00:00.000Z');
 
 // venueKind 'home' is what the write path (setVenue) stores for "Host's home";
 // the invite reads venueFor's kind, not its own regex (audit 2, D-08).

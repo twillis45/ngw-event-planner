@@ -31,7 +31,7 @@ import { vendorDisplayName } from './vendorDisplayName';
 import { hashtagLine } from './eventHashtag';
 import { hostNameFor } from './hostNameFor';
 import { inviteMessage, suggestedInviteLine } from './inviteDeck';
-import { spanEnd, daysUntil } from './dates';
+import { spanEnd, daysUntil, isPastEvent } from './dates';
 import { AIR_BOOKING } from './knowledge/travelLeadTime';
 import { guestTally } from './guestTally';
 
@@ -327,9 +327,14 @@ export function tripLines(event) {
   return out;
 }
 
+const PASSED = 'This date has passed.';
+const dayHasPassed = (event) => isPastEvent(spanEnd(event));
+
 export function draftInvite(event, profile, opts = {}) {
   if (!event) return { subject: '', body: '' };
-  const voice = (opts && opts.voice) || 'as-written';
+  // A DATE THAT HAS PASSED ASKS NOBODY TO COME (batch 3).
+  const over = dayHasPassed(event);
+  const voice = over ? 'as-written' : (opts && opts.voice) || 'as-written';
   if (voice !== 'as-written') {
     const out = inviteInVoice(event, profile, opts, voice);
     if (out) return out;
@@ -358,11 +363,12 @@ export function draftInvite(event, profile, opts = {}) {
   if (trip.length) { lines.push(...trip); lines.push(''); }
   // Closer follows the TONE. Somber gatherings never get "hope you can make it!"; and
   // when there's a real RSVP page, we point them to it (one place, headcount comes back).
-  lines.push(v.sombre
+  if (over) lines.push(PASSED);
+  else lines.push(v.sombre
     ? (rsvpUrl ? 'Please let us know if you’ll be joining us:' : 'Please join us.')
     : (rsvpUrl ? 'Tap to let us know if you can make it:'
               : (place ? 'Hope you can make it — let us know!' : 'Hope you can make it — details to follow. Let us know!')));
-  if (rsvpUrl) lines.push(rsvpUrl);
+  if (rsvpUrl && !over) lines.push(rsvpUrl);
   if (host) { lines.push(''); lines.push(`— ${host}`); }
   const honoree = (event.honoree || '').trim();
   const subject = v.sombre
@@ -481,10 +487,11 @@ export function draftGuestBrief(event, profile, opts = {}) {
   if (tagLine) { lines.push(''); lines.push(tagLine); }
 
   // Day-of contact — override, else point them to the host by name.
-  const contact = (gb.contact || '').trim() || (host ? `Text ${host} if you’re running late or can’t find us.` : '');
+  const over = dayHasPassed(event);
+  const contact = over ? PASSED : (gb.contact || '').trim() || (host ? `Text ${host} if you’re running late or can’t find us.` : '');
   if (contact) { lines.push(''); lines.push(contact); }
 
-  const rsvpUrl = (opts && opts.rsvpUrl) ? String(opts.rsvpUrl).trim() : '';
+  const rsvpUrl = !over && (opts && opts.rsvpUrl) ? String(opts.rsvpUrl).trim() : '';
   if (rsvpUrl) { lines.push(''); lines.push(v.sombre ? 'Please let us know if you’ll be joining us:' : 'Let us know if you can make it:'); lines.push(rsvpUrl); }
   if (host) { lines.push(''); lines.push(`— ${host}`); }
 
@@ -652,6 +659,11 @@ export function draftRsvpChase(event, profile, opts = {}) {
   // "on Tuesday, December 1 at 4:00 PM", never "December 1 16:00" (owner copy check, 11/19/2026).
   const whenBit = date ? ` on ${date}${time ? (fmtClock(time) ? ' at ' + fmtClock(time) : ' ' + time) : ''}` : '';
   const lines = [];
+  if (dayHasPassed(event)) {
+    lines.push(`Hi! ${thing}${whenBit} has passed, so there is nothing to reply to.`);
+    if (host) lines.push('', `— ${host}`);
+    return { subject: `About ${thing}`, body: lines.join('\n').trim() };
+  }
   if (v.sombre) {
     lines.push(`Hi — just a gentle note: we’re gathering for ${thing}${whenBit}.`);
     lines.push('If you’re able to join us it would mean a great deal — please let us know when you can.');
