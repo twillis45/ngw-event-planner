@@ -75,3 +75,22 @@ for (const theme of ['light', 'dark']) for (const [vp, [w, h]] of Object.entries
     expect(found).toEqual([]);
   });
 }
+
+// The calm entry says it is modal (aria-modal), so the keyboard stays in it.
+for (const [vp, [w, h]] of Object.entries(VPS)) {
+  test(`${vp}: Tab does not walk behind the calm entry, and the plan is back after it`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: h });
+    await open(page, 'light', 'entry');
+    await expect(page.locator('[data-neu-calm]')).toBeVisible();
+    const out = [];
+    for (let i = 0; i < 14; i++) {
+      await page.keyboard.press('Tab');
+      const at = await page.evaluate(() => { const a = document.activeElement; return !a || a === document.body || a.closest('[data-neu-calm]') ? null : a.outerHTML.slice(0, 80); });
+      if (at) out.push(at);
+    }
+    expect(out, 'focus landed behind the modal').toEqual([]);
+    await page.locator('[data-neu-calm-go]').click();
+    await expect(page.locator('[data-neu-calm]')).toHaveCount(0);
+    expect(await page.locator('#app').evaluate((e) => !!e.closest('[inert]')), 'the plan is usable again').toBe(false);
+  });
+}
