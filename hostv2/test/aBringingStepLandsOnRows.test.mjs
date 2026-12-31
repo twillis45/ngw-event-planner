@@ -11,7 +11,7 @@ const target = readFileSync(new URL('../../src/lib/stepTarget.js', import.meta.u
 test('opened from a step, Bringing renders when only her own lines exist', () => {
   expect(shell).toContain("const fromStep = sheet.kind === 'bringing';");
   expect(shell).toContain('const yours = handOffRows(event, foodPlan)');
-  expect(shell).toContain('if (!rows.length && !taken.length && !yours.length) return null;');
+  expect(shell).toContain('if (!rows.length && !taken.length && !yours.length && !own) return null;'); // 12/30/2026 (BYOB): the "everyone brings their own" line also keeps the section
 });
 test('drinks can be handed off, and a step opens the list', () => {
   expect(shell).not.toContain("i.group !== 'Drinks'");

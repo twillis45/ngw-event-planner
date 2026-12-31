@@ -155,6 +155,7 @@ const sundayDinner = {
       priorityBasis: { rationale: 'Grace is an emotional anchor of the meal, with no cost or logistics, so it\'s yours to settle the same day.', tier: 'reasoned' },
       why: 'Every head bowing at the same moment is the meal actually starting. Give it a beat of thought so it doesn\'t get skipped in the rush of passing plates.',
     },
+    { id: 'drinks', drinksCall: true, guestsBring: { option: 'Family brings the drinks' }, costViaLines: true, ask: 'Who brings the drinks, you or the family?', label: 'Drinks', options: ['You provide the drinks', 'Family brings the drinks'], default: 'You provide the drinks', defaultWhy: 'The list already plans your drinks, so that is where it starts. Change it if the family is bringing them.', why: 'If the family brings the drinks, the wine leaves your money. Tea and water stay yours.', when: 'T-7d', blocks: ['beverage_purchases'], weight: 'low', reversibility: 'reversible', emotionalWeight: 'low', difmCapable: 'can-derive', priorityBasis: { rationale: 'A cheap call that is easy to change before the shopping.', tier: 'reasoned' } },
   ],
 
   milestones: [
@@ -383,7 +384,7 @@ const sundayDinner = {
       costProvenance: { tier: 'researched', confidence: 'medium', verificationStatus: 'partial', sources: ['icedtea-lemonade-2026'], lastVerified: '2026-11-23', claim: 'Ready-to-drink sweet tea and lemonade by the gallon 2026 runs $0.21-0.28 an 8oz cup (Turkey Hill lemonade tea $3.28, Milos sweet tea $3.94, Milos half-and-half $4.48, sixteen cups a gallon), and a made-at-home gallon $0.20-0.35 a cup, which is this band. Owner ruling 11/23/2026: was $0.50-1.50 a serving, which the source does not support.', sufficientWhen: 'One gallon of store-brand sweet tea priced at a named store.' } },
     { id: 'p_sweet-tea_lemonade', partOf: 'p_sweet-tea', pricedWith: 'p_sweet-tea', item: 'Lemonade', category: 'beverage', qtyPerGuest: 2, unit: 'servings', where: ['grocery store'], essential: true, buyAt: 'T-2d', unitCostRange: [0, 0], provenance: { tier: 'heuristic', confidence: 'low', verificationStatus: 'synthesized', sources: [], note: 'Split from a combined line (owner ruling 11/23/2026, batch 4). No price of its own: the sweet tea line\'s band covered the whole set and still does, so the total is unchanged. The quantity is that line\'s own.' } },
     {
-      id: 'p_wine',
+      id: 'p_wine', bringerLabel: 'The family', friendsBringWhen: { id: 'drinks', in: ['Family brings the drinks'] }, 
       item: 'Wine for the grown folks (optional)',
       category: 'beverage',
       qtyFlat: 2,

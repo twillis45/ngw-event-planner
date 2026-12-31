@@ -130,7 +130,7 @@ const brunch = {
       when: 'T-14d', blocks: ['food', 'menu'], weight: 'low', reversibility: 'reversible', emotionalWeight: 'low', difmCapable: 'can-derive',
       priorityBasis: { rationale: 'It adds or drops the sweet bake from the list.', tier: 'reasoned' },
       why: 'The sweet dish is a French toast bake, assembled the night before. All savory drops it.' },
-    { id: 'drinks', drinksCall: true, costViaLines: true, ask: 'A mimosa bar, a Bloody Mary bar too, or no alcohol?', label: 'Drinks', options: [MIMOSA, BLOODY, DRY], default: MIMOSA,
+    { id: 'drinks', drinksCall: true, guestsBring: { option: 'Guests bring their own', ownDrinks: true }, costViaLines: true, ask: 'A mimosa bar, a Bloody Mary bar too, or no alcohol?', label: 'Drinks', options: [MIMOSA, BLOODY, DRY, 'Guests bring their own'], default: MIMOSA,
       defaultWhy: 'A mimosa bar is the default: sparkling wine and juice, with the juice doubling as the no-alcohol pour. Change it if your guests don\'t drink.',
       when: 'T-14d', blocks: ['beverage_purchases'], weight: 'med', reversibility: 'reversible', emotionalWeight: 'low', difmCapable: 'can-derive',
       priorityBasis: { rationale: 'It sets the bottles and glassware, and it is easy to change at the store.', tier: 'reasoned' },
@@ -212,7 +212,7 @@ const brunch = {
       note: 'About 1 to 2 cups a guest to drink (webstaurantstore) plus about 3 ounces in each mimosa: 0.15 gal a guest. Real 100% juice, not a juice drink.',
       provenance: { tier: 'heuristic', confidence: 'low', verificationStatus: 'synthesized', sources: [], note: `${SIZING_NOTE} Juice 1-2 cups a guest; a mimosa is 3 oz sparkling + 3 oz juice (a private chef).` },
     }),
-    reuse(bridalShower, 'p_bubbly', { whenChoice: { id: 'drinks', in: [MIMOSA, BLOODY] }, dependsOnDecision: 'drinks' }),
+    reuse(bridalShower, 'p_bubbly', { friendsBringWhen: { id: 'drinks', in: ['Guests bring their own'] }, whenChoice: { id: 'drinks', in: [MIMOSA, BLOODY, 'Guests bring their own'] }, dependsOnDecision: 'drinks' }),
     // The Bloody Mary bar is Dinner Party's cocktail batch (one mid-shelf bottle,
     // mixers and citrus, cited), split per product the way that line is.
     reuse(dinnerParty, 'p_cocktail', {

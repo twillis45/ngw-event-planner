@@ -300,7 +300,7 @@ import BringerPicker from './BringerPicker';
 import { dietTagText } from './dietTags';
 import InviteRules from './InviteRules';
 import { rowStatus, sourcingSettled } from '@app/lib/rowStatus';
-import { migrateBringing, bringingRows, bringingTally as bringingTallyOf } from '@app/lib/foodBringing';
+import { migrateBringing, everyoneBringsLine, bringingRows, bringingTally as bringingTallyOf } from '@app/lib/foodBringing';
 import InviteToTheList from './InviteToTheList';
 import ShareInviteCard from './ShareInviteCard';
 import InviteSentRecord from './InviteSentRecord';
@@ -27144,7 +27144,8 @@ export default function HostShellV2() {
                   // Drinks, ice and supplies too, always shown (owner, 12/30/2026): the rule is lib/whoBrings.
                   const yours = handOffRows(event, foodPlan)
                     .sort((a, b) => (fromStep ? (b.group === 'Drinks') - (a.group === 'Drinks') : 0));
-                  if (!rows.length && !taken.length && !yours.length) return null;
+                  const own = everyoneBringsLine(foodPlan);
+                  if (!rows.length && !taken.length && !yours.length && !own) return null;
                   const enteredCost = rows.reduce((t, r) => t + (Number(r.low) || 0), 0);
                   const allNamed = bringingTally.total > 0 && bringingTally.named === bringingTally.total;
                   const folded = !reopened.isOpen('bring', allNamed) && allNamed
@@ -27155,6 +27156,7 @@ export default function HostShellV2() {
                   return (
                     <Panel on={panels}>
                     <div data-food-section="bringing">
+                      {own ? <p className="grounding" data-own-drinks style={{ margin: '0 0 var(--sp-2)' }}>{own}</p> : null}
                       {folded ? (
                         <DoneFold text={`Bringing · all ${bringingTally.total} spoken for`} onOpen={() => reopened.reopen('bring')} />
                       ) : (

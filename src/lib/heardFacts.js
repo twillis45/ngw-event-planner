@@ -45,12 +45,11 @@ export function potluckPickFor(decisions, text) {
 export function heardByob(text) {
   return /\bBYOB\b|\bbring your own (?:booze|bottle|drinks|beer|wine)\b/i.test(String(text || '')) ? 'BYOB' : null;
 }
-/** The drinks call's BYOB option (playbooks mark the drinks call `drinksCall`). */
+/** The drinks call's guests-bring answer (playbooks tag it `guestsBring`). */
 export function byobPickFor(decisions, text) {
   if (!heardByob(text)) return null;
   const d = (decisions || []).find((x) => x && x.drinksCall);
-  const pick = d && Array.isArray(d.options) ? d.options.map(String).find((o) => /\bBYOB\b/i.test(o)) : null;
-  return pick ? { id: d.id, pick } : null;
+  return d && d.guestsBring ? { id: d.id, pick: d.guestsBring.option } : null;
 }
 
 /**

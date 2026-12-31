@@ -19,9 +19,17 @@ import { ownersPatch } from './whoBrings';
 
 /** The dishes someone else is carrying and that are being served. A part of a
  *  dish (`partOf`: the mash's butter) goes with its dish and is not asked for
- *  on its own (owner ruling 11/23/2026, split shopping lines). */
+ *  on its own (owner ruling 11/23/2026, split shopping lines). Nobody is asked
+ *  for a row everyone brings their own of (owner, 12/30/2026). */
 export function bringingRows(plan) {
-  return ((plan && plan.list) || []).filter((i) => i && i.broughtByCommunity && !i.skipped && !i.partOf);
+  return ((plan && plan.list) || []).filter((i) => i && i.broughtByCommunity && !i.everyoneBrings && !i.skipped && !i.partOf);
+}
+
+/** The rows nobody is named for because each guest brings their own, in one line. */
+export function everyoneBringsLine(plan) {
+  const names = ((plan && plan.list) || []).filter((i) => i && i.everyoneBrings && !i.skipped && !i.partOf)
+    .map((i) => i.short || i.item);
+  return names.length ? `Everyone brings their own: ${names.join(', ')}.` : '';
 }
 
 /** "N of M named" for the Bringing bar and the Plan row. */

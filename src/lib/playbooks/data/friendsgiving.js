@@ -130,7 +130,7 @@ const friendsgiving = {
       why: 'This is an oven and timing call: a whole bird owns the oven for hours and needs days to thaw, while a breast cooks in about half the time. Ham or roast chicken is easier, a vegetarian main feeds everyone, and with no main the potluck is the meal.',
     },
     {
-      id: 'drinks', drinksCall: true,
+      id: 'drinks', drinksCall: true, guestsBring: { option: 'Friends bring a bottle; host covers ice, water, and something alcohol-free' },
       costViaLines: true,
       label: 'How are drinks handled?',
       options: ['Friends bring a bottle; host covers ice, water, and something alcohol-free', 'Host covers all the drinks', 'One or two friends own the drinks'],

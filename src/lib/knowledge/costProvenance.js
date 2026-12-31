@@ -110,17 +110,36 @@ export const COST_SOURCES = {
   'soda-12pack-2026': {
     org: 'LatestCost, "12 Pack Soda Pricing Guide for U.S. Shoppers 2026" (fetched)',
     url: 'https://latestcost.com/12-pack-soda-pricing-u-s-shoppers/',
-    fetched: '2026-11-25',
+    fetched: '2026-12-30',
     claim: 'A 12-pack of soda runs $3.00-6.50 (average $4.50), which is $0.25-0.60 per can with an average of $0.38. Store brand $2.50-5.00; craft or specialty $6.00-14.00. By region: urban $4.50-6.50, suburban $3.50-5.50, rural $3.00-5.00; Northeast and South run $5.50-7.00 while the Midwest and West Coast sit at $3.50-5.50 on discount-chain competition. Promotions cut 10-25%.',
   },
   // Was a LatestCost page that returns 404 (checked 12/30/2026). Replaced by
   // store pages opened that day; the premium-brand figures it gave are gone.
   'bottledwater-case-2026': {
-    org: 'Store pages for plain bottled water: Kroger 40- and 24-pack, Walmart Great Value 24-pack, Dollar General Dasani 24-pack (fetched)',
+    org: 'Kroger product pages, plain bottled water, 40-pack and 24-pack (fetched)',
     url: 'https://www.kroger.com/p/kroger-purified-bottled-water/0001111009855',
-    corroboratingUrl: 'https://www.walmart.com/ip/Great-Value-Purified-Drinking-Water-16-9-fl-oz-24-Count/13448854',
+    corroboratingUrl: 'https://www.kroger.com/p/kroger-purified-bottled-water/0001111049213',
     fetched: '2026-12-30',
-    claim: 'Plain 16.9oz bottled water, online shelf price: Kroger 40-pack $4.99 ($0.12 a bottle), Kroger 24-pack $4.19 ($0.17), Walmart Great Value 24-pack $3.97 ($0.17), Dollar General Dasani 24-pack $5.75 ($0.24, https://www.dollargeneral.com/p/dasani-purified-water-bottles-16-9-fl-oz-24-pack/049000031652). US; tax and deposits extra. No premium brand was priced.',
+    claim: 'Kroger purified water, 16.9oz: 40-pack $4.99 ($0.12 a bottle) in one reading and $6.49 ($0.16) at a named store on 12/31/2026; 24-pack $4.19 ($0.17). One chain, online price, varies by store; tax and deposits extra. No premium brand was priced.',
+  },
+  'walmart-water-2026': {
+    org: 'Walmart product page, Great Value purified drinking water, 24-pack (fetched)',
+    url: 'https://www.walmart.com/ip/Great-Value-Purified-Drinking-Water-16-9-fl-oz-24-Count/13448854',
+    fetched: '2026-12-30',
+    claim: 'Great Value 24-pack of 16.9oz water $3.97 ($0.17 a bottle). Online price; tax and deposits extra.',
+  },
+  'dollargeneral-dasani-2026': {
+    org: 'Dollar General product page, Dasani purified water, 24-pack (fetched)',
+    url: 'https://www.dollargeneral.com/p/dasani-purified-water-bottles-16-9-fl-oz-24-pack/049000031652',
+    fetched: '2026-12-30',
+    claim: 'Dasani 24-pack of 16.9oz water $5.75 ($0.24 a bottle). Online price; tax and deposits extra.',
+  },
+  'kroger-soda-2026': {
+    org: 'Kroger product pages, 12-pack 12oz cola: Big K store brand and Coca-Cola (fetched)',
+    url: 'https://www.kroger.com/p/big-k-cola-soda-cans/0001111049680',
+    corroboratingUrl: 'https://www.kroger.com/p/coca-cola-soda-cans/0004900002890',
+    fetched: '2026-12-30',
+    claim: 'Big K cola 12-pack $4.49 ($0.37 a can); Coca-Cola 12-pack $11.99 ($1.00 a can). One chain, online price; tax and deposits extra.',
   },
   // ── CLEANUP KIT (registered 2026-08-15) ────────────────────────────────────
   // READ THE CONFIDENCE FIELD ON THESE CITATIONS. A cleanup kit is not a product
@@ -464,13 +483,13 @@ export const COST_SOURCES = {
   'beer-retail-2026': {
     org: 'LatestCost — "Average Cost of Beer 2026" (fetched; states its figures are ranges, not confirmed year-end prices)',
     url: 'https://latestcost.com/average-cost-of-beer/',
-    fetched: '2026-11-25',
+    fetched: '2026-12-30',
     claim: 'Per 12oz unit 2026: domestic lager $0.80-1.20 at retail (its summary table widens this to $0.80-1.50 across formats); imported $1.20-2.50; craft $1.50-3.00. A domestic six-pack runs $6.00-10.00 depending on state (Ohio at the low end, California at the high end), and a 24-pack case is the best per-unit price though no case figure is given.',
   },
   'beer-budget-2026': {
     org: 'PorchDrinking — "Best Cheap Beer for 2026" (fetched; range estimates, varies by state and retailer)',
     url: 'https://porchdrinking.com/best-cheap-beer/',
-    fetched: '2026-11-25',
+    fetched: '2026-12-30',
     claim: 'Domestic lagers run about $20-22 for a 24-pack in many states in 2026; value brands go lower (Hamms and Genesee 30-packs about $15-20, Miller High Life often under $1 per 12oz in large packs). Mid-tier 12-packs: Yuengling $12-16, Narragansett $12-15, Blue Moon $15-19, Sierra Nevada Hazy Little Thing about $19-20 — so craft runs roughly 1.5-2x domestic at the same pack size.',
   },
   // ── HARD SELTZER (registered 2026-08-16) ──────────────────────────────────
@@ -2488,9 +2507,9 @@ export const COST_SOURCES = {
   'bls-softdrinks-2026': {
     org: 'U.S. Bureau of Labor Statistics, Average Price: All Soft Drinks (Cost per 2 Liters/67.6 Ounces) in U.S. City Average, series APU0000FN1101, via FRED (fetched)',
     url: 'https://fred.stlouisfed.org/series/APU0000FN1101',
-    fetched: '2026-11-21',
+    fetched: '2026-12-30',
     sourceClass: 'government',
-    claim: 'All soft drinks, U.S. city average, per 2 liters: $2.195 (May 2026), $2.196 (June), $2.265 (July), $2.228 (August), $2.273 (September), $2.272 (October 2026). A 2-liter bottle pours about five and a half 12oz servings, so about $0.40 a serving (2.272 / 5.63; that division is ours).',
+    claim: 'All soft drinks, U.S. city average, per 2 liters: $2.195 (May 2026), $2.196 (June), $2.265 (July), $2.228 (August), $2.273 (September), $2.272 (October), $2.097 (November 2026). A 2-liter bottle pours about five and a half 12oz servings, so about $0.37 a serving (2.097 / 5.63; that division is ours).',
   },
   // -- BATCH 10, THE PRICE RESEARCH PASS (registered 11/23/2026) --------------
   // One fetched, named store page per line #234 had labeled "Estimate — no

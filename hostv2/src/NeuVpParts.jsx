@@ -103,8 +103,8 @@ export function NeuListWell({ groups, lines, bought, total, onOpen }) {
 }
 
 /** Who is bringing what: a token for each friend, the dish beside it; the ones not named yet say so. */
-export function NeuBringing({ rows, named, onOpen }) {
-  if (!rows.length) return null;
+export function NeuBringing({ rows, named, onOpen, own }) {
+  if (!rows.length) return own ? <p className="neu-vp-more" data-own-drinks>{own}</p> : null;
   const shown = rows.slice(0, 4);
   return (
     <section className="neu-vp-bring" aria-label="Who’s bringing what" data-vp-bring data-bring-tokens>
@@ -118,6 +118,7 @@ export function NeuBringing({ rows, named, onOpen }) {
           </button>
         ))}
         {rows.length > shown.length ? <p className="neu-vp-more">and {rows.length - shown.length} more</p> : null}
+        {own ? <p className="neu-vp-more" data-own-drinks>{own}</p> : null}
       </div>
     </section>
   );

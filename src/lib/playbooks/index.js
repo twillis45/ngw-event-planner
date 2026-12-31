@@ -4074,9 +4074,8 @@ function normalizeDayOfItems(list) {
 // someone has too much to drink ... make sure these are systematic"). Read off
 // the plan, never the type's name: an alcohol line still on the host's own list
 // after the drinks call has had its say (a dry pick has already removed them),
-// or a drinks pick in which the guests bring it (BYOB, "friends bring a
-// bottle"). A type with neither, or no playbook, is not presumed to.
-const GUESTS_BRING_DRINKS_RE = /\b(byob|bring your own|guests bring|friends bring|everyone brings|bring a bottle)\b/i;
+// or the drinks call's guests-bring answer (`guestsBring`: BYOB, "friends bring
+// a bottle"). A type with neither, or no playbook, is not presumed to.
 export function servesAlcohol(event) {
   if (!event) return false;
   const pb = getPlaybook(event.type);
@@ -4086,7 +4085,7 @@ export function servesAlcohol(event) {
     // A drinks call the host is not asked (Birthday's, for a minor) has no pick to
     // read: an answer left from an earlier band ("BYOB") is not this party's.
     const pick = call && choiceShown(event, call.whenChoice) ? String(choicePickFor(event, call.id) || '') : '';
-    if (pick && GUESTS_BRING_DRINKS_RE.test(pick)) return true;
+    if (pick && call.guestsBring && pick === call.guestsBring.option) return true;
     const fp = playbookFoodPlan(event);
     return !!(fp && Array.isArray(fp.list) && fp.list.some((l) => l && isAlcoholLine(l)));
   } catch (_e) { return false; }
@@ -5557,6 +5556,47 @@ export function computeMomentum(sessionHistory, openCount, nowTs) {
   return { trend, daysSinceLastSession, sessionCount: sorted.length };
 }
 
+// THE ONE OPTION GATE, for the decision board and the food plan's answers.
+function gatedOptionsFor(event, d) {
+  if (!Array.isArray(d.options)) return d.options;
+  // optionGates (audit 2026-07-27, F8/C): per-option pruning a prior answer makes
+  // possible — keyed by option string like optionNotes. Forms: whenChoice
+  // (show only while), standsDownWhen (hide once ANSWERED mooting), minGuests
+  // (a guaranteed room block or a shuttle is absurd for a 6-person dinner).
+  // The host's OWN chosen option is never hidden — an answer outranks a gate.
+  const chosenPick = choicePickFor(event, d.id);
+  const gates = (d.optionGates && typeof d.optionGates === 'object') ? d.optionGates : null;
+  // NO STOVE, NO "BAKE IT" (2026-09-22). Measured on the Santa Fe 80th with the
+  // room-block answer stored: the Calls-to-make screen offered this host "Cake:
+  // bake, order, or cupcakes?" with **Bake it** live and tappable, and
+  // `food_style` with **Cook/grill yourself**, while the food sheet two screens
+  // away said "there is no kitchen to cook in". Offering a control the host
+  // cannot act on is worse than a wrong number — they can tap it.
+  //
+  // Same shape as the gates below, and it obeys the same rule stated four lines
+  // up: the host's OWN pick is never hidden. A host who chose "Bake it" and
+  // THEN answered "room block" keeps seeing their answer — withdrawing it under
+  // them would silently rewrite a decision they made.
+  const noKitchen = (() => {
+    try { return event.isDestination === true && lodgingKitchen(event) === false; } catch (_e) { return false; }
+  })();
+  return d.options.filter((o) => {
+    if (o === chosenPick) return true;
+    if (noKitchen && HOST_COOKS_OPTION_RE.test(String(o))) return false;
+    const g = gates && gates[o];
+    if (!g) return true;
+    if (g.whenChoice && !choiceShown(event, g.whenChoice)) return false;
+    // The SAME predicate the board applies to a whole decision, applied here to
+    // one option. It was written out by hand in both places until 2026-09-24.
+    if (standsDown(event, g.standsDownWhen)) return false;
+    if (g.minGuests) {
+      const n = guestCountFor(event).count || 0;
+      if (n && n < g.minGuests) return false;
+    }
+    return true;
+  });
+}
+
 // Options accessor for a single menu/sourcing decision, so the Decisions board can
 // settle it INLINE (radio divider-rows) without routing the host to the FoodPlan
 // "Your choices" mirror. Returns null unless `id` is a genuine menu decision with
@@ -5597,42 +5637,7 @@ export function playbookDecisionOptions(event, id) {
       known: _known.known, meanwhile: _known.meanwhile || null, optionLabels: _known.labels || null,
     };
   }
-  // optionGates (audit 2026-07-27, F8/C): per-option pruning a prior answer makes
-  // possible — keyed by option string like optionNotes. Forms: whenChoice
-  // (show only while), standsDownWhen (hide once ANSWERED mooting), minGuests
-  // (a guaranteed room block or a shuttle is absurd for a 6-person dinner).
-  // The host's OWN chosen option is never hidden — an answer outranks a gate.
-  const chosenPick = choicePickFor(event, d.id);
-  const gates = (d.optionGates && typeof d.optionGates === 'object') ? d.optionGates : null;
-  // NO STOVE, NO "BAKE IT" (2026-09-22). Measured on the Santa Fe 80th with the
-  // room-block answer stored: the Calls-to-make screen offered this host "Cake:
-  // bake, order, or cupcakes?" with **Bake it** live and tappable, and
-  // `food_style` with **Cook/grill yourself**, while the food sheet two screens
-  // away said "there is no kitchen to cook in". Offering a control the host
-  // cannot act on is worse than a wrong number — they can tap it.
-  //
-  // Same shape as the gates below, and it obeys the same rule stated four lines
-  // up: the host's OWN pick is never hidden. A host who chose "Bake it" and
-  // THEN answered "room block" keeps seeing their answer — withdrawing it under
-  // them would silently rewrite a decision they made.
-  const noKitchen = (() => {
-    try { return event.isDestination === true && lodgingKitchen(event) === false; } catch (_e) { return false; }
-  })();
-  const gatedOptions = (Array.isArray(d.options) ? d.options : []).filter((o) => {
-    if (o === chosenPick) return true;
-    if (noKitchen && HOST_COOKS_OPTION_RE.test(String(o))) return false;
-    const g = gates && gates[o];
-    if (!g) return true;
-    if (g.whenChoice && !choiceShown(event, g.whenChoice)) return false;
-    // The SAME predicate the board applies to a whole decision, applied here to
-    // one option. It was written out by hand in both places until 2026-09-24.
-    if (standsDown(event, g.standsDownWhen)) return false;
-    if (g.minGuests) {
-      const n = guestCountFor(event).count || 0;
-      if (n && n < g.minGuests) return false;
-    }
-    return true;
-  });
+  const gatedOptions = gatedOptionsFor(event, d);
   if (gatedOptions.length === 0) return null;
   // `copyWhen` — an authored string that asserts the host is on their own stands
   // down when the app genuinely knows otherwise (hostCapacity:'has_help', or
@@ -6175,7 +6180,7 @@ export function playbookFoodPlan(event, opts = {}) {
     .filter(isMenuDecision)
     .filter((d) => !DESTINATION_DECISION_IDS.has(d.id))
     .filter((d) => choiceShown(event, d.whenChoice))
-    .map((d) => ({ id: d.id, label: d.label, options: d.options, default: d.default, why: d.why || '', chosen: picks[d.id] || d.default, ...(d.fromSourcing ? { fromSourcing: d.fromSourcing } : null) }));
+    .map((d) => ({ id: d.id, label: d.label, options: gatedOptionsFor(event, d), default: d.default, why: d.why || '', chosen: picks[d.id] || d.default, ...(d.fromSourcing ? { fromSourcing: d.fromSourcing } : null) }));
 
   // Sprint 60F — make the spread REACT to the menu/sourcing choices. A purchase
   // tagged whenChoice:{id,in:[...]} appears only when the effective pick for that
@@ -6188,11 +6193,9 @@ export function playbookFoodPlan(event, opts = {}) {
   const pickFor = (id) => choicePickFor(event, id);
   const purchaseShown = (p) => choiceShown(event, p.whenChoice);
 
-  // Make the drinks/bar decision's `blocks` LIVE for BYOB. When the host picks "BYOB" /
-  // "guests bring their own", they aren't buying the drink spread — so the beverage lines
-  // leave the spread + budget and the cost actually moves (the reported "changed drinks to
-  // BYOB and nothing changed" gap). ICE stays: a host still supplies ice even when guests
-  // bring drinks. One rule, every event type (any decision whose `blocks` names beverage).
+  // GUESTS BRING THE DRINKS (owner, 12/30/2026) is not a drop: the rows that
+  // become theirs say so (`friendsBringWhen`) and stay listed at $0, below.
+  // Nothing here reads an answer's wording.
   // THE DRINKS CALL IS NAMED, NOT GUESSED (A1, 11/21/2026). This read the FIRST
   // decision whose `blocks` mentioned beverage, and on ten playbooks that was the
   // wrong one: Bachelor read `costsplit`, Juneteenth `red_table`, Gender Reveal
@@ -6205,12 +6208,10 @@ export function playbookFoodPlan(event, opts = {}) {
   // an answer left from an earlier band must not empty or dry this party's drinks.
   const _bevPickRaw = _bevDecision && choiceShown(event, _bevDecision.whenChoice) ? (pickFor(_bevDecision.id) || '') : '';
   const _bevPick = String(_bevPickRaw).toLowerCase();
-  // "Beer only / BYOB" (Bachelor) names the beer the host buys, so it is not a
-  // BYOB pick here; its spirits lines leave by their own whenChoice.
-  const _byob = /\b(byob|bring your own|guests bring|everyone brings)\b/.test(_bevPick) && !/\bbeer only\b/.test(_bevPick);
-  // "BYOB + host provides mixers/soda": guests bring the alcohol, the host still
-  // buys what the pick names (the mixers and the soft drinks).
-  const _byobHostMixers = _byob && /\bhost provides\b/.test(_bevPick);
+  // "Everyone brings their own": the guests-bring answer where each guest looks
+  // after their own, so nobody is named for the row.
+  const _ownDrinks = _bevDecision && _bevDecision.guestsBring && _bevDecision.guestsBring.ownDrinks
+    && _bevPickRaw === _bevDecision.guestsBring.option ? _bevDecision : null;
   // A DRY PICK DROPS THE BAR by the same rule (owner approval, 11/21/2026): the
   // lines that name alcohol or bar stock leave, by their item or their id (Client
   // Dinner's "A bottle brought for the table" is p_wine). Water, coffee, soda,
@@ -6233,8 +6234,6 @@ export function playbookFoodPlan(event, opts = {}) {
   const ZERO_PROOF_LINE_RE = /\b(mocktails?|zero-proof|non-alcoholic|alcohol-free)\b/i;
   const isBarLine = (p) => !ZERO_PROOF_LINE_RE.test(p.item || '') && BAR_LINE_RE.test(`${shortItem(p.item)} ${String(p.id || '').replace(/^p_/, '').replace(/_/g, ' ')}`);
   const _drinkLeaves = (p) => {
-    if (_byobHostMixers) return isBarLine(p) && !/\b(mixers?|soda)\b/i.test(p.item || '');
-    if (_byob) return true;
     if (_dry) return isBarLine(p);
     return false;
   };
@@ -6519,7 +6518,8 @@ export function playbookFoodPlan(event, opts = {}) {
   // WHO BRINGS EACH DISH, ONE RECORD (owner's iPad, 11/21/2026). See foodOwnerOf.
   const _ownerMap = foodOwnerMap(event);
   // A ROW SHE HAS PAID FOR IS HERS (release review of push2, 12/31/2026): no
-  // name and no potluck pick takes money already spent out of the count.
+  // name and no answer (potluck, guests bring, dry, menu) takes money already
+  // spent off the list, so out of the count.
   const _paidByHer = (id) => !!(event.foodGot && event.foodGot[id] && event.foodReal && event.foodReal[id] === true
     && event.foodLocked && event.foodLocked[id] != null);
 
@@ -6635,7 +6635,7 @@ export function playbookFoodPlan(event, opts = {}) {
     ? Math.max(total, Math.round(Number(p.minimumSpend[end]) * ppf)) : total);
   // The grounded shopping list, scaled by guest count, grouped + costed.
   const list = playbook.purchases
-    .filter((p) => (p.category === 'food' || p.category === 'beverage') && purchaseShown(p) && regionShown(p) && hostBuysIt(p) && hostCooksIt(p))
+    .filter((p) => (p.category === 'food' || p.category === 'beverage') && (_paidByHer(p.id) || (purchaseShown(p) && regionShown(p) && hostBuysIt(p) && hostCooksIt(p))))
     .map((p0) => {
       // PHASE 5C.10 — governance enters here, once, for every host-visible line.
       // Everything below (sizing, pricing, copy) reads the GOVERNED purchase, so a
@@ -7076,6 +7076,10 @@ export function playbookFoodPlan(event, opts = {}) {
     // Who brings it, in the playbook's own words: Thanksgiving's family table
     // says "Your guests" (bringerLabel); a Friendsgiving potluck is friends.
     it.broughtByLabel = p.bringerLabel || 'Your friends';
+    if (_ownDrinks && [p.friendsBringWhen.any || p.friendsBringWhen].flat().some((g) => g.id === _ownDrinks.id)) {
+      it.everyoneBrings = true;
+      it.broughtByLabel = 'Everyone brings their own';
+    }
     it.friendBrings = true;   // not the host's to buy: off "N of M bought" too
     it.low = 0;
     it.high = 0;
@@ -7089,24 +7093,28 @@ export function playbookFoodPlan(event, opts = {}) {
   // band was a stand-in for exactly this number. Hers, so no regional factor.
   // Booked outranks quoted; a price she types on the line still wins (locked).
   const _quote = _usesCaterer ? catererPriceOf(event) : null;
-  if (_usesCaterer && (_cateringRate || _quote)) {
+  // WHAT SHE PAID FOR CATERING STAYS SPENT (review 2, 12/31/2026): a paid line
+  // stays on the list, at what she paid, after the food answer stops using a caterer.
+  const _catered = _usesCaterer && !!(_cateringRate || _quote);
+  if (_catered || _paidByHer(CATERING_LINE_ID)) {
+    const _paid = _catered ? null : Math.max(0, roundCurrency(Number(lockedMap[CATERING_LINE_ID]) || 0));
     const _planned = guestCountFor(event).count || 0;
-    const [cgLow, cgHigh] = _cateringRate || [0, 0];
+    const [cgLow, cgHigh] = (_catered && _cateringRate) || [0, 0];
     const _qName = _quote ? (vendorDisplayName(_quote.vendor) || String(_quote.vendor.name || 'Your caterer')) : '';
     list.unshift({
       id: CATERING_LINE_ID, group: 'Food', short: _quote ? `Catering (the food) · ${_qName} ${_quote.booked ? 'booked' : 'quote'}` : 'Catering (the food)',
-      item: _quote ? `Catering — ${_qName}${_quote.booked ? ', booked' : '’s quote'}` : 'Catering — the caterer provides the food', owner: '', qty: guests,
+      item: _quote ? `Catering — ${_qName}${_quote.booked ? ', booked' : '’s quote'}` : _catered ? 'Catering — the caterer provides the food' : 'Catering (the food)', owner: '', qty: guests,
       // The price buys for the turnout; where that is past the planned number, the line says both ("21 guests (20 planned, 1 extra)").
       unit: shortUnit('guest', guests) + (_planned > 0 && guests > _planned ? ` (${_planned} planned, ${guests - _planned} extra)` : ''),
       essential: true, where: ['Caterer'], qtyOverridden: false, baseQty: guests,
-      low: _quote ? _quote.cost : Math.round(guests * cgLow * pf), high: _quote ? _quote.cost : Math.round(guests * cgHigh * pf),
+      low: _quote ? _quote.cost : _paid ?? Math.round(guests * cgLow * pf), high: _quote ? _quote.cost : _paid ?? Math.round(guests * cgHigh * pf),
       ...(_quote ? { quotedBy: { id: _quote.vendor.id, name: _qName, status: String(_quote.vendor.status || '') } } : null),
       // THE VENDOR'S CITATION TRAVELS WITH ITS BAND (audit G #1). The band is
       // the catering vendor's `costRange`; where that vendor is cited
       // (Thanksgiving's prepared dinner), the line carries the same block. A
       // quote is hers, so it carries none, and takes no regional factor.
-      costProvenance: (!_quote && _cateringProv) || null,
-      geoBasis: _quote ? null : basketBasis,
+      costProvenance: (_catered && !_quote && _cateringProv) || null,
+      geoBasis: _quote || !_catered ? null : basketBasis,
       units: guests, unitBase: '',
       // Was missing skipped/locked entirely (found in the 2026-07-11 food-plan
       // audit) — the caterer line couldn't be skipped OR have a real price
@@ -7163,7 +7171,7 @@ export function playbookFoodPlan(event, opts = {}) {
 
   for (const p0 of playbook.purchases) {
     if (p0.category === 'food' || p0.category === 'beverage') continue;
-    if (!p0.buyAt || !purchaseShown(p0) || !regionShown(p0)) continue;
+    if (!p0.buyAt || !(_paidByHer(p0.id) || (purchaseShown(p0) && regionShown(p0)))) continue;
     if (!p0.essential) {
       const c = supplyCost(p0);
       const lo = Math.round(c.units * c.uLow * pf);
@@ -7231,7 +7239,7 @@ export function playbookFoodPlan(event, opts = {}) {
       it.friendBrings = true;
       if (!it.added) { it.low = 0; it.high = 0; }
     }
-    it.broughtBy = it.broughtByCommunity ? (named || (isNamedBringer(it.owner) ? String(it.owner).trim() : '')) : '';
+    it.broughtBy = it.broughtByCommunity && !it.everyoneBrings ? (named || (isNamedBringer(it.owner) ? String(it.owner).trim() : '')) : '';
   }
 
   // ── A PART OF A DISH GOES WITH ITS DISH (owner ruling, 11/23/2026) ────────
@@ -7260,6 +7268,7 @@ export function playbookFoodPlan(event, opts = {}) {
       if (dish.skipped) it.skipped = true;
       if (dish.broughtByCommunity && !_paidByHer(it.id)) {
         it.broughtByCommunity = true;
+        if (dish.everyoneBrings) { it.everyoneBrings = true; it.broughtBy = ''; }
         it.broughtByLabel = dish.broughtByLabel;
         it.friendBrings = !!dish.friendBrings;
         it.broughtBy = dish.broughtBy || '';

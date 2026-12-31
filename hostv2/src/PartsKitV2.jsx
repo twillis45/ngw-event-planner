@@ -65,7 +65,7 @@ import { foodDoneCopy, venueDoneCopy, moneyDoneCopy } from './partDone.js';
 import NeuVenuePage from './NeuVenuePage.jsx';
 import NeuNotInTotal from './NeuNotInTotal.jsx';
 import { NeuStepCard, NeuQuestionPlate, NeuStartToFinish, NeuListWell, NeuBringing, NeuWellLegend } from './NeuVpParts.jsx';
-import { bringingRows } from '@app/lib/foodBringing';
+import { bringingRows, everyoneBringsLine } from '@app/lib/foodBringing';
 import '@app/guestsKit/kit.css';
 import './guestsKitSkin.css';
 import { onRail } from './deskArrival.js';
@@ -200,7 +200,7 @@ function FoodPage({ event, save, foodPlan, noKitchen, capacity, shop, engine: en
           </div>
           {sourcingEl}
           <NeuListWell groups={groupRows.filter(Boolean)} lines={lines} bought={acts.filter((it) => got[it.id]).length} total={acts.length} onOpen={a.list} />
-          <NeuBringing rows={bring} named={bring.filter((r) => r.broughtBy).length} onOpen={a.bringDish || a.bring} />
+          <NeuBringing rows={bring} named={bring.filter((r) => r.broughtBy).length} own={everyoneBringsLine(fp)} onOpen={a.bringDish || a.bring} />
           {a.trip && <PartRows data="trip" rows={[{ key: 'trip', label: 'Food across the trip', go: a.trip }]} />}
         </div>
       </div>
