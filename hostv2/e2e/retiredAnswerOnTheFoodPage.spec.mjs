@@ -17,7 +17,7 @@ test('a saved "Carport / open garage" never shows on the food page', async ({ pa
   });
   await page.goto('?elegant=1');
   await settled(page);
-  await openSectionByName(page, /Food, drinks & supplies/);
+  await openSectionByName(page, /Food, drinks & supplies|Food & supplies/);
   await toFoodSheet(page);
   await sheetSettled(page);
   const sheet = partSurface(page);
