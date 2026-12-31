@@ -495,7 +495,7 @@ html[data-kb] .board:not(#_) .escreen.on [data-kb-block]:has(> [data-lookup-row]
    are off the ratified spacing ladder and tripped `spacingLadder.test.js` (274 vs a
    272 baseline — exactly the two I added). 12 and 16 are on the ladder and give
    17+28 = 45px, still clear of the floor. */
-.spread-link{ padding-block:12px 16px !important; }
+.spread-link{ align-self:flex-start; padding-block:12px 16px !important; }
 .navseg-b.on{ background:var(--sel-bg); color:var(--sel-ink); font-weight:700; box-shadow:inset 0 0 0 1px var(--sel-line); }
 .navrows{ margin-top:14px; }
 .navrow{ display:flex; align-items:center; justify-content:space-between; gap:14px; width:100%; text-align:left;
@@ -1080,7 +1080,7 @@ h2.ask .ask-keep{ white-space:nowrap; }
   .board[data-shell-view="next"] .decopts > .decopt-acts{ order:-1; }
   .stagewrap .board[data-shell-view="next"] .decopts > .decopt-acts{ grid-template-columns:minmax(0, 1fr) !important; min-width:0; }
   .stagewrap .board[data-shell-view="next"] .decopts .decopt-acts .cta.decopt-go.decopt-go{ width:100% !important; min-width:0 !important; max-width:100% !important; justify-self:stretch !important; margin:0 !important; box-sizing:border-box; white-space:normal !important; }
-  .stagewrap .board[data-shell-view="next"] .decopts .decopt.decopt.pick[data-told]{ padding-block:0; min-height:0; }
+  .stagewrap .board[data-shell-view="next"] .decopts .decopt.decopt.pick[data-told]{ padding-block:var(--sp-1); min-height:0; }
 }
 /* ALIGNED TO THE .cta FAMILY (host ruling 2026-07-31, "align all"). Two values
    were out of step with every other action control in the app:
@@ -1092,7 +1092,7 @@ h2.ask .ask-keep{ white-space:nowrap; }
                   shorter than the primary).
    Padding stays 13px 16px: it is the kit's TierRow geometry (parity fix
    2026-07-20) and min-height now carries the floor without inflating the row. */
-.decopt{ display:flex; align-items:center; justify-content:space-between; gap:12px; width:100%;
+.decopt{ display:flex; align-items:center; justify-content:flex-start; gap:var(--sp-3); width:100%;
   background:var(--card); border:none; border-radius:var(--r-row); padding:13px 16px; min-height:46px;
   cursor:pointer; text-align:left; color:var(--ink); font:inherit;
   transition:background var(--ms-fast) var(--ease-out), transform var(--ms-micro) var(--ease-out); }
@@ -1104,13 +1104,14 @@ h2.ask .ask-keep{ white-space:nowrap; }
 /* was a raw hex rgb(44,49,56); --line is rgb(49,51,56) — nearest existing atom. */
 .decopt.pick:not([data-told]):hover{ background:var(--line); }
 .decopt.pick:active{ transform:translateY(3px); box-shadow:0 0 0 var(--key-edge), 0 3px 9px -5px var(--shadow-50), inset 0 1px 0 var(--hair-05); }
-/* the told pick (role="note", beside its "Go with …" button) is not a control: no lift, press or hover (the depth look flattens it, neu.css) */
+/* the told pick (role="note", beside its "Go with …" button) is not a control: no press or hover (the depth look gives it the chosen row's recipe, neu.css) */
 .stagewrap .decopt.decopt.pick[data-told], .stagewrap .decopt.decopt.pick[data-told]:hover, .stagewrap .decopt.decopt.pick[data-told]:active{
-  box-shadow:none; transform:none; cursor:default; align-items:flex-start; }
+  box-shadow:none; transform:none; cursor:default; }
 .decopt-main{ display:flex; flex-direction:column; gap:3px; min-width:0; }
 /* decopt option name matches the Figma node (14px Semi Bold), pick included — was 15/16. */
-.decopt-name{ display:flex; align-items:center; gap:9px; font-size:14px; font-weight:650; }
-.decopt.pick .decopt-name{ font-size:14px; }
+.decopt-name{ display:flex; align-items:center; gap:9px; font-size:var(--t-sub); font-weight:650; }
+/* "our pick" is one unit with its name: beside it on the same baseline, under it where the name fills the row (styling diag 12/31/2026). */
+.decopt-line{ display:flex; flex-wrap:wrap; align-items:baseline; column-gap:var(--sp-2); }
 /* #28343c is the ONE value in this family with no close atom — nearest is
    --carbon-line at rgb(35,40,48) against rgb(40,52,60), a visible shift on a
    blue-grey pill. Left as-is deliberately rather than restyled; it needs either a
@@ -1121,7 +1122,7 @@ h2.ask .ask-keep{ white-space:nowrap; }
 /* "OUR PICK" in 12px tracked caps (owner, 11/22/2026, the C touch, both themes):
    at 11px / 650 the recommendation was the smallest type in its card. */
 .decopt-badge{ background:var(--card); color:var(--steel-soft); border-radius:999px; padding:4px 10px; font-size:12px; font-weight:800; flex:0 0 auto; }
-.decopt-note{ font-size:13px; color:var(--muted); font-weight:400; }
+.decopt-note, .decopt-why{ font-size:var(--t-body-s); color:var(--muted); font-weight:400; }
 
 /* ── SECTIONS ON PANELS (owner ruling 25, 11/21/2026: "W1"; dark too since
    11/22/2026: "screen section panel parity ... in the dark theme too") ─────
@@ -1220,11 +1221,6 @@ h2.ask .ask-keep{ white-space:nowrap; }
 /* Card headings sit on one inset, --sp-4, in both themes (owner 12/4/2026: "Fixes
    have to be systematic"; theSweepHoldsTheShell). Dark had it at --sp-3. */
 .who-confirmed{ margin-top:var(--sp-3); padding:var(--sp-4); border:1px solid var(--line-soft); border-radius:var(--r-md); min-width:0; }
-.decopt-right{ display:flex; align-items:center; gap:10px; flex:0 0 auto; }
-/* WHY THIS PICK on hover of "our pick" (Figma combined design): a tooltip, not a line. */
-.decopt-badge-wrap{ position:relative; display:inline-flex; outline:none; }
-.decopt-why{ position:absolute; top:calc(100% + 9px); right:0; width:250px; max-width:74vw; background:var(--carbon-panel); border:1px solid var(--carbon-line); border-radius:10px; padding:10px 12px; font-size:12.5px; font-weight:400; color:var(--muted); line-height:1.42; text-align:left; letter-spacing:0; z-index:40; box-shadow:0 10px 26px -6px var(--shadow-60); opacity:0; visibility:hidden; transform:translateY(-3px); transition:opacity var(--ms-fast) var(--ease-out), transform var(--ms-fast) var(--ease-out), visibility var(--ms-fast); pointer-events:none; }
-.decopt-badge-wrap:hover .decopt-why, .decopt-badge-wrap:focus-visible .decopt-why, .decopt-badge-wrap:focus-within .decopt-why{ opacity:1; visibility:visible; transform:none; }
 .decopt-arrow{ color:var(--faint); font-weight:800; flex:0 0 auto; }
 /* WORDS APART, STILL TWINS (board re-sit, 2026-07-30 — flagged as a CSS-side fix).
    The repoint gave this control and the bundle's "See all N ▸" different words, but
@@ -1241,9 +1237,9 @@ h2.ask .ask-keep{ white-space:nowrap; }
    .app-elegant scope — so the disclosure was falling back to a raw native gray
    button there (host: "does the other ways cta match the rest of the app?" — it
    did not). Same rule, both homes. */
-.app-elegant .decopt-disc, .sheet .decopt-disc{ align-self:stretch; width:100%; text-align:left;
+.app-elegant .decopt-disc, .sheet .decopt-disc{ align-self:stretch; width:100%; text-align:center;
   border-top:1px solid var(--line-soft); margin-top:2px; background:none; border-left:none;
-  border-right:none; border-bottom:none; color:var(--muted); font-size:13px; font-weight:500; cursor:pointer; padding:8px 0 2px; }
+  border-right:none; border-bottom:none; color:var(--muted); font-size:var(--t-meta); font-weight:500; cursor:pointer; padding:8px 0 2px; }
 .app-elegant .decopt-disc:hover, .sheet .decopt-disc:hover{ color:var(--ink); }
 /* WATCH zone (Figma parity 2026-07-18): worries as steel-dot rows — distinct from the
    action rows above, muted, no arrows (a heads-up, not a thing to go do). */
@@ -3529,7 +3525,7 @@ button:disabled, .cta:disabled{ pointer-events:none; }
 .optrow + .optrow{border-top:1px solid var(--line)}
 .optdot{width:10px; height:10px; border-radius:50%; border:1.5px solid var(--muted); flex:0 0 auto}
 .optrow.on{background:var(--sel-bg); border-radius:var(--r-sm)}
-.optrow.on .optdot{background:var(--sel-line); border-color:var(--sel-line)}
+:is(.optrow.on, .decopt.pick) .optdot{background:var(--sel-line); border-color:var(--sel-line)}
 .optlabel{font-size:var(--t-row); color:var(--ink-soft)}
 .optrow.on .optlabel{color:var(--sel-ink); font-weight:650}
 .optsub{margin-left:auto; padding-left:var(--sp-5); font-size:var(--t-meta); color:var(--muted)}
@@ -4635,55 +4631,11 @@ button.vc-pill:focus-visible{outline:2px solid var(--steel-soft); outline-offset
    that STICK after a tap, because nothing ever un-hovers on a touchscreen. */
 
 /* ── 1. THE HOVER TRAP (board item; both review panels found it independently) ──
-   .decopt-why holds the REASONING for "our pick" and is opacity:0 until :hover.
-   Its wrapper (.decopt-badge-wrap, tabIndex=0) is nested INSIDE the .decopt
-   <button> whose onClick is nd.settle(). A touchscreen has no hover, so the only
-   gesture that could reveal the reasoning IS the gesture that accepts it — a
-   false capability under UX_07: the badge implies more, and on the primary
-   platform delivers nothing.
+   The reason for "our pick" (.decopt-why) sits in the row, in flow, under the name: it was a hover tooltip, and the only touch that
+   could open it also settled the call (owner, 11/20/2026). */
 
-   Fixed here rather than in the JSX so the settle handler is untouched:
-   display:contents dissolves the two wrapper boxes, promoting .decopt-badge and
-   .decopt-why to direct grid children of .decopt. The reasoning then takes a
-   full-width second row, in flow, always visible — no gesture required, nothing
-   overlapping the next option, and no reliance on a tooltip a phone cannot summon.
-   ON EVERY DEVICE AND EVERY SHEET (owner, 11/20/2026): with a mouse it floated over
-   the paragraph below it; and the old `.app-elegant` scope missed the "Calls to
-   make" sheet, where on a phone the reason could not be read at all. */
-@media all{
-  .decopt.pick{
-    display:grid; grid-template-columns:1fr auto; align-items:center;
-    column-gap:12px; row-gap:7px;
-  }
-  .decopt.pick .decopt-right,
-  .decopt.pick .decopt-badge-wrap{ display:contents; }
-  .decopt.pick .decopt-main{ grid-column:1; grid-row:1; }
-  .decopt.pick .decopt-badge{ grid-column:2; grid-row:1; justify-self:end; }
-  .decopt.pick .decopt-why{
-    position:static; grid-column:1 / -1; grid-row:2;
-    /* transition:none is load-bearing, not tidiness. The base rule animates opacity
-       and visibility because there it IS a reveal. Here it is not — it is static row
-       content that must simply be readable. Leaving the transition in place makes the
-       text depend on an animation FRAME ever running to become visible, and anything
-       that suspends animation (a backgrounded tab, a throttled or low-power device)
-       leaves it occupying its full height at opacity 0 — taking the space and saying
-       nothing, which is worse than the trap it replaces. Caught by measuring: forcing
-       these rules left it hidden until the transition was removed. */
-    transition:none;
-    opacity:1; visibility:visible; transform:none; pointer-events:auto;
-    width:auto; max-width:none; background:none; border:0; box-shadow:none;
-    padding:7px 0 0; z-index:auto; text-align:left;
-    font-size:var(--t-note); line-height:1.42; color:var(--muted);
-    border-top:1px solid var(--line-soft);
-  }
-}
-/* 200% ZOOM (188px, 195px): the two columns leave the name a column narrower than its words, and the badge was painted over them. The badge
-   takes its own row, under the name, the reason under it. The 260px zoom band is neu-ph.css's. */
+/* 200% ZOOM (188px, 195px): the shared TierRow (parity/askKit.jsx) had its price painted over "Mid-range · our pick". Its parts wrap. */
 @media (max-width:260px){
-  .decopt.pick{ grid-template-columns:minmax(0, 1fr); }
-  .decopt.pick .decopt-badge{ grid-column:1; grid-row:2; justify-self:start; }
-  .decopt.pick .decopt-why{ grid-row:3; }
-  /* The shared TierRow (parity/askKit.jsx) had the same fault: its price was painted over "Mid-range · our pick". Its parts wrap. */
   .tier-row, .tier-row > span:first-child{ flex-wrap:wrap; }
 }
 
@@ -9267,7 +9219,7 @@ button.tt-row{ cursor:pointer; }
 /* ── AFTER A DECISION THE HERO ADVANCES (owner, render 2, 11/24/2026) ───────
    One quiet line over the next ask: a green check, "Decided", and Undo as a
    muted text link (44x44 to tap, the line itself stays one quiet row). */
-.decided-line{ display:flex; align-items:center; margin:0 0 8px; color:var(--muted); font-size:var(--t-note,13px); font-weight:550; letter-spacing:.01em; min-height:24px; }
+.decided-line{ display:flex; align-items:baseline; margin:0 0 8px; color:var(--muted); font-size:var(--t-note,13px); font-weight:550; letter-spacing:.01em; min-height:24px; }
 .decided-ck{ color:var(--ok); font-weight:700; margin-right:4px; }
 .decided-sep{ margin:0 8px; opacity:.7; }
 .decided-undo{ min-width:var(--tap-min,46px); min-height:var(--tap-min,46px); margin:-12px 0; padding:0 4px; background:none; border:0; color:var(--muted); font:inherit; cursor:pointer;
@@ -9645,7 +9597,7 @@ html:root .cta.cta:disabled, html:root[data-theme] .hero.elegant .cta.cta:disabl
    still end above its bar with Where you stand on it (aTallIPadGetsItsOwnBoard). */
 .decopt-acts{ display:flex; flex-wrap:wrap; align-items:center; gap:4px 12px; margin:8px 0 0; }
 .decopts .decopt-go, .hero.elegant .decopts .cta.decopt-go{ flex:1 1 220px; margin:0; min-height:44px; padding-top:8px; padding-bottom:8px; }
-.app-elegant .decopt-acts > .decopt-disc, .decopt-acts > .decopt-disc{ flex:0 0 auto; width:auto; align-self:center; margin:0; border-top:0; }
+.app-elegant .decopt-acts > .decopt-disc, .decopt-acts > .decopt-disc{ flex:0 0 auto; width:auto; align-self:center; margin:0 auto; border-top:0; }
 /* THE SHEET HEAD'S TWO TAPS ARE 44 PX BOXES, NOT 44 PX HALOS (cohesion #46,
    owner 11/24/2026). Measured 67×16 ("‹ Sections") and 64×28 ("Close"): the
    ::after hit areas reached 44 but the controls themselves did not. Each is a

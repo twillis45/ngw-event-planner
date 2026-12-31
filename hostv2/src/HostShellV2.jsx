@@ -3518,13 +3518,13 @@ export default function HostShellV2() {
     // The board's hero only (a sheet keeps its fold), and not on a short wide
     // screen (1024x768 to 1180x820): there every answer it offers must start
     // and end in the first screen (aShortLandscapeFitsEveryAsk), so the fold stays.
-    // Tablets keep it too: a tall iPad's first screen ends at the fold, above
-    // the bar (aTallIPadGetsItsOwnBoard), and the extra rows ran 22-61px past it.
+    // The upright tablet shows them too in the depth look (styling diag 12/31/2026:
+    // one order turned either way; its "Go with" is up in the bar, so they fit).
     // The owner's approved render was the phone (390) and the desktop (1440).
     const shortWide = typeof window !== 'undefined' && window.innerWidth >= 1024 && window.innerHeight < 900;
     // THE DEPTH LOOK'S PLATE IS ONE PLATE AT 1440 AND AT 1180 (canvas NV1-D / NV1-IL; owner 12/12/2026): the answers stand in it at both, the lit key
     // under our pick, and the page under the plate scrolls in its own column. Without ?neu=1 a short wide screen keeps its fold.
-    const roomForAll = bp === 'mobile' || (bp === 'desktop' && !shortWide) || (neuMode && (bp === 'desktop' || bp === 'tablet-land'));
+    const roomForAll = bp === 'mobile' || (neuMode && bp === 'tablet') || (bp === 'desktop' && !shortWide) || (neuMode && (bp === 'desktop' || bp === 'tablet-land'));
     // And only while the other answers are short (10 words or fewer in all):
     // Thanksgiving's four 12-word answers ran Next step to 85 words against
     // UX_12's 40-word budget (theNextStepKeepsItsWordBudget, a ratchet that may
@@ -3540,25 +3540,25 @@ export default function HostShellV2() {
     const disc = alts.length > 0 && !showAll ? (open
       ? <button className="decopt-disc" onClick={() => setDecDiscloseId(null)}>Other ways  ▾</button>
       : <button className="decopt-disc" onClick={() => setDecDiscloseId(nd.id)}>Other ways  ▸</button>) : null;
-    const optRow = (o, isPick) => (
-      <button key={o.value} className={'decopt' + (isPick ? ' pick' : '')} onClick={() => decide(nd, o.value)}>
+    // EVERY ANSWER IS THE OPTION ROW (styling diag 12/31/2026): radio, then the name with "our pick" beside it on one line,
+    // then the reasons. One builder for the rows that are tapped, the told pick and the chosen state.
+    const optBody = (label, mark, reasons = [], why = null) => (
+      <>
+        <span className="optdot" aria-hidden="true" />
         <span className="decopt-main">
-          <span className="decopt-name">{o.label}</span>
-          {o.note && <span className="decopt-note">{o.note}</span>}
+          <span className="decopt-line">
+            <span className="decopt-name">{label}</span>
+            {mark && <span className="decopt-badge">{mark}</span>}
+          </span>
+          {reasons.filter(Boolean).map((r) => <span key={r} className="decopt-note">{r}</span>)}
+          {why && <span className="decopt-why">{why}</span>}
         </span>
-        {/* "our pick" sits on the RIGHT, by the arrow; hovering it reveals the real
-            "why this pick" as a tooltip — no standalone line (host 2026-07-18). */}
-        {/* No "→": tapping a row SETTLES the choice in place (nd.settle → patchEvent),
-            it does not navigate. An arrow here reads as false navigation — the badge
-            carries state and the whole row is the tappable affordance (host 2026-07-21). */}
-        <span className="decopt-right">
-          {isPick && (
-            <span className="decopt-badge-wrap" tabIndex={0}>
-              <span className="decopt-badge">our pick</span>
-              {nd.proposed.why && <span className="decopt-why" role="tooltip">{nd.proposed.why}</span>}
-            </span>
-          )}
-        </span>
+      </>
+    );
+    const optRow = (o, isPick) => (
+      // Tapping a row SETTLES the choice in place (nd.settle → patchEvent); no arrow, it does not navigate (host 2026-07-21).
+      <button key={o.value} className={'decopt' + (isPick ? ' pick' : '')} onClick={() => decide(nd, o.value)}>
+        {optBody(o.label, isPick ? 'our pick' : null, [o.note], isPick ? nd.proposed.why : null)}
       </button>
     );
     // WHERE "GO WITH …" SHOWS, OUR PICK IS TOLD, NOT TAPPED (owner 12/28/2026, "Are they both buttons?"): the button is
@@ -3568,11 +3568,7 @@ export default function HostShellV2() {
       const reasons = [...new Set([proposedOpt.note, nd.proposed.why].filter(Boolean))];
       return (
         <div className="decopt pick" role="note" data-told>
-          <span className="decopt-main">
-            <span className="decopt-name">{proposedOpt.label}</span>
-            {reasons.map((r) => <span key={r} className="decopt-note">{r}</span>)}
-          </span>
-          <span className="decopt-right"><span className="decopt-badge">our pick</span></span>
+          {optBody(proposedOpt.label, 'our pick', reasons)}
         </div>
       );
     };
@@ -3590,13 +3586,7 @@ export default function HostShellV2() {
             const isChosen = o.value === nd.selected;
             return (
               <button key={o.value} className={'decopt' + (isChosen ? ' pick' : '')} aria-pressed={isChosen} onClick={() => decide(nd, o.value)}>
-                <span className="decopt-main">
-                  <span className="decopt-name">{o.label}</span>
-                  {o.note && <span className="decopt-note">{o.note}</span>}
-                </span>
-                <span className="decopt-right">
-                  {isChosen && <span className="decopt-badge">chosen</span>}
-                </span>
+                {optBody(o.label, isChosen ? 'chosen' : null, [o.note])}
               </button>
             );
           })}
@@ -9779,7 +9769,7 @@ export default function HostShellV2() {
   // PARITY (Figma 369:60): a subtle steel-soft TEXT LINK, not a .chip pill — the
   // options are the CTAs; opening the detail is secondary.
   const spreadLink = () => (foodPlan ? (
-    <button className="spread-link" style={{ alignSelf: 'flex-start', background: 'none', border: 'none', padding: 0, fontFamily: 'var(--sans)', fontSize: 'var(--t-meta)', fontWeight: 600, letterSpacing: 0, color: 'var(--steel-soft)', cursor: 'pointer' }}
+    <button className="spread-link" style={{ background: 'none', border: 'none', padding: 0, fontFamily: 'var(--sans)', fontSize: 'var(--t-meta)', fontWeight: 600, letterSpacing: 0, color: 'var(--steel-soft)', cursor: 'pointer' }}
       onClick={openSpread}>Open the menu ({COUNT_LABELS.listItems(foodPlan.shoppingCount || 0)}) ›</button>
   ) : null);
 

@@ -34,7 +34,9 @@ describe('the depth look’s header and choices read', () => {
     expect(NEU).toContain('[data-neu][data-neu] .decopt.decopt.pick{ border:0; background:var(--neu-c-page); box-shadow:var(--neu-lit); }');
     expect(NEU).toContain('--line: var(--neu-c-line);');
   });
-  it('where "Go with …" shows, the suggested choice is told instead: flat, so the button is the one lit thing (owner 12/28/2026)', () => {
-    expect(NEU).toContain('[data-neu][data-neu] .decopt.decopt.pick[data-told], [data-neu][data-neu] .decopt.decopt.pick[data-told]:active{ background:none; border:0; box-shadow:none; padding-inline:0; cursor:default; }');
+  // Told, not tapped (owner 12/28/2026). Flat until the styling diag of 12/31/2026 (owner: "Don't think it's consistent"): now the chosen
+  // row of the option list, with the Budget list's recipe.
+  it('where "Go with …" shows, the suggested choice is told instead: the chosen option row, never the lit key', () => {
+    expect(NEU).toContain('[data-neu][data-neu] .decopt.decopt.pick[data-told], [data-neu][data-neu] .decopt.decopt.pick[data-told]:active{ background:var(--neu-c-page); border:0; box-shadow:var(--neu-lift), var(--neu-lip-now); padding-inline:var(--sp-3); border-radius:var(--neu-r-key); cursor:default; }');
   });
 });
