@@ -16,6 +16,10 @@ import { previewUrl } from './deployBase.mjs';
 // scripts/pwslot.sh to do that; never set one by hand (e2e/README-parallel.md).
 // test/e2ePortsComeFromTheEnvironment.test.mjs fails on any literal outside
 // this shape. PW_WORKERS caps workers for a run sharing the machine.
+// The specs are written against the earlier default, so the bundles Playwright
+// builds itself turn the new design off, as `e2e:build` does; ?neu=1 still wins.
+process.env.REACT_APP_NEW_DESIGN ??= 'off';
+
 const BASE_PORT = Number(process.env.PW_BASE_PORT || 5233);
 const SYNCTEST_PORT = Number(process.env.PW_SYNCTEST_PORT || 5244);
 const GOLD07_PORT = Number(process.env.PW_GOLD07_PORT || 5255);

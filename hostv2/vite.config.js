@@ -266,6 +266,8 @@ export default defineConfig(({ command, mode }) => {
     test: {
       include: ['test/**/*.test.mjs'],
       environment: 'node',
+      // The unit tests are written against the earlier default (e2e:build too).
+      env: { REACT_APP_NEW_DESIGN: 'off' },
     },
     // Some app modules keep JSX in .js files — transform both extensions.
     // keepNames (owner 12/10, a crash on his own plan read "X is not a function · in Ar"): the

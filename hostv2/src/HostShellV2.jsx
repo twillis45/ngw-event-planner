@@ -1764,7 +1764,7 @@ export default function HostShellV2() {
   // ONE door either way, so the Duplicate Surface Rule holds: the directory
   // still has exactly one Guests row.
   let peopleMode = false;
-  // THE DEPTH LOOK (owner, 12/8/2026; neuMode.js): off unless the link says ?neu=1.
+  // THE DEPTH LOOK (owner, 12/8/2026; neuMode.js): the default unless ?neu=0 or the build turns it off (12/30/2026).
   let neuMode = false;
   // The shopping line opened as a sheet (SH3, ?neu=1): the list's render fills it, the sheet below reads it.
   let neuItem = null;

@@ -16,6 +16,7 @@
 
 import { createClient } from '@supabase/supabase-js';
 import { publicAppUrl } from './publicAppUrl';
+import { withDesignChoice } from './designChoice';
 import { getPlatformAuthStorage } from './platformAuthStorage';
 import { RenewalUnreachable } from './renewalUnreachable';
 
@@ -169,7 +170,6 @@ export const supabase = isSupabaseConfigured()
 // previous inconsistency where AuthGate honored the env var but invites
 // silently fell back to the runtime origin, breaking LAN/tunnel setups.
 export function authRedirectUrl() {
-  const override = process.env.REACT_APP_AUTH_REDIRECT;
-  if (override) return override;
-  return publicAppUrl();
+  // The link's ?neu= choice comes back with the sign-in (lib/designChoice).
+  return withDesignChoice(process.env.REACT_APP_AUTH_REDIRECT || publicAppUrl());
 }

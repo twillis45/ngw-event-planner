@@ -1,10 +1,9 @@
-// ─── THE DEPTH LOOK, BEHIND ?neu=1 (owner, 12/8/2026) ────────────────────────
+// ─── THE DEPTH LOOK (owner, 12/8/2026; the default since 12/30/2026) ─────────
 // The neumorphic redesign (design branch design/neumorphic in
 // ngw-event-planner-workspace, docs/design/2026-12-08_neumorphic): P1 hold to
 // pay, P2 The Day dial, P3 the calendar rail, approved by the owner 12/8/2026.
-// It is OFF unless the link says ?neu=1. Like ?parts= and ?shell=, the flag is
-// per link: nothing is saved per device, and every link without it lands on
-// the app exactly as it is.
+// Who sees it is decided in one place (src/lib/designChoice.js): ?neu=1 or
+// ?neu=0 on the link, else the build setting. Nothing is saved per device.
 //
 // HOLD FOR WEIGHT (design principle, owner "the hold is fine for now"): a hold
 // is only for money and acts that cannot be taken back. Everything else stays
@@ -16,11 +15,10 @@ import { actionIsLate } from '@app/lib/actionReason';
 import { daysUntil } from '@app/lib/dates';
 import { lateItems } from '@app/lib/planCalendar';
 import { doneOf } from '@app/lib/cueDone';
+import { newDesignOn } from '@app/lib/designChoice';
 
-/** True only when the link asks for the depth look (?neu=1). */
-export function neuOn(search) {
-  try { return new URLSearchParams(search || '').get('neu') === '1'; } catch { return false; }
-}
+/** True when this page draws the depth look (lib/designChoice). */
+export const neuOn = newDesignOn;
 
 /** How long a hold takes to confirm, in ms (P1: 1.2 s). */
 export const HOLD_MS = 1200;

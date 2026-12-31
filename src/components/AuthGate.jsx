@@ -117,6 +117,14 @@ export function LoginScreen() {
   // the magic link auto-creates the user — handy for bootstrapping/testing.
   const inviteOnly = process.env.REACT_APP_INVITE_ONLY === 'true';
 
+  // Added as a parameter: the address may already carry a query (?neu=).
+  const emailReturn = () => {
+    if (new URLSearchParams(window.location.search).get('admin') !== '1') return redirect();
+    const u = new URL(redirect());
+    u.searchParams.set('admin', '1');
+    return u.href;
+  };
+
   const submit = async (e) => {
     e?.preventDefault?.();
     const addr = email.trim();
@@ -127,7 +135,7 @@ export function LoginScreen() {
     try {
       const { error } = await supabase.auth.signInWithOtp({
         email: addr,
-        options: { emailRedirectTo: redirect() + (new URLSearchParams(window.location.search).get('admin') === '1' ? '?admin=1' : ''), shouldCreateUser: !inviteOnly, ...(signInCheckOn() && captchaToken ? { captchaToken } : {}) },
+        options: { emailRedirectTo: emailReturn(), shouldCreateUser: !inviteOnly, ...(signInCheckOn() && captchaToken ? { captchaToken } : {}) },
       });
       if (signInCheckOn()) setCaptchaRound((n) => n + 1);   // a token is single-use
       if (error) throw error;
