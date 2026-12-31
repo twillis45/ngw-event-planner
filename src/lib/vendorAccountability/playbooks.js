@@ -871,7 +871,7 @@ export const PLAYBOOKS = {
 const CATEGORY_ALIASES = {
   venue:            ['venue', 'venues'],
   catering:         ['catering', 'caterer', 'caterers', 'food', 'banquet', 'coffee cart', 'coffee', 'espresso', 'specialty cart', 'food truck', 'foodtruck', 'food trucks'],
-  bar_beverage:     ['bar / beverage', 'bar_beverage', 'bar', 'bartender', 'bartending', 'beverage', 'beverages', 'drinks', 'alcohol', 'liquor', 'spirits', 'mixology', 'mobile bar', 'cocktail', 'beer', 'wine'],
+  bar_beverage:     ['bar / beverage', 'bar_beverage', 'bar', 'bartender', 'bartending', 'beverage', 'beverages', 'alcohol', 'liquor', 'spirits', 'mixology', 'mobile bar', 'cocktail', 'beer', 'wine'],
   photo_video:      ['photo', 'photography', 'photographer', 'videographer', 'video', 'photo/video', 'photo + video', 'photo_video', 'content creator', 'content', 'social media'],
   dj_entertainment: ['dj', 'entertainment', 'band', 'musician', 'music', 'live music', 'dj/entertainment', 'dj_entertainment'],
   florist_decor:    ['florist', 'florals', 'floral', 'flowers', 'decor', 'florist_decor'],
