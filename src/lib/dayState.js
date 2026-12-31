@@ -9,7 +9,7 @@
 // show the caller already computed (one day's rows on a trip).
 
 import { daysUntilEnd, isDuringEvent, dayIndexOf, spanNights } from './dates';
-import { parseMin } from './dayAlerts';
+import { parseMin, rowMin } from './dayAlerts';
 import { cueByTheClock } from './dayOfHero';
 
 /**
@@ -38,7 +38,7 @@ export function dayState(event, ros, now) {
 
   const openCues = list.filter((r) => !r.done);
   const allDone = list.length > 0 && openCues.length === 0;
-  const started = list.some((r) => r.done || (() => { const m = parseMin(r.time); return m !== null && m <= nowMin; })());
+  const started = list.some((r) => r.done || (() => { const m = rowMin(r); return m !== null && m <= nowMin; })());
   const start = parseMin(event && event.startTime);
   const doorsOpen = start !== null ? nowMin >= start : started;
 
@@ -50,14 +50,14 @@ export function dayState(event, ros, now) {
   else if (nowActive) {
     const rest = openCues.filter((r) => r !== nowCue);
     nextCue = rest
-      .filter((r) => { const m = parseMin(r.time); return m !== null && m > nowMin; })
-      .sort((a, b) => parseMin(a.time) - parseMin(b.time))[0] || rest[0] || null;
+      .filter((r) => { const m = rowMin(r); return m !== null && m > nowMin; })
+      .sort((a, b) => rowMin(a) - rowMin(b))[0] || rest[0] || null;
   }
 
-  const nowStart = nowActive ? parseMin(nowCue.time) : null;
+  const nowStart = nowActive ? rowMin(nowCue) : null;
   const earlierCues = nowStart === null ? [] : openCues.filter((r) => {
     if (r === nowCue) return false;
-    const m = parseMin(r.time);
+    const m = rowMin(r);
     return m !== null && m < nowStart;
   });
 

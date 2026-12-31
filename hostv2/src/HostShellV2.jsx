@@ -198,6 +198,7 @@ import { tweenNumber } from '@app/lib/tweenNumber';
 import { isTold, guestToldMap, toldRollup } from '@app/lib/guestTold';
 import { lateInvite, couplesHint } from '@app/lib/guestRows';
 import { rowsOn } from '@app/lib/spanEdit';
+import DinnerTimeRow from './DinnerTimeRow.jsx';
 import { proposeStartTime, defaultStartTime, startTimeIsConfirmed, clock12 } from '@app/lib/startTime';
 import { startTimeReading } from '@app/lib/startTimeFieldsToPersist';
 import { clock24, clockShort } from '@app/lib/clock';
@@ -336,7 +337,7 @@ import { useAccountPoll } from './useAccountPoll.js';
 import { growToLines } from './growToLines.js';
 import { buildReturnSnapshot, readReturnSnapshot, writeReturnSnapshot, deriveReturnNarration, narrationDuplicatesTelling } from '@app/lib/returnNarration';
 import { makeRecord, appendDecision, latestRationaleForSubject } from '@app/lib/decisionMemory';
-import { computeDayAlerts, parseMin } from '@app/lib/dayAlerts';
+import { computeDayAlerts, rowMin } from '@app/lib/dayAlerts';
 import { raiseCounts } from '@app/lib/surfaceRegistry';
 import { riskSeverityLabel, riskSeverityTone, normalizeRiskSeverity } from '@app/lib/riskSeverity';
 import { coverRiskPatch } from '@app/lib/riskCover'; // "I’ve covered this": the value and its host_claim basis, one patch — see src/lib/riskCover.js
@@ -507,7 +508,7 @@ import { isVenueVendor } from '@app/lib/partPaths';
 import { moneyFigures, moneyText, headroomLabel, moneyBar, moneyPartsLine, MONEY_BAR_NOTE, MONEY_LABELS, estNote, expectedLabel, notPricedText, expectedPhrase, costsSubline, overBasis } from '@app/lib/moneyFigures';
 import { outwardGaps, outwardPrompt, isPlaceholderName } from '@app/lib/outwardReady';
 import EventNameField from './EventNameField.jsx';
-import { effectiveAnswers, eventFromSentence } from '@app/lib/eventFromSentence';
+import { effectiveAnswers, eventFromSentence, storedStep } from '@app/lib/eventFromSentence';
 import { vendorObligations } from '@app/lib/vendorObligations';
 import { heartPlaceholders, heartFieldsFor } from '@app/lib/heartPrompts';
 import { changedFields } from '@app/lib/formPatch';
@@ -9455,7 +9456,7 @@ export default function HostShellV2() {
     // lead, the runtime threw it away at the moment of persistence, and every consumer was
     // left re-parsing a sentence. (lib/taskLead.js can still recover a lossy lead from the
     // prose for legacy events — but a T-5d task deserves to stay a T-5d task.)
-    const tasks = rows.map(r => ({ id: r.id, week: r.week || '', leadDays: r.leadDays != null ? r.leadDays : null, task: r.task || '', done: false, owner: '', category: r.category || '' }));
+    const tasks = rows.map(storedStep);
     patchEvent({ timeline: tasks }, tasks.length + ' steps drafted, timed back from your date and shaped by what you’ve decided.');
   };
 
@@ -13885,7 +13886,7 @@ export default function HostShellV2() {
   const nowMin = dayNow.nowMin;
   // Cue-time math honoring BOTH stored forms — 24h "14:00" and 12h "2:00 PM"
   // (the original's toMins; parsing 12h as 24h creates the 3 AM-cookout bug).
-  const cueMins = (t) => parseMin(t); // lib/dayAlerts — one time parser (12h+24h)
+  const cueMins = (t, row) => rowMin(row || { time: t }); // lib/dayAlerts: the row's minute in the night
   const rosState = useMemo(() => { try { return classifyRos(ros); } catch { return ros.length ? 'timed' : 'empty'; } }, [ros]);
   // Any day of the event is live, a trip's day 3 as much as its day 1 (P1-5).
   const liveDay = stage === 'day' && (days === 0 || eventLive) && rosState === 'timed';
@@ -20109,8 +20110,12 @@ export default function HostShellV2() {
                         <strong className="trip-card-t">{trip.title}</strong>
                         {cm && cm.low != null ? <span className="trip-card-n">{fmt(cm.low)}–{fmt(cm.high)} ›</span> : <Glyph name="chevron" size={12} className="trip-card-n" />}
                       </span>
-                      <span className="trip-card-sub">{[n.picked ? n.label : 'Night not picked', 'evening', placeA].filter(Boolean).join(' · ')}</span>
+                      <span className="trip-card-sub">{[n.picked ? n.label : 'Night not picked', clock12((event.celebration && event.celebration.time) || '') || 'evening', placeA].filter(Boolean).join(' · ')}</span>
                     </button>
+                  )}
+                  {/* The dinner's time is set here: the dinner sheet itself only links out (owner 11/21/2026). */}
+                  {trip.cel && (
+                    <DinnerTimeRow key={(event.celebration && event.celebration.time) || ''} event={event} patchEvent={patchEvent} />
                   )}
                   {/* WHAT KIND OF STAY (owner 12/15/2026): the one question that decides the food, asked here once from the one table
                       (src/lib/stayTypes.js). The stay's own food questions are calls on the Food page. Unanswered, it keeps the kitchen-ask hook. */}
@@ -20216,7 +20221,7 @@ export default function HostShellV2() {
                     <>
                       {it.rows.map((r, i) => r.celebration ? (
                         <button type="button" className="line trip-itin-cel" key={i} data-itin-celebration onClick={() => setSheet({ kind: 'celebration' })}>
-                          <span>{dayLabelFor(event, r.day)} evening — <strong>{r.title}</strong>{r.note ? <span className="of"> · {r.note}</span> : null}</span>
+                          <span>{dayLabelFor(event, r.day)} {r.time || 'evening'} — <strong>{r.title}</strong>{r.note ? <span className="of"> · {r.note}</span> : null}</span>
                           <span className="of">{celebrationNight(event).picked ? 'the dinner ›' : 'pick the night ›'}</span>
                         </button>
                       ) : (
@@ -20237,7 +20242,7 @@ export default function HostShellV2() {
                         // The dinner's day is the night pick on its own sheet
                         // (one source); here it reads, and the row opens it.
                         <button type="button" className="line trip-itin-cel" key={i} data-itin-celebration onClick={() => setSheet({ kind: 'celebration' })}>
-                          <span>{dayLabelFor(event, r.day)} evening — <strong>{r.title}</strong>{r.note ? <span className="of"> · {r.note}</span> : null}</span>
+                          <span>{dayLabelFor(event, r.day)} {r.time || 'evening'} — <strong>{r.title}</strong>{r.note ? <span className="of"> · {r.note}</span> : null}</span>
                           <span className="of">the dinner ›</span>
                         </button>
                       ) : (
@@ -20282,7 +20287,8 @@ export default function HostShellV2() {
               const n = trip.night;
               const placeA = placeWithArticle(trip.place);
               const guestsN = trip.tripMoney.celebration && trip.tripMoney.celebration.guests;
-              const facts = [n.picked ? n.label : 'Night not picked', event.timeOfDay === 'evening' ? 'evening' : null, placeA, guestsN ? `${guestsN} guests` : null].filter(Boolean).join(' · ');
+              const dinnerTime = (event.celebration && event.celebration.time) || '';
+              const facts = [n.picked ? n.label : 'Night not picked', clock12(dinnerTime) || (event.timeOfDay === 'evening' ? 'evening' : null), placeA, guestsN ? `${guestsN} guests` : null].filter(Boolean).join(' · ');
               const setN = trip.parts.filter((p) => p.set).length;
               const nightOptions = trip.days.filter((d) => d.role !== 'departure').map((d) => ({
                 value: d.iso,

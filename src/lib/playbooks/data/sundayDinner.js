@@ -531,7 +531,6 @@ const sundayDinner = {
       { when: 'T0 -2h', what: 'Set the table properly — this is the part that makes it Sunday' },
       { when: 'T0 -1h', what: 'Reheat, carve, and get the sides into serving dishes' },
       { when: 'T0 -25m', what: 'Lay out serving spoons, napkins, and drinks; clear a counter as the plating station.' },
-      { when: 'T0 +5m', what: 'Gather everyone, say grace, and make plates for the elders first.' },
     ],
     program: [
       { when: 'T0 +10m', what: 'Everyone in; drinks poured, kids settled' },

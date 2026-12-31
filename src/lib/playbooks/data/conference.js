@@ -71,7 +71,7 @@ const conference = {
   ],
 
   tasks: [
-    { id: 't_rfp', target: 'vendors', facts: [], milestoneId: 'conf_venue', phase: 'planning', label: 'Issue venue RFP, run site visits, negotiate + sign contract (watch attrition + F&B minimums)', when: 'T-180d' },
+    { id: 't_rfp', target: 'vendors', facts: [], milestoneId: 'conf_venue', phase: 'planning', label: 'Issue venue RFP, run site visits, negotiate + sign contract (watch attrition + F&B minimums)', when: 'T-180d', tooLate: 'Call venues that can take you this week; there is no time for a formal request for proposals' },
     { id: 't_keynote', target: 'vendors', facts: [], milestoneId: 'conf_keynotes', phase: 'program', label: 'Shortlist + contract keynotes via bureau/direct; lock fees, travel, AV rider', when: 'T-150d' },
     { id: 't_prospectus', target: 'sponsors', facts: [], milestoneId: 'conf_sponsors', phase: 'sponsorship', label: 'Build tiered prospectus + expo floor plan; open sponsor/exhibitor sales', when: 'T-150d' },
     { id: 't_reg_open', target: 'money', facts: [], milestoneId: 'conf_registration', phase: 'registration', label: 'Configure registration platform, ticket types, payment + refund policy; open early-bird', when: 'T-120d' },
@@ -148,15 +148,15 @@ const conference = {
     program: [
       { when: 'T0 +10m', what: 'Registration and badge pickup opens; coffee out' },
       { when: 'T0 +1h', what: 'General session: welcome, then the opening keynote' },
-      { when: 'T0 +2:30', what: 'Morning tracks — room monitors on their doors' },
-      { when: 'T0 +4h', what: 'Lunch; sponsors visible, dietary tables clearly marked' },
-      { when: 'T0 +5h', what: 'Afternoon tracks' },
+      { when: 'T0 +2:30', what: 'First tracks — room monitors on their doors' },
+      { when: 'T0 +4h', what: 'Meal break; sponsors visible, dietary tables clearly marked' },
+      { when: 'T0 +5h', what: 'Next tracks' },
       { when: 'T0 +7h', what: 'Closing session and the thanks' },
       { when: 'T0 +8h', what: 'Reception, and collect the feedback before people scatter' },
     ],
     cleanup: [
       { when: 'during', what: `Run ${THE_SCHEDULE}: show-call general session, manage track turnovers, breaks, expo, and reception each day` },
-      { when: 'T0 +5m', what: 'Tear down AV + expo; return rentals; collect lost-and-found; reconcile on-site badge/registration data' },
+      { when: 'End', what: 'Tear down AV + expo; return rentals; collect lost-and-found; reconcile on-site badge/registration data' },
     ],
   },
 

@@ -3,6 +3,10 @@
 
 import { draftGuestUpdate } from '../doItForMe';
 import { buildVendorBriefPayload } from '../vendorBrief';
+import { useFrozenClock } from '../../testUtils/frozenClock';
+
+// The fixture's date is ahead of this day: a passed date gets different words (batch 3, J7).
+useFrozenClock('2026-07-01T12:00:00.000Z');
 
 const BANNED = /load-in|load in|power|catering setup|\bCOI\b|insurance|payment|deposit|budget|planner|internal|private|invoice|contract/i;
 const TYPES = ['general', 'parking', 'rain', 'time', 'location', 'arrival'];

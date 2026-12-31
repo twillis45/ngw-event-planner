@@ -3,6 +3,11 @@
 // fact. Run against the REAL drafts, built from one event.
 import * as D from '../doItForMe';
 import { voiceDraft, voicesFor, draftAudience, formalText } from '../draftVoice';
+import { useFrozenClock } from '../../testUtils/frozenClock';
+
+// The fixtures' dates are ahead of this day: a passed date gets different words (batch 3, J7).
+useFrozenClock('2026-11-01T12:00:00.000Z');
+jest.useFakeTimers().setSystemTime(new Date('2026-11-01T12:00:00.000Z'));   // some drafts are written as the file loads
 
 const EV = { id: 'e1', name: 'Vida’s Friendsgiving', type: 'Friendsgiving', date: '2026-12-01', startTime: '16:00', venue: 'Vida’s place',
   venueAddress: '12 Pine St, Baltimore, MD', guestEstimate: 15, guestMode: 'list', parkingNote: 'Park on Elm St; the lot closes at 9.',

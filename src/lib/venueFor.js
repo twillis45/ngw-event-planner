@@ -42,7 +42,34 @@ const PUBLIC_PLACE_KINDS = VENUE_KINDS.find((x) => x.value === 'public').placeKi
 // A NAME is a public place only when it ENDS in one of those words ("Griffith Park", "Venice Beach Park"): "Beach Club", "Park Place Event Center" and "Sunset Beach House" are venues.
 const PUBLIC_NAME_END = new RegExp(`\\b(?:${PUBLIC_PLACE_KINDS.join('|')})\\s*$`, 'i');
 // A trip is asked where it is STAYING, not whether "the party" is at a home. Read off the event's own type and country, never guessed.
-export const isTripEvent = (event) => !!event && (/trip/i.test(String(event.type || '')) || !!String(event.venueCountry || '').trim());
+// A plan that travels and stays over is a trip too ("an 80th birthday trip"); a wedding away still has its venue.
+const HAS_ITS_VENUE_AWAY = /wedding|elopement|vow renewal|conference/i;
+// What her sentence's kind of place writes: "at my house" is her own answer, so it is not asked back.
+// Only when the place itself is her home: "the park near my house" stays a guess she can be asked about.
+// Nor when her home is only what it is NEAR ("the restaurant by my place").
+// A word of nearness, then her home a few words on with no "at" or "in" between: that place is beside her home, not it.
+const NEAR_HOME = /\b(?:near|nearby|by|behind|beside|around|past|across|next|close|opposite|outside|facing|from|off|down|up|toward|towards|between)\b(?:\s+(?!(?:at|in)\b)[\w'’-]+){0,4}?\s+(?:(?:my|our|his|her|their|the)\s+)?(?:[\w-]+['’]s\s+)?(?:house|home|place|apartment|backyard|condo|yard)\b/i;
+export const saidPlaceKindFields = (kind, venue, said = '') => ({ venueKind: kind || '', ...(kind === 'home' && !NEAR_HOME.test(said)
+  && (!venue || isHomeVenueName(venue) || /^(?:my|our)\b|\b(?:house|home|place|apartment|backyard)\b/i.test(venue)) ? { venueConfirmed: true } : {}) });
+// THE KIND OF PLACE SHE SAID WITHOUT NAMING IT (12/30/2026): "at a park in Denver", "at a brewery", "at the Marriott
+// ballroom" were dropped. Kept in her words; the town is still read on its own.
+export const SAID_KIND_OF_PLACE = /\b(?:[Ii]n|[Aa]t)\s+((?:a|an|the)\s+(?:(?:state|city|county|local|public)\s+)?(?:park|brewery|winery|banquet\s+hall|museum|vineyard|barn|farm)|the\s+[A-Z][\w'’&-]+\s+(?:ballroom|hall|room|pavilion|Ballroom|Hall|Room|Pavilion))\b(?!['’]s)/;
+export const isTripEvent = (event) => !!event && (/trip/i.test(String(event.type || '')) || !!String(event.venueCountry || '').trim()
+  || (event.isDestination === true && event.guestsStayOvernight === true && !(event.venuePublic === true && event.venueConfirmed) && !HAS_ITS_VENUE_AWAY.test(String(event.type || ''))));
+// A HOTEL OR RESORT AS THE VENUE (12/30/2026): a many-day plan is asked once whether everyone sleeps there, before
+// the stay is asked again. The question and what each answer writes, for both venue pages.
+export const stayHereAsk = (event, vf) => {
+  const ev = event || {};
+  if (!vf || !vf.isSet || vf.placeKind !== 'hotel' || ev.stayAtVenue !== undefined) return null;
+  if (!(String(ev.endDate || '') > String(ev.date || '')) || String((ev.lodging && ev.lodging.hotelName) || '').trim()) return null;
+  return {
+    question: `Is everyone staying at ${vf.name} too?`,
+    answers: [
+      { label: 'Yes, they stay there', patch: { stayAtVenue: true, guestsStayOvernight: true, lodging: { ...(ev.lodging || {}), hotelName: vf.name } }, msg: `Saved: everyone stays at ${vf.name}.` },
+      { label: 'No, somewhere else', patch: { stayAtVenue: false }, msg: 'Saved: they stay somewhere else.' },
+    ],
+  };
+};
 // The answers a picker offers for this event: every kind, and on a trip only those that have a trip wording.
 export const venueKindsFor = (event) => (isTripEvent(event) ? VENUE_KINDS.filter((x) => x.tripLabel) : VENUE_KINDS);
 // The one question every picker asks, said from the same list: "Is this a private home, a venue, or a public place?" (two kinds on a trip)
@@ -67,7 +94,8 @@ const KIND_WORDS = [
   ['courthouse', /\b(courthouse|city hall|registry office|county clerk)\b/i],
   // "café" ends in a letter that \b does not count as a word letter, so it is
   // matched on its own: with a trailing \b, "La Plazuela Café" was no kind.
-  ['restaurant', /\b(restaurant|bistro|grill|kitchen|cafe|trattoria|steakhouse|tavern|brasserie|osteria|diner|eatery|cantina|taqueria|pizzeria|chophouse|supper club|ale\s?house)\b|\bcafé(?![\p{L}\p{N}_])/iu],
+  // "olive garden" is named: "Garden" ends parks and botanic gardens as often as restaurants, so no suffix rule.
+  ['restaurant', /\b(olive garden|restaurant|bistro|grill|kitchen|cafe|trattoria|steakhouse|tavern|brasserie|osteria|diner|eatery|cantina|taqueria|pizzeria|chophouse|supper club|ale\s?house)\b|\bcafé(?![\p{L}\p{N}_])/iu],
   ['bar', /\b(bar|pub|brewery|brewing|taproom|winery|lounge|beer garden)\b/i],
   ['hotel', /\b(hotel|resort|marriott|hilton|hyatt|westin|sheraton)\b/i],
   // Not a VFW or Legion post: whether one is a hall, a bar or a restaurant room

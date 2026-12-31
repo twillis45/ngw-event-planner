@@ -7,6 +7,10 @@ import { appendDecision, makeRecord } from '../decisionMemory';
 const ASSERTION_BAN = /you are fully paid|insurance is approved|confirmed your load-in|power available|main entrance\.|arrive at \d|you confirmed/i;
 const PRIVATE_BAN = /budget|deposit|payment|rationale|planner note|private|guest list/i;
 
+// The event is on 8/1/2026: the clock is set before it (a date that has passed asks for nothing, review S3).
+beforeAll(() => { jest.useFakeTimers('modern').setSystemTime(new Date('2026-07-01T12:00:00')); });
+afterAll(() => { jest.useRealTimers(); });
+
 const ev = (over = {}) => ({
   id: 'e-ba', recordKind: 'host_event', name: 'BA Retirement', type: 'Retirement Party',
   date: '2026-08-01', venue: 'VFW Post 3150', guestMode: 'count', guestCount: 60,

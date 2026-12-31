@@ -20,6 +20,7 @@
 // Thin composition over existing single sources (guestCountResolved, weather
 // readers, dayBefore-style vendor gaps, playbook plans) — not a new engine.
 
+import { rowMin } from './dayAlerts';
 import { playbookFoodPlan, playbookCapacity, guestCountResolved, effectiveRos, openFoodChoices, menuChoicesTally, getPlaybook, isPairEvent, isAllergyDecision, menuCallsIn, whoCooksCallId } from './playbooks';
 import { stayWords } from './stayWords';
 import { workWords } from './partPath';
@@ -661,10 +662,9 @@ function pickCue(items) {
 // ── Live event — the day's cues, never stale planning gaps ────────────────────
 function liveProgress(ev, now) {
   let ros = []; try { ros = (effectiveRos(ev) || []).filter(r => r && r.segment); } catch { ros = []; }
-  const timed = ros.filter(r => r.time).sort((a, b) => String(a.time).localeCompare(String(b.time)));
-  const mins = (t) => { const m = /^(\d{1,2}):(\d{2})/.exec(String(t)); return m ? Number(m[1]) * 60 + Number(m[2]) : null; };
+  const timed = ros.filter(r => r.time).sort((a, b) => rowMin(a) - rowMin(b));
   const nowMin = now.getHours() * 60 + now.getMinutes();
-  const nextSeg = timed.find(r => { const m = mins(r.time); return m != null && m > nowMin && !doneOf(r); });
+  const nextSeg = timed.find(r => { const m = rowMin(r); return m != null && m > nowMin && !doneOf(r); });
   const total = timed.length;
   // SSOT #1 / R4 — ELAPSED TIME IS NOT DONE. This used to count the cues whose
   // clock time had PASSED (`past.length`) as completed, so on event day the bar

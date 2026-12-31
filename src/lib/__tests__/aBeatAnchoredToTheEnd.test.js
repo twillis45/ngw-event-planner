@@ -87,7 +87,8 @@ describe('a beat anchored to the end of the party', () => {
     expect(rows('Birthday').map((x) => x.rel)).toEqual(rows('Birthday').map((x) => x.rel));
     const bday = rows('Birthday');
     // 10, not 11, since 11/22/2026 (Renna audit P0-4): the "Guests arrive" anchor is not added beside Birthday's own "Doors" beat.
-    expect(bday.length).toBe(10);
+    // 9 since 12/30/2026 (batch 3, 2.16): the decor beat was listed twice.
+    expect(bday.length).toBe(9);
     expect(bday.some((x) => /End/i.test(String(x.rel)))).toBe(false);
   });
 

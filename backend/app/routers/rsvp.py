@@ -137,6 +137,9 @@ PUBLIC_EVENT_FIELDS = (
     # data the host wrote for guests; _resolve_event narrows each range to its
     # id / start / end, so nothing else the host keeps beside them leaks.
     "dateOptions",
+    # secondPlace: the other place of the day she named ("Reception: Ruby Hall"),
+    # printed under Where on the invite. Narrowed to label and name (_NESTED_KEYS).
+    "secondPlace",
     # THE GUEST'S INVITE IS THE HOST'S PREVIEW (audit 2, lane E P0-3). Each is
     # copy or a choice the host made FOR guests; none is a guest's data:
     #   hostName       the invite's "Hosted by", computed (hostNameFor's rule)
@@ -228,6 +231,7 @@ _NESTED_KEYS = {
     # The stay row: hotel, group rate, booking code, book-by date, provenance.
     # Only the hotel OBJECT; the host's who-stays-where LIST is never sent.
     "lodging": ("hotelName", "rate", "code", "deadline", "from"),
+    "secondPlace": ("label", "name"),
     # The shortlist guests weigh in on: the listing facts the invite prints
     # and its pictures and link. The host's own notes on a listing are not
     # written for guests and stay behind.
@@ -243,7 +247,7 @@ _SCALAR = (str, int, float, bool)
 def _narrow(field, raw):
     keys = _NESTED_KEYS[field]
     pick = lambda d: {k: d[k] for k in keys if d.get(k) not in (None, "")}
-    if field == "lodging":
+    if field in ("lodging", "secondPlace"):
         return (pick(raw) or None) if isinstance(raw, dict) else None
     if not isinstance(raw, list):
         return None
@@ -280,6 +284,7 @@ def _date_options(raw):
 _MEAL_PLANS = {"own", "dinners", "house"}
 _MEAL_MODES = {"house", "out", "own"}
 _ISO_DAY = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+_CLOCK = re.compile(r"^\d{1,2}:\d{2}$")
 _MEAL_KEY = re.compile(r"^\d{4}-\d{2}-\d{2}:(breakfast|lunch|dinner)$")
 
 
@@ -293,6 +298,10 @@ def _celebration(raw):
     place = str(raw.get("place") or "").strip()
     if place:
         out["place"] = place[:80]
+    # The dinner's own hour, set in Your days; a clock time and nothing else.
+    time = str(raw.get("time") or "").strip()
+    if _CLOCK.match(time):
+        out["time"] = time
     return out
 
 

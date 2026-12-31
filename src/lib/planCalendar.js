@@ -29,7 +29,7 @@ import { deriveHelperResponsibilities } from './helperResponsibility';
 import { moneyDatesFor } from './moneyDates';
 import { isPairTrip, isHostBookedRental } from './lodgingIntel';
 import { wasInvited } from './replyNudge';
-import { stepIsDone } from './taskEngine';
+import { stepIsDone, timelineStepResolved } from './taskEngine';
 import { vendorBalanceAfterDeposit } from './vendorMoney';
 import { recordHandoff, sendStateFor, wentOut } from './sendLedger';
 import { settleClaim, sendFact, sendValuePatch } from './statusBasis';
@@ -151,6 +151,9 @@ export function leadWords(lead) {
   return `${span} ${n < 0 ? 'before' : 'after'}`;
 }
 
+// A step the checklist shows as handled is handled here too (a trip with its dates was still told to offer date ranges).
+const handled = (ev, t) => stepIsDone(ev, t) || timelineStepResolved(ev, t);
+
 export function calendarItems(event, now) {
   const ev = event || {};
   const start = DAY(ev.date);
@@ -171,6 +174,7 @@ export function calendarItems(event, now) {
   try {
     for (const r of deriveHelperResponsibilities(ev).responsibilities || []) if (r && r.itemType === 'task') helperOf.set(r.itemId, r.helperName);
   } catch (_e) { /* no helpers read */ }
+  const today = localISO(getToday(now));
   for (const t of Array.isArray(ev.timeline) ? ev.timeline : []) {
     // A retired step (a later decision cancelled it) is not work: the same check
     // helperResponsibility.js owes every timeline reader.
@@ -178,7 +182,7 @@ export function calendarItems(event, now) {
     const lead = taskLeadDays(t);
     if (!start || lead == null) {
       undated += 1;
-      undatedItems.push({ id: stepItemId(t), kind: 'task', label: String(t.task).trim(), lead: lead == null ? null : lead, done: stepIsDone(ev, t) });
+      undatedItems.push({ id: stepItemId(t), kind: 'task', label: String(t.task).trim(), lead: lead == null ? null : lead, done: handled(ev, t) });
       continue;
     }
     let overdue = false;
@@ -190,12 +194,12 @@ export function calendarItems(event, now) {
     const until = /^\d{4}-\d{2}-\d{2}$/.test(String(t.snoozedUntil || '')) && t.snoozedUntil > localISO(getToday(now)) ? t.snoozedUntil : null;
     // DUE NOW: the window closed before the plan was made, so it is not late (the one verdict) but it is still work for today.
     let dueNow = false;
-    try { dueNow = !overdue && !until && !stepIsDone(ev, t) && taskIsOpenPastWindow(t, ev, now); } catch { dueNow = false; }
-    items.push({ id: stepItemId(t), date: localISO(plus(start, lead)), kind: 'task',
-      label: String(t.task).trim(), done: stepIsDone(ev, t), overdue, ...(dueNow ? { dueNow: true } : {}), ...(until ? { setAside: true, until } : {}),
+    try { dueNow = !overdue && !until && !handled(ev, t) && taskIsOpenPastWindow(t, ev, now); } catch { dueNow = false; }
+    // Due now is on TODAY (batch 3): the rail, the month and the picked day then list the same jobs.
+    items.push({ id: stepItemId(t), date: dueNow ? today : localISO(plus(start, lead)), kind: 'task',
+      label: String(t.task).trim(), done: handled(ev, t), overdue, ...(dueNow ? { dueNow: true } : {}), ...(until ? { setAside: true, until } : {}),
       lead, stepId: t.id != null ? String(t.id) : null, ...(helperOf.get(t.id) ? { who: helperOf.get(t.id) } : {}) });
   }
-  const today = localISO(getToday(now));
   for (const v of Array.isArray(ev.vendors) ? ev.vendors : []) {
     let open = [];
     try { open = (inferPromisesFromVendor(v, ev) || []).filter(promiseNeedsHost); } catch { open = []; }
@@ -216,8 +220,9 @@ export function calendarItems(event, now) {
       for (const t of Array.isArray(ev.timeline) ? ev.timeline : []) { if (t && !t.retired) for (const id of stepCalls(ev, t)) answered.add(id); }
       for (const d of (playbookDecisionBoard(ev, now) || {}).open || []) {
         if (!d || /^f-/.test(String(d.id)) || !d.dueDate || answered.has(d.id)) continue;
-        items.push({ id: 'call-' + d.id, decisionId: d.id, date: d.dueDate, kind: 'call', label: callLabel(d), done: false, overdue: d.status === 'overdue', route: { tab: 'Decisions', decisionId: d.id },
-          ...(d.status !== 'overdue' && d.dueDate < today ? { dueNow: true } : {}) });
+        const callNow = d.status !== 'overdue' && d.dueDate < today;
+        items.push({ id: 'call-' + d.id, decisionId: d.id, date: callNow ? today : d.dueDate, kind: 'call', label: callLabel(d), done: false, overdue: d.status === 'overdue', route: { tab: 'Decisions', decisionId: d.id },
+          ...(callNow ? { dueNow: true } : {}) });
       }
     } catch (_e) { /* no board read, no calls placed */ }
   }
@@ -581,6 +586,9 @@ export const REMIND_LEAD_MIN = 10;
  *   the phone's own zone, like the times themselves (they float: the host travels
  *   with the event).
  */
+const NIGHT_BEFORE_MIN = 19 * 60;   // 7:00 PM the evening before
+const parseDay = (iso) => new Date(iso + 'T12:00:00');
+
 export function dayReminders(event, now) {
   const ev = event || {};
   const first = DAY(ev.date);
@@ -590,9 +598,11 @@ export function dayReminders(event, now) {
   let ros = [];
   try { ros = effectiveRos(ev) || []; } catch (_e) { ros = Array.isArray(ev.ros) ? ev.ros : []; }
   ros.forEach((r, i) => {
-    const m = r && r.time ? parseMin(r.time) : null;
+    // A job moved to the night before is reminded that evening; a row past midnight belongs to the next date.
+    const m = r && r.nightBefore ? NIGHT_BEFORE_MIN : r && r.time ? parseMin(r.time) : null;
     if (m == null || !String(r.segment || '').trim()) return;
-    out.push({ id: 'ros-' + (r.id || i), date: dayIso(r.day), time: hm(m), label: stepTitle(r) || String(r.segment).trim(), detail: String(r.segment).trim() });
+    const date = r.nightBefore ? localISO(plus(first, -1)) : localISO(plus(parseDay(dayIso(r.day)), Number(r.dayShift) || 0));
+    out.push({ id: 'ros-' + (r.id || i), date, time: hm(m), label: stepTitle(r) || String(r.segment).trim(), detail: String(r.segment).trim() });
   });
   (Array.isArray(ev.vendors) ? ev.vendors : []).forEach((v) => {
     if (!v || !arrivalTimeOf(v) || !isVendorBooked(v)) return;

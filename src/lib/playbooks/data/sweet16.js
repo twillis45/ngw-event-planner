@@ -500,7 +500,7 @@ const sweet16 = {
 
   schedules: {
     preparation: [
-      { when: 'T0 +5m', what: 'Set out food at serving time; fill ice tubs and drink dispensers' },
+      { when: 'T0 +5m', what: 'Fill ice tubs and drink dispensers' },
     ],
     setup: [
       { when: 'T0-4h', what: 'Hang decor and balloon arch; set tables and seating' },

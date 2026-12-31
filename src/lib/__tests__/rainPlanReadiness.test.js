@@ -5,6 +5,10 @@
 
 import { rainPlanStatus, rainPlanGap, rainAwareSummary, weatherImpactByEventPhase, RAIN_PLAN_TARGET } from '../weather';
 import { draftGuestBrief } from '../doItForMe';
+import { useFrozenClock } from '../../testUtils/frozenClock';
+
+// The fixtures' dates are ahead of this day: a passed date gets different words (batch 3, J7).
+useFrozenClock('2026-08-01T12:00:00.000Z');
 
 describe('rainPlanStatus — planner readiness source is event.rainPlan only', () => {
   test('empty event.rainPlan -> hasPlan false, CTA is "Add rain plan"', () => {

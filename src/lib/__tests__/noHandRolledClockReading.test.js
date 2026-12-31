@@ -11,10 +11,9 @@ import path from 'path';
 const ROOT = path.resolve(__dirname, '..', '..', '..');
 const SCAN = ['hostv2/src', 'src/lib'];
 const SKIP = (rel) => /__tests__|\.test\.|^src\/lib\/clock\.js$/.test(rel);
-// file -> why it is still here (four entries; none is claimed to be harmless, two are named as not measured)
+// file -> why it is still here (three entries; none is claimed to be harmless, two are named as not measured)
 const EXCEPTIONS = {
   'src/lib/rosOverlap.js': 'parseRosMin reads the digits as 24-hour for the overlap count; run-of-show times come from the time field (HH:MM), but a stored 12-hour row time reaching it is NOT MEASURED, and rosSlotTime copies a time into a row, so this one can matter: convert when next touched',
-  'src/lib/phaseProgress.js': 'liveProgress picks the next cue by digits-as-24-hour minutes (run-of-show times); a 12-hour row time reaching it is NOT MEASURED: convert when next touched',
   'src/lib/dayAlerts.js': 'strips a meridiem itself, then reads the digits; ordering only',
   'src/lib/planCalendar.js': 'reads an optional meridiem in the same regex (a time-of-day parser, not a display)',
 };

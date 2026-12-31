@@ -15,7 +15,7 @@
 import { effectiveRos, playbookDayOfChecklist } from './playbooks';
 import { dayIndexOf, spanNights } from './dates';
 import { rainPlanStatus } from './weather';
-import { parseMin } from './dayAlerts';
+import { parseMin, rowMin, holdsForClock } from './dayAlerts';
 import { clock12 } from './clock';
 import { buildMomentSegment } from './momentLibrary';
 import { isVendorBooked, isHiredVendor } from './workstreams';
@@ -134,7 +134,7 @@ export function ridesDue(event, ros, now) {
   const l = dayOfList(event);
   const rides = l && l.items.find((i) => i.key === 'rides');
   if (!rides || rides.checked) return false;
-  const times = (ros || []).map((r) => parseMin(r && r.time)).filter((m) => m !== null);
+  const times = (ros || []).map(rowMin).filter((m) => m !== null);
   if (!times.length) return false;
   const nowMin = now.getHours() * 60 + now.getMinutes();
   return nowMin >= Math.max(...times) - 120 ? rides : false;
@@ -173,8 +173,8 @@ export function runningLate(event, minutes, now) {
   const moved = []; const kept = [];
   const next = full.map((r) => {
     if (!r || !r.id || !today.has(r.id) || done[r.id]) return r;
-    const m = parseMin(r.time);
-    if (m === null || m <= nowMin) return r;
+    const m = rowMin(r);
+    if (m === null || m <= nowMin || holdsForClock(r)) return r;
     if (start !== null && m === start) { kept.push({ id: r.id, segment: r.segment, time: r.time }); return r; }
     const to = shift(r.time);
     moved.push({ id: r.id, segment: r.segment, from: r.time, to });
@@ -225,7 +225,7 @@ export function vendorsToday(event, answers) {
       return { id: v.id, name: v.name, category: v.category || '', time: v.arrivalTime, status: v.arrivalStatus || null,
         phone: v.phone || '', answer: st ? (st === 'confirmed' ? 'confirmed' : 'flagged') : null };
     })
-    .sort((a, b) => (parseMin(a.time) ?? 9999) - (parseMin(b.time) ?? 9999));
+    .sort((a, b) => (rowMin(a) ?? 9999) - (rowMin(b) ?? 9999));
 }
 
 /** A vendor arrived (or is running late): vendor.arrivalStatus, the field the

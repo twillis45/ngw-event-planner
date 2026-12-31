@@ -328,7 +328,6 @@ const birthday = {
       { when: 'T0 -3h', what: 'Decorate, blow up balloons, set food + drinks stations' },
     ],
     setup: [
-      { when: 'T0 -2:55', what: 'Decor + tables + food station' },
       { when: 'T0 -2h', what: 'Chill drinks; build the drinks station + ice; stage trash/recycling' },
     ],
     program: [

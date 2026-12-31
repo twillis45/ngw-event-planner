@@ -6,9 +6,10 @@
 import { tripWord } from '@app/lib/tripCopy';
 import { stepReading } from '@app/lib/partPath';
 import PartPage from '@app/guestsKit/PartPage.jsx';
-import { confirmVenue, venueHeadline, venueKindsFor, VENUE_KINDS, isTripEvent } from '@app/lib/venueFor';
+import { confirmVenue, venueHeadline, venueKindsFor, VENUE_KINDS, isTripEvent, stayHereAsk } from '@app/lib/venueFor';
 import { STATUS } from './statusLegend.js';
 import DoneCard from './DoneCard.jsx';
+import SecondPlaceRow from './SecondPlaceRow.jsx';
 import { NeuDateRows } from './NeuDatePage.jsx';
 import { engineGo } from './partsEngine.js';
 import { NeuBxVenue, useBxWide } from './NeuBxB.jsx';
@@ -124,7 +125,8 @@ export default function NeuVenuePage({ event, save, engine, a, common, s, path, 
   // The kind may be asked before any place is named (owner 12/20/2026): the host answers with the type, the place, or both.
   const capturing = q === 'where' || (q === 'kind' && !vf.display);
   if (q === 'where' || q === 'kind') {
-    hero = { figure: trip ? 'Where are you staying?' : 'Where is it?' };
+    // A place she already named is shown, not asked for again.
+    hero = { figure: vf.display ? name : trip ? 'Where are you staying?' : 'Where is it?' };
     kickLabel = 'Where';
     rows = false;
     body = (
@@ -132,7 +134,7 @@ export default function NeuVenuePage({ event, save, engine, a, common, s, path, 
         <NeuVenueKeys on={answered} onPick={pickKind} trip={trip} kinds={venueKindsFor(event)} cue={!capturing && !answered} />
         {capturing
           ? <div className="partcapture neu-vn-cap" data-venue-capture>{a.capture}</div>
-          : <><p className="neu-vn-name" data-vn-name>{name}</p><p className="neu-vn-note" data-vn-note>{trip ? 'Staying with people has nothing to book. A hotel or rental you may book and pay a deposit.' : 'A private home has nothing to book. A venue you may book and pay a deposit.'}</p></>}
+          : <><p className="neu-vn-note" data-vn-note>{trip ? 'Staying with people has nothing to book. A hotel or rental you may book and pay a deposit.' : 'A private home has nothing to book. A venue you may book and pay a deposit.'}</p></>}
         {capturing ? <p className="neu-vn-note">{tripWord(event, 'placeNote', 'A name or a street address. Invites, maps and the weather read from it.')}</p> : null}
       </div>
     );
@@ -182,8 +184,15 @@ export default function NeuVenuePage({ event, save, engine, a, common, s, path, 
     return { key: st.k, st: lightOf(st.state), word: wordOf(st.state), t: st.label, sub, go };
   });
   const stayRow = a.stay ? { key: 'stay', st: a.stayName ? 'done' : 'open', word: wordOf(a.stayName ? 'done' : 'open'), t: a.stayLocked ? (trip ? 'Where you are staying — with the Pass' : 'Where everyone stays — with the Pass') : (trip ? 'Where you are staying' : 'Where everyone stays'), sub: a.stayLocked ? undefined : a.stayName || a.stayDoor || undefined, go: a.stay } : null;
+  const stayAsk = rows && a.stay && !a.stayLocked ? stayHereAsk(event, vf) : null;
   const after = (<>
     {body}
+    {stayAsk && (
+      <NeuVenueAsk kicker="Where everyone stays" q={stayAsk.question} keyLabel={stayAsk.answers[0].label} onKey={() => save(stayAsk.answers[0])}>
+        <button type="button" className="mini" data-stay-elsewhere onClick={() => save(stayAsk.answers[1])}>{stayAsk.answers[1].label}</button>
+      </NeuVenueAsk>
+    )}
+    <SecondPlaceRow event={event} save={save} />
     {ask}
     {rows && !ask && <NeuDateRows rows={[...stepRows, stayRow]} />}
     {rows && s.place.items.length > 0 && vf.display && (ask || !vDone) && cur !== 'address' && !(ask && cur === 'space' && vf.isHome && !trip) ? <NeuVenueChecks items={s.place.items} keys={s.place.keys} go={a.space} /> : null}

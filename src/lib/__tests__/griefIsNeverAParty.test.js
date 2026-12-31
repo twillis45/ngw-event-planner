@@ -22,6 +22,10 @@ import { playbookChecklist } from '../playbooks';
 import { WORDS_SOURCE, PLACES_SOURCE } from '../griefWords.mjs';
 
 const CASES = require('./fixtures/griefWords.fixture.json');
+import { useFrozenClock } from '../../testUtils/frozenClock';
+
+// The fixtures' dates are ahead of this day: a passed date gets different words (batch 3, J7).
+useFrozenClock('2026-06-01T12:00:00.000Z');
 const NOW = new Date('2026-12-30T12:00:00');
 const HOST = { name: 'Sam' };
 const URL = 'https://example.com/r';
@@ -181,7 +185,8 @@ describe('the reply-by date', () => {
     expect(at(null, '2027-01-10', { name: 'Father’s Shiva' }).iso).toBe(null);
   });
   test('a party 11 days out, and a memorial months out, still get one', () => {
-    expect(at('Birthday', '2027-01-10').iso).toBe('2026-12-31');
+    // A week from today, not tomorrow (batch 3, 3.4).
+    expect(at('Birthday', '2027-01-10').iso).toBe('2027-01-06');
     expect(at('Repast', '2027-04-10').iso).toBe('2027-03-31');
   });
 });

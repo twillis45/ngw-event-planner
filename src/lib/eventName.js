@@ -13,7 +13,7 @@
 
 import { MONTH_WORDS, DAY_WORDS, DATE_WORDS } from './dateWords.mjs';
 
-const STOP = /^(?:at|for|on|in|with|this|next|from|by|to|around|about|near|here|there|and|plus|w\/|@)$/i;
+const STOP = /^(?:is|are|was|will|at|for|on|in|with|this|next|from|by|to|around|about|near|here|there|and|plus|w\/|@)$/i;
 const LEAD = /^(?:a|an|the|our|my|we're|were|we|i'm|im|i|am|are|having|hosting|throwing|planning|doing)$/i;
 const SMALL = /^(?:and|or|of|the|a|an|for|at|in|on|to|with|&)$/i;
 // Month and weekday words, whole or short. smartParseEvent's NOT_A_PLACE reads the two together.
@@ -83,7 +83,8 @@ function phraseOf(sentence, occasion, date = '', endDate = '') {
   for (; i < words.length; i += 1) {
     const raw = words[i];
     const w = raw.replace(/[,.;:!?()]+$/, '');
-    if (!w || STOP.test(w) || /\d/.test(w)) break;
+    // A number that is part of the occasion's own name ("Sweet 16") stays.
+    if (!w || STOP.test(w) || (/\d/.test(w) && !(/^\d+$/.test(w) && straight(String(occasion || '')).split(/\s+/).includes(w)))) break;
     // A possessive that is part of the occasion's own name ("New Year's Eve") is not a person: the phrase runs through it.
     if (/['’]s$/i.test(w) && !names(w)) {
       if (out.some(names)) break;

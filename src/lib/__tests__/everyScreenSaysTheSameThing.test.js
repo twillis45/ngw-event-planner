@@ -55,6 +55,7 @@ const { eventSpanLabel } = require('../eventDates');
 const { spanNights, spanEnd, daysUntil, localISO } = require('../dates');
 const { eventStartLabel } = require('../eventWhen');
 const { draftInvite, placePhrase, fmtLongDate } = require('../doItForMe');
+const { isPastEvent } = require('../dates');
 const { inviteCardModel } = require('../inviteCard');
 const { tripIsMultiDay, tripDays } = require('../tripMeals');
 const { venueFor, formatVenueAddress, venueLineParts } = require('../venueFor');
@@ -374,6 +375,8 @@ agree('dates · invite text and invite card name the same start time', {}, (ev) 
   const body = draftInvite(ev, null).body;
   if (!w) { if (card) expect(card.sub).toBe(''); return; }
   if (card) expect(card.sub).toBe(w.label);
+  // A passed date asks nobody to come, so it names no time (audit batch 3 review, F9).
+  if (isPastEvent(spanEnd(ev))) { expect(body).toMatch(/has passed\./); return; }
   if (w.kind === 'exact') expect(body).toContain(w.label);
 });
 

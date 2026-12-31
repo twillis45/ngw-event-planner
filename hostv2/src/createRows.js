@@ -156,6 +156,7 @@ export function heardRows(a) {
     const t = town.toLowerCase(); const lv = v.toLowerCase();
     if (!(t && (t === lv || t.startsWith(lv + ',') || t.startsWith(lv + ' ') || lv.startsWith(t)))) add('venue', 'Place', v, { readOnly: true, edit: null });
   }
+  if (p.secondPlace) add('second-place', p.secondPlace.label, p.secondPlace.name, { readOnly: true, edit: null });
   const addr = String(p.venueAddress || '').trim();
   if (addr && !(v && v.toLowerCase().includes(addr.toLowerCase()))) add('address', 'Address', addr, { readOnly: true, edit: null });
 

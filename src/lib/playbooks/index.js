@@ -30,7 +30,7 @@ import { stayFoodDecisionsFor } from './stayFood';
 import { buildFacts, proposedPickFor, resolveCopy, defaultIsOffered } from './recommendedPick';
 import { matchGuestIndexByName } from '../guestMerge';
 import { ANCHOR_HOUR, parseStartMinutes, eventArrivalMinutes } from '../eventWhen';
-import { spanNights, spanEnd, daysUntil } from '../dates';
+import { spanNights, spanEnd, daysUntil, SHORT_NOTICE_DAYS } from '../dates';
 import { aroundMeals, celebrationAppliesWith, DINNER_GROUP, DINNER_OWN_STEPS } from '../tripMeals';
 import { attendanceAdjustment } from '../hostIntel';
 import { geoItemForPurchase } from '../knowledge/geoItemMap';
@@ -100,7 +100,7 @@ import ptaBoosterFundraiser from './data/ptaBoosterFundraiser';
 import { resolveCanonicalType } from '../eventTaxonomyAdapter';
 import { audiencePersona } from '../nextActionRenderer';
 import { quantityBasis } from '../quantities/quantityBasis';
-import { taskSatisfied, roleBooked } from '../taskEngine';
+import { taskSatisfied, roleBooked, stepIsDone, timelineStepResolved } from '../taskEngine';
 import { expectedFromPlanned, attendanceShift, implausibleGuestNote } from '../attendanceModel';
 import { SOURCING_TIERS, DEFAULT_SOURCING, PRICE_BASE_TIER, sourcingTier, sourcingFactor, costcoFactor, isProteinItem, canonicalProteinPrice, channelMeasured, nonProteinFactor, extraSupplyStores, canonicalSubstitutes } from '../sourcing';
 import { resolveEffectiveItem } from '../effectiveItem'; // FOOD-2A: read-only normalized projection of `list`
@@ -2212,6 +2212,11 @@ export function stepWithoutCaterer(event, t) {
   const fa = foodApproach(event);
   return catererTakenOut(t, fa.usesCaterer === false, fa.usesCaterer === true && !catererHired(event, fa));
 }
+const stepFinished = (event, id) => {
+  const row = (Array.isArray(event.timeline) ? event.timeline : []).find((r) => r && r.id === id);
+  return !!row && (stepIsDone(event, row) || timelineStepResolved(event, row));
+};
+
 export function playbookChecklist(event, asOf) {
   if (!event) return [];
   const playbook = getPlaybook(event.type);
@@ -2340,6 +2345,10 @@ export function playbookChecklist(event, asOf) {
     const eventDay = offset === 0;
     if (t.coversCaterer === true) _coversCaterer = true;
     if (t.assignsDishes === true) _assignsDishes = true;
+    // TOO LATE AS WRITTEN (batch 3): on short notice a step that takes longer than the days left says what to do instead.
+    // Only a step still open: a finished step keeps its words, however the plan got there.
+    const tooLate = !!t.tooLate && offset != null && dte >= 0 && dte < Math.min(SHORT_NOTICE_DAYS, -offset)
+      && !stepFinished(event, `pbt-${event.id}-${t.id}`);
     rows.push({
       id: `pbt-${event.id}-${t.id}`,
       // The step's declared target (lib/stepTarget): where its work is done.
@@ -2351,7 +2360,7 @@ export function playbookChecklist(event, asOf) {
       // THE WHO-COOKS STEP SPEAKS ITS CALL (owner ruling 4a, 11/23/2026): a step
       // answered by the playbook's food-approach call alone is that call, so its
       // row (and the hero built from it) asks the call's own question.
-      task: (_whoCooksQ && Array.isArray(t.answeredBy) && t.answeredBy.length === 1 && t.answeredBy[0] === _whoCooksId ? _whoCooksQ
+      task: tooLate ? t.tooLate : (_whoCooksQ && Array.isArray(t.answeredBy) && t.answeredBy.length === 1 && t.answeredBy[0] === _whoCooksId ? _whoCooksQ
         : (stepLeftAsk(event, t) || booksLeftLabel(event, t, resolveAnsweredCopy(taskLabelFor(event, t), t.copyByAnswer, event))))
         + (t.kidsLine && kidsComing ? ` — ${t.kidsLine}` : ''),
       // 'event-day' buckets a T0 task under THE DAY tab; everything else is planning.
@@ -2364,7 +2373,7 @@ export function playbookChecklist(event, asOf) {
       leadDays: offset,
       owner: '', // a solo host owns everything — no owner chip clutter
       dueInDays,
-      provenance: { source: `${playbook.type} playbook`, taskId: t.id, ...(celebration && t.phase === 'food' ? { group: DINNER_GROUP } : null) },
+      provenance: { source: `${playbook.type} playbook`, taskId: t.id, ...(tooLate ? { tooLate: true } : null), ...(celebration && t.phase === 'food' ? { group: DINNER_GROUP } : null) },
       // ── AND THE REASON TRAVELS WITH THE DATE (2026-10-06) ────────────────
       // The hop this sweep missed. The milestone has carried `airFloorBecause`
       // and `airFloorSources` since 2026-09-23; grepped on 2026-10-06, the only
@@ -2984,8 +2993,22 @@ export function rosEndDelta(when) {
   return sign * Math.round(mins);
 }
 
+// "Midnight", "Midnight-15m", "Midnight+60m" — a beat pinned to the clock, not to when the doors open
+// (batch 3: an 8 PM start counted down at 11 PM). Returns minutes from midnight, or null.
+const ROS_MIDNIGHT_DEFAULT = 3 * 60;
+export function rosMidnightDelta(when) {
+  const m = /^Midnight(?:([+-])(\d+)m)?$/i.exec(String(when || '').trim());
+  if (!m) return null;
+  return m[1] ? (m[1] === '-' ? -1 : 1) * Number(m[2]) : 0;
+}
+
+// Before this hour, a job authored `safeAhead` is the night before (batch 3: an 8 AM party began at 2 AM).
+const ROS_DAY_STARTS = 5 * 60;
+
 export function rosWhenOffset(when) {
   const w = String(when || '').trim();
+  const mid = rosMidnightDelta(w);
+  if (mid !== null) return ROS_MIDNIGHT_DEFAULT + mid;   // no clock: after the playbook's own 9 PM doors
   if (/^T-\d+d/i.test(w)) return null;          // pre-day shopping/prep
   if (/during|ongoing/i.test(w)) return null;   // not a point in time
   // POST-EVENT day offsets ("T0 +5d" — the recap/survey follow-up) are NOT
@@ -3270,10 +3293,15 @@ export function playbookRunOfShow(event) {
       // nearest speech, which would be this engine deciding what a toast is.
       const _moment = _endDelta === null ? rosAfterMoment(entry.when) : null;
       const _momentMin = _moment ? _momentAt(_moment) : null;
+      const _mid = rosMidnightDelta(entry.when);
+      // "T0 last day" on a one-day plan is after the program, not at the doors (batch 3: the bill was settled on arrival).
+      const _oneDayLast = _programEnd !== null && !spanNights(event) && /last day/i.test(String(entry.when || ''));
       const off = _endDelta !== null
         ? (_programEnd === null ? null : _programEnd + (_endDelta === 0 ? 5 : _endDelta))
         : _moment !== null
           ? (_momentMin === null ? null : _momentMin + 5)
+          : _mid !== null && exact && baseMin >= 12 * 60 ? 24 * 60 + _mid - baseMin
+          : _oneDayLast ? _programEnd + 5
           : rosWhenOffset(entry.when);
       if (off === null) continue;
       // Same whenChoice vocabulary tasks/purchases/agenda already use (choiceShown
@@ -3282,6 +3310,7 @@ export function playbookRunOfShow(event) {
       if (!choiceShown(event, entry.whenChoice)) continue;
       if (dropCatererCue && /cater(er|ing)/i.test(cueText(entry))) continue;
       const total = baseMin + off;
+      const shift = exact ? Math.floor(total / 1440) : 0;
       rows.push({
         id: `pb-ros-${event.id}-${kind.key}-${seq++}`,
         // A clock only when the host gave us one. Otherwise null — and `rel` carries the
@@ -3290,6 +3319,9 @@ export function playbookRunOfShow(event) {
         rel: exact ? null : relLabel(off),
         anchorSource,
         _min: total,
+        ...(shift ? { dayShift: shift } : null),
+        ...(_mid === 0 && exact && total === 24 * 60 ? { countdown: true } : null),
+        ...(entry.safeAhead === true ? { _safeAhead: true } : null),
         segment: resolveAnsweredCopy(cueText(entry), entry.copyByAnswer, event),
         location: '',
         type: kind.segType,
@@ -3312,6 +3344,8 @@ export function playbookRunOfShow(event) {
   // speaks "Day N · bucket". Order = day, then the bucket's canonical hour —
   // the same anchor vocabulary the single-day rows use, never printed as time.
   const agenda = Array.isArray(playbook.schedules.agenda) ? playbook.schedules.agenda : [];
+  // ONE TIMED LIST (batch 3): where the program already holds day 1, the agenda does not say it again.
+  const day1Timed = rows.some((r) => r.type === 'event' && /-program-/.test(r.id));
   for (const entry of agenda) {
     // W1.3 (Reunion enrichment, 2026-08-21): a CONDITIONALLY multi-day type
     // authors its weekend agenda behind a span decision using the same
@@ -3320,7 +3354,7 @@ export function playbookRunOfShow(event) {
     // returns true for an absent gate.
     if (!choiceShown(event, entry.whenChoice)) continue;
     const dt = rosDayToken(entry.when);
-    if (!dt) continue;
+    if (!dt || (dt.day === 1 && day1Timed)) continue;
     const hour = dt.bucket && ROS_DAY_BUCKET_HOUR[dt.bucket] != null ? ROS_DAY_BUCKET_HOUR[dt.bucket] : ROS_DAY_BUCKET_HOUR.afternoon;
     rows.push({
       id: `pb-ros-${event.id}-agenda-${seq++}`,
@@ -3365,7 +3399,13 @@ export function playbookRunOfShow(event) {
     });
   }
   rows.sort((a, b) => a._min - b._min);
-  return rows.map(({ _min, ...r }) => r); // drop the sort helper
+  // ONLY A JOB AUTHORED SAFE THE EVENING BEFORE MOVES (`safeAhead`). Cooking, food and anything checked on the day keep
+  // their real early time: an early time is awkward but true (review of batch 3: the turkey read as in the oven all night).
+  if (exact && baseMin >= ROS_DAY_STARTS) {
+    for (const r of rows) if (r._safeAhead && r.time && r._min < ROS_DAY_STARTS) { r.time = null; r.rel = 'The night before'; r.nightBefore = true; delete r.dayShift; }
+  }
+  rows.sort((a, b) => (b.nightBefore ? 1 : 0) - (a.nightBefore ? 1 : 0));
+  return rows.map(({ _min, _safeAhead, ...r }) => r); // drop the sort helpers
 }
 
 // The run-of-show a surface should show: the user's own schedule if any exists

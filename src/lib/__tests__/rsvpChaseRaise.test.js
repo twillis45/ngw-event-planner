@@ -17,6 +17,10 @@
 // when they are not, and it does it about named people. The refusals below are
 // the feature.
 import { raiseAll } from '../surfaceRegistry';
+import { useFrozenClock } from '../../testUtils/frozenClock';
+
+// The fixtures' dates are ahead of this day: a passed date gets different words (batch 3, J7).
+useFrozenClock('2026-08-01T12:00:00.000Z');
 
 const isoIn = (days) => {
   const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + days);
