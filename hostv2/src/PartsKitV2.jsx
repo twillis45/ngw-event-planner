@@ -12,6 +12,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useKitBox } from './GuestsKitV2.jsx';
 import PartPage, { PartRows, ChoiceQuestion, EngineBlock } from '@app/guestsKit/PartPage.jsx';
+import { moneyPartQuestion, moneyPartPatch, MONEY_PART_ANSWERS } from '@app/lib/vendorMoney';
 import { useLayout } from '@app/guestsKit/layout.js';
 import { partPath } from '@app/lib/partPath';
 import { shortPick, engineChoice, goWithLabel } from '@app/lib/partPaths';
@@ -183,13 +184,22 @@ function VenuePage({ event, save, engine, a, common, onBack = null }) {
 }
 
 // ── YOUR MONEY ───────────────────────────────────────────────────────────────
-function MoneyPage({ event, spend, costRows, engine, a, common, hero, onBack = null }) {
+function MoneyPage({ event, save, spend, costRows, engine, a, common, hero, onBack = null }) {
+  // IS IT THE SAME MONEY? (owner, 12/31/2026; lib/vendorMoney): the answer she
+  // gave stays checked, so she can change it; the saved line carries Undo.
+  const asks = ((spend && spend.categories) || []).filter((c) => c.ask).map((c) => (
+    <div className="gk-card" data-money-ask key={c.label}>
+      <ChoiceQuestion q={moneyPartQuestion(c.ask)} options={MONEY_PART_ANSWERS.map(([v, label]) => ({ label, on: c.ask.answer === v,
+        onPick: () => { if (c.ask.answer !== v) save({ patch: moneyPartPatch(event, c.ask.vendorId, v), msg: label }); } }))} />
+    </div>
+  ));
   const { s, path } = partPathFor('money', { event, spend, engine });
   const mDone = neuIsOn() && !s.qs.length && pathStatus(path) === 'done' ? moneyDoneCopy({ s, lead: engine && engine.lead }) : null;
   const q = s.qs[0] || null;
   const questionEl = q === 'budget' ? (<>
     <h2 className="gk-q">How much do you want to spend?</h2>
     <div className="partcapture" data-budget-ask>{a.budgetAsk}</div>
+    {asks}
   </>) : null;
   // THE ONE BAR MODEL (budget audit classes A, D, E, owner-approved 12/5/2026):
   // the sheet's bar, from moneyFigures. Its room was budget − committed, a left
@@ -215,6 +225,7 @@ function MoneyPage({ event, spend, costRows, engine, a, common, hero, onBack = n
   const disagree = ((spend && spend.moneyDiscrepancies) || []).length > 0;
   const sponsors = (() => { try { return sponsorsOf(event).length > 0 || SPONSOR_TYPES.includes(event.type); } catch { return false; } })();
   const after = (<>
+    {asks}
     <EngineBlock engine={engine} />
     {disagree && <p className="fine warn" data-money-disagree>Your payment records disagree. <button className="link" onClick={a.vendors}>Review vendor payments</button></p>}
     {(costRows || []).length > 0 && <><h2 className="psh">Expected costs</h2>
@@ -329,7 +340,7 @@ export default function PartsKitV2({ event, page, tapRef = null, backTo, onBack,
     <div className="gk-app pushed" key={page}>
       {page === 'food' && <FoodPage key={event.id} event={event} save={save} foodPlan={foodPlan} noKitchen={noKitchen} capacity={capacity} engine={engine} a={a} common={common} hero={heroes && heroes.food} onBack={onBack} />}
       {page === 'venue' && <VenuePage key={event.id} event={event} save={save} engine={engine} a={a} common={common} onBack={onBack} />}
-      {page === 'money' && <MoneyPage key={event.id} event={event} spend={spend} costRows={costRows} engine={engine} a={a} common={common} hero={heroes && heroes.money} onBack={onBack} />}
+      {page === 'money' && <MoneyPage key={event.id} event={event} save={save} spend={spend} costRows={costRows} engine={engine} a={a} common={common} hero={heroes && heroes.money} onBack={onBack} />}
       {page === 'vendors' && <VendorsPartPage key={event.id} event={event} engine={engine} a={a} common={common} auto={auto} />}
       {page === 'date' && <DatePartPage key={event.id} event={event} engine={engine} a={a} common={common} />}
       {page === 'space' && <SpacePartPage key={event.id} event={event} capacity={capacity} engine={engine} a={a} common={common} />}
