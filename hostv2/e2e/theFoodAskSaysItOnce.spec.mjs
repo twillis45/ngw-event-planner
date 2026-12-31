@@ -94,7 +94,9 @@ test('the spread link counts one item as one item', async ({ page }) => {
 
 // THE PICK IS SAID ONCE AND TOLD, NOT TAPPED (live preview 749311c5f, 12/28/2026). "Fully DIY is the default…" was
 // printed above the answers and again on our pick's own card, one above the other; and the card and "Go with fully DIY"
-// were two buttons for one act. Where that button shows, the card is a flat note and the button is the one control.
+// were two buttons for one act. Where that button shows, the card is a note and the button is the one control.
+// Since the styling diag of 12/31/2026 (owner: "Don't think it's consistent") the note wears the option row's look in the depth look:
+// raised, with its radio lit. It is still no control: no button, no pointer, nothing on tap.
 for (const look of ['&neu=1', '']) for (const [w, h] of [[390, 844], [834, 1194], [1194, 834], [1440, 900]]) {
   test(`our pick is a note said once, ${look ? 'depth look' : 'classic'} ${w}x${h}`, async ({ page }) => {
     await page.setViewportSize({ width: w, height: h });
@@ -109,10 +111,10 @@ for (const look of ['&neu=1', '']) for (const [w, h] of [[390, 844], [834, 1194]
     await expect(pick).toContainText('Fully DIY is the default');
     await expect(pick).toHaveAttribute('role', 'note');
     const flat = await pick.evaluate((el) => { const c = getComputedStyle(el); return { tag: el.tagName, shadow: c.boxShadow, bg: c.backgroundImage + ' ' + c.backgroundColor,
-      cursor: c.cursor, border: parseFloat(c.borderTopWidth) + parseFloat(c.borderBottomWidth), stops: el.querySelectorAll('button, a, [tabindex]').length }; });
-    expect(flat).toMatchObject({ tag: 'DIV', shadow: 'none', cursor: 'default', stops: 0 });
-    // The depth look takes its face and edge too; the classic light page keeps it on white (lightSectionsSitOnPanels).
-    if (look) expect(flat).toMatchObject({ bg: 'none rgba(0, 0, 0, 0)', border: 0 });
+      cursor: c.cursor, border: parseFloat(c.borderTopWidth) + parseFloat(c.borderBottomWidth), stops: el.querySelectorAll('button, a, [tabindex]').length, radio: !!el.querySelector('.optdot') }; });
+    expect(flat).toMatchObject({ tag: 'DIV', cursor: 'default', stops: 0, radio: true });
+    // Flat in the classic look; raised like its sibling rows in the depth look.
+    if (look) { expect(flat.shadow).not.toBe('none'); expect(flat.border).toBe(0); } else expect(flat.shadow).toBe('none');
     // One control takes the pick.
     await expect(page.locator('[data-pick-go]:visible')).toHaveCount(1);
     await expect(page.locator('[data-pick-go]:visible')).toContainText(/Go with fully DIY/i);

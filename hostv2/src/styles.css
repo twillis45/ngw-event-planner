@@ -1111,7 +1111,7 @@ h2.ask .ask-keep{ white-space:nowrap; }
   box-shadow:none; transform:none; cursor:default; }
 .decopt-main{ display:flex; flex-direction:column; gap:3px; min-width:0; }
 /* decopt option name matches the Figma node (14px Semi Bold), pick included — was 15/16. */
-.decopt-name{ display:flex; align-items:center; gap:var(--sp-2); font-size:var(--t-sub); font-weight:650; }
+.decopt-name{ display:flex; align-items:center; gap:var(--sp-2); font-size:var(--t-sub); font-weight:650; min-width:0; overflow-wrap:anywhere; }
 /* "our pick" is one unit with its name: beside it on the same baseline, under it where the name fills the row (styling diag 12/31/2026). */
 .decopt-line{ display:flex; flex-wrap:wrap; align-items:baseline; column-gap:var(--sp-2); }
 /* #28343c is the ONE value in this family with no close atom — nearest is
@@ -9601,7 +9601,7 @@ html:root .cta.cta:disabled, html:root[data-theme] .hero.elegant .cta.cta:disabl
    still end above its bar with Where you stand on it (aTallIPadGetsItsOwnBoard). */
 .decopt-acts{ display:flex; flex-wrap:wrap; align-items:center; gap:4px 12px; margin:8px 0 0; }
 .decopts .decopt-go, .hero.elegant .decopts .cta.decopt-go{ flex:1 1 220px; margin:0; min-height:44px; padding-top:8px; padding-bottom:8px; }
-.app-elegant .decopt-acts > .decopt-disc, .decopt-acts > .decopt-disc{ flex:0 0 auto; width:auto; align-self:center; margin:0 auto; border-top:0; }
+.app-elegant .decopt-acts > .decopt-disc, .decopt-acts > .decopt-disc{ flex:0 0 auto; width:auto; align-self:center; margin:0; border-top:0; }
 /* THE SHEET HEAD'S TWO TAPS ARE 44 PX BOXES, NOT 44 PX HALOS (cohesion #46,
    owner 11/24/2026). Measured 67×16 ("‹ Sections") and 64×28 ("Close"): the
    ::after hit areas reached 44 but the controls themselves did not. Each is a
