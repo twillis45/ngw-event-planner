@@ -15,6 +15,7 @@
 // citations are attached. ESM default export.
 
 import { barSpiritsLines } from '../barSpirits';
+import { PUT_FOOD_AWAY, putAwayStep, TIME_OUT_LIMIT, PUT_AWAY_AT } from '../sharedSafety';
 const cardParty = {
   type: 'Card Party',
   // The meatless main when any guest is vegan, declared free of every animal product.
@@ -83,7 +84,8 @@ const cardParty = {
     { id: 't_space', target: 'day', facts: [], milestoneId: 'cp_space', phase: 'setup', label: 'Square up the tables with a real seat per player, bright even light over each, partners able to sit across; queue a low playlist (grown and groovy — under the table talk)', when: 'T0 -1:00' },
     { id: 't_station', target: 'day', facts: [], milestoneId: 'cp_space', phase: 'setup', label: 'Set the food station and the bar away from the tables: spread laid out, punch + water + ice out, cups/plates/napkins stacked; decks + score pad + pen on every table; trash + recycling visible', when: 'T0 -0:30' },
     { id: 't_refresh', target: 'day', facts: [], milestoneId: 'event', phase: 'food', label: 'Snack refresh ~2 hours in: top up the spread, refill the pot bowl, restock the bar + ice + water, swap a full trash bag — keep the room fed without breaking the tables', when: 'T0 +2:00' },
-    { id: 't_reset', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Wind down: clear cups/plates, bag trash + recycling, pack leftovers, gather every deck (count back to 52 / 54), fold and stack the card tables', when: 'T0 +4:00' },
+    putAwayStep('T0 +3:30'),
+    { id: 't_reset', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Wind down: clear cups/plates, bag trash + recycling, gather every deck (count back to 52 / 54), fold and stack the card tables', when: 'T0 +4:00' },
   ],
 
   purchases: [
@@ -136,7 +138,7 @@ const cardParty = {
   ],
 
   risks: [
-    { id: 'r_foodsafe', target: 'food', trigger: 'Perishable grazing food (deviled eggs, a pot of chili/gumbo, saucy wings) sits out all night', severity: 'med', mitigation: 'Deviled eggs, mayo dishes, and proteins are perishable — don\'t leave them out more than 2 hours. Keep the pot hot (slow cooker) and cold dishes cold/on ice, refresh in waves, and refrigerate leftovers promptly.' },
+    { id: 'r_foodsafe', target: 'food', trigger: 'Perishable grazing food (deviled eggs, a pot of chili/gumbo, saucy wings) sits out all night', severity: 'med', mitigation: 'Deviled eggs, mayo dishes, and proteins are perishable — don\'t leave them out longer than ' + TIME_OUT_LIMIT + '. Keep the pot hot (slow cooker) and cold dishes cold/on ice, refresh in waves, and refrigerate leftovers promptly.' },
     { id: 'r_odd', target: 'seating', trigger: 'Headcount not a multiple of four — a table sits a hand short', severity: 'med', mitigation: 'Count RSVPs in fours; line up a flexible fifth/sixth to fill a no-show seat, or set a rotating "next up" so nobody sits out long.' },
     { id: 'r_deck', target: 'seating', trigger: 'A deck is worn, marked, or short a card mid-hand', severity: 'med', mitigation: 'Two complete decks per table (one in play, one shuffling); count every deck to 52/54 before guests; keep a fresh sealed deck in reserve.' },
     { id: 'r_sauce', target: 'seating', trigger: 'Saucy wings/meatballs grease up the cards', severity: 'med', mitigation: 'Keep saucy proteins at the food station, never on the card tables; napkins on every table and plenty at the spread; dry one-hand snacks for the table.' },
@@ -175,7 +177,8 @@ const cardParty = {
     cleanup: [
       { when: 'during', what: 'Keep drinks and snacks moving without crowding the table; settle each hand’s score before the next deal' },
       { when: 'T0 +2:00', what: 'Snack refresh: top up the spread + pot bowl, restock the bar + ice + water, swap any full trash bag' },
-      { when: 'T0 +4:00', what: 'Clear cups/plates, bag trash + recycling, pack leftovers, gather + count every deck back to 52/54, fold and stack the card tables' },
+      { when: 'T0 +4:00', what: 'Clear cups/plates, bag trash + recycling, gather + count every deck back to 52/54, fold and stack the card tables' },
+      { when: 'T0 +3:30', whenChoice: PUT_AWAY_AT, what: PUT_FOOD_AWAY },
     ],
   },
 

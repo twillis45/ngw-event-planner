@@ -24,6 +24,16 @@
 // tips: "well away", no number of feet), and the National Weather Service's
 // heat-illness signs (nws-heat). PURE: no I/O, no clock, no storage.
 
+// ONE copy of the time limit and of the put-away step (FSIS, fsis-danger-zone):
+// every playbook that states either reads it here.
+export const TIME_OUT_LIMIT = '2 hours, 1 hour above 90°F';
+export const PUT_FOOD_AWAY = `Put the food away: nothing perishable stays out longer than ${TIME_OUT_LIMIT}. Chill or ice the leftovers and make any to-go plates now.`;
+// A restaurant or hotel that runs the room puts its own food away.
+export const PUT_AWAY_AT = { notAt: ['restaurant', 'hotel'] };
+export const putAwayStep = (when, extra) => ({
+  id: 't_food_away', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', sources: ['fsis-danger-zone'], label: 'Put the food away within 2 hours (1 hour above 90°F)', when, whenChoice: PUT_AWAY_AT, ...extra,
+});
+
 export const SHARED_SAFETY_RISKS = Object.freeze([
   {
     id: 'r_shared_impaired_driving', hazard: 'impaired-driving', target: 'rides', severity: 'critical',

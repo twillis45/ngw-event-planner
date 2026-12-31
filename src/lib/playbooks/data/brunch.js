@@ -50,6 +50,7 @@ import repast from './repast';
 // A line another playbook already prices, read from it (never retyped), with
 // this playbook's own quantity, name and note laid over it.
 import { ALLERGY_OPTIONS } from '../../dietOptions';
+import { TIME_OUT_LIMIT } from '../sharedSafety';
 const reuse = (pb, id, over = {}) => {
   const src = (pb.purchases || []).find((p) => p.id === id);
   if (!src) throw new Error(`brunch: ${pb.type} has no purchase ${id}`);
@@ -287,11 +288,11 @@ const brunch = {
   contingencies: [
     { id: 'c_eggs_late', trigger: 'The egg dish is not set when guests arrive', plan: 'Open with coffee, fruit and the sweet bake; the eggs follow in 15 minutes. Nobody minds a slower brunch.', severity: 'med' },
     { id: 'c_coffee_out', trigger: 'Coffee runs out', plan: 'Start a second pot as soon as the urn is half empty; tea and juice carry the gap.', severity: 'low' },
-    { id: 'c_unknownallergy', trigger: 'A guest reveals a restriction you didn\'t know about', plan: 'Fruit and plain potatoes are a safe start; the vegetarian main covers most diets.', severity: 'critical' },
+    { id: 'c_unknownallergy', sources: ['fsis-big9'], trigger: 'A guest reveals a restriction you didn\'t know about', plan: 'Ask the guest what they cannot eat and check the dish cards with them. If unsure, offer a sealed packaged food they can read.', severity: 'critical' },
   ],
 
   dayOfChecklist: [
-    { id: 'food', label: 'Food safety', detail: 'Hot dishes at 140°F or above, cold ones on ice, nothing perishable out more than two hours.', severity: 'high' },
+    { id: 'food', label: 'Food safety', detail: 'Hot dishes at 140°F or above, cold ones on ice, nothing perishable out longer than ' + TIME_OUT_LIMIT + '.', severity: 'high' },
     { id: 'allergies', label: 'Allergy cards on every dish', detail: 'A card on every dish naming its eggs, dairy, wheat and nuts. Guests with an allergy ask before they eat; a card flags a dish to check and never clears it. Have the vegetarian main ready for guests who eat that way.', severity: 'high' },
     { id: 'kitchen', label: 'Oven plan', detail: 'The egg dish, the ham and the sweet bake fit the oven in the order you planned.', severity: 'med' },
     { id: 'cleanup', label: 'Cleanup ready', detail: 'An empty dishwasher and a bin for the platters coming back.', severity: 'low' },

@@ -19,7 +19,7 @@ import { isHostName, hostIsHonoree } from '../hostNameFor';
 import { cookDecisionFor, cookTasksFor, cookRisksFor, cookLeverOf } from './cookLever';
 import { aOccasion } from '../occasionWords';
 import { namedRows, CATERING_LINE_ID } from '../whoBrings';
-import { sharedSafetyRisksFor, inWarmMonths } from './sharedSafety';
+import { sharedSafetyRisksFor, inWarmMonths, TIME_OUT_LIMIT } from './sharedSafety';
 import { emergencyWords } from '../knowledge/emergencyNumber';
 import { sharedCommonRisksFor, VENUE_RUNS_THE_ROOM } from './sharedCommon';
 import { tripKind } from '../tripCopy';
@@ -1509,6 +1509,8 @@ export function choiceShown(event, whenChoice) {
   // "friends bring drinks and dessert" on another) needs either gate to pass.
   if (whenChoice && Array.isArray(whenChoice.any)) return whenChoice.any.some((g) => choiceShown(event, g));
   if (whenChoice.season) return seasonShown(event, whenChoice.season);
+  // `{notAt:[...]}` reads the place itself, for playbooks with no venue decision (12/31/2026).
+  if (whenChoice.notAt) return !whenChoice.notAt.includes(venueFor(event).placeKind);
   if (!whenChoice.id) return true;
   const v = choicePickFor(event, whenChoice.id);
   if (v == null) return true;
@@ -3849,7 +3851,7 @@ export function playbookInfraPrompts(event) {
     prompts.push({ key: 'weather', short: 'rain plan', detail: 'Rain / weather plan — where does everyone go if the weather turns?' });
   // A trip for two hosts nobody: no food held, no outlets for warmers, no trash station (trips audit T-006).
   const _hosting = !isPairPlan(playbook);
-  if (_hosting) prompts.push({ key: 'food', short: 'food safety', detail: 'Food safety — keep cold on ice, hot food held, nothing perishable out more than ~2 hours; cook to safe temps.' });
+  if (_hosting) prompts.push({ key: 'food', short: 'food safety', detail: `Food safety — keep cold on ice, hot food held, nothing perishable out longer than ${TIME_OUT_LIMIT}; cook to safe temps.` });
   if (_hosting) prompts.push({ key: 'power', short: 'power & outlets', detail: "Power & outlets — plan where music, lights, and warmers plug in; don't overload one circuit." });
   if (_hosting && ((playbook.schedules && Array.isArray(playbook.schedules.cleanup)) || has(/trash|recycling|bus tub/)))
     prompts.push({ key: 'trash', short: 'trash station', detail: 'Trash + recycling station — stage bags and a bus tub before guests arrive.' });
@@ -4031,7 +4033,7 @@ const DAYOF_RANK = { critical: 0, high: 1, med: 2, medium: 2, low: 3 };
 // floor; type playbooks add the specific items their event actually carries.
 const DAYOF_RAIN_ROW = { id: 'weather', label: 'Rain / heat plan', detail: 'Where does everyone go if the weather turns? Cover or an indoor fallback ready before guests arrive.', severity: 'high' };
 const DEFAULT_DAYOF_CHECKLIST = [
-  { id: 'food', label: 'Food safety', detail: 'Keep cold food cold and hot food hot; nothing perishable sitting out more than ~2 hours. Cook anything to safe internal temps.', severity: 'high' },
+  { id: 'food', label: 'Food safety', detail: `Keep cold food cold and hot food hot; nothing perishable sitting out longer than ${TIME_OUT_LIMIT}. Cook anything to safe internal temps.`, severity: 'high' },
   { id: 'cleanup', label: 'Trash + cleanup ready', detail: 'Trash and recycling bags staged, paper towels out, and a spot to swap a full bag before it overflows.', severity: 'med' },
   { id: 'emergency', label: 'Emergency basics', detail: 'First-aid kit on hand; know the nearest ER; phones charged.', severity: 'low' },
 ];
@@ -4053,7 +4055,7 @@ const DEFAULT_DAYOF_CHECKLIST = [
 // apply", and a single-day hotel event has no span but still has no stove.
 const DAYOF_NO_KITCHEN_FOOD = {
   id: 'food', label: 'Food safety',
-  detail: 'Nothing perishable sitting out more than ~2 hours — the same rule whether a caterer brought it, a restaurant sent it, or you carried it in.',
+  detail: `Nothing perishable sitting out longer than ${TIME_OUT_LIMIT} — the same rule whether a caterer brought it, a restaurant sent it, or you carried it in.`,
   severity: 'high',
 };
 function normalizeDayOfItems(list) {

@@ -12,6 +12,20 @@
 // view via groundingSources.js.
 
 export const FOOD_SAFETY_SOURCES = {
+  'lsu-ag-crawfish': {
+    org: 'LSU AgCenter — Enjoying Louisiana Crawfish (publication 2353, June 2011)',
+    url: 'https://www.lsuagcenter.com/~/media/system/3/8/8/9/3889736fec72246f396a6f349c3eace9/pub2353enjoyinglouisianacrawfishhighres1.pdf',
+    fetched: '2026-12-31',
+    sourceClass: 'independent',
+    claim: 'Discard dead crawfish. After the water returns to a boil, boil gently 5 to 10 minutes, then let stand 6 to 10 minutes.',
+  },
+  'srac-crawfish': {
+    org: 'Southern Regional Aquaculture Center — publication 7301, crawfish (October 2012)',
+    url: 'https://southcenters.osu.edu/sites/southc/files/site-library/site-documents/aquaext/crawfish.pdf',
+    fetched: '2026-12-31',
+    sourceClass: 'independent',
+    claim: 'Return to a rapid boil, boil 5 to 7 minutes, then soak 10 to 15 minutes. The page calls these general guidelines.',
+  },
   'fsis-danger-zone': {
     org: 'USDA FSIS — "Danger Zone" (40°F–140°F)',
     url: 'https://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/food-safety-basics/danger-zone-40f-140f',

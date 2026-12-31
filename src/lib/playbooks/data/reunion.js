@@ -19,6 +19,7 @@
 // the shirt price band are synthesized — no fetched sources, no fabricated
 // citations, per the corroboration ratchet.
 import { A_SCHEDULE, THE_SCHEDULE } from '../../scheduleWords';
+import { PUT_FOOD_AWAY, putAwayStep, PUT_AWAY_AT } from '../sharedSafety';
 
 const reunion = {
   type: 'Reunion',
@@ -474,6 +475,7 @@ const reunion = {
     { id: 't-update-roster', target: 'guests', facts: [], milestoneId: 'carry-the-next-one', phase: 'guest', label: 'Type the sign-in sheet into the family contact list while the handwriting is fresh — new addresses, new phone numbers, new babies, and who moved', when: 'T0 +14d' },
     { id: 't-next-date', target: 'none', facts: [], milestoneId: 'carry-the-next-one', phase: 'planning', label: 'Ask the family for the next reunion year and month now, while everyone is still saying "we should do this more often"', when: 'T0 +14d' },
     { id: 't-next-committee', target: 'none', facts: [], milestoneId: 'carry-the-next-one', phase: 'planning', label: 'Name who is carrying the next one — a host or a committee, out loud and in writing — so it is not one person\'s job by default again', when: 'T0 +14d' },
+    putAwayStep('T0 +3:15', { milestoneId: 'setup-day' }),
   ],
 
   purchases: [
@@ -561,11 +563,11 @@ const reunion = {
       { when: 'T0 +2h', what: 'The program: welcome, oldest and youngest present, anyone we lost this year' },
       { when: 'T0 +2:30', what: 'Games and the spades table; kids’ activities running in parallel' },
       { when: 'T0 +3:30', what: 'Dessert and the last of the visiting' },
-      { when: 'T0 +4:05', what: 'Send-off: to-go plates, confirm the next reunion’s host' },
+      { when: 'T0 +4:05', what: 'Send-off: confirm the next reunion’s host' },
     ],
     cleanup: [
       { when: 'during', what: 'Keep cold food on ice and the drink station stocked; keep an eye on kids near water, grills and the parking area' },
-      { when: 'T0+4h', do: 'Start consolidating food, send leftovers home in guests’ own containers.' },
+      { when: 'T0 +3:15', whenChoice: PUT_AWAY_AT, do: PUT_FOOD_AWAY },
       { when: 'T0+4.5h', do: 'Bag all trash and recycling; collect coolers, rentals, and shared supplies.' },
       { when: 'T0+5h', do: 'Walk the entire site for litter and left-behind items; return the space cleaner than found.' },
     ],

@@ -263,6 +263,7 @@
 // changed to make that possible and what it now guards.
 import { SCHEDULE_WORD, THE_SCHEDULE } from '../../scheduleWords';
 import { barSpiritsLines } from '../barSpirits';
+import { PUT_FOOD_AWAY, putAwayStep, PUT_AWAY_AT } from '../sharedSafety';
 const FORMAT_MULTIDAY = ['March Madness', 'World Cup', 'Olympics', 'NFL Playoffs'];
 const FORMAT_COMBAT = ['UFC / Boxing'];
 // The racing spectacle format (Kentucky Derby, Daytona 500) has no
@@ -466,7 +467,8 @@ const watchParty = {
       'Hockey (NHL)': 'First intermission: restock food, swap empties for fresh trash bag, top up ice',
       'Soccer': 'Half-time: restock food, swap empties for fresh trash bag, top up ice',
     } } },
-    { id: 't_reset', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Pack leftovers, bag trash + recycling (cans/bottles), wipe surfaces, run the dishwasher', when: 'T0 +4:00' },
+    putAwayStep('T0 +1:30'),
+    { id: 't_reset', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Bag trash + recycling (cans/bottles), wipe surfaces, run the dishwasher', when: 'T0 +4:00' },
     // Multi-day tournament format only, and only once the host says this is
     // more than one sitting — a repeatable list, not a re-invented one each time.
     { id: 't_repeatable_list', target: 'list', facts: [], milestoneId: 'wp_invite', phase: 'shopping', label: 'Set up a repeatable shopping list — you\'re hosting this again, not once, so build a list you can restock quickly rather than one big shop', when: 'T-7d', whenChoice: { id: 'tourney_span', in: ['A few key games', 'Following the whole run'] } },
@@ -755,7 +757,7 @@ const watchParty = {
           'Awards Show': 'The night\'s biggest award — ballots get scored on the spot',
           'World Series': 'The final outs — let the room have it',
         } } },
-      { when: 'T0 +4:05', what: 'Wind down: to-go plates, rides checked for anyone who’s been drinking' },
+      { when: 'T0 +4:05', what: 'Wind down: rides checked for anyone who’s been drinking' },
     ],
     cleanup: [
       { when: 'during', what: 'Keep hot food refreshed at the breaks and cold drinks on ice; watch anyone who’s drinking through a long game' },
@@ -780,7 +782,8 @@ const watchParty = {
       // World Series — whose beat renders as "the 7th-inning stretch" — still
       // matches 'halftime' and still gets its cleanup lap.
       { when: 'after halftime', what: 'Restock food, swap trash bag, bag cans for recycling, top up ice' },
-      { when: 'T0 +4h', what: 'Pack leftovers, bag trash/recycling, wipe surfaces, run the dishwasher' },
+      { when: 'T0 +4h', what: 'Bag trash/recycling, wipe surfaces, run the dishwasher' },
+      { when: 'T0 +1:30', whenChoice: PUT_AWAY_AT, what: PUT_FOOD_AWAY },
     ],
   },
 

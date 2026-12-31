@@ -238,7 +238,7 @@ const fundraiserGala = {
     { id: 'r_cash', target: 'vendors-tab', trigger: 'Cash, cards, or auction items go missing during the evening', severity: 'high', mitigation: 'A lockable box in a staffed room, two people present for every count, both signing the total, and contracted security wherever items are held. Never leave the takings with one volunteer.' },
     { id: 'r_loadin', target: 'vendors-tab', trigger: 'Vendors collide in the loading dock and the room is not set in time', severity: 'med', mitigation: 'Get the load-in window from the venue in writing, give every vendor their own hour, name the dock and the elevator, and put one person on the dock who owns the sequence.' },
     { id: 'r_procurement', target: 'none', trigger: 'The auction is thin and nothing in it is worth bidding on', severity: 'med', mitigation: 'Open procurement at seven months out, set an item target and a floor value, and cut weak items rather than padding the display. Six good lots beat thirty mediocre ones.' },
-    { id: 'r_overserve', hazard: 'impaired-driving', target: 'vendors-tab', trigger: 'A guest is over-served across a five-hour evening with an open bar', severity: 'critical', mitigation: 'Carry liquor-liability insurance, use licensed bartenders who are briefed to cut off, close the bar before the program ends rather than after, and have rideshare or car service arranged at the door.' },
+    { id: 'r_overserve', sources: ['wa-lcb-party-tips', 'pa-responsible-hosting'], hazard: 'impaired-driving', target: 'vendors-tab', trigger: 'A guest is over-served across a five-hour evening with an open bar', severity: 'critical', mitigation: 'Carry liquor-liability insurance, use licensed bartenders who are briefed to cut off, close the bar at least an hour before the end, and have rideshare or car service arranged at the door.' },
     { id: 'r_count_wrong', topic: 'headcount', target: 'guests', trigger: 'The headcount guarantee is submitted on a stale number', severity: 'med', mitigation: 'Reconcile registration against the guarantee at two weeks out, know the venue’s overset percentage so you can flex up on the night, and remember most contracts will not let the number come down.' },
   ],
 
@@ -270,7 +270,7 @@ const fundraiserGala = {
       { when: 'T0 +2:45', what: 'Live auction while the room is still with you; silent bidding closes' },
       { when: 'T0 +3:15', what: 'Dessert, the total announced, and the thanks' },
       { when: 'T0 +3:30', what: 'Checkout opens; entertainment and dancing carry the rest of the evening' },
-      { when: 'T0 +5h', what: 'Last call before the hard-out; cars for anyone who needs one' },
+      { when: 'T0 +4h', what: 'Last call, at least an hour before the hard-out; cars for anyone who needs one' },
     ],
     cleanup: [
       { when: 'during', what: `Room captain holds ${THE_SCHEDULE}; auction desk logs winners live; nobody handles cash alone` },
@@ -290,7 +290,7 @@ const fundraiserGala = {
     { id: 'av', label: 'Program AV proven', detail: 'Microphones tested on the actual stage, a redundant handheld at the lectern, slides cued, and the emcee briefed on what to do if it fails mid-ask.', severity: 'high' },
     { id: 'food', label: 'Food safety and dietary plates', detail: 'Hot held hot and cold held cold across a long service, and every dietary plate matched to the right seat number rather than to a raised hand.', severity: 'high' },
     { id: 'auction', label: 'Auction items secured and logged', detail: 'Items accounted for against the procurement list, values on the cards, display attended, and a plan for how each one leaves the room.', severity: 'med' },
-    { id: 'bar', label: 'Bar service briefed', detail: 'Licensed bartenders briefed to cut off, a real zero-proof option out, bar closing before the program ends, and rideshare or car service arranged at the door.', severity: 'med' },
+    { id: 'bar', sources: ['wa-lcb-party-tips', 'pa-responsible-hosting'], label: 'Bar service briefed', detail: 'Licensed bartenders briefed to cut off, a real zero-proof option out, bar closing at least an hour before the end, and rideshare or car service arranged at the door.', severity: 'med' },
     { id: 'roles', label: 'Every role filled by name', detail: 'Registration, auction desk, checkout, room captain, and one person whose only job is problems — each one knows they hold it.', severity: 'med' },
     { id: 'sponsors', label: 'Sponsor recognition in the room', detail: 'Walk the room against the contracted list: signage, program listing, table placement, and the stage mentions the emcee owes.', severity: 'med' },
   ],

@@ -12,6 +12,8 @@
 // guest/hour, ~1-1.5 lb ice/guest). The home is the centerpiece, so decor stays
 // minimal and a house-tour flow + a gift landing spot are first-class concerns.
 
+import { PUT_FOOD_AWAY, putAwayStep, PUT_AWAY_AT } from '../sharedSafety';
+
 const housewarming = {
   type: 'Housewarming',
   // The meatless main when any guest is vegan, declared free of every animal product.
@@ -91,7 +93,8 @@ const housewarming = {
     { id: 't_after_thanks', target: 'guest-list', facts: [], milestoneId: 'event', phase: 'guest', label: 'Send the thank-yous for housewarming gifts off the log you made on the night', when: 'T0 +1d' },
     { id: 't_greet', target: 'day', facts: [], milestoneId: 'event', phase: 'event', label: 'Greet at the door, take coats, point to drinks + gift spot, offer a quick tour to each cluster as they arrive', when: 'T0 +0:00' },
     { id: 't_refill', target: 'list', facts: [], milestoneId: 'event', phase: 'food', label: 'Quietly top up the board, refill ice, and clear stray cups into the staged tub through the party', when: 'ongoing' },
-    { id: 't_reset', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Quick reset: leftovers covered, glasses to the dishwasher, bottles to recycling, trash out — finish the rest in the morning', when: 'T0 +3:30' },
+    putAwayStep('T0 +3:00'),
+    { id: 't_reset', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Quick reset: glasses to the dishwasher, bottles to recycling, trash out — finish the rest in the morning', when: 'T0 +3:30' },
   ],
 
   purchases: [
@@ -185,11 +188,12 @@ const housewarming = {
       { when: 'T0 +1h', what: 'Grazing table opens; keep it topped up in waves' },
       { when: 'T0 +1:45', what: 'The toast: short, thank whoever helped you move' },
       { when: 'T0 +2:15', what: 'The hang; let people find their own corners' },
-      { when: 'T0 +3:35', what: 'Wind down: leftovers pressed on people, cups cleared quietly' },
+      { when: 'T0 +3:35', what: 'Wind down: cups cleared quietly' },
     ],
     cleanup: [
       { when: 'during', what: 'Quietly clear stray cups into the staged tub, top up the board + ice, blot any spills immediately — do not do a full wash mid-party' },
-      { when: 'T0 +3:30', what: 'Leftovers covered, glasses to the dishwasher, bottles/cans to recycling, trash out, gift spot tidied' },
+      { when: 'T0 +3:30', what: 'Glasses to the dishwasher, bottles/cans to recycling, trash out, gift spot tidied' },
+      { when: 'T0 +3:00', whenChoice: PUT_AWAY_AT, what: PUT_FOOD_AWAY },
     ],
   },
 

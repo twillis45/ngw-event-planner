@@ -12,6 +12,8 @@
 // safety. Quantities reflect common Lowcountry-boil norms (see `knowledge`),
 // authored honestly and labeled `synthesized` until verified. ESM default export.
 
+import { PUT_FOOD_AWAY, putAwayStep, PUT_AWAY_AT } from '../sharedSafety';
+
 const lowCountryBoil = {
   type: 'Low Country Boil',
   // What the time she types means (lib/eventAnchor, cause 5): when guests arrive.
@@ -69,7 +71,8 @@ const lowCountryBoil = {
     { id: 't_prep', target: 'day', facts: [], milestoneId: 'lcb_prep', phase: 'food', label: 'Scrub potatoes, shuck and halve corn, slice sausage into rounds, mix cocktail sauce, melt butter, set out hot sauce + lemon; ice down the drinks', when: 'T0 -3:00' },
     { id: 't_heat', target: 'day', facts: [], milestoneId: 'lcb_setup', phase: 'setup', label: 'Set burner on level ground away from the house, fill the pot no more than ~2/3, add Old Bay/crab boil, bring to a rolling boil; cover the table with newspaper/kraft paper', when: 'T0 -1:00' },
     { id: 't_boil', target: 'day', facts: [], milestoneId: 'event', phase: 'food', label: 'Staged drop: potatoes ~15 min, add sausage ~5 min, add corn ~3 min, then shrimp last ~3 min until just pink; lift the basket to drain, dump down the middle of the table', when: 'T0' },
-    { id: 't_cool', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Cut the propane, let the pot and water cool fully before moving, roll up the paper with the shells inside, wrap leftovers, bag trash', when: 'T0 +4:00' },
+    putAwayStep('T0 +2:45'),
+    { id: 't_cool', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Cut the propane, let the pot and water cool fully before moving, roll up the paper with the shells inside, bag trash', when: 'T0 +4:00' },
   ],
 
   purchases: [
@@ -133,14 +136,14 @@ const lowCountryBoil = {
     { id: 'r_overcook', target: 'none', trigger: 'Shrimp overcook and go rubbery (wrong drop order/timing)', severity: 'med', mitigation: 'Drop in order: potatoes, then sausage, then corn, then shrimp for just 2 to 3 minutes. Pull the basket the moment the shrimp turn pink.' },
     { id: 'r_shrimpqty', target: 'list', trigger: 'Run out of shrimp (or buy way too much)', severity: 'med', mitigation: 'Lock the count at 3 days out; plan ~0.5 lb shrimp/adult; buy fresh the day before so it isn\'t sitting, and call ahead so the market doesn\'t sell out.' },
     { id: 'r_bland', target: 'crab', trigger: 'Bland boil — under-seasoned water', severity: 'low', mitigation: 'Season the water aggressively with Old Bay + crab boil so it tastes strong on its own; the potatoes and shrimp soak it up. Let everything steep a couple of minutes after the heat is off, and serve hot sauce/lemon on the side to adjust.' },
-    { id: 'r_weather', topic: 'weather', target: 'rain', trigger: 'Rain or wind on an outdoor backyard/beach boil', severity: 'low', mitigation: 'Have a canopy or covered spot for the burner (never enclose it — propane needs ventilation), and a rain date or indoor fallback for the eating table.' },
+    { id: 'r_weather', sources: ['kingkooker-boil-burner', 'cpsc-turkey-fryer-2003'], topic: 'weather', target: 'rain', trigger: 'Rain or wind on an outdoor backyard/beach boil', severity: 'low', mitigation: 'Never put the burner under a canopy, carport or roof. If rain comes, cover the pot and turn off the burner and the gas. Plan a rain date, and an indoor spot for the eating table.' },
   ],
 
   contingencies: [
     { id: 'c_burner', when: 'r_burner', plan: 'If the burner flares or the pot boils over: cut the propane first. For a flare or grease-style flame use the Class B extinguisher — never water. If anyone is scalded, cool the burn under running water and seek care. If the tank runs low mid-boil, swap to the backup — gas stations and hardware stores do propane exchange.' },
     { id: 'c_overcook', when: 'r_overcook', plan: 'If shrimp start to overcook, kill the heat and lift the basket out of the water immediately rather than letting them sit. If a batch turns rubbery, serve it with extra butter and sauce and adjust timing for the next pot.' },
     { id: 'c_shrimpqty', when: 'r_shrimpqty', plan: 'Short on shrimp: stretch the pot with extra sausage, corn, and potatoes (cheap and filling) and add more bread on the side. Too much: it keeps a day or two and a cold boil makes a great next-day shrimp salad.' },
-    { id: 'c_weather', when: 'r_weather', plan: 'Move the burner under an open canopy or carport (door up, well ventilated — never indoors) and bring the eating table under cover; if it is truly washed out, fall back to the rain date.' },
+    { id: 'c_weather', sources: ['kingkooker-boil-burner', 'cpsc-turkey-fryer-2003'], when: 'r_weather', plan: 'Cover the pot, turn off the burner and the gas, and wait it out or use the rain date. The burner never goes under a canopy, carport or roof; only the eating table goes under cover.' },
   ],
 
   schedules: {
@@ -187,7 +190,8 @@ const lowCountryBoil = {
     ],
     cleanup: [
       { when: 'during', what: 'Keep the burner attended at all times; restock butter, sauce, and lemon on the table; clear shells into buckets' },
-      { when: 'T0 +4h', what: 'Cut the propane and let the pot and water cool fully before moving; roll up the paper with shells and cobs inside; wrap leftovers; fold tables/chairs; bag trash' },
+      { when: 'T0 +4h', what: 'Cut the propane and let the pot and water cool fully before moving; roll up the paper with shells and cobs inside; fold tables/chairs; bag trash' },
+      { when: 'T0 +2:45', whenChoice: PUT_AWAY_AT, what: PUT_FOOD_AWAY },
     ],
   },
 
@@ -195,11 +199,11 @@ const lowCountryBoil = {
   // OUTDOOR propane-pot boil: scalding water/burner + shellfish allergy lead.
   // severity drives ordering; state persists in event.safetyChecked[id].
   dayOfChecklist: [
-    { id: 'burner', label: 'Burner + boiling-water safety', detail: 'Burner on level, stable ground away from the house and overhangs; pot filled no more than ~2/3 so it never boils over the flame. Never leave it unattended. Heat gloves + a long paddle; lift the heavy scalding basket with two hands. Class B extinguisher within reach; full tank + a backup.', severity: 'high' },
+    { id: 'burner', sources: ['kingkooker-boil-burner'], label: 'Burner + boiling-water safety', detail: 'Burner on level, stable ground, at least 10 feet from the house and anything that burns, with nothing overhead; pot filled no more than ~2/3 so it never boils over the flame. Never leave it unattended. Heat gloves + a long paddle; lift the heavy scalding basket with two hands. Class B extinguisher within reach; full tank + a backup.', severity: 'high' },
     { id: 'allergy', label: 'Shellfish allergy check', detail: 'Shrimp + any crab/clam add-ins are major allergens — a reaction can be anaphylaxis-grade. Ask guests ahead; pull a shellfish-free portion of sausage/corn/potatoes before the shrimp go in. Know the nearest ER; keep any guest’s epinephrine on hand.', severity: 'high' },
     { id: 'child', label: 'Keep kids + pets back', detail: 'A clear zone around the burner and the scalding pot — assign someone to hold the perimeter.', severity: 'high' },
     { id: 'food', label: 'Food safety', detail: 'Keep shrimp on ice until they drop; serve the boil hot off the table; cold sides on ice, nothing perishable out too long.', severity: 'med' },
-    { id: 'weather', label: 'Wind / rain plan', detail: 'A canopy or carport for the burner — open and well ventilated, never enclosed (propane needs air) — and a cover for the eating table.', severity: 'low' },
+    { id: 'weather', sources: ['kingkooker-boil-burner', 'cpsc-turkey-fryer-2003'], label: 'Wind / rain plan', detail: 'Rain: cover the pot and turn off the burner and the gas. Never a canopy, carport or roof over the burner; a cover for the eating table only.', severity: 'low' },
     { id: 'cooldown', label: 'Pot cool-down + cleanup', detail: 'Let the pot and water cool fully before moving; roll the paper up with shells inside; bags and shell buckets staged.', severity: 'low' },
     { id: 'emergency', label: 'Emergency basics', detail: 'First-aid kit (burn care) on hand; know the nearest ER; phones charged.', severity: 'low' },
   ],

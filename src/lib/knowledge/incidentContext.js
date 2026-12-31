@@ -114,6 +114,27 @@ export const INCIDENT_SOURCES = {
     fetched: '2026-07-28',
     claim: 'A state alcohol regulator’s standard: visible intoxication is impairment evident upon common observation (no single sign determinative); once identified, service must stop immediately, and staff should do whatever they can to prevent the guest from driving — sober ride, transportation, or police.',
   },
+  'niaaa-holiday-spirits': {
+    org: 'NIAAA — The Truth About Holiday Spirits',
+    url: 'https://www.niaaa.nih.gov/publications/brochures-and-fact-sheets/truth-about-holiday-spirits',
+    fetched: '2026-12-31',
+    sourceClass: 'government',
+    claim: 'Coffee and caffeine do not sober a person up; only time does.',
+  },
+  'wa-lcb-party-tips': {
+    org: 'Washington State Liquor and Cannabis Board — Tis the Season',
+    url: 'https://lcb.wa.gov/education/tis-the-season',
+    fetched: '2026-12-31',
+    sourceClass: 'government',
+    claim: 'Stop serving alcohol at least one hour before the party ends, and bring out coffee and dessert; only time sobers a person up.',
+  },
+  'pa-responsible-hosting': {
+    org: 'Pennsylvania Insurance Department — Responsible Hosting (PDF)',
+    url: 'https://www.pa.gov/content/dam/copapwp-pagov/en/insurance/documents/coverage/homeowners/documents/responsible%20hosting.pdf',
+    fetched: '2026-12-31',
+    sourceClass: 'government',
+    claim: 'Stop serving alcohol at least an hour before the party ends.',
+  },
   'madd-safe-party': {
     org: 'MADD — Safe Party Guide',
     url: 'https://madd.org/drunk-driving/safe-party-guide/',

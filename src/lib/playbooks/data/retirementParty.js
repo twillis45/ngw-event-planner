@@ -17,6 +17,7 @@
 // 'synthesized'.
 import { SCHEDULE_WORD } from '../../scheduleWords';
 import { barSpiritsLines } from '../barSpirits';
+import { PUT_FOOD_AWAY, putAwayStep, PUT_AWAY_AT } from '../sharedSafety';
 
 const retirementParty = {
   type: 'Retirement Party',
@@ -160,7 +161,8 @@ const retirementParty = {
     { id: 't_tribute', target: 'day', facts: [], milestoneId: 'event', phase: 'program', label: 'Gather the room, pour the toast, run the slideshow + speeches in order — The tribute', when: 'T0 +1:15' },
     { id: 't_card', target: 'none', facts: [], milestoneId: 'event', phase: 'program', label: 'Make sure everyone signs the card / leaves a note before they drift off; hand it to the honoree at the end', when: 'ongoing' },
     { id: 't_clear', target: 'list', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Bus empties/plates into the staged tub continuously; do not wash mid-party', when: 'ongoing' },
-    { id: 't_reset', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Post-party reset: leftovers boxed, bottles to recycling, send the honoree home with the card, photos, and gifts', when: 'T0 +3:30' },
+    putAwayStep('T0 +2:45'),
+    { id: 't_reset', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Post-party reset: bottles to recycling, send the honoree home with the card, photos, and gifts', when: 'T0 +3:30' },
 
     // ── AFTER THE DAY ───────────────────────────────────────────────────────
     { id: 't_photo_collect', target: 'call:tribute', facts: [], milestoneId: 'rp_photos_out', phase: 'photo', label: 'Ask the room for their phone photos into the same shared album you used to collect the slideshow pictures — people will upload while it is still fresh and not a week later', when: 'T0 +3d' },
@@ -267,7 +269,7 @@ const retirementParty = {
     { id: 'r_accessibility', target: 'seating', trigger: 'Too few chairs, stairs-only entrance, or a buffet hard for older guests to navigate', severity: 'high', mitigation: 'Confirm a no-stairs accessible room + parking at booking; seat-per-guest plus extras; keep walkways clear; station a helper at the buffet to plate for anyone who needs it.' },
     { id: 'r_underfood', target: 'food', trigger: 'Under-counting servings — it overlaps a meal and guests expect to eat', severity: 'med', mitigation: 'Plan 1 to 1¼ servings a guest, about ½ lb of protein each at a buffet (est., your playbook); keep cocktail-hour apps out before the buffet so no one is hungry during the wait.' },
     { id: 'r_no_card', target: 'none', trigger: 'People leave before signing the card / the honoree never gets the keepsakes', severity: 'low', mitigation: 'Put the card + pens by the entrance/bar early, assign someone to nudge signatures, and gather card + photos + gifts before the end to hand over.' },
-    { id: 'r_overserved', hazard: 'impaired-driving', target: 'food', trigger: 'A guest gets visibly over-served', severity: 'critical', mitigation: 'Keep substantial food and coffee flowing, push the zero-proof options, slow pours late, and have rideshare/numbers ready.' },
+    { id: 'r_overserved', sources: ['niaaa-holiday-spirits', 'madd-safe-party'], hazard: 'impaired-driving', target: 'food', trigger: 'A guest gets visibly over-served', severity: 'critical', mitigation: 'Keep substantial food flowing, push the zero-proof options, slow pours late, and have rideshare/numbers ready. Coffee does not sober anyone up; only time does.' },
   ],
 
   contingencies: [
@@ -312,7 +314,8 @@ const retirementParty = {
     cleanup: [
       { when: 'during', what: 'Bus empties/plates into the staged tub continuously; keep the recycling bin and to-go containers visible; do not wash mid-party' },
       { when: 'after the toast', what: 'Clear used flutes/cake plates; refresh the buffet, napkins, and coffee station for the back half of the party' },
-      { when: 'T0 +3:30', what: 'Leftovers boxed, bottles + cans to recycling, glassware staged for rental return or wash, linens to soak; send the honoree home with the card, photos, flowers, and gifts' },
+      { when: 'T0 +3:30', what: 'Bottles + cans to recycling, glassware staged for rental return or wash, linens to soak; send the honoree home with the card, photos, flowers, and gifts' },
+      { when: 'T0 +2:45', whenChoice: PUT_AWAY_AT, what: PUT_FOOD_AWAY },
     ],
   },
 

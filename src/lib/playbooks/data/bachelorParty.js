@@ -14,6 +14,7 @@
 // in src/ (prod-bundle-safe). No fabricated sources.
 
 import { barSpiritsLines } from '../barSpirits';
+import { PUT_FOOD_AWAY, putAwayStep, PUT_AWAY_AT } from '../sharedSafety';
 const bachelorParty = {
   type: 'Bachelor Party',
   // The meatless main when any guest is vegan, declared free of every animal product.
@@ -77,7 +78,8 @@ const bachelorParty = {
     // have live carriers (`T0 -3h` in the setup block, and `t_rides`).
     { id: 't_prep_protein', target: 'none', facts: [], milestoneId: 'bp_shop_fresh', phase: 'food', label: 'Prep or marinate the proteins the night before, or place the pizza order so it only needs a phone call on the day', when: 'T-1d' },
     { id: 't_setup', target: 'day', facts: [], milestoneId: 'bp_setup', phase: 'setup', label: 'Stock the base, build the bar + a visible water/food station, confirm rides', when: 'T0 -2h' },
-    { id: 't_reset', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Get the groom home/to bed safe, headcount the crew, pack leftovers, bag bottles/cans, settle the split', when: 'T0 +8:00' },
+    putAwayStep('T0 +4:00'),
+    { id: 't_reset', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Get the groom home/to bed safe, headcount the crew, bag bottles/cans, settle the split', when: 'T0 +8:00' },
   ],
 
   purchases: [
@@ -156,7 +158,8 @@ const bachelorParty = {
     ],
     cleanup: [
       { when: 'during', what: 'Point-person keeps water + food flowing and watches the groom; bag bottles/cans as you go' },
-      { when: 'T0 +8h', what: 'Get the groom home/to bed safe, headcount the whole crew before anyone leaves, pack leftovers, bag trash/recycling, leave the rental clean, settle the split' },
+      { when: 'T0 +8h', what: 'Get the groom home/to bed safe, headcount the whole crew before anyone leaves, bag trash/recycling, leave the rental clean, settle the split' },
+      { when: 'T0 +4:00', whenChoice: PUT_AWAY_AT, what: PUT_FOOD_AWAY },
     ],
   },
 

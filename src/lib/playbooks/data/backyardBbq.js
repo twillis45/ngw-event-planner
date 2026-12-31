@@ -8,6 +8,7 @@
 // ESM default export.
 
 import { barSpiritsLines } from '../barSpirits';
+import { PUT_FOOD_AWAY, putAwayStep, TIME_OUT_LIMIT, PUT_AWAY_AT } from '../sharedSafety';
 const backyardBbq = {
   type: 'Get-Together',
   // What the time she types means (lib/eventAnchor, cause 5): when guests arrive.
@@ -68,7 +69,8 @@ const backyardBbq = {
     { id: 't_fresh_shop', target: 'list', facts: [], shopClock: true, milestoneId: 'bbq_shop_fresh', phase: 'shopping', label: 'Proteins, buns, produce, condiments', when: 'T-1d' },
     { id: 't_prep', target: 'none', facts: [], milestoneId: 'bbq_setup', phase: 'food', label: 'Marinate proteins; prep cold sides', when: 'T-1d evening' },
     { id: 't_grill', target: 'day', facts: [], milestoneId: 'event', phase: 'food', label: 'Fire up the grill on the lead your fuel needs — the fire task on your checklist has the number; cook in batches', when: 'T0 -0:45' },
-    { id: 't_reset', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Cool + scrape the grill, pack leftovers, bag trash + recycling, fold chairs/canopy', when: 'T0 +4:00' },
+    putAwayStep('T0 +2:30'),
+    { id: 't_reset', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Cool + scrape the grill, bag trash + recycling, fold chairs/canopy', when: 'T0 +4:00' },
   ],
 
   purchases: [
@@ -136,7 +138,7 @@ const backyardBbq = {
   ],
 
   contingencies: [
-    { id: 'c_rain', when: 'r_weather', plan: 'Pop the canopy or move to the garage/indoors; grill under cover; notify guests the morning of.' },
+    { id: 'c_rain', sources: ['usfa-outdoor-fires', 'cpsc-charcoal-co'], when: 'r_weather', plan: 'Pop the canopy or move indoors. The grill never goes under a canopy, a roof or into the garage; if it rains, the food goes in the oven. Notify guests the morning of.' },
     { id: 'c_fuel', when: 'r_fuel', plan: 'Send someone for a bag of charcoal / a swap propane tank; gas stations carry both.' },
     { id: 'c_heat', when: 'r_foodsafe', plan: 'Stage cold dishes over ice trays; bring perishables out in waves rather than all at once.' },
   ],
@@ -146,7 +148,7 @@ const backyardBbq = {
   // host taps each as confirmed; state persists in event.safetyChecked[id].
   dayOfChecklist: [
     { id: 'weather', label: 'Rain / heat plan', detail: 'Where does everyone go if the weather turns? Canopy up or garage/indoor fallback ready before guests arrive.', severity: 'high' },
-    { id: 'food', label: 'Food safety', detail: 'Cold food on ice, hot food held, nothing perishable out more than ~1h in the heat. Grill to safe temps — chicken 165°F, burgers 160°F.', severity: 'high' },
+    { id: 'food', label: 'Food safety', detail: 'Cold food on ice, hot food held, nothing perishable out longer than ' + TIME_OUT_LIMIT + '. Grill to safe temps — chicken 165°F, burgers 160°F.', severity: 'high' },
     { id: 'grill', label: 'Grill / fire safety', detail: 'Fuel checked, extinguisher or a hose within reach, grill on a stable surface away from the house — and never left unattended.', severity: 'high' },
     { id: 'power', label: 'Power & outlets', detail: "Music, lights, and warmers planned to the right circuits — don't run everything off one outdoor outlet.", severity: 'med' },
     { id: 'trash', label: 'Trash + recycling station', detail: 'Bags staged, a separate recycling bag for cans/bottles, and a spot to swap a full bag mid-party.', severity: 'med' },
@@ -170,11 +172,12 @@ const backyardBbq = {
       { when: 'T0 +1:15', what: 'Everything out: sides, condiments, second rounds' },
       { when: 'T0 +2h', what: 'The hang — yard games, music, let it run itself' },
       { when: 'T0 +3h', what: 'Dessert and the last call on the grill' },
-      { when: 'T0 +4:05', what: 'Wind down, to-go plates, coals out' },
+      { when: 'T0 +4:05', what: 'Wind down, coals out' },
     ],
     cleanup: [
       { when: 'during', what: 'Keep cold food on ice; bag cans for recycling as you go' },
-      { when: 'T0 +4h', what: 'Cool + scrape the grill, pack leftovers, bag trash/recycling, fold chairs/canopy' },
+      { when: 'T0 +4h', what: 'Cool + scrape the grill, bag trash/recycling, fold chairs/canopy' },
+      { when: 'T0 +2:30', whenChoice: PUT_AWAY_AT, what: PUT_FOOD_AWAY },
     ],
   },
 
