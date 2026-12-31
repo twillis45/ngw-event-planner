@@ -17,7 +17,7 @@
 // check the order without reading labels.
 import { taskDueInDays, taskLeadDays, taskWasReachable, planningStepAfterTheDay } from './taskLead';
 import { isSolemnEvent } from './solemn';
-import { stepIsDone } from './taskEngine';
+import { stepIsDone, timelineStepResolved } from './taskEngine';
 import { getToday, daysUntil, SHORT_NOTICE_DAYS } from './dates';
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -63,7 +63,8 @@ export function checklistPhases(event, rows, now = new Date()) {
   const short = left != null && left >= 0 && left < SHORT_NOTICE_DAYS;
   for (const r of rows || []) {
     const w = stepWhen(r.t, event, now);
-    const key = !short || !r.t ? w.key
+    // Done and handled steps keep their normal group.
+    const key = !short || !r.t || stepIsDone(event, r.t) || timelineStepResolved(event, r.t) ? w.key
       : r.t.provenance && r.t.provenance.tooLate ? 'too-late'
         : w.dueIn != null && w.dueIn < 0 ? 'still' : w.key;
     if (!buckets.has(key)) buckets.set(key, []);

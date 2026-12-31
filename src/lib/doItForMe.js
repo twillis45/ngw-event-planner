@@ -327,14 +327,20 @@ export function tripLines(event) {
   return out;
 }
 
-const PASSED = 'This date has passed.';
-const dayHasPassed = (event) => isPastEvent(spanEnd(event));
+// ONE RULE FOR A DATE THAT HAS PASSED: a draft that asks someone to come says only that it has passed (batch 3, J7).
+function passedDraft(event, profile) {
+  if (!isPastEvent(spanEnd(event))) return null;
+  const thing = subjectThing(event);
+  const date = fmtLongDate(event.date);
+  const host = hostName(profile);
+  const body = `${thing.charAt(0).toUpperCase()}${thing.slice(1)}${date ? ` on ${date}` : ''} has passed.`;
+  return { subject: `About ${thing}`, body: host ? `${body}\n\n— ${host}` : body };
+}
 
 export function draftInvite(event, profile, opts = {}) {
   if (!event) return { subject: '', body: '' };
-  // A DATE THAT HAS PASSED ASKS NOBODY TO COME (batch 3).
-  const over = dayHasPassed(event);
-  const voice = over ? 'as-written' : (opts && opts.voice) || 'as-written';
+  { const past = event && passedDraft(event, profile); if (past) return past; }
+  const voice = (opts && opts.voice) || 'as-written';
   if (voice !== 'as-written') {
     const out = inviteInVoice(event, profile, opts, voice);
     if (out) return out;
@@ -363,12 +369,11 @@ export function draftInvite(event, profile, opts = {}) {
   if (trip.length) { lines.push(...trip); lines.push(''); }
   // Closer follows the TONE. Somber gatherings never get "hope you can make it!"; and
   // when there's a real RSVP page, we point them to it (one place, headcount comes back).
-  if (over) lines.push(PASSED);
-  else lines.push(v.sombre
+  lines.push(v.sombre
     ? (rsvpUrl ? 'Please let us know if you’ll be joining us:' : 'Please join us.')
     : (rsvpUrl ? 'Tap to let us know if you can make it:'
               : (place ? 'Hope you can make it — let us know!' : 'Hope you can make it — details to follow. Let us know!')));
-  if (rsvpUrl && !over) lines.push(rsvpUrl);
+  if (rsvpUrl) lines.push(rsvpUrl);
   if (host) { lines.push(''); lines.push(`— ${host}`); }
   const honoree = (event.honoree || '').trim();
   const subject = v.sombre
@@ -439,6 +444,7 @@ function giftWishLine(gw, v) {
 // event.guestBrief / giftWish; the host confirms + shares. Spec: docs/ecosystem/INVITE_RSVP_MODEL.md.
 export function draftGuestBrief(event, profile, opts = {}) {
   if (!event) return { subject: '', body: '' };
+  { const past = event && passedDraft(event, profile); if (past) return past; }
   const v = inviteVoice(event);
   const date = fmtLongDate(event.date);
   const time = inviteTime(event);
@@ -487,11 +493,10 @@ export function draftGuestBrief(event, profile, opts = {}) {
   if (tagLine) { lines.push(''); lines.push(tagLine); }
 
   // Day-of contact — override, else point them to the host by name.
-  const over = dayHasPassed(event);
-  const contact = over ? PASSED : (gb.contact || '').trim() || (host ? `Text ${host} if you’re running late or can’t find us.` : '');
+  const contact = (gb.contact || '').trim() || (host ? `Text ${host} if you’re running late or can’t find us.` : '');
   if (contact) { lines.push(''); lines.push(contact); }
 
-  const rsvpUrl = !over && (opts && opts.rsvpUrl) ? String(opts.rsvpUrl).trim() : '';
+  const rsvpUrl = (opts && opts.rsvpUrl) ? String(opts.rsvpUrl).trim() : '';
   if (rsvpUrl) { lines.push(''); lines.push(v.sombre ? 'Please let us know if you’ll be joining us:' : 'Let us know if you can make it:'); lines.push(rsvpUrl); }
   if (host) { lines.push(''); lines.push(`— ${host}`); }
 
@@ -648,6 +653,7 @@ export function draftThankYou(event, profile) {
 // opts.rsvpUrl points them back to the hosted page (so the count comes back).
 export function draftRsvpChase(event, profile, opts = {}) {
   if (!event) return { subject: '', body: '' };
+  { const past = event && passedDraft(event, profile); if (past) return past; }
   const v = inviteVoice(event);
   const date = fmtLongDate(event.date);
   const time = timePhrase(event);
@@ -659,11 +665,6 @@ export function draftRsvpChase(event, profile, opts = {}) {
   // "on Tuesday, December 1 at 4:00 PM", never "December 1 16:00" (owner copy check, 11/19/2026).
   const whenBit = date ? ` on ${date}${time ? (fmtClock(time) ? ' at ' + fmtClock(time) : ' ' + time) : ''}` : '';
   const lines = [];
-  if (dayHasPassed(event)) {
-    lines.push(`Hi! ${thing}${whenBit} has passed, so there is nothing to reply to.`);
-    if (host) lines.push('', `— ${host}`);
-    return { subject: `About ${thing}`, body: lines.join('\n').trim() };
-  }
   if (v.sombre) {
     lines.push(`Hi — just a gentle note: we’re gathering for ${thing}${whenBit}.`);
     lines.push('If you’re able to join us it would mean a great deal — please let us know when you can.');
@@ -689,6 +690,7 @@ const fmtClock = clock12;
 // the host drops in the group chat the night before. Grounded in the ROS owners + cues.
 export function draftHelperBrief(event, profile, opts = {}) {
   if (!event) return { subject: '', body: '' };
+  { const past = event && passedDraft(event, profile); if (past) return past; }
   const ros = Array.isArray(event.ros) ? event.ros : (Array.isArray(opts.ros) ? opts.ros : []);
   const date = fmtLongDate(event.date);
   const host = hostName(profile);
@@ -827,6 +829,7 @@ export function helperDayRows(rows, helper) {
 
 export function draftHelperMessage(event, profile, helper, { responsibilities, dayRows, link } = {}) {
   if (!event || !helper) return { subject: '', body: '' };
+  { const past = event && passedDraft(event, profile); if (past) return past; }
   const host = hostName(profile);
   const name = (event.name ? String(event.name) : '').trim() || subjectThing(event);
   // The one first-name reader (inviteBatch.greetingName): "Aunt Rose" is
@@ -1168,6 +1171,7 @@ export function draftShoppingList(event, profile, opts = {}) {
 // time the host already gave us; opts.rsvpUrl optional. Never invents parking/bring info.
 export function draftDayBeforeDetails(event, profile, opts = {}) {
   if (!event) return { subject: '', body: '' };
+  { const past = event && passedDraft(event, profile); if (past) return past; }
   const v = inviteVoice(event);
   const name = subjectThing(event);
   const date = fmtLongDate(event.date);
@@ -1194,6 +1198,7 @@ export function draftDayBeforeDetails(event, profile, opts = {}) {
 // one card can serve several vendors). Practical, anxiety-reducing.
 export function draftVendorReconfirm(event, vendor, profile) {
   if (!event) return { subject: '', body: '' };
+  { const past = event && passedDraft(event, profile); if (past) return past; }
   const name = (vendor && vendor.name ? String(vendor.name) : '').trim();
   const date = fmtLongDate(event.date);
   const time = inviteTime(event);
@@ -1222,6 +1227,7 @@ export function draftVendorReconfirm(event, vendor, profile) {
 // Rides home: the reader is the guest, not a vendor. Only what the host saved.
 export function draftRideLine(event, ride) {
   if (!event) return { subject: '', body: '' };
+  { const past = event && passedDraft(event, null); if (past) return past; }
   const r = ride || {};
   const spot = String(r.ridePickup || '').trim();
   const from = clock12(rideFrom(r)) || '';
@@ -1532,6 +1538,7 @@ export function draftParkingInstructions(event) {
 // `profile` is optional and the sign-off is conditional, exactly as it is
 // everywhere else here, so a host who has not given a name loses nothing.
 export function draftLodgingNote(event, profile = null) {
+  { const past = event && passedDraft(event, profile); if (past) return past; }
   const ev = event || {};
   const lo = (ev.lodging && typeof ev.lodging === 'object') ? ev.lodging : {};
   const hotel = String(lo.hotelName || '').trim();
@@ -1625,6 +1632,7 @@ export function draftLodgingNote(event, profile = null) {
 // "nothing to draft yet" guard). Ride matching stays HOST-MEDIATED: the note
 // invites replies for the host to pair up — it never assigns anyone a car.
 export function draftRidesNote(event, profile = null) {
+  { const past = event && passedDraft(event, profile); if (past) return past; }
   const ev = event || {};
   const gt = (ev.groundTransport && typeof ev.groundTransport === 'object') ? ev.groundTransport : {};
   const note = String(gt.lastReturnNote || '').trim();
@@ -1667,6 +1675,7 @@ export function draftRidesNote(event, profile = null) {
 // at, so the body comes back empty (the UI's standard "nothing to draft yet"
 // guard). Block-join structure, same as draftRidesNote.
 export function draftGettingHereNote(event, profile = null) {
+  { const past = event && passedDraft(event, profile); if (past) return past; }
   const ev = event || {};
   const airports = (Array.isArray(ev.airportOptions) ? ev.airportOptions : [])
     .filter(a => a && (String(a.name || '').trim() || String(a.code || '').trim()))
@@ -1715,6 +1724,7 @@ export function draftGettingHereNote(event, profile = null) {
 // left out and named in `notice`, which the draft sheet shows the host. No
 // facts at all → an empty body (the sheet's "nothing to draft yet").
 export function draftTripDetails(event, profile = null) {
+  { const past = event && passedDraft(event, profile); if (past) return past; }
   const ev = event || {};
   const missing = [];
   const blocks = [];

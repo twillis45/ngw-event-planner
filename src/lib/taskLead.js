@@ -125,6 +125,9 @@ export function taskDueInDays(task, event, now) {
   return toEvent + lead;
 }
 
+// Owed after the day itself (thank-yous, returns): nothing about it is waiting on anyone before the day.
+export const stepIsOwedAfterTheDay = (task) => taskLeadDays(task) > 0;
+
 /**
  * A step whose job was to get the day ready, asked once the day has passed.
  * It is not late then — it simply did not happen — so it is never overdue and

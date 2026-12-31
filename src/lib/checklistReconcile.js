@@ -102,8 +102,11 @@ export function reconcileChecklist(stored, derived, opts) {
       delete out.retired; delete out.retiredReason;
       revived += 1; touched = true;
     }
+    // A FINISHED STEP IS NEVER REWORDED for, or back from, the too-late words.
+    const keepWords = row.done && !!((row.provenance && row.provenance.tooLate) || (d.provenance && d.provenance.tooLate));
     for (const f of DERIVED_FIELDS) {
       if (d[f] === undefined) continue;
+      if (keepWords && (f === 'task' || f === 'provenance')) continue;
       // Compared by value, not identity: `provenance` is a fresh object every
       // generation, so an identity check would mark every row changed on every
       // pass and the caller would patch in a loop forever.

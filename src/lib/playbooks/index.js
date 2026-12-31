@@ -100,7 +100,7 @@ import ptaBoosterFundraiser from './data/ptaBoosterFundraiser';
 import { resolveCanonicalType } from '../eventTaxonomyAdapter';
 import { audiencePersona } from '../nextActionRenderer';
 import { quantityBasis } from '../quantities/quantityBasis';
-import { taskSatisfied, roleBooked } from '../taskEngine';
+import { taskSatisfied, roleBooked, stepIsDone, timelineStepResolved } from '../taskEngine';
 import { expectedFromPlanned, attendanceShift, implausibleGuestNote } from '../attendanceModel';
 import { SOURCING_TIERS, DEFAULT_SOURCING, PRICE_BASE_TIER, sourcingTier, sourcingFactor, costcoFactor, isProteinItem, canonicalProteinPrice, channelMeasured, nonProteinFactor, extraSupplyStores, canonicalSubstitutes } from '../sourcing';
 import { resolveEffectiveItem } from '../effectiveItem'; // FOOD-2A: read-only normalized projection of `list`
@@ -2212,6 +2212,11 @@ export function stepWithoutCaterer(event, t) {
   const fa = foodApproach(event);
   return catererTakenOut(t, fa.usesCaterer === false, fa.usesCaterer === true && !catererHired(event, fa));
 }
+const stepFinished = (event, id) => {
+  const row = (Array.isArray(event.timeline) ? event.timeline : []).find((r) => r && r.id === id);
+  return !!row && (stepIsDone(event, row) || timelineStepResolved(event, row));
+};
+
 export function playbookChecklist(event, asOf) {
   if (!event) return [];
   const playbook = getPlaybook(event.type);
@@ -2341,7 +2346,9 @@ export function playbookChecklist(event, asOf) {
     if (t.coversCaterer === true) _coversCaterer = true;
     if (t.assignsDishes === true) _assignsDishes = true;
     // TOO LATE AS WRITTEN (batch 3): on short notice a step that takes longer than the days left says what to do instead.
-    const tooLate = !!t.tooLate && offset != null && dte >= 0 && dte < Math.min(SHORT_NOTICE_DAYS, -offset);
+    // Only a step still open: a finished step keeps its words, however the plan got there.
+    const tooLate = !!t.tooLate && offset != null && dte >= 0 && dte < Math.min(SHORT_NOTICE_DAYS, -offset)
+      && !stepFinished(event, `pbt-${event.id}-${t.id}`);
     rows.push({
       id: `pbt-${event.id}-${t.id}`,
       // The step's declared target (lib/stepTarget): where its work is done.
@@ -2995,7 +3002,7 @@ export function rosMidnightDelta(when) {
   return m[1] ? (m[1] === '-' ? -1 : 1) * Number(m[2]) : 0;
 }
 
-// Nothing on the day's clock starts before this: earlier jobs are the night before (batch 3: an 8 AM party began at 2 AM).
+// Before this hour, a job authored `safeAhead` is the night before (batch 3: an 8 AM party began at 2 AM).
 const ROS_DAY_STARTS = 5 * 60;
 
 export function rosWhenOffset(when) {
@@ -3303,6 +3310,7 @@ export function playbookRunOfShow(event) {
       if (!choiceShown(event, entry.whenChoice)) continue;
       if (dropCatererCue && /cater(er|ing)/i.test(cueText(entry))) continue;
       const total = baseMin + off;
+      const shift = exact ? Math.floor(total / 1440) : 0;
       rows.push({
         id: `pb-ros-${event.id}-${kind.key}-${seq++}`,
         // A clock only when the host gave us one. Otherwise null — and `rel` carries the
@@ -3311,6 +3319,8 @@ export function playbookRunOfShow(event) {
         rel: exact ? null : relLabel(off),
         anchorSource,
         _min: total,
+        ...(shift ? { dayShift: shift } : null),
+        ...(entry.safeAhead === true ? { _safeAhead: true } : null),
         segment: resolveAnsweredCopy(cueText(entry), entry.copyByAnswer, event),
         location: '',
         type: kind.segType,
@@ -3388,10 +3398,13 @@ export function playbookRunOfShow(event) {
     });
   }
   rows.sort((a, b) => a._min - b._min);
+  // ONLY A JOB AUTHORED SAFE THE EVENING BEFORE MOVES (`safeAhead`). Cooking, food and anything checked on the day keep
+  // their real early time: an early time is awkward but true (review of batch 3: the turkey read as in the oven all night).
   if (exact && baseMin >= ROS_DAY_STARTS) {
-    for (const r of rows) if (r.time && r._min < ROS_DAY_STARTS) { r.time = null; r.rel = 'The night before'; }
+    for (const r of rows) if (r._safeAhead && r.time && r._min < ROS_DAY_STARTS) { r.time = null; r.rel = 'The night before'; r.nightBefore = true; delete r.dayShift; }
   }
-  return rows.map(({ _min, ...r }) => r); // drop the sort helper
+  rows.sort((a, b) => (b.nightBefore ? 1 : 0) - (a.nightBefore ? 1 : 0));
+  return rows.map(({ _min, _safeAhead, ...r }) => r); // drop the sort helpers
 }
 
 // The run-of-show a surface should show: the user's own schedule if any exists
@@ -6544,6 +6557,10 @@ export function playbookFoodPlan(event, opts = {}) {
   const skip = (event.foodSkip && typeof event.foodSkip === 'object') ? event.foodSkip : {};
   // WHO BRINGS EACH DISH, ONE RECORD (owner's iPad, 11/21/2026). See foodOwnerOf.
   const _ownerMap = foodOwnerMap(event);
+  // A ROW SHE HAS PAID FOR IS HERS (release review of push2, 12/31/2026): no
+  // name and no potluck pick takes money already spent out of the count.
+  const _paidByHer = (id) => !!(event.foodGot && event.foodGot[id] && event.foodReal && event.foodReal[id] === true
+    && event.foodLocked && event.foodLocked[id] != null);
 
   // 64 — costs the host has LOCKED: event.foodLocked[id] = a committed dollar amount
   // (they picked a source/price). A locked item is a fixed cost, not a range.
@@ -7072,7 +7089,7 @@ export function playbookFoodPlan(event, opts = {}) {
     : null;
   if (_communityBrings) {
     for (const it of list) {
-      if (!it || !_communityFoodIds.has(it.id)) continue;
+      if (!it || !_communityFoodIds.has(it.id) || _paidByHer(it.id)) continue;
       // The host said she is making this one herself: hers, priced.
       if (_ownerMap[it.id] === false) { it.hostTakes = true; continue; }
       it.broughtByCommunity = true;
@@ -7090,7 +7107,7 @@ export function playbookFoodPlan(event, opts = {}) {
   // nameable in the Bringing tab — only when that choice is made.
   const _purchaseById = new Map((playbook.purchases || []).filter(Boolean).map((p) => [p.id, p]));
   for (const it of list) {
-    if (!it || it.broughtByCommunity) continue;
+    if (!it || it.broughtByCommunity || _paidByHer(it.id)) continue;
     const p = _purchaseById.get(it.id);
     if (!p || !p.friendsBringWhen || !choiceShown(event, p.friendsBringWhen)) continue;
     if (_ownerMap[it.id] === false) { it.hostTakes = true; continue; }
@@ -7246,7 +7263,7 @@ export function playbookFoodPlan(event, opts = {}) {
     if (!it || it.id === CATERING_LINE_ID) continue;
     const o = _ownerMap[it.id];
     const named = typeof o === 'string' && isNamedBringer(o) ? o.trim() : '';
-    if (!it.broughtByCommunity && (named || (it.added && isNamedBringer(it.owner)))) {
+    if (!it.broughtByCommunity && !_paidByHer(it.id) && (named || (it.added && isNamedBringer(it.owner)))) {
       const p = _purchaseById.get(it.id);
       it.broughtByCommunity = true;
       it.broughtByLabel = (p && p.bringerLabel) || 'Your friends';
@@ -7280,7 +7297,7 @@ export function playbookFoodPlan(event, opts = {}) {
       if (!dish) continue;
       it.partOf = p.partOf;
       if (dish.skipped) it.skipped = true;
-      if (dish.broughtByCommunity) {
+      if (dish.broughtByCommunity && !_paidByHer(it.id)) {
         it.broughtByCommunity = true;
         it.broughtByLabel = dish.broughtByLabel;
         it.friendBrings = !!dish.friendBrings;

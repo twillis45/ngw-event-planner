@@ -198,7 +198,7 @@ export function calendarItems(event, now) {
     // Due now is on TODAY (batch 3): the rail, the month and the picked day then list the same jobs.
     items.push({ id: stepItemId(t), date: dueNow ? today : localISO(plus(start, lead)), kind: 'task',
       label: String(t.task).trim(), done: handled(ev, t), overdue, ...(dueNow ? { dueNow: true } : {}), ...(until ? { setAside: true, until } : {}),
-      ...(helperOf.get(t.id) ? { who: helperOf.get(t.id) } : {}) });
+      lead, stepId: t.id != null ? String(t.id) : null, ...(helperOf.get(t.id) ? { who: helperOf.get(t.id) } : {}) });
   }
   for (const v of Array.isArray(ev.vendors) ? ev.vendors : []) {
     let open = [];
@@ -206,7 +206,7 @@ export function calendarItems(event, now) {
     for (const p of open) {
       if (!p || !p.dueDate) continue;
       items.push({ id: 'vendor-' + (v.id || v.name) + '-' + (p.key || p.promiseText), date: String(p.dueDate).slice(0, 10), kind: 'vendor',
-        label: `${v.name || 'Vendor'}: ${p.promiseText || 'follow up'}`, done: false, overdue: String(p.dueDate).slice(0, 10) < today,
+        promiseKey: p.key || null, label: `${v.name || 'Vendor'}: ${p.promiseText || 'follow up'}`, done: false, overdue: String(p.dueDate).slice(0, 10) < today,
         // Where it is done: the vendor's promises block, the route vendorAccountability's own raises use (click audit 12/18/2026).
         route: vendorDoor(v, 'promises') });
     }
@@ -221,7 +221,7 @@ export function calendarItems(event, now) {
       for (const d of (playbookDecisionBoard(ev, now) || {}).open || []) {
         if (!d || /^f-/.test(String(d.id)) || !d.dueDate || answered.has(d.id)) continue;
         const callNow = d.status !== 'overdue' && d.dueDate < today;
-        items.push({ id: 'call-' + d.id, date: callNow ? today : d.dueDate, kind: 'call', label: callLabel(d), done: false, overdue: d.status === 'overdue', route: { tab: 'Decisions', decisionId: d.id },
+        items.push({ id: 'call-' + d.id, decisionId: d.id, date: callNow ? today : d.dueDate, kind: 'call', label: callLabel(d), done: false, overdue: d.status === 'overdue', route: { tab: 'Decisions', decisionId: d.id },
           ...(callNow ? { dueNow: true } : {}) });
       }
     } catch (_e) { /* no board read, no calls placed */ }
@@ -586,6 +586,9 @@ export const REMIND_LEAD_MIN = 10;
  *   the phone's own zone, like the times themselves (they float: the host travels
  *   with the event).
  */
+const NIGHT_BEFORE_MIN = 19 * 60;   // 7:00 PM the evening before
+const parseDay = (iso) => new Date(iso + 'T12:00:00');
+
 export function dayReminders(event, now) {
   const ev = event || {};
   const first = DAY(ev.date);
@@ -595,9 +598,11 @@ export function dayReminders(event, now) {
   let ros = [];
   try { ros = effectiveRos(ev) || []; } catch (_e) { ros = Array.isArray(ev.ros) ? ev.ros : []; }
   ros.forEach((r, i) => {
-    const m = r && r.time ? parseMin(r.time) : null;
+    // A job moved to the night before is reminded that evening; a row past midnight belongs to the next date.
+    const m = r && r.nightBefore ? NIGHT_BEFORE_MIN : r && r.time ? parseMin(r.time) : null;
     if (m == null || !String(r.segment || '').trim()) return;
-    out.push({ id: 'ros-' + (r.id || i), date: dayIso(r.day), time: hm(m), label: stepTitle(r) || String(r.segment).trim(), detail: String(r.segment).trim() });
+    const date = r.nightBefore ? localISO(plus(first, -1)) : localISO(plus(parseDay(dayIso(r.day)), Number(r.dayShift) || 0));
+    out.push({ id: 'ros-' + (r.id || i), date, time: hm(m), label: stepTitle(r) || String(r.segment).trim(), detail: String(r.segment).trim() });
   });
   (Array.isArray(ev.vendors) ? ev.vendors : []).forEach((v) => {
     if (!v || !arrivalTimeOf(v) || !isVendorBooked(v)) return;

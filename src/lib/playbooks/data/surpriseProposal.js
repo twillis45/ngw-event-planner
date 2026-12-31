@@ -132,7 +132,7 @@ const surpriseProposal = {
     ],
     setup: [
       { when: 'T0 -5h', what: 'Ring on your person; check the setting once more in today’s weather' },
-      { when: 'T0 -4h', what: 'Confirm the photographer’s position and the signal' },
+      { when: 'T0 -4h', safeAhead: true, what: 'Confirm the photographer’s position and the signal' },
       { when: 'T0 -3h', what: 'Get where you need to be early — traffic is the thing that ruins these' },
       { when: 'T0 -2h', what: 'Photographer + helpers arrive; stage any décor (sign, LED candles, petals) discreetly' },
       { when: 'T0 -0:30', what: 'Photographer takes hidden position; ring in the slim box in a secure pocket; cover story in motion' },
@@ -147,7 +147,7 @@ const surpriseProposal = {
     ],
     cleanup: [
       { when: 'during', what: 'Keep the ring on your person the whole time — never in a bag, a coat or someone else’s pocket' },
-      { when: 'End', what: 'Pack down décor immediately (especially in a permitted public spot); collect candles/sign/petals' },
+      { when: 'T0 +0:15', what: 'Pack down décor immediately (especially in a permitted public spot); collect candles/sign/petals' },
       { when: 'T0 +0:30', what: 'Champagne toast + portraits, then move to dinner / the family + friends reveal' },
     ],
   },

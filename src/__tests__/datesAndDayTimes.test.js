@@ -3,7 +3,7 @@
 import * as pb from '../lib/playbooks/index';
 import * as drafts from '../lib/doItForMe';
 import { proposeReplyBy, REPLY_MIN_DAYS } from '../lib/replyBy';
-import { calendarItems } from '../lib/planCalendar';
+import { calendarItems, dayReminders } from '../lib/planCalendar';
 import { checklistPhases, stepDateText } from '../lib/checklistPhases';
 import { daysUntil } from '../lib/dates';
 
@@ -103,20 +103,48 @@ describe('2.5 midnight', () => {
   });
 });
 
+// Review F1-F3 (12/30/2026): only a job authored as safe the evening before may move; food and cooking keep their real time.
+const SAFE_AHEAD = [
+  'Board Meeting | Confirm quorum by reply', 'Client Dinner | Reconfirm the table', 'Elopement | Confirm the officiant', 'Game Night | Pull the games',
+  'Gender Reveal | Re-confirm the method', 'Group Trip | Send the arrival plan', 'Surprise Proposal | Confirm the photographer',
+];
 describe('4.10 an 8 AM party', () => {
-  test.each(['Thanksgiving Hosting', 'Birthday', 'Conference'])('%s: nothing before 5 AM, the early jobs are the night before', (type) => {
-    const rows = day(type, { startTime: '08:00' });
-    expect(rows.filter((r) => r.time && r.time < '05:00')).toEqual([]);
-    const night = rows.filter((r) => r.rel === 'The night before');
-    expect(rows.slice(0, night.length)).toEqual(night);
+  const moved = (start) => pb.ALL_PLAYBOOKS.flatMap((p) => day(p.type, { startTime: start }).filter((r) => r.nightBefore).map((r) => `${p.type} | ${r.segment}`));
+  test.each(['08:00', '10:00', '10:30'])('%s: only the safe-ahead jobs move to the night before', (start) => {
+    for (const row of moved(start)) expect([row, SAFE_AHEAD.some((s) => row.startsWith(s))]).toEqual([row, true]);
   });
-  test('something does move', () => {
-    expect(day('Conference', { startTime: '08:00' }).some((r) => r.rel === 'The night before')).toBe(true);
+  test('each of them does move', () => {
+    const at8 = moved('06:00');
+    for (const s of SAFE_AHEAD) expect([s, at8.some((r) => r.startsWith(s))]).toEqual([s, true]);
+  });
+  test.each(['Thanksgiving Hosting', 'Friendsgiving'])('%s: the turkey keeps a clock', (type) => {
+    for (const start of ['08:00', '10:00', '10:30']) {
+      const birds = day(type, { startTime: start }).filter((r) => /turkey|bird|casserole/i.test(r.segment));
+      expect(birds.length).toBeGreaterThan(0);
+      expect([start, birds.filter((r) => !r.time).map((r) => r.segment)]).toEqual([start, []]);
+    }
+  });
+  test('a moved job is reminded the evening before, and every timed job keeps its reminder', () => {
+    const e = mk('Game Night', { startTime: '06:00' });
+    const rows = pb.effectiveRos(e);
+    const said = dayReminders(e);
+    for (const r of rows.filter((x) => x.nightBefore)) expect(said.find((x) => x.id === 'ros-' + r.id)).toMatchObject({ date: '2027-06-11', time: '19:00' });
+    for (const r of rows.filter((x) => x.time)) expect(said.some((x) => x.id === 'ros-' + r.id)).toBe(true);
+  });
+});
+
+describe('F10 after midnight is the next day', () => {
+  test('the midnight reminder of an 8 PM New Year’s Eve is dated January 1', () => {
+    const e = mk("New Year's Eve Party", { date: '2027-12-31', startTime: '20:00' });
+    expect(dayReminders(e).find((x) => /^Midnight: the count/.test(x.detail))).toMatchObject({ date: '2028-01-01', time: '00:00' });
+    const rows = pb.effectiveRos(e).filter((r) => r.time);
+    const key = (r) => `${(r.dayShift || 0) + 1} ${r.time}`;
+    expect(rows.map(key)).toEqual(rows.map(key).slice().sort());
   });
 });
 
 describe('2.6 pack-up after the program', () => {
-  test.each([['Conference', /^Tear down/, /Reception/], ['Board Meeting', /^Collect \+ secure/, /^Adjourn/], ['Client Dinner', /^Write up/, /^Close the evening/], ['Surprise Proposal', /^Pack down/, /^Photos/], ['Team Retreat', /^Settle the venue/, /^Dinner together/]])('%s', (type, pack, last) => {
+  test.each([['Conference', /^Tear down/, /Reception/], ['Board Meeting', /^Collect \+ secure/, /^Adjourn/], ['Client Dinner', /^Write up/, /^Close the evening/], ['Team Retreat', /^Settle the venue/, /^Dinner together/]])('%s', (type, pack, last) => {
     const rows = day(type);
     expect(at(rows, pack)).toBeGreaterThan(at(rows, last));
   });
@@ -153,5 +181,64 @@ describe('2.8 the list the app saves keeps what makes a step too late', () => {
     const saved = { ...e, timeline: pb.playbookChecklist(e, NOW).map(storedStep) };
     const labels = checklistPhases(saved, saved.timeline.map((t, i) => ({ t, i })), NOW).map((x) => x.label);
     expect(labels).toContain('Too late · do this instead');
+  });
+});
+
+describe('F8 the proposal is packed down before they leave the spot', () => {
+  test('pack down comes right after the ask, before dinner', () => {
+    const rows = day('Surprise Proposal');
+    expect(at(rows, /^Pack down/)).toBeLessThan(at(rows, /dinner|celebrat|drive|head to/i));
+  });
+});
+
+describe('F4 and F5 a finished step, or a plan made in time, keeps its words', () => {
+  const NEAR = new Date('2027-06-09T12:00:00');
+  const planned = () => withSteps(mk('Wedding'));
+  const ticked = () => { const e = planned(); return { ...e, timeline: e.timeline.map((t) => ({ ...t, done: true })) }; };
+  test('a ticked step is never reworded', () => {
+    const e = ticked();
+    const fresh = pb.playbookChecklist(e, NEAR);
+    expect(fresh.filter((t) => t.provenance.tooLate).map((t) => t.task)).toEqual([]);
+    const { reconcileChecklist } = require('../lib/checklistReconcile');
+    expect(reconcileChecklist(e.timeline, fresh).rows.map((t) => t.task)).toEqual(e.timeline.map((t) => t.task));
+  });
+  test('a step reworded and then ticked stays as she ticked it', () => {
+    const { reconcileChecklist } = require('../lib/checklistReconcile');
+    const open = planned();
+    const late = reconcileChecklist(open.timeline, pb.playbookChecklist(open, NEAR)).rows;
+    expect(late.some((t) => /no time to mail/.test(t.task))).toBe(true);
+    const e = { ...open, timeline: late.map((t) => ({ ...t, done: true })) };
+    expect(reconcileChecklist(e.timeline, pb.playbookChecklist(e, NEAR)).rows.map((t) => t.task)).toEqual(late.map((t) => t.task));
+  });
+  test('done steps are not listed as still possible or too late', () => {
+    const e = ticked();
+    const labels = checklistPhases(e, e.timeline.map((t, i) => ({ t, i })), NEAR).map((p) => p.label);
+    expect(labels.filter((l) => /Still possible|Too late/.test(l))).toEqual([]);
+  });
+});
+
+describe('F6 and F7 the frozen bird, two days out', () => {
+  test.each(['Thanksgiving Hosting', 'Friendsgiving'])('%s says the cited way', (type) => {
+    const t = pb.playbookChecklist(mk(type, { date: '2027-01-01' }), NOW).map((r) => r.task).join(' | ');
+    expect(t).not.toMatch(/Move the frozen turkey|A frozen bird now/);
+    expect(t).toMatch(/30 minutes a pound/);
+    expect(t).toMatch(/cook it immediately/);
+  });
+});
+
+describe('F9 one passed-date rule for every draft that asks someone to come', () => {
+  const past = mk('Birthday', { date: '2026-06-12', venue: 'Hall' });
+  const who = { name: 'Sam' };
+  const DRAFTS = {
+    draftInvite: () => drafts.draftInvite(past, who), draftGuestBrief: () => drafts.draftGuestBrief(past, who), draftRsvpChase: () => drafts.draftRsvpChase(past, who),
+    draftDayBeforeDetails: () => drafts.draftDayBeforeDetails(past, who), draftHelperBrief: () => drafts.draftHelperBrief(past, who),
+    draftHelperMessage: () => drafts.draftHelperMessage(past, who, { name: 'Rose' }), draftVendorReconfirm: () => drafts.draftVendorReconfirm(past, { name: 'Jo' }, who),
+    draftRideLine: () => drafts.draftRideLine(past, { name: 'Jo' }), draftLodgingNote: () => drafts.draftLodgingNote(past, who),
+    draftRidesNote: () => drafts.draftRidesNote(past, who), draftGettingHereNote: () => drafts.draftGettingHereNote(past, who), draftTripDetails: () => drafts.draftTripDetails(past, who),
+  };
+  test.each(Object.keys(DRAFTS))('%s', (fn) => {
+    const { body } = DRAFTS[fn]();
+    expect(body).toMatch(/has passed/);
+    expect(body).not.toMatch(/invited|want you there|see you soon|help out|helping out|all set/i);
   });
 });
