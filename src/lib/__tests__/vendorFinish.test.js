@@ -178,3 +178,11 @@ describe('F5: only "Mark it sent" (or an email the server took) clears a change'
   test('the note: marked by hand', () => expect(SHELL).toMatch(/sheet\.moment === 'changed' && channel === 'other' \? toldPatch\(\) : null/));
   test('the details: marked by hand', () => expect(SHELL).toMatch(/logVendorContact\(v\.id, 'host-logged', true, toldPatch\(\)\)\}>Mark it sent/));
 });
+
+describe('F12: an order or a ride says what changed too', () => {
+  test.each(['Grocery', 'Event insurance', 'Caterer or prepared dinner (market or restaurant)'])('%s', (category) => {
+    const e = ev({ vendors: [told({ category })] });
+    const next = apply(e, { date: ymd(47) });
+    expect(vendorDraft(next, next.vendors[0], null, 'changed').body).toMatch(/Date: it was .+, now /);
+  });
+});

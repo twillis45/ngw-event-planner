@@ -106,7 +106,7 @@ for (const look of ['?elegant=1', '?elegant=1&neu=1']) {
     await page.goto(look); await settled(page);
     if (await page.locator('[data-neu-calm]').count()) { await page.keyboard.press('Escape'); await page.waitForTimeout(400); }
     await goToStage(page, 'Your plan'); await settled(page);
-    await page.locator('[data-your-plan] [data-yp-part="datetime"], [data-your-plan] [data-yp-section="date"]').first().click();
+    await page.locator('[data-your-plan] [data-yp-part="datetime"]:visible, [data-your-plan] [data-yp-section="date"]:visible').first().click();
     await expect(page.locator('[data-parts-kit="date"]').first()).toBeVisible();
     if (look.includes('neu')) {
       await page.locator('[data-dt-row="ends"]').click();

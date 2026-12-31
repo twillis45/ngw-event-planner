@@ -160,7 +160,7 @@ export function momentsFor(event, vendor, profile) {
 export function vendorMessage({ kind: given, moment, event, vendor, profile, questions, was } = {}) {
   const v = vendor || {};
   const kind = given || vendorKind(v).key;
-  if (NO_HIRING.has(kind)) return null;
+  if (NO_HIRING.has(kind) && moment !== 'changed') return null;
   const at = momentFor(event, v);
   const m = moment || at;
   const w = wordsFor(kind);
@@ -267,6 +267,8 @@ export function vendorMessage({ kind: given, moment, event, vendor, profile, que
 // The shell's one door. A kind that gets no hiring messages (rides, an order, a shop, paper) keeps its own note.
 const OWN = { time: draftVendorReconfirm, weekBefore: draftVendorReconfirm };
 export function vendorDraft(event, vendor, profile, moment) {
-  if (!NO_HIRING.has(vendorKind(vendor || {}).key)) return vendorMessage({ event, vendor, profile, moment, was: vendorChange(event, vendor) });
+  const was = vendorChange(event, vendor);
+  // A change is said to every kind, orders and rides too.
+  if (!NO_HIRING.has(vendorKind(vendor || {}).key) || (moment === 'changed' && was)) return vendorMessage({ event, vendor, profile, moment, was });
   return moment === 'balance' ? null : (OWN[moment] || draftVendorOutreach)(event, vendor, profile);   // no balance note for these
 }
