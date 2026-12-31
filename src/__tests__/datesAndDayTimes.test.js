@@ -253,6 +253,8 @@ describe('F9 one passed-date rule for every draft that asks someone to come', ()
     draftRidesNote: () => drafts.draftRidesNote(past, who), draftGettingHereNote: () => drafts.draftGettingHereNote(past, who), draftTripDetails: () => drafts.draftTripDetails(past, who),
     draftVendorOutreach: () => drafts.draftVendorOutreach(past, { name: 'Jo', category: 'Catering' }, who), draftVenueInquiry: () => drafts.draftVenueInquiry(past, who),
     draftGuestUpdate: () => drafts.draftGuestUpdate(past, { type: 'general' }, who),
+    draftVendorBriefAsk: () => drafts.draftVendorBriefAsk(past, { name: 'Jo' }, who), draftDietaryNote: () => drafts.draftDietaryNote(past, who),
+    draftParkingInstructions: () => drafts.draftParkingInstructions(past),
   };
   test.each(Object.keys(DRAFTS))('%s', (fn) => {
     const { body } = DRAFTS[fn]();

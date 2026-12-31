@@ -103,7 +103,7 @@ for (const look of ['', '&neu=1']) {
     await toPlan(page);
     await openSectionByName(page, 'Venue');
     // The page asks what kind of place the church is first; her places show once that is answered.
-    await page.getByRole('radio', { name: /^A venue/ }).first().click();
+    await (look ? page.locator('[data-vn-key="venue"]') : page.getByRole('radio', { name: /^A venue/ })).first().click();
     await settled(page);
     const field = page.getByLabel('Reception place');
     await expect(field).toHaveValue('Ruby Hall');
