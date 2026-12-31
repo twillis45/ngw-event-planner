@@ -90,7 +90,8 @@ const dayParty = {
     { id: 't_fresh_shop', target: 'none', facts: [], shopClock: true, milestoneId: 'dp_shop_fresh', phase: 'shopping', label: 'Fresh garnish (citrus, mint, berries), punch fruit, ingredients for bites', when: 'T-1d' },
     { id: 't_batch', target: 'none', facts: [], milestoneId: 'dp_batch', phase: 'food', label: 'Batch the punch (dilute ~10% water), prep cold bites, chill all drinks overnight, build the playlist as a backup', when: 'T-1d evening' },
     { id: 't_setup', target: 'day', facts: [], milestoneId: 'dp_setup', phase: 'setup', label: 'Bar + drink station, DJ power + speakers, shade/canopy, seating pods, decor + photo wall, ice in coolers and tubs', when: 'T0 -2:00' },
-    { id: 't_reset', protects: 'cutoff', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Last call ~30 min before end; cut the music down at the posted hour; pack leftovers, bag trash + recycling, return rentals, take down photo wall', when: 'T0 +5:00' },
+    { id: 't_last_call', protects: 'cutoff', target: 'day', facts: [], milestoneId: 'event', phase: 'event', label: 'Last call ~30 min before end', when: 'T0 +4:30' },
+    { id: 't_reset', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Cut the music down at the posted hour; pack leftovers, bag trash + recycling, return rentals, take down photo wall', when: 'T0 +5:00' },
   ],
 
   purchases: [
