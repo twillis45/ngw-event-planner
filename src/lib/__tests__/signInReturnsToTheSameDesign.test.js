@@ -11,7 +11,7 @@ global.IS_REACT_ACT_ENVIRONMENT = true;
 const mockOtp = jest.fn(async () => ({ error: null }));
 const mockOauth = jest.fn(async () => ({ error: null }));
 jest.mock('@supabase/supabase-js', () => ({
-  createClient: () => ({ auth: { signInWithOtp: (...a) => mockOtp(...a), signInWithOAuth: (...a) => mockOauth(...a) } }),
+  createClient: () => ({ auth: { getSession: async () => ({ data: {} }), refreshSession: async () => ({ data: {} }), signInWithOtp: (...a) => mockOtp(...a), signInWithOAuth: (...a) => mockOauth(...a) } }),
 }));
 jest.mock('../../components/SignInCheck', () => ({ __esModule: true, signInCheckOn: () => false, default: () => null }));
 
