@@ -13,6 +13,7 @@
 // Dates are local YYYY-MM-DD strings and all arithmetic runs on local midnights
 // (the dates.js convention), so a calendar never shifts a day across a time
 // zone. PURE except for the optional `now`.
+import { vendorAsPaid, vendorPaid } from './vendorMoney';
 import { eventClock } from './eventWhen';
 import { localISO, getToday } from './dates';
 import { taskLeadDays, taskIsOverdue } from './taskLead';
@@ -191,8 +192,9 @@ function hostWork(ev, start, today) {
     out.push({ id: 'replies', date: localISO(deadline), kind: 'replies', label: 'Replies due',
       detail: `${waiting.length} of ${guests.length} still out`, done: waiting.length === 0, overdue: false });
   }
-  for (const v of Array.isArray(ev.vendors) ? ev.vendors : []) {
-    if (!v) continue;
+  for (const saved of Array.isArray(ev.vendors) ? ev.vendors : []) {
+    if (!saved) continue;
+    const v = vendorAsPaid(saved, ev);
     const who = vendorDisplayName(v) || v.name || 'A vendor';
     const dep = DAY(v.depositDueDate);
     if (dep && !v.depositPaid && Number(v.depositAmt) > 0) {
@@ -200,7 +202,7 @@ function hostWork(ev, start, today) {
         detail: money(v.depositAmt), done: false, overdue: localISO(dep) < today });
     }
     const bal = DAY(v.payDueDate);
-    const owed = (Number(v.cost) || 0) - (Number(v.depositAmt) || 0);
+    const owed = (Number(v.cost) || 0) - Math.max(Number(saved.depositAmt) || 0, vendorPaid(saved, ev));
     if (bal && !v.balancePaid && owed > 0) {
       out.push({ id: 'balance-' + (v.id || who), date: localISO(bal), kind: 'money', label: 'Balance due · ' + who,
         detail: money(owed), done: false, overdue: localISO(bal) < today });

@@ -11,6 +11,7 @@
 // compression-aware overdue-task predicate — is injectable via
 // opts.isTaskOverdue(task); the built-in default understands the playbook
 // checklist's "T-N d" week labels and otherwise never invents an overdue.
+import { vendorAsPaid } from './vendorMoney';
 import { effectiveRos } from './playbooks';
 import { isVendorBooked } from './workstreams';
 import { effectiveDone } from './taskEngine';
@@ -112,7 +113,7 @@ export function computeDayAlerts(event, opts = {}) {
   if (pending.length)
     push({ id: 'approvals', tier: 'warning', headline: `${pending.length} approval${pending.length > 1 ? 's' : ''} waiting on a reply`, move: `Nudge them so the day-of plan can lock.`, navTo: 'Communication' });
 
-  (event.vendors || []).filter(v => isToday(v.payDueDate) && !v.balancePaid && v.name).forEach(v =>
+  (event.vendors || []).map(v => vendorAsPaid(v, event)).filter(v => isToday(v.payDueDate) && !v.balancePaid && v.name).forEach(v =>
     push({ id: `pay-${v.id}`, tier: 'warning', headline: `Payment due today: ${v.name}`, move: `Send the balance so they're squared away.`, navTo: 'Vendors' })
   );
 

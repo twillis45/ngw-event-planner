@@ -11,6 +11,7 @@
 // sections with nothing open say so calmly (stop worrying about it); every
 // row's route obeys the deep-link doctrine (first-undone anchors); the guest
 // final-details message is LINKED, never embedded (host plan ≠ guest copy).
+import { vendorAsPaid } from './vendorMoney';
 import { notRepliedYet } from './rsvp';
 import { playbookFoodPlan, playbookCapacity, effectiveRos, guestCountResolved } from './playbooks';
 import { linesLeftToBuy } from './itemCounts';
@@ -99,7 +100,7 @@ export function buildDayBeforePlan(event, now = new Date(), forecast = null) {
   // the same population as vendorCounts, which the board and the hiring sheet
   // read. A friend helping out has no booking to confirm (Wanda audit P0-9),
   // and counting them here made The Day say "of 9" beside the board's "of 7".
-  const vendors = hiredVendors(ev).filter(Boolean);
+  const vendors = hiredVendors(ev).filter(Boolean).map(v => vendorAsPaid(v, ev));
   // SSOT #1: this row's own copy is "N to lock in" / "Everyone you hired is locked
   // in", so its status bar is isVendorConfirmed (fully locked in), NOT isVendorBooked
   // — a Deposit-Paid vendor with its deposit paid, COI clear and arrival time set

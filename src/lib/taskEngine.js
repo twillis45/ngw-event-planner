@@ -1,4 +1,4 @@
-import { vendorIsCommitted, vendorOutstanding } from './vendorMoney';
+import { vendorIsCommitted, vendorOutstanding, vendorAsPaid } from './vendorMoney';
 import { isVendorBooked, hiredVendors } from './workstreams';
 import { venueFor } from './venueFor';
 import { budgetIsSet } from './budgetFor';
@@ -148,7 +148,7 @@ export const STEP_FACTS = Object.freeze({
   // A recorded deposit, all of them paid (never vacuous).
   'deposits-paid': (e) => {
     const withDep = _committed(e).filter((v) => Number(v.depositAmt) > 0);
-    return withDep.length > 0 && withDep.every((v) => v.depositPaid === true);
+    return withDep.length > 0 && withDep.every((v) => vendorAsPaid(v, e).depositPaid === true);
   },
   // Nothing owed, and some money was actually on the books.
   'nothing-owed': (e) => {

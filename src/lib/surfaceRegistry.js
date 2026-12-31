@@ -56,6 +56,7 @@
 // none of them are new intelligence. The failure was never the engines. It was that nothing
 // composed them.
 
+import { vendorAsPaid } from './vendorMoney';
 import { computeDayAlerts } from './dayAlerts';
 import { deriveVendorPromiseConflicts } from './vendorAccountability/conflicts';
 import { inferPromisesFromVendor } from './vendorAccountability/derive';
@@ -1004,7 +1005,8 @@ export const SURFACES = [
       let dte = null;
       try { dte = daysUntil(event && event.date); } catch (_e) { dte = null; }
       const out = [];
-      for (const v of vendors) {
+      for (const saved of vendors) {
+        const v = vendorAsPaid(saved, event);
         if (!v || !v.id) continue;
         if (!(v.payDueDate && !v.balancePaid && (v.cost || 0) > 0)) continue;
         let od = null;
@@ -1079,7 +1081,8 @@ export const SURFACES = [
       // The borrowed deadline: the soonest real bill the pool has to meet.
       const vendors = Array.isArray(event && event.vendors) ? event.vendors : [];
       let soonest = null;
-      for (const v of vendors) {
+      for (const saved of vendors) {
+        const v = vendorAsPaid(saved, event);
         if (!v || !v.payDueDate || v.balancePaid || !(v.cost > 0)) continue;
         let d = null;
         try { d = daysUntil(v.payDueDate); } catch (_e) { continue; }

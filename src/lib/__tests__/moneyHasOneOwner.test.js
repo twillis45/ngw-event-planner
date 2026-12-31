@@ -71,7 +71,12 @@ test('a manual payment cannot compete with a contracted vendor payment record', 
 test('payment reconciliation uses the linked contract, never the category allocation', () => {
   const ev = event({ budget: [{ id: 'b', category: 'Food', budgeted: 3500, actual: 3000 }], vendors: [{ ...caterer, balancePaid: true }] });
   expect(deriveVendorPromiseConflicts(ev).filter(c => c.kind === 'payment_vs_budget')).toEqual([]);
-  const conflicting = { ...ev, budget: [{ ...ev.budget[0], actual: 100 }] };
+  // While "is your $100 part of the caterer's $3,000?" is open, the offer to
+  // overwrite her amount is hidden (owner, 12/31/2026).
+  const asked = { ...ev, budget: [{ ...ev.budget[0], actual: 100 }] };
+  expect(deriveVendorPromiseConflicts(asked).filter(c => c.kind === 'payment_vs_budget')).toEqual([]);
+  // More logged than the price is not asked, so the offer stands.
+  const conflicting = { ...ev, budget: [{ ...ev.budget[0], actual: 3100 }] };
   const fix = deriveVendorPromiseConflicts(conflicting).find(c => c.kind === 'payment_vs_budget');
   expect(fix).toBeTruthy();
   expect(fix.proposedFix.confirm.event.budget[0].actual).toBe(3000);

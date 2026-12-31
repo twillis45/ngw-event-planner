@@ -21,7 +21,7 @@
 // playbookCapacity + guestCountResolved — not a new engine.
 
 import { hostSpending } from './hostSpending';
-import { vendorIsCommitted } from './vendorMoney';
+import { vendorIsCommitted, vendorAsPaid } from './vendorMoney';
 import { playbookFoodPlan, playbookCapacity, guestCountResolved } from './playbooks';
 import { buildCrabPlan, UNIT_LABEL, SIZE_LABEL } from './crabPlan';
 import { guestCountIsConfirmed, guestCountFor } from './guestCountFor';
@@ -266,7 +266,7 @@ export function buildBudgetRecoveryPlan(event, priceFactor) {
     protectedItems.push({
       id: `vendor-protected-${v.id}`,
       label: v.name,
-      why: v.depositPaid || v.balancePaid
+      why: vendorAsPaid(v, ev).depositPaid || v.balancePaid
         ? 'Money is already paid here — this is already committed. Protect this; we never assume paid money comes back.'
         : v.costAgreed === true ? 'You recorded an agreed amount here. Ask before changing anything — this is a commitment, not an unaccepted quote.'
         : 'This booking is already committed (signed or confirmed). Ask before changing anything — it’s a conversation, not a line item.',

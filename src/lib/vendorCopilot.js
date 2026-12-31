@@ -35,6 +35,7 @@
 //   - Review-first: nothing is auto-sent or auto-applied
 //   - No invented numbers, dates, or facts
 
+import { vendorAsPaid } from './vendorMoney';
 import {
   getVendorReadiness,
   getVendorLifecycleStage,
@@ -86,8 +87,8 @@ export function buildVendorCopilotContext(vendor, event) {
       contact: vendor.contact || null,
       phone: vendor.phone || null,
       cost: vendor.cost || 0,
-      depositPaid: !!vendor.depositPaid,
-      balancePaid: !!vendor.balancePaid,
+      depositPaid: !!vendorAsPaid(vendor, event).depositPaid,
+      balancePaid: !!vendorAsPaid(vendor, event).balancePaid,
       contractSigned: vendor.contractSigned === true || vendor.contract_signed === true,
       payDueDate: vendor.payDueDate || null,
       arrivalTime: vendor.arrivalTime || vendor.arrival_time || null,

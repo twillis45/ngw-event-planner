@@ -12,7 +12,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useKitBox } from './GuestsKitV2.jsx';
 import PartPage, { PartRows, ChoiceQuestion, EngineBlock } from '@app/guestsKit/PartPage.jsx';
-import { moneyPartQuestion, moneyPartPatch, MONEY_PART_ANSWERS } from '@app/lib/vendorMoney';
+import { moneyPartQuestion, moneyPartPatch, MONEY_PART_ANSWERS, bookedPriceLabel } from '@app/lib/vendorMoney';
 import { useLayout } from '@app/guestsKit/layout.js';
 import { partPath } from '@app/lib/partPath';
 import { shortPick, engineChoice, goWithLabel } from '@app/lib/partPaths';
@@ -48,7 +48,7 @@ const range = (lo, hi) => (Math.round(lo) === Math.round(hi) ? usd(lo) : usd(lo)
 const cap = (t) => { const x = String(t || ''); return x.charAt(0).toUpperCase() + x.slice(1); };
 // Where a cost row's figure comes from, in her words (budget audit classes F, H):
 // a booked vendor's price is firm; an estimate says "est." after its figure.
-const SOURCE = { vendor: 'Booked price', budget: 'Added by you', estimate: '', price: 'Your price' };
+const SOURCE = { budget: 'Added by you', estimate: '', price: 'Your price' };
 
 // A PART FINISHES, AND HANDS OVER (behind ?neu=1; partDone.js, canvas WM1): what
 // finishing means in words, who is bringing what (Food), and the engine's next
@@ -229,7 +229,7 @@ function MoneyPage({ event, save, spend, costRows, engine, a, common, hero, onBa
     <EngineBlock engine={engine} />
     {disagree && <p className="fine warn" data-money-disagree>Your payment records disagree. <button className="link" onClick={a.vendors}>Review vendor payments</button></p>}
     {(costRows || []).length > 0 && <><h2 className="psh">Expected costs</h2>
-      <PartRows data="costs" rows={costRows.map((r, i) => ({ key: 'cost-' + i, label: cap(r.label), sub: r.fromList ? 'From your shopping list' : SOURCE[r.source] || '', val: formatMoney(r.est, { estimate: r.source === 'estimate' && !['crabs', 'lodging'].includes(r.kind) }) + (r.source === 'estimate' && !['crabs', 'lodging'].includes(r.kind) ? ' est.' : ''), go: r.go || a.budget }))} /></>}
+      <PartRows data="costs" rows={costRows.map((r, i) => ({ key: 'cost-' + i, label: cap(r.label), sub: r.fromList ? 'From your shopping list' : r.source === 'vendor' ? bookedPriceLabel(r) : SOURCE[r.source] || '', val: formatMoney(r.est, { estimate: r.source === 'estimate' && !['crabs', 'lodging'].includes(r.kind) }) + (r.source === 'estimate' && !['crabs', 'lodging'].includes(r.kind) ? ' est.' : ''), go: r.go || a.budget }))} /></>}
     {sponsors && <PartRows data="sponsors" rows={[{ key: 'sponsors', label: 'Sponsors', go: a.sponsors }]} />}
   </>);
   return (

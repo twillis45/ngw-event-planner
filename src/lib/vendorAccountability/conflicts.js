@@ -268,7 +268,7 @@ export function deriveVendorPromiseConflicts(event, promises = []) {
   // ── 8. Payment vs Budget conflict ───────────────────────────────────
   // A budget allocation is not a debt. Compare recorded payments through the
   // same category owner as the money sheet, including explicit budget links.
-  moneyCategories(event).filter(c => c.source === 'vendor' && c.discrepancy).forEach(c => {
+  moneyCategories(event).filter(c => c.source === 'vendor' && c.discrepancy && !(c.ask && !c.ask.answer)).forEach(c => {
     const categoryVendors = vendors.filter(v => c.vendorIds.includes(v.id));
     if (!categoryVendors.every(v => v.balancePaid)) return;
     const matchingRows = (event.budget || []).filter(b => c.budgetRowIds.includes(b.id));

@@ -8,6 +8,7 @@
 //
 // ESM-only (per the prod-bundle lesson — no CJS module.exports in src/).
 
+import { vendorAsPaid } from '../vendorMoney';
 import { rsvpState, rsvpIsSettled, notRepliedYet } from '../rsvp';
 import { guestCountFor, guestCountIsConfirmed } from '../guestCountFor';
 import { plusOneCount } from '../plusOneCount';
@@ -4548,7 +4549,7 @@ export function playbookDecisionBoard(event, asOf, profile) {
     // the host (else the add button). A decision with NO real destination gets
     // NO route — the board renders it as a calm prompt, never a dead chevron.
     const _firstUndoneVendorRoute = () => {
-      const vs = (event.vendors || []).filter((v) => v && String(v.name || '').trim());
+      const vs = (event.vendors || []).filter((v) => v && String(v.name || '').trim()).map((v) => vendorAsPaid(v, event));
       // POP-1C: isVendorBooked is the canonical "is this vendor booked?" predicate
       // (workstreams.js) — this inline regex used to miss 'Deposit Paid' and
       // 'Contracted', wrongly routing the host back to a vendor that's actually

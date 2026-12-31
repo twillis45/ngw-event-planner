@@ -16,6 +16,7 @@
 // Nothing here reads a title, a label or a CTA. Guard:
 // src/lib/__tests__/everyStepDeclaresItsTarget.test.js.
 
+import { vendorAsPaid } from './vendorMoney';
 import { stepTargetKey, targetFor } from './stepTarget';
 
 const DOMAIN_EDITORS = { date: 'date', guests: 'guests', budget: 'budget', food: 'food', starttime: 'date', datetime: 'date', start: 'guests' };
@@ -59,6 +60,6 @@ export function editorKindFor(a, event) {
 export function isBalanceDueAction(a, event) {
   const r = a && a.route;
   if (!r || r.vendorSection !== 'payment' || !r.vendorId) return false;
-  const v = ((event && event.vendors) || []).find((x) => x && x.id === r.vendorId);
+  const v = vendorAsPaid(((event && event.vendors) || []).find((x) => x && x.id === r.vendorId), event);
   return !!(v && v.payDueDate && !v.balancePaid && (Number(v.cost) || 0) > 0);
 }

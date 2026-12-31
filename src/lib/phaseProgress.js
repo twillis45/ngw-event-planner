@@ -33,7 +33,7 @@ import { linesLeftToBuy } from './itemCounts';
 import { buildCrabPlan } from './crabPlan';
 import { isVendorSettled } from './workstreams';
 import { chosenCatererUnbooked } from './vendorPlan';
-import { vendorIsCommitted, vendorBalance } from './vendorMoney';
+import { vendorIsCommitted, vendorBalance, vendorAsPaid } from './vendorMoney';
 import { hostSpending } from './hostSpending';
 import { expectedHeadroom } from './budgetCopy';
 import { daysUntil, spanEnd, getToday, localISO } from './dates';
@@ -410,7 +410,7 @@ function preProgress(ev, phase, daysOut, now = new Date(), prices = null) {
     { records: ['dest_lodging'], ask: (lodgingAsk(ev) || 'Sort where everyone stays') + '.', why: 'Rooms not held yet' });
 
   // Vendors — only when the host uses vendors; first-undone routing.
-  const vendors = (Array.isArray(ev.vendors) ? ev.vendors : []).filter(v => v && String(v.name || '').trim());
+  const vendors = (Array.isArray(ev.vendors) ? ev.vendors : []).filter(v => v && String(v.name || '').trim()).map(v => vendorAsPaid(v, ev));
   // A caterer the host chose to hire and has not booked is open here too, with
   // or without vendor rows — the same row the hero asks about (design batch 4).
   let caterer = null;
@@ -724,7 +724,7 @@ function postProgress(ev) {
   // would have made this fix lose a row the old code caught. This predicate is
   // therefore a strict superset of the old one.
   const owesMoney = (v) =>
-    vendorBalance(v) > 0 &&
+    vendorBalance(v, ev) > 0 &&
     (vendorIsCommitted(v) || v.depositPaid === true || v.contractSigned === true);
   const unpaid = vendors.find(owesMoney);
   if (vendors.some(v => num(v.cost) > 0)) {

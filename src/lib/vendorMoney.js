@@ -60,18 +60,51 @@ export function vendorIsCommitted(vendor) {
   return isVendorBooked(vendor) || !!(vendor && vendor.costAgreed === true);
 }
 
-/** What the host has actually paid this vendor so far. */
-export function vendorPaid(vendor) {
+/** What the vendor's own record says was paid. */
+function savedPaid(vendor) {
   if (!vendor) return 0;
   if (vendor.balancePaid) return num(vendor.cost);
   // An unpaid deposit is not a partial payment — nothing has left the account.
   return vendor.depositPaid ? num(vendor.depositAmt) : 0;
 }
 
+/**
+ * Money she logged that she has said is part of this vendor's price
+ * (owner, 12/31/2026). Read from the budget rows on every call, never copied
+ * onto the vendor, so Undo or a changed answer takes it straight back.
+ */
+function loggedTowardPrice(vendor, event) {
+  if (!vendor || vendor.loggedPart !== 'part' || !event) return 0;
+  const c = moneyCategories(event).find(x => x.ask && x.ask.vendorId === vendor.id);
+  return c && c.ask.answer === 'part' ? Math.min(c.ask.logged, num(vendor.cost)) : 0;
+}
+
+/**
+ * What the host has paid this vendor so far. Pass the event wherever she reads
+ * it, so money she logged toward the price counts.
+ */
+export function vendorPaid(vendor, event) {
+  return Math.max(savedPaid(vendor), loggedTowardPrice(vendor, event));
+}
+
 /** What the host still owes this vendor. Never negative. */
-export function vendorBalance(vendor) {
+export function vendorBalance(vendor, event) {
   if (!vendor) return 0;
-  return Math.max(0, num(vendor.cost) - vendorPaid(vendor));
+  return Math.max(0, num(vendor.cost) - vendorPaid(vendor, event));
+}
+
+/**
+ * The vendor as the money now stands, for READING only, never for saving: the
+ * record itself unless logged money counts toward it. A short deposit keeps
+ * what is left of it.
+ */
+export function vendorAsPaid(vendor, event) {
+  if (!vendor || vendor.asPaid || vendor.balancePaid || !loggedTowardPrice(vendor, event)) return vendor;
+  const paid = vendorPaid(vendor, event);
+  const deposit = num(vendor.depositAmt);
+  if (paid >= num(vendor.cost)) return { ...vendor, asPaid: true, depositPaid: true, balancePaid: true };
+  if (paid >= deposit) return { ...vendor, asPaid: true, depositPaid: true, depositAmt: paid };
+  return { ...vendor, asPaid: true, depositPaid: false, depositAmt: roundCurrency(deposit - paid) };
 }
 
 /**
@@ -82,7 +115,7 @@ export function vendorOutstanding(event) {
   const vendors = (event && Array.isArray(event.vendors)) ? event.vendors : [];
   return vendors
     .filter(v => v && vendorIsCommitted(v))
-    .reduce((sum, v) => sum + vendorBalance(v), 0);
+    .reduce((sum, v) => sum + vendorBalance(v, event), 0);
 }
 
 /** Total committed vendor cost (paid + still owed). */
@@ -130,6 +163,12 @@ export function moneyPartQuestion(ask) {
   return `Is your ${formatCurrency(ask.logged)} part of the ${whose} ${formatCurrency(ask.price)}?`;
 }
 
+/** A vendor-priced part's label: after "No", her money is named beside the price. */
+export function bookedPriceLabel(c) {
+  const ask = c && c.ask;
+  return ask && ask.answer === 'extra' ? `Booked price + your ${formatCurrency(ask.logged)}` : 'Booked price';
+}
+
 /** The answer, as an event edit for patchEvent. No amount changes. */
 export function moneyPartPatch(event, vendorId, answer) {
   return { vendors: (event.vendors || []).map(v => (v && v.id === vendorId ? { ...v, loggedPart: answer } : v)) };
@@ -145,7 +184,7 @@ export function moneyCategories(event, estimates = []) {
     return groups.get(key);
   };
   rows.forEach((r, i) => group(r.category || `Budget entry ${i + 1}`).rows.push(r));
-  (Array.isArray(event.vendors) ? event.vendors : []).filter(v => v && (vendorIsCommitted(v) || vendorPaid(v) > 0)).forEach(v => {
+  (Array.isArray(event.vendors) ? event.vendors : []).filter(v => v && (vendorIsCommitted(v) || savedPaid(v) > 0)).forEach(v => {
     group(vendorBudgetCategory(v, rows)).vendors.push(v);
   });
   estimates.forEach(e => {
@@ -158,7 +197,7 @@ export function moneyCategories(event, estimates = []) {
     const allocated = g.rows.reduce((s, r) => s + num(r.budgeted), 0);
     const actual = g.rows.reduce((s, r) => s + num(r.actual), 0);
     const contract = g.vendors.filter(vendorIsCommitted).reduce((s, v) => s + num(v.cost), 0);
-    const paid = g.vendors.reduce((s, v) => s + vendorPaid(v), 0);
+    const paid = g.vendors.reduce((s, v) => s + savedPaid(v), 0);
     const bought = g.estimates.reduce((s, e) => s + num(e.spent), 0);
     const estimate = g.estimates.reduce((s, e) => s + num(e.expected), 0);
     // A booked vendor with NO price does not make the plan's estimate a vendor

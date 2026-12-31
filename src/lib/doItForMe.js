@@ -5,6 +5,7 @@
 // only ever uses what the host already told us (name, type, date, time, place,
 // honoree, head count). An AI key can polish later; the honest baseline is here.
 
+import { vendorAsPaid, vendorBalance } from './vendorMoney';
 import { eventClock, eventTimeLine } from './eventWhen';
 import { personNeeds } from './dietRows';
 import { isVendorBooked } from './workstreams';
@@ -485,7 +486,8 @@ export function draftVendorOutreach(event, vendor, profile) {
     if (arrival) lines.push(`• Your arrival: ${arrival}`);
     const open = [];
     if (['required', 'requested'].includes(vendor.coiStatus) && vendor.coiWaived !== true) open.push('the certificate of insurance');
-    if (Number(vendor.depositAmt) > 0 && !vendor.depositPaid) open.push('the deposit');
+    const money = vendorAsPaid(vendor, event);
+    if (Number(money.depositAmt) > 0 && !money.depositPaid) open.push('the deposit');
     if (open.length) lines.push('', `Still to sort out: ${open.join(' and ')}.`);
     if (/cater|food|bar|beverage|bak|cake|chef/i.test(cat)) lines.push(`I’ll send the final guest count closer to the date.`);
     lines.push('', 'Does all of that match what you have? Thanks so much!');
@@ -1116,7 +1118,7 @@ export function draftVendorPaymentReminder(event, vendor, profile = null) {
   // one place; three copies of the same two lines is how one of them ends up
   // forgotten.
   const signTail = (() => { const h = hostName(profile); return h ? ['', `— ${h}`] : []; })();
-  const v = vendor || {};
+  const v = vendorAsPaid(vendor, event) || {};
   const name = String(v.name || '').trim();
   const evName = String((event && event.name) || '').trim() || 'our event';
   // POP-1C: isVendorBooked is the canonical vendor-status reader (workstreams.js) —
@@ -1135,7 +1137,7 @@ export function draftVendorPaymentReminder(event, vendor, profile = null) {
     return { subject: `Payment details — ${evName}`, body: [greeting, '', `Our notes show a deposit of ${money(dep)}${dueStr ? ` due by ${dueStr}` : ''}.`, '', closer, '', 'Thanks.', ...signTail].join('\n') };
   }
   if (booked && cost > 0 && v.depositPaid === true && v.balancePaid !== true) {
-    const bal = Math.max(0, cost - dep);
+    const bal = vendorBalance(vendor, event);
     if (bal > 0) {
       return { subject: `Payment details — ${evName}`, body: [greeting, '', `Our notes show a remaining balance of ${money(bal)}${dueStr ? ` due by ${dueStr}` : ''}.`, '', closer, '', 'Thanks.', ...signTail].join('\n') };
     }

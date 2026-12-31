@@ -27,6 +27,7 @@
 //   - NO day-of contact field, NO check-in field, NO post-event closeout fields,
 //     NO vendor→document FK. We represent these as 'not_tracked' honestly.
 
+import { vendorAsPaid } from './vendorMoney';
 import { getVendorRequiredQuestions } from './vendorQuestions';
 import { daysUntil } from './dates';
 // SSOT: the ONE vendor-status vocabulary lives in workstreams.js.
@@ -279,6 +280,7 @@ export const VENDOR_LIFECYCLE_STAGES = [
 
 export function getVendorLifecycleStage(vendor, event) {
   if (!vendor) return 'Inquiry / Needed';
+  vendor = vendorAsPaid(vendor, event);
   const status = vendor.status || '';
   const eventDays = event && event.date ? daysFrom(event.date) : null;
   const eventPast = eventDays !== null && eventDays < 0;
@@ -337,6 +339,7 @@ export function getVendorLifecycleStage(vendor, event) {
 // Financial, Documents, Day-of, Closeout.
 export function getVendorChallengeSummary(vendor, event) {
   if (!vendor) return {};
+  vendor = vendorAsPaid(vendor, event);
   const status = vendor.status || '';
   const isCommitted = isVendorBooked(vendor);   // was a private 4-value list — omitted 'Paid'
   const isConfirmed = isVendorConfirmed(vendor); // was Confirmed|Booked — omitted 'Paid'
@@ -525,6 +528,7 @@ const AXIS_WORDS = {
 
 export function getVendorReadiness(vendor, event, axes = null) {
   if (!vendor) return { level: 'not_started', label: 'Not started', summary: '', counts: {} };
+  vendor = vendorAsPaid(vendor, event);
   const status = vendor.status || '';
   const eventDays = event && event.date ? daysFrom(event.date) : null;
   const eventPast = eventDays !== null && eventDays < 0;
@@ -673,6 +677,7 @@ export function getHostHighestRiskVendor(vendors = [], event) {
 //   11. Neutral fallback: Review vendor readiness
 export function getVendorNextAction(vendor, event) {
   if (!vendor) return null;
+  vendor = vendorAsPaid(vendor, event);
   const status = vendor.status || '';
   const isConfirmed = isVendorConfirmed(vendor); // was Confirmed|Booked — omitted 'Paid'
   const isCommitted = isVendorBooked(vendor);    // same set, one source
@@ -1036,6 +1041,7 @@ export function getActionableNextStep(nextAction, vendor) {
 //   status: 'done' | 'pending' | 'missing' | 'not_tracked'
 export function getVendorPlanningState(vendor, event) {
   if (!vendor) return [];
+  vendor = vendorAsPaid(vendor, event);
   const status = vendor.status || '';
   const isConfirmed = isVendorConfirmed(vendor); // was Confirmed|Booked — omitted 'Paid'
   const isCommitted = isVendorBooked(vendor);    // same set, one source
@@ -1207,6 +1213,7 @@ export function getVendorDayOfState(vendor, event) {
 // ─────────────────────────────────────────────────────────────────────────────
 export function getVendorCloseoutState(vendor, event) {
   if (!vendor) return [];
+  vendor = vendorAsPaid(vendor, event);
   const balancePaid = vendor.balancePaid === true;
   const eventDays = event && event.date ? daysFrom(event.date) : null;
   const eventPast = eventDays !== null && eventDays < 0;

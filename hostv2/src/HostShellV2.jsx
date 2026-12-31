@@ -221,7 +221,7 @@ import { whatMoved, whatMovedLine, movesHeadcount } from '@app/lib/whatMoved';
 import { shoppingLineCost, shoppingLineIsFirm, receiptLines, receiptSave, receiptDelete, receiptFor, foodReceiptsOf, groupMoney, paidFromReceipt, paidFromTyped } from '@app/lib/shoppingSpent';
 import { formatCurrency, formatMoney, roundCurrency } from '@app/lib/currency';
 import { publicAppUrl } from '@app/lib/publicAppUrl';
-import { budgetPaymentPatch, parseVendorCost, paymentAboveWholePlan, moneyPartQuestion, moneyPartPatch, MONEY_PART_ANSWERS } from '@app/lib/vendorMoney';
+import { budgetPaymentPatch, parseVendorCost, paymentAboveWholePlan, moneyPartQuestion, moneyPartPatch, MONEY_PART_ANSWERS, bookedPriceLabel, vendorAsPaid } from '@app/lib/vendorMoney';
 import { budgetFor, budgetTotal } from '@app/lib/budgetFor';
 import { guestCountFor } from '@app/lib/guestCountFor';
 import { bringRowFor } from '@app/lib/bringRows';
@@ -26577,7 +26577,7 @@ export default function HostShellV2() {
                       CONFIRMED === total (below), so the colour was already honest —
                       it was the label that overreached. */}
                   <Eyebrow>Booked so far</Eyebrow>
-                  <BigValue style={{ fontVariantNumeric: 'tabular-nums', ...((rc.total > 0 && (rc.confirmed || 0) >= rc.total && !(event.vendors || []).some(vendorDepositOwed)) ? { color: 'var(--ok)' } : null) }}>
+                  <BigValue style={{ fontVariantNumeric: 'tabular-nums', ...((rc.total > 0 && (rc.confirmed || 0) >= rc.total && !(event.vendors || []).some(v => vendorDepositOwed(vendorAsPaid(v, event)))) ? { color: 'var(--ok)' } : null) }}>
                     {rc.ready} of {rc.total}
                   </BigValue>
                   <GuideLine>
@@ -26594,7 +26594,7 @@ export default function HostShellV2() {
                       // A DEPOSIT OWED IS NOT "ALL SET" (hero-clears sweep, 11/20/2026).
                       // The Vendors part stays open while one is owed (isVendorSettled);
                       // this line used to say "paperwork all set" over it.
-                      const owed = (event.vendors || []).filter(v => isVendorConfirmed(v) && vendorDepositOwed(v)).length;
+                      const owed = (event.vendors || []).filter(v => isVendorConfirmed(v) && vendorDepositOwed(vendorAsPaid(v, event))).length;
                       return toConfirm > 0
                         ? `All booked — ${toConfirm} still to confirm before the day.`
                         : owed > 0
@@ -26908,7 +26908,7 @@ export default function HostShellV2() {
                           {Number(v.cost) > 0 && (
                             <div className="vc-amt">
                               <span className="amt">${Number(v.cost).toLocaleString()}</span>
-                              {v.balancePaid ? <span className="vc-paid">paid</span> : null}
+                              {vendorAsPaid(v, event).balancePaid ? <span className="vc-paid">paid</span> : null}
                             </div>
                           )}
                             </div>
@@ -27321,18 +27321,18 @@ export default function HostShellV2() {
                               {/* THE DEPTH LOOK, PHASE 3 (owner 12/9/2026): behind ?neu=1, money
                                   that moves is a HOLD, as on the step (P1). Un-marking "Paid in
                                   full" stays one tap: it takes nothing back from anyone. */}
-                              {vendorDepositOwed(v) ? (neuMode
+                              {vendorDepositOwed(vendorAsPaid(v, event)) ? (neuMode
                                 ? <HoldToConfirm label="Mark deposit paid" hint="Hold to mark the deposit paid · let go to cancel" onConfirm={() => markDepositPaid(v)} />
                                 : (
                                 <button data-vaction="money" className="chip" aria-pressed={false} onClick={() => markDepositPaid(v)}>
                                   Mark deposit paid
                                 </button>
                               )) : null}
-                              {(neuMode && !v.balancePaid)
+                              {(neuMode && !vendorAsPaid(v, event).balancePaid)
                                 ? <HoldToConfirm label="Mark paid in full" hint="Hold to mark it paid in full · let go to cancel" onConfirm={() => toggleVendorPaid(v)} />
                                 : (
-                              <button data-vaction="money" className="chip" aria-pressed={!!v.balancePaid} onClick={() => toggleVendorPaid(v)}>
-                                {v.balancePaid ? 'Paid in full' : 'Mark paid in full'}
+                              <button data-vaction="money" className="chip" aria-pressed={!!vendorAsPaid(v, event).balancePaid} onClick={() => { if (v.balancePaid || !vendorAsPaid(v, event).balancePaid) toggleVendorPaid(v); }}>
+                                {vendorAsPaid(v, event).balancePaid ? 'Paid in full' : 'Mark paid in full'}
                               </button>
                                 )}
                               {/* WHEN THE MONEY IS DUE (2026-07-14). `payDueDate` is a real field in
@@ -27346,7 +27346,7 @@ export default function HostShellV2() {
                                   raised nothing at all before the event.
 
                                   Not shown once it's paid: a due date on a settled balance is noise. */}
-                              {!v.balancePaid && (<>
+                              {!vendorAsPaid(v, event).balancePaid && (<>
                                 <label className="of vd-label" htmlFor={'v-paydue-' + v.id}>Balance due</label>
                                 <input id={'v-paydue-' + v.id} className="field" type="date"
                                   style={{ maxWidth: 150, fontSize: 'var(--t-input)', padding: 'var(--field-compact)' }}
@@ -27357,7 +27357,7 @@ export default function HostShellV2() {
                               </>)}
                           </div>
                             <div className="actions-row" style={{ flexWrap: 'wrap' }}>
-                            {Number(v.cost) > 0 && !v.balancePaid && (
+                            {Number(v.cost) > 0 && !vendorAsPaid(v, event).balancePaid && (
                               <button className="mini" onClick={() => { try { openDraft('Payment reminder', draftVendorPaymentReminder(event, v, profile), null, { vendorId: v.id }); } catch { toast('Couldn’t draft it.'); } }}>Payment note</button>
                             )}
                             {(() => { try {
@@ -28108,7 +28108,7 @@ export default function HostShellV2() {
                               onClick={r.go} aria-label={'Open ' + r.label}>
                               <div className="line" style={{ padding: '0 0 5px' }}>
                                 <span>{r.label} <span className="chev" aria-hidden="true" style={{ position: 'static', color: 'var(--faint)' }}>›</span></span>
-                                <span className="amt">{formatMoney(r.est, { estimate: r.source === 'estimate' && !['crabs', 'lodging'].includes(r.kind) })}{r.source === 'estimate' && !['crabs', 'lodging'].includes(r.kind) ? ' est.' : ''} <span className="of">{r.source === 'vendor' ? 'Booked price' : r.source === 'budget' ? 'Added by you' : ['crabs', 'lodging'].includes(r.kind) ? 'Your price' : r.fromList ? 'From your shopping list' : ''}</span></span>
+                                <span className="amt">{formatMoney(r.est, { estimate: r.source === 'estimate' && !['crabs', 'lodging'].includes(r.kind) })}{r.source === 'estimate' && !['crabs', 'lodging'].includes(r.kind) ? ' est.' : ''} <span className="of">{r.source === 'vendor' ? bookedPriceLabel(r) : r.source === 'budget' ? 'Added by you' : ['crabs', 'lodging'].includes(r.kind) ? 'Your price' : r.fromList ? 'From your shopping list' : ''}</span></span>
                               </div>
                               {/* The 4% floor keeps a small-but-real category findable. It must
                                   not apply to a category costing nothing: while the fill was

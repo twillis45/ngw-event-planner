@@ -29,6 +29,7 @@
 // 3. SILENCE IS AN ANSWER. A vendor with nothing outstanding emits nothing. A
 //    derived list that always has rows in it is a nag, and a host learns to stop
 //    reading a list that is never empty.
+import { vendorAsPaid } from './vendorMoney';
 import { isVendorBooked, hiredVendors } from './workstreams';
 import { getVendorCOIState } from './vendorIntelligence';
 
@@ -55,7 +56,8 @@ const vendorLabel = (v) => (v.name || v.role || 'this vendor');
  */
 export function vendorObligations(event) {
   const out = [];
-  for (const v of engagedVendors(event)) {
+  for (const saved of engagedVendors(event)) {
+    const v = vendorAsPaid(saved, event);
     const who = vendorLabel(v);
     const base = { phase: 'vendor', derived: true, vendorId: v.id || null };
 

@@ -4,7 +4,15 @@
 // it asks once. Until she answers, the total is what it was before.
 import * as pb from '../playbooks/index';
 import { hostSpending } from '../hostSpending';
-import { moneyCategories, moneyPartQuestion, moneyPartPatch, MONEY_PART_ANSWERS } from '../vendorMoney';
+import { moneyCategories, moneyPartQuestion, moneyPartPatch, MONEY_PART_ANSWERS, bookedPriceLabel,
+  vendorPaid, vendorBalance, vendorOutstanding, vendorAsPaid } from '../vendorMoney';
+import { calendarItems } from '../planCalendar';
+import { draftVendorPaymentReminder } from '../doItForMe';
+import { getVendorChallengeSummary, getVendorPlanningState, getVendorNextAction, getVendorCloseoutState } from '../vendorIntelligence';
+import { isVendorSettled } from '../workstreams';
+import { isBalanceDueAction } from '../heroEditor';
+import { raiseAll } from '../surfaceRegistry';
+import { computeDayAlerts } from '../dayAlerts';
 import { duplicateEvent } from '../duplicateEvent';
 import { PLAYBOOK_KEYS, getVendorPlaybook } from '../vendorAccountability/playbooks';
 import { deriveVendorPromiseConflicts } from '../vendorAccountability/conflicts';
@@ -104,6 +112,78 @@ test('every money category is asked about, on every playbook and vendor kind', (
       if (yes.expected !== today.expected || no.expected !== today.expected + 150 || no.spent !== yes.spent) {
         misses.push(`${type} / ${label}: ${today.expected} ${yes.expected} ${no.expected}`);
       }
+    });
+  });
+  expect(misses).toEqual([]);
+});
+
+// ── AFTER "YES" THE LOGGED MONEY IS PAID (owner, 12/31/2026) ────────────────
+const due = (vendorMore, more) => ({ id: 'e', type: 'Birthday', name: 'Jordan', date: '2099-06-12', ...plan({ vendors: [caterer({ payDueDate: '2099-06-01', ...vendorMore })], ...more }) });
+const answered = (event, answer) => ({ ...event, ...moneyPartPatch(event, 'v1', answer) });
+const dated = (e, id) => calendarItems(e, new Date('2099-05-01T12:00:00')).items.filter((i) => i.id === id).map((i) => i.detail);
+const balanceItem = (e) => dated(e, 'balance-v1');
+
+test('yes: the vendor is owed the price less the logged money, everywhere it shows', () => {
+  const yes = answered(due(), 'part');
+  const v = yes.vendors[0];
+  expect([vendorPaid(v, yes), vendorBalance(v, yes), vendorOutstanding(yes), hostSpending(yes).vendorOwed]).toEqual([150, 250, 250, 250]);
+  expect(balanceItem(yes)).toEqual(['$250']);
+  expect(draftVendorPaymentReminder(yes, v).body).toContain('remaining balance of $250');
+  expect(getVendorChallengeSummary({ ...v, payDueDate: '' }, yes).financial.note).toContain('$250');
+  // The saved record holds no paid amount of ours.
+  expect(Object.keys(v).sort()).toEqual([...Object.keys(due().vendors[0]), 'loggedPart'].sort());
+  expect(yes.budget).toEqual(due().budget);
+});
+
+test('unanswered, no, and undone all leave the vendor owed the full price', () => {
+  [due(), answered(due(), 'extra'), { ...answered(due(), 'part'), vendors: due().vendors }].forEach((e) => {
+    expect([vendorOutstanding(e), balanceItem(e)]).toEqual([400, ['$400']]);
+    expect(vendorAsPaid(e.vendors[0], e)).toBe(e.vendors[0]);
+  });
+});
+
+test('logged money equal to the price pays the vendor off', () => {
+  const e = answered(due({ payDueDate: '2020-01-01' }, { budget: [row({ actual: 400 })] }), 'part');
+  const v = e.vendors[0];
+  expect([vendorOutstanding(e), balanceItem(e)]).toEqual([0, []]);
+  expect(isBalanceDueAction({ route: { vendorSection: 'payment', vendorId: 'v1' } }, e)).toBe(false);
+  expect(raiseAll(e).filter((r) => r.askKind === 'vendor-pay')).toEqual([]);
+  expect(computeDayAlerts({ ...e, vendors: [{ ...v, payDueDate: new Date().toISOString().slice(0, 10) }] }).filter((a) => a.id === 'pay-v1')).toEqual([]);
+  expect(getVendorPlanningState(v, e).find((s) => s.key === 'balance').value).toBe('Paid');
+  expect(getVendorCloseoutState(v, e).find((s) => s.key === 'finalPayment').value).toBe('Paid');
+  expect(getVendorNextAction(v, e).ctaCopy).not.toBe('Record payment');
+});
+
+test('logged money covers a deposit, or leaves the rest of it owed', () => {
+  const covered = answered(due({ depositAmt: 100, depositDueDate: '2099-05-20' }), 'part');
+  expect(isVendorSettled(vendorAsPaid(covered.vendors[0], covered))).toBe(isVendorSettled({ ...covered.vendors[0], depositPaid: true }));
+  expect(dated(covered, 'deposit-v1')).toEqual([]);
+  expect(balanceItem(covered)).toEqual(['$250']);
+  const short = answered(due({ depositAmt: 200, depositDueDate: '2099-05-20' }), 'part');
+  expect(dated(short, 'deposit-v1')).toEqual(['$50']);
+  expect([balanceItem(short), vendorOutstanding(short)]).toEqual([['$200'], 250]);
+  expect(draftVendorPaymentReminder(short, short.vendors[0]).body).toContain('deposit of $50');
+});
+
+test('the old "show paid" offer is hidden while the question is open', () => {
+  const offers = (e) => deriveVendorPromiseConflicts(e).filter((c) => c.kind === 'payment_vs_budget');
+  expect(offers(due({ balancePaid: true }))).toEqual([]);
+  expect(offers(due({ balancePaid: true }, { budget: [row({ actual: 401 })] }))).toHaveLength(1);
+});
+
+test('after no, the price label names the logged money too', () => {
+  expect(bookedPriceLabel(only(answered(due(), 'extra')))).toBe('Booked price + your $150');
+  [due(), answered(due(), 'part')].forEach((e) => expect(bookedPriceLabel(only(e))).toBe('Booked price'));
+});
+
+test('paid and owed follow the answer on every playbook and vendor kind', () => {
+  const kinds = PLAYBOOK_KEYS.map((k) => (k === 'other' ? 'Keepsakes' : getVendorPlaybook(k).label || k));
+  const misses = [];
+  pb.ALL_PLAYBOOKS.forEach(({ type }) => {
+    kinds.forEach((category) => {
+      const event = due({ category }, { type, budget: [row({ category })] });
+      const got = ['part', 'extra'].map((a) => vendorOutstanding(answered(event, a)));
+      if (got[0] !== 250 || got[1] !== 400) misses.push(`${type} / ${category}: ${got}`);
     });
   });
   expect(misses).toEqual([]);

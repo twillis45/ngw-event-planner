@@ -15,6 +15,7 @@
 // silent (a reload is not a return). One line max, calm tense ("was added",
 // "moved closer"), never sent/replied/paid claims, never the hero's words.
 
+import { vendorAsPaid } from './vendorMoney';
 import { deriveEventPhaseProgress } from './phaseProgress';
 import { effectiveDone } from './taskEngine';
 import { isVendorConfirmed } from './workstreams';
@@ -48,7 +49,7 @@ export function buildReturnSnapshot(event, now = Date.now()) {
     // The one "left to buy" (lib/itemCounts): a dish a friend brings is not hers.
     if (plan && Array.isArray(plan.list)) foodLeft = linesLeftToBuy(plan, ev).length;
   } catch { /* null */ }
-  const vendors = (Array.isArray(ev.vendors) ? ev.vendors : []).filter(v => v && has(v.name));
+  const vendors = (Array.isArray(ev.vendors) ? ev.vendors : []).filter(v => v && has(v.name)).map(v => vendorAsPaid(v, ev));
   // SSOT #1 ROOT FIX: this count licenses the claim "every vendor is squared away"
   // (line ~127), so the bar is isVendorConfirmed — nothing left to do — NOT
   // isVendorBooked. Live-observed contradiction before this fix: the home screen

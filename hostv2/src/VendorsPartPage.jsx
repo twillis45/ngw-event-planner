@@ -13,6 +13,7 @@ import { useEffect } from 'react';
 import PartPage, { PartRows, EngineBlock } from '@app/guestsKit/PartPage.jsx';
 import { VENDORS_PART, vendorsPathState } from '@app/lib/partPaths';
 import { vendorDepositOwed } from '@app/lib/workstreams';
+import { vendorAsPaid } from '@app/lib/vendorMoney';
 import { vendorsEmptyHeadline } from '@app/lib/sectionHeadlines';
 import { raiseCounts } from '@app/lib/surfaceRegistry';
 import { engineGo } from './partsEngine.js';
@@ -53,13 +54,14 @@ export default function VendorsPartPage({ event, engine, a, common, auto = false
   const helping = all.filter((v) => v.isInformal);
   // The sheet's own host words for a status ("Locked in", "Agreed"), never the stored value.
   const said = (st) => (st ? (a.statusLabel ? a.statusLabel(st) : st) : 'No status yet');
+  const depositOwed = (v) => vendorDepositOwed(vendorAsPaid(v, event));
   const row = (v) => ({
     key: 'vendor-' + v.id,
     label: String(v.name || v.category || 'Unnamed').trim(),
-    sub: [v.category && v.name ? v.category : '', !v.isInformal && vendorDepositOwed(v) ? said(v.status) : ''].filter(Boolean).join(' · '),
+    sub: [v.category && v.name ? v.category : '', !v.isInformal && depositOwed(v) ? said(v.status) : ''].filter(Boolean).join(' · '),
     // Amber is for what needs her (UX_12): a deposit owed, not the status.
-    val: v.isInformal ? 'Helping out' : vendorDepositOwed(v) ? 'Deposit owed' : said(v.status),
-    warn: !v.isInformal && vendorDepositOwed(v),
+    val: v.isInformal ? 'Helping out' : depositOwed(v) ? 'Deposit owed' : said(v.status),
+    warn: !v.isInformal && depositOwed(v),
     go: () => a.openVendor(v.id, null),
   });
   // CONFLICTS BETWEEN VENDORS (coordinator ruling, 12/2/2026): one row, only

@@ -5,6 +5,7 @@
 // to ask, the steps start to finish, and the one button for the step that is
 // now. Every value is read from the lib the old sheet already reads, so the
 // page and the sheet never disagree (UX_11 rule 12).
+import { vendorAsPaid } from './vendorMoney';
 import { moneyFigures, moneyText } from './moneyFigures';
 import { foodApproach, whoCooksCallId, openFoodChoices, dietaryNoted, isDietaryChoice, getPlaybook, playbookFoodPlan } from './playbooks';
 import { boardDecisionND } from './decisionND';
@@ -312,7 +313,7 @@ export function vendorsPathState(ev) {
     bookedList,
     unconfirmed: hired.filter((v) => !isVendorConfirmed(v)),
     withDeposit: hired.filter((v) => Number(v.depositAmt) > 0).length,
-    owed: hired.filter(vendorDepositOwed),
+    owed: hired.filter((v) => vendorDepositOwed(vendorAsPaid(v, ev))),
     coi: coiAll.filter((x) => x.act).map((x) => x.v),
     // An insurance step stays on the path once one was asked and handled.
     coiDone: bookedList.some((v) => v.coiVerified === true || v.coiStatus === 'received'),

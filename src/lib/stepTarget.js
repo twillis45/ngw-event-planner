@@ -21,6 +21,7 @@
 // playbooks, the two dietary-collection steps, fa-bringers, dest_t_access).
 // Guard: src/lib/__tests__/everyStepDeclaresItsTarget.test.js.
 
+import { vendorAsPaid } from './vendorMoney';
 import { getPlaybook, ALL_PLAYBOOKS, DESTINATION_TASKS, DERIVED_STEP_TARGETS, DERIVED_STEP_FACTS, resolveAnsweredCopy, stepWithoutCaterer } from './playbooks';
 import { cookTasksFor, cookRisksFor } from './playbooks/cookLever';
 import { SHARED_SAFETY_RISKS } from './playbooks/sharedSafety';
@@ -32,7 +33,7 @@ import { showsReplyTracking } from './guestMode';
 
 // The row-level vendor rule: the first vendor row still needing the host.
 export const firstUndoneVendorRoute = (event) => {
-  const vs = ((event && event.vendors) || []).filter((v) => v && String(v.name || '').trim());
+  const vs = ((event && event.vendors) || []).filter((v) => v && String(v.name || '').trim()).map((v) => vendorAsPaid(v, event));
   const undone = vs.find((v) => !isVendorBooked(v)
     || (Number(v.depositAmt) > 0 && !v.depositPaid) || v.coiStatus === 'required');
   const target = undone || vs[0];
