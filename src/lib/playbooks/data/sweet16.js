@@ -260,8 +260,8 @@ const sweet16 = {
     // clears on the pick, and the work is its own step on the same milestone
     // and due date, open until ticked.
     { id: 't_menu', target: 'call:food_menu', facts: ['calls-answered'], answeredBy: ['food_menu'], milestoneId: 'confirm_catering', phase: 'plan', label: 'Decide what food you’re serving', when: 'T-14d' },
-    { id: 't_menu_order', target: 'spread', facts: [], tickRecords: ['dietaryNoted'], milestoneId: 'confirm_catering', phase: 'plan', label: 'Finalize menu, count dietary needs, place food order/deposit', when: 'T-14d' },
-    { id: 't_chaperones', target: 'assign', facts: [], milestoneId: 'finalize_headcount', phase: 'plan', label: 'Confirm chaperones, assign door + bar + floor watchers, set house rules', when: 'T-7d' },
+    { id: 't_menu_order', protects: 'food', target: 'spread', facts: [], tickRecords: ['dietaryNoted'], milestoneId: 'confirm_catering', phase: 'plan', label: 'Finalize menu, count dietary needs, place food order/deposit', when: 'T-14d' },
+    { id: 't_chaperones', protects: 'child', target: 'assign', facts: [], milestoneId: 'finalize_headcount', phase: 'plan', label: 'Confirm chaperones, assign door + bar + floor watchers, set house rules', when: 'T-7d' },
     { id: 't_timeline', target: 'build-day', facts: [], milestoneId: 'finalize_headcount', phase: 'plan', label: `Write ${THE_SCHEDULE}: arrivals, entrance, dinner, dance, cake, send-off`, when: 'T-7d' },
     { id: 't_shop', target: 'list', facts: ['then:food-bought'], shopClock: true, milestoneId: 'shop_perishables', phase: 'prep', label: 'Buy mocktail mixers, soda, ice, cake, and fresh garnishes', when: 'T-1d' },
     { id: 't_prep_food', target: 'none', facts: [], milestoneId: 'shop_perishables', phase: 'prep', label: 'Prep make-ahead food and pre-batch mocktail syrups', when: 'T-1d' },

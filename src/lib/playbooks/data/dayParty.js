@@ -85,7 +85,7 @@ const dayParty = {
       } } },
     { id: 't_permit', target: 'place-rules', facts: [], milestoneId: 'dp_permit', phase: 'logistics', label: 'Check city noise ordinance / daytime decibel + permit rules; tell the neighbors the date and end time (invite one or two)', when: 'T-21d' },
     { id: 't_invite', target: 'invite', facts: ['invites-out'], milestoneId: 'dp_invite', phase: 'guest', label: 'Send the invite — dress code, start and end time, address, "21+ / grown folks" if applicable', when: 'T-21d' },
-    { id: 't_rsvp', target: 'weather', facts: [], milestoneId: 'dp_rsvp', phase: 'guest', label: 'Confirm headcount; check the forecast + shade/rain plan; remind guests to line up a ride / rideshare', when: 'T-5d' },
+    { id: 't_rsvp', protects: 'ride', target: 'weather', facts: [], milestoneId: 'dp_rsvp', phase: 'guest', label: 'Confirm headcount; check the forecast + shade/rain plan; remind guests to line up a ride / rideshare', when: 'T-5d' },
     { id: 't_nonperish_shop', target: 'list', facts: [], shopClock: true, milestoneId: 'dp_shop_nonperish', phase: 'shopping', label: 'Liquor, punch base, mixers, beer/wine, lots of water, cups, disposables, decor, photo-wall backdrop', when: 'T-3d' },
     { id: 't_fresh_shop', target: 'none', facts: [], shopClock: true, milestoneId: 'dp_shop_fresh', phase: 'shopping', label: 'Fresh garnish (citrus, mint, berries), punch fruit, ingredients for bites', when: 'T-1d' },
     { id: 't_batch', target: 'none', facts: [], milestoneId: 'dp_batch', phase: 'food', label: 'Batch the punch (dilute ~10% water), prep cold bites, chill all drinks overnight, build the playlist as a backup', when: 'T-1d evening' },
