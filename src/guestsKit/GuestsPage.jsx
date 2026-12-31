@@ -735,8 +735,9 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
   const q = !qs.length && !selecting ? whichRepliedAsk(ev) : null;
   const ask = q ? { q, pick: (id) => save(sameGuestEdit(ev, q.rowId, id)) } : null;
   const askAside = !!ask && layout === 'split' && !pairOk;
-  // SPLIT (UX_13): the detail pane always shows someone once there are names.
-  const shownGuest = layout === 'split' && !qs.length && byName ? (opened || (askAside ? null : shown[0]) || null) : null;
+  // SPLIT (UX_13): the detail pane always shows someone once there are names. While a question waits it leads, so nobody
+  // is opened for her; a name she taps still opens (M5, 12/30/2026).
+  const shownGuest = layout === 'split' && byName ? (opened || (askAside || qs.length ? null : shown[0]) || null) : null;
   // In the pair nobody is selected until a name is opened (the right plate shows Updates), so the first arrow press opens the FIRST name, not the second.
   const selectedId = layout === 'split' && !pairOk ? (shownGuest && shownGuest.id) : open;
 
