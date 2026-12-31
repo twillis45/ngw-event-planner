@@ -77,7 +77,7 @@ const graduation = {
     // one, and the day-before is when it gets made.
     { id: 't_prep_ahead', target: 'none', facts: [], milestoneId: 'gr_shop_fresh', phase: 'food', label: 'Prep the cold sides and anything that keeps overnight', when: 'T-1d' },
     { id: 't_setup', target: 'day', facts: [], milestoneId: 'gr_setup', phase: 'setup', label: 'Set buffet flow, drinks station, photo display, seating + shade', when: 'T0 -3h' },
-    putAwayStep('T0 +3:00'),
+    putAwayStep('T0 +2:55'),
     { id: 't_reset', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Collect cards/gifts, bag trash + recycling, take down display', when: 'T0 +4:00' },
   ],
 
@@ -155,7 +155,7 @@ const graduation = {
     cleanup: [
       { when: 'during', what: 'Replenish buffet in waves; collect cards/gifts to the card box' },
       { when: 'T0 +4h', what: 'Take down the display, bag trash/recycling, return rentals' },
-      { when: 'T0 +3:00', whenChoice: PUT_AWAY_AT, what: PUT_FOOD_AWAY },
+      { when: 'T0 +2:55', whenChoice: PUT_AWAY_AT, what: PUT_FOOD_AWAY },
     ],
   },
 

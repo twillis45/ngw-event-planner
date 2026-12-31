@@ -166,7 +166,7 @@ const theCookout = {
     { id: 't_grill', target: 'day', facts: [], milestoneId: 'event', phase: 'food', label: 'Grill master fires the pit and works batches all afternoon; elders served first; bless the food before the plates go', when: 'T0',
       copyByAnswer: { grill_master: { 'Host grills': 'Fire the pit and work batches all afternoon; elders served first; bless the food before the plates go', 'Hire a pitmaster / caterer': 'The pitmaster works the pit all afternoon; elders served first; bless the food before the plates go' } } },
     { id: 't_togo', target: 'day', facts: [], milestoneId: 'event', phase: 'food', label: 'Set out foil pans + to-go containers so everybody can make a plate to take home', when: 'T0 +4:00' },
-    putAwayStep('T0 +2:45'),
+    putAwayStep('T0 +2:40'),
     { id: 't_cleanup', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Cool + scrape the grill, bag trash + recycling, fold canopies/chairs', when: 'T0 +7:00' },
   ],
 
@@ -289,7 +289,7 @@ const theCookout = {
       // The header names "a section for grown folks" and `dayParty.js` is built
       // entirely on that idea, so the shift is already this corpus's own
       // vocabulary — the program just never marked the moment it happens.
-      { when: 'T0 +2:45', what: 'The music turns over to the grown-folks set as the afternoon goes' },
+      { when: 'T0 +2:45', what: 'The music turns over to the grown-folks set, and each to-go plate gets made now' },
       { when: 'T0 +3h', what: 'Dessert and the last round off the grill' },
       { when: 'T0 +4h', what: 'Wind down: kill the coals safely' },
       { when: 'T0 +5h', what: 'Last call at the grill' },
@@ -298,7 +298,7 @@ const theCookout = {
     cleanup: [
       { when: 'during', what: 'Keep cold sides on ice; bag cans for recycling as you go; refill ice and the red drink; set out to-go containers as people start making plates' },
       { when: 'T0 +7:00', what: 'Cool + scrape the grill, bag trash/recycling, fold canopies/chairs/tables, return rentals' },
-      { when: 'T0 +2:45', whenChoice: PUT_AWAY_AT, what: PUT_FOOD_AWAY },
+      { when: 'T0 +2:40', whenChoice: PUT_AWAY_AT, what: PUT_FOOD_AWAY },
     ],
   },
 

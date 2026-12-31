@@ -193,7 +193,7 @@ const newYearsEveParty = {
     { id: 't_midnight_station', whenChoice: AT_HOME, target: 'none', facts: [], milestoneId: 'ny_prep', phase: 'setup', label: 'Stage the midnight station: flutes counted to the headcount, bottles chilling, poppers and noisemakers in a bowl, the toast spot chosen', when: 'T-1d' },
     { id: 't_pour_crew', whenChoice: AT_HOME, target: 'day', facts: [], milestoneId: 'event', phase: 'event', label: 'Recruit two pourers for 11:40 — every glass full and in a hand before the count starts is a two-person job for a room this size', when: 'T0 +2h' },
     { id: 't_gather', target: 'day', facts: [], milestoneId: 'event', phase: 'event', label: 'Call the gather at 11:45: music down a notch, everyone to the countdown room, glasses distributed — the moment fails only if the room is scattered', when: 'T0 +2:45' },
-    putAwayStep('T0 +2:00', { whenChoice: [AT_HOME, PUT_AWAY_AT] }),
+    putAwayStep('T0 +1:55', { whenChoice: [AT_HOME, PUT_AWAY_AT] }),
     { id: 't_rides_check', target: 'day', facts: [], milestoneId: 'event', phase: 'event', label: 'Run the rides check after the toast settles: drivers confirmed sober, rideshares ordered ahead of the surge, couch guests claimed', when: 'T0 +3:20' },
     { id: 't_morning_coffee', target: 'none', facts: [], milestoneId: 'ny_morning', phase: 'food', label: 'Put out coffee and something plain — eggs, bagels, fruit, the leftover midnight sliders reheated — for whoever slept over; nobody wants a project on January 1', when: 'T0 +1d', whenChoice: { id: 'staying_late', in: ['The overnight option — couches and floors offered up front'] } },
     { id: 't_cars_home', target: 'none', facts: [], milestoneId: 'ny_morning', phase: 'guest', label: 'Text everyone who left a car: the car is fine, here is when you need the driveway back, and offer the ride over if you are the one who is up', when: 'T0 +1d' },
@@ -277,7 +277,7 @@ const newYearsEveParty = {
     cleanup: [
       { when: 'during', whenChoice: AT_HOME, what: 'Bottles to the staged recycling as they empty; abandoned glasses swept each hour; the spread consolidated as it thins' },
       { when: 'T0 +4:30', whenChoice: AT_HOME, what: 'The honest minimum before bed: midnight food away, bottles out, flutes soaking — the rest belongs to the new year\'s slow morning' },
-      { when: 'T0 +2:00', whenChoice: [AT_HOME, PUT_AWAY_AT], what: PUT_FOOD_AWAY },
+      { when: 'T0 +1:55', whenChoice: [AT_HOME, PUT_AWAY_AT], what: PUT_FOOD_AWAY },
     ],
   },
 

@@ -114,7 +114,7 @@ describe('the prep row reads the host’s own food answer', () => {
     const text = rosOf(ev('Drop-off catering')).map((x) => x.segment).join(' | ');
     expect(text).toMatch(/set food \+ drinks stations/i);
     expect(text).toMatch(/Food out while everyone.s still arriving/i);
-    expect(text).toMatch(/Leftovers to containers/i);
+    expect(text).toMatch(/Chill or ice the leftovers/i); // the put-away beat since 12/31/2026
     expect(rosOf(ev('Drop-off catering')).length).toBe(rosOf(ev('Cook/grill yourself')).length);
   });
 
@@ -179,13 +179,16 @@ describe('the prep row reads the host’s own food answer', () => {
     expect(authored).toBeGreaterThan(600);
     // 700 -> 707 on 12/10/2026 (measured 706 after both merges): Couples Trip's three preparation beats
     // and Birthday age bands' added schedule rows join the corpus.
-    expect(authored).toBeLessThan(724); // 724 on 12/12/2026: Brunch joined the corpus
+    // 749 on 12/31/2026: the put-the-food-away beat, one per playbook (748 measured).
+    expect(authored).toBeLessThan(749);
     //
     // 5 -> 10 on 12/10/2026. Couples Trip (+1): its battery-wheelchair arrival beat is gated
     // to the `access` answer, which a bare event has not given. Birthday age bands (+4): four
     // schedule rows are gated to a band a bare event has not picked (a first birthday's
     // wrap-up and cleanup, a child's two length caps); a bare event is the adult-milestone
     // default. Both count absent here: the first kind above, gated to a choice not made.
-    expect(authored - rendered).toBeLessThanOrEqual(10);
+    // 10 -> 11 on 12/31/2026: the first birthday's cleanup row no longer shares its words with the
+    // adult row (which stopped packing leftovers at three hours), so it counts absent: gated, not chosen.
+    expect(authored - rendered).toBeLessThanOrEqual(11);
   });
 });

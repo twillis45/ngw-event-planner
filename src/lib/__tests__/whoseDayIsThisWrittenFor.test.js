@@ -50,7 +50,8 @@ describe('the agenda says what it is written for', () => {
     const a = rows(CATERED_HOTEL);
     const b = rows(COOKING_RENTAL);
     // 10, not 11, since 11/22/2026 (Renna audit P0-4): the "Guests arrive" anchor is not added beside Birthday's own "Doors" beat.
-    expect(a.length).toBe(10);
+    // 11 since 12/31/2026: the put-the-food-away beat (fsis-danger-zone).
+    expect(a.length).toBe(11);
     expect(JSON.stringify(a)).toBe(JSON.stringify(b));
     // And every row is owned by the engine's literal, not an authored value.
     expect([...new Set(a.map((r) => r.owner))]).toEqual(['Host']);

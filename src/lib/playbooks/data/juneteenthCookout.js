@@ -88,7 +88,7 @@ const juneteenthCookout = {
     { id: 't_elders', target: 'day', facts: [], milestoneId: 'event', phase: 'event', label: 'Make the elders’ plates first — covered, walked over to shaded seats with a real glass of red drink, before the line opens. No grandmother stands in June heat in a line; give the kids the job of carrying them.', when: 'T0 +0:25' },
     { id: 't_moment', target: 'day', facts: [], milestoneId: 'event', phase: 'event', label: 'The meaning moment (before the first plates, ~5pm so it lands before the food coma): pause the music; the host or the eldest reads General Order No. 3 (Galveston, June 19, 1865) and names that freedom came two and a half years after the Emancipation Proclamation; pour a libation — a little red drink on the ground, or say the names of family no longer here; toast, then bless the food. One minute, a real voice — a named moment, not a maybe.', when: 'T0 +0:30' },
     { id: 't_togo', target: 'day', facts: [], milestoneId: 'event', phase: 'event', label: 'Set out to-go containers / foil so everyone fixes a plate to take home — and make two extra: one for a neighbor who’s alone, one for someone who couldn’t come. On Juneteenth the plate gets shared down the street.', when: 'T0 +3:30' },
-    putAwayStep('T0 +3:00'),
+    putAwayStep('T0 +2:55'),
     { id: 't_reset', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Cool + scrape the grill/smoker, bag trash + recycling, fold chairs/canopies, take down decor', when: 'T0 +5:00' },
   ],
 
@@ -152,7 +152,7 @@ const juneteenthCookout = {
     { id: 'r_meaning_skipped', target: 'schedule', trigger: 'The day runs as just a party and the freedom history is never marked', severity: 'high', mitigation: 'Lock the meaning moment at 18 days out and assign someone to lead it; build the reflection into the timeline right before the meal so it can\'t get lost.' },
     { id: 'r_heat', topic: 'weather', target: 'rain', trigger: 'Mid-June heat with no shade, water, or rain plan', severity: 'high', mitigation: 'Confirm shade + fans + water at 4 days out; shade the food and the elders; have a canopy/indoor fallback for rain or extreme heat.' },
     { id: 'r_fuel', target: 'list', trigger: 'Out of charcoal/wood or empty propane — ribs need hours', severity: 'high', mitigation: 'Check + buy fuel at 3 days out; keep a spare bag/tank; start the smoke early.' },
-    { id: 'r_foodsafe', hazard: 'food-poisoning', target: 'food', trigger: 'Perishables (potato salad, mac, meats) sit out in the heat, or raw meat cross-contaminates cooked', severity: 'critical', mitigation: `Keep cold sides on ice; don\'t leave perishables out longer than ${TIME_OUT_LIMIT}; grill chicken to 165°F; restock the buffet in waves. Use separate platters/utensils for raw vs cooked meat; never reuse raw-meat marinade as sauce unless boiled first.` },
+    { id: 'r_foodsafe', hazard: 'food-poisoning', target: 'food', trigger: 'Perishables (potato salad, mac, meats) sit out in the heat, or raw meat cross-contaminates cooked', severity: 'critical', mitigation: `Keep cold sides on ice, refill in waves, leave nothing out longer than ${TIME_OUT_LIMIT}, and cook chicken to 165°F. Keep raw and cooked platters apart, and boil raw-meat marinade before using it as sauce.` },
     { id: 'r_sourcing', target: 'vendors-tab', trigger: 'Black-owned caterer/bakery booked out near the holiday', severity: 'med', mitigation: 'Book by 16 days out; have a host-cooks or grocery-cake fallback identified.' },
     { id: 'r_ice', topic: 'ice', target: 'list', trigger: 'Ice melts, red drink and grown section go warm', severity: 'med', mitigation: 'Buy about 2 lb of ice a guest (est., your playbook) the day of; keep a shaded backup cooler.' },
     { id: 'r_caricature', target: 'rain', trigger: 'Decor or theming drifts into caricature / stereotype', severity: 'med', mitigation: 'Keep red-black-green restrained and dignified; center heritage, history, and quality food — never costume or kitsch.' },
@@ -190,7 +190,7 @@ const juneteenthCookout = {
       { when: 'during', what: 'Keep cold sides on ice; restock buffet in waves; bag cans for recycling as you go' },
       { when: 'T0 +2:45', what: 'Put out to-go containers/foil so guests can fix a plate to take home' },
       { when: 'T0 +5h', what: 'Cool + scrape the grill/smoker, bag trash/recycling, fold chairs/canopies, take down decor' },
-      { when: 'T0 +3:00', whenChoice: PUT_AWAY_AT, what: PUT_FOOD_AWAY },
+      { when: 'T0 +2:55', whenChoice: PUT_AWAY_AT, what: PUT_FOOD_AWAY },
     ],
   },
 

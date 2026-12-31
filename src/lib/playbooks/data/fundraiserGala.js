@@ -270,7 +270,7 @@ const fundraiserGala = {
       { when: 'T0 +2:45', what: 'Live auction while the room is still with you; silent bidding closes' },
       { when: 'T0 +3:15', what: 'Dessert, the total announced, and the thanks' },
       { when: 'T0 +3:30', what: 'Checkout opens; entertainment and dancing carry the rest of the evening' },
-      { when: 'T0 +4h', what: 'Last call, at least an hour before the hard-out; cars for anyone who needs one' },
+      { when: 'T0 +3:55', what: 'Last call, at least an hour before the hard-out; cars for anyone who needs one' },
     ],
     cleanup: [
       { when: 'during', what: `Room captain holds ${THE_SCHEDULE}; auction desk logs winners live; nobody handles cash alone` },

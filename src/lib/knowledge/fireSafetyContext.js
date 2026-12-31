@@ -29,7 +29,7 @@ export const FIRE_SAFETY_SOURCES = {
     claim: 'Outdoor use only. Never within 10 feet of any structure and never under any overhead construction. In rain or snow, cover the vessel at once and turn off the burners and gas supply; do not move it. Keep a Type BC or ABC extinguisher.',
   },
   'cpsc-turkey-fryer-2003': {
-    org: 'CPSC — Safety Tips for Turkey Fryers (release dated November 26, 2003)',
+    org: 'Consumer Product Safety Commission — Safety Tips for Turkey Fryers (release dated November 26, 2003)',
     url: 'https://www.cpsc.gov/Newsroom/News-Releases/2004/CPSC-Issues-Safety-Tips-for-Turkey-Fryers',
     fetched: '2026-12-31',
     sourceClass: 'government',
