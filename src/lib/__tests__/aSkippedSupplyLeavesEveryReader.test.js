@@ -27,7 +27,8 @@ test.each(types)('%s: every line, skipped, leaves every total and list and keeps
     const cap = playbookCapacity(off);
     // the line stays in the list, marked (the way back)
     expect(cap.items.find((i) => i.key === k).skipped).toBe(true);
-    expect(cap.costHigh).toBe(playbookCapacity(on).costHigh - 50);
+    // its committed $50 leaves the total; a line with no price was never in it
+    expect(cap.costHigh).toBe(playbookCapacity(on).costHigh - (it.costLow != null ? 50 : 0));
     expect(allInTotal(null, cap).gearHigh).toBe(0); // no food plan, no gear counted
     expect(bringRows(off, cap).map((r) => r.key)).not.toContain(k);
     expect(namedRows(off, null, cap).map((r) => r.id)).not.toContain(k);
