@@ -248,7 +248,7 @@ import { shoppingSpent, paidEdit, tickEdit, repairPaidTicks, shoppingLineCost, s
 import { restoreLinePatch } from '@app/lib/shoppingSpent';
 import { formatCurrency, formatMoney, roundCurrency } from '@app/lib/currency';
 import { publicAppUrl } from '@app/lib/publicAppUrl';
-import { budgetPaymentPatch, parseVendorCost, paymentAboveWholePlan, vendorBalance, vendorPaid } from '@app/lib/vendorMoney';
+import { budgetPaymentPatch, parseVendorCost, paymentAboveWholePlan, vendorBalance, vendorOwes, vendorPaid } from '@app/lib/vendorMoney';
 import { MONEY_HINT, typedMoney } from '@app/lib/vendorMoney';
 import { itemKind } from '@app/lib/itemKind';
 import { packsToCover, storeSearchTerm } from '@app/lib/knowledge/storeUnitMap';
@@ -11890,7 +11890,9 @@ export default function HostShellV2() {
     try { coiAct = coiNextAction(v, event, v.name || 'this vendor'); } catch { coiAct = null; }
     const good = (() => { try { return isVendorConfirmed(v); } catch { return false; } })();
     const vConfirm = confirmationByVendor[String(v.id)] || null;
-    return !!good && !worry && !coiAct && !(vConfirm && vConfirm.state !== 'confirmed');
+    // The fold says "nothing owed": money still due on a known price is owed (vendorMoney holds the sum).
+    const owed = vendorBalance(v) > 0 && vendorOwes(v);
+    return !!good && !owed && !worry && !coiAct && !(vConfirm && vConfirm.state !== 'confirmed');
   }, [event, confirmationByVendor]);
 
   // ── WHO CAN BE GIVEN A JOB (ownership ruling clause 4, 2026-08-21) ─────────
