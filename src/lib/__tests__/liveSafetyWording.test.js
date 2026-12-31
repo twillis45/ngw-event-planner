@@ -2,7 +2,7 @@
 // Each test reads EVERY playbook, so a twin added later is caught too.
 // Pages: CPSC turkey fryer release 2003 and 465, King Kooker boil-burner manual, CDC carbon
 // monoxide, NIAAA holiday spirits, FSIS "Big 9" and "Danger Zone".
-import { ALL_PLAYBOOKS, choicePickFor } from '../playbooks';
+import { ALL_PLAYBOOKS, choicePickFor, playbookRisks } from '../playbooks';
 import { SHARED_SAFETY_RISKS } from '../playbooks/sharedSafety';
 
 const NOT_HOST_TEXT = new Set(['provenance', 'costProvenance', 'quantityProvenance', 'knowledge', 'culturalContext', 'priorityBasis', 'sources', 'sourcingPrices']);
@@ -60,7 +60,7 @@ test('a saved pick of a retired unsafe option reads as the safe one', () => {
 
 test('coffee is never part of getting anyone home', () => {
   const claim = /sober|before driving|getting[- ]home|safe[- ]rides|before the road|with coffee out|road with coffee|coffee poured|for the drivers/i;
-  expect(hits(sentences, (s) => /coffee/i.test(s) && claim.test(s) && !/does not sober/i.test(s))).toEqual([]);
+  expect(hits(sentences, (s) => /coffee/i.test(s) && claim.test(s) && !/coffee won't sober anyone up/i.test(s))).toEqual([]);
 });
 
 test('no plate is called safe, and nuts are not offered, for a restriction nobody asked about', () => {
@@ -132,7 +132,7 @@ test('every answer wording of a put-away row keeps the put-away line', () => {
 test('each put-away line is written once, in sharedSafety.js', () => {
   const fs = require('fs'); const path = require('path');
   const dir = path.join(__dirname, '../playbooks/data');
-  const typed = fs.readdirSync(dir).filter((f) => /Leftovers go in the refrigerator|hrow out anything perishable left out/.test(fs.readFileSync(path.join(dir, f), 'utf8')));
+  const typed = fs.readdirSync(dir).filter((f) => /Leftovers in the fridge|oss anything perishable left out/.test(fs.readFileSync(path.join(dir, f), 'utf8')));
   expect(typed).toEqual([]);
 });
 
@@ -143,4 +143,95 @@ test('nothing is plated hours ahead and left out, and nothing is tempered on the
     .map((r) => `${p.type}: ${r.when} ${(r.what || r.label).slice(0, 80)}`));
   expect(early).toEqual([]);
   expect(hits(ALL, (s) => /to temper\b|proteins to room temp|come to room temp/i.test(s))).toEqual([]);
+});
+
+// ── the owner's approved wording (WORDING.md, approved 12/31/2026) ──────────
+const APPROVED = {
+  "Get-Together (backyard BBQ), grill risk": "Grill outdoors only, well away from house, deck rails and eaves, kids and pets 3 feet back. Scrape the grease first and never leave it lit and alone; if it catches fire, get everyone away and call 911 now.",
+  "Get-Together, rain plan": "Pop the canopy or move indoors, and tell guests that morning. The grill never goes under any roof, canopy, carport, pavilion, deck or garage; if it rains, use the oven.",
+  "Get-Together, 5 hours before": "Keep meat and fish cold until they hit the grill; check your fuel",
+  "The Cookout, rain plan": "Pop the canopies or move the spread indoors, and tell the family that morning. The grill never goes under any roof, canopy, carport, pavilion, deck or garage; if it rains, use the oven. The function still happens.",
+  "The Cookout, to-go containers": "Foil pans and to-go containers out so everybody can make a plate",
+  "The Cookout, main service": "Sides out, grill going for seconds, to-go containers out",
+  "Every other event with a grill (shared risk)": "Set the grill well away from the house, deck railings and branches, kids and pets 3 feet back. Stay with it while lit; lid on a grease fire, never water, and if it spreads, get everyone away and call 911 now.",
+  "Crab feast, rain plan": "Turn off the burner and the gas. The steam pot never goes under any roof, canopy, carport, pavilion, deck or garage. Move the table under cover and steam again after the rain; a little rain never stopped a crab feast.",
+  "Crawfish boil, pot trouble": "If anything catches fire, get everyone away and call 911 now. If it only boils over, cut the propane, step back and don't reach over it. Lower the heat before the sack goes in so it doesn't surge. Cool a burn under running water and get care.",
+  "Low country boil, burner risk": "Set the burner on level ground well away from the house, fill the pot two-thirds at most and never leave it alone. Full tank plus a spare, kids and pets back, and if it catches fire, get everyone away and call 911 now.",
+  "Low country boil, rain risk": "The burner never goes under any roof, canopy, carport, pavilion, deck or garage. Have a rain date and an indoor table spot.",
+  "Low country boil, burner trouble": "If the burner flares or anything catches fire, get everyone away and call 911 now. Never use water. If the pot only boils over, cut the propane. Cool a burn under running water and get care. If the tank runs low, swap in the spare; gas stations and hardware stores exchange them.",
+  "Low country boil, rain plan": "Cover the pot; turn off the burner and the gas. The burner never goes under any roof, canopy, carport, pavilion, deck or garage. Move the table under cover; if it's a washout, use the rain date.",
+  "Low country boil, burner check": "Burner on level, steady ground, away from the house and overhangs. Fill the pot two-thirds at most so it can't boil over the flame; never leave it alone. Heat gloves, long paddle, two hands on the hot basket. Class B extinguisher in reach, full tank plus a spare. If it catches fire, get everyone away and call 911 now.",
+  "Low country boil, weather check": "The burner never goes under any roof, canopy, carport, pavilion, deck or garage. Cover the table and set a rain date.",
+  "Fish fry, hot oil risk": "Fry on level ground 10+ feet from the house, never under any roof, canopy, carport, pavilion, deck or garage, and never leave it alone. Fish fully thawed and patted dry; if the oil catches fire, get everyone away and call 911 now.",
+  "Fish fry, oil trouble": "If the oil flares or catches fire, get everyone away and call 911 now. Never use water. If it's too full, stop adding fish and let it settle. Cool a burn under running water and get care.",
+  "Fish fry, fryer check": "Fryer on level ground, well away from house, deck and overhangs. Never overfill it or leave it alone. Class B/K extinguisher and metal lid in reach. If the oil catches fire, get everyone away and call 911 now; never use water. Long tools, heat gloves, fish patted dry.",
+  "Thanksgiving, turkey fryer risk": "Fry on level ground well away from the house, turkey fully thawed and dry, burner off as it goes in. One sober adult stays with the pot the whole time; if it catches fire, get everyone away and call 911 now.",
+  "Thanksgiving, leftovers": "Pack leftovers within 2 hours of serving (1 hour above 90°F), and send everyone home with a plate",
+  "Thanksgiving, grazing table out": "Mash done and held warm; gravy finished with the drippings; rolls in for ten minutes; grazing table out",
+  "Thanksgiving, dinner": "Dinner: everything on the table at once. Carve, sauce boats out, grazing food back in the fridge or on ice, then sit down yourself. Leftovers in the fridge or on ice within 2 hours of the food going out (1 hour above 90°F). Pack to-go plates by then.",
+  "Ethiopian coffee, charcoal risk": "Never burn charcoal indoors or in a garage: it gives off carbon monoxide you can't smell. Set the brazier somewhere steady and heatproof, out of foot traffic, and stay with it, a lid, water or extinguisher in reach.",
+  "Ethiopian coffee, smoke risk": "Never burn charcoal indoors or in a garage. On the stovetop, run the vent hood, crack windows, warn smoke-sensitive guests; keep incense light.",
+  "Ethiopian coffee, if flame is unsafe": "Never burn charcoal indoors or in a garage. Indoors, use the stovetop; with charcoal, roast and brew outdoors, then bring the jebena in to pour.",
+  "Ethiopian coffee, if smoke builds": "If smoke builds up, stop, open doors and windows, run fans, finish outdoors. Never silence a detector.",
+  "Ethiopian coffee, 30 minutes before": "Light the charcoal brazier outdoors and let it ash over; roasting pan, mortar/grinder and incense on a heatproof surface",
+  "Dinner party, surprise allergy": "Ask what they can't eat and check dishes and labels together. The veg main may work, but isn't safe for every allergy. Not sure? Offer sealed food with a label they can read.",
+  "Holiday party, surprise allergy": "Ask what they can't eat and check dishes and labels together. The veg + GF station isn't safe for every allergy. Not sure? Offer sealed food with a label they can read.",
+  "Holiday party, coffee": "A nice way to close the night. Coffee won't sober anyone up; only time does.",
+  "New Year's Eve, water and coffee": "Water out all night. Coffee won't sober anyone up; only time does.",
+  "Juneteenth, food safety": "Name a cooler captain. Potato salad, mac and deviled sides stay on ice; nothing perishable out past 2 hours (1 hour above 90°F), so set a toss time. Separate platters and utensils for raw and cooked meat; chicken to 165°F.",
+  "Housewarming, the board": "Slice baguette, fill snack bowls. The board: keep it cold until guests arrive",
+  "Bachelorette, set the table": "Sash/banner/photo-wall up; grazing table + bar set, cocktail dispenser out. Food: keep it cold until guests arrive",
+  "Day party, 3 hours before": "Finish garnishes; plate the grazing platters and keep them cold; charge the backup speaker",
+  "Engagement party, 1 hour before": "Finish garnishes; plate the grazing station and keep it cold; set app trays for batch baking",
+  "Dinner party, 1 hour before": "Reheat the make-ahead dishes; keep meat and fish cold until they cook"
+};
+const everyText = () => ALL.map(({ s }) => s);
+const REACTION = 'At the first sign of a severe reaction, use their epinephrine and call 911.';
+
+test('every approved line reads exactly as the owner approved it', () => {
+  const all = everyText();
+  expect(Object.entries(APPROVED).filter(([, words]) => !all.includes(words)).map(([where]) => where)).toEqual([]);
+});
+
+test('each shared line is written once, in sharedSafety.js, with the approved words', () => {
+  const shared = require('../playbooks/sharedSafety');
+  expect([shared.PUT_AWAY_BY, shared.TOSS_LATE, shared.KEEP_COLD, shared.ROOF_LIST, shared.FIRE_LINE, shared.NO_CHARCOAL, shared.COOL_BURN, shared.NO_SOBER, shared.ASK_CANT_EAT, shared.SEALED_IF_UNSURE, shared.ALLERGY_REACTION_LINE]).toEqual([
+    'Leftovers in the fridge or on ice within 2 hours of the food going out (1 hour above 90°F). Pack to-go plates by then.',
+    'toss anything perishable left out over 2 hours (1 hour above 90°F)',
+    'keep it cold until guests arrive',
+    'any roof, canopy, carport, pavilion, deck or garage',
+    'get everyone away and call 911 now',
+    'Never burn charcoal indoors or in a garage',
+    'Cool a burn under running water and get care.',
+    "Coffee won't sober anyone up; only time does.",
+    "Ask what they can't eat and check dishes and labels together.",
+    'Not sure? Offer sealed food with a label they can read.',
+    REACTION,
+  ]);
+  const fs = require('fs'); const path = require('path');
+  const dir = path.join(__dirname, '../playbooks/data');
+  const typed = /keep it cold until guests|pavilion, deck or garage|call 911 now|Never burn charcoal|Cool a burn under|sober anyone up|check dishes and labels together|label they can read|first sign of a severe|in the fridge or on ice within|oss anything perishable/i;
+  expect(fs.readdirSync(dir).filter((f) => typed.test(fs.readFileSync(path.join(dir, f), 'utf8')))).toEqual([]);
+});
+
+test('every food-allergy risk a host reads ends with the epinephrine and 911 line, and no other risk does', () => {
+  const without = []; const wrongly = []; let read = 0;
+  for (const p of ALL_PLAYBOOKS) {
+    const own = new Set((p.risks || []).filter((r) => r.notFoodAllergy).map((r) => r.id));
+    for (const r of (playbookRisks({ id: 'w', type: p.type, date: '2027-07-10', guestCount: 30, indoorOutdoor: 'outdoor' }) || {}).items || []) {
+      const said = r.mitigation.endsWith(REACTION);
+      if (r.hazard === 'allergy' && !own.has(r.id)) { read += 1; if (!said) without.push(`${p.type}: ${r.id}`); }
+      else if (said) wrongly.push(`${p.type}: ${r.id}`);
+    }
+  }
+  expect(without).toEqual([]);
+  expect(wrongly).toEqual([]);
+  expect(read).toBeGreaterThan(30);
+  expect(pb('Baby Shower').risks.find((r) => r.id === 'r_dietary').notFoodAllergy).toBe(true);
+  expect(pb('Gender Reveal').risks.find((r) => r.id === 'r_smoke_health').notFoodAllergy).toBe(true);
+});
+
+test('no charcoal disc is listed for the incense', () => {
+  expect(hits(ALL, (s) => /charcoal disc/i.test(s))).toEqual([]);
+  expect(require('fs').readFileSync(require('path').join(__dirname, '../knowledge/storeUnitMap.js'), 'utf8')).not.toMatch(/charcoal disc/i);
 });
