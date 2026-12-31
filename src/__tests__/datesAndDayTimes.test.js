@@ -239,7 +239,7 @@ describe('F7 every cold-water thaw line says to cook at once', () => {
 });
 
 describe('F9 one passed-date rule for every draft that asks someone to come', () => {
-  const past = mk('Birthday', { date: '2026-06-12', venue: 'Hall' });
+  const past = mk('Birthday', { date: '2026-06-12', venue: 'Hall', venueKind: 'venue' });
   const who = { name: 'Sam' };
   const DRAFTS = {
     draftInvite: () => drafts.draftInvite(past, who), draftGuestBrief: () => drafts.draftGuestBrief(past, who), draftRsvpChase: () => drafts.draftRsvpChase(past, who),
@@ -247,6 +247,7 @@ describe('F9 one passed-date rule for every draft that asks someone to come', ()
     draftHelperMessage: () => drafts.draftHelperMessage(past, who, { name: 'Rose' }), draftVendorReconfirm: () => drafts.draftVendorReconfirm(past, { name: 'Jo' }, who),
     draftRideLine: () => drafts.draftRideLine(past, { name: 'Jo' }), draftLodgingNote: () => drafts.draftLodgingNote(past, who),
     draftRidesNote: () => drafts.draftRidesNote(past, who), draftGettingHereNote: () => drafts.draftGettingHereNote(past, who), draftTripDetails: () => drafts.draftTripDetails(past, who),
+    draftVendorOutreach: () => drafts.draftVendorOutreach(past, { name: 'Jo', category: 'Catering' }, who), draftVenueInquiry: () => drafts.draftVenueInquiry(past, who),
     draftGuestUpdate: () => drafts.draftGuestUpdate(past, { type: 'general' }, who),
   };
   test.each(Object.keys(DRAFTS))('%s', (fn) => {

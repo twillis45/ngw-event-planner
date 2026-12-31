@@ -515,6 +515,7 @@ export const thanksLine = (event) => (isSolemnEvent(event) ? 'Thank you.' : 'Tha
 export function draftVendorOutreach(event, vendor, profile) {
   if (!event) return { subject: '', body: '' };
   if (vendor && vendorKind(vendor).card === 'plan') return draftRideLine(event, vendor);
+  { const past = passedDraft(event, profile); if (past) return past; }
   const cat = (vendor && vendor.category ? String(vendor.category) : 'help').toLowerCase();
   const type = eventWord(event, 'event');
   const date = fmtLongDate(event.date);
@@ -604,6 +605,7 @@ export function draftVenueInquiry(event, profile) {
   if (!event) return null;
   const vf = venueFor(event);
   if (vf.isHome || vf.isPublic) return null;
+  { const past = passedDraft(event, profile); if (past) return past; }
   const type = eventWord(event, 'event');
   const date = fmtLongDate(event.date);
   const count = outwardHeadCount(event);
