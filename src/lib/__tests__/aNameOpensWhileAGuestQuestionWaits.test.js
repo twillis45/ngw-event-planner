@@ -3,7 +3,8 @@
 // so tapping a name did nothing. The question still leads: nobody is opened for
 // her until she taps. Made-up plan; nothing is sent.
 import React from 'react';
-import { render, fireEvent, cleanup } from '@testing-library/react';
+import { createRoot } from 'react-dom/client';
+import { act } from 'react-dom/test-utils';
 import GuestsPage from '../../guestsKit/GuestsPage.jsx';
 
 const ev = {
@@ -12,14 +13,20 @@ const ev = {
   guests: [{ id: 'g1', name: 'Ada Pine', rsvp: 'Yes', email: 'ada@example.com' }, { id: 'g2', name: 'Bo Reed', rsvp: '', email: 'bo@example.com' }],
 };
 
-afterEach(cleanup);
+let root;
+let box;
+beforeAll(() => { global.IS_REACT_ACT_ENVIRONMENT = true; });
+afterEach(() => { act(() => root.unmount()); box.remove(); });
+const click = (el) => act(() => { el.dispatchEvent(new MouseEvent('click', { bubbles: true })); });
 
 // split: the pane beside the list. compact: the page pushed over it.
 test.each(['split', 'compact'])('%s: tapping a name opens that guest while the reply-by question waits', (layout) => {
-  const { container } = render(<GuestsPage ev={ev} save={() => true} layout={layout} />);
-  expect(container.querySelector('[data-question]')).not.toBeNull();          // the premise
-  expect(container.querySelector('[data-detail] [data-sib-heading]')).toBeNull();
-  const open = container.querySelector('[data-guest="g2"]') || (fireEvent.click(container.querySelector('[data-group="pending"]')), container.querySelector('[data-guest="g2"]'));
-  fireEvent.click(open);
-  expect(container.querySelector('[data-detail] [data-sib-heading]')?.textContent).toBe('Bo Reed');
+  box = document.body.appendChild(document.createElement('div'));
+  root = createRoot(box);
+  act(() => { root.render(<GuestsPage ev={ev} save={() => true} layout={layout} />); });
+  expect(box.querySelector('[data-question]')).not.toBeNull();                  // the premise
+  expect(box.querySelector('[data-detail] [data-sib-heading]')).toBeNull();     // the question leads; nobody is opened for her
+  if (!box.querySelector('[data-guest="g2"]')) click(box.querySelector('[data-group="pending"]'));
+  click(box.querySelector('[data-guest="g2"]'));
+  expect(box.querySelector('[data-detail] [data-sib-heading]')?.textContent).toBe('Bo Reed');
 });
