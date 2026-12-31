@@ -18,14 +18,14 @@ const PROTECTS = {
   'Client Dinner': { t_dietary: 'food', t_confirm: 'food' },
   'Crab Feast': { t_reserve: 'food', t_pickup: 'food', t_rentpot: 'fire' },
   'Crawfish Boil': { t_rig: 'fire', t_pickup: 'food' },
-  'Day Party': { t_rsvp: 'ride' },
+  'Day Party': { t_rsvp: 'ride', t_reset: 'cutoff' },
   Elopement: { t_confirm: 'food' },
   'Fish Fry': { t_fryer: 'fire' },
   Friendsgiving: { t_allergy_route: 'food', t_thaw: 'food', t_buffet: 'food' },
   'Fundraiser / Gala': { t_headcount: 'food' },
   'Gender Reveal': { t_reveal_safety: 'fire', t_reveal_fire: 'fire' },
   'Halloween Party': { t_street: 'child', t_decor: 'child', t_teal: 'food', t_carve: 'fire' },
-  'Holiday Party': { t_rides_plan: 'ride' },
+  'Holiday Party': { t_rides_plan: 'ride', t_bar_model: 'cutoff', t_replenish: 'cutoff', t_wind_down: 'cutoff' },
   'Low Country Boil': { t_gear: 'fire' },
   'PTA / Booster Fundraiser': { t_allergy: 'food', t_roles: 'child', t_pickup_plan: 'child' },
   'Sunday Dinner': { 't-headcount': 'food', 't-shop': 'food' },
@@ -69,4 +69,13 @@ test.each([
   ['Sunday Dinner', ['t-shop'], {}],
 ])('%s on the day still lists it', (type, ids, more) => {
   expect(listedFor(type, more)).toEqual(expect.arrayContaining(ids.map((id) => 'pbt-d-' + id)));
+});
+
+// Owner 12/31/2026: an alcohol cutoff or ID check always stays on the list.
+test('no playbook step about an alcohol cutoff or an ID check goes unmarked', () => {
+  const fs = require('fs'); const path = require('path'); const dir = path.join(__dirname, '../playbooks/data');
+  const ABOUT = /last call|stop (serving|pouring)|cut[- ]?off|over-?serv|ID\/cut|check(s|ing)? IDs?\b|\bimpaired\b/i;
+  const loose = fs.readdirSync(dir).filter((f) => f.endsWith('.js')).flatMap((f) => Object.values(require(path.join(dir, f))))
+    .flatMap((pb) => ((pb && pb.tasks) || []).filter((t) => ABOUT.test(t.label) && !t.protects).map((t) => pb.type + ':' + t.id));
+  expect(loose).toEqual([]);
 });
