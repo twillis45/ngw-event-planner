@@ -114,6 +114,8 @@ def test_the_leaving_host_is_gone_and_the_other_host_is_untouched():
                 col = "id" if table == "events" else "event_id"
                 assert await conn.fetchval(f"select count(*) from public.{table} where {col}=$1", plan) == 0, table
                 assert await conn.fetchval(f"select count(*) from public.{table} where {col}=$1", other) == 1, table
+            # The other host's live receipt record is still there.
+            assert await conn.fetchval("select count(*) from public.receipt_photos where event_id=$1", other) == 1
             assert await conn.fetchval("select count(*) from public.email_stops where email=$1", STAYS) == 1
             assert await conn.fetchval("select count(*) from auth.users") == 1
             # The check really does look: the other host's address is still found.
