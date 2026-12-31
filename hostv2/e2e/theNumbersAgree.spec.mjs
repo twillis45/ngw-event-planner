@@ -36,7 +36,7 @@
 // lists all of them.
 import { test, expect, settled, sheetSettled, openSectionByName, openPartMore, closeKitLayer, goToStage, openWhatsCounted, dateIn, partSurface } from './fixtures.mjs';
 
-const SECTIONS = ['Food & supplies', 'Your money', 'Who sits where', 'Space, seats & helpers', 'Your checklist', 'People you’re hiring'];
+const SECTIONS = ['Food & supplies', 'Your money', 'Who sits where', 'Gear', 'Helpers', 'Your checklist', 'People you’re hiring'];
 
 const bootSample = async (page) => {
   await page.addInitScript(() => {
@@ -176,13 +176,14 @@ const PART_SHEET = {
   'Food & supplies': ['food', 'Everything on one page'],
   'Your money': ['money', 'Everything on one page'],
   'Who sits where': ['seating', 'Seat people, table by table'],
-  'Space, seats & helpers': ['space', 'Everything on one page'],
   'Your checklist': ['checklist', 'Every step on one page'],
   'People you’re hiring': ['vendors', 'Everyone, card by card'],
 };
 // Lit buttons on whatever is up: the Guests kit, a part page (not one under a
 // card), else the top sheet.
-const screenRoot = async (page) => ((await page.locator('[data-guests-kit]').count()) ? '[data-guests-kit]'
+// UPDATED 12/28/2026 (owner approved): Gear and Helpers are their own screens, each one page with no sheet behind it.
+const OWN_VIEW = { Gear: '[data-view="space"]', Helpers: '[data-view="helpers"]' };
+const screenRoot = async (page) => (await page.locator('[data-view="space"], [data-view="helpers"]').count()) ? '[data-view="space"], [data-view="helpers"]' : ((await page.locator('[data-guests-kit]').count()) ? '[data-guests-kit]'
   : (await page.locator('[data-parts-kit]:not([data-under])').count()) ? '[data-parts-kit]:not([data-under])' : '.sheet');
 const readScreens = async (page, label) => {
   const screens = {};
@@ -207,8 +208,9 @@ const readScreens = async (page, label) => {
   for (const name of SECTIONS) {
     try {
       await openSectionByName(page, name, { settle: 600 });
-      await sheetSettled(page, 8000);
-      screens[name] = flat(await partSurface(page).innerText());
+      if (OWN_VIEW[name]) await page.locator(OWN_VIEW[name]).waitFor({ state: 'visible', timeout: 8000 });
+      else await sheetSettled(page, 8000);
+      screens[name] = flat(await (OWN_VIEW[name] ? page.locator(OWN_VIEW[name]) : partSurface(page)).innerText());
       await grabLit(`${label} ${name}`, await screenRoot(page));
       if (PART_SHEET[name] && await page.locator(`[data-parts-kit="${PART_SHEET[name][0]}"]`).count()) {
         await openPartMore(page, ...PART_SHEET[name]);
@@ -293,6 +295,7 @@ const violationsOf = ({ screens, lit }, label) => {
   const note = (n, where, what) => (helperCounts[n] ||= []).push(`${where} "${what}"`);
   for (const [where, t] of every) {
     for (const m of all(t, /Helpers (\d+) of (\d+)/g)) note(Number(m[2]), where, m[0]);
+    for (const m of all(t, /Confirmed, of (\d+)/gi)) note(Number(m[1]), where, m[0]);
     for (const m of all(t, /Who(?:’|')s helping · (\d+)/gi)) if (where !== 'day') note(Number(m[1]), where, m[0]);
   }
   if (Object.keys(helperCounts).length > 1) say(`helper count reads ${Object.entries(helperCounts).map(([n, w]) => `${n} (${w.join(', ')})`).join(' and ')}`);
@@ -341,7 +344,8 @@ test(`every screen tells Renna's plan the same numbers, ${moment}`, async ({ pag
   expect(read.screens['Your money'], 'premise: Your money was read').toMatch(/\$[\d,]+(?:\.\d\d)? expected: /);
   expect(read.screens['Food & supplies'], 'premise: the spread was read').toMatch(/of \d+ bought/);
   expect(read.screens['Who sits where'], 'premise: Who sits where was read').toMatch(/\d+ of \d+/);
-  expect(read.screens['Space, seats & helpers'], 'premise: Space was read').toMatch(/helping/i);
+  expect(read.screens.Helpers, 'premise: Helpers was read').toMatch(/confirmed/i);
+  expect(read.screens.Gear, 'premise: Gear was read').toMatch(/bringing|still to get|covered|borrowed/i);
   expect(violationsOf(read, `Renna, ${moment}`)).toEqual([]);
 });
 

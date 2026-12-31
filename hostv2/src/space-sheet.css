@@ -1,4 +1,4 @@
-/* ═══ SPACE, SEATS & HELPERS: PEOPLE AND THINGS (NeuSpaceSheet.jsx; owner 12/18/2026, Option 2; first rebuilt 12/15/2026). Both looks: tokens only.
+/* ═══ SPACE, SEATS & HELPERS: PEOPLE AND THINGS (AboutPlace.jsx (was the Space sheet); owner 12/18/2026, Option 2; first rebuilt 12/15/2026). Both looks: tokens only.
    Waiting on (hero + one list, a quiet key per row) and Set up. One column on a phone; two columns (Waiting on left, Set up right) from 700 wide.
    THE LADDER, three sizes and two weights under the hero (measured by e2e/spaceSheetIsRebuilt.spec.mjs):
      section  --t-section 20px · 600     a group's heading ("Seating", "What to bring")

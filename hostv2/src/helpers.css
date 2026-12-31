@@ -1,0 +1,49 @@
+/* Helpers (owner 12/28/2026, approved as pictured): built like Guests. Rows, groups and the switch are the kit's own; this file only places
+   the avatar, the counts, the two panes and the chosen row. Colors are tokens. */
+.gk .hp-av{ position:relative; flex:none; width:var(--tap-min); height:var(--tap-min); border-radius:50%; display:grid; place-items:center; font-size:var(--t-meta); font-weight:700; background:var(--raised-2); color:var(--ink); }
+/* the dashed ring, one rule per look: the depth look's is .neu-bx-face.is-ring (neu-vp-bxb.css) */
+.gk:not([data-neu] *) .hp-av.is-ring{ background:none; border:1px dashed var(--ink-3); box-shadow:none; }
+.gk .hp-av .neu-g-mark{ position:absolute; right:0; bottom:0; }
+.gk .row.hp-row{ width:100%; text-align:left; }
+.gk .row.hp-row .nm{ min-width:0; }
+.gk .row.hp-row small.hp-what{ display:flex; align-items:flex-end; }
+.gk .hp-clamp{ flex:0 1 auto; min-width:0; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; }
+.gk .hp-tag{ flex:none; white-space:pre; }
+/* A list screen reads in three sizes and two weights (the rebuild's measured rule): name, label size, sub-line. */
+.gk .row.hp-row .val, .gk [data-gear-tables] .row .val{ font-size:var(--t-label); }
+.gk .partpage [data-bring-source] .link{ font-weight:400; }
+/* Tables and seats: the value keeps to what is left, so the name is never squeezed to a word a line (820). */
+.gk [data-gear-tables] .row .nm{ flex:1 0 50%; min-width:0; }
+.gk [data-gear-tables] .row .val{ flex:0 1 auto; min-width:0; }
+.gk .hp-cl{ margin:0; font-size:var(--t-meta); color:var(--ink-2); }
+.gk .hp-cn{ margin:0; font-size:var(--t-figure); font-weight:800; line-height:1.05; font-variant-numeric:tabular-nums; }
+.gk .hp-stats{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:var(--sp-2); margin:var(--sp-2) 0; }
+.gk .hp-head{ display:flex; align-items:center; gap:var(--sp-3); }
+.gk .hp-head .hp-stats{ flex:1 1 0; min-width:0; grid-template-columns:minmax(0, 1fr); margin:0; }
+.gk .hp-detail{ display:flex; flex-direction:column; gap:var(--sp-3); min-width:0; }
+.gk .hp-detail .fine{ margin:0; }
+.gk .hp-with{ display:flex; align-items:center; gap:var(--sp-2); margin:var(--sp-1) 0 0; }
+.gk .hp-jobs{ display:flex; flex-direction:column; gap:var(--sp-2); }
+.gk .hp-reach{ display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0, 1fr); gap:var(--sp-2); }
+.gk .hp-reach > a{ justify-content:center; min-height:var(--tap-min); }
+.gk .hp-form{ display:flex; flex-direction:column; gap:var(--sp-3); }
+.gk .hp-key{ margin:var(--sp-2) 0; }
+.gk .hp-panes .hp-key{ margin:0; }
+.gk .hp-whole{ flex:1 0 auto; display:flex; flex-direction:column; gap:var(--sp-3); min-width:0; }
+.gk .gk-sibnav + .dhead, .gk .gk-sibnav + .hp-detail{ margin-top:var(--sp-2); }
+.gk .hp-key .primary{ width:100%; min-height:var(--tap-min); }
+.gk .tablet .view > .hp-panes{ max-width:none; }
+.gk .hp-panes .neu-bx{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); }
+/* the depth look spaces the pair with BxPair's own gap (28); without it, the 28 token of the styles.css ramp */
+.gk:not([data-neu] *) .hp-panes .neu-bx{ gap:var(--break-section); }
+.gk .hp-panes .neu-bxp{ min-width:0; display:flex; flex-direction:column; gap:var(--sp-3); }
+/* every block of a pane stands one gap from the next (neumorphismStandards R2) */
+[data-neu] .gk .hp-panes .neu-bxp{ gap:var(--neu-sp-gap); }
+/* list beside detail wears the two-pane flows' hero plate, as the page it replaced did */
+[data-neu][data-neu] .gk .hp-panes .neu-bxp{ border-radius:var(--neu-r-hero); padding:var(--neu-sp-pad); }
+.gk .hp-kbd{ margin-top:auto; }
+.gk:not([data-neu] *) .neu-gp-stat{ display:flex; flex-direction:column; align-items:center; padding:var(--sp-2); border-radius:var(--r-md); background:var(--raised); }
+.gk .hp-paneacts{ display:flex; justify-content:flex-end; }
+.stagewrap[data-rail="1"] .gk .hp-paneacts{ position:absolute; top:var(--sp-2); right:var(--sp-3); }
+/* Settled is green, open stays neutral (owner 11/24/2026). */
+.gk .row.hp-row .val[data-status="settled"]{ color:var(--ok); }

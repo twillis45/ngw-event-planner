@@ -14,6 +14,7 @@
 //
 // Dark keeps today's look; the last test holds it to that.
 import { test, expect, openSectionByName, dateIn, goToStage, withGuestsOld, toFoodSheet, openPartMore, openVendorCards, openMoneySheet, sheetSettled } from './fixtures.mjs';
+import { openGear } from './spaceSheetFixture.mjs';
 
 // THE OLD GUESTS SHEET (G2c-2c): its Guests case reads the old Guests sheet's
 // sections (?guests=old for one release); the other sections are unchanged by
@@ -105,6 +106,7 @@ const onAPanel = (rows, where, { flatPanels = false } = {}) => {
 
 // Everything under a sheet's head is a panel, or a vendor card (its own object).
 // The grabber above the head is the sheet's frame, like the head (wave 1).
+// UPDATED 12/28/2026 (owner approved): the Space sheet is gone; Gear is a screen, measured by its own test below (its groups sit on cards).
 // UPDATED 12/18/2026: the Space sheet's two columns sit in one layout wrapper (.nsp-cols, no fill, only a grid); the blocks measured are its panels.
 const SHEET_BLOCKS = '.sheet-body > :not(.sheet-head):not(.sheet-grabber):not(datalist):not(.nsp-cols), .sheet-body > .nsp-cols .panel';
 
@@ -118,13 +120,24 @@ const openSheet = async (page, name, opts) => {
   await openSectionByName(page, name, opts);
   if (name === 'Food & supplies') await toFoodSheet(page);
   else if (name === 'Your checklist') await openPartMore(page, 'checklist', 'Every step on one page');
-  else if (name === 'Space, seats') await openPartMore(page, 'space', 'Everything on one page');
   else return;
   await sheetSettled(page);
   await page.waitForTimeout(opts.settle);
 };
 
-const SHEETS = ['Your money', 'Food & supplies', 'Your checklist', 'People you’re hiring', 'Space, seats', 'Guests'];
+const SHEETS = ['Your money', 'Food & supplies', 'Your checklist', 'People you’re hiring', 'Guests'];
+
+test('light: every group on Gear sits on a card', async ({ page }) => {
+  await boot(page, 'light');
+  await openGear(page);
+  const groups = await page.evaluate(() => {
+    const tok = (n) => { const d = document.createElement('div'); d.style.color = `var(${n})`; document.body.appendChild(d); const c = getComputedStyle(d).color; d.remove(); return c; };
+    const card = tok('--card'), ground = tok('--bg');
+    return [...document.querySelectorAll('[data-view="space"] .grp')].filter((g) => g.offsetParent).map((g) => ({ bg: getComputedStyle(g).backgroundColor, card, ground }));
+  });
+  expect(groups.length, 'premise: Gear has groups').toBeGreaterThan(0);
+  for (const g of groups) { expect.soft(g.bg, 'a Gear group fills with --card').toBe(g.card); expect.soft(g.bg, 'a Gear group stands off the ground').not.toBe(g.ground); }
+});
 
 test('light: the board\'s below-fold blocks and the pick sit on white panels', async ({ page }) => {
   await boot(page, 'light');
@@ -226,7 +239,7 @@ const raised = (scopeSel) => {
   return n;
 };
 
-const PARITY = ['Your money', 'Food & supplies', 'Your checklist', 'People you’re hiring', 'Space, seats', 'Guests'];
+const PARITY = ['Your money', 'Food & supplies', 'Your checklist', 'People you’re hiring', 'Gear', 'Guests'];
 
 test('dark sits its sections on the same panels as light, and The Day too', async ({ browser }, info) => {
   test.skip(info.project.name !== 'mobile', 'pins its own 390 contexts; one run is the whole check');
@@ -237,8 +250,10 @@ test('dark sits its sections on the same panels as light, and The Day too', asyn
     const page = await ctx.newPage();
     await boot(page, theme);
     for (const name of PARITY) {
-      await openSheet(page, name, { settle: 1200 });
-      counts[`${name} (${theme})`] = await page.evaluate(raised, '.sheet');
+      // UPDATED 12/28/2026: Gear is a screen of its own, measured where it is drawn.
+      if (name === 'Gear') { if (await page.locator('.sheet').count()) { await page.keyboard.press('Escape'); await page.waitForTimeout(300); } await openGear(page); }
+      else await openSheet(page, name, { settle: 1200 });
+      counts[`${name} (${theme})`] = await page.evaluate(raised, name === 'Gear' ? '[data-view="space"]' : '.sheet');
     }
     if (await page.locator('.sheet').count()) { await page.keyboard.press('Escape'); await page.waitForTimeout(300); }
     // The phase through the shared door (the phone's pill since owner ruling 4, 11/23/2026).

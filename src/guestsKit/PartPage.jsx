@@ -8,7 +8,7 @@
 // The lit step and the button come from one source (the path's `action`).
 // What the page shows around the path (a line above it, rows below it, the ⋯
 // sheet's rows) is the part's own and is passed in; the page owns the layout.
-import { Fragment, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Sheet from './Sheet.jsx';
 import { haptic } from '../lib/feedback';
 
@@ -29,12 +29,9 @@ export function PartRows({ rows, data }) {
           {r.val && <span className={'val' + (r.warn ? ' warn' : r.tone ? ' ' + r.tone : '')}>{r.val}</span>}
           {(r.go || r.href) && chev}
         </>);
-        // `wrap` puts a gesture around one row (What to bring's swipe to Skip); `cls` marks its state.
-        const cls = r.cls ? ' ' + r.cls : '';
-        if (r.wrap) return <Fragment key={r.key}>{r.wrap(r.go ? <button className={'row gk-go' + cls} data-row={r.key} onClick={r.go}>{inner}</button> : <div className={'row' + cls} data-row={r.key}>{inner}</div>)}</Fragment>;
         if (r.href) return <a key={r.key} className="row gk-go" data-row={r.key} href={r.href} target="_blank" rel="noopener noreferrer">{inner}</a>;
         return r.go
-          ? <button key={r.key} className={'row gk-go' + cls} data-row={r.key} onClick={r.go}>{inner}</button>
+          ? <button key={r.key} className="row gk-go" data-row={r.key} onClick={r.go}>{inner}</button>
           : <div key={r.key} className="row" data-row={r.key}>{inner}</div>;
       })}
     </div>
@@ -110,6 +107,7 @@ export function EngineBlock({ engine, path = null }) {
  * @param {object} p.tap         step key → what tapping the step opens
  * @param {object} p.go          action kind → what the bottom button does
  * @param {*} p.after            the page's own content, above the folded path
+ * @param {*} p.underQuestion    what stays on the page while it asks its question (under the question's card)
  * @param {string} p.moreTitle   the ⋯ sheet's title
  * @param {Array} p.more         the ⋯ sheet's groups of rows: [[row, …], …]
  * @param {boolean} p.hideEmptyPath  no fold when no step applies yet (opt-in; After's preview)
@@ -121,7 +119,7 @@ export function EngineBlock({ engine, path = null }) {
  *  Off the side-rail stage the box draws nothing (display:contents). */
 const Plate = ({ on, children }) => (on ? <div className="neu-col-first">{children}</div> : <>{children}</>);
 
-export default function PartPage({ part, nav, sub, status, question, questionEl, questionAction, hero, guide, lead, heading, path, tap = {}, go = {}, after, plate = false, plateExtra, moreTitle, more, pathAside = false, pathInline = false, hideEmptyPath = false, actionOff = false, kicker = null, hidePath = false }) {
+export default function PartPage({ part, nav, sub, status, question, questionEl, questionAction, hero, guide, lead, heading, path, tap = {}, go = {}, after, underQuestion = null, plate = false, plateExtra, moreTitle, more, pathAside = false, pathInline = false, hideEmptyPath = false, actionOff = false, kicker = null, hidePath = false }) {
   const [sheet, setSheet] = useState(false);
   const [pathOpen, setPathOpenState] = useState(() => openPaths.has(part));
   const setPathOpen = (fn) => setPathOpenState((o) => { const n = fn(o); if (n) openPaths.add(part); else openPaths.delete(part); return n; });
@@ -172,7 +170,7 @@ export default function PartPage({ part, nav, sub, status, question, questionEl,
             folding the list. The subtitle stays only where there is no headline. */}
         {sub && !hero && <p className="sub">{sub}</p>}
         {status}
-        {question ? <Plate on={plate}><div className="gk-card" data-question={question}>{questionEl}</div></Plate> : (<>
+        {question ? <><Plate on={plate}><div className="gk-card" data-question={question}>{questionEl}</div></Plate>{underQuestion}</> : (<>
           <Plate on={plate}>
           {/* THE STRONG HERO HEADLINE (owner, 11/29/2026; UX_12 §4): one large
               figure at the top, the way the old sheet's hero said "Booked so

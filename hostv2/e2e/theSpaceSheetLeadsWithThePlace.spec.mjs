@@ -1,6 +1,6 @@
 // ─── THE SPACE SHEET LEADS WITH THE PLACE, AND ASKS FOR THE STREET ONCE ──────
 //
-// Owner report, 11/18/2026, on "Space, seats & helpers":
+// Owner report, 11/18/2026, on "Space & seats":
 //   · the hero read "No helpers yet" while the helpers list sat at the bottom,
 //     under the place checks and What to bring (ruling: the hero follows the
 //     order, so it speaks to the place);
@@ -10,7 +10,8 @@
 // UPDATED 12/18/2026 (Space sheet "People and things", Option 2): the sheet now leads with what the host is WAITING ON, and the place and
 // its address are said once, on the Venue page. So these three keep their intent and flip their subject: the hero does not speak to
 // helpers listed at the bottom or to the place, the street is not asked for (or printed) again, and a possessive place name is not here.
-import { test, expect, settled, dateIn, openSectionByName, openPartMore, partSurface } from './fixtures.mjs';
+// UPDATED 12/28/2026 (owner approved): the screen is Gear; what was one "Waiting on" list is Gear's groups and the Helpers screen.
+import { test, expect, settled, dateIn, openSectionByName } from './fixtures.mjs';
 
 const openSpace = async (page) => {
   await page.addInitScript((e) => {
@@ -28,25 +29,22 @@ const openSpace = async (page) => {
   });
   await page.goto('?elegant=1');
   await settled(page);
-  await openSectionByName(page, 'Space, seats');
-  // Space is a part page (the default since 12/1/2026); the sheet with its place
-  // check is ⋯ "Everything on one page". No-op on ?parts=old.
-  await openPartMore(page, 'space', 'Everything on one page');
-  // UPDATED 12/25/2026 (owner approved): the sheet has no "Waiting on" eyebrow; the Waiting on list is still named, and is the locator.
-  await expect(page.locator('.sheet').getByRole('region', { name: 'Waiting on', exact: true })).toBeVisible();
+  await openSectionByName(page, 'Gear');
+  const view = page.locator('[data-view="space"]');
+  await expect(view.locator('[data-gear-counts]')).toBeVisible();
   await settled(page);
-  return partSurface(page);
+  return view;
 };
 
 test('the hero speaks to what is waiting, and does not repeat the place', async ({ page }) => {
   const sheet = await openSpace(page);
   const text = (await sheet.textContent()).replace(/\s+/g, ' ');
-  await expect(sheet.getByRole('region', { name: 'Waiting on', exact: true })).toBeVisible();
+  await expect(sheet.locator('[data-gear-stat="toget"]')).toContainText('Still to get');
   await expect(sheet.getByText(/^Waiting on$/i), 'no "Waiting on" eyebrow (owner 12/25/2026)').toHaveCount(0);
   expect(text).not.toMatch(/\d of \d set/);   // the place block ("6 of 6 set") is not on this sheet any more
   expect(text).not.toMatch(/No helpers yet/i);
   expect(text).not.toMatch(/The 271 Whitaker/);
-  await page.screenshot({ path: test.info().outputPath('space-sheet.png') });
+  await page.screenshot({ path: test.info().outputPath('gear.png') });
 });
 
 test('the street typed as the venue is not asked for again', async ({ page }) => {
@@ -74,8 +72,9 @@ test('a place named for a person is not named here, so it never reads "The Vida\
   });
   await page.goto('?elegant=1');
   await settled(page);
-  await openSectionByName(page, 'Space, seats');
-  await openPartMore(page, 'space', 'Everything on one page');
-  const text = (await partSurface(page).textContent()).replace(/\s+/g, ' ');
+  await openSectionByName(page, 'Gear');
+  const view = page.locator('[data-view="space"]');
+  await expect(view.locator('[data-gear-counts]')).toBeVisible();
+  const text = (await view.textContent()).replace(/\s+/g, ' ');
   expect(text, 'the place is not named on this sheet: its home is the Venue page').not.toMatch(/Vida/);   // was /Set: Vida's/ on the place row, removed 12/18
 });

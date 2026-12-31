@@ -1,7 +1,7 @@
 // ─── ONE DOOR TO THE TABLES; ONE WIDTH FOR YOUR MONEY (cohesion batch C) ─────
 //
 // Owner approved both renders on 11/24/2026 (renders/cohesion-c):
-//   #18 Space, seats & helpers kept its own table ± beside Who sits where's.
+//   #18 Space & seats kept its own table ± beside Who sits where's.
 //       Once Who sits where is open (a guest has said yes) it owns the count,
 //       so Space says the count and routes there: one door. Before anyone says
 //       yes, Who sits where has nothing to show and Space's ± is the only way
@@ -41,36 +41,35 @@ const boot = async (page, q = '?elegant=1') => {
 // always: Space never carries the ±, its Tables row opens Who sits where (the
 // row below; theDayTheRoomAndTheSeatsHaveTheirPages "Who sits where owns the
 // tables" drives the ± there).
-test('#18, ?parts=old: once a guest has said yes, Space routes to Who sits where for the tables', async ({ page }) => {
+// UPDATED 12/28/2026 (owner approved: Gear), both paths: Gear's Tables and seats row says the count and opens Who sits where; the ± is only there.
+// The count says whose it is, "· your number" or "· our estimate". The size ("tables of 8") is on Who sits where's result line; the old ?parts=old seating sheet prints none.
+test('#18, ?parts=old: once a guest has said yes, Gear routes to Who sits where for the tables', async ({ page }) => {
   await boot(page, '?elegant=1&parts=old');
-  await openSectionByName(page, 'Space, seats & helpers');
-  await sheetSettled(page);
-  const seat = page.locator('.sheet [data-seat-check]');
-  await expect(seat).toContainText('60 guests · tables of 8 · 8 tables')   // the rebuilt sheet's result line (12/15/2026);
-  await expect(seat.getByRole('button', { name: 'One more table' })).toHaveCount(0);
-  await expect(seat.getByRole('button', { name: 'One fewer table' })).toHaveCount(0);
-  await seat.locator('[data-seat-door]').click();
+  await openSectionByName(page, 'Gear');
+  const view = page.locator('[data-view="space"]');
+  await expect(view.locator('[data-bring-source]')).toContainText('Sized for 60 guests');
+  await expect(view.locator('[data-gear-tables] .val')).toHaveText(/^8 tables · (your number|our estimate)$/);
+  await expect(view.getByRole('button', { name: /^One (table more|more table|fewer table|table fewer)$/ })).toHaveCount(0);
+  await view.locator('[data-gear-tables] button').click();
   await expect(page.locator('#sheet-title')).toHaveText('Who sits where');
-  // The one ± that sets the tables lives there.
   await expect(page.locator('.sheet').last()).toContainText('Use the ± to change it.');
 });
 
-test('#18, part pages: Space says the tables and routes to Who sits where; the ± is only there', async ({ page }) => {
+test('#18, part pages: Gear says the tables and routes to Who sits where; the ± is only there', async ({ page }) => {
   await boot(page);
-  await openSectionByName(page, 'Space, seats & helpers');
-  await sheetSettled(page);
-  const space = page.locator('[data-parts-kit="space"]');
-  const row = space.locator('[data-part-rows="links"] [data-row="tables"]');
+  await openSectionByName(page, 'Gear');
+  const view = page.locator('[data-view="space"]');
+  const row = view.locator('[data-gear-tables] button');
   await expect(row).toBeVisible();
-  await expect(row).toContainText('Set on Who sits where');
+  await expect(row).toContainText('Who sits where');
   await expect(row.locator('.val')).toHaveText(/^\d+ tables? · (your number|our estimate)$/);
-  await expect(space.getByRole('button', { name: /^One (table more|more table|fewer table|table fewer)$/ })).toHaveCount(0);
+  await expect(view.getByRole('button', { name: /^One (table more|more table|fewer table|table fewer)$/ })).toHaveCount(0);
   await row.click();
   const seating = page.locator('[data-parts-kit="seating"]:not([data-under])');
   await expect(seating).toBeVisible();
   await expect(seating.locator('h1.lt')).toHaveText('Who sits where');
-  // The one ± that sets the tables lives there.
   await expect(seating.getByRole('button', { name: 'One table more' })).toBeVisible();
+  await expect(seating.locator('[data-seat-result]')).toHaveText('60 guests · tables of 8 · 8 tables · our estimate');
 });
 
 test('#62: at 1440 the money summary is as wide as the list beside it', async ({ page }) => {

@@ -27,6 +27,7 @@ export const SCREENS = {
   pass:      { screen: 'Pass sheet', kind: 'shared' },
   settings:  { screen: 'Settings', kind: 'shared' },
   space:     { screen: 'SpacePartPage.jsx', kind: 'shared' },
+  helpers:   { screen: 'HelpersPartPage.jsx', kind: 'shared' },
   seating:   { screen: 'SeatingPartPage.jsx', kind: 'shared' },
   rain:      { screen: 'rain sheet', kind: 'shared' },
   crabs:     { screen: 'NeuCrabOrder.jsx', kind: 'shared' },

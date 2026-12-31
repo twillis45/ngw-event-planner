@@ -2,7 +2,7 @@
 // Light theme: a chosen BUTTON's inner glow is blur 16px, spread -4px, blue 85%. The side rail, Your plan and the phone tab
 // pill keep the old light glow (spread -10px, 60%), and the dark theme is unchanged (14px, -4px, 85%). Numbers from the ruling.
 import { test, expect } from './fixtures.mjs';
-import { bootSpace, openSpaceSheet } from './spaceSheetFixture.mjs';
+import { bootSpace, openAboutPlace } from './spaceSheetFixture.mjs';
 
 const KEY = { light: { geom: '0px 0px 16px -4px', alpha: 0.85 }, dark: { geom: '0px 0px 14px -4px', alpha: 0.85 } };
 const PLACE = { light: { geom: '0px 0px 16px -10px', alpha: 0.6 }, dark: KEY.dark };
@@ -21,8 +21,7 @@ for (const theme of ['light', 'dark']) {
   for (const vp of [{ width: 390, height: 844 }, { width: 1194, height: 834 }]) {
     test('a chosen key wears the ' + theme + ' key glow, ' + vp.width, async ({ page }) => {
       await bootSpace(page, { vp, theme });
-      const sheet = await openSpaceSheet(page);
-      await sheet.locator('[data-about-toggle]').click();
+      const sheet = await openAboutPlace(page);
       const key = sheet.locator('[data-indoor-outdoor="indoor"]');
       await key.click();
       await expect(key).toHaveAttribute('aria-pressed', 'true');

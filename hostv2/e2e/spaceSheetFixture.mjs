@@ -1,8 +1,7 @@
-// Shared by the Space, seats & helpers sheet specs: a made-up Brunch (the owner's plan: 25 guests, a home address, Sat Dec 26),
-// booted in the depth look at a chosen viewport and theme, and the sheet opened the way a host reaches it (the part page's
-// More > Everything on one page). Made-up plan only.
+// Shared by the Space & seats sheet specs: a made-up Brunch (the owner's plan: 25 guests, a home address, Sat Dec 26),
+// booted in the depth look at a chosen viewport and theme, and each screen opened the way a host reaches it. Made-up plan only.
 import { expect } from '@playwright/test';
-import { pinToday, settled, sheetSettled, openSectionByName, openPartMore } from './fixtures.mjs';
+import { pinToday, settled, sheetSettled, openSectionByName } from './fixtures.mjs';
 
 // THE DAY THESE SPECS ARE LOOKED AT (12/26/2026). The made-up plans are dated Sat Dec 26; on that real day the event is "today", the sidebar is
 // the event day's, it has no "Space, seats" row, and every spec that opens the sheet by it went red (CI run 51891142144). bootSpace pins the
@@ -28,26 +27,45 @@ export const bootSpace = async (page, { vp = { width: 390, height: 844 }, theme 
   await settled(page);
 };
 
-// Opens Space, then its sheet. Returns the sheet. Where the sheet comes by the part page's More, the part page must be up (it throws, not passes
-// quietly, without it). The sheet is then checked to have drawn (its "About the place" door) and to hold no dates row, date input, days row or
-// day editor: Space Option 2 (owner 12/18/2026, 1b1b36fc3) moved those to Date & time and Your days; the part page keeps their link rows.
-export const openSpaceSheet = async (page) => {
-  await openSectionByName(page, 'Space, seats');
-  await page.waitForTimeout(600);
-  // Below 1100px the part page has a More with "Everything on one page"; from 1100px the two-pane board has the What to bring door,
-  // which opens the same sheet (a.space).
-  if (await page.locator('[data-bx-bring]').count()) await page.locator('[data-bx-bring]').first().click();
-  else {
-    await expect(page.locator('[data-parts-kit="space"]'), 'the Space part page is up').toHaveCount(1);
-    await openPartMore(page, 'space', 'Everything on one page');
-  }
-  await page.locator('.sheet').last().waitFor({ state: 'visible', timeout: 8000 });
-  await sheetSettled(page);
-  await page.waitForTimeout(400);
+// THE WAYS IN SINCE 12/28/2026 (owner approved). "Space & gear" is the Gear screen; the place is Venue's "About the place" sheet;
+// helpers are the Helpers screen; the table count is on Who sits where.
+export const openGear = async (page) => {
+  await openSectionByName(page, 'Gear');
+  const view = page.locator('[data-view="space"]');
+  await view.waitFor({ state: 'visible', timeout: 8000 });
+  await page.waitForTimeout(700);
+  await expect(page.locator('[data-parts-kit="space"]')).toHaveCount(1);   // the page is up before anything is called absent
+  await expect(view.locator('[data-space-dates], [data-space-days]')).toHaveCount(0);
+  await expect(view.locator('input[type="date"], .day-crud'), 'Gear holds no dates or days editor').toHaveCount(0);
+  return view;
+};
+export const openAboutPlace = async (page) => {
+  await openSectionByName(page, 'Venue');
+  await page.getByRole('button', { name: /About the place/ }).first().click();
   const sheet = page.locator('.sheet').last();
-  await expect(sheet.locator('[data-space-about]'), 'the Space sheet drew').toHaveCount(1);
-  await expect(sheet.locator('[data-space-dates], [data-space-days], input[type="date"], .day-crud')).toHaveCount(0);
-  await expect(sheet.getByLabel('Last day of the event')).toHaveCount(0);
+  await sheet.waitFor({ state: 'visible', timeout: 8000 });
+  await sheetSettled(page);
+  await expect(sheet.locator('[data-about-place]'), 'About the place drew').toHaveCount(1);
   return sheet;
+};
+export const openHelpers = async (page) => {
+  await openSectionByName(page, 'Helpers');
+  const view = page.locator('[data-view="helpers"]');
+  await view.waitFor({ state: 'visible', timeout: 8000 });
+  await page.waitForTimeout(700);
+  return view;
+};
+// One helper added the way a host does it on the Helpers screen: ＋, who (a new name), a job in her own words, Add.
+export const addHelper = async (page, name, job) => {
+  await page.locator('[data-hp-add]').click();
+  const form = page.locator('[data-helper-form]');
+  const who = form.locator('#hp-helper-who');
+  await who.waitFor();
+  if ((await who.evaluate((n) => n.tagName)) === 'SELECT') await who.selectOption({ label: 'Someone new…' });
+  await form.getByLabel('Who: helper name').fill(name);
+  await form.locator('[data-hp-jobpick]').selectOption('else');
+  await form.getByLabel('The job, in your words').fill(job);
+  await form.locator('[data-helper-add-save]').click();
+  await expect(form).toHaveCount(0);
 };
 export const stored = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'))[0]);

@@ -100,7 +100,7 @@ An earlier version of the `halo` and `cover` faults used a style element and pas
 ## Generated inventory
 
 <!-- BEGIN GENERATED INVENTORY -->
-Counts (by script): **173** route literals naming a focusField (59 distinct), **55** step-vocabulary CTAs, **4** essentials on a bare plan, **4** Help-sheet foundations.
+Counts (by script): **178** route literals naming a focusField (62 distinct), **58** step-vocabulary CTAs, **4** essentials on a bare plan, **4** Help-sheet foundations.
 
 ### A. Help sheet foundations ("Feeling stuck?")
 | CTA | Lives in | Route | Lands (resolveRoute) | Expected landing element |
@@ -121,12 +121,14 @@ Counts (by script): **173** route literals naming a focusField (59 distinct), **
 | spread | Plan the menu | `{"tab":"Planning","focusField":"food-plan"}` | food | the screen itself (no single field) |
 | list | Open the list | `{"tab":"Planning","focusField":"food-plan"}` | food | the screen itself (no single field) |
 | bringing | Name who’s bringing what | `{"tab":"Planning","focusField":"bringing"}` | bringing | the screen itself (no single field) |
+| bringing-drinks | Name who’s bringing what | `{"tab":"Planning","focusField":"bringing","group":"Drinks"}` | bringing | `[data-food-section="bringing"] [data-bringer-group="Drinks"]` |
 | diet | Open the allergy counts | `{"tab":"Planning","focusField":"fp-diet"}` | food:diet | the screen itself (no single field) |
-| vendors | Line them up | `{"tab":"Vendors","focusField":"vendor-add"}` | vendors | the screen itself (no single field) |
-| vendor-docs | Open the paperwork | `{"tab":"Vendors","focusField":"vendor-add","vendorSection":"documents"}` | vendors | the screen itself (no single field) |
-| vendor-deliveries | Check the delivery times | `{"tab":"Vendors","focusField":"vendor-add"}` | vendors | the screen itself (no single field) |
+| allergy | Open the allergies | `{"tab":"Planning","focusField":"fp-allergy"}` | food:diet | the screen itself (no single field) |
+| vendors | Open hiring | `{"tab":"Vendors","focusField":"vendor-add"}` | vendors | `[data-hr-role].is-lit [data-hr-hire]` or `[data-hr-role]:not(.is-booked):not(.is-diy) [data-hr-hire]` |
+| vendor-docs | Open the paperwork | `{"tab":"Vendors","focusField":"vendor-add","vendorSection":"documents"}` | vendors | `[data-hr-role].is-lit [data-hr-hire]` or `[data-hr-role]:not(.is-booked):not(.is-diy) [data-hr-hire]` |
+| vendor-deliveries | Check the delivery times | `{"tab":"Vendors","focusField":"vendor-add"}` | vendors | `[data-hr-role].is-lit [data-hr-hire]` or `[data-hr-role]:not(.is-booked):not(.is-diy) [data-hr-hire]` |
 | vendors-tab | Open your vendors | `{"tab":"Vendors"}` | vendors | the screen itself (no single field) |
-| parking | Open the parking note | `{"focusField":"parking-notes"}` | space:parking | `[data-place-note-edit] input` |
+| parking | Open the parking note | `{"focusField":"parking-notes"}` | about-place:parking | `[data-place-note-edit] input` |
 | rides | Open rides | `{"focusField":"ground"}` | ground | the screen itself (no single field) |
 | stay | Open the stay | `{"focusField":"lodging"}` | lodging | the screen itself (no single field) |
 | cvb | Find the visitors bureau | external link | new tab | n/a (opens a page) |
@@ -146,12 +148,12 @@ Counts (by script): **173** route literals naming a focusField (59 distinct), **
 | sponsors | Open your sponsors | `{"focusField":"budget-sponsors"}` | budget:sponsors | `button[aria-label^="Budget $"]` or `input[aria-label*="budget" i]` |
 | sponsor-ask | Draft the sponsor ask | `{"focusField":"draft-sponsor-ask"}` | draft:sponsor-ask | the screen itself (no single field) |
 | cost-split | Split the costs | `{"focusField":"cost-split"}` | split | the screen itself (no single field) |
-| assign | Assign it | `{"tab":"Event Details","focusField":"space"}` | space | the screen itself (no single field) |
+| assign | Open Helpers | `{"focusField":"helpers"}` | helpers | the screen itself (no single field) |
 | space | Open the space list | `{"tab":"Event Details","focusField":"space"}` | space | the screen itself (no single field) |
 | place-notes | Open the place notes | `{"tab":"Event Details","focusField":"space"}` | space | the screen itself (no single field) |
-| place-rules | Open the place rules | `{"focusField":"house-rules"}` | space:rules | `[data-place-note-edit] input` |
+| place-rules | Open the place rules | `{"focusField":"house-rules"}` | about-place:rules | `[data-place-note-edit] input` |
 | borrowed | Open the borrowed list | `{"focusField":"space-borrowed"}` | space:borrowed | the screen itself (no single field) |
-| weather | Plan for weather | `{"tab":"Event Details","focusField":"rain-plan"}` | rain | the screen itself (no single field) |
+| weather | Plan for weather | `{"tab":"Event Details","focusField":"rain-plan"}` | rain | `[data-rain-options] button` |
 | nudge | Open the nudge | `{"tab":"Guests","focusField":"rsvp-nudge"}` | guests:nudge | the screen itself (no single field) |
 | chase | Open guests | `{"tab":"Guests","focusField":"guests-entry"}` | guests:entry | `input[aria-label="Number of guests"]` or `#guests-entry-anchor input` or `#guests-counting-anchor input` |
 | crab | Open the crab plan | `{"focusField":"crab-plan"}` | crabs | the screen itself (no single field) |
@@ -163,9 +165,10 @@ Counts (by script): **173** route literals naming a focusField (59 distinct), **
 | trip-details | Draft the trip details | `{"focusField":"draft-trip-details"}` | draft:trip-details | the screen itself (no single field) |
 | rooms | Plan who sleeps where | `{"focusField":"lodging-rooms"}` | lodging:rooms | the screen itself (no single field) |
 | reconfirm | Reconfirm each booking | `{"focusField":"reconfirm-sweep"}` | sweep:bookings | the screen itself (no single field) |
-| rain | Plan for weather | `{"focusField":"rain-plan"}` | rain | the screen itself (no single field) |
+| rain | Plan for weather | `{"focusField":"rain-plan"}` | rain | `[data-rain-options] button` |
 | seating | Open seating | `{"tab":"Seating"}` | seating | the screen itself (no single field) |
-| timeline | Open the timeline | `{"tab":"Timeline"}` | tasks | the screen itself (no single field) |
+| timeline | Open your checklist | `{"tab":"Timeline"}` | tasks | the screen itself (no single field) |
+| schedule | Open The Day | `{"tab":"Event Day Schedule"}` | stage:day | the screen itself (no single field) |
 | budget-tab | Open your money | `{"tab":"Budget"}` | budget | `button[aria-label^="Budget $"]` or `input[aria-label*="budget" i]` |
 | food | Open the food plan | `{"tab":"Planning","focusField":"food"}` | food | the screen itself (no single field) |
 
@@ -180,72 +183,75 @@ Counts (by script): **173** route literals naming a focusField (59 distinct), **
 ### D. Every route literal in source (distinct focusField, with first site and count)
 | focusField | Sites | First site | Label there | Lands (resolveRoute) | Expected landing element |
 |---|---|---|---|---|---|
-| `food-plan` | 24 | src/App.js:27893 | Open the food plan | legacy app (src/App.js), not the host app | the screen itself (no single field) |
-| `guests-entry` | 16 | hostv2/src/HostShellV2.jsx:22917 | Set the guest count | guests:entry | `input[aria-label="Number of guests"]` or `#guests-entry-anchor input` or `#guests-counting-anchor input` |
-| `ros-now` | 16 | src/App.js:9662 | See the day plan | stage:day | the screen itself (no single field) |
-| `event-venue` | 11 | hostv2/src/HostShellV2.jsx:22916 | Add the location | venue | `input[data-venue-field]` or `[data-vn-key]` |
-| `rain-plan` | 7 | src/App.js:9660 | Add rain backup | rain | the screen itself (no single field) |
+| `food-plan` | 24 | src/App.js:27891 | Open the food plan | legacy app (src/App.js), not the host app | the screen itself (no single field) |
+| `guests-entry` | 16 | hostv2/src/HostShellV2.jsx:7072 | Set the guest count | guests:entry | `input[aria-label="Number of guests"]` or `#guests-entry-anchor input` or `#guests-counting-anchor input` |
+| `ros-now` | 16 | src/App.js:9660 | See the day plan | stage:day | the screen itself (no single field) |
+| `event-venue` | 11 | hostv2/src/HostShellV2.jsx:7071 | Add the location | venue | `input[data-venue-field]` or `[data-vn-key]` |
+| `rain-plan` | 7 | src/App.js:9658 | Add rain backup | rain | `[data-rain-options] button` |
 | `vendor-list` | 6 | src/lib/eventContextNudges.js:61 | Open vendors | vendors | the screen itself (no single field) |
-| `event-date` | 5 | hostv2/src/HostShellV2.jsx:22913 | Set the date | date | `[data-dt-key]` or `[data-dt-row]` |
-| `hsp-budget` | 5 | src/App.js:23484 | Budget | budget | `button[aria-label^="Budget $"]` or `input[aria-label*="budget" i]` |
-| `parking-notes` | 5 | src/App.js:9661 | Add parking details | space:parking | `[data-place-note-edit] input` |
+| `event-date` | 5 | hostv2/src/HostShellV2.jsx:7069 | Set the date | date | `[data-dt-key]` or `[data-dt-row]` |
+| `hsp-budget` | 5 | src/App.js:23482 | Budget | budget | `button[aria-label^="Budget $"]` or `input[aria-label*="budget" i]` |
+| `parking-notes` | 5 | src/App.js:9659 | Add parking details | about-place:parking | `[data-place-note-edit] input` |
+| `vendor-add` | 5 | src/CommandCenter.jsx:2216 |  | vendors | `[data-hr-role].is-lit [data-hr-hire]` or `[data-hr-role]:not(.is-booked):not(.is-diy) [data-hr-hire]` |
 | `crab-plan` | 4 | src/lib/budgetRecovery.js:209 | Open the crab plan | crabs | the screen itself (no single field) |
-| `host-decisions` | 4 | src/CommandCenter.jsx:3969 |  | decisions | the screen itself (no single field) |
-| `lodging` | 4 | src/CommandCenter.jsx:1734 | Sort lodging | lodging | the screen itself (no single field) |
-| `space` | 4 | src/lib/helperResponsibility.js:202 |  | space | the screen itself (no single field) |
-| `vendor-add` | 4 | src/CommandCenter.jsx:2163 |  | vendors | the screen itself (no single field) |
-| `air` | 3 | src/lib/stepTarget.js:82 | Open arrivals | air | the screen itself (no single field) |
-| `rsvp-nudge` | 3 | src/lib/stepTarget.js:106 | Open the nudge | guests:nudge | the screen itself (no single field) |
-| `air-board` | 2 | src/lib/surfaceRegistry.js:855 |  | air | the screen itself (no single field) |
-| `costshare` | 2 | src/lib/surfaceRegistry.js:1063 |  | costshare | the screen itself (no single field) |
-| `guests-invites` | 2 | src/lib/stepTarget.js:93 | Open the invite | guests:invites | the screen itself (no single field) |
-| `house-rules` | 2 | src/lib/placeIntelligence.js:40 | Open the place rules | space:rules | `[data-place-note-edit] input` |
-| `next-step-hero` | 2 | src/CommandCenter.jsx:1356 |  | switches event (not a field) | the screen itself (no single field) |
-| `after-album` | 1 | src/lib/stepTarget.js:115 | Add the album link | stage:after:album @Photo album link | `[aria-label="Photo album link"]` |
-| `after-gifts` | 1 | src/lib/stepTarget.js:114 | Log gifts and cash | stage:after:gifts | the screen itself (no single field) |
-| `bringing` | 1 | src/lib/stepTarget.js:65 | Name who’s bringing what | bringing | the screen itself (no single field) |
-| `budget` | 1 | hostv2/src/HostShellV2.jsx:22918 | Set a budget | budget | `button[aria-label^="Budget $"]` or `input[aria-label*="budget" i]` |
-| `budget-sponsors` | 1 | src/lib/stepTarget.js:97 | Open your sponsors | budget:sponsors | `button[aria-label^="Budget $"]` or `input[aria-label*="budget" i]` |
-| `cost-split` | 1 | src/lib/stepTarget.js:99 | Split the costs | split | the screen itself (no single field) |
+| `host-decisions` | 4 | src/CommandCenter.jsx:4044 |  | decisions | the screen itself (no single field) |
+| `lodging` | 4 | src/CommandCenter.jsx:1742 | Sort lodging | lodging | the screen itself (no single field) |
+| `rsvp-nudge` | 4 | src/lib/planCalendar.js:246 | Open the nudge | guests:nudge | the screen itself (no single field) |
+| `air` | 3 | src/lib/stepTarget.js:91 | Open arrivals | air | the screen itself (no single field) |
+| `helpers` | 3 | src/lib/stepTarget.js:110 | Open Helpers | helpers | the screen itself (no single field) |
+| `air-board` | 2 | src/lib/surfaceRegistry.js:864 |  | air | the screen itself (no single field) |
+| `costshare` | 2 | src/lib/surfaceRegistry.js:1068 |  | costshare | the screen itself (no single field) |
+| `guests-invites` | 2 | src/lib/stepTarget.js:102 | Open the invite | guests:invites | the screen itself (no single field) |
+| `house-rules` | 2 | src/lib/placeIntelligence.js:40 | Open the place rules | about-place:rules | `[data-place-note-edit] input` |
+| `next-step-hero` | 2 | src/CommandCenter.jsx:1364 |  | switches event (not a field) | the screen itself (no single field) |
+| `space` | 2 | src/lib/stepTarget.js:54 |  | space | the screen itself (no single field) |
+| `after-album` | 1 | src/lib/stepTarget.js:125 | Add the album link | stage:after:album @Photo album link | `[aria-label="Photo album link"]` |
+| `after-gifts` | 1 | src/lib/stepTarget.js:124 | Log gifts and cash | stage:after:gifts | the screen itself (no single field) |
+| `bringing` | 1 | src/lib/stepTarget.js:53 | Name who’s bringing what | bringing | the screen itself (no single field) |
+| `budget` | 1 | hostv2/src/HostShellV2.jsx:7073 | Set a budget | budget | `button[aria-label^="Budget $"]` or `input[aria-label*="budget" i]` |
+| `budget-sponsors` | 1 | src/lib/stepTarget.js:106 | Open your sponsors | budget:sponsors | `button[aria-label^="Budget $"]` or `input[aria-label*="budget" i]` |
+| `cost-split` | 1 | src/lib/stepTarget.js:108 | Split the costs | split | the screen itself (no single field) |
 | `crab-headcount` | 1 | src/lib/crabPlan.js:189 | Set crab headcount | in-sheet anchor (id="crab-headcount"), read by getElementById | `#crab-headcount` |
-| `date-options` | 1 | src/lib/stepTarget.js:117 | Ask on the invite | date:options | `[data-dt-row]` |
-| `dinner` | 1 | src/lib/stepTarget.js:90 | Open the dinner | lodging | the screen itself (no single field) |
-| `draft-sponsor-ask` | 1 | src/lib/stepTarget.js:98 | Draft the sponsor ask | budget | `button[aria-label^="Budget $"]` or `input[aria-label*="budget" i]` |
-| `draft-trip-details` | 1 | src/lib/stepTarget.js:119 | Draft the trip details | venue | `input[data-venue-field]` or `[data-vn-key]` |
-| `event-start` | 1 | src/lib/phaseProgress.js:139 |  | date | `[data-dt-key]` or `[data-dt-row]` |
-| `food` | 1 | src/lib/stepTarget.js:127 | Open the food plan | food | the screen itself (no single field) |
-| `fp-diet` | 1 | src/lib/stepTarget.js:66 | Open the allergy counts | food:diet | the screen itself (no single field) |
-| `ground` | 1 | src/lib/stepTarget.js:72 | Open rides | vendors | the screen itself (no single field) |
-| `ground-riders` | 1 | src/lib/surfaceRegistry.js:907 |  | ground:riders | the screen itself (no single field) |
-| `guest-roster` | 1 | src/lib/playbooks/index.js:2671 |  | guests | the screen itself (no single field) |
-| `guests-updates` | 1 | src/lib/stepTarget.js:95 | Open updates to everyone | guests:updates | the screen itself (no single field) |
-| `loadin-notes` | 1 | src/lib/placeIntelligence.js:37 |  | space:loadIn | `[data-place-note-edit] input` |
-| `lodging-deadline` | 1 | src/lib/surfaceRegistry.js:833 |  | lodging:deadline | the screen itself (no single field) |
-| `lodging-rooms` | 1 | src/lib/stepTarget.js:120 | Plan who sleeps where | lodging:rooms | the screen itself (no single field) |
-| `meaning-hashtag` | 1 | src/lib/stepTarget.js:116 | Pick the hashtag | meaning:hashtag | `[data-event-hashtag] input` |
+| `date-options` | 1 | src/lib/stepTarget.js:127 | Ask on the invite | date:options | `[data-dt-row]` |
+| `dinner` | 1 | src/lib/stepTarget.js:99 | Open the dinner | lodging | the screen itself (no single field) |
+| `draft-sponsor-ask` | 1 | src/lib/stepTarget.js:107 | Draft the sponsor ask | budget | `button[aria-label^="Budget $"]` or `input[aria-label*="budget" i]` |
+| `draft-trip-details` | 1 | src/lib/stepTarget.js:129 | Draft the trip details | venue | `input[data-venue-field]` or `[data-vn-key]` |
+| `event-start` | 1 | src/lib/phaseProgress.js:146 |  | date | `[data-dt-key]` or `[data-dt-row]` |
+| `food` | 1 | src/lib/stepTarget.js:140 | Open the food plan | food | the screen itself (no single field) |
+| `fp-allergy` | 1 | src/lib/stepTarget.js:71 | Open the allergies | food:diet | the screen itself (no single field) |
+| `fp-diet` | 1 | src/lib/stepTarget.js:69 | Open the allergy counts | food:diet | the screen itself (no single field) |
+| `ground` | 1 | src/lib/stepTarget.js:81 | Open rides | ground | the screen itself (no single field) |
+| `ground-riders` | 1 | src/lib/surfaceRegistry.js:916 |  | ground:riders | the screen itself (no single field) |
+| `guest-roster` | 1 | src/lib/playbooks/index.js:2826 |  | guests | the screen itself (no single field) |
+| `guests-updates` | 1 | src/lib/stepTarget.js:104 | Open updates to everyone | guests:updates | the screen itself (no single field) |
+| `loadin-notes` | 1 | src/lib/placeIntelligence.js:37 |  | about-place:loadIn | `[data-place-note-edit] input` |
+| `lodging-deadline` | 1 | src/lib/surfaceRegistry.js:842 |  | lodging:deadline | the screen itself (no single field) |
+| `lodging-rooms` | 1 | src/lib/stepTarget.js:130 | Plan who sleeps where | lodging:rooms | the screen itself (no single field) |
+| `meaning-hashtag` | 1 | src/lib/stepTarget.js:126 | Pick the hashtag | meaning:hashtag | `[data-event-hashtag] input` |
 | `place-question-outdoor-permit` | 1 | src/lib/placeQuestions.js:198 |  | stage:plan:outdoor-permit @place-question-outdoor-permit | the screen itself (no single field) |
 | `place-question-venue-step-free` | 1 | src/lib/placeQuestions.js:157 |  | stage:plan:venue-step-free @place-question-venue-step-free | the screen itself (no single field) |
-| `reconfirm-sweep` | 1 | src/lib/stepTarget.js:121 | Reconfirm each booking | sweep:bookings | the screen itself (no single field) |
-| `space-borrowed` | 1 | src/lib/stepTarget.js:104 | Open the borrowed list | space:borrowed | the screen itself (no single field) |
-| `venue-contact` | 1 | src/lib/placeIntelligence.js:39 |  | space:contact | `[data-place-note-edit] input` |
-| `your-days` | 1 | src/lib/stepTarget.js:89 | Open Your days | lodging | the screen itself (no single field) |
+| `reconfirm-sweep` | 1 | src/lib/stepTarget.js:131 | Reconfirm each booking | sweep:bookings | the screen itself (no single field) |
+| `space-borrowed` | 1 | src/lib/stepTarget.js:114 | Open the borrowed list | space:borrowed | the screen itself (no single field) |
+| `space-item-` | 1 | src/lib/helperResponsibility.js:218 |  | space:item: | the screen itself (no single field) |
+| `venue-contact` | 1 | src/lib/placeIntelligence.js:39 |  | about-place:contact | `[data-place-note-edit] input` |
+| `your-days` | 1 | src/lib/stepTarget.js:98 | Open Your days | lodging | the screen itself (no single field) |
 
 ### E. Template routes (focusField built at run time)
 | Template | Site |
 |---|---|
-| `cap-hero-${eventId}` | src/App.js:27916 |
+| `cap-hero-${eventId}` | src/App.js:27914 |
 | `caprow-${i.key}` | src/lib/budgetRecovery.js:119 |
 | `foodrow-${i.id}` | src/lib/budgetRecovery.js:153 |
 | `crabline-${l.id}-count` | src/lib/crabPlan.js:209 |
 | `crabline-${l.id}-price` | src/lib/crabPlan.js:238 |
 | `cap-hero-${ev.id}` | src/lib/dayBefore.js:206 |
-| `guests-invites-${ev.id}` | src/lib/dayBefore.js:266 |
-| `bringing-${i.id}` | src/lib/helperResponsibility.js:130 |
-| `fp-diet-${ev.id}` | src/lib/phaseProgress.js:300 |
-| `fp-diet-${event.id}` | src/lib/playbooks/index.js:4700 |
+| `guests-invites-${ev.id}` | src/lib/dayBefore.js:268 |
+| `bringing-${i.id}` | src/lib/helperResponsibility.js:144 |
+| `fp-allergy-${ev.id}` | src/lib/phaseProgress.js:324 |
+| `fp-diet-${event.id}` | src/lib/playbooks/index.js:4872 |
 
 ### F. Step labels over 90 characters, and what the hero headline shows for them (heroRecord, src/lib/heroAsk.js)
-881 playbook steps; **563** have a label over 90 characters (the paragraph the hero used to print whole); after the shared fix **11** headlines still run over 90 (test/everyHeroTitleIsShort.test.mjs guards it).
+881 playbook steps; **562** have a label over 90 characters (the paragraph the hero used to print whole); after the shared fix **11** headlines still run over 90 (test/everyHeroTitleIsShort.test.mjs guards it).
 
 | Playbook | Steps | Labels over 90 | Hero headline over 90 after the fix |
 |---|---|---|---|
@@ -256,7 +262,7 @@ Counts (by script): **173** route literals naming a focusField (59 distinct), **
 | PTA / Booster Fundraiser | 37 | 30 | 0 |
 | Thanksgiving Hosting | 31 | 29 | 0 |
 | Halloween Party | 29 | 27 | 0 |
-| Retirement Party | 35 | 26 | 2 |
+| Retirement Party | 35 | 25 | 2 |
 | New Year's Eve Party | 23 | 23 | 0 |
 | Friendsgiving | 36 | 19 | 1 |
 | Client Dinner | 27 | 17 | 0 |

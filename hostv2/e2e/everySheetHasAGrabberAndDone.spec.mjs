@@ -8,6 +8,7 @@
 // from a new page into an old section no longer feels like a second app.
 // Phone 390×844 and iPad 1194×834. Made-up plan only.
 import { test, expect, settled, dateIn, openSectionByName, openPartMore, partTitle, withPartsOld } from './fixtures.mjs';
+import { openAboutPlace } from './spaceSheetFixture.mjs';
 
 const EV = {
   id: 'frame', name: 'Rosa’s 40th', type: 'Birthday Party', createdAt: '2026-11-20', date: dateIn(20),
@@ -26,16 +27,20 @@ const boot = async (page, [w, h], { old = false } = {}) => {
   await page.goto(old ? withPartsOld('?elegant=1') : '?elegant=1');
   await settled(page);
 };
-const SECTIONS = [['Space', 'Space, seats & helpers'], ['People you', 'People you’re hiring'], ['Your checklist', 'Your checklist'], ['Your money', 'Your money']];
+const SECTIONS = [['About the place', 'About the place'], ['People you', 'People you’re hiring'], ['Your checklist', 'Your checklist'], ['Your money', 'Your money']];
 // Each old section is a part page now (the default since 12/1/2026); its sheet,
 // the frame this spec is about, is one tap down on the page's ⋯. No-op on
 // ?parts=old.
-const MORE = { 'Space': ['space', 'Everything on one page'], 'People you': ['vendors', 'Everyone, card by card'],
+// UPDATED 12/28/2026 (owner approved): Space & gear's sheet is gone; its place check is the About the place sheet, on Venue.
+const MORE = { 'People you': ['vendors', 'Everyone, card by card'],
   'Your checklist': ['checklist', 'Every step on one page'], 'Your money': ['money', 'Everything on one page'] };
 const openOldSection = async (page, door) => {
-  await openSectionByName(page, door, { settle: 600 });
-  await openPartMore(page, ...MORE[door]);
-  const sheet = page.locator('.sheet[role="dialog"]').first();
+  if (door === 'About the place') await openAboutPlace(page);
+  else {
+    await openSectionByName(page, door, { settle: 600 });
+    await openPartMore(page, ...MORE[door]);
+  }
+  const sheet = page.locator('.sheet[role="dialog"]')[door === 'About the place' ? 'last' : 'first']();
   await sheet.waitFor({ state: 'visible' });
   // Measure the sheet where it lands, not on its way up: mid-"sheetrise" the
   // Done box reads 43.999996 (#417 sweep, 1 run in 3 on desktop).
@@ -66,13 +71,21 @@ for (const vp of [[390, 844], [1194, 834]]) {
       }));
       for (const p of panels) expect(p, title + ' panel').toEqual({ b: '0px', s: 'none', r: '12px' });
       await done.click();
+      // About the place opens over Venue (12/28/2026), so closing it goes back to Venue: its sheet on ?parts=old, then Done there.
+      if (door === 'About the place') {
+        await expect(page.locator('[data-about-place]')).toHaveCount(0);
+        if (vp[0] >= 1024) {
+          await expect(partTitle(page)).toHaveText('Venue');
+          await sheet.locator('.sheet-head').getByRole('button', { name: 'Done', exact: true }).click();
+        }
+      }
       await expect(sheet).toHaveCount(0);
     }
   });
 
   test(`${vp[0]}: a swipe down from the grabber closes the sheet; a short one springs back`, async ({ page }) => {
     await boot(page, vp);
-    await openOldSection(page, 'Space');
+    await openOldSection(page, 'About the place');
     const sheet = page.locator('.sheet[role="dialog"]');
     await sheet.evaluate((n) => Promise.all(n.getAnimations().map((a) => a.finished)));
     const g = await sheet.locator('.sheet-grabber').boundingBox();
@@ -88,11 +101,10 @@ for (const vp of [[390, 844], [1194, 834]]) {
   // ── NO RED IN THE PLACE CHECK (owner, 11/29/2026: "switch red to amber";
   // UX_12: green done, amber attention). A risk row reads amber, as an open
   // row does; the words carry the difference.
-  test(`${vp[0]}: the Space place check paints open and risky rows amber, never red`, async ({ page }) => {
+  test(`${vp[0]}: the About the place check paints open and risky rows amber, never red`, async ({ page }) => {
     await boot(page, vp);
-    await openOldSection(page, 'Space');
-    // UPDATED 12/18/2026: the place rows live under About the place now (shut until needed).
-    const about = page.locator('.sheet [data-about-toggle]'); if (await about.count()) await about.first().click();
+    // UPDATED 12/28/2026 (owner approved): About the place is its own sheet, opened from Venue; nothing to unfold.
+    await openOldSection(page, 'About the place');
     const c = await page.evaluate(() => {
       const tok = (n) => { const d = document.createElement('div'); d.style.color = `var(${n})`; document.body.appendChild(d); const v = getComputedStyle(d).color; d.remove(); return v; };
       const rows = [...document.querySelectorAll('.sheet .line strong, .sheet .place-line strong, .sheet .nsp-state')].map((e) => getComputedStyle(e).color);
