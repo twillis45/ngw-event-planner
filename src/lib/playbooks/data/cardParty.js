@@ -15,6 +15,7 @@
 // citations are attached. ESM default export.
 
 import { barSpiritsLines } from '../barSpirits';
+import { putAwayStep, TIME_OUT_LIMIT } from '../sharedSafety';
 const cardParty = {
   type: 'Card Party',
   // The meatless main when any guest is vegan, declared free of every animal product.
@@ -79,11 +80,12 @@ const cardParty = {
     { id: 't_bring_categories', target: 'bringing', facts: [], milestoneId: 'cp_menu', phase: 'food', label: 'Ask who’s bringing what, by category', when: 'T-5d', whenChoice: { id: 'food_model', in: ['Potluck (everybody brings a dish)', 'Host cooks one pot + guests fill in sides'] } },
     { id: 't_shop', target: 'list', facts: [], shopClock: true, milestoneId: 'cp_shop', phase: 'shopping', label: 'Main shop: pot ingredients, wings/meatball fixings, deviled-egg + charcuterie makings, chips/dip, liquor/mixers/wine/beer, punch base, water, napkins, cups/plates, trash bags', when: 'T-1d' },
     { id: 't_prep', target: 'none', facts: [], milestoneId: 'cp_shop', phase: 'food', label: 'Prep ahead: boil + fill deviled eggs, build the charcuterie, portion dips, season/marinate proteins, mix the punch base, start chilling all drinks', when: 'T-1d evening' },
-    { id: 't_cook', target: 'day', facts: [], milestoneId: 'cp_cook', phase: 'food', label: 'Put the pot on (chili/gumbo) low and slow; bake/fry the wings + meatballs so they hit warm as the first table sits down', when: 'T0 -3:00' },
+    { id: 't_cook', target: 'day', facts: [], milestoneId: 'cp_cook', phase: 'food', label: 'Put the pot on (chili/gumbo) low and slow; bake/fry the wings + meatballs so they hit warm at the break', when: 'T0 -3:00' },
     { id: 't_space', target: 'day', facts: [], milestoneId: 'cp_space', phase: 'setup', label: 'Square up the tables with a real seat per player, bright even light over each, partners able to sit across; queue a low playlist (grown and groovy — under the table talk)', when: 'T0 -1:00' },
-    { id: 't_station', target: 'day', facts: [], milestoneId: 'cp_space', phase: 'setup', label: 'Set the food station and the bar away from the tables: spread laid out, punch + water + ice out, cups/plates/napkins stacked; decks + score pad + pen on every table; trash + recycling visible', when: 'T0 -0:30' },
+    { id: 't_station', target: 'day', facts: [], milestoneId: 'cp_space', phase: 'setup', label: 'Set the food station and the bar away from the tables: spread kept cold until the break, punch + water + ice out, cups/plates/napkins stacked; decks + score pad + pen on every table; trash + recycling visible', when: 'T0 -0:30' },
     { id: 't_refresh', target: 'day', facts: [], milestoneId: 'event', phase: 'food', label: 'Snack refresh ~2 hours in: top up the spread, refill the pot bowl, restock the bar + ice + water, swap a full trash bag — keep the room fed without breaking the tables', when: 'T0 +2:00' },
-    { id: 't_reset', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Wind down: clear cups/plates, bag trash + recycling, pack leftovers, gather every deck (count back to 52 / 54), fold and stack the card tables', when: 'T0 +4:00' },
+    putAwayStep('T0 +3:30'),
+    { id: 't_reset', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Wind down: clear cups/plates, bag trash + recycling, gather every deck (count back to 52 / 54), fold and stack the card tables', when: 'T0 +4:00' },
   ],
 
   purchases: [
@@ -136,7 +138,7 @@ const cardParty = {
   ],
 
   risks: [
-    { id: 'r_foodsafe', target: 'food', trigger: 'Perishable grazing food (deviled eggs, a pot of chili/gumbo, saucy wings) sits out all night', severity: 'med', mitigation: 'Deviled eggs, mayo dishes, and proteins are perishable — don\'t leave them out more than 2 hours. Keep the pot hot (slow cooker) and cold dishes cold/on ice, refresh in waves, and refrigerate leftovers promptly.' },
+    { id: 'r_foodsafe', target: 'food', trigger: 'Perishable grazing food (deviled eggs, a pot of chili/gumbo, saucy wings) sits out all night', severity: 'med', mitigation: 'Deviled eggs, mayo dishes, and proteins are perishable — don\'t leave them out longer than ' + TIME_OUT_LIMIT + '. Keep the pot hot (slow cooker) and cold dishes cold/on ice, refresh in waves, and refrigerate leftovers promptly.' },
     { id: 'r_odd', target: 'seating', trigger: 'Headcount not a multiple of four — a table sits a hand short', severity: 'med', mitigation: 'Count RSVPs in fours; line up a flexible fifth/sixth to fill a no-show seat, or set a rotating "next up" so nobody sits out long.' },
     { id: 'r_deck', target: 'seating', trigger: 'A deck is worn, marked, or short a card mid-hand', severity: 'med', mitigation: 'Two complete decks per table (one in play, one shuffling); count every deck to 52/54 before guests; keep a fresh sealed deck in reserve.' },
     { id: 'r_sauce', target: 'seating', trigger: 'Saucy wings/meatballs grease up the cards', severity: 'med', mitigation: 'Keep saucy proteins at the food station, never on the card tables; napkins on every table and plenty at the spread; dry one-hand snacks for the table.' },
@@ -156,7 +158,7 @@ const cardParty = {
 
   schedules: {
     preparation: [
-      { when: 'T0 -3h', what: 'Pot on low and slow; bake/fry wings + meatballs to hit warm at start; plate the cold spread' },
+      { when: 'T0 -3h', what: 'Pot on low and slow; bake/fry wings + meatballs to hit warm at the break; plate the cold spread and keep it cold' },
     ],
     setup: [
       { when: 'T0 -4h', what: 'Set the tables and check you have enough chairs, decks and score pads' },
@@ -175,7 +177,7 @@ const cardParty = {
     cleanup: [
       { when: 'during', what: 'Keep drinks and snacks moving without crowding the table; settle each hand’s score before the next deal' },
       { when: 'T0 +2:00', what: 'Snack refresh: top up the spread + pot bowl, restock the bar + ice + water, swap any full trash bag' },
-      { when: 'T0 +4:00', what: 'Clear cups/plates, bag trash + recycling, pack leftovers, gather + count every deck back to 52/54, fold and stack the card tables' },
+      { when: 'T0 +4:00', what: 'Clear cups/plates, bag trash + recycling, gather + count every deck back to 52/54, fold and stack the card tables' },
     ],
   },
 

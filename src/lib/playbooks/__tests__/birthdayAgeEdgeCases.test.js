@@ -107,6 +107,14 @@ describe('the plan an untouched Birthday had before the bands', () => {
   // The T-3d -> T-7d headcount lock (commit 65c55dd35, "Birthday: lock the headcount at T-7d")
   // moved the one row below; it is not an age-band change.
   const MOVED_BY_THE_HEADCOUNT_TIMING = ['t_rsvp'];
+  // Food-safety pass (12/31/2026, fsis-danger-zone): one put-away step at two hours is new, and the
+  // two rows that packed leftovers later no longer do. Pinned word for word, like the rest.
+  const ADDED_BY_THE_FOOD_SAFETY_PASS = ['t_food_away'];
+  const REWORDED_BY_THE_FOOD_SAFETY_PASS = { t_reset: 'Hand out favors, bag trash + recycling, deflate/clear decor' };
+  const REWORDED_DAYOF = [
+    ['nothing perishable sitting out more than ~2 hours.', 'nothing perishable sitting out longer than 2 hours, 1 hour above 90°F.'],
+    ['Pack leftovers, hand out favors', 'Hand out favors'],
+  ];
   const SCENES = { def: {}, dry: { alcohol: 'No alcohol' }, bar: { alcohol: 'Full bar / signature drink', food_style: 'Cook/grill yourself' } };
 
   test.each(Object.keys(SCENES))('%s: everything origin/main planned is still planned, word for word', (k) => {
@@ -116,19 +124,24 @@ describe('the plan an untouched Birthday had before the bands', () => {
     for (const [id, task, phase] of was.ck) {
       const r = nowRows.get(id);
       expect({ id, here: !!r }).toEqual({ id, here: true });
-      expect({ id, task: r[1], phase: r[3] }).toEqual({ id, task, phase });
+      expect({ id, task: r[1], phase: r[3] }).toEqual({ id, task: REWORDED_BY_THE_FOOD_SAFETY_PASS[id] || task, phase });
     }
     // food, risks, day-of and the drinks verdict: untouched
     expect(now.food.map((l) => [l[0], l[1], l[2], l[3]])).toEqual(was.fl.map((l) => [l[0], l[1], l[2], l[3]]));
     expect(now.risks).toEqual(was.rk);
-    expect(now.dayOf).toEqual(was.dof);
+    // Day-of: the same beats, but for the food-safety pass (the put-away step, its two rewordings).
+    const dayOf = JSON.parse(now.dayOf);
+    dayOf.items = dayOf.items.filter((i) => !ADDED_BY_THE_FOOD_SAFETY_PASS.some((id) => i.id.endsWith(id)));
+    dayOf.count = dayOf.items.length;
+    const wasDayOf = was.dof.replace(REWORDED_DAYOF[0][0], REWORDED_DAYOF[0][1]).split(REWORDED_DAYOF[1][0]).join(REWORDED_DAYOF[1][1]);
+    expect(dayOf).toEqual(JSON.parse(wasDayOf));
     expect(now.serves).toBe(was.serves);
   });
 
   test('def: the additions are exactly the three adult-milestone rows, and the one moved row is the headcount lock', () => {
     const was = new Set(before.def.ck.map((r) => r[0]));
     const nowIds = plan(ev({})).checklist.map((r) => r[0].replace(/^pbt-e1-/, ''));
-    expect(nowIds.filter((id) => !was.has(id)).sort()).toEqual(ADDED_BY_THE_ADULT_MILESTONE_BAND);
+    expect(nowIds.filter((id) => !was.has(id)).sort()).toEqual([...ADDED_BY_THE_ADULT_MILESTONE_BAND, ...ADDED_BY_THE_FOOD_SAFETY_PASS].sort());
     const oldLead = Object.fromEntries(before.def.ck.map((r) => [r[0], r]));
     expect(oldLead.t_rsvp).toBeTruthy();
     expect(MOVED_BY_THE_HEADCOUNT_TIMING).toEqual(['t_rsvp']);

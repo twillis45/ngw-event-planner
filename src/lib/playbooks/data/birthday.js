@@ -38,6 +38,7 @@
 
 import { ALLERGY_OPTIONS } from '../../dietOptions';
 import { barSpiritsLines } from '../barSpirits';
+import { putAwayStep, PUT_AWAY_AT } from '../sharedSafety';
 
 // The six answers to "Who is the party for?" Exact strings: gates compare them.
 const FIRST = 'A first birthday';
@@ -186,9 +187,10 @@ const birthday = {
       sources: ['aap-choking-2026', 'evite-1st-birthday'] },
     { id: 't_chill', target: 'day', facts: [], milestoneId: 'bd_setup', phase: 'beverage', label: 'Chill drinks; set up the drinks station + ice', when: 'T0 -2h' },
     { id: 't_cake', target: 'day', facts: [], milestoneId: 'event', phase: 'food', label: 'Cake + candles moment; cut + serve', when: 'T0 +1:30' },
-    { id: 't_reset', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Pack leftovers, hand out favors, bag trash + recycling, deflate/clear decor', when: 'T0 +3:00', whenChoice: { id: 'age_band', not: [FIRST] } },
+    putAwayStep('T0 +1:55', { whenChoice: PUT_AWAY_AT }),
+    { id: 't_reset', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Hand out favors, bag trash + recycling, deflate/clear decor', when: 'T0 +3:00', whenChoice: { id: 'age_band', not: [FIRST] } },
     // A first birthday runs one to two hours (Evite, Pampers), so the reset starts at the two-hour limit.
-    { id: 't_reset_first', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Pack leftovers, hand out favors, bag trash + recycling, deflate/clear decor. A first birthday runs one to two hours, so this starts at the two-hour mark', when: 'T0 +2:00', whenChoice: band(FIRST), sources: ['evite-1st-birthday', 'pampers-1st-birthday-2026'] },
+    { id: 't_reset_first', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Hand out favors, bag trash + recycling, deflate/clear decor. A first birthday runs one to two hours, so this starts at the two-hour mark', when: 'T0 +2:00', whenChoice: band(FIRST), sources: ['evite-1st-birthday', 'pampers-1st-birthday-2026'] },
     { id: 't_after_giftlog', target: 'gifts', facts: [], milestoneId: 'bd_after_gifts', phase: 'guest', label: 'Go through the gifts with the guest list beside you and write down the giver next to each one — the cards come off in the unwrapping and this is the last hour anyone remembers', when: 'T0 +1d' },
     { id: 't_after_cashgifts', target: 'gifts', facts: [], milestoneId: 'bd_after_gifts', phase: 'guest', label: 'Record the cash and gift cards separately, with the amount, then put them somewhere that is not the card box on the counter', when: 'T0 +1d' },
     { id: 't_after_absent', target: 'gifts', facts: ['gifts-by-mail-logged'], milestoneId: 'bd_after_gifts', phase: 'guest', label: 'Add the gifts that arrived by mail or came from people who could not make it — those are the ones that get thanked last, if at all', when: 'T0 +1d' },
@@ -336,17 +338,17 @@ const birthday = {
       { when: 'T0 +1:15', what: 'Cake, candles and the song — do it before anyone starts leaving' },
       { when: 'T0 +1:40', what: 'Gifts if there are gifts; someone writes down who gave what' },
       { when: 'T0 +2h', what: 'The hang — this is the actual party, don’t over-program it', whenChoice: { id: 'age_band', not: [FIRST, CHILD] } },
-      { when: 'T0 +3:30', what: 'Wind down: to-go plates, thank people as they go', whenChoice: { id: 'age_band', not: [FIRST, CHILD] } },
+      { when: 'T0 +3:30', what: 'Wind down: thank people as they go', whenChoice: { id: 'age_band', not: [FIRST, CHILD] } },
       // The day's length by age, only as the pages state it.
-      { when: 'T0 +2h', what: 'Wrap up: a first birthday runs one to two hours, planned around the baby’s nap. Say goodbyes and hand out to-go plates', whenChoice: band(FIRST), sources: ['evite-1st-birthday', 'pampers-1st-birthday-2026'] },
+      { when: 'T0 +2h', what: 'Wrap up: a first birthday runs one to two hours, planned around the baby’s nap. Say goodbyes', whenChoice: band(FIRST), sources: ['evite-1st-birthday', 'pampers-1st-birthday-2026'] },
       { when: 'T0 +1:30', what: 'Toddlers: wrap up for the youngest guests, who can manage under 90 minutes. School-aged kids can last about 2 to 3 hours', whenChoice: band(CHILD), sources: ['aap-playful-party-2022'] },
       { when: 'during', what: 'Plan 10 to 15 minutes for each game or activity, and watch for naptime', whenChoice: band(CHILD), sources: ['aap-playful-party-2022'] },
       { when: 'T0 +3h', what: 'School-aged kids last about 2 to 3 hours: wind down and say goodbyes', whenChoice: band(CHILD), sources: ['aap-playful-party-2022'] },
     ],
     cleanup: [
       { when: 'during', what: 'Bus into a tub; keep a trash + recycling bag visible' },
-      { when: 'T0 +3h', what: 'Leftovers to containers, favors out, bag trash/recycling, deflate/clear decor', whenChoice: { id: 'age_band', not: [FIRST] } },
-      { when: 'T0 +2h', what: 'Leftovers to containers, favors out, bag trash/recycling, deflate/clear decor', whenChoice: band(FIRST), sources: ['evite-1st-birthday', 'pampers-1st-birthday-2026'] },
+      { when: 'T0 +3h', what: 'Favors out, bag trash/recycling, deflate/clear decor', whenChoice: { id: 'age_band', not: [FIRST] } },
+      { when: 'T0 +2h', what: 'Favors out, bag trash/recycling, deflate/clear decor', whenChoice: band(FIRST), sources: ['evite-1st-birthday', 'pampers-1st-birthday-2026'] },
     ],
   },
 

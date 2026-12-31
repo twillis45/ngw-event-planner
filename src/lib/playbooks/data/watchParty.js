@@ -263,6 +263,7 @@
 // changed to make that possible and what it now guards.
 import { SCHEDULE_WORD, THE_SCHEDULE } from '../../scheduleWords';
 import { barSpiritsLines } from '../barSpirits';
+import { putAwayStep } from '../sharedSafety';
 const FORMAT_MULTIDAY = ['March Madness', 'World Cup', 'Olympics', 'NFL Playoffs'];
 const FORMAT_COMBAT = ['UFC / Boxing'];
 // The racing spectacle format (Kentucky Derby, Daytona 500) has no
@@ -461,12 +462,13 @@ const watchParty = {
         'Air fryer, in batches': 'Start the batches — first trays go into a low oven to hold while the rest cook',
         'Store-bought hot or delivered': 'Collect or receive the food, get it onto serving trays, and have it out ~30 min before kickoff',
       } } },
-    { id: 't_halftime', target: 'day', facts: [], milestoneId: 'event', phase: 'food', label: 'Halftime refresh: restock food, swap empties for fresh trash bag, top up ice', when: 'T0 +2:00', whenChoice: { id: 'major_event', not: FORMAT_NO_HALFTIME }, copyByAnswer: { reg_sport: {
-      'Baseball (MLB)': 'Seventh-inning stretch: restock food, swap empties for fresh trash bag, top up ice',
-      'Hockey (NHL)': 'First intermission: restock food, swap empties for fresh trash bag, top up ice',
-      'Soccer': 'Half-time: restock food, swap empties for fresh trash bag, top up ice',
+    { id: 't_halftime', target: 'day', facts: [], milestoneId: 'event', phase: 'food', label: 'Halftime refresh: swap empties for fresh trash bag, top up ice', when: 'T0 +2:00', whenChoice: { id: 'major_event', not: FORMAT_NO_HALFTIME }, copyByAnswer: { reg_sport: {
+      'Baseball (MLB)': 'Seventh-inning stretch: swap empties for fresh trash bag, top up ice',
+      'Hockey (NHL)': 'First intermission: swap empties for fresh trash bag, top up ice',
+      'Soccer': 'Half-time: swap empties for fresh trash bag, top up ice',
     } } },
-    { id: 't_reset', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Pack leftovers, bag trash + recycling (cans/bottles), wipe surfaces, run the dishwasher', when: 'T0 +4:00' },
+    putAwayStep('T0 +1:30'),
+    { id: 't_reset', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Bag trash + recycling (cans/bottles), wipe surfaces, run the dishwasher', when: 'T0 +4:00' },
     // Multi-day tournament format only, and only once the host says this is
     // more than one sitting — a repeatable list, not a re-invented one each time.
     { id: 't_repeatable_list', target: 'list', facts: [], milestoneId: 'wp_invite', phase: 'shopping', label: 'Set up a repeatable shopping list — you\'re hosting this again, not once, so build a list you can restock quickly rather than one big shop', when: 'T-7d', whenChoice: { id: 'tourney_span', in: ['A few key games', 'Following the whole run'] } },
@@ -727,7 +729,7 @@ const watchParty = {
           // gap already fixed for Kentucky Derby and Daytona 500.
           'World Series': 'First pitch — food already out so nobody\'s in the kitchen',
         } } },
-      { when: 'T0 +1:45', what: 'Halftime: hot food refresh, refill drinks, bathroom rotation', whenChoice: { id: 'major_event', not: FORMAT_NO_HALFTIME },
+      { when: 'T0 +1:45', what: 'Halftime: refill drinks, bathroom rotation', whenChoice: { id: 'major_event', not: FORMAT_NO_HALFTIME },
         copyByAnswer: { major_event: {
           'Kentucky Derby': 'Food + mint julep refresh — still well before post time',
           // Added auditing the racing format a second time (2026-09-13): Derby's
@@ -755,10 +757,10 @@ const watchParty = {
           'Awards Show': 'The night\'s biggest award — ballots get scored on the spot',
           'World Series': 'The final outs — let the room have it',
         } } },
-      { when: 'T0 +4:05', what: 'Wind down: to-go plates, rides checked for anyone who’s been drinking' },
+      { when: 'T0 +4:05', what: 'Wind down: rides checked for anyone who’s been drinking' },
     ],
     cleanup: [
-      { when: 'during', what: 'Keep hot food refreshed at the breaks and cold drinks on ice; watch anyone who’s drinking through a long game' },
+      { when: 'during', what: 'Keep cold drinks on ice; watch anyone who’s drinking through a long game' },
       // 2026-09-23. This playbook's own `note` recorded this row on 2026-09-13
       // as "DISCOVERED, OUT OF SCOPE, NOT FIXED": the bare token 'halftime' is
       // not `during`, not `T0±X`, and not any prose token rosWhenOffset knows,
@@ -780,7 +782,7 @@ const watchParty = {
       // World Series — whose beat renders as "the 7th-inning stretch" — still
       // matches 'halftime' and still gets its cleanup lap.
       { when: 'after halftime', what: 'Restock food, swap trash bag, bag cans for recycling, top up ice' },
-      { when: 'T0 +4h', what: 'Pack leftovers, bag trash/recycling, wipe surfaces, run the dishwasher' },
+      { when: 'T0 +4h', what: 'Bag trash/recycling, wipe surfaces, run the dishwasher' },
     ],
   },
 

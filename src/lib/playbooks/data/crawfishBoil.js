@@ -12,6 +12,8 @@
 // boiling-water, and live-crawfish handling are treated as real risks.
 // ESM default export.
 
+import { putAwayStep, putRestAwayStep, BURN_LINE } from '../sharedSafety';
+
 const crawfishBoil = {
   type: 'Crawfish Boil',
   // What the time she types means (lib/eventAnchor, cause 5): when guests arrive.
@@ -70,8 +72,10 @@ const crawfishBoil = {
     { id: 't_pickup', protects: 'food', target: 'list', facts: [], milestoneId: 'cb_pickup', phase: 'food', label: 'Pick up the live crawfish in the sack; keep cool, damp, and shaded — never sealed/airtight or submerged; boil same day if possible', when: 'T-1d / T0 morning' },
     { id: 't_purge', target: 'day', facts: [], milestoneId: 'cb_purge', phase: 'food', label: 'Purge the live crawfish in a tub of clean water (cull the dead/crushed), rinse until water runs clear; cut potatoes/corn/sausage/onions; mix the seasoning', when: 'T0 -2:00' },
     { id: 't_heat', target: 'day', facts: [], milestoneId: 'cb_setup', phase: 'setup', label: 'Set burner on level ground, fill pot ~½-⅔ with water + seasoning, cover table in paper, bring to a rolling boil; never leave the pot unattended', when: 'T0 -1:00' },
-    { id: 't_boil', target: 'day', facts: [], milestoneId: 'event', phase: 'food', label: 'Boil potatoes/onions/garlic first, then corn + sausage, then crawfish for ~3-5 min; cut the heat and soak ~20-30 min for flavor; dump on the table', when: 'T0' },
-    { id: 't_cool', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Cut the propane, let the pot/water cool before moving; roll up the paper with the shells, bag it, ice down leftovers, break down the rig', when: 'T0 +5:00' },
+    { id: 't_boil', sources: ['lsu-ag-crawfish', 'srac-crawfish'], target: 'day', facts: [], milestoneId: 'event', phase: 'food', label: 'Boil potatoes/onions/garlic first, then corn + sausage, then crawfish. Once the water is back to a boil, boil 5 to 7 minutes, then cut the heat and soak 10 to 15; dump on the table', when: 'T0' },
+    putAwayStep('T0 +2:45'),
+    putRestAwayStep('T0 +4:35'),
+    { id: 't_cool', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Cut the propane, let the pot/water cool before moving; roll up the paper with the shells, bag it, break down the rig', when: 'T0 +5:00' },
   ],
 
   purchases: [
@@ -125,18 +129,18 @@ const crawfishBoil = {
   ],
 
   risks: [
-    { id: 'r_allergy', hazard: 'allergy', target: 'allergy', trigger: 'A guest with a shellfish allergy at a crawfish boil', severity: 'critical', mitigation: 'Ask about shellfish allergies before the day, and cook a separate pot of potatoes, corn and sausage before the crawfish go in. Keep any guest’s epinephrine pen close by.' },
+    { id: 'r_allergy', sources: ['fare-shellfish'], hazard: 'allergy', target: 'allergy', trigger: 'A guest with a shellfish allergy at a crawfish boil', severity: 'critical', mitigation: 'Ask about shellfish allergies first, cook their potatoes, corn and sausage in a separate clean pot, and seat them away from the boil’s steam. Keep any epinephrine pen close.' },
     { id: 'r_burner', hazard: 'fire', target: 'crab', trigger: 'Burn, scald, or boil-over from the propane burner and big pot of boiling water', severity: 'critical', mitigation: 'Set the burner on level ground well away from the house, and don’t overfill the pot. Never leave it alone, and keep kids and pets well back.' },
     { id: 'r_fuel', target: 'crab', trigger: 'Propane runs out / jet burner won\'t light mid-boil', severity: 'high', mitigation: 'Test-fire the burner at a week out; start with a full tank and keep a backup on hand — a high-BTU burner empties a tank fast.' },
     { id: 'r_deadcrawfish', hazard: 'food-poisoning', target: 'crab', trigger: 'Live crawfish die or arrive weak before the boil', severity: 'critical', mitigation: 'Buy as close to boil day as you can and keep the sack cool, damp and shaded, never sealed or in standing water. Throw out any that are dead before they go in.' },
     { id: 'r_gritty', target: 'none', trigger: 'Gritty / muddy crawfish from skipping the purge', severity: 'med', mitigation: 'Purge and rinse in clean water until it runs clear before boiling, and cull the dead ones. (Skip aggressive salt purges, which can stress/kill them — a clean-water rinse is the common practical step.)' },
-    { id: 'r_overcook', target: 'crab', trigger: 'Overcooked, mushy, hard-to-peel crawfish', severity: 'med', mitigation: 'Boil the crawfish only ~3-5 minutes, then cut the heat and let them soak ~20-30 minutes — the soak both seasons and finishes them gently. Dropping in frozen corn helps cool the pot for the soak.' },
+    { id: 'r_overcook', sources: ['lsu-ag-crawfish', 'srac-crawfish'], target: 'crab', trigger: 'Overcooked, mushy, hard-to-peel crawfish', severity: 'med', mitigation: 'Once the water is back to a boil, boil the crawfish 5 to 7 minutes, then cut the heat and soak 10 to 15 minutes.' },
     { id: 'r_supply', target: 'list', trigger: 'Sacks sell out or price/size swings with the catch', severity: 'med', mitigation: 'Reserve sacks early (10 days out) in spring while they\'re running; confirm at T-3d; have a boiled-by-the-pound fallback place in your pocket.' },
     { id: 'r_ice', topic: 'ice', target: 'list', trigger: 'Run out of ice on a long, warm spring afternoon', severity: 'low', mitigation: 'Over-buy ice (~2.5 lb/guest) and grab more day-of; keep drinks and the live sack in separate coolers.' },
   ],
 
   contingencies: [
-    { id: 'c_burner', when: 'r_burner', plan: 'If the pot boils over or flares: cut the propane and step back — don\'t reach over a boiling-over pot. Lower the heat before adding the sack so it doesn\'t surge. If anyone is scalded, cool the burn under running water and seek care for anything serious.' },
+    { id: 'c_burner', sources: ['cpsc-turkey-fryer-2003', 'kingkooker-boil-burner'], when: 'r_burner', plan: `If anything catches fire, get everyone away and call 911 now. Never use water. An ABC or BC extinguisher may, in some cases, contain it. If it only boils over, cut the propane, step back and don’t reach over it. Lower the heat before the sack goes in so it doesn’t surge. ${BURN_LINE}` },
     { id: 'c_fuel', when: 'r_fuel', plan: 'Swap to the backup tank; gas stations and hardware stores do propane exchange. Keep the live crawfish cool and shaded until the burner is back.' },
     { id: 'c_deadcrawfish', when: 'r_deadcrawfish', plan: 'Cull anything dead or crushed before boiling — never boil dead crawfish. If a lot have died, call the supplier (or the boiled-by-the-pound fallback) and adjust the count.' },
     { id: 'c_supply', when: 'r_supply', plan: 'If sacks fall through, switch to a boiled-by-the-pound order from a seafood place and lean harder on the fixings and sides to round out the table.' },
@@ -168,7 +172,7 @@ const crawfishBoil = {
     ],
     cleanup: [
       { when: 'during', what: 'Keep the pot attended at all times; pull each boil into the basket; cut the heat and let it soak before the dump; restock napkins, drinks, and ice' },
-      { when: 'T0 +5h', what: 'Cut the propane and let the pot/water cool before moving; roll the paper up with the shells and bag it; ice down leftovers (they\'re great cold); break down the rig and bag trash' },
+      { when: 'T0 +5h', what: 'Cut the propane and let the pot/water cool before moving; roll the paper up with the shells and bag it; break down the rig and bag trash' },
     ],
   },
 

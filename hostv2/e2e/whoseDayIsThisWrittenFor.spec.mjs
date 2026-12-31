@@ -84,7 +84,8 @@ test('and it changes NO beat — the agenda is untouched', async ({ page }) => {
   const t = await bodyText(page);
   expect(t).toMatch(/set food \+ drinks stations/i);
   expect(t).toMatch(/Food out while everyone.s still arriving/i);
-  expect(t).toMatch(/Leftovers to containers/i);
+  // The leftovers are packed by the put-away beat since 12/31/2026 (two-hour rule).
+  expect(t).toMatch(/Chill or ice the leftovers/i);
 });
 
 test('NEGATIVE CONTROL: a host cooking in a rental is told nothing', async ({ page }) => {

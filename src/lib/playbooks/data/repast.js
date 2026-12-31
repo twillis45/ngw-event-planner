@@ -14,6 +14,8 @@
 // Quantities are common repast rules of thumb, authored honestly and labeled
 // `synthesized` until verified. ESM default export.
 
+import { putAwayStep } from '../sharedSafety';
+
 const repast = {
   type: 'Repast',
   // What the time she types means (lib/eventAnchor, cause 5): when guests arrive.
@@ -98,7 +100,8 @@ const repast = {
     { id: 't_supplies', target: 'list', facts: [], shopClock: true, milestoneId: 'rp_supplies', phase: 'shopping', label: 'Pick up serving ware, drinks, ice, and to-go containers for the family and elders', when: 'T-1d' },
     { id: 't_setup', target: 'day', facts: [], milestoneId: 'rp_setup', phase: 'setup', label: 'Arrive early; set tables, warming, drinks, and seating so the room is ready and calm', when: 'T0 -1:30' },
     { id: 't_plates', target: 'day', facts: [], milestoneId: 'event', phase: 'food', label: 'Make up to-go plates for the immediate family and the elders before the food goes', when: 'T0 +1:30' },
-    { id: 't_reset', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Quietly pack leftovers for the family, wash and return dishes, leave the hall as you found it', when: 'T0 +3:00' },
+    putAwayStep('T0 +2:15'),
+    { id: 't_reset', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Quietly wash and return dishes, leave the hall as you found it', when: 'T0 +3:00' },
 
     // ── THE DAYS AFTER — carried by the coordinator, never by the family ──
     { id: 't_dishes_wash', target: 'spread', facts: [], milestoneId: 'rp_dishes_back', phase: 'cleanup', label: 'Wash the brought pans and platters and take each one back yourself — a dish taped with a name is easy to return, an unnamed one becomes the family\'s problem', when: 'T0 +2d' },
@@ -296,7 +299,7 @@ const repast = {
     ],
     cleanup: [
       { when: 'during', what: 'Keep dishes warm and refilled; make up to-go plates for the family and elders before the food runs low' },
-      { when: 'T0 +3:00', what: 'Pack all leftovers for the family, wash and return borrowed dishes, leave the hall clean — the family lifts nothing' },
+      { when: 'T0 +3:00', what: 'Wash and return borrowed dishes, leave the hall clean — the family lifts nothing' },
     ],
   },
 

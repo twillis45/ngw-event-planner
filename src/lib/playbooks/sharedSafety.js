@@ -24,6 +24,45 @@
 // tips: "well away", no number of feet), and the National Weather Service's
 // heat-illness signs (nws-heat). PURE: no I/O, no clock, no storage.
 
+// ONE copy of the time limit and of the put-away step (FSIS, fsis-danger-zone):
+// every playbook that states either reads it here.
+export const TIME_OUT_LIMIT = '2 hours, 1 hour above 90°F';
+export const PUT_FOOD_AWAY = 'Leftovers in the fridge or on ice within 2 hours of the food going out (1 hour above 90°F). Pack to-go plates by then.';
+// A restaurant or hotel that runs the room puts its own food away.
+export const PUT_AWAY_AT = { notAt: ['restaurant', 'hotel'] };
+export const putAwayStep = (when, extra) => ({
+  id: 't_food_away', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', sources: ['fsis-danger-zone'], label: 'Put the food away within 2 hours (1 hour above 90°F)', when, whenChoice: PUT_AWAY_AT, ...extra,
+});
+
+// Dessert and whatever else comes out after that step gets its own (review G1).
+export const TOSS_LATE = 'toss anything perishable left out over 2 hours (1 hour above 90°F)';
+export const PUT_REST_AWAY = `Put away dessert and later dishes: ${TOSS_LATE}.`;
+export const putRestAwayStep = (when) => putAwayStep(when, { id: 't_food_away_late', label: 'Put away dessert and later dishes (2 hours; 1 above 90°F)' });
+
+// The put-away row on the day sheet is built from the step, so the two cannot differ.
+export const putAwayRows = (pb) => ((pb && pb.tasks) || []).filter((t) => /^t_food_away/.test(t.id))
+  .map((t) => ({ when: t.when, whenChoice: t.whenChoice, what: t.id === 't_food_away' ? PUT_FOOD_AWAY : PUT_REST_AWAY }));
+
+// Said on every fryer, burner and grill fire risk (CPSC, NFPA cooking page).
+export const FIRE_CALL_LINE = 'If it catches fire, get everyone away and call 911 now.';
+// A risk whose own words already make the call keeps them, once.
+const CALLS_911 = /get everyone away and call 911/i;
+export const withFireLine = (r) => (r.hazard === 'fire' && /fryer|burner|grill/i.test(`${r.id} ${r.trigger}`)
+  ? { ...r, mitigation: CALLS_911.test(r.mitigation) ? r.mitigation : `${r.mitigation} ${FIRE_CALL_LINE}`, sources: [...(r.sources || []), /grill/i.test(r.id) ? 'nfpa-cooking-tips' : 'cpsc-turkey-fryer-2003'] } : r);
+
+// Said on every food-allergy risk, the shared one and a playbook's own (FARE, fare-reaction).
+export const ALLERGY_REACTION_LINE = 'At the first sign of a severe reaction, use their epinephrine and call 911.';
+
+// The other lines said in more than one place (owner's approved words, 12/31/2026).
+export const KEEP_COLD = 'keep it cold until guests arrive';
+export const NO_ROOF = 'under any roof, canopy, carport, pavilion, deck or garage';
+export const CHARCOAL_LINE = "Never burn charcoal indoors or in a garage: it gives off carbon monoxide you can't smell.";
+export const BURN_LINE = 'Cool a burn under running water and get care.';
+export const COFFEE_LINE = "Coffee won't sober anyone up; only time does.";
+export const ALLERGY_CHECK = "Ask what they can't eat and check dishes and labels together.";
+export const ALLERGY_SEALED = 'Not sure? Offer sealed food with a label they can read.';
+export const withReactionLine = (r) => (r.hazard === 'allergy' && !r.notFoodAllergy ? { ...r, mitigation: `${r.mitigation} ${ALLERGY_REACTION_LINE}`, sources: [...(r.sources || []), 'fare-reaction'] } : r);
+
 export const SHARED_SAFETY_RISKS = Object.freeze([
   {
     id: 'r_shared_impaired_driving', hazard: 'impaired-driving', target: 'rides', severity: 'critical',
@@ -43,7 +82,7 @@ export const SHARED_SAFETY_RISKS = Object.freeze([
   {
     id: 'r_shared_grill_fire', hazard: 'fire', target: 'day', severity: 'critical',
     trigger: 'The grill flares up or burns someone',
-    mitigation: 'Set the grill well away from the house, deck railings and branches, with a 3-foot zone kids and pets stay out of. Someone stays with it while it is lit, and a grease fire gets the lid, never water.',
+    mitigation: 'Set the grill well away from the house, deck railings and branches, kids and pets 3 feet back. Stay with it while lit; lid on a grease fire, never water, and if it spreads, get everyone away and call 911 now.',
   },
   {
     id: 'r_shared_heat', hazard: 'heat', target: 'day', severity: 'critical',

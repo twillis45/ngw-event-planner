@@ -14,6 +14,7 @@
 // in src/ (prod-bundle-safe). No fabricated sources.
 
 import { barSpiritsLines } from '../barSpirits';
+import { putAwayStep } from '../sharedSafety';
 const bachelorParty = {
   type: 'Bachelor Party',
   // The meatless main when any guest is vegan, declared free of every animal product.
@@ -76,8 +77,9 @@ const bachelorParty = {
     // rides, which shared that dead row, are NOT repeated here — both already
     // have live carriers (`T0 -3h` in the setup block, and `t_rides`).
     { id: 't_prep_protein', target: 'none', facts: [], milestoneId: 'bp_shop_fresh', phase: 'food', label: 'Prep or marinate the proteins the night before, or place the pizza order so it only needs a phone call on the day', when: 'T-1d' },
-    { id: 't_setup', target: 'day', facts: [], milestoneId: 'bp_setup', phase: 'setup', label: 'Stock the base, build the bar + a visible water/food station, confirm rides', when: 'T0 -2h' },
-    { id: 't_reset', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Get the groom home/to bed safe, headcount the crew, pack leftovers, bag bottles/cans, settle the split', when: 'T0 +8:00' },
+    { id: 't_setup', target: 'day', facts: [], milestoneId: 'bp_setup', phase: 'setup', label: 'Stock the base, build the bar + a visible water station, confirm rides', when: 'T0 -2h' },
+    putAwayStep('T0 +4:00'),
+    { id: 't_reset', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Get the groom home/to bed safe, headcount the crew, bag bottles/cans, settle the split', when: 'T0 +8:00' },
   ],
 
   purchases: [
@@ -137,13 +139,13 @@ const bachelorParty = {
 
   schedules: {
     preparation: [
-      { when: 'T0 -2h', what: 'Chill the beer, set up coolers + ice, lay out food + water station, confirm the DD/rides one more time' },
+      { when: 'T0 -2h', what: 'Chill the beer, set up coolers + ice, lay out the water station (food stays cold until it is time to eat), confirm the DD/rides one more time' },
     ],
     setup: [
       { when: 'T0 -5h', what: 'Confirm every booking for tonight — table, tickets, transport — and re-send the meeting point' },
       { when: 'T0 -4h', what: 'Name the sober point-person out loud and give them the list of who’s coming' },
       { when: 'T0 -3h', what: 'Charge phones and a power bank; put cash in a pocket for the cab nobody planned' },
-      { when: 'T0 -1:55', what: 'Stock the base, build the bar, set a visible water + food station next to the bar, stage trash/recycling' },
+      { when: 'T0 -1:55', what: 'Stock the base, build the bar, set a visible water station next to the bar, stage trash/recycling' },
       { when: 'T0 -0:30', what: 'Brief the crew on the plan + the buddy/point-person + the ride-home plan; start the playlist' },
     ],
     program: [
@@ -156,7 +158,7 @@ const bachelorParty = {
     ],
     cleanup: [
       { when: 'during', what: 'Point-person keeps water + food flowing and watches the groom; bag bottles/cans as you go' },
-      { when: 'T0 +8h', what: 'Get the groom home/to bed safe, headcount the whole crew before anyone leaves, pack leftovers, bag trash/recycling, leave the rental clean, settle the split' },
+      { when: 'T0 +8h', what: 'Get the groom home/to bed safe, headcount the whole crew before anyone leaves, bag trash/recycling, leave the rental clean, settle the split' },
     ],
   },
 

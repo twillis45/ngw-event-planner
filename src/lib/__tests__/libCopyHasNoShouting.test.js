@@ -16,7 +16,8 @@ const { parse } = require('@babel/parser');
 import { isCodeTable } from './fixtures/codeTables.mjs';
 
 // Acronyms, initialisms and brands, written in capitals in ordinary prose.
-const KEEP = new Set(('CBP FMM SIM STEP AFBF AMS AV BBQ BEO BLS BTU COI DC DIY DJ DMI DMV ER FTC HDMI HEIC IFAS III IQF JPEG LED LSU MC MD MFA NA NBA NBC NFL NFPA NHL NPR NRF OTC PA PNG PROLOSO PTO RFP ROI RSVP RSVPS SKYY SPF TV UF UFC US USB USDA USFA CPI CDC FSIS SME NCO AM PM OK ID QR PDF CSV ICS BYOB USA FAQ TBD ASAP URL SMS API HOA ZIP GPS EV ADA FDA NOAA HVAC VIP CPR AED EMT ETA RV UK EU NYC LA IPA AF DD KCR HT NB ERS EA MIL ICA PIC CFB RAM XL INIU RAPICCA PTA GF CRM CFPB PPV CAPTCHA UV SKU HTTP HTTPS NHTSA PCMA MPI WTOP JBL UAE FARS JAMA NCMEC KPBS MLB NCAA ESPN BYO GOYA FIJI NYE NGW NIH NIAAA').split(' '));
+const KEEP = new Set(('CBP FMM SIM STEP AFBF AMS AV BBQ BEO BLS BTU COI DC DIY DJ DMI DMV ER FTC HDMI HEIC IFAS III IQF JPEG LED LSU MC MD MFA NA NBA NBC NFL NFPA NHL NPR NRF OTC PA PNG PROLOSO PTO RFP ROI RSVP RSVPS SKYY SPF TV UF UFC US USB USDA USFA CPI CDC FSIS SME NCO AM PM OK ID QR PDF CSV ICS BYOB USA FAQ TBD ASAP URL SMS API HOA ZIP GPS EV ADA FDA NOAA HVAC VIP CPR AED EMT ETA RV UK EU NYC LA IPA AF DD KCR HT NB ERS EA MIL ICA PIC CFB RAM XL INIU RAPICCA PTA GF CRM CFPB PPV CAPTCHA UV SKU HTTP HTTPS NHTSA PCMA MPI WTOP JBL UAE FARS JAMA NCMEC KPBS MLB NCAA ESPN BYO GOYA FIJI NYE NGW NIH NIAAA ABC BC FARE SRAC').split(' '));
+// 12/31/2026: ABC and BC are extinguisher classes; FARE and SRAC are the publishers' names.
 // US state and territory codes ("Austin, TX") are abbreviations too.
 'AL AK AZ AR CA CO CT DE FL GA HI IA IL IN KS KY LA ME MA MI MN MO MS MT NC ND NE NH NJ NM NV NY OH OK OR RI SC SD TN TX UT VA VT WA WI WV WY PR GU VI'.split(' ').forEach((c) => KEEP.add(c));
 // Two or more capitals, with an all-capital part after an apostrophe ("DON'T");
@@ -66,7 +67,8 @@ const count = (src) => {
 // 1083 -> 1070 (12/30/2026): the AI failure messages in aiProxy.js became one sentence, AI_DOWN; measured.
 // 1083 -> 1072 (12/30/2026): the corrected source records are written in sentence case.
 // Both together: 1059, measured on the merged tree.
-const BASELINE = 1059;
+// 1059 -> 1054 (12/31/2026, safety wording): the rewritten lines carry fewer capitals; measured.
+const BASELINE = 1054;
 
 describe('the lib’s copy does not shout', () => {
   const perFile = files(LIB).map((f) => [path.relative(LIB, f), count(fs.readFileSync(f, 'utf8'))]).filter(([, n]) => n);

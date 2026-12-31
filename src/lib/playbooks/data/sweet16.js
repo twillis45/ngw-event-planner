@@ -3,6 +3,7 @@
 // is the hero. NO alcohol for teens (mocktail/soda bar). Chaperone/supervision plan,
 // grand-entrance spotlight, themed decor, cake, photo booth, favors, social moment.
 // Figures grounded in US event-planning norms; quantities scale by guestCount.
+import { putAwayStep, putRestAwayStep } from '../sharedSafety';
 import { THE_SCHEDULE } from '../../scheduleWords';
 
 const sweet16 = {
@@ -271,6 +272,8 @@ const sweet16 = {
     { id: 't_entrance', target: 'day', facts: [], milestoneId: 'setup_dayof', phase: 'setup', label: 'Stage the grand entrance: clear path, cue spotlight + song with DJ', when: 'T0',
       copyByAnswer: { music_source: { 'Self-run playlist + rented PA/lights': 'Stage the grand entrance: clear path, cue the spotlight + song with whoever runs the playlist' } } },
     { id: 't_cleanup', target: 'day', facts: [], milestoneId: 'setup_dayof', phase: 'cleanup', label: 'Pack rentals, bag trash, recover deposits, confirm all teens picked up', when: 'T0' },
+    putAwayStep('T0 +2:00'),
+    putRestAwayStep('T0 +3:50'),
   ],
 
   purchases: [

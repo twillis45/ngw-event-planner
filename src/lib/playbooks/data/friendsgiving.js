@@ -38,6 +38,8 @@
 // sources, no fabricated costProvenance. ESM default export.
 
 // The four hosting models, named once so every whenChoice reads the same strings.
+import { TIME_OUT_LIMIT } from '../sharedSafety';
+
 const HOST_MAIN = 'Potluck — host makes the main, friends each bring an assigned dish';
 const ALL_ASSIGNED = 'Full potluck — even the main is assigned to a friend';
 const HOST_COOKS = 'Host cooks most of it — friends bring drinks and dessert';
@@ -366,14 +368,14 @@ const friendsgiving = {
     { id: 'r_oven_traffic', target: 'build-day', trigger: 'Five friends need the oven at the same time', severity: 'med', mitigation: 'Ask in the confirmation who needs the oven, write the slots the day before, and use the turkey\'s rest to reheat. Stovetop dishes and slow cookers on warm take pressure off the oven.' },
     { id: 'r_allergen', hazard: 'allergy', target: 'allergy', trigger: 'An unlabeled dish has an allergen a guest cannot eat', severity: 'critical', mitigation: 'Ask with the invitation, tell each cook what to keep out, and label every dish as it lands. Fare: let the guest with the allergy serve first, from their own container with its own spoon.' },
     { id: 'r_frozen', hazard: 'food-poisoning', target: 'timeline', trigger: 'The turkey is still frozen on the morning', severity: 'critical', mitigation: 'Thaw in the fridge about a day for every 4 to 5 pounds, so start 5 days out, or 6 for a turkey over 20 pounds. If it’s still icy, thaw it in cold water changed every 30 minutes, and cook it immediately.' },
-    { id: 'r_sitting_out', target: 'food', trigger: 'The buffet stays out all evening', severity: 'med', mitigation: 'Two hours is the limit for perishable food at room temperature. Pack leftovers within two hours of dinner.' },
+    { id: 'r_sitting_out', target: 'food', trigger: 'The buffet stays out all evening', severity: 'med', mitigation: 'Perishable food stays out no longer than ' + TIME_OUT_LIMIT + '. Pack leftovers within two hours of dinner.' },
     { id: 'r_money', target: 'budget-tab', trigger: 'The host spent $200 and nobody mentions it', severity: 'low', mitigation: 'Decide the money plan before the invitation and say it there. If you split afterward, send one request with the receipts within two days.' },
     { id: 'r_driving', target: 'seating', trigger: 'A long evening of drinking and friends driving home', severity: 'med', mitigation: 'Put a good non-alcoholic drink on the table, slow the bar after dessert, and know who is driving. A couch, a ride share, or a ride with someone sober is the host\'s problem to solve before anyone leaves.' },
   ],
 
   contingencies: [
     { id: 'c_no_show', when: 'r_no_show', plan: 'Cover the missing dish from the pantry backup, or move a friend who has not shopped yet onto it. Nobody at the table counts the dishes; they notice a meal without a vegetable.' },
-    { id: 'c_transport', when: 'r_transport', plan: 'Ask how long it has been out of the refrigerator or oven. Under two hours, a cold dish goes straight into the refrigerator and a hot one is reheated to 165 degrees before serving. Over two hours, it is thrown out, and the backup covers it.' },
+    { id: 'c_transport', when: 'r_transport', plan: 'Ask how long it has been out of the refrigerator or oven. Under two hours (one hour if it was above 90°F), a cold dish goes straight into the refrigerator and a hot one is reheated to 165 degrees before serving. Over that, it is thrown out, and the backup covers it.' },
     { id: 'c_frozen', when: 'r_frozen', plan: 'Cold-water thaw now and cook it as soon as it is thawed, or roast it in parts (breast first) so it cooks faster. Tell everyone the new time once and put out more snacks.' },
   ],
 

@@ -69,7 +69,9 @@ describe('a beat anchored to another beat', () => {
   test('NEGATIVE CONTROL: no other playbook’s day sheet moved', () => {
     // 10, not 11, since 11/22/2026 (Renna audit P0-4): the "Guests arrive" anchor is not added beside Birthday's own "Doors" beat.
     // 9 since 12/30/2026 (batch 3, 2.16): the decor beat was listed twice.
-    expect(rows('Birthday').length).toBe(9);
+    // 11 since 12/31/2026 without that: the put-the-food-away beat (fsis-danger-zone).
+    // Both together: 10.
+    expect(rows('Birthday').length).toBe(10);
     expect(rows('Birthday').some((x) => /after/i.test(String(x.rel)))).toBe(false);
   });
 

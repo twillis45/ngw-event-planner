@@ -17,6 +17,8 @@
 // and labeled `synthesized` until a verification pass attaches citations.
 // ESM default export.
 
+import { putAwayStep, TIME_OUT_LIMIT } from '../sharedSafety';
+
 const dayParty = {
   type: 'Day Party',
   // The meatless main when any guest is vegan, declared free of every animal product.
@@ -90,8 +92,9 @@ const dayParty = {
     { id: 't_fresh_shop', target: 'none', facts: [], shopClock: true, milestoneId: 'dp_shop_fresh', phase: 'shopping', label: 'Fresh garnish (citrus, mint, berries), punch fruit, ingredients for bites', when: 'T-1d' },
     { id: 't_batch', target: 'none', facts: [], milestoneId: 'dp_batch', phase: 'food', label: 'Batch the punch (dilute ~10% water), prep cold bites, chill all drinks overnight, build the playlist as a backup', when: 'T-1d evening' },
     { id: 't_setup', target: 'day', facts: [], milestoneId: 'dp_setup', phase: 'setup', label: 'Bar + drink station, DJ power + speakers, shade/canopy, seating pods, decor + photo wall, ice in coolers and tubs', when: 'T0 -2:00' },
-    { id: 't_last_call', protects: 'cutoff', target: 'day', facts: [], milestoneId: 'event', phase: 'event', label: 'Last call ~30 min before end', when: 'T0 +4:30' },
-    { id: 't_reset', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Cut the music down at the posted hour; pack leftovers, bag trash + recycling, return rentals, take down photo wall', when: 'T0 +5:00' },
+    { id: 't_last_call', protects: 'cutoff', target: 'day', facts: [], milestoneId: 'event', phase: 'event', label: 'Last call: the bar closes at least an hour before the posted end', when: 'T0 +3:30' },
+    putAwayStep('T0 +4:00'),
+    { id: 't_reset', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Cut the music down at the posted hour; bag trash + recycling, return rentals, take down photo wall', when: 'T0 +5:00' },
   ],
 
   purchases: [
@@ -145,10 +148,10 @@ const dayParty = {
   risks: [
     { id: 'r_music', topic: 'vendor-no-show', target: 'vendors-tab', trigger: 'DJ cancels or playlist/speakers fail', severity: 'high', mitigation: 'Confirm the DJ the week of; always have a backup playlist downloaded on a phone + a charged speaker as insurance. The music cannot go quiet.' },
     { id: 'r_noise', target: 'none', trigger: 'Noise complaint / neighbors / no permit — police shut the music down', severity: 'high', mitigation: 'Check the daytime noise ordinance + permit rules at 3 weeks out; give neighbors a heads-up (or invite them); point speakers away from homes; keep it to the posted daytime hours.' },
-    { id: 'r_overserve', hazard: 'impaired-driving', target: 'rides', trigger: 'Guests over-served; someone drives impaired', severity: 'critical', mitigation: 'Pace the bar (1 drink/guest/hr), keep water and a real mocktail front-and-center, serve food the whole time, do a last call ~30 min before end, and pre-arrange rideshare / designated drivers; never let an over-served guest drive.' },
+    { id: 'r_overserve', sources: ['wa-lcb-party-tips', 'pa-responsible-hosting'], hazard: 'impaired-driving', target: 'rides', trigger: 'Guests over-served; someone drives impaired', severity: 'critical', mitigation: 'Pace the bar (1 drink/guest/hr), keep water and a real mocktail front-and-center, serve food the whole time, stop serving alcohol at least an hour before the end, and pre-arrange rideshare / designated drivers; never let an over-served guest drive.' },
     { id: 'r_ice', topic: 'ice', target: 'list', trigger: 'Ice runs out, drinks + punch go warm', severity: 'med', mitigation: 'Buy ~2 lb/guest day-of (outdoor melts fast); keep a shaded backup cooler; know the nearest store/ice supplier for a mid-party run.' },
-    { id: 'r_runslate', target: 'none', trigger: 'A day party runs into the night and loses its civilized end', severity: 'med', mitigation: 'Put the end time on the invite; do a last call; fade the music down at the posted hour. It is a day party — protect the wind-down.' },
-    { id: 'r_food', hazard: 'food-poisoning', target: 'seating', trigger: 'Light food left out too long in the heat', severity: 'critical', mitigation: 'Keep cold bites on ice; refresh the grazing table in waves; do not leave perishables out >1-2h in the heat.' },
+    { id: 'r_runslate', target: 'none', trigger: 'A day party runs into the night and loses its civilized end', severity: 'med', mitigation: 'Put the end time on the invite; do the last call at least an hour before it; fade the music down at the posted hour. It is a day party — protect the wind-down.' },
+    { id: 'r_food', hazard: 'food-poisoning', target: 'seating', trigger: 'Light food left out too long in the heat', severity: 'critical', mitigation: `Keep cold bites on ice; refresh the grazing table in waves; do not leave perishables out longer than ${TIME_OUT_LIMIT}.` },
   ],
 
   contingencies: [
@@ -161,7 +164,7 @@ const dayParty = {
 
   schedules: {
     preparation: [
-      { when: 'T0 -3h', what: 'Final garnish prep; stage food on the grazing table; charge the backup speaker' },
+      { when: 'T0 -3h', what: `Finish garnishes; plate the grazing platters and keep them cold; charge the backup speaker` },
     ],
     setup: [
       { when: 'T0 -5h', what: 'Sound check with the DJ at real volume — before the neighbors are home' },
@@ -175,12 +178,13 @@ const dayParty = {
       { when: 'T0 +1h', what: 'First set — build it, don’t peak yet' },
       { when: 'T0 +2h', what: 'Food out while the floor rests' },
       { when: 'T0 +3h', what: 'Peak: the set everyone came for' },
-      { when: 'T0 +4h', what: 'Last call announced ~30 minutes before the posted end' },
+      { when: 'T0 +3:30', what: 'Last call: the bar closes at least an hour before the posted end' },
       { when: 'T0 +4:35', what: 'Music fades at the posted hour; lights up; guide people out' },
     ],
     cleanup: [
-      { when: 'during', what: 'Refresh the grazing table in waves; keep cold bites on ice; bag cans/bottles for recycling as you go; keep water flowing' },
-      { when: 'T0 +5h', what: 'Pack leftovers + punch, bag trash + recycling, return rentals, take down the photo wall + decor, settle safe rides for any over-served guest' },
+      { when: 'during', what: 'Refresh the grazing table in small waves, each cleared within 2 hours; keep cold bites on ice; bag cans/bottles for recycling as you go; keep water flowing' },
+      { when: 'T0 +4.5h', what: 'Fade the music down at the posted hour' },
+      { when: 'T0 +5h', what: 'Bag trash + recycling, return rentals, take down the photo wall + decor, settle safe rides for any over-served guest' },
     ],
   },
 
@@ -189,10 +193,10 @@ const dayParty = {
   // fire item). severity drives ordering; state persists in
   // event.safetyChecked[id].
   dayOfChecklist: [
-    { id: 'alcohol', label: 'Alcohol plan', detail: 'Pace the bar, keep water + a mocktail front-and-center, do a last call ~30 min before end, and pre-arrange rideshares / DDs. No keys leave with an over-served guest.', severity: 'high' },
+    { id: 'alcohol', sources: ['wa-lcb-party-tips', 'pa-responsible-hosting'], label: 'Alcohol plan', detail: 'Pace the bar, keep water + a mocktail front-and-center, stop serving alcohol at least an hour before the end, and pre-arrange rideshares / DDs. No keys leave with an over-served guest.', severity: 'high' },
     { id: 'weather', label: 'Heat / rain plan', detail: 'Canopies up, shade and water out, and a covered/indoor fallback ready if the weather turns.', severity: 'high' },
     { id: 'noise', label: 'Noise + neighbors', detail: 'Speakers pointed away from homes, daytime hours respected, and neighbors given a heads-up so the music never gets shut down.', severity: 'med' },
-    { id: 'food', label: 'Food safety', detail: 'Cold bites on ice, the grazing table refreshed in waves, nothing perishable out more than ~1-2h in the heat.', severity: 'med' },
+    { id: 'food', label: 'Food safety', detail: `Cold bites on ice, the grazing table refreshed in waves, nothing perishable out longer than ${TIME_OUT_LIMIT}.`, severity: 'med' },
     { id: 'power', label: 'Power & outlets', detail: "DJ rig, speakers, and lights planned to the right circuits with a charged backup speaker — the music can't go quiet.", severity: 'med' },
     { id: 'trash', label: 'Trash + recycling station', detail: 'Bags staged, a recycling bag for the cans/bottles a bar night produces, and a plan to swap bags mid-party.', severity: 'low' },
     { id: 'emergency', label: 'Emergency basics', detail: 'First-aid kit on hand; know the nearest ER; phones charged.', severity: 'low' },

@@ -11,6 +11,7 @@
 // established-consensus / trade-heuristic and labeled `synthesized` until a
 // foreground verification pass attaches citations. ESM default export — no
 // CJS in src/ (prod-bundle-safe). No fabricated sources.
+import { putAwayStep, putRestAwayStep, KEEP_COLD } from '../sharedSafety';
 import { ALLERGY_OPTIONS } from '../../dietOptions';
 import { THE_SCHEDULE } from '../../scheduleWords';
 
@@ -76,7 +77,9 @@ const bridalShower = {
     { id: 't_fresh_shop', target: 'spread', facts: [], shopClock: true, milestoneId: 'br_shop_fresh', phase: 'shopping', label: 'Fresh food, cake/desserts, juice, flowers', when: 'T-1d' },
     { id: 't_prep', target: 'none', facts: [], milestoneId: 'br_setup', phase: 'food', label: 'Make-ahead bites + dessert; assemble favors; set games', when: 'T-1d evening' },
     { id: 't_decorate', target: 'day', facts: [], milestoneId: 'br_setup', phase: 'setup', label: 'Decorate, set the table, food + coffee/mimosa bar, gift area', when: 'T0 -3h' },
-    { id: 't_reset', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Finalize gift list for thank-yous, pack leftovers + gifts, favors out, bag trash + recycling', when: 'T0 +3:00' },
+    { id: 't_reset', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Finalize gift list for thank-yous, pack gifts, favors out, bag trash + recycling', when: 'T0 +3:00' },
+    putAwayStep('T0 +2:00'),
+    putRestAwayStep('T0 +3:55'),
   ],
 
   purchases: [
@@ -143,7 +146,7 @@ const bridalShower = {
 
   schedules: {
     preparation: [
-      { when: 'T0 -3h', what: 'Plate food, build the coffee/mimosa bar, chill bubbly + juice' },
+      { when: 'T0 -3h', what: `Plate food and ${KEEP_COLD}; build the coffee/mimosa bar, chill bubbly + juice` },
     ],
     setup: [
       { when: 'T0 -2:55', what: 'Decorate, set the table, food + dessert/cake table, gift-opening area with a chair for the bride' },
@@ -159,7 +162,7 @@ const bridalShower = {
     ],
     cleanup: [
       { when: 'during', what: 'Log each gift → giver as the bride opens it; bus dishes into a tub' },
-      { when: 'T0 +3h', what: 'Finalize the gift list, leftovers to containers, favors handed out, gift haul packed for the bride, bag trash/recycling' },
+      { when: 'T0 +3h', what: 'Finalize the gift list, favors handed out, gift haul packed for the bride, bag trash/recycling' },
     ],
   },
 

@@ -8,6 +8,40 @@
 // taught response is lid + burner off, never water.
 
 export const FIRE_SAFETY_SOURCES = {
+  'nfpa-thanksgiving': {
+    org: 'NFPA — Thanksgiving Safety',
+    url: 'https://www.nfpa.org/education-and-research/home-fire-safety/thanksgiving',
+    fetched: '2026-12-31',
+    sourceClass: 'independent',
+    claim: 'Oil turkey fryers are not safe; NFPA strongly discourages their use.',
+  },
+  'cdc-co': {
+    org: 'CDC — Carbon Monoxide Poisoning Basics',
+    url: 'https://www.cdc.gov/carbon-monoxide/about/index.html',
+    fetched: '2026-12-31',
+    sourceClass: 'government',
+    claim: 'Carbon monoxide is odorless. Never burn charcoal indoors.',
+  },
+  'kingkooker-boil-burner': {
+    org: 'King Kooker (Metal Fusion) — boil-only outdoor cooker manual',
+    url: 'https://www.metalfusion.net/wp-content/uploads/2021/11/JetManual-BOIL-ONLY-v0918-English.pdf',
+    fetched: '2026-12-31',
+    claim: 'Outdoor use only. Never within 10 feet of any structure and never under any overhead construction. In rain or snow, cover the vessel at once and turn off the burners and gas supply; do not move it. Keep a Type BC or ABC extinguisher.',
+  },
+  'cpsc-turkey-fryer-2003': {
+    org: 'Consumer Product Safety Commission — Safety Tips for Turkey Fryers (release dated November 26, 2003)',
+    url: 'https://www.cpsc.gov/Newsroom/News-Releases/2004/CPSC-Issues-Safety-Tips-for-Turkey-Fryers',
+    fetched: '2026-12-31',
+    sourceClass: 'government',
+    claim: 'Never use a fryer in, on, or under a garage, breezeway, carport, porch, or any structure that can catch fire. If oil smokes, turn the gas off. If a fire occurs, immediately call 911; do not attempt to extinguish it with water.',
+  },
+  'nfpa-smoke-alarms': {
+    org: 'NFPA — Smoke Alarms',
+    url: 'https://www.nfpa.org/education-and-research/home-fire-safety/smoke-alarms',
+    fetched: '2026-12-31',
+    sourceClass: 'independent',
+    claim: 'Three loud beeps from a smoke alarm mean smoke or fire: get out, call 911, and stay out.',
+  },
   'nfpa-grilling-tips': {
     org: 'NFPA — Grilling Safety Tips (agency PDF)',
     url: 'https://content.nfpa.org/-/media/project/storefront/catalog/files/safety-tip-sheets/grillingsafetytips.pdf',
@@ -27,7 +61,7 @@ export const FIRE_SAFETY_SOURCES = {
     org: 'US Fire Administration (FEMA) — Outdoor Fire Safety',
     url: 'https://www.usfa.fema.gov/prevention/outdoor-fires/',
     fetched: '2026-07-28',
-    claim: 'Never store or use a grill on a porch or balcony. Cooled coals go in a lidded metal can. Fire pits and outdoor fireplaces at least 10 feet from anything that can burn; metal spark screen over wood fires; put fires fully out before leaving the yard.',
+    claim: 'Grills only outside, out from under eaves and overhanging branches; do not walk away while lit. Never store or use a grill on a porch or balcony. Cooled coals go in a lidded metal can. Fire pits and outdoor fireplaces at least 10 feet from anything that can burn; metal spark screen over wood fires; put fires fully out before leaving the yard.',
   },
   'usfa-turkey-fryer': {
     org: 'USFA — Turkey Fryer Fire Safety (agency PDF; transfers to fish-fry rigs)',

@@ -19,7 +19,7 @@ import { isHostName, hostIsHonoree } from '../hostNameFor';
 import { cookDecisionFor, cookTasksFor, cookRisksFor, cookLeverOf } from './cookLever';
 import { aOccasion } from '../occasionWords';
 import { namedRows, CATERING_LINE_ID } from '../whoBrings';
-import { sharedSafetyRisksFor, inWarmMonths } from './sharedSafety';
+import { sharedSafetyRisksFor, inWarmMonths, TIME_OUT_LIMIT, withReactionLine, withFireLine, putAwayRows } from './sharedSafety';
 import { emergencyWords } from '../knowledge/emergencyNumber';
 import { sharedCommonRisksFor, VENUE_RUNS_THE_ROOM } from './sharedCommon';
 import { tripKind } from '../tripCopy';
@@ -1509,6 +1509,8 @@ export function choiceShown(event, whenChoice) {
   // "friends bring drinks and dessert" on another) needs either gate to pass.
   if (whenChoice && Array.isArray(whenChoice.any)) return whenChoice.any.some((g) => choiceShown(event, g));
   if (whenChoice.season) return seasonShown(event, whenChoice.season);
+  // `{notAt:[...]}` reads the place itself, for playbooks with no venue decision (12/31/2026).
+  if (whenChoice.notAt) return !whenChoice.notAt.includes(venueFor(event).placeKind);
   if (!whenChoice.id) return true;
   const v = choicePickFor(event, whenChoice.id);
   if (v == null) return true;
@@ -3274,7 +3276,8 @@ export function playbookRunOfShow(event) {
     };
   })();
   for (const kind of ROS_SCHEDULE_KINDS) {
-    const list = Array.isArray(playbook.schedules[kind.key]) ? playbook.schedules[kind.key] : [];
+    const authored = Array.isArray(playbook.schedules[kind.key]) ? playbook.schedules[kind.key] : [];
+    const list = kind.key === 'cleanup' ? [...authored, ...putAwayRows(playbook)] : authored;
     for (const entry of list) {
       // An End-anchored row resolves only when this playbook HAS a program to
       // end. Without one there is nothing to measure from, and it stays dropped
@@ -3889,7 +3892,7 @@ export function playbookInfraPrompts(event) {
     prompts.push({ key: 'weather', short: 'rain plan', detail: 'Rain / weather plan — where does everyone go if the weather turns?' });
   // A trip for two hosts nobody: no food held, no outlets for warmers, no trash station (trips audit T-006).
   const _hosting = !isPairPlan(playbook);
-  if (_hosting) prompts.push({ key: 'food', short: 'food safety', detail: 'Food safety — keep cold on ice, hot food held, nothing perishable out more than ~2 hours; cook to safe temps.' });
+  if (_hosting) prompts.push({ key: 'food', short: 'food safety', detail: `Food safety — keep cold on ice, hot food held, nothing perishable out longer than ${TIME_OUT_LIMIT}; cook to safe temps.` });
   if (_hosting) prompts.push({ key: 'power', short: 'power & outlets', detail: "Power & outlets — plan where music, lights, and warmers plug in; don't overload one circuit." });
   if (_hosting && ((playbook.schedules && Array.isArray(playbook.schedules.cleanup)) || has(/trash|recycling|bus tub/)))
     prompts.push({ key: 'trash', short: 'trash station', detail: 'Trash + recycling station — stage bags and a bus tub before guests arrive.' });
@@ -3944,7 +3947,7 @@ export function playbookRisks(event, domain) {
   // plan already shows names the same hazard.
   const shown = authoredRisks.filter((r) => r && choiceShown(event, r.whenChoice) && (!r.whenAnswered || standsDown(event, r.whenAnswered)));
   const facts = safetyFactsFor(event, pb);
-  const sharedRisks = sharedSafetyRisksFor(facts, shown.map((r) => r.hazard).filter(Boolean))
+  const sharedRisks = sharedSafetyRisksFor(facts, shown.filter((r) => !r.notFoodAllergy).map((r) => r.hazard).filter(Boolean))
     .map((r) => ({ ...r, mitigation: r.mitigation.replace(/\b911\b/g, emergencyWords(event)) }));
   // THE SHARED COMMON RISKS (owner, 12/2/2026; playbooks/sharedCommon.js): one
   // copy per recurring problem, unless a shown risk carries its `topic`; a
@@ -3958,6 +3961,7 @@ export function playbookRisks(event, domain) {
   const dre = domain ? RISK_DOMAIN_RE[domain] : null;
   const items = [...authoredRisks, ...sharedRisks, ...commonRisks]
     .filter((r) => r && r.trigger && r.mitigation)
+    .map((r) => { const said = withFireLine(withReactionLine(r)); return { ...said, mitigation: said.mitigation.replace(/\b911\b/g, emergencyWords(event)) }; })
     // whenChoice gate (2026-09-13, found auditing Watch Party's new formats):
     // r_derby_time/r_rivalry were showing for EVERY major_event answer,
     // including UFC/Boxing and Wimbledon — risks had no gate at all, unlike
@@ -4005,6 +4009,7 @@ export function playbookRisks(event, domain) {
         mitigation: resolveAnsweredCopy(String(byGuestMode(event, { list: r.mitigation, count: r.mitigationByMode && r.mitigationByMode.count })).trim(), r.copyByAnswer && r.copyByAnswer.mitigation, event),
         severity: sev, rank: (sev in RISK_RANK) ? RISK_RANK[sev] : 2,
         hazard: r.hazard || null,
+        ...(r.notFoodAllergy ? { notFoodAllergy: true } : {}),
         topic: r.topic || null,
       };
     })
@@ -4071,7 +4076,7 @@ const DAYOF_RANK = { critical: 0, high: 1, med: 2, medium: 2, low: 3 };
 // floor; type playbooks add the specific items their event actually carries.
 const DAYOF_RAIN_ROW = { id: 'weather', label: 'Rain / heat plan', detail: 'Where does everyone go if the weather turns? Cover or an indoor fallback ready before guests arrive.', severity: 'high' };
 const DEFAULT_DAYOF_CHECKLIST = [
-  { id: 'food', label: 'Food safety', detail: 'Keep cold food cold and hot food hot; nothing perishable sitting out more than ~2 hours. Cook anything to safe internal temps.', severity: 'high' },
+  { id: 'food', label: 'Food safety', detail: `Keep cold food cold and hot food hot; nothing perishable sitting out longer than ${TIME_OUT_LIMIT}. Cook anything to safe internal temps.`, severity: 'high' },
   { id: 'cleanup', label: 'Trash + cleanup ready', detail: 'Trash and recycling bags staged, paper towels out, and a spot to swap a full bag before it overflows.', severity: 'med' },
   { id: 'emergency', label: 'Emergency basics', detail: 'First-aid kit on hand; know the nearest ER; phones charged.', severity: 'low' },
 ];
@@ -4093,7 +4098,7 @@ const DEFAULT_DAYOF_CHECKLIST = [
 // apply", and a single-day hotel event has no span but still has no stove.
 const DAYOF_NO_KITCHEN_FOOD = {
   id: 'food', label: 'Food safety',
-  detail: 'Nothing perishable sitting out more than ~2 hours — the same rule whether a caterer brought it, a restaurant sent it, or you carried it in.',
+  detail: `Nothing perishable sitting out longer than ${TIME_OUT_LIMIT} — the same rule whether a caterer brought it, a restaurant sent it, or you carried it in.`,
   severity: 'high',
 };
 function normalizeDayOfItems(list) {
@@ -4164,8 +4169,9 @@ export function playbookDayOfChecklist(event) {
   // arrival-day run of show; those rows are its own day-of rows.
   const ownRows = (authored && authored.length) ? [] : (() => {
     try {
+      // The list reads "Before guests arrive": putting the food away comes after they do.
       const steps = (playbookChecklist(event) || [])
-        .filter((r) => r && r.leadDays === 0 && r.id && r.task)
+        .filter((r) => r && r.leadDays === 0 && r.id && r.task && !/-t_food_away(_late)?$/.test(String(r.id)))
         .map((r) => ({ id: r.id, label: r.task, detail: '', severity: 'high' }));
       if (steps.length) return steps;
       return (playbookRunOfShow(event) || [])
@@ -5918,7 +5924,7 @@ const DIET_KEYWORDS = {
 // Declared so the gate can tell "unmappable by nature" from "nobody noticed".
 export const DIET_TAGS_WITHOUT_KEYWORDS = Object.freeze([
   'Diabetic-friendly',                                  // a preparation property, not an ingredient name
-  'Pregnancy-safe (no raw/soft cheese/high-mercury)',   // a compound rule; the parenthetical is the guidance
+  'Pregnancy-safe (no raw/soft cheese/high-mercury/cold deli meat or smoked fish)',   // a compound rule; the parenthetical is the guidance
 ]);
 
 /** Every diet string the matcher understands. */

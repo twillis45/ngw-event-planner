@@ -16,6 +16,7 @@
 // export.
 
 import { barSpiritsLines } from '../barSpirits';
+import { putAwayStep, putRestAwayStep, TIME_OUT_LIMIT, NO_ROOF } from '../sharedSafety';
 const theCookout = {
   type: 'The Cookout',
   // What the time she types means (lib/eventAnchor, cause 5): when guests arrive.
@@ -164,8 +165,10 @@ const theCookout = {
     { id: 't_setup', target: 'day', facts: [], milestoneId: 'co_setup', phase: 'setup', label: 'Set up canopies + seating, coolers + ice, food + drink tables, spades table, music; light the pit early', when: 'T0 -2:00' },
     { id: 't_grill', target: 'day', facts: [], milestoneId: 'event', phase: 'food', label: 'Grill master fires the pit and works batches all afternoon; elders served first; bless the food before the plates go', when: 'T0',
       copyByAnswer: { grill_master: { 'Host grills': 'Fire the pit and work batches all afternoon; elders served first; bless the food before the plates go', 'Hire a pitmaster / caterer': 'The pitmaster works the pit all afternoon; elders served first; bless the food before the plates go' } } },
-    { id: 't_togo', target: 'day', facts: [], milestoneId: 'event', phase: 'food', label: 'Set out foil pans + to-go containers so everybody can make a plate to take home', when: 'T0 +4:00' },
-    { id: 't_cleanup', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Cool + scrape the grill, pack leftovers into to-go pans, bag trash + recycling, fold canopies/chairs', when: 'T0 +7:00' },
+    { id: 't_togo', target: 'day', facts: [], milestoneId: 'event', phase: 'food', label: `Foil pans and to-go containers out so everybody can make a plate`, when: 'T0 +2:35' },
+    putAwayStep('T0 +2:40'),
+    putRestAwayStep('T0 +5:00'),
+    { id: 't_cleanup', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Cool + scrape the grill, bag trash + recycling, fold canopies/chairs', when: 'T0 +7:00' },
   ],
 
   purchases: [
@@ -255,7 +258,7 @@ const theCookout = {
   ],
 
   contingencies: [
-    { id: 'c_rain', when: 'r_weather', plan: 'Pop the canopies or move the spread to the garage/indoors; grill under cover; notify the family the morning of — the function still happens.' },
+    { id: 'c_rain', sources: ['usfa-outdoor-fires', 'cpsc-charcoal-co'], when: 'r_weather', plan: `Pop the canopies or move the spread indoors, and tell the family that morning. The grill never goes ${NO_ROOF}; if it rains, use the oven. The function still happens.` },
     { id: 'c_grillmaster', when: 'r_grillmaster', plan: 'Tap the named backup; pre-cook ribs (oven/smoker) and finish on the grill to take pressure off; recruit a second set of hands on the pit.' },
     { id: 'c_fuel', when: 'r_fuel', plan: 'Send someone for charcoal/a swap propane tank — gas stations carry both; keep the pit covered to hold heat in the meantime.' },
     { id: 'c_ice', when: 'r_ice', plan: 'Midday ice run; consolidate coolers; prioritize ice for the red drink, water, and the grown-folks cooler.' },
@@ -282,20 +285,20 @@ const theCookout = {
       // and walking it over to a person who is already sitting down. The
       // program had the order and not the act.
       { when: 'T0 +55m', what: 'Fix plates for the elders who are already seated and carry them over — the people who should be sitting do not stand in the line' },
-      { when: 'T0 +1:30', what: 'Main service: sides out, keep the grill going for second rounds' },
+      { when: 'T0 +1:30', what: `Sides out, grill going for seconds, to-go containers out` },
       { when: 'T0 +2:15', what: 'Spades table and the music turns up' },
       // The header names "a section for grown folks" and `dayParty.js` is built
       // entirely on that idea, so the shift is already this corpus's own
       // vocabulary — the program just never marked the moment it happens.
-      { when: 'T0 +2:45', what: 'The music turns over to the grown-folks set as the afternoon goes' },
+      { when: 'T0 +2:30', what: 'The music turns over to the grown-folks set, and each to-go plate gets made now' },
       { when: 'T0 +3h', what: 'Dessert and the last round off the grill' },
-      { when: 'T0 +4h', what: 'Wind down: to-go plates, kill the coals safely' },
-      { when: 'T0 +5h', what: 'Last call at the grill; start pressing plates on people who are heading out' },
+      { when: 'T0 +4h', what: 'Wind down: kill the coals safely' },
+      { when: 'T0 +4:45', what: 'Last call at the grill' },
       { when: 'T0 +6h', what: 'Music down, chairs pulled in, the long goodbyes on the porch' },
     ],
     cleanup: [
-      { when: 'during', what: 'Keep cold sides on ice; bag cans for recycling as you go; refill ice and the red drink; set out to-go containers as people start making plates' },
-      { when: 'T0 +7:00', what: 'Cool + scrape the grill, pack leftovers into to-go pans, send everybody home with a plate, bag trash/recycling, fold canopies/chairs/tables, return rentals' },
+      { when: 'during', what: 'Keep cold sides on ice; bag cans for recycling as you go; refill ice and the red drink' },
+      { when: 'T0 +7:00', what: 'Cool + scrape the grill, bag trash/recycling, fold canopies/chairs/tables, return rentals' },
     ],
   },
 
@@ -304,7 +307,7 @@ const theCookout = {
   // severity drives ordering; state persists in event.safetyChecked[id].
   dayOfChecklist: [
     { id: 'weather', label: 'Weather plan', detail: 'Cover and a rain fallback set before guests arrive — an all-day cookout runs people off without shelter from the sun, the rain or the cold.', severity: 'high' },
-    { id: 'food', label: 'Food safety', detail: 'Cold sides on ice, hot food held, nothing perishable out more than ~1h in the heat. Grill all meats to safe temps before they leave the grill.', severity: 'high' },
+    { id: 'food', label: 'Food safety', detail: 'Cold sides on ice, hot food held, nothing perishable out longer than ' + TIME_OUT_LIMIT + '. Grill all meats to safe temps before they leave the grill.', severity: 'high' },
     { id: 'grill', label: 'Grill / fire safety', detail: 'Fuel checked, extinguisher or hose within reach, grill stable and clear of the house — and the pit never left unattended.', severity: 'high' },
     { id: 'child', label: 'Child safety', detail: 'A watcher assigned for the grill and any pool/water, and kids kept clear of the hot pit and coolers of ice.', severity: 'high' },
     { id: 'power', label: 'Power & outlets', detail: "Speakers, lights, and warmers spread across circuits — don't run the whole function off one outdoor outlet.", severity: 'med' },

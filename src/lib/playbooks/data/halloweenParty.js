@@ -30,6 +30,8 @@
 // synthesized per-guest heuristics. No fabricated sources, no fabricated
 // costProvenance. ESM default export.
 
+import { putAwayStep } from '../sharedSafety';
+
 const halloweenParty = {
   type: 'Halloween Party',
   // What the time she types means (lib/eventAnchor, cause 5): when guests arrive.
@@ -169,6 +171,7 @@ const halloweenParty = {
     { id: 't_car_watch', target: 'none', facts: [], milestoneId: 'event', phase: 'event', label: 'Keep one adult on the driveway and street edge whenever kids are outside — the visibility watch is a named job, not a vibe', when: 'ongoing', whenChoice: { id: 'audience', in: ['Kids party', 'Family party — all ages', 'Trunk-or-treat — driveway and street'] } },
     { id: 't_rides', target: 'day', facts: [], milestoneId: 'event', phase: 'event', label: 'Check rides before the wind-down: anyone who drank has a driver or a rideshare, on the one night the streets are full of kids on foot', when: 'T0 +3:30', whenChoice: { id: 'audience', in: ['Adults-only costume party', 'Family party — all ages'] } },
     { id: 't_pumpkins_out', target: 'none', facts: [], milestoneId: 'hw_pumpkins', phase: 'cleanup', label: 'Get the carved pumpkins off the porch and into the compost or yard waste — a cut pumpkin softens fast, and the ones you leave will be a puddle and a wasp problem by the weekend', when: 'T0 +2d' },
+    putAwayStep('T0 +2:00'),
     { id: 't_candy', target: 'list', facts: [], milestoneId: 'hw_pumpkins', phase: 'food', label: 'Decide the leftover candy now: a bowl kept out, the rest sent home with guests, boxed for the office, or dropped at a candy buy-back — anything still in the kitchen in a week gets eaten by you', when: 'T0 +2d' },
     { id: 't_prizes', target: 'list', facts: [], milestoneId: 'hw_payoff', phase: 'guest', label: 'Get the costume prizes into the winners\' hands — anyone who was not there to take theirs gets it delivered or mailed, because an announced prize that never shows up is worse than no contest', when: 'T0 +3d', whenChoice: { id: 'costume_contest', in: ['Judged — categories and prizes', 'Applause vote — one winner'] } },
     { id: 't_photos', target: 'album', facts: [], milestoneId: 'hw_payoff', phase: 'guest', label: 'Share the photo corner pictures in one album link while the costumes are still the thing people are talking about — a week later it is last year\'s party', when: 'T0 +3d' },
@@ -258,7 +261,7 @@ const halloweenParty = {
     ],
     cleanup: [
       { when: 'during', what: 'Candy-wrapper and cup sweep each hour; face-paint wipes deployed on sight; the treat table consolidated as it empties' },
-      { when: 'T0 +4:45', what: 'The night-of teardown: food away, outdoor candy and breakables in, cobwebs down from anywhere weather reaches, trash out' },
+      { when: 'T0 +4:45', what: 'The night-of teardown: outdoor candy and breakables in, cobwebs down from anywhere weather reaches, trash out' },
     ],
   },
 

@@ -225,8 +225,14 @@ describe('1 — the source universe is what we think it is', () => {
     // `nws-outdoor-event-checklist` and `cpsc-generator-co`, each page read that day.)
     // (546 since 12/30/2026, the beer, soda and water split: three drink-pace pages,
     // `kroger-soda-2026`, `walmart-water-2026`, `dollargeneral-dasani-2026`.)
-    expect(cat.reduce((n, g) => n + g.sources.length, 0)).toBe(546);
-    expect(unionIds().size).toBe(546);        // therefore every id is globally unique
+    // (549 since 12/31/2026, the safety-wording pass: `cdc-co`, `kingkooker-boil-burner`,
+    // `cpsc-turkey-fryer-2003`, `nfpa-smoke-alarms`, `lsu-ag-crawfish`, `srac-crawfish`,
+    // `niaaa-holiday-spirits`, `wa-lcb-party-tips`, `pa-responsible-hosting`.)
+    // (557, the second half of that pass: `fare-reaction`, `fare-shellfish`, `fda-seafood-serving`,
+    // `md-seafood-guide`, `foodsafety-pregnant`, `cdc-pregnant-foods`, `nfpa-thanksgiving`, `cdc-drowning`.)
+    // (563 at the combine of those two: 540 + 6 + 17.)
+    expect(cat.reduce((n, g) => n + g.sources.length, 0)).toBe(563);
+    expect(unionIds().size).toBe(563);        // therefore every id is globally unique
   });
 
   test('no id appears in two axes', () => {

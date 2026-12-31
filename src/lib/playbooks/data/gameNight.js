@@ -8,6 +8,7 @@
 // game; hand wipes + a food tray + a scorepad; rules-read before guests).
 // Labeled `synthesized` until citations are attached. ESM default export.
 
+import { putAwayStep } from '../sharedSafety';
 import { barSpiritsLines } from '../barSpirits';
 const gameNight = {
   type: 'Game Night',
@@ -76,7 +77,8 @@ const gameNight = {
     { id: 't_space', target: 'day', facts: [], milestoneId: 'gn_space', phase: 'setup', label: 'Clear + wipe the main table; a seat per guest; bright over-table lighting; queue a low playlist', when: 'T0 -1:00' },
     { id: 't_station', target: 'day', facts: [], milestoneId: 'gn_space', phase: 'setup', label: 'Set the snack + drink station (and a food tray) away from the game table; ice out; napkins/hand wipes + scorepad + pen on the table; trash + recycling spot visible', when: 'T0 -0:30' },
     { id: 't_refresh', target: 'day', facts: [], milestoneId: 'event', phase: 'food', label: 'Mid-night refresh: top up bowls, restock drinks + ice, swap a full trash bag', when: 'T0 +1:30' },
-    { id: 't_reset', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Clear cups/plates, bag trash + recycling, consolidate leftovers; reshelve every game (pieces back in the box)', when: 'T0 +3:00' },
+    { id: 't_reset', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Clear cups/plates, bag trash + recycling, reshelve every game (pieces back in the box)', when: 'T0 +3:00' },
+    putAwayStep('T0 +2:00'),
   ],
 
   purchases: [
@@ -157,14 +159,14 @@ const gameNight = {
       { when: 'T0 +20m', what: 'A quick filler game while the last people arrive' },
       { when: 'T0 +45m', what: 'Teach the headliner — rules read aloud once, properly' },
       { when: 'T0 +1h', what: 'The headline game' },
-      { when: 'T0 +2:15', what: 'Break: hot food, refill drinks, stretch' },
+      { when: 'T0 +1:25', what: 'Break: hot food, refill drinks, stretch' },
       { when: 'T0 +2:45', what: 'Second game — shorter, lighter' },
       { when: 'T0 +4h', what: 'Wind down; boxes checked for pieces before anyone goes' },
     ],
     cleanup: [
       { when: 'during', what: 'Keep snacks topped up and drinks off the board; return pieces to their boxes between games' },
       { when: 'T0 +1:30', what: 'Mid-night: refresh snack bowls, restock drinks + ice, swap any full trash bag' },
-      { when: 'T0 +3h', what: 'Clear cups/plates, bag trash + recycling, consolidate leftovers, reshelve every game (pieces back in the box)' },
+      { when: 'T0 +3h', what: 'Clear cups/plates, bag trash + recycling, reshelve every game (pieces back in the box)' },
     ],
   },
 
