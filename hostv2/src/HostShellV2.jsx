@@ -460,7 +460,7 @@ import { importPreview, importApplyEdit, importUndoEdit, importPlatformLabel } f
 import { MAX_DATE_OPTIONS, dateOptionsOf, datePollTally, dateOptionPatch, nextDateOptionId } from '@app/lib/datePoll';
 
 import { borrowedList, markReturned, addBorrowed } from '@app/lib/borrowedList';
-import { BAR_COVER_ID } from '@app/lib/playbooks/cashBarCover';
+import { BAR_COVER_ID, aliasedChoices } from '@app/lib/playbooks/cashBarCover';
 import { CATERED_COURSE_ID } from '@app/lib/playbooks/cateredCourse';
 import { SPONSOR_TYPES, sponsorsOf, sponsorTotals, addSponsor, markSponsor, draftSponsorAsk, draftSponsorReport } from '@app/lib/sponsors';
 import { detectCoupleNames } from '@app/lib/guestSplit';
@@ -26923,7 +26923,7 @@ export default function HostShellV2() {
                       // AUTO-COLLAPSE (host request): a made choice folds to its
                       // settled line; when the LAST one lands the whole section
                       // closes itself — done work never keeps the room.
-                      const picked = (event.foodChoices || {})[d.id];
+                      const picked = aliasedChoices(event.foodChoices)[d.id];
                       // A Dietary answer that still asks "How many?" stays open (owner, 12/12/2026).
                       const isDietary = d.id === 'dietary';
                       const isAllergy = d.id === 'allergies';
