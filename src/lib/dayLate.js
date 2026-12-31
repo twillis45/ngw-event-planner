@@ -3,7 +3,8 @@
 //   step     hands-on work (HANDS_ON phases) that was due in the last DAY_LATE_REACH days; a step she typed herself stays,
 //            and so does a safe-ride step, whatever its phase or date (owner 12/31/2026)
 //            A step its playbook marks `protects` (a child, water, fire, food, a safe ride, an alcohol cutoff or ID check,
-//            heat or storm) is never dropped, and its row is its own words, never cut
+//            a diet, heat or storm) is never dropped, and its row is its own words, never cut
+//            A `weather` step counts only while the plan may be outdoors: not when she said indoors or the place is an indoor one
 //   vendor   what the vendor needs today: when, where, who, how many, power, cleanup and pickup
 //   decision only allergies and diets (a plate can still be changed)
 //   money    a vendor's deposit or balance (not a lodging date that has passed)
@@ -11,12 +12,22 @@
 // Invitations, replies, bookings, ordering ahead and planning choices drop out. `hidden` says which and why.
 import { lateItems } from './planCalendar';
 import { getPlaybook, playbookChecklist } from './playbooks';
+import { mayBeOutdoors } from './placeIntelligence';
+import { venueFor, OUTDOOR_PLACE_KINDS } from './venueFor';
 import { shortStepName, SAFE_RIDE, SHORT_NAME } from './dayOfEdits';
 
 export const DAY_LATE_REACH = 7;
 const HANDS_ON = new Set(['shopping', 'purchasing', 'preparation', 'food', 'beverage', 'setup', 'prep', 'decor', 'safety', 'photo', 'payment']);
 const VENDOR_TODAY = new Set(['arrival_time', 'delivery_time', 'delivery_window', 'setup_window', 'setup_time', 'setup_location', 'venue_access', 'access_time',
   'day_of_contact', 'final_guest_count', 'final_count', 'headcount', 'power_plan', 'cleanup', 'pickup_window', 'pickup_schedule']);
+
+// Only a plan known to be indoors: her answer, or an indoor kind of place. Unknown keeps the step.
+function indoors(event) {
+  if (mayBeOutdoors(event)) return false;
+  if (event.indoorOutdoor === 'indoor') return true;
+  const kind = venueFor(event).placeKind;
+  return !!kind && kind !== 'home' && !OUTDOOR_PLACE_KINDS.includes(kind);
+}
 
 function whyNot(item, phaseOf, protective) {
   switch (item.kind) {
@@ -40,7 +51,7 @@ function whyNot(item, phaseOf, protective) {
 export function dayLate(event, items, today) {
   const phaseOf = new Map();
   try { for (const r of playbookChecklist(event) || []) if (r && r.phase) phaseOf.set(String(r.id), r.phase); } catch { /* no playbook: her steps stand */ }
-  const protective = new Set(((getPlaybook(event.type) || {}).tasks || []).filter((t) => t.protects).map((t) => `pbt-${event.id}-${t.id}`));
+  const protective = new Set(((getPlaybook(event.type) || {}).tasks || []).filter((t) => t.protects && !(t.protects === 'weather' && indoors(event))).map((t) => `pbt-${event.id}-${t.id}`));
   const rows = []; const hidden = [];
   for (const i of lateItems(items, today)) {
     const why = whyNot(i, phaseOf, protective);

@@ -161,7 +161,7 @@ const brunch = {
     { id: 't_chill', target: 'none', facts: [], milestoneId: 'br_prep_ahead', phase: 'beverage', label: 'Chill the sparkling wine and the juice', when: 'T-1d evening' },
     { id: 't_bloody_base', target: 'none', facts: [], milestoneId: 'br_prep_ahead', phase: 'beverage', whenChoice: { id: 'drinks', in: [BLOODY] }, label: 'Mix the Bloody Mary base without the vodka and refrigerate it', when: 'T-1d evening' },
     { id: 't_table', target: 'none', facts: [], milestoneId: 'br_prep_ahead', phase: 'setup', label: 'Set the buffet in order: plates, the egg dish, the meat, the sweet dish, fruit, napkins and cutlery; drinks on their own table', when: 'T-1d evening' },
-    { id: 't_labels', target: 'day', facts: [], milestoneId: 'event', phase: 'food', label: 'Put a card on every dish that names its eggs, dairy, wheat and nuts', when: 'T0 -1h' },
+    { id: 't_labels', protects: 'diet', target: 'day', facts: [], milestoneId: 'event', phase: 'food', label: 'Put a card on every dish that names its eggs, dairy, wheat and nuts', when: 'T0 -1h' },
     { id: 't_hot', target: 'day', facts: [], milestoneId: 'event', phase: 'food', label: 'Hot dishes to the buffet; keep them hot and refill with small platters', when: 'T0 -0:10' },
     { id: 't_putaway', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Leftovers into the fridge within two hours of going out', when: 'T0 +2:00' },
   ],

@@ -68,13 +68,13 @@ const teamRetreat = {
     { id: 't_facilitator', target: 'none', facts: [], milestoneId: 'tr_facilitator', phase: 'program', label: 'Brief facilitator on purpose; agree session goals and intensity', when: 'T-60d' },
     { id: 't_transport', target: 'airports', facts: [], milestoneId: 'tr_transport', phase: 'logistics', label: 'Book flights/shuttles; build an arrivals/departures grid; plan airport transfers', when: 'T-45d' },
     { id: 't_meals', target: 'vendors', facts: [], catererOut: ['host-cooks', 'none-hired'], factsWithoutCaterer: [], otherVendors: ['restaurant', 'activity'], labelWithoutCaterer: 'Confirm the group dinner reservation and the team-building activity (+ opt-out alt)', milestoneId: 'tr_activity_meals', phase: 'program', label: 'Confirm caterer, group dinner reservation, and the team-building activity (+ opt-out alt)', when: 'T-45d' },
-    { id: 't_survey', target: 'build-day', facts: [], milestoneId: 'tr_comms_dietary', phase: 'guest', label: 'Send agenda preview, packing list, expense/per-diem rules, dietary + accessibility survey', when: 'T-30d' },
+    { id: 't_survey', protects: 'diet', target: 'build-day', facts: [], milestoneId: 'tr_comms_dietary', phase: 'guest', label: 'Send agenda preview, packing list, expense/per-diem rules, dietary + accessibility survey', when: 'T-30d' },
     // Split in two (owner, 11/21/2026), like Reunion's food step: the call
     // clears on the pick, and the work is its own step on the same milestone
     // and due date, open until ticked.
     { id: 't_agenda', target: 'call:intensity', facts: ['calls-answered'], answeredBy: ['intensity'], milestoneId: 'tr_agenda_final', phase: 'program', label: 'Decide how full the days are: light, balanced, or packed', when: 'T-21d' },
     { id: 't_agenda_lock', target: 'build-day', facts: [], milestoneId: 'tr_agenda_final', phase: 'program', label: 'Lock the daily flow with real downtime; prep slides/worksheets; assign session owners', when: 'T-21d' },
-    { id: 't_reconfirm', target: 'vendors', facts: [], milestoneId: 'tr_reconfirm', phase: 'logistics', label: 'Call every vendor to reconfirm dates, counts, dietary, timings, AV', when: 'T-14d' },
+    { id: 't_reconfirm', protects: 'diet', target: 'vendors', facts: [], milestoneId: 'tr_reconfirm', phase: 'logistics', label: 'Call every vendor to reconfirm dates, counts, dietary, timings, AV', when: 'T-14d' },
     { id: 't_final_comms', target: 'updates', facts: [], milestoneId: 'tr_final_comms', phase: 'guest', label: 'Send arrival instructions, on-site contact numbers, and the day-1 schedule', when: 'T-7d' },
     { id: 't_setup', target: 'guests', facts: [], milestoneId: 'tr_onsite_prep', phase: 'setup', label: 'Lay out name tags + welcome kits, test AV/Wi-Fi, set the room, name a day-of point person', when: 'T-1d' },
     { id: 't_followup', target: 'none', facts: [], milestoneId: 'event', phase: 'followup', label: 'Within a week: send recap + decisions + owners, run a feedback survey so the work sticks', when: 'T0 +5d' },
