@@ -9,7 +9,7 @@ const PLAN = { id: 'e2e-rent', name: 'Test Cookout', type: 'Cookout', date: quie
   foodChoices: { hosting_model: 'Host provides everything', main_dish: 'Ribs and chicken' } };
 const VIEWS = [[390, 844], [834, 1194], [1194, 834], [1440, 900]];
 const listIsOpen = async (page) => {
-  const first = page.locator('[data-space-bring] .fstat').first();
+  const first = page.locator('[data-space-bring] .row').first();
   await expect(first).toBeVisible();
   await expect(first).toBeInViewport();
 };

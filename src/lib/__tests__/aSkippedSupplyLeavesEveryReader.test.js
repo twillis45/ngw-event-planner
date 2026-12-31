@@ -7,7 +7,7 @@ import { borrowedList } from '../borrowedList';
 import { rentalsSpent } from '../shoppingSpent';
 import { deriveHelperResponsibilities } from '../helperResponsibility';
 import { allInTotal } from '../planCosts';
-import { spacePathState } from '../partPathsB';
+import { gearGroups } from '../gear';
 import { deriveEventPhaseProgress } from '../phaseProgress';
 
 const base = (type) => ({ id: 'e1', type, date: '2027-06-12', guestMode: 'count', guestEstimate: 24, guestCountSource: 'host', guests: [], vendors: [], timeline: [], budget: [],
@@ -34,9 +34,9 @@ test.each(types)('%s: every line, skipped, leaves every total and list and keeps
     expect(borrowedList(off).rows.map((r) => r.helperKey)).not.toContain(k);
     expect(deriveHelperResponsibilities(off).responsibilities.map((r) => r.itemId)).not.toContain(k);
     expect(rentalsSpent(off, cap).total).toBe(0);
-    const s = spacePathState(off, { capacity: cap });
-    expect(s.bring.rows.map((r) => r.key)).not.toContain(k);
-    expect(s.bring.skipped).toEqual([{ key: k, label: it.short || it.item, added: !!it.added }]);
+    const g = gearGroups(off, cap);
+    expect([...g.toGet, ...g.brought, ...g.covered].map((r) => r.key)).not.toContain(k);
+    expect(g.skipped).toEqual([{ key: k, label: it.short || it.item, added: !!it.added }]);
   }
 });
 
