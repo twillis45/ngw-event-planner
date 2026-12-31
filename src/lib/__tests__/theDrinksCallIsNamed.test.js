@@ -79,7 +79,8 @@ test('Juneteenth: the red table never moves the drinks; "guests bring drinks" bu
   for (const o of ['Big Red / strawberry soda + watermelon + red velvet', 'Full red table: red drink, watermelon, red velvet, red beans, strawberries']) {
     expect(drinks(plan('Juneteenth Cookout', { red_table: o }))).toBe(base);
   }
-  expect(ids(plan('Juneteenth Cookout', { drinks: 'Potluck — guests bring drinks' }))).toEqual(['p_ice']);
+  // Owner 12/30/2026: the host still buys water.
+  expect(ids(plan('Juneteenth Cookout', { drinks: 'Potluck — guests bring drinks' }))).toEqual(['p_ice', 'p_water_tea', 'p_water_tea_tea']);
 });
 
 test('Gender Reveal: the guest list never moves the drinks; mocktails-only buys no beer or wine', () => {
@@ -90,7 +91,8 @@ test('Gender Reveal: the guest list never moves the drinks; mocktails-only buys 
 
 test('Get-Together: BYOB drops the drinks; a sides potluck no longer reads as BYOB', () => {
   const host = { potluck: 'Host provides all' };
-  expect(ids(plan('Get-Together', { ...host, alcohol: 'BYOB' }))).toEqual(['p_ice']);
+  // Owner 12/30/2026: a BYOB host still buys water and soda.
+  expect(ids(plan('Get-Together', { ...host, alcohol: 'BYOB' }))).toEqual(['p_drinks_soda', 'p_drinks_water', 'p_ice']);
   // Batch 4 (owner, 11/24/2026): "Beer, soda & water" split; soda and water are parts of the drinks line.
   expect(ids(plan('Get-Together', { ...host, food_style: 'Potluck — guests bring sides' }))).toEqual(['p_drinks', 'p_drinks_soda', 'p_drinks_water', 'p_ice']);
 });

@@ -33,7 +33,9 @@ test('by default the table has wine and cider, and the sober-ride check is on th
 
 test('guests bring the wine: the host buys none, keeps the cider, and the ride check stays', () => {
   const ev = TG(call()[0].options.find((o) => /guests bring/i.test(o)));
-  expect(has(ev, /Red wine|White wine/)).toBe(false);
+  // Owner 12/30/2026: the wine stays listed, at $0, as the guests'.
+  const wine = playbookFoodPlan(ev).list.filter((l) => /Red wine|White wine/.test(l.name || l.item || ''));
+  expect(wine.map((l) => [l.broughtByCommunity, l.high])).toEqual([[true, 0], [true, 0]]);
   expect(has(ev, /Sparkling cider/)).toBe(true);
   expect(servesAlcohol(ev)).toBe(true);
   expect(rides(ev)).toBe(true);

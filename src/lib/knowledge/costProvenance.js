@@ -116,11 +116,23 @@ export const COST_SOURCES = {
   // Was a LatestCost page that returns 404 (checked 12/30/2026). Replaced by
   // store pages opened that day; the premium-brand figures it gave are gone.
   'bottledwater-case-2026': {
-    org: 'Store pages for plain bottled water: Kroger 40- and 24-pack, Walmart Great Value 24-pack, Dollar General Dasani 24-pack (fetched)',
+    org: 'Kroger product pages, plain bottled water, 40-pack and 24-pack (fetched)',
     url: 'https://www.kroger.com/p/kroger-purified-bottled-water/0001111009855',
-    corroboratingUrl: 'https://www.walmart.com/ip/Great-Value-Purified-Drinking-Water-16-9-fl-oz-24-Count/13448854',
+    corroboratingUrl: 'https://www.kroger.com/p/kroger-purified-bottled-water/0001111049213',
     fetched: '2026-12-30',
-    claim: 'Plain 16.9oz bottled water, online shelf price: Kroger 40-pack $4.99 ($0.12 a bottle), Kroger 24-pack $4.19 ($0.17), Walmart Great Value 24-pack $3.97 ($0.17), Dollar General Dasani 24-pack $5.75 ($0.24, https://www.dollargeneral.com/p/dasani-purified-water-bottles-16-9-fl-oz-24-pack/049000031652). US; tax and deposits extra. No premium brand was priced.',
+    claim: 'Kroger purified water, 16.9oz: 40-pack $4.99 ($0.12 a bottle), 24-pack $4.19 ($0.17). One chain, online price; tax and deposits extra. No premium brand was priced.',
+  },
+  'walmart-water-2026': {
+    org: 'Walmart product page, Great Value purified drinking water, 24-pack (fetched)',
+    url: 'https://www.walmart.com/ip/Great-Value-Purified-Drinking-Water-16-9-fl-oz-24-Count/13448854',
+    fetched: '2026-12-30',
+    claim: 'Great Value 24-pack of 16.9oz water $3.97 ($0.17 a bottle). Online price; tax and deposits extra.',
+  },
+  'dollargeneral-dasani-2026': {
+    org: 'Dollar General product page, Dasani purified water, 24-pack (fetched)',
+    url: 'https://www.dollargeneral.com/p/dasani-purified-water-bottles-16-9-fl-oz-24-pack/049000031652',
+    fetched: '2026-12-30',
+    claim: 'Dasani 24-pack of 16.9oz water $5.75 ($0.24 a bottle). Online price; tax and deposits extra.',
   },
   'kroger-soda-2026': {
     org: 'Kroger product pages, 12-pack 12oz cola: Big K store brand and Coca-Cola (fetched)',

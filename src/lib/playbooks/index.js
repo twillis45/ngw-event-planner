@@ -4074,9 +4074,8 @@ function normalizeDayOfItems(list) {
 // someone has too much to drink ... make sure these are systematic"). Read off
 // the plan, never the type's name: an alcohol line still on the host's own list
 // after the drinks call has had its say (a dry pick has already removed them),
-// or a drinks pick in which the guests bring it (BYOB, "friends bring a
-// bottle"). A type with neither, or no playbook, is not presumed to.
-const GUESTS_BRING_DRINKS_RE = /\b(byob|bring your own|guests bring|friends bring|everyone brings|bring a bottle)\b/i;
+// or the drinks call's guests-bring answer (`guestsBring`: BYOB, "friends bring
+// a bottle"). A type with neither, or no playbook, is not presumed to.
 export function servesAlcohol(event) {
   if (!event) return false;
   const pb = getPlaybook(event.type);
@@ -4086,7 +4085,7 @@ export function servesAlcohol(event) {
     // A drinks call the host is not asked (Birthday's, for a minor) has no pick to
     // read: an answer left from an earlier band ("BYOB") is not this party's.
     const pick = call && choiceShown(event, call.whenChoice) ? String(choicePickFor(event, call.id) || '') : '';
-    if (pick && GUESTS_BRING_DRINKS_RE.test(pick)) return true;
+    if (pick && call.guestsBring && pick === call.guestsBring.option) return true;
     const fp = playbookFoodPlan(event);
     return !!(fp && Array.isArray(fp.list) && fp.list.some((l) => l && isAlcoholLine(l)));
   } catch (_e) { return false; }
@@ -6188,11 +6187,9 @@ export function playbookFoodPlan(event, opts = {}) {
   const pickFor = (id) => choicePickFor(event, id);
   const purchaseShown = (p) => choiceShown(event, p.whenChoice);
 
-  // Make the drinks/bar decision's `blocks` LIVE for BYOB. When the host picks "BYOB" /
-  // "guests bring their own", they aren't buying the drink spread — so the beverage lines
-  // leave the spread + budget and the cost actually moves (the reported "changed drinks to
-  // BYOB and nothing changed" gap). ICE stays: a host still supplies ice even when guests
-  // bring drinks. One rule, every event type (any decision whose `blocks` names beverage).
+  // GUESTS BRING THE DRINKS (owner, 12/30/2026) is not a drop: the rows that
+  // become theirs say so (`friendsBringWhen`) and stay listed at $0, below.
+  // Nothing here reads an answer's wording.
   // THE DRINKS CALL IS NAMED, NOT GUESSED (A1, 11/21/2026). This read the FIRST
   // decision whose `blocks` mentioned beverage, and on ten playbooks that was the
   // wrong one: Bachelor read `costsplit`, Juneteenth `red_table`, Gender Reveal
@@ -6205,12 +6202,10 @@ export function playbookFoodPlan(event, opts = {}) {
   // an answer left from an earlier band must not empty or dry this party's drinks.
   const _bevPickRaw = _bevDecision && choiceShown(event, _bevDecision.whenChoice) ? (pickFor(_bevDecision.id) || '') : '';
   const _bevPick = String(_bevPickRaw).toLowerCase();
-  // "Beer only / BYOB" (Bachelor) names the beer the host buys, so it is not a
-  // BYOB pick here; its spirits lines leave by their own whenChoice.
-  const _byob = /\b(byob|bring your own|guests bring|everyone brings)\b/.test(_bevPick) && !/\bbeer only\b/.test(_bevPick);
-  // "BYOB + host provides mixers/soda": guests bring the alcohol, the host still
-  // buys what the pick names (the mixers and the soft drinks).
-  const _byobHostMixers = _byob && /\bhost provides\b/.test(_bevPick);
+  // "Everyone brings their own": the guests-bring answer where each guest looks
+  // after their own, so nobody is named for the row.
+  const _ownDrinks = _bevDecision && _bevDecision.guestsBring && _bevDecision.guestsBring.ownDrinks
+    && _bevPickRaw === _bevDecision.guestsBring.option ? _bevDecision : null;
   // A DRY PICK DROPS THE BAR by the same rule (owner approval, 11/21/2026): the
   // lines that name alcohol or bar stock leave, by their item or their id (Client
   // Dinner's "A bottle brought for the table" is p_wine). Water, coffee, soda,
@@ -6233,8 +6228,6 @@ export function playbookFoodPlan(event, opts = {}) {
   const ZERO_PROOF_LINE_RE = /\b(mocktails?|zero-proof|non-alcoholic|alcohol-free)\b/i;
   const isBarLine = (p) => !ZERO_PROOF_LINE_RE.test(p.item || '') && BAR_LINE_RE.test(`${shortItem(p.item)} ${String(p.id || '').replace(/^p_/, '').replace(/_/g, ' ')}`);
   const _drinkLeaves = (p) => {
-    if (_byobHostMixers) return isBarLine(p) && !/\b(mixers?|soda)\b/i.test(p.item || '');
-    if (_byob) return true;
     if (_dry) return isBarLine(p);
     return false;
   };
@@ -7072,6 +7065,10 @@ export function playbookFoodPlan(event, opts = {}) {
     // Who brings it, in the playbook's own words: Thanksgiving's family table
     // says "Your guests" (bringerLabel); a Friendsgiving potluck is friends.
     it.broughtByLabel = p.bringerLabel || 'Your friends';
+    if (_ownDrinks && [p.friendsBringWhen.any || p.friendsBringWhen].flat().some((g) => g.id === _ownDrinks.id)) {
+      it.everyoneBrings = true;
+      it.broughtByLabel = 'Everyone brings their own';
+    }
     it.friendBrings = true;   // not the host's to buy: off "N of M bought" too
     it.low = 0;
     it.high = 0;
@@ -7227,7 +7224,7 @@ export function playbookFoodPlan(event, opts = {}) {
       it.friendBrings = true;
       if (!it.added) { it.low = 0; it.high = 0; }
     }
-    it.broughtBy = it.broughtByCommunity ? (named || (isNamedBringer(it.owner) ? String(it.owner).trim() : '')) : '';
+    it.broughtBy = it.broughtByCommunity && !it.everyoneBrings ? (named || (isNamedBringer(it.owner) ? String(it.owner).trim() : '')) : '';
   }
 
   // ── A PART OF A DISH GOES WITH ITS DISH (owner ruling, 11/23/2026) ────────
@@ -7256,6 +7253,7 @@ export function playbookFoodPlan(event, opts = {}) {
       if (dish.skipped) it.skipped = true;
       if (dish.broughtByCommunity) {
         it.broughtByCommunity = true;
+        if (dish.everyoneBrings) { it.everyoneBrings = true; it.broughtBy = ''; }
         it.broughtByLabel = dish.broughtByLabel;
         it.friendBrings = !!dish.friendBrings;
         it.broughtBy = dish.broughtBy || '';

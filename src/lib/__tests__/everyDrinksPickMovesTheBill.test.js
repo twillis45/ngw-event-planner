@@ -30,6 +30,10 @@ const CONTEXT = {
 
 // [type, the picks that price the same, why]
 const SAME_TIER = [
+  // Owner 12/30/2026: on BYOB everyone brings their own, so the host buys what a dry party buys.
+  ['Birthday', ['BYOB', 'No alcohol'], 'Guests bring their own drinks on BYOB, so the host buys no alcohol at either pick.'],
+  ['Graduation', ['BYOB', 'No alcohol'], 'Guests bring their own drinks on BYOB, so the host buys no alcohol at either pick.'],
+  ['Dinner Party', ['BYOB', 'Zero-proof / dry'], 'Guests bring their own wine on BYOB, so the host buys no alcohol at either pick.'],
   ['Graduation', ['Beer + wine for adults', 'Separate adult area'], 'Where the adults drink, not what is bought.'],
   ['Game Night', ['Add one batch cocktail', 'Add one batch mocktail'], 'One batch at one cited band, cocktail or mocktail; the full bar now adds the bar lines.'],
   ['Housewarming', ['BYOB + host provides mixers/soda', 'Zero-proof / dry'], 'Either way the host buys only the soda, water and ice.'],

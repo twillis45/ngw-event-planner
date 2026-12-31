@@ -11,12 +11,14 @@ test('with no one named, the host is asked to buy the beer', () => {
   expect(buys(base).includes('p_drinks')).toBe(true);
 });
 
-test('beer named for a helper: no buy step for beer, soda or water', () => {
+// Owner 12/30/2026 ("Approve the split"): soda and water have their own price
+// and are asked for on their own, so naming the beer leaves them hers.
+test('beer named for a helper: no buy step for beer; soda and water are still hers', () => {
   const ev = { ...base, foodOwner: { p_drinks: 'Renna' } };
   const b = buys(ev);
   expect(b.includes('p_drinks')).toBe(false);
-  expect(b.includes('p_drinks_soda')).toBe(false);
-  expect(b.includes('p_drinks_water')).toBe(false);
+  expect(b.includes('p_drinks_soda')).toBe(true);
+  expect(b.includes('p_drinks_water')).toBe(true);
 });
 
 test('NEGATIVE CONTROL: the beer line is still on the list, with her name', () => {

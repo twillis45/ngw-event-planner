@@ -122,8 +122,8 @@ describe('A7: a dry pick removes the alcohol lines, it does not scale them', () 
   test('Watch Party, dry: soda and water are budgeted at their cited bands', () => {
     const fp = plan('Watch Party', { potluck: 'Host provides all', alcohol: 'Dry / family-friendly' });
     expect(hostIds(fp, 'beverage').sort()).toEqual(['p_ice', 'p_soda_dry', 'p_water_dry']);
-    expect([row(fp, 'p_soda_dry').perUnitLow, row(fp, 'p_soda_dry').perUnitHigh]).toEqual([0.25, 0.6]);
-    expect(row(fp, 'p_soda_dry').costProvenance.sources).toEqual(['bls-softdrinks-2026', 'soda-12pack-2026']);
+    expect([row(fp, 'p_soda_dry').perUnitLow, row(fp, 'p_soda_dry').perUnitHigh]).toEqual([0.25, 1]); // 1.00: the soda band approved 12/30/2026 (DRINK-PRICE split)
+    expect(row(fp, 'p_soda_dry').costProvenance.sources).toEqual(['kroger-soda-2026', 'soda-12pack-2026', 'bls-softdrinks-2026']);
     // The playbook's own four drinks a guest, split between soda and water.
     expect(row(fp, 'p_soda_dry').qty).toBe(row(fp, 'p_water_dry').qty);
     expect(row(fp, 'p_soda_dry').qty + row(fp, 'p_water_dry').qty).toBe(4 * fp.guests);
