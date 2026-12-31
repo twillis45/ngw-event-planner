@@ -11,7 +11,7 @@
 // established-consensus / trade-heuristic and labeled `synthesized` until a
 // foreground verification pass attaches citations. ESM default export — no
 // CJS in src/ (prod-bundle-safe). No fabricated sources.
-import { putAwayStep, putRestAwayStep } from '../sharedSafety';
+import { putAwayStep, putRestAwayStep, KEEP_COLD } from '../sharedSafety';
 import { ALLERGY_OPTIONS } from '../../dietOptions';
 import { THE_SCHEDULE } from '../../scheduleWords';
 
@@ -146,7 +146,7 @@ const bridalShower = {
 
   schedules: {
     preparation: [
-      { when: 'T0 -3h', what: 'Plate food and keep it cold until guests arrive; build the coffee/mimosa bar, chill bubbly + juice' },
+      { when: 'T0 -3h', what: `Plate food and ${KEEP_COLD}; build the coffee/mimosa bar, chill bubbly + juice` },
     ],
     setup: [
       { when: 'T0 -2:55', what: 'Decorate, set the table, food + dessert/cake table, gift-opening area with a chair for the bride' },

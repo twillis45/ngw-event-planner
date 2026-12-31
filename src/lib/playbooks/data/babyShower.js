@@ -5,7 +5,7 @@
 // common US host/shower rules of thumb (see `knowledge`), authored honestly as
 // established-consensus / trade-heuristic and labeled `synthesized` until a
 // foreground verification pass attaches citations. ESM default export.
-import { putAwayStep, putRestAwayStep } from '../sharedSafety';
+import { putAwayStep, putRestAwayStep, KEEP_COLD } from '../sharedSafety';
 import { ALLERGY_OPTIONS } from '../../dietOptions';
 import { THE_SCHEDULE } from '../../scheduleWords';
 
@@ -130,7 +130,7 @@ const babyShower = {
 
   schedules: {
     preparation: [
-      { when: 'T0 -3h', what: 'Plate food and keep it cold until guests arrive; set mocktail station' },
+      { when: 'T0 -3h', what: `Plate food and ${KEEP_COLD}; set mocktail station` },
     ],
     setup: [
       { when: 'T0 -2:55', what: 'Decorate, set table, food + dessert table' },

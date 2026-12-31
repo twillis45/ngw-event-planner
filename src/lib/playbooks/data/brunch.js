@@ -50,7 +50,7 @@ import repast from './repast';
 // A line another playbook already prices, read from it (never retyped), with
 // this playbook's own quantity, name and note laid over it.
 import { ALLERGY_OPTIONS } from '../../dietOptions';
-import { TIME_OUT_LIMIT } from '../sharedSafety';
+import { TIME_OUT_LIMIT, ALLERGY_CHECK, ALLERGY_SEALED } from '../sharedSafety';
 const reuse = (pb, id, over = {}) => {
   const src = (pb.purchases || []).find((p) => p.id === id);
   if (!src) throw new Error(`brunch: ${pb.type} has no purchase ${id}`);
@@ -288,7 +288,7 @@ const brunch = {
   contingencies: [
     { id: 'c_eggs_late', trigger: 'The egg dish is not set when guests arrive', plan: 'Open with coffee, fruit and the sweet bake; the eggs follow in 15 minutes. Nobody minds a slower brunch.', severity: 'med' },
     { id: 'c_coffee_out', trigger: 'Coffee runs out', plan: 'Start a second pot as soon as the urn is half empty; tea and juice carry the gap.', severity: 'low' },
-    { id: 'c_unknownallergy', sources: ['fsis-big9'], trigger: 'A guest reveals a restriction you didn\'t know about', plan: 'Ask the guest what they cannot eat and check the dish cards with them. If unsure, offer a sealed packaged food they can read.', severity: 'critical' },
+    { id: 'c_unknownallergy', sources: ['fsis-big9'], trigger: 'A guest reveals a restriction you didn\'t know about', plan: `${ALLERGY_CHECK} ${ALLERGY_SEALED}`, severity: 'critical' },
   ],
 
   dayOfChecklist: [

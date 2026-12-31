@@ -8,7 +8,7 @@
 // ESM default export.
 
 import { barSpiritsLines } from '../barSpirits';
-import { putAwayStep, putRestAwayStep, TIME_OUT_LIMIT } from '../sharedSafety';
+import { putAwayStep, putRestAwayStep, TIME_OUT_LIMIT, NO_ROOF } from '../sharedSafety';
 const backyardBbq = {
   type: 'Get-Together',
   // What the time she types means (lib/eventAnchor, cause 5): when guests arrive.
@@ -133,13 +133,13 @@ const backyardBbq = {
 
   risks: [
     { id: 'r_fuel', target: 'list', trigger: 'Out of charcoal / empty propane tank', severity: 'high', mitigation: 'Check + buy fuel at 3 days out; keep a spare bag/tank.' },
-    { id: 'r_grillfire', hazard: 'fire', target: 'rain', trigger: 'Grill flare-up or grease fire', severity: 'critical', mitigation: 'Grill outdoors only, well away from the house, deck rails and eaves, with a 3-foot zone kids and pets stay out of. Scrape the grease first, and never leave it alone while lit.' },
+    { id: 'r_grillfire', hazard: 'fire', target: 'rain', trigger: 'Grill flare-up or grease fire', severity: 'critical', mitigation: `Grill outdoors only, well away from house, deck rails and eaves, kids and pets 3 feet back. Scrape the grease first and never leave it lit and alone; if it catches fire, get everyone away and call 911 now.` },
     { id: 'r_foodsafe', hazard: 'food-poisoning', target: 'food', trigger: 'Food left out in the heat', severity: 'critical', mitigation: 'Keep cold food on ice; don\'t leave perishables out >1h in 90°F+; grill to safe temps.' },
     { id: 'r_bugs', target: 'list', trigger: 'Mosquitoes / sun run guests off', severity: 'low', mitigation: 'Bug spray, citronella, shade, and water available.' },
   ],
 
   contingencies: [
-    { id: 'c_rain', sources: ['usfa-outdoor-fires', 'cpsc-charcoal-co'], when: 'r_weather', plan: 'Pop the canopy or move indoors. The grill never goes under a canopy, a roof or into the garage; if it rains, the food goes in the oven. Notify guests the morning of.' },
+    { id: 'c_rain', sources: ['usfa-outdoor-fires', 'cpsc-charcoal-co'], when: 'r_weather', plan: `Pop the canopy or move indoors, and tell guests that morning. The grill never goes ${NO_ROOF}; if it rains, use the oven.` },
     { id: 'c_fuel', when: 'r_fuel', plan: 'Send someone for a bag of charcoal / a swap propane tank; gas stations carry both.' },
     { id: 'c_heat', when: 'r_foodsafe', plan: 'Stage cold dishes over ice trays; bring perishables out in waves rather than all at once.' },
   ],
@@ -161,7 +161,7 @@ const backyardBbq = {
     preparation: [
     ],
     setup: [
-      { when: 'T0 -5h', what: 'Proteins stay cold until they go on the grill; check you have enough fuel' },
+      { when: 'T0 -5h', what: `Keep meat and fish cold until they hit the grill; check your fuel` },
       { when: 'T0 -4h', what: 'Drinks into the cooler now so they’re cold by the time people arrive' },
       { when: 'T0 -3h', what: 'Check the forecast and make the rain call while there’s still time to move things' },
       { when: 'T0 -1h', what: 'Set up coolers + ice, canopy/shade, chairs, food + drinks tables' },

@@ -163,7 +163,7 @@ const dayParty = {
 
   schedules: {
     preparation: [
-      { when: 'T0 -3h', what: 'Final garnish prep; stage the grazing platters and keep them cold; charge the backup speaker' },
+      { when: 'T0 -3h', what: `Finish garnishes; plate the grazing platters and keep them cold; charge the backup speaker` },
     ],
     setup: [
       { when: 'T0 -5h', what: 'Sound check with the DJ at real volume — before the neighbors are home' },

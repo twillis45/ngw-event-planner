@@ -18,7 +18,7 @@
 
 import { ALLERGY_OPTIONS } from '../../dietOptions';
 import { CRAB_SERVING_GUIDE } from '../../crabServing.js';
-import { putAwayStep, putRestAwayStep } from '../sharedSafety';
+import { putAwayStep, putRestAwayStep, NO_ROOF } from '../sharedSafety';
 
 const crabFeast = {
   type: 'Crab Feast',
@@ -289,7 +289,7 @@ const crabFeast = {
     { id: 'c_count', when: 'r_count', plan: 'Stretch with more shrimp, corn, and sides if crabs run low; if you over-bought, pick the extra meat for crab cakes/dip and send guests home with crabs.' },
     { id: 'c_boil', when: 'r_boil', plan: 'Lower the liquid below the rack and re-steam a fresh batch hotter and shorter; if crabs are waterlogged, pat dry and re-dust heavy with Old Bay.' },
     { id: 'c_shell', when: 'r_shell', plan: 'Stage a second shell bucket and extra bags; do an interim roll-and-bag mid-feast so the table resets clean, and move bagged shell straight outside/to the bin.' },
-    { id: 'c_weather', sources: ['kingkooker-boil-burner', 'cpsc-turkey-fryer-2003'], when: 'r_weather', plan: 'Cover the pot and turn off the burner and the gas. The steam pot never goes under a canopy, deck or garage. Move the eating table under cover and steam again when the rain passes.' },
+    { id: 'c_weather', sources: ['kingkooker-boil-burner', 'cpsc-turkey-fryer-2003'], when: 'r_weather', plan: `Cover the pot and turn off the burner and the gas. The steam pot never goes ${NO_ROOF}. Move the table under cover and steam again after the rain; a little rain never stopped a crab feast.` },
   ],
 
   // THE DAY'S CUES FOLLOW THE STEAM-OR-ORDER CALL (batch 11, #233 Left). The

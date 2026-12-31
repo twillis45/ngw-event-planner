@@ -17,7 +17,7 @@
 // 'synthesized'.
 import { SCHEDULE_WORD } from '../../scheduleWords';
 import { barSpiritsLines } from '../barSpirits';
-import { putAwayStep, putRestAwayStep } from '../sharedSafety';
+import { putAwayStep, putRestAwayStep, COFFEE_LINE } from '../sharedSafety';
 
 const retirementParty = {
   type: 'Retirement Party',
@@ -270,7 +270,7 @@ const retirementParty = {
     { id: 'r_accessibility', target: 'seating', trigger: 'Too few chairs, stairs-only entrance, or a buffet hard for older guests to navigate', severity: 'high', mitigation: 'Confirm a no-stairs accessible room + parking at booking; seat-per-guest plus extras; keep walkways clear; station a helper at the buffet to plate for anyone who needs it.' },
     { id: 'r_underfood', target: 'food', trigger: 'Under-counting servings — it overlaps a meal and guests expect to eat', severity: 'med', mitigation: 'Plan 1 to 1¼ servings a guest, about ½ lb of protein each at a buffet (est., your playbook); keep cocktail-hour apps out before the buffet so no one is hungry during the wait.' },
     { id: 'r_no_card', target: 'none', trigger: 'People leave before signing the card / the honoree never gets the keepsakes', severity: 'low', mitigation: 'Put the card + pens by the entrance/bar early, assign someone to nudge signatures, and gather card + photos + gifts before the end to hand over.' },
-    { id: 'r_overserved', sources: ['niaaa-holiday-spirits', 'madd-safe-party'], hazard: 'impaired-driving', target: 'food', trigger: 'A guest gets visibly over-served', severity: 'critical', mitigation: 'Keep substantial food flowing, push the zero-proof options, slow pours late, and have rideshare/numbers ready. Coffee does not sober anyone up; only time does.' },
+    { id: 'r_overserved', sources: ['niaaa-holiday-spirits', 'madd-safe-party'], hazard: 'impaired-driving', target: 'food', trigger: 'A guest gets visibly over-served', severity: 'critical', mitigation: `Keep substantial food flowing, push the zero-proof options, slow pours late, and have rideshare/numbers ready. ${COFFEE_LINE}` },
   ],
 
   contingencies: [

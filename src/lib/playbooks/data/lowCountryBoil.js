@@ -12,7 +12,7 @@
 // safety. Quantities reflect common Lowcountry-boil norms (see `knowledge`),
 // authored honestly and labeled `synthesized` until verified. ESM default export.
 
-import { putAwayStep, putRestAwayStep } from '../sharedSafety';
+import { putAwayStep, putRestAwayStep, NO_ROOF, BURN_LINE, FIRE_CALL_LINE, ALLERGY_REACTION_LINE } from '../sharedSafety';
 
 const lowCountryBoil = {
   type: 'Low Country Boil',
@@ -133,18 +133,18 @@ const lowCountryBoil = {
 
   risks: [
     { id: 'r_allergy', sources: ['fare-shellfish'], hazard: 'allergy', target: 'allergy', trigger: 'A guest with a shellfish allergy (shrimp + any clams/crab/crawfish add-ins)', severity: 'critical', mitigation: 'Ask about shellfish allergies first, cook their sausage, corn and potatoes in a separate clean pot, and seat them away from the pot’s steam. Keep any epinephrine pen close.' },
-    { id: 'r_burner', hazard: 'fire', target: 'crab', trigger: 'Propane burner tips, flares, or runs out / boiling-water scald or burn', severity: 'critical', mitigation: 'Set the burner on level ground well away from the house, fill the pot no more than two-thirds and never leave it alone. Keep kids and pets back, and start with a full propane tank plus a spare.' },
+    { id: 'r_burner', hazard: 'fire', target: 'crab', trigger: 'Propane burner tips, flares, or runs out / boiling-water scald or burn', severity: 'critical', mitigation: `Set the burner on level ground well away from the house, fill the pot two-thirds at most and never leave it alone. Full tank plus a spare, kids and pets back, and if it catches fire, get everyone away and call 911 now.` },
     { id: 'r_overcook', target: 'none', trigger: 'Shrimp overcook and go rubbery (wrong drop order/timing)', severity: 'med', mitigation: 'Drop in order: potatoes, then sausage, then corn, then shrimp for just 2 to 3 minutes. Pull the basket the moment the shrimp turn pink.' },
     { id: 'r_shrimpqty', target: 'list', trigger: 'Run out of shrimp (or buy way too much)', severity: 'med', mitigation: 'Lock the count at 3 days out; plan ~0.5 lb shrimp/adult; buy fresh the day before so it isn\'t sitting, and call ahead so the market doesn\'t sell out.' },
     { id: 'r_bland', target: 'crab', trigger: 'Bland boil — under-seasoned water', severity: 'low', mitigation: 'Season the water aggressively with Old Bay + crab boil so it tastes strong on its own; the potatoes and shrimp soak it up. Let everything steep a couple of minutes after the heat is off, and serve hot sauce/lemon on the side to adjust.' },
-    { id: 'r_weather', sources: ['kingkooker-boil-burner', 'cpsc-turkey-fryer-2003'], topic: 'weather', target: 'rain', trigger: 'Rain or wind on an outdoor backyard/beach boil', severity: 'low', mitigation: 'Never put the burner under a canopy, carport or roof; if rain comes, cover the pot and turn off the burner and the gas. Plan a rain date and an indoor spot for the eating table.' },
+    { id: 'r_weather', sources: ['kingkooker-boil-burner', 'cpsc-turkey-fryer-2003'], topic: 'weather', target: 'rain', trigger: 'Rain or wind on an outdoor backyard/beach boil', severity: 'low', mitigation: `The burner never goes ${NO_ROOF}. Have a rain date and an indoor table spot.` },
   ],
 
   contingencies: [
-    { id: 'c_burner', sources: ['cpsc-turkey-fryer-2003', 'kingkooker-boil-burner'], when: 'r_burner', plan: 'If the burner or pot catches fire, get everyone away and call 911; never water. An ABC or BC extinguisher may, in some cases, contain it. If the pot boils over, cut the propane first. If anyone is scalded, cool the burn under running water and seek care. If the tank runs low mid-boil, swap to the backup — gas stations and hardware stores do propane exchange.' },
+    { id: 'c_burner', sources: ['cpsc-turkey-fryer-2003', 'kingkooker-boil-burner'], when: 'r_burner', plan: `If the burner flares or anything catches fire, get everyone away and call 911 now. Never use water. An ABC or BC extinguisher may, in some cases, contain it. If the pot only boils over, cut the propane. ${BURN_LINE} If the tank runs low, swap in the spare; gas stations and hardware stores exchange them.` },
     { id: 'c_overcook', when: 'r_overcook', plan: 'If shrimp start to overcook, kill the heat and lift the basket out of the water immediately rather than letting them sit. If a batch turns rubbery, serve it with extra butter and sauce and adjust timing for the next pot.' },
     { id: 'c_shrimpqty', when: 'r_shrimpqty', plan: 'Short on shrimp: stretch the pot with extra sausage, corn, and potatoes (cheap and filling) and add more bread on the side. Too much: it keeps a day or two and a cold boil makes a great next-day shrimp salad.' },
-    { id: 'c_weather', sources: ['kingkooker-boil-burner', 'cpsc-turkey-fryer-2003'], when: 'r_weather', plan: 'Cover the pot, turn off the burner and the gas, and wait it out or use the rain date. The burner never goes under a canopy, carport or roof; only the eating table goes under cover.' },
+    { id: 'c_weather', sources: ['kingkooker-boil-burner', 'cpsc-turkey-fryer-2003'], when: 'r_weather', plan: `Cover the pot; turn off the burner and the gas. The burner never goes ${NO_ROOF}. Move the table under cover; if it's a washout, use the rain date.` },
   ],
 
   schedules: {
@@ -199,11 +199,11 @@ const lowCountryBoil = {
   // OUTDOOR propane-pot boil: scalding water/burner + shellfish allergy lead.
   // severity drives ordering; state persists in event.safetyChecked[id].
   dayOfChecklist: [
-    { id: 'burner', sources: ['kingkooker-boil-burner'], label: 'Burner + boiling-water safety', detail: 'Burner on level, stable ground, at least 10 feet from the house and anything that burns, with nothing overhead; pot filled no more than ~2/3 so it never boils over the flame. Never leave it unattended. Heat gloves + a long paddle; lift the heavy scalding basket with two hands. ABC or BC extinguisher within reach; full tank + a backup.', severity: 'high' },
-    { id: 'allergy', sources: ['fare-shellfish', 'fare-reaction'], label: 'Shellfish allergy check', detail: 'Shrimp + any crab/clam add-ins are major allergens — a reaction can be anaphylaxis-grade. Ask guests ahead; give their sausage/corn/potatoes a separate clean pot first, and seat them away from the steam of the boil. Know the nearest ER; keep any guest’s epinephrine on hand. If it looks severe, use their epinephrine at the first sign and call 911.', severity: 'high' },
+    { id: 'burner', sources: ['kingkooker-boil-burner'], label: 'Burner + boiling-water safety', detail: `Burner on level, steady ground, at least 10 feet from the house and anything that burns, with nothing overhead. Fill the pot two-thirds at most so it can’t boil over the flame; never leave it alone. Heat gloves, long paddle, two hands on the hot basket. ABC or BC extinguisher in reach, full tank plus a spare. ${FIRE_CALL_LINE}`, severity: 'high' },
+    { id: 'allergy', sources: ['fare-shellfish', 'fare-reaction'], label: 'Shellfish allergy check', detail: `Shrimp + any crab/clam add-ins are major allergens — a reaction can be anaphylaxis-grade. Ask guests ahead; give their sausage/corn/potatoes a separate clean pot first, and seat them away from the steam of the boil. Know the nearest ER; keep any guest’s epinephrine on hand. ${ALLERGY_REACTION_LINE}`, severity: 'high' },
     { id: 'child', label: 'Keep kids + pets back', detail: 'A clear zone around the burner and the scalding pot — assign someone to hold the perimeter.', severity: 'high' },
     { id: 'food', label: 'Food safety', detail: 'Keep shrimp on ice until they drop; serve the boil hot off the table; cold sides on ice, nothing perishable out too long.', severity: 'med' },
-    { id: 'weather', sources: ['kingkooker-boil-burner', 'cpsc-turkey-fryer-2003'], label: 'Wind / rain plan', detail: 'Rain: cover the pot and turn off the burner and the gas. Never a canopy, carport or roof over the burner; a cover for the eating table only.', severity: 'low' },
+    { id: 'weather', sources: ['kingkooker-boil-burner', 'cpsc-turkey-fryer-2003'], label: 'Wind / rain plan', detail: `Rain: cover the pot and turn off the burner and the gas. The burner never goes ${NO_ROOF}. Cover the table and set a rain date.`, severity: 'low' },
     { id: 'cooldown', label: 'Pot cool-down + cleanup', detail: 'Let the pot and water cool fully before moving; roll the paper up with shells inside; bags and shell buckets staged.', severity: 'low' },
     { id: 'emergency', label: 'Emergency basics', detail: 'First-aid kit (burn care) on hand; know the nearest ER; phones charged.', severity: 'low' },
   ],

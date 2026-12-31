@@ -12,7 +12,7 @@
 // guest/hour, ~1-1.5 lb ice/guest). The home is the centerpiece, so decor stays
 // minimal and a house-tour flow + a gift landing spot are first-class concerns.
 
-import { putAwayStep } from '../sharedSafety';
+import { putAwayStep, KEEP_COLD } from '../sharedSafety';
 
 const housewarming = {
   type: 'Housewarming',
@@ -173,7 +173,7 @@ const housewarming = {
 
   schedules: {
     preparation: [
-      { when: 'T0 -3h', what: 'Slice baguette and fill snack bowls; the board stays cold until guests arrive' },
+      { when: 'T0 -3h', what: `Slice baguette, fill snack bowls. The board: ${KEEP_COLD}` },
       { when: 'T0 -1h', what: 'Final wipe of bathrooms + kitchen, take out current trash, set the playlist' },
     ],
     setup: [

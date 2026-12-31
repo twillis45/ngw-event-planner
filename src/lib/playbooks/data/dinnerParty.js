@@ -9,7 +9,7 @@
 
 import { ALLERGY_OPTIONS } from '../../dietOptions';
 import { barSpiritsLines } from '../barSpirits';
-import { putAwayStep, putRestAwayStep, TIME_OUT_LIMIT } from '../sharedSafety';
+import { putAwayStep, putRestAwayStep, TIME_OUT_LIMIT, ALLERGY_CHECK, ALLERGY_SEALED } from '../sharedSafety';
 const dinnerParty = {
   type: 'Dinner Party',
   // What the time she types means (lib/eventAnchor, cause 5; owner ruling 11/23/2026):
@@ -154,7 +154,7 @@ const dinnerParty = {
   schedules: {
     cooking: [
       { when: 'T0 -4h', what: 'Slow-cook/roast items; prep salad components (dress later)' },
-      { when: 'T0 -1h', what: 'Reheat make-ahead; keep proteins cold until they cook' },
+      { when: 'T0 -1h', what: `Reheat the make-ahead dishes; keep meat and fish cold until they cook` },
       { when: 'T0 -15m', what: 'Plate appetizer; finish/plate mains; dress salad' },
     ],
     setup: [
@@ -201,7 +201,7 @@ const dinnerParty = {
     { id: 'c_behind', trigger: "You're running 30+ minutes behind", plan: 'Pour another round and serve the most complex course family-style instead of plated, or cut it entirely. Guests remember the mood, never the missing course.', severity: 'med' },
     { id: 'c_shortfood', trigger: 'Not enough food', plan: "Open with bread + cheese, stretch with a fast pasta or a big salad, and slow the pacing. Calm reframes 'short' as 'relaxed'.", severity: 'med' },
     { id: 'c_oven', trigger: 'Oven or a key appliance fails', plan: 'Pivot to stovetop / grill / no-cook (charcuterie + salad + pasta). Know in advance which dish is your appliance-independent fallback.', severity: 'high' },
-    { id: 'c_unknownallergy', sources: ['fsis-big9'], trigger: "A guest reveals a restriction you didn't know about", plan: 'Ask the guest what they cannot eat and check each dish with them. The vegetarian main may suit them, but it is not safe for every allergy. If unsure, offer a sealed packaged food they can read.', severity: 'critical' },
+    { id: 'c_unknownallergy', sources: ['fsis-big9'], trigger: "A guest reveals a restriction you didn't know about", plan: `${ALLERGY_CHECK} The veg main may work, but isn't safe for every allergy. ${ALLERGY_SEALED}`, severity: 'critical' },
     { id: 'c_winelow', trigger: 'Wine/drinks running low', plan: 'The ½-bottle-per-drinker rule should prevent this; if it happens, the nearest store run or the BYOB ask covers it. Never let it run fully dry — switch to a punch/spritz to stretch.', severity: 'low' },
     { id: 'c_spill', trigger: 'Spill or breakage', plan: 'Club soda + the spare place setting you kept aside. Reset and move on without a fuss — your calm sets the table’s mood.', severity: 'low' },
   ],

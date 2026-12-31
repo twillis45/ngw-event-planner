@@ -25,7 +25,7 @@ test('the shared lines are the approved words', () => {
 });
 
 const APPROVED = {
-  'Get-Together': ['lid on a grease fire, never water', 'kids and pets 3 feet back. Scrape the grease first and never leave it lit and alone', 'Pop the canopy or move indoors, and tell guests that morning.', `The grill never goes ${'under any roof, canopy, carport, pavilion, deck or garage'}; if it rains, use the oven.`, 'Keep meat and fish cold until they hit the grill; check your fuel'],
+  'Get-Together': ['kids and pets 3 feet back. Scrape the grease first and never leave it lit and alone', 'Pop the canopy or move indoors, and tell guests that morning.', `The grill never goes ${'under any roof, canopy, carport, pavilion, deck or garage'}; if it rains, use the oven.`, 'Keep meat and fish cold until they hit the grill; check your fuel'],
   'The Cookout': ['Pop the canopies or move the spread indoors, and tell the family that morning.', 'if it rains, use the oven. The function still happens.', 'Foil pans and to-go containers out so everybody can make a plate', 'Sides out, grill going for seconds, to-go containers out'],
   'Crab Feast': ['The steam pot never goes under any roof', 'a little rain never stopped a crab feast'],
   'Crawfish Boil': ['If it only boils over, cut the propane, step back', 'Cool a burn under running water and get care.'],
@@ -42,6 +42,11 @@ const APPROVED = {
   'Day Party': ['Finish garnishes; plate the grazing platters and keep them cold'],
   'Engagement Party': ['set app trays for batch baking'],
 };
+
+test('the shared grill risk is the approved words', () => {
+  const grill = S.SHARED_SAFETY_RISKS.find((r) => r.id === 'r_shared_grill_fire');
+  expect(grill.mitigation).toBe('Set the grill well away from the house, deck railings and branches, kids and pets 3 feet back. Stay with it while lit; lid on a grease fire, never water, and if it spreads, get everyone away and call 911 now.');
+});
 
 test.each(Object.entries(APPROVED))('%s says the approved sentences', (type, lines) => {
   const t = of(type.replace('’', "'"));

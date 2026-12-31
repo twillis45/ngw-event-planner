@@ -10,7 +10,7 @@
 // `synthesized` until verified. Hot-oil safety is treated as a real risk.
 // ESM default export.
 
-import { putAwayStep, putRestAwayStep } from '../sharedSafety';
+import { putAwayStep, putRestAwayStep, NO_ROOF, BURN_LINE } from '../sharedSafety';
 
 const fishFry = {
   type: 'Fish Fry',
@@ -131,7 +131,7 @@ const fishFry = {
   ],
 
   risks: [
-    { id: 'r_hotoil', hazard: 'fire', target: 'none', trigger: 'Hot-oil burn, overflow, or grease fire from the propane fryer', severity: 'critical', mitigation: 'Fry on level ground at least 10 feet from the house, and never leave it alone. Fish goes in fully thawed and patted dry.' },
+    { id: 'r_hotoil', hazard: 'fire', target: 'none', trigger: 'Hot-oil burn, overflow, or grease fire from the propane fryer', severity: 'critical', mitigation: `Fry on level ground 10+ feet from the house, never ${NO_ROOF}, and never leave it alone. Fish fully thawed and patted dry; if the oil catches fire, get everyone away and call 911 now.` },
     { id: 'r_fuel', target: 'list', trigger: 'Propane runs out / burner won\'t light mid-fry', severity: 'high', mitigation: 'Test-fire the burner at a week out; start with a full tank and a backup on hand.' },
     { id: 'r_undersold', target: 'none', trigger: 'Fundraiser plates under-sell or no-show', severity: 'med', mitigation: 'Take pre-orders + pre-pay where possible; set a realistic target; plan to sell walk-up and to-go plates to clear extras.' },
     { id: 'r_fishqty', target: 'list', trigger: 'Run out of fish (or buy way too much)', severity: 'med', mitigation: 'Lock the count at 3 days out; plan ~0.5 lb/person; buy fresh the day before so it isn\'t sitting.' },
@@ -140,7 +140,7 @@ const fishFry = {
   ],
 
   contingencies: [
-    { id: 'c_hotoil', sources: ['cpsc-turkey-fryer-2003', 'kingkooker-boil-burner'], when: 'r_hotoil', plan: 'If the oil smokes, turn the gas off. If it catches fire, get everyone away and call 911; never water. An ABC or BC extinguisher may, in some cases, contain it. If overfilling, stop adding fish and let the level settle. If anyone is burned, cool with running water and seek care.' },
+    { id: 'c_hotoil', sources: ['cpsc-turkey-fryer-2003', 'kingkooker-boil-burner'], when: 'r_hotoil', plan: `If the oil smokes, turn the gas off. If the oil flares or catches fire, get everyone away and call 911 now. Never use water. An ABC or BC extinguisher may, in some cases, contain it. If it’s too full, stop adding fish and let it settle. ${BURN_LINE}` },
     { id: 'c_fuel', when: 'r_fuel', plan: 'Swap to the backup tank; gas stations and hardware stores do propane exchange. Keep fish on ice until the burner is back.' },
     { id: 'c_undersold', when: 'r_undersold', plan: 'Open up walk-up + to-go plates, post in the group chat, and box extras to sell or send home with folks.' },
     { id: 'c_oildisposal', when: 'r_oildisposal', plan: 'Leave the pot to cool overnight in a safe spot; strain through a coffee filter to reuse, or funnel into a sealed jug for trash/recycling drop-off.' },
@@ -181,7 +181,7 @@ const fishFry = {
   // OUTDOOR fish fry where HOT OIL is the headline hazard. Oil/fire safety leads.
   // severity drives ordering; state persists in event.safetyChecked[id].
   dayOfChecklist: [
-    { id: 'hotoil', sources: ['kingkooker-boil-burner'], label: 'Hot-oil + fryer safety', detail: 'Fryer on level ground, well away from the house, deck, and overhangs. Never overfill. Never leave it unattended. ABC or BC extinguisher and a metal lid within reach — never water on a grease fire. Long tools + heat gloves; pat fish dry.', severity: 'high' },
+    { id: 'hotoil', sources: ['kingkooker-boil-burner'], label: 'Hot-oil + fryer safety', detail: `Fryer on level ground, well away from house, deck and overhangs. Never overfill it or leave it alone. ABC or BC extinguisher and metal lid in reach. If the oil catches fire, get everyone away and call 911 now; never use water. Long tools, heat gloves, fish patted dry.`, severity: 'high' },
     { id: 'fuel', label: 'Propane / burner check', detail: 'Test-fire the burner, start with a full tank and a backup on hand so the fry never stalls.', severity: 'high' },
     { id: 'food', label: 'Food safety', detail: 'Keep fish on ice until it fries; hold cooked fish hot on wire racks (not stacked on paper); cold sides on ice, nothing perishable out too long.', severity: 'high' },
     { id: 'child', label: 'Keep kids + pets back', detail: 'A clear zone around the fryer — hot oil and curious kids/pets do not mix. Assign someone to keep the perimeter.', severity: 'high' },
