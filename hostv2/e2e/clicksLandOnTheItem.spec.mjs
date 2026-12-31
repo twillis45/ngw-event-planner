@@ -169,14 +169,15 @@ test.describe('review fixes (12/18/2026)', () => {
     await expect(partTitle(page)).toHaveText(/People you.re hiring/);
     await landedOn(page, DJ_HIRE);
   });
+  // The DJ, not the baker: a baker has no promise list (vendorKinds, owner "approve all three", 12/29).
   test('a vendor’s promise row on the Calendar opens that vendor’s card on its paperwork', async ({ page }) => {
     await boot(page, FX.money, { viewport: PHONE });
     await openSectionByName(page, 'Calendar');
     await expect(page.locator('[data-calendar]')).toBeVisible();
-    await page.locator('[data-calendar] button[data-cal-route]', { hasText: 'Sweet Cakes: Arrival time' }).first().click();
+    await page.locator('[data-calendar] button[data-cal-route]', { hasText: 'DJ Marlo: Arrival time' }).first().click();
     await expect(page.locator('[data-calendar]')).toHaveCount(0);
     await expect(page.locator('[data-vtabkey="papers"][aria-selected="true"], [data-vtabkey="papers"][aria-pressed="true"], [data-vtab-on="papers"]').first()).toBeVisible();
-    await expect(page.locator('body')).toContainText('Sweet Cakes');
+    await expect(page.locator('body')).toContainText('DJ Marlo');
   });
   test('the reply-by row on the Calendar opens the guest list, and says nothing about a guest it does not open', async ({ page }) => {
     const ev = { ...FX.money, id: 'cl-replies', guestMode: 'list', rsvpDeadline: '2026-12-22', invitesSentAt: null,

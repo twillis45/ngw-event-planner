@@ -124,6 +124,8 @@
 [data-neu] .neu-vp-rail{ min-width:0; align-self:start; }
 /* on the event day the column holds today's run, then Late */
 [data-neu] .neu-vp-rail .shell-pane-run + .shell-pane-run{ margin-top:var(--neu-sp-gapWide); }
+/* a name no honest cut shortens (lib/dayOfEdits shortStepName) is held to two lines, never a paragraph */
+[data-neu] .neu-vp-rail .shell-pane-run .ef-row .t.is-long{ display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:var(--neu-sz-railNameLines); line-clamp:var(--neu-sz-railNameLines); overflow:hidden; }
 [data-neu] .neu-vp-rail-head{ display:flex; align-items:center; justify-content:space-between; min-height:var(--neu-sz-tap); margin-bottom:var(--neu-sp-gap); }
 [data-neu] .neu-vp-rail-t{ margin:0; font-size:var(--neu-ty-body); font-weight:650; color:var(--neu-c-ink); }
 [data-neu] .neu-vp-rail-add{
