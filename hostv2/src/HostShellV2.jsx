@@ -20245,7 +20245,8 @@ export default function HostShellV2() {
               const n = trip.night;
               const placeA = placeWithArticle(trip.place);
               const guestsN = trip.tripMoney.celebration && trip.tripMoney.celebration.guests;
-              const facts = [n.picked ? n.label : 'Night not picked', event.timeOfDay === 'evening' ? 'evening' : null, placeA, guestsN ? `${guestsN} guests` : null].filter(Boolean).join(' · ');
+              const dinnerTime = (event.celebration && event.celebration.time) || '';
+              const facts = [n.picked ? n.label : 'Night not picked', clock12(dinnerTime) || (event.timeOfDay === 'evening' ? 'evening' : null), placeA, guestsN ? `${guestsN} guests` : null].filter(Boolean).join(' · ');
               const setN = trip.parts.filter((p) => p.set).length;
               const nightOptions = trip.days.filter((d) => d.role !== 'departure').map((d) => ({
                 value: d.iso,
@@ -20278,6 +20279,10 @@ export default function HostShellV2() {
                       <OptionList ariaLabel="Which night is the dinner?" style={{ marginTop: 'var(--sp-2)' }}
                         options={nightOptions} value={n.iso}
                         onPick={(iso) => { const d = trip.days.find((x) => x.iso === iso); if (d) pickDinnerNight(d); }} />
+                      <label className="shelf-label" htmlFor="dinner-time" style={{ display: 'block', marginTop: 'var(--sp-3)' }}>What time is the dinner?</label>
+                      <input id="dinner-time" data-dinner-time className="field" type="time" value={clock24(dinnerTime)}
+                        style={{ fontSize: 'var(--t-input)', padding: 'var(--field-compact)' }}
+                        onChange={(e) => patchEvent({ celebration: { ...(event.celebration || {}), time: e.target.value } }, e.target.value ? `The dinner is at ${clock12(e.target.value)}.` : 'Dinner time cleared.')} />
                     </div>
                   </Panel>
                   <Panel on={panels}>

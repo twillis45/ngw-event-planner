@@ -424,7 +424,11 @@ export default function CreatePage({ c }) {
         {!empty && !effType && (
           <div className="create-ask">
             <h2 className="create-h">Which occasion is it?</h2>
-            <p className="grounding create-flush">Nothing in your words named one, so pick it — the checklist, the risks and the food all follow from it.</p>
+            <p className="grounding create-flush">{parsed && parsed.noPlanFor
+              ? `We have no plan for this yet: ${parsed.noPlanFor}. Pick the closest occasion, then change what does not fit.`
+              : parsed && parsed.typeHeard
+              ? `We did not guess one because you said “${String(parsed.typeHeard).toLowerCase()}”, which names no kind of event. Pick it — the checklist, the risks and the food all follow from it.`
+              : 'Nothing in your words named one, so pick it — the checklist, the risks and the food all follow from it.'}</p>
             {typeBrowser}
           </div>
         )}
@@ -498,13 +502,6 @@ export default function CreatePage({ c }) {
               Reading this as a <strong className="honey">{String(effType).toLowerCase()}</strong> from “{parsed.milestone}” —
               nothing else named the occasion. If that’s not it, change it above: the checklist,
               the risks and the food all follow from it.
-            </p>
-          )}
-          {parsed && parsed.typeBasis === 'generic' && effType && !memorialOpen && (
-            <p className="grounding">
-              Reading this as a <strong className="honey">{String(effType).toLowerCase()}</strong> because you said
-              “{String(parsed.typeHeard || 'party').toLowerCase()}” — nothing named the kind of event. If that’s not it, change it above:
-              the checklist, the risks and the food all follow from it.
             </p>
           )}
           {vendorLine && <p className="grounding">{vendorLine}</p>}

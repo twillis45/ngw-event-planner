@@ -40,7 +40,7 @@ import { allInTotal, foodTotalReading, costRowIsEstimate, paidRowWords, unpriced
 import { foodLeadReading } from '@app/lib/tripFood';
 import { formatCurrency, formatMoney } from '@app/lib/currency';
 import { withPickedWays } from '@app/lib/budgetRecovery';
-import { confirmVenue, venueKindsFor, venueKindQuestion } from '@app/lib/venueFor';
+import { confirmVenue, venueKindsFor, venueKindQuestion, stayHereAsk } from '@app/lib/venueFor';
 import { unparkVenuePatch } from '@app/lib/venuePark';
 import { sponsorsOf, SPONSOR_TYPES } from '@app/lib/sponsors';
 import { sizingRange, isPairEvent } from '@app/lib/playbooks';
@@ -264,7 +264,9 @@ function VenuePage({ event, save, engine, a, common, onBack = null, risks = null
   ]];
   // THE DEPTH LOOK (?neu=1, canvas VN1-VN7, HO1): its own page; the path, the writes and the sheets are this page's.
   if (neuIsOn()) return <NeuVenuePage event={event} save={save} engine={engine} a={a} common={common} s={s} path={path} onBack={onBack} unpark={unpark} vDone={vDone} more={venueMore} risks={risks} />;
+  const stayAsk = a.stay && !a.stayLocked && !q ? stayHereAsk(event, vf) : null;
   const after = (<>
+    {stayAsk && <ChoiceQuestion q={stayAsk.question} options={stayAsk.answers.map((x) => ({ label: x.label, onPick: () => save(x) }))} />}
     <EngineBlock engine={engine} />
     {s.place.items.length > 0 && vf.display && (neuIsOn()
       // THE SPACE FOLDS (owner 12/10, "what about collapsible like with neumorphism?"): one raised
