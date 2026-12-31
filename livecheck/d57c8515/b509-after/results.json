@@ -1,0 +1,91 @@
+[
+ {
+  "k": "B1 food sheet names 7 replied @390",
+  "ok": true,
+  "err": null,
+  "food": "7"
+ },
+ {
+  "k": "B2 budget per-heads = amount ÷ 7 replied @390",
+  "ok": true,
+  "tiers": [
+   "100/14 (÷7=14; ÷each=7.1)",
+   "200/29 (÷7=29; ÷each=6.9)"
+  ]
+ },
+ {
+  "k": "B3 \"How we got these\" names 7 replied @390",
+  "ok": true,
+  "whyCount": "7",
+  "why": "How we got these · 5 things not includedFor 7 at a Friendsgiving. An estimate, not a quote.Not included: Serveware, linens, or furniture you keep afterward · Al"
+ },
+ {
+  "k": "B1 food sheet names 5–7 partial @390",
+  "ok": true,
+  "err": null,
+  "food": "5–7"
+ },
+ {
+  "k": "B2 budget per-heads = amount ÷ 5–7 partial @390",
+  "ok": true,
+  "tiers": [
+   "100/14 (÷7=14; ÷each=7.1)",
+   "200/29 (÷7=29; ÷each=6.9)"
+  ]
+ },
+ {
+  "k": "B3 \"How we got these\" names 5–7 partial @390",
+  "ok": true,
+  "whyCount": "5–7",
+  "why": "How we got these · 5 things not includedFor 5–7 at a Friendsgiving. An estimate, not a quote.Not included: Serveware, linens, or furniture you keep afterward · "
+ },
+ {
+  "k": "B1 food sheet names 7 replied @1194",
+  "ok": true,
+  "err": null,
+  "food": "7"
+ },
+ {
+  "k": "B2 budget per-heads = amount ÷ 7 replied @1194",
+  "ok": true,
+  "tiers": [
+   "100/14 (÷7=14; ÷each=7.1)",
+   "200/29 (÷7=29; ÷each=6.9)"
+  ]
+ },
+ {
+  "k": "B3 \"How we got these\" names 7 replied @1194",
+  "ok": true,
+  "whyCount": "7",
+  "why": "How we got these · 5 things not includedFor 7 at a Friendsgiving. An estimate, not a quote.Not included: Serveware, linens, or furniture you keep afterward · Al"
+ },
+ {
+  "k": "B1 food sheet names 5–7 partial @1194",
+  "ok": true,
+  "err": null,
+  "food": "5–7"
+ },
+ {
+  "k": "B2 budget per-heads = amount ÷ 5–7 partial @1194",
+  "ok": true,
+  "tiers": [
+   "100/14 (÷7=14; ÷each=7.1)",
+   "200/29 (÷7=29; ÷each=6.9)"
+  ]
+ },
+ {
+  "k": "B3 \"How we got these\" names 5–7 partial @1194",
+  "ok": true,
+  "whyCount": "5–7",
+  "why": "How we got these · 5 things not includedFor 5–7 at a Friendsgiving. An estimate, not a quote.Not included: Serveware, linens, or furniture you keep afterward · "
+ },
+ {
+  "k": "E errors + sends",
+  "ok": true,
+  "errs": [],
+  "sends": 0,
+  "abortedWrites": {
+   "POST o4511174955565056.ingest.us.sentry.io": 9
+  }
+ }
+]
