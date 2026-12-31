@@ -165,7 +165,8 @@ button{font-family:inherit}
    and left every focus ring behind on the failing one — the same shape as a
    dozen other findings here: the fix landed at one site and the token stayed
    wrong at the others. */
-:focus-visible{outline:2px solid var(--steel-soft); outline-offset:-2px; border-radius:var(--r-sm)}
+:focus-visible{outline:2px solid var(--steel-soft); outline-offset:-2px}
+:where(:focus-visible){border-radius:var(--r-sm)}   /* no specificity: a control keeps its own corner when focused (owner 12/31/2026) */
 
 /* background-color here backs .app's bottom FADE (see .app.has-nextbar): the mask
    fades .app's own background along with its content, so without an identical

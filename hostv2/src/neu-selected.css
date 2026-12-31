@@ -12,6 +12,11 @@
    is named, with its reason, in test/selectedExceptions.json and carries data-sel-own, which this rule skips.
    Last of the sheets (neu.css @import). test/selectedStateCensus.test.mjs counts hand-rolled selected rules and only lets it fall;
    e2e/everySelectedIsOneRecipe.spec.mjs measures every selected control on the app's own screens against these tokens. ── */
+/* EVERY HIGHLIGHT HAS A ROUND CORNER (owner 12/31/2026: the picked "Rentals" row in Your money drew a square). A control that is chosen,
+   pressed or focused and names no corner of its own takes the row's. No specificity: any corner a control names wins. e2e/roundCornerKit.mjs. */
+:where([data-neu] :is(button, a, input, select, textarea, summary, [role="button"], [role="radio"], [role="tab"], [role="option"], [role="switch"], [role="checkbox"], [role="menuitemradio"], [tabindex]):is(:focus-visible, :active, [aria-pressed="true"], [aria-selected="true"], [aria-checked="true"], [aria-current]:not([aria-current="false"]), .on, .is-on)){ border-radius:var(--neu-r-row); }
+/* the rows that name a square corner of their own (hairline lists, the kit's tiles): round while they are highlighted */
+[data-neu] :is(.neu-dt-row, .neu-wellrow, .palette-row, .ef-row, .srail-find, .tile, .neu-s-sw, .cal-open, .shell-tab):is(:focus-visible, :active, [aria-pressed="true"], [aria-selected="true"], [aria-checked="true"], [aria-current]:not([aria-current="false"]), .on, .is-on){ border-radius:var(--neu-r-row) !important; }
 /* EVERY CHOSEN BUTTON TAKES THE PRESS AND THE RING (owner 12/28/2026). Zero-weight element list, so the lists below outrank it. */
 [data-neu] :where(button, a, label, summary, [role="button"], [role="radio"], [role="option"], [role="menuitemradio"]){ --neu-sel: var(--neu-sel-big); }
 [data-neu]{ --neu-sel-big: var(--neu-sel-glow), var(--neu-press); }

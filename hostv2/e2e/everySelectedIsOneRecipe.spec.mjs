@@ -137,6 +137,9 @@ for (const vp of VPS) for (const theme of ['dark', 'light']) {
     // Money's "The well / Line by line" tabs (role=tab, .neu-wv): a key in a carved track, judged like the other tracks (owner 12/24/2026, item 4). Both tabs are selected in turn.
     if (await openSectionByName(page, 'Your money', { timeout: 6000 }).then(() => true, () => false)) {
       await page.waitForTimeout(600); await here('money-well');
+      // a picked row of the legend is a highlight too (owner 12/31/2026, "Rentals")
+      const band = page.locator('[data-leg-band]').first();
+      if (await band.count()) { await band.click(); await page.waitForTimeout(400); await here('money-picked'); await band.click(); }
       const lines = page.locator('[data-money-views] [role="tab"]').nth(1);
       if (await lines.count()) { await lines.click(); await page.waitForTimeout(600); await here('money-lines'); }
       await page.keyboard.press('Escape'); await page.waitForTimeout(400);

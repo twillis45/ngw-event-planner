@@ -1771,7 +1771,6 @@
   "neu-money.css | [data-neu] .neu-well | height | 360px",
   "neu-money.css | [data-neu] .neu-well | width | 118px",
   "neu-money.css | [data-neu] .neu-well-legend li button | gap | 10px",
-  "neu-money.css | [data-neu] .neu-well-legend li button:focus-visible | border-radius | 6px",
   "neu-money.css | [data-neu] .neu-well-legend li button:focus-visible | outline | 2px",
   "neu-money.css | [data-neu] .neu-well-legend li button:focus-visible | outline-offset | 4px",
   "neu-money.css | [data-neu] .neu-well-legend li i | border-radius | 4px",
