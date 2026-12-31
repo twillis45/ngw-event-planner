@@ -5591,7 +5591,8 @@ export default function HostShellV2() {
   // never reached what's spent and stayed owed, with "Mark deposit paid" still
   // offered beside it. Saying it now records it, the same fact the "Mark
   // deposit paid" chip writes; money reads the fact, never the word.
-  const statusPatch = (status) => (status === 'Deposit Paid' ? { status, depositPaid: true } : { status });
+  // Marking them locked in is her record that they confirmed: they hold today's facts (owner ruling on "Check with them").
+  const statusPatch = (status) => (status === 'Deposit Paid' ? { status, depositPaid: true } : status === 'Confirmed' ? { status, ...toldPatch() } : { status });
   const cycleVendorStatus = (v) => {
     const cur = (v.status === 'Booked' || v.status === 'Paid') ? 'Confirmed' : v.status;
     const next = VENDOR_STATUS_LADDER[(VENDOR_STATUS_LADDER.indexOf(cur) + 1) % VENDOR_STATUS_LADDER.length];
@@ -11484,7 +11485,7 @@ export default function HostShellV2() {
     // A new day, time or place with the invites out keeps what guests were told (lib/lateChange).
     obj = withToldFacts(event, obj);
     // And what each vendor already told now holds old (lib/vendorChange).
-    obj = withVendorChange(event, obj);
+    obj = withVendorChange(event, obj, undefined, vendorConfirmations);
     // The host's stored tick is never rewritten by what a surface read (withDerivedDone).
     if (obj && obj.timeline) obj = { ...obj, timeline: restoreTicks(obj.timeline) };
     // GENERIC UNDO (build-map #8): patchEvent is the ONE write path every edit
@@ -11911,7 +11912,7 @@ export default function HostShellV2() {
     const vConfirm = confirmationByVendor[String(v.id)] || null;
     // The fold says "nothing owed": money still due on a known price is owed (vendorMoney holds the sum).
     const owed = vendorBalance(v) > 0 && vendorOwes(v);
-    return !!good && !owed && !worry && !coiAct && !(vConfirm && vConfirm.state !== 'confirmed') && !guestsMoved(event, v);
+    return !!good && !owed && !worry && !coiAct && !(vConfirm && vConfirm.state !== 'confirmed') && !guestsMoved(event, v, vConfirm);
   }, [event, confirmationByVendor]);
 
   // ── WHO CAN BE GIVEN A JOB (ownership ruling clause 4, 2026-08-21) ─────────
@@ -29403,7 +29404,7 @@ export default function HostShellV2() {
                           let chip = null;
                           if (vConfirm && vConfirm.state !== 'confirmed') {
                             chip = { text: 'They flagged something', tone: 'warn' };
-                          } else if (guestsMoved(event, v)) {
+                          } else if (guestsMoved(event, v, vConfirm)) {
                             chip = { text: 'Check with them', tone: 'warn' };
                           } else if (cs2 && cs2.silent) {
                             chip = { text: `Silent ${cs2.daysSince} days`, tone: 'warn' };

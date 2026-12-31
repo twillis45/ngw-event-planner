@@ -31,31 +31,44 @@ const wasTold = (event, v) => isHiredVendor(v) && (isVendorBooked(v) || !!v.mark
 
 // Back to what they hold: the card as it was before the change, so an answer given then stands again.
 function unstamped(v, changedBefore) {
-  const { toldWas, changedBefore: _b, changedAt, ...rest } = v;
+  const { toldWas, changedBefore: _b, changedAt, guestsChangedAt: _g, ...rest } = v;
   return changedBefore ? { ...rest, changedAt: changedBefore } : rest;
 }
 
 const agesAnswer = (fact) => fact !== 'guests';
 
-/** The guest count is no longer the one they were told. */
-export function guestsMoved(event, vendor) {
+const answerAt = (row) => Date.parse((row && (row.updated_at || row.submitted_at)) || 0);
+/** Did they say "confirmed" at or after this stamp? */
+const confirmedSince = (row, stamp) => !!row && row.state === 'confirmed' && !!stamp && answerAt(row) >= Date.parse(stamp);
+// Their confirmation after the last change means they hold today's facts: the next change compares with those.
+function heardBack(v, answers) {
+  const latest = [v.guestsChangedAt, v.changedAt].filter(Boolean).sort().pop();
+  if (!v.toldWas || !(answers || []).some((a) => a && String(a.vendor_id) === String(v.id) && confirmedSince(a, latest))) return v;
+  const { toldWas, changedBefore, guestsChangedAt, ...rest } = v;
+  return rest;
+}
+
+/** The guest count is no longer the one they were told, and they have not confirmed since it moved. */
+export function guestsMoved(event, vendor, answer) {
   const was = vendorChange(event, vendor);
-  return !!was && changedFacts(was, factsFor(event, vendor)).includes('guests');
+  return !!was && changedFacts(was, factsFor(event, vendor)).includes('guests') && !confirmedSince(answer, vendor.guestsChangedAt);
 }
 
 /** The patch about to be written, with each told vendor's record of the change. */
-export function withVendorChange(event, patch, now = new Date().toISOString()) {
+export function withVendorChange(event, patch, now = new Date().toISOString(), answers = []) {
   const ev = event || {};
   const list = (patch && patch.vendors) || ev.vendors;
   if (!patch || !Array.isArray(list) || !list.length) return patch;
   const next = { ...ev, ...patch };
   const before = new Map((ev.vendors || []).map((v) => [v.id, v]));
   let touched = false;
-  const vendors = list.map((v) => {
-    const old = before.get(v && v.id);
-    if (!old || !wasTold(ev, old)) return v;
+  const vendors = list.map((row) => {
+    const prev = before.get(row && row.id);
+    if (!prev || !wasTold(ev, prev)) return row;
+    const old = heardBack(prev, answers);
+    const v = old === prev ? row : heardBack({ ...row, toldWas: prev.toldWas, changedAt: prev.changedAt, guestsChangedAt: prev.guestsChangedAt }, answers);
     const a = factsFor(ev, old), b = factsFor(next, v);
-    if (!changedFacts(a, b).length) return v;
+    if (!changedFacts(a, b).length) return row;
     const held = old.toldWas || a;
     touched = true;
     if (old.toldWas && !changedFacts(held, b).length) return unstamped(v, old.changedBefore);
@@ -63,7 +76,7 @@ export function withVendorChange(event, patch, now = new Date().toISOString()) {
     const prior = old.toldWas ? old.changedBefore || null : old.changedAt || null;
     const changedAt = !changedFacts(held, b).some(agesAnswer) ? prior : changedFacts(a, b).some(agesAnswer) ? now : old.changedAt || null;
     const { changedAt: _c, ...rest } = v;
-    return { ...rest, ...(changedAt ? { changedAt } : {}), toldWas: held, changedBefore: prior };
+    return { ...rest, ...(changedAt ? { changedAt } : {}), ...(a.guests !== b.guests ? { guestsChangedAt: now } : {}), toldWas: held, changedBefore: prior };
   });
   return touched ? { ...patch, vendors } : patch;
 }

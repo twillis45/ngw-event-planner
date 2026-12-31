@@ -190,3 +190,13 @@ test('Undo puts a vendor with a change still waiting back exactly as they were',
   await page.getByRole('button', { name: 'Undo', exact: true }).first().click();
   await expect.poll(vendor).toEqual(before);
 });
+
+test('confirming them again clears "Check with them", and Undo brings it back', async ({ page }) => {
+  await seed(page, TOLD({ guests: 60 }));
+  const c = await card(page);
+  await expect(c.locator('.vc-chip')).toHaveText('Check with them');
+  await c.getByRole('button', { name: /^Locked in/ }).last().click();
+  await expect(page.locator('.vcard', { hasText: 'Harvest Table Catering' }).locator('.vc-chip', { hasText: 'Check with them' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Undo', exact: true }).first().click();
+  await expect.poll(() => stillHeld(page)).toBe(true);
+});

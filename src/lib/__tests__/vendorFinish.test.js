@@ -206,3 +206,28 @@ describe('F4 (owner ruling): a new guest count keeps them confirmed and says to 
     expect(guestsMoved(back, back.vendors[0])).toBe(true);
   });
 });
+
+describe('owner ruling: when a vendor confirms again, "Check with them" clears', () => {
+  const at = '2026-12-20T00:00:00.000Z';
+  const moved = () => { const e = planned(); return { e, next: { ...e, ...withVendorChange(e, { guestCount: 70 }, at) } }; };
+  const answer = (updated_at, state = 'confirmed') => ({ vendor_id: moved().e.vendors[0].id, state, updated_at });
+  test('their own confirmation after the new count clears it; an older one or a flag does not', () => {
+    const { next } = moved();
+    expect(guestsMoved(next, next.vendors[0], answer('2026-12-21T00:00:00Z'))).toBe(false);
+    expect(guestsMoved(next, next.vendors[0], answer('2026-12-19T00:00:00Z'))).toBe(true);
+    expect(guestsMoved(next, next.vendors[0], answer('2026-12-21T00:00:00Z', 'issue_reported'))).toBe(true);
+  });
+  test('a count that moves after their confirmation flags them again, even back to the first number', () => {
+    const { e, next } = moved();
+    const a = answer('2026-12-21T00:00:00Z');
+    const back = { ...next, ...withVendorChange(next, { guestCount: e.guestCount }, '2026-12-22T00:00:00.000Z', [a]) };
+    expect(guestsMoved(back, back.vendors[0], a)).toBe(true);
+  });
+});
+
+test('a copied event starts with nothing held or changed on its vendors', () => {
+  const e = planned();
+  const next = apply(e, { guestCount: 70, date: ymd(47) });
+  const copy = require('../duplicateEvent').duplicateEvent(next);
+  ['toldWas', 'changedAt', 'changedBefore', 'guestsChangedAt'].forEach((k) => expect(copy.vendors[0][k]).toBeUndefined());
+});

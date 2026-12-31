@@ -40,7 +40,8 @@ const GUEST_STATE = ['rsvp', 'rsvpAt', 'checkedIn', 'seat', 'seatId', 'tableId',
   // What last time's replies left on the row (12/28/2026): the "which one?" question, their keys and times, and what they differed on.
   'maybeSameAs', 'replyKeys', 'repliedAt', 'repliedAs', 'repliedAsKept', 'contactFromReply'];
 const VENDOR_STATE = ['depositPaid', 'balancePaid', 'contractSigned', 'costAgreed', 'coiStatus', 'coiVerified',
-  'arrivalTime', 'rideFrom', 'markedSentAt', 'paidAt', 'confirmedAt', 'reconfirmedAt', 'replyText', 'lastReplyAt'];
+  'arrivalTime', 'rideFrom', 'markedSentAt', 'paidAt', 'confirmedAt', 'reconfirmedAt', 'replyText', 'lastReplyAt',
+  'toldWas', 'changedAt', 'changedBefore', 'guestsChangedAt'];
 const EVENT_STATE = ['id', 'createdAt', 'updatedAt', 'date', 'endDate',
   'rosDone', 'rosEdited', 'photos', 'thanks', 'thanksSent',
   'lodging', 'lodgingOptions', 'lodgingPick',
