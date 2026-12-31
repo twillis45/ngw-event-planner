@@ -247,7 +247,7 @@ const genderReveal = {
     ],
     setup: [
       { when: 'T0 -5h', what: 'Collect the reveal item and keep it out of sight and refrigerated if it’s cake' },
-      { when: 'T0 -4h', what: 'Re-confirm the method is safe — no pyro, no explosives, no hot smoke' },
+      { when: 'T0 -4h', safeAhead: true, what: 'Re-confirm the method is safe — no pyro, no explosives, no hot smoke' },
       { when: 'T0 -3h', what: 'Brief the one person who knows; check fire conditions if you’re outdoors' },
       { when: 'T0 -1:55', what: 'Pink/blue decor, snack + dessert table, drink station, guessing board' },
       { when: 'T0 -1h', what: 'Stage the reveal spot (drop cloth/tarp if confetti/powder), position the camera, ice the drinks' },

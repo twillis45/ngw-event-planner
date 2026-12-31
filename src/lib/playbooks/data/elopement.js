@@ -142,7 +142,7 @@ const elopement = {
     ],
     setup: [
       { when: 'T0 -5h', what: 'Collect the license, the rings and the flowers; put them in one bag you carry' },
-      { when: 'T0 -4h', what: 'Confirm the officiant, the photographer and the restaurant' },
+      { when: 'T0 -4h', safeAhead: true, what: 'Confirm the officiant, the photographer and the restaurant' },
       { when: 'T0 -3h', what: 'Get dressed somewhere with good light and no rush' },
       { when: 'T0 -2h', what: 'Hair/makeup + dress at the lodging; load rings, license, vows, champagne, glasses, florals into the pack' },
       { when: 'T0 -0:30', what: 'Arrive at the site, meet officiant + photographer, set the picnic/toast spot' },

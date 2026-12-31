@@ -98,6 +98,8 @@ for (const look of ['', '&neu=1']) {
     await page.getByRole('button', { name: /^Put my plan together$/ }).click();
     await page.getByRole('button', { name: /^Open your plan$/ }).click();
     await settled(page);
+    // The depth look opens on its one first ask; step past it to the plan.
+    if (look) { await page.getByRole('button', { name: 'Open the plan' }).click(); await settled(page); }
     await toPlan(page);
     await openSectionByName(page, 'Venue');
     // The page asks what kind of place the church is first; her places show once that is answered.

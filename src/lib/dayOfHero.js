@@ -10,11 +10,11 @@
 // event (a trip's day 3 included) it names the day and that cue.
 
 import { isDuringEvent, dayIndexOf, spanNights } from './dates';
-import { parseMin } from './dayAlerts';
+import { rowMin } from './dayAlerts';
 import { effectiveRos, classifyRos } from './playbooks';
 import { THE_SCHEDULE } from './scheduleWords';
 
-const mins = (r) => (r && r.time ? parseMin(r.time) : null);
+const mins = rowMin;
 
 /**
  * The cue the clock is on, among `cues` (one day's run of show).

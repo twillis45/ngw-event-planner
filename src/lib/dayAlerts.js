@@ -80,6 +80,14 @@ const isToday = (date) => isEventDay(date);
 // checklist still shows as due. The banner says "still open", not "late".
 const defaultOverdue = (event) => (task) => taskIsOpenPastWindow(task, event);
 
+/** Where a schedule row falls in the night, in minutes from the event day's midnight (null: no clock). The ONE
+ *  reader for ordering and comparing rows: a row past midnight (`dayShift`) is the end of the night, not its start. */
+export const rowMin = (r) => {
+  if (r && r.nightBefore) return -1;
+  const m = r && r.time ? parseMin(r.time) : null;
+  return m == null ? null : m + 1440 * (Number(r.dayShift) || 0);
+};
+
 export function computeDayAlerts(event, opts = {}) {
   const overdue = opts.isTaskOverdue || defaultOverdue(event);
   
@@ -159,9 +167,9 @@ export function computeDayAlerts(event, opts = {}) {
   if (isToday(event.date)) {
     let ros = [];
     try { ros = effectiveRos(event) || []; } catch { ros = []; }
-    const timed = ros.filter(r => r && r.time && r.segment && !doneOf(r)).sort((a, b) => (a.time || '').localeCompare(b.time || ''));
-    const photoSeg = timed.find(r => /golden|photo|portrait|group.?shot|sunset/i.test(r.segment) && (parseMin(r.time) ?? -1) >= nowMin - 30);
-    const nextSeg = timed.find(r => { const m = parseMin(r.time); return m !== null && m > nowMin; }); // its own minute is now, not next
+    const timed = ros.filter(r => r && r.time && r.segment && !doneOf(r)).sort((a, b) => rowMin(a) - rowMin(b));
+    const photoSeg = timed.find(r => /golden|photo|portrait|group.?shot|sunset/i.test(r.segment) && (rowMin(r) ?? -1) >= nowMin - 30);
+    const nextSeg = timed.find(r => { const m = rowMin(r); return m !== null && m > nowMin; }); // its own minute is now, not next
     if (photoSeg)
       push({ id: 'heads-photo', tier: 'heads-up', headline: `Golden hour at ${fmtTime12(photoSeg.time)}`, move: `Get the group photo before the light goes.`, navTo: 'Event Day Schedule' });
     else if (nextSeg)

@@ -5,6 +5,10 @@
 // update, or a memorial's thank-you.
 import { hashtagLine } from '../eventHashtag';
 import { draftGuestBrief, draftGuestUpdate, draftThankYou, draftVendorOutreach } from '../doItForMe';
+import { useFrozenClock } from '../../testUtils/frozenClock';
+
+// The fixtures' dates are ahead of this day: a passed date gets different words (batch 3, J7).
+useFrozenClock('2026-11-01T12:00:00.000Z');
 
 const TAG = '#VidasFriendsgiving2026';
 const LINE = `Sharing photos from the day? Tag them ${TAG}.`;

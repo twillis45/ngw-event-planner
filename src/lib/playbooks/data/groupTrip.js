@@ -223,7 +223,7 @@ const groupTrip = {
   schedules: {
     preparation: [
       // AvantStay: "Identify clusters landing within 90 minutes of each other to coordinate shared transportation."
-      { when: 'T0 -4h', what: 'Send the arrival plan: who lands when, and which people land within about 90 minutes of each other and can share a ride' },
+      { when: 'T0 -4h', safeAhead: true, what: 'Send the arrival plan: who lands when, and which people land within about 90 minutes of each other and can share a ride' },
       // AvantStay: "Designate one early arrival to handle key pickup, then share access codes with late arrivals for self check-in."
       { when: 'T0 -3h', what: 'One early arrival picks up the keys and sends the door code to everyone arriving later' },
       // AvantStay: "Shared grocery runs work when someone tracks the list and collects cash upfront."

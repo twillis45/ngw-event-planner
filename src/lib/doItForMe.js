@@ -32,7 +32,7 @@ import { vendorDisplayName } from './vendorDisplayName';
 import { hashtagLine } from './eventHashtag';
 import { hostNameFor } from './hostNameFor';
 import { inviteMessage, suggestedInviteLine } from './inviteDeck';
-import { spanEnd, daysUntil } from './dates';
+import { spanEnd, daysUntil, isPastEvent } from './dates';
 import { AIR_BOOKING } from './knowledge/travelLeadTime';
 import { guestTally } from './guestTally';
 
@@ -340,9 +340,27 @@ export function tripLines(event) {
   return out;
 }
 
+// ONE RULE FOR A DATE THAT HAS PASSED: a draft that asks someone to come says only that it has passed (batch 3, J7).
+function passedDraft(event, profile) {
+  if (!isPastEvent(spanEnd(event))) return null;
+  const thing = subjectThing(event);
+  const date = fmtLongDate(event.date);
+  const host = hostNameFor(event, profile);
+  const body = `${thing.charAt(0).toUpperCase()}${thing.slice(1)}${date ? ` on ${date}` : ''} has passed.`;
+  return { subject: `About ${thing}`, body: host ? `${body}\n\n— ${host}` : body };
+}
+
+// THE OPENING STEP of every outgoing draft (one, so no draft can take one rule and miss the other): her own party is
+// worded as hers, and a date that has passed says only that.
+function opening(given, profile) {
+  const event = given && asHerOwn(given, profile);
+  return { event, past: event ? passedDraft(event, profile) : null };
+}
+
 export function draftInvite(given, profile, opts = {}) {
   if (!given) return { subject: '', body: '' };
-  const event = asHerOwn(given, profile);
+  const { past, event } = opening(given, profile);
+  if (past) return past;
   const voice = (opts && opts.voice) || 'as-written';
   if (voice !== 'as-written') {
     const out = inviteInVoice(event, profile, opts, voice);
@@ -448,7 +466,8 @@ function giftWishLine(gw, v) {
 // event.guestBrief / giftWish; the host confirms + shares. Spec: docs/ecosystem/INVITE_RSVP_MODEL.md.
 export function draftGuestBrief(given, profile, opts = {}) {
   if (!given) return { subject: '', body: '' };
-  const event = asHerOwn(given, profile);
+  const { past, event } = opening(given, profile);
+  if (past) return past;
   const v = inviteVoice(event);
   const date = fmtLongDate(event.date);
   const time = inviteTime(event);
@@ -517,8 +536,10 @@ export const thanksLine = (event) => (isSolemnEvent(event) ? 'Thank you.' : 'Tha
 
 // #2 — the vendor inquiry. Drafts the "are you available + what's your pricing" note
 // from the event facts. `vendor` is optional (category + name personalize it).
-export function draftVendorOutreach(event, vendor, profile) {
-  if (!event) return { subject: '', body: '' };
+export function draftVendorOutreach(given, vendor, profile) {
+  if (!given) return { subject: '', body: '' };
+  const { past, event } = opening(given, profile);
+  if (past) return past;
   if (vendor && vendorKind(vendor).card === 'plan') return draftRideLine(event, vendor);
   const cat = (vendor && vendor.category ? String(vendor.category) : 'help').toLowerCase();
   const type = eventWord(event, 'event');
@@ -605,8 +626,10 @@ export function venueSearchUrl(event) {
 }
 
 /** The note she sends a venue she found. Null for an at-home event. */
-export function draftVenueInquiry(event, profile) {
-  if (!event) return null;
+export function draftVenueInquiry(given, profile) {
+  if (!given) return null;
+  const { past, event } = opening(given, profile);
+  if (past) return past;
   const vf = venueFor(event);
   if (vf.isHome || vf.isPublic) return null;
   const type = eventWord(event, 'event');
@@ -659,7 +682,8 @@ export function draftThankYou(given, profile) {
 // opts.rsvpUrl points them back to the hosted page (so the count comes back).
 export function draftRsvpChase(given, profile, opts = {}) {
   if (!given) return { subject: '', body: '' };
-  const event = asHerOwn(given, profile);
+  const { past, event } = opening(given, profile);
+  if (past) return past;
   const v = inviteVoice(event);
   const date = fmtLongDate(event.date);
   const time = timePhrase(event);
@@ -694,8 +718,10 @@ const fmtClock = clock12;
 
 // Day-of helper brief — from the run-of-show, the app writes "here's everyone's part"
 // the host drops in the group chat the night before. Grounded in the ROS owners + cues.
-export function draftHelperBrief(event, profile, opts = {}) {
-  if (!event) return { subject: '', body: '' };
+export function draftHelperBrief(given, profile, opts = {}) {
+  if (!given) return { subject: '', body: '' };
+  const { past, event } = opening(given, profile);
+  if (past) return past;
   const ros = Array.isArray(event.ros) ? event.ros : (Array.isArray(opts.ros) ? opts.ros : []);
   const date = fmtLongDate(event.date);
   const host = hostName(profile);
@@ -832,7 +858,9 @@ export function helperDayRows(rows, helper) {
   });
 }
 
-export function draftHelperMessage(event, profile, helper, { responsibilities, dayRows, link } = {}) {
+export function draftHelperMessage(given, profile, helper, { responsibilities, dayRows, link } = {}) {
+  const { past, event } = opening(given, profile);
+  if (past) return past;
   if (!event || !helper) return { subject: '', body: '' };
   const host = hostName(profile);
   const name = (event.name ? String(event.name) : '').trim() || subjectThing(event);
@@ -898,8 +926,10 @@ export function draftHelperMessage(event, profile, helper, { responsibilities, d
 
 // Dietary note to the cook/caterer — from the guests' own dietary/needs fields, the app
 // writes the "here's what the table needs" note. Never invents needs; honest when none.
-export function draftDietaryNote(event, profile, opts = {}) {
-  if (!event) return { subject: '', body: '' };
+export function draftDietaryNote(given, profile, opts = {}) {
+  if (!given) return { subject: '', body: '' };
+  const { past, event } = opening(given, profile);
+  if (past) return past;
   const guests = Array.isArray(event.guests) ? event.guests : (Array.isArray(opts.guests) ? opts.guests : []);
   const host = hostName(profile);
   const coming = guestTally({ guests }).coming; // people, not replies
@@ -1176,7 +1206,8 @@ export function draftShoppingList(event, profile, opts = {}) {
 // time the host already gave us; opts.rsvpUrl optional. Never invents parking/bring info.
 export function draftDayBeforeDetails(given, profile, opts = {}) {
   if (!given) return { subject: '', body: '' };
-  const event = asHerOwn(given, profile);
+  const { past, event } = opening(given, profile);
+  if (past) return past;
   const v = inviteVoice(event);
   const name = subjectThing(event);
   const date = fmtLongDate(event.date);
@@ -1202,8 +1233,10 @@ export function draftDayBeforeDetails(given, profile, opts = {}) {
 // Vendor reconfirm — the day-before "still on for Saturday?" note to a BOOKED vendor.
 // Reuses the vendor + event facts; name optional (a no-name note reads "Hi there," so
 // one card can serve several vendors). Practical, anxiety-reducing.
-export function draftVendorReconfirm(event, vendor, profile) {
-  if (!event) return { subject: '', body: '' };
+export function draftVendorReconfirm(given, vendor, profile) {
+  if (!given) return { subject: '', body: '' };
+  const { past, event } = opening(given, profile);
+  if (past) return past;
   const name = (vendor && vendor.name ? String(vendor.name) : '').trim();
   const date = fmtLongDate(event.date);
   const time = inviteTime(event);
@@ -1230,8 +1263,10 @@ export function draftVendorReconfirm(event, vendor, profile) {
 }
 
 // Rides home: the reader is the guest, not a vendor. Only what the host saved.
-export function draftRideLine(event, ride) {
-  if (!event) return { subject: '', body: '' };
+export function draftRideLine(given, ride) {
+  if (!given) return { subject: '', body: '' };
+  const { past, event } = opening(given, null);
+  if (past) return past;
   const r = ride || {};
   const spot = String(r.ridePickup || '').trim();
   const from = clock12(rideFrom(r)) || '';
@@ -1383,7 +1418,9 @@ export function draftVendorPaymentReminder(event, vendor, profile = null) {
 // no invented times, staff, power, load-in, payment, insurance, or "you
 // confirmed" claims (test-banned). Internal draft copy; never enters the
 // public brief payload; never auto-sends.
-export function draftVendorBriefAsk(event, vendor, profile = null) {
+export function draftVendorBriefAsk(given, vendor, profile = null) {
+  const { past, event } = opening(given, profile);
+  if (past) return past;
   const v = vendor || {};
   const name = String(v.name || '').trim();
   const cat = String(v.category || '').toLowerCase();
@@ -1425,8 +1462,10 @@ export function draftVendorBriefAsk(event, vendor, profile = null) {
 // prompt, never an asserted fact. STRUCTURALLY guest-safe: no branch can emit
 // vendor/load-in/COI/payment/budget/planner content (test-banned). Editable in
 // the existing DraftSheet before the host copies/sends — never auto-sent.
-export function draftGuestUpdate(event, opts = {}, profile = null) {
-  const ev = asHerOwn(event || {}, profile);
+export function draftGuestUpdate(given, opts = {}, profile = null) {
+  const { past, event } = opening(given, profile);
+  if (past) return past;
+  const ev = event || {};
   const type = opts.type || 'general';
   const name = hostedName(ev);
   const forName = name ? ` for ${name}` : '';
@@ -1497,7 +1536,9 @@ export function draftGuestUpdate(event, opts = {}, profile = null) {
 // (no "free parking", no "main entrance", no valet/shuttle/staff/accessible
 // claims unless the host already wrote them). Host/planner field content only;
 // nothing here is sent anywhere.
-export function draftParkingInstructions(event) {
+export function draftParkingInstructions(given) {
+  const { past, event } = opening(given, null);
+  if (past) return past;
   const ev = event || {};
   // venueFor constitution: the old `(venueKind || 'home')` defaulted a NAMED
   // venue with no explicit kind to at-home copy — the accessor's kind rule
@@ -1542,7 +1583,9 @@ export function draftParkingInstructions(event) {
 // sixteen people where to stay and what to pay, from nobody in particular.
 // `profile` is optional and the sign-off is conditional, exactly as it is
 // everywhere else here, so a host who has not given a name loses nothing.
-export function draftLodgingNote(event, profile = null) {
+export function draftLodgingNote(given, profile = null) {
+  const { past, event } = opening(given, profile);
+  if (past) return past;
   const ev = event || {};
   const lo = (ev.lodging && typeof ev.lodging === 'object') ? ev.lodging : {};
   const hotel = String(lo.hotelName || '').trim();
@@ -1635,7 +1678,9 @@ export function draftLodgingNote(event, profile = null) {
 // silence, never a guess. Nothing real to say → empty body (the UI's standard
 // "nothing to draft yet" guard). Ride matching stays HOST-MEDIATED: the note
 // invites replies for the host to pair up — it never assigns anyone a car.
-export function draftRidesNote(event, profile = null) {
+export function draftRidesNote(given, profile = null) {
+  const { past, event } = opening(given, profile);
+  if (past) return past;
   const ev = event || {};
   const gt = (ev.groundTransport && typeof ev.groundTransport === 'object') ? ev.groundTransport : {};
   const note = String(gt.lastReturnNote || '').trim();
@@ -1677,7 +1722,9 @@ export function draftRidesNote(event, profile = null) {
 // shuttle is silence. No airports means there is nothing real to point guests
 // at, so the body comes back empty (the UI's standard "nothing to draft yet"
 // guard). Block-join structure, same as draftRidesNote.
-export function draftGettingHereNote(event, profile = null) {
+export function draftGettingHereNote(given, profile = null) {
+  const { past, event } = opening(given, profile);
+  if (past) return past;
   const ev = event || {};
   const airports = (Array.isArray(ev.airportOptions) ? ev.airportOptions : [])
     .filter(a => a && (String(a.name || '').trim() || String(a.code || '').trim()))
@@ -1725,7 +1772,9 @@ export function draftGettingHereNote(event, profile = null) {
 // not on it); and each person's share from Split the costs. A missing piece is
 // left out and named in `notice`, which the draft sheet shows the host. No
 // facts at all → an empty body (the sheet's "nothing to draft yet").
-export function draftTripDetails(event, profile = null) {
+export function draftTripDetails(given, profile = null) {
+  const { past, event } = opening(given, profile);
+  if (past) return past;
   const ev = event || {};
   const missing = [];
   const blocks = [];

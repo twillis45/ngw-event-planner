@@ -15,7 +15,7 @@
 import { effectiveRos, playbookDayOfChecklist } from './playbooks';
 import { dayIndexOf, spanNights } from './dates';
 import { rainPlanStatus } from './weather';
-import { parseMin } from './dayAlerts';
+import { parseMin, rowMin } from './dayAlerts';
 import { clock12 } from './clock';
 import { buildMomentSegment } from './momentLibrary';
 import { isVendorBooked, isHiredVendor } from './workstreams';
@@ -225,7 +225,7 @@ export function vendorsToday(event, answers) {
       return { id: v.id, name: v.name, category: v.category || '', time: v.arrivalTime, status: v.arrivalStatus || null,
         phone: v.phone || '', answer: st ? (st === 'confirmed' ? 'confirmed' : 'flagged') : null };
     })
-    .sort((a, b) => (parseMin(a.time) ?? 9999) - (parseMin(b.time) ?? 9999));
+    .sort((a, b) => (rowMin(a) ?? 9999) - (rowMin(b) ?? 9999));
 }
 
 /** A vendor arrived (or is running late): vendor.arrivalStatus, the field the

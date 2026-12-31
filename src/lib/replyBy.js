@@ -24,7 +24,8 @@
 // If nothing in the plan actually needs a count yet, we say so rather than inventing a
 // constraint: the proposal is still offered, but labelled as a general rule of thumb.
 
-import { daysUntil } from './dates';
+import { daysUntil, getToday, localISO } from './dates';
+import { AIR_BOOKING } from './knowledge/travelLeadTime';
 import { getVendorPlaybook } from './vendorAccountability/playbooks';
 import { isSolemnEvent } from './solemn';
 import { taskLeadDays } from './taskLead';
@@ -38,6 +39,9 @@ const COUNT_PROMISE_KEYS = new Set(['final_guest_count', 'final_count', 'headcou
 // and the host needs room to chase. Not a fudge factor; it is the chase itself, and it is
 // disclosed in the copy rather than buried.
 export const CHASE_DAYS = 3;
+
+// The soonest a suggestion may be, party or trip (batch 3, 12/30/2026: it offered tomorrow). Days a guest has to answer.
+export const REPLY_MIN_DAYS = 7;
 
 // The rule of thumb used only when NOTHING in the plan depends on a count yet. Labelled as
 // such wherever it is shown, so it is never mistaken for a real constraint.
@@ -100,7 +104,10 @@ export function proposeReplyBy(event, now) {
   const drivers = countDrivers(ev);
   const driver = drivers[0] || null;
   const grounded = !!driver;
-  const countLead = driver ? driver.daysBefore : DEFAULT_COUNT_LEAD;
+  const planLead = driver ? driver.daysBefore : DEFAULT_COUNT_LEAD;
+  // A TRIP'S GUESTS BOOK ROOMS AND FLIGHTS: the count is needed before the fares climb.
+  const trip = ev.isDestination === true && AIR_BOOKING.primeClosesDays > planLead;
+  const countLead = trip ? AIR_BOOKING.primeClosesDays : planLead;
   const leadDays = -(countLead + CHASE_DAYS);
 
   // The deadline would already be behind us — do not print a date the guest cannot meet.
@@ -123,15 +130,27 @@ export function proposeReplyBy(event, now) {
     };
   }
 
-  const base = new Date(String(ev.date).slice(0, 10) + 'T00:00:00');
-  base.setDate(base.getDate() + leadDays);   // leadDays is negative
-  const iso = `${base.getFullYear()}-${String(base.getMonth() + 1).padStart(2, '0')}-${String(base.getDate()).padStart(2, '0')}`;
+  // Too soon to answer: give a week, while that still leaves time to chase; else no date.
+  const floored = dueIn < REPLY_MIN_DAYS;
+  if (floored && toEvent - REPLY_MIN_DAYS < CHASE_DAYS) {
+    return {
+      iso: null, days: dueIn, leadDays, driver, drivers, grounded, tooClose: true, holiday: null,
+      why: 'The event is close — ask for replies as soon as they can, rather than naming a date that has passed.',
+    };
+  }
+  const base = floored ? getToday(now) : new Date(String(ev.date).slice(0, 10) + 'T00:00:00');
+  base.setDate(base.getDate() + (floored ? REPLY_MIN_DAYS : leadDays));   // leadDays is negative
+  const iso = localISO(base);
 
-  const why = grounded
+  const why = floored
+    ? 'A week from today, so guests have time to answer.'
+    : trip
+    ? `Guests need rooms and flights, and fares climb inside ${AIR_BOOKING.primeClosesDays} days of travel. This gives you ${CHASE_DAYS} days to chase whoever hasn’t replied.`
+    : grounded
     ? `${driver.label} ${driver.daysBefore} ${driver.daysBefore === 1 ? 'day' : 'days'} before the event. This gives you ${CHASE_DAYS} days to chase whoever hasn’t replied.`
     : `Nothing in your plan needs a final count yet, so this is a rule of thumb — a week to lock the count, plus ${CHASE_DAYS} days to chase. Change it to whatever suits you.`;
 
   // A HOLIDAY IS NAMED, NEVER DODGED (owner, 11/25/2026): the date stays where
   // the reasoning put it; the screen says what day it is and the host decides.
-  return { iso, days: dueIn, leadDays, driver, drivers, grounded, tooClose: false, why, holiday: holidayOn(iso) };
+  return { iso, days: floored ? REPLY_MIN_DAYS : dueIn, leadDays, driver, drivers, grounded, tooClose: false, why, holiday: holidayOn(iso) };
 }

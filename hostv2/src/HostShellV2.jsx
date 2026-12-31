@@ -505,7 +505,7 @@ import { isVenueVendor } from '@app/lib/partPaths';
 import { moneyFigures, moneyText, headroomLabel, moneyBar, moneyPartsLine, MONEY_BAR_NOTE, MONEY_LABELS, estNote, expectedLabel, notPricedText, expectedPhrase, costsSubline, overBasis } from '@app/lib/moneyFigures';
 import { outwardGaps, outwardPrompt, isPlaceholderName } from '@app/lib/outwardReady';
 import EventNameField from './EventNameField.jsx';
-import { effectiveAnswers, eventFromSentence } from '@app/lib/eventFromSentence';
+import { effectiveAnswers, eventFromSentence, storedStep } from '@app/lib/eventFromSentence';
 import { vendorObligations } from '@app/lib/vendorObligations';
 import { heartPlaceholders, heartFieldsFor } from '@app/lib/heartPrompts';
 import { changedFields } from '@app/lib/formPatch';
@@ -9438,7 +9438,7 @@ export default function HostShellV2() {
     // lead, the runtime threw it away at the moment of persistence, and every consumer was
     // left re-parsing a sentence. (lib/taskLead.js can still recover a lossy lead from the
     // prose for legacy events — but a T-5d task deserves to stay a T-5d task.)
-    const tasks = rows.map(r => ({ id: r.id, week: r.week || '', leadDays: r.leadDays != null ? r.leadDays : null, task: r.task || '', done: false, owner: '', category: r.category || '' }));
+    const tasks = rows.map(storedStep);
     patchEvent({ timeline: tasks }, tasks.length + ' steps drafted, timed back from your date and shaped by what you’ve decided.');
   };
 

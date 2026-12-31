@@ -15,15 +15,17 @@
 //     a sample row whose timing is prose). It keeps its own `week` words.
 // Each phase carries `start` (ISO, '' for no date) so callers and tests can
 // check the order without reading labels.
-import { taskDueInDays, taskLeadDays } from './taskLead';
+import { taskDueInDays, taskLeadDays, taskWasReachable, planningStepAfterTheDay } from './taskLead';
 import { isSolemnEvent } from './solemn';
-import { getToday } from './dates';
+import { stepIsDone, timelineStepResolved } from './taskEngine';
+import { getToday, daysUntil, SHORT_NOTICE_DAYS } from './dates';
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
 const short = (d) => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-export const stepDateText = (d) => d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+// A step in another year says its year (batch 3: a June 2026 date read as the June 2027 wedding).
+export const stepDateText = (d, now = new Date()) => d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', ...(d.getFullYear() !== getToday(now).getFullYear() ? { year: 'numeric' } : {}) });
 const range = (a, b) => (a.getMonth() === b.getMonth() ? `${short(a)}–${b.getDate()}` : `${short(a)}–${short(b)}`);
 
 const eventDay = (event) => {
@@ -39,7 +41,9 @@ export function stepWhen(task, event, now) {
   const dueIn = taskDueInDays(task, event, now);
   const lead = taskLeadDays(task);
   if (!E || dueIn == null || lead == null) return { due: null, dueIn: null, key: 'nodate' };
-  const due = addDays(getToday(now), dueIn);
+  // DUE NOW IS DATED TODAY: a step whose day passed before the plan was made (the calendar's same rule).
+  const dueNow = dueIn < 0 && !stepIsDone(event, task) && !taskWasReachable(task, event) && !planningStepAfterTheDay(task, event, now);
+  const due = addDays(getToday(now), dueNow ? 0 : dueIn);
   if (lead > 0) return { due, dueIn, key: 'after' };
   if (lead === 0) return { due, dueIn, key: 'day' };
   if (lead >= -6) return { due, dueIn, key: 'week' };
@@ -54,16 +58,25 @@ export function stepWhen(task, event, now) {
 export function checklistPhases(event, rows, now = new Date()) {
   const E = eventDay(event);
   const buckets = new Map();
+  // ON SHORT NOTICE the past-window steps are two groups: still possible, and too late (with what to do instead).
+  const left = E ? daysUntil(event.date, now) : null;
+  const short = left != null && left >= 0 && left < SHORT_NOTICE_DAYS;
   for (const r of rows || []) {
     const w = stepWhen(r.t, event, now);
-    if (!buckets.has(w.key)) buckets.set(w.key, []);
-    buckets.get(w.key).push({ ...r, due: w.due, dueIn: w.dueIn });
+    // Done and handled steps keep their normal group.
+    const key = !short || !r.t || stepIsDone(event, r.t) || timelineStepResolved(event, r.t) ? w.key
+      : r.t.provenance && r.t.provenance.tooLate ? 'too-late'
+        : w.dueIn != null && w.dueIn < 0 ? 'still' : w.key;
+    if (!buckets.has(key)) buckets.set(key, []);
+    buckets.get(key).push({ ...r, due: w.due, dueIn: w.dueIn });
   }
   const phases = [];
   for (const [key, list] of buckets) {
     list.sort((a, b) => (a.dueIn == null ? 0 : a.dueIn) - (b.dueIn == null ? 0 : b.dueIn) || a.i - b.i);
     let label; let start;
-    if (key === 'nodate') { label = 'No date set'; start = ''; }
+    if (key === 'still') { label = 'Still possible · do now'; start = iso(getToday(now)); }
+    else if (key === 'too-late') { label = 'Too late · do this instead'; start = iso(getToday(now)); }
+    else if (key === 'nodate') { label = 'No date set'; start = ''; }
     else if (key === 'after') { label = isSolemnEvent(event) ? 'Afterward' : 'After the party'; start = iso(addDays(E, 1)); }
     else if (key === 'day') { label = `On the day · ${E.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}`; start = iso(E); }
     else if (key === 'week') { label = `The last week · ${range(addDays(E, -6), addDays(E, -1))}`; start = iso(addDays(E, -6)); }
@@ -79,7 +92,8 @@ export function checklistPhases(event, rows, now = new Date()) {
     }
     phases.push({ key, label, start, rows: list });
   }
-  phases.sort((a, b) => (a.start === '' ? 1 : 0) - (b.start === '' ? 1 : 0) || a.start.localeCompare(b.start));
+  const rank = (p) => (p.key === 'still' ? 0 : p.key === 'too-late' ? 1 : 2);
+  phases.sort((a, b) => rank(a) - rank(b) || (a.start === '' ? 1 : 0) - (b.start === '' ? 1 : 0) || a.start.localeCompare(b.start));
   return phases;
 }
 

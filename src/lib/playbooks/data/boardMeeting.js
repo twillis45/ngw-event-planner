@@ -119,7 +119,7 @@ const boardMeeting = {
     preparation: [
     ],
     setup: [
-      { when: 'T0 -4h', what: 'Confirm quorum by reply; chase anyone who hasn’t answered' },
+      { when: 'T0 -4h', safeAhead: true, what: 'Confirm quorum by reply; chase anyone who hasn’t answered' },
       { when: 'T0 -3h', what: 'Print or repost the packet; test the video bridge and the screen-share end to end' },
       { when: 'T0 -1h', what: 'Set seating + name cards, power/AV at each seat, screens on, minute-taker station ready' },
       { when: 'T0 -30m', what: 'Stage catering, open the video bridge, admit remote directors, verify screen-share is visible to them' },
@@ -135,7 +135,7 @@ const boardMeeting = {
     ],
     cleanup: [
       { when: 'during', what: 'Minute-taker logs motions, votes (roll call), and action items live; coordinator monitors the remote feed' },
-      { when: 'T0 +1h', what: 'Collect + secure/shred printed packets, revoke portal access as needed, clear catering' },
+      { when: 'End', what: 'Collect + secure/shred printed packets, revoke portal access as needed, clear catering' },
     ],
   },
 

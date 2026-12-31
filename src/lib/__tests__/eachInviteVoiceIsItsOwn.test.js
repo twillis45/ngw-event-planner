@@ -4,6 +4,10 @@
 // with an arrow or a colon, so it DROPPED the date and the place. Each voice is
 // now its own invite, written from the same facts, and none loses one.
 import { draftInvite, INVITE_VOICES } from '../doItForMe';
+import { useFrozenClock } from '../../testUtils/frozenClock';
+
+// The fixtures' dates are ahead of this day: a passed date gets different words (batch 3, J7).
+useFrozenClock('2026-11-01T12:00:00.000Z');
 
 const EV = { name: 'Vida’s Friendsgiving', type: 'Friendsgiving', date: '2026-12-01', startTime: '16:00', venue: 'Vida’s place', venueCity: 'Baltimore' };
 const PROFILE = { name: 'Vida Reyes' };

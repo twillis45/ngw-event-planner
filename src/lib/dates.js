@@ -79,6 +79,10 @@ export const daysUntil = (d, now) => {
   return isNaN(target) ? null : Math.round((target - getToday(now)) / 86400000);
 };
 
+// Inside this many days the plan is on short notice (batch 3): the checklist splits into what can still be done and
+// what is too late, with what to do instead.
+export const SHORT_NOTICE_DAYS = 7;
+
 /** True only on the event's actual calendar date — all day, and only that day. */
 export const isEventDay = (d, now) => daysUntil(d, now) === 0;
 

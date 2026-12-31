@@ -36,6 +36,13 @@ import { asksIfAnyoneTravels } from './destinationAsk';
 // "Welcome home party"), stopping at articles, verbs, dates and counts.
 const NOT_HER_WORD = `a|an|the|my|our|his|her|their|your|we|i|im|we['’]re|i['’]m|am|is|are|be|having|hosting|throwing|planning|plan|want|need|have|for|at|in|on|to|of|and|or|with|some|just|this|that|big|little|people|guests|${MONTH_WORDS}|${DAY_WORDS}`;
 const PARTY_AS_SHE_SAID = new RegExp(`(?:^|[^\\w'’-])((?:(?!(?:${NOT_HER_WORD})(?![\\w'’-]))(?!\\d+(?:st|nd|rd|th)?\\s+(?!years?\\b))[\\w-]+\\s+){0,3}(?:${GENERIC_GATHERING_WORDS.source}))`, 'i');
+/** A generated row as a NEW list saves it (both writers: creation from her sentence, and "Draft my checklist").
+ *  A step too late as written keeps its provenance, so the checklist can group it (audit batch 3, 2.8). */
+export const storedStep = (r) => ({
+  id: r.id, week: r.week || '', leadDays: r.leadDays != null ? r.leadDays : null, task: r.task || '', done: false, owner: '', category: r.category || '',
+  ...(r.provenance && r.provenance.tooLate ? { provenance: r.provenance } : null),
+});
+
 // `said` holds her corrections on the create screen; any left out are unset.
 export function effectiveAnswers(parsed, said = {}) {
   const { fType = null, fGuests = null, fDate = '', fEndDate = '', fName = '', fCity = '', fBudget = null, fIsDestination = null, fOvernight = null, fTravelMode = null } = said;
@@ -394,7 +401,7 @@ export function eventFromSentence({ text, parsed, said = {}, profile = null, cus
     if (celebrationApplies({ ...ev, celebration: said })) ev.celebration = said;
   } catch (_e) { /* the dinner sheet asks what it must */ }
   // (No step is dated before the plan was made: the cap lives in playbookChecklist, so the reconcile cannot undo it.)
-  try { ev.timeline = (playbookChecklist(ev) || []).map(r => ({ id: r.id, week: r.week || '', leadDays: r.leadDays != null ? r.leadDays : null, task: r.task || '', done: false, owner: '', category: r.category || '' })); } catch {}
+  try { ev.timeline = (playbookChecklist(ev) || []).map(storedStep); } catch {}
   // A FOOD SHE NAMED IS ON THE MENU (GOLD-05, 11/5/2026). One the playbook
   // already carries stays as it is; any other becomes a host-named line.
   try {

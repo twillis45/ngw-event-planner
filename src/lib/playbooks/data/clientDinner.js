@@ -175,7 +175,7 @@ const clientDinner = {
     preparation: [
     ],
     setup: [
-      { when: 'T0 -4h', what: 'Reconfirm the table, the headcount and the dietary list with the restaurant one last time' },
+      { when: 'T0 -4h', safeAhead: true, what: 'Reconfirm the table, the headcount and the dietary list with the restaurant one last time' },
       { when: 'T0 -3h', what: 'Re-read the talking points and the guest list; check your own attendees are still coming' },
       { when: 'T0 -45m', what: 'Leave with margin — arriving after your client is the one mistake with no recovery' },
       { when: 'T0 -30m', what: 'Walk the room, check the table and the noise, place the place cards' },
@@ -193,7 +193,7 @@ const clientDinner = {
     ],
     cleanup: [
       { when: 'during', what: 'Keep the check away from the table; note every promise as it is made' },
-      { when: 'T0 +1h', what: 'Write up what you learned and what you promised, while it is still exact' },
+      { when: 'End', what: 'Write up what you learned and what you promised, while it is still exact' },
     ],
   },
 

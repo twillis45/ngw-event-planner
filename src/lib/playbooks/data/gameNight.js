@@ -147,7 +147,7 @@ const gameNight = {
       { when: 'T0 -2h', what: 'Plate snacks, mix the batch drink, final fridge check' },
     ],
     setup: [
-      { when: 'T0 -4h', what: 'Pull the games and open every box — count pieces, cards and dice now, not at the table' },
+      { when: 'T0 -4h', safeAhead: true, what: 'Pull the games and open every box — count pieces, cards and dice now, not at the table' },
       { when: 'T0 -3h', what: 'Snacks portioned into bowls; drinks chilled and kept off the playing surface' },
       { when: 'T0 -1h', what: 'Clear + wipe the main table; a seat per guest; bright over-table lighting; low playlist' },
       { when: 'T0 -0:30', what: 'Snack + drink station (and food tray) away from the table; ice out; napkins/hand wipes + scorepad + pen on the table; trash/recycling spot; first game laid out' },

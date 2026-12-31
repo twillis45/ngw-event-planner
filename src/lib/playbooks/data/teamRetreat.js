@@ -143,7 +143,7 @@ const teamRetreat = {
       { when: 'T0 +5m', what: 'Arrivals and room drop; coffee and a soft start' },
       { when: 'T0 +45m', what: 'Opening: why we’re here, and what we need to leave with' },
       { when: 'T0 +1:30', what: 'Session one — the hardest thing, while everyone’s fresh' },
-      { when: 'T0 +3:30', what: 'Lunch, with real downtime after it' },
+      { when: 'T0 +3:30', what: 'A meal, with real downtime after it' },
       { when: 'T0 +5h', what: 'Session two' },
       { when: 'T0 +7h', what: 'Close the day: decisions made, owners named' },
       { when: 'T0 +8h', what: 'Dinner together — no agenda' },

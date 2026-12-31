@@ -14,6 +14,11 @@
 //                          since 12/18/2026, with and without the confirm link)
 //   · draftHelperBrief   — "Draft everyone's part today" (The Day)
 import { draftHelperMessage, draftHelperBrief } from '../doItForMe';
+import { useFrozenClock } from '../../testUtils/frozenClock';
+
+// The fixtures' dates are ahead of this day: a passed date gets different words (batch 3, J7).
+useFrozenClock('2026-11-01T12:00:00.000Z');
+jest.useFakeTimers().setSystemTime(new Date('2026-11-01T12:00:00.000Z'));   // some drafts are written as the file loads
 
 const NAME = 'Spring Fling (copy)';
 const EVENT = {

@@ -238,13 +238,14 @@ const BAR = /bartender|(?<!no-)cocktail|(?<!root )\bbeer\b|\bwine\b|liquor store
 const youngRows = (key) => rowsOf(eventAt(YOUNG[key][0], 'home', { foodChoices: YOUNG[key][1] })).filter((r) => r.on !== 'risk');
 
 // ── the order of The Day ────────────────────────────────────────────────────
+// The proposal's 'immediately' pack-down is right before they leave for dinner (review of batch 3): not judged here.
 const PACK_UP = /^(tear down|pack down|collect \+ secure|write up what you learned|settle the venue)/i;
 const NYE = "New Year's Eve Party";
 const nyeRows = (start) => pb.effectiveRos(eventAt(NYE, 'home', { date: '2027-12-31', startTime: start, startTimeSource: 'host' }));
 
 // ── two days' notice ────────────────────────────────────────────────────────
 // Only a step whose own words say how long it takes, so no outside fact is needed.
-const TAKES_LONGER = /a year out|most of a week|\d+ ?(wks|weeks|months) out|\bRFP\b|back.?order/i;
+const TAKES_LONGER = /a year out|most of a week|\d+ ?(wks|weeks|months) out|\bRFP\b|back.?order|frozen bird now|^move the frozen|\b([3-9]|\d\d) days? (out|before(?! departure)|ahead|early)\b/i;
 const twoDays = (type) => pb.playbookChecklist(eventAt(type, 'home', { date: '2027-01-01', createdAt: '2026-12-30T12:00:00' }), NOW).map((t) => ({ id: t.id.replace(/^pbt-e-/, ''), text: t.task }));
 const WORK = ['Board Meeting', 'Conference', 'Client Dinner', 'Team Retreat'];
 
@@ -366,7 +367,7 @@ const CHECKS = {
     .filter((r) => /^midnight: the count/i.test(r.segment) && r.time !== '00:00').map((r) => [`${NYE} @ ${start}`, `midnight at ${r.time}`]))),
   'plan: packing up comes after the program': (h, p) => collect(TYPES.flatMap((t) => {
     const day = dayAfter(p[t].hall);
-    return day.filter((r, i) => PACK_UP.test(r.text) && day.slice(i + 1).some((x) => x.time && !/cleanup/.test(x.id) && !PACK_UP.test(x.text))).map((r) => [t, r.id]);
+    return day.filter((r, i) => PACK_UP.test(r.text) && !/immediately/i.test(r.text) && day.slice(i + 1).some((x) => x.time && !/cleanup/.test(x.id) && !PACK_UP.test(x.text))).map((r) => [t, r.id]);
   })),
   'plan: two days out, no step that says it takes longer': (h, p, rows = twoDays) => perType((t) => rows(t).filter((r) => TAKES_LONGER.test(r.text)).map((r) => r.id)),
   'words: a work event is thanked like one': (h, p, note = drafts.draftThankYou) => collect(WORK.flatMap((t) => (note(eventAt(t, 'hall'), { name: 'Sam' }).body.toLowerCase().match(/celebrating|with love|party/g) || []).map((w) => [t, w]))),
@@ -408,14 +409,14 @@ const CEILING = {
   'creation: her headcount': 0,
   'creation: a local hotel is not a trip': 3,
   'creation: her start and end time': 53,
-  'plan: rows fit the place': 3271,
+  'plan: rows fit the place': 3269,
   'plan: the place changes the plan': 187,
   'plan: the steps this place needs': 1188,
   'plan: no hunting for a venue she has': 24,
   'plan: step titles of 60 or fewer, or a detail': 961,
   'plan: no one region speaks for all': 7,
   'plan: claims only what it holds': 11,
-  'plan: day times make sense': 9,
+  'plan: day times make sense': 6,
   'plan: US spelling': 6,
   'plan: a choice changes something': 140,
   'plan: a no at the door changes something': 98,
@@ -423,9 +424,9 @@ const CEILING = {
   'occasion: a holiday weekend is not a mourning day': 0,
   'occasion: a faith or family day is not another party': 0,
   'plan: no bar for a child or a teen': 9,
-  'plan: midnight is at midnight': 3,
-  'plan: packing up comes after the program': 5,
-  'plan: two days out, no step that says it takes longer': 4,
+  'plan: midnight is at midnight': 0,
+  'plan: packing up comes after the program': 0,
+  'plan: two days out, no step that says it takes longer': 0,
   'words: a work event is thanked like one': 8,
   'creation: an end time is not the start time': 0,
   'creation: "I am" is not the morning, or a name': 0,
@@ -435,7 +436,7 @@ const CEILING = {
   'plan: a fact she gave reaches a word she reads': 191,
   'plan: outside in January, someone says cold': 49,
   'plan: a dry party has no bar': 32,
-  'plan: an 8 AM party does not start its day before 5': 68,
+  'plan: an 8 AM party does not start its day before 5': 61,
   'words: the cook is told the diets she recorded': 0,
   'words: her own party is not someone else’s': 0,
 };

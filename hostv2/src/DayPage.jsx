@@ -36,7 +36,7 @@ import { expectedHeadroom } from '@app/lib/budgetCopy';
 import { hasDayReminders } from './RemindersSheet.jsx';
 import { hostRosRows, playbookDuringCues, rosSuggestions, withheldPlaybookBeats } from '@app/lib/playbooks';
 import { incidentPlanFor } from '@app/lib/knowledge/incidentContext';
-import { parseMin } from '@app/lib/dayAlerts';
+import { rowMin } from '@app/lib/dayAlerts';
 import { parseStartMinutes, startTimeFieldWords } from '@app/lib/eventWhen';
 import { arrivalWords } from '@app/lib/arrivalWords';
 import { proposeStartTime, startTimeIsConfirmed } from '@app/lib/startTime';
@@ -1292,7 +1292,8 @@ export default function DayPage(props) {
                   <div className={neuDay ? 'agenda neu-day-agenda' : 'agenda'} data-neu-day-agenda={neuDay ? '' : undefined}>
                     {ros.map((r, i) => {
                       const prev = ros[i - 1];
-                      const clash = !!(r && r.time && prev && prev.time && r.time <= prev.time);
+                      // A row past midnight is on the next date (dayShift), so midnight does not clash with 11 PM.
+                      const clash = !!(r && r.time && prev && prev.time && rowMin(r) <= rowMin(prev));
                       const dragging = rosDragId && r.id === rosDragId;
                       const over = rosDragId && rosOverId && r.id === rosOverId && !dragging;
                       return (
