@@ -95,11 +95,13 @@ const markLineEnd = (stage, host, nameEl) => {
 const clearUnderLine = (stage, host, nameEl) => {
   host.style.removeProperty('--sn-under');
   const app = host.closest('.gk-app'); const pill = app && app.matches('[' + LINE_END + ']') && app.querySelector(':scope > .action > *');
-  const box = (e) => e.getBoundingClientRect(); const nr = box(nameEl);
-  const keys = [...stage.querySelectorAll(DOT)].map(box).filter((r) => r.width >= 4)
-    .map((r) => (r.top < nr.bottom && r.bottom > nr.top ? { left: -Infinity, right: Infinity, top: r.top, bottom: r.bottom } : r));
-  const over = [...(pill ? [box(pill)] : []), ...keys].filter((r) => r.right - r.left >= 4);
+  const box = (e) => e.getBoundingClientRect(); const nr = box(nameEl); const slack = tok(stage, '--neu-sp-gapRow');
+  // a key on the name's line stands for the whole line (`line`): words start --neu-sp-gapRow under it wherever they are across the plate
+  const over = [...(pill ? [box(pill)] : []), ...[...stage.querySelectorAll(DOT)].map(box)].filter((r) => r.width >= 4)
+    .map((r, i) => ({ left: r.left, right: r.right, top: r.top, bottom: r.bottom, line: (i > 0 || !pill) && r.top < nr.bottom && r.bottom > nr.top }));
   if (!over.length) return;
+  // words set in a corner of the plate by their own position (Your money's view switch) do not move with the padding, and are not under the line
+  const placed = (el) => { for (let a = el; a && a !== host; a = a.parentElement) if (getComputedStyle(a).position === 'absolute') return true; return false; };
   const range = document.createRange(); const walker = document.createTreeWalker(host, NodeFilter.SHOW_TEXT);
   let under = 0;
   for (let n = walker.nextNode(); n; n = walker.nextNode()) {
@@ -107,8 +109,12 @@ const clearUnderLine = (stage, host, nameEl) => {
     if (!n.nodeValue.trim() || el === nameEl || el.closest('.ltrow') || !shown(el)) continue;
     let scrolled = 0; for (let a = el; a; a = a.parentElement) scrolled += a.scrollTop;
     range.selectNodeContents(n);
+    const set = placed(el);
     for (const r of range.getClientRects()) {
-      for (const p of over) if (r.right > p.left && r.left < p.right && r.top + scrolled < p.bottom && r.bottom + scrolled > p.top) under = Math.max(under, p.bottom - (r.top + scrolled));
+      for (const p of over) {
+        const whole = p.line && !set;
+        if ((whole || (r.right > p.left && r.left < p.right)) && r.top + scrolled < p.bottom + (whole ? slack : 0) && r.bottom + scrolled > p.top) under = Math.max(under, 1, p.bottom - (r.top + scrolled));
+      }
     }
   }
   if (under) host.style.setProperty('--sn-under', Math.ceil(under) + 'px');

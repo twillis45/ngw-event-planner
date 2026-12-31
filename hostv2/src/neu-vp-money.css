@@ -57,7 +57,8 @@
 /* the names live in the legend; the well is the picture */
 [data-neu] .neu-vp-wellrow .neu-wq-band > span, [data-neu] .neu-vp-wellrow .neu-wq-band > b{ display:none; }
 
-[data-neu] .neu-vp-leg{ display:flex; flex-direction:column; justify-content:space-between; gap:var(--neu-sp-gap); min-width:0; }
+/* the legend holds the room its picked row's ring reaches into (--neu-sp-gapTight a side), so nothing of it is clipped */
+[data-neu] .neu-vp-leg{ display:flex; flex-direction:column; justify-content:space-between; gap:var(--neu-sp-gap); min-width:0; margin:0 calc(-1 * var(--neu-sp-gapTight)); padding:0 var(--neu-sp-gapTight); }
 [data-neu] .neu-vp-leg-top{ display:flex; flex-direction:column; gap:var(--neu-sp-gapRow); }
 [data-neu] .neu-vp-leg-l{ font-size:var(--neu-ty-label); line-height:1.4; color:var(--neu-c-muted); }
 [data-neu] .neu-vp-leg-v{ font-size:var(--neu-ty-readout); font-weight:700; font-variant-numeric:tabular-nums; color:var(--neu-c-ink); }
