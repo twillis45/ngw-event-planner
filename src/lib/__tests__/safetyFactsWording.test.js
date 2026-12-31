@@ -27,8 +27,8 @@ const pb = (type) => ALL_PLAYBOOKS.find((p) => p.type === type);
 const byId = (type, id) => strings([].concat(...Object.values(pb(type)).filter(Array.isArray)).find((r) => r && r.id === id)).join(' ');
 
 test('C1: charcoal is never burned indoors or by a doorway (CDC, CPSC 465)', () => {
-  expect(hits(ALL, (s) => /roast indoors with|by an open door|roast[^.]*by the door|silence[^.]*detector/i.test(s))).toEqual([]);
-  expect(byId('Ethiopian Coffee Ceremony', 'r_openflame')).toMatch(/outdoors.*carbon monoxide/i);
+  expect(hits(ALL, (s) => /roast indoors with|by an open door|roast[^.]*by the door|(?<!never |do not )silence[^.]*detector/i.test(s))).toEqual([]);
+  expect(byId('Ethiopian Coffee Ceremony', 'r_openflame')).toMatch(/never burn charcoal indoors.*carbon monoxide/i);
 });
 
 test('C2 and C9: no burner, fryer, steam pot or grill goes under a roof, canopy or garage', () => {
@@ -41,14 +41,14 @@ test('C2 and C9: no burner, fryer, steam pot or grill goes under a roof, canopy 
 
 test('C3: coffee is never part of getting anyone home (NIAAA, MADD)', () => {
   const claim = /sober|before driving|getting[- ]home|safe[- ]rides|before the road|with coffee out|road with coffee|coffee poured|over-?served|for the drivers/i;
-  expect(hits(sentences, (s) => /coffee/i.test(s) && claim.test(s) && !/does not sober/i.test(s))).toEqual([]);
+  expect(hits(sentences, (s) => /coffee/i.test(s) && claim.test(s) && !/won.t sober/i.test(s))).toEqual([]);
 });
 
 test('C4: no plate is called safe for a restriction nobody asked about', () => {
   expect(hits(ALL, (s) => /universal safe|fruit\/nuts|covers most diets/i.test(s))).toEqual([]);
   for (const p of ALL_PLAYBOOKS) {
     for (const c of p.contingencies || []) {
-      if (/didn't know|unknown/i.test(`${c.trigger || ''} ${c.plan}`)) expect(`${p.type}: ${c.plan}`).toMatch(/cannot eat.*sealed packaged food/i);
+      if (/didn't know|unknown/i.test(`${c.trigger || ''} ${c.plan}`)) expect(`${p.type}: ${c.plan}`).toMatch(/can't eat.*sealed food/i);
     }
   }
 });
@@ -114,7 +114,7 @@ const risk = (type, id, picks) => (playbookRisks(ev(type, picks)).items.find((r)
 
 test('U1: every food-allergy risk says to use the epinephrine and call 911 (FARE)', () => {
   const without = ALL_PLAYBOOKS.flatMap((p) => (playbookRisks(ev(p.type)) || { items: [] }).items
-    .filter((r) => /allerg/i.test(r.trigger) && !/smoke/i.test(r.trigger) && !/epinephrine at the first sign and call 911/.test(r.mitigation))
+    .filter((r) => /allerg/i.test(r.trigger) && !/smoke/i.test(r.trigger) && !/first sign of a severe reaction, use their epinephrine and call 911/.test(r.mitigation))
     .map((r) => `${p.type}: ${r.id}`));
   expect(without).toEqual([]);
 });
@@ -158,12 +158,12 @@ const sched = (type) => Object.values(pb(type).schedules).flat();
 const atOf = (type, re) => mins((sched(type).find((r) => re.test(r.what || '')) || {}).when);
 
 test('R1: Thanksgiving casseroles come out within two hours of the oven, and the grazing table near arrival (FSIS)', () => {
-  const out = atOf('Thanksgiving Hosting', /casseroles come out/i);
+  const out = atOf('Thanksgiving Hosting', /casseroles out now/i);
   const cooked = atOf('Thanksgiving Hosting', /casseroles in\b/i);
   expect(cooked - out).toBeGreaterThan(0);
   expect(cooked - out).toBeLessThanOrEqual(120);
   expect(atOf('Thanksgiving Hosting', /grazing table out/i)).toBeGreaterThanOrEqual(-30);
-  expect(sched('Thanksgiving Hosting').find((r) => /^Dinner:/.test(r.what)).what).toMatch(/grazing table goes back somewhere cold/i);
+  expect(sched('Thanksgiving Hosting').find((r) => /^Dinner:/.test(r.what)).what).toMatch(/grazing food back somewhere cold/i);
 });
 
 test('R1 twins: nothing plated or built hours ahead is left out, and nothing is tempered on the counter', () => {
@@ -268,7 +268,7 @@ test('F5: the reaction line follows the allergy hazard, never smoke', () => {
   const without = []; const wrongly = [];
   for (const p of ALL_PLAYBOOKS) {
     for (const r of (playbookRisks(ev(p.type)) || { items: [] }).items) {
-      const said = /epinephrine at the first sign and call 911/.test(r.mitigation);
+      const said = /first sign of a severe reaction, use their epinephrine and call 911/.test(r.mitigation);
       if (r.hazard === 'allergy' && !r.notFoodAllergy && !said) without.push(`${p.type}: ${r.id}`);
       if (/smoke/i.test(r.trigger) && (said || (r.hazard === 'allergy' && !r.notFoodAllergy))) wrongly.push(`${p.type}: ${r.id}`);
     }
@@ -297,7 +297,7 @@ test('F10: a step due after guests arrive is not listed as before they arrive', 
 
 test('F12: every day-of allergy check says to use the epinephrine and call 911', () => {
   const without = ALL_PLAYBOOKS.flatMap((p) => (p.dayOfChecklist || [])
-    .filter((i) => /allerg/i.test(i.label) && /epinephrine|nearest ER/i.test(i.detail) && !/epinephrine at the first sign and call 911/.test(i.detail))
+    .filter((i) => /allerg/i.test(i.label) && /epinephrine|nearest ER/i.test(i.detail) && !/first sign of a severe reaction, use their epinephrine and call 911/.test(i.detail))
     .map((i) => `${p.type}: ${i.id}`));
   expect(without).toEqual([]);
 });

@@ -203,7 +203,7 @@ const lowCountryBoil = {
     { id: 'allergy', sources: ['fare-shellfish', 'fare-reaction'], label: 'Shellfish allergy check', detail: `Shrimp + any crab/clam add-ins are major allergens — a reaction can be anaphylaxis-grade. Ask guests ahead; give their sausage/corn/potatoes a separate clean pot first, and seat them away from the steam of the boil. Know the nearest ER; keep any guest’s epinephrine on hand. ${ALLERGY_REACTION_LINE}`, severity: 'high' },
     { id: 'child', label: 'Keep kids + pets back', detail: 'A clear zone around the burner and the scalding pot — assign someone to hold the perimeter.', severity: 'high' },
     { id: 'food', label: 'Food safety', detail: 'Keep shrimp on ice until they drop; serve the boil hot off the table; cold sides on ice, nothing perishable out too long.', severity: 'med' },
-    { id: 'weather', sources: ['kingkooker-boil-burner', 'cpsc-turkey-fryer-2003'], label: 'Wind / rain plan', detail: `Rain: cover the pot and turn off the burner and the gas. The burner never goes ${NO_ROOF}. Cover the table and set a rain date.`, severity: 'low' },
+    { id: 'weather', sources: ['kingkooker-boil-burner', 'cpsc-turkey-fryer-2003'], label: 'Wind / rain plan', detail: 'Rain: cover the pot and turn off the burner and the gas. Never a canopy, carport or any roof over the burner. Cover the table and set a rain date.', severity: 'low' },
     { id: 'cooldown', label: 'Pot cool-down + cleanup', detail: 'Let the pot and water cool fully before moving; roll the paper up with shells inside; bags and shell buckets staged.', severity: 'low' },
     { id: 'emergency', label: 'Emergency basics', detail: 'First-aid kit (burn care) on hand; know the nearest ER; phones charged.', severity: 'low' },
   ],

@@ -348,7 +348,7 @@ const thanksgivingHosting = {
     program: [
       { when: 'T0', what: 'Arrivals: coats, first drinks, travelers landed and settled; helpers given real jobs away from the stove' },
       { when: 'T0 +20m', what: 'Arriving dishes landed, labeled, and slotted into the oven map; serving spoons matched to dishes; keep hot food hot and cold food cold until dinner' },
-      { when: 'T0 +1h', what: `Dinner: everything on the table at once. Carve, sauce boats out, grazing food back in the fridge or on ice, then sit down yourself.` },
+      { when: 'T0 +1h', what: `Dinner: everything on the table at once. Carve, sauce boats out, grazing food back somewhere cold, then sit down yourself.` },
       { when: 'T0 +1:45', what: 'Seconds round; kids table check; the thankful-for moment if your table does one' },
       { when: 'T0 +2:30', what: 'Dessert and coffee: pies out with the whipped cream, the table cleared to make room' },
       { when: 'T0 +2:45', what: 'Leftovers packed into send-home containers — inside the two-hour safety window, dressed as hospitality' },

@@ -3254,7 +3254,7 @@ export function playbookRunOfShow(event) {
   })();
   for (const kind of ROS_SCHEDULE_KINDS) {
     const authored = Array.isArray(playbook.schedules[kind.key]) ? playbook.schedules[kind.key] : [];
-    const list = kind.key === 'cleanup' ? [...authored, ...putAwayRows(playbook)] : authored;
+    const list = kind.key === 'cleanup' ? [...authored, ...putAwayRows(playbook, venueFor(event).placeKind)] : authored;
     for (const entry of list) {
       // An End-anchored row resolves only when this playbook HAS a program to
       // end. Without one there is nothing to measure from, and it stays dropped
