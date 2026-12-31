@@ -105,9 +105,11 @@ for (const look of ['?elegant=1', '?elegant=1&neu=1']) {
     await seed(page, DAY);
     await page.goto(look + '&parts=new'); await settled(page);
     if (await page.locator('[data-neu-calm]').count()) { await page.keyboard.press('Escape'); await page.waitForTimeout(400); }
-    // Date & time's doors: the board's chip where there is one, else Space's Dates row.
+    // Date & time's doors: the depth look's wide rail, the board's chip where there is one, else Space's Dates row.
+    const rail = page.getByRole('button', { name: /^Date & time ,/ }).first();
     const chip = page.locator('button.chip', { hasText: /^Date & time$/ }).first();
-    if (await chip.isVisible().catch(() => false)) await chip.click();
+    if (await rail.isVisible().catch(() => false)) await rail.click();
+    else if (await chip.isVisible().catch(() => false)) await chip.click();
     else {
       await openSectionByName(page, 'Space, seats & helpers', { settle: 700 });
       await page.locator('[data-parts-kit="space"] [data-row="dates"]').click();
@@ -165,9 +167,8 @@ test('a link to a paid, settled vendor opens the fold and shows their card', asy
   await expect(page.locator('.vcard', { hasText: 'Harvest Table Catering' })).toHaveCount(0);
   await page.goto('?elegant=1'); await settled(page);
   await openSectionByName(page, /money|budget/i); await settled(page);
-  console.log('PROBE', JSON.stringify(await page.locator('button:visible, [role="button"]:visible').evaluateAll((els) => els.map((e) => (e.getAttribute('data-bop-part') || '') + '|' + e.innerText.replace(/\s+/g, ' ').slice(0, 40)))));
   // Her money's own row for that vendor is the link.
-  await page.locator('button:visible', { hasText: /Balloons|Harvest Table/ }).first().click();
+  await page.locator('button:visible', { hasText: /^\s*Balloons\s*\$900/ }).last().click();   // the money row of the page on top
   const card = page.locator('.vcard', { hasText: 'Harvest Table Catering' }).first();
   await expect(card).toBeVisible();
   await expect(page.locator('.fold-btn', { hasText: /settled/ })).toContainText('▾');
