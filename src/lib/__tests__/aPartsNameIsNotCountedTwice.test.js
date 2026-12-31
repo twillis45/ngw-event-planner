@@ -65,3 +65,85 @@ test('a "Drinks" entry and the bar estimate are one row', () => {
   expect(after.categories.filter((c) => /drinks|bar \/ beverage/i.test(c.label))).toHaveLength(1);
   expect(after.expected).toBe(hostSpending(event).expected + Math.max(0, 114 - drinks.expected));
 });
+
+// ─── ONLY THE ESTIMATE FINDS "Drinks" (review of the first patch, 12/31/2026) ──
+// Teaching the shared matcher the word moved money: it also files vendors and
+// longer names. A "Drinks" line takes the bar estimate only when no other bar
+// line or bar vendor with money holds it. Every case below, on every playbook.
+const bartender = (more) => ({ id: 'v1', name: 'Sam', category: 'Bartender', status: 'Booked', cost: 400, ...more });
+const line = (id, category, budgeted = 0, actual = 0) => ({ id, category, budgeted, actual });
+const onEveryPlaybook = (check) => {
+  const bad = [];
+  pb.ALL_PLAYBOOKS.forEach(({ type }) => {
+    const event = { ...base, ...PLACES.home, type, name: type };
+    const got = check(event, (edit) => hostSpending({ ...event, ...edit }));
+    if (got) bad.push(`${type}: ${got}`);
+  });
+  expect(bad).toEqual([]);
+};
+const differs = (what, want) => Object.keys(want).filter((k) => JSON.stringify(what[k]) !== JSON.stringify(want[k]))
+  .map((k) => `${k} ${JSON.stringify(what[k])} not ${JSON.stringify(want[k])}`).join('; ');
+const barRows = (money) => money.categories.filter((c) => /^(drinks|bar \/ beverage)$/i.test(c.label) && c.expected > 0);
+
+test('D1: a Drinks payment stays spent beside a booked bartender', () => {
+  onEveryPlaybook((event, money) => {
+    const paid = budgetPaymentPatch(event, 'budget-1', 150, 'Drinks');
+    const before = money({}).spent;
+    return [[{ balancePaid: true }, 550], [{ depositPaid: true, depositAmt: 100 }, 250], [{}, 150], [{ cost: 0 }, 150]]
+      .map(([more, want]) => differs(money({ ...paid, vendors: [bartender(more)] }), { spent: before + want }))
+      .filter(Boolean).join(' | ');
+  });
+});
+
+test('D2: no payment mismatch, and another Drinks payment can be logged', () => {
+  onEveryPlaybook((event, money) => {
+    const paid = { ...budgetPaymentPatch(event, 'budget-1', 150, 'Drinks'), vendors: [bartender({ balancePaid: true })] };
+    const flagged = money(paid).moneyDiscrepancies.length;
+    if (flagged !== money({}).moneyDiscrepancies.length) return `${flagged} mismatch`;
+    try { budgetPaymentPatch({ ...event, ...paid }, 'budget-1', 10, 'Drinks'); } catch (e) { return e.message; }
+    return '';
+  });
+});
+
+test('D3: beside a Bar line, the estimate stays with the Bar line, in either order', () => {
+  onEveryPlaybook((event, money) => {
+    const drinks = line('budget-1', 'Drinks', 0, 50);
+    const bar = line('budget-2', 'Bar', 300);
+    return [{}, { vendors: [bartender({ balancePaid: true })] }].map((more) => {
+      const alone = money({ budget: [bar], ...more });
+      return [[drinks, bar], [bar, drinks]]
+        .map((budget) => differs(money({ budget, ...more }), { expected: alone.expected + 50, spent: alone.spent + 50 }))
+        .filter(Boolean).join(' | ');
+    }).filter(Boolean).join(' | ');
+  });
+});
+
+test('D4: a longer name that says drinks is not the drinks estimate', () => {
+  const names = ['table decor', 'glasses rental', 'DJ', 'photo', 'flowers', 'rentals', 'shuttle', 'hair', 'officiant', 'sound', 'security', 'servers'];
+  onEveryPlaybook((event, money) => names.map((rest) => {
+    // The same line under another first word is what the plan must add up to.
+    const other = money({ budget: [line('budget-1', `Extra ${rest}`, 80)] });
+    const mine = money({ budget: [line('budget-1', `Drinks ${rest}`, 80)] });
+    return differs(mine, { expected: other.expected }) && `"Drinks ${rest}" ${differs(mine, { expected: other.expected })}`;
+  }).filter(Boolean).join(' | '));
+});
+
+test('an unpriced bartender, or a vendor filed as "Drinks", leaves one drinks row', () => {
+  onEveryPlaybook((event, money) => {
+    const est = money({}).categories.find((c) => c.label === 'Bar / Beverage');
+    if (!est || !est.expected) return '';
+    const total = money({}).expected;
+    const cases = [
+      [{ budget: [line('budget-1', 'Drinks', 0, 10)], vendors: [bartender({ cost: 0 })] }, total],
+      [{ vendors: [bartender({ category: 'Drinks', cost: 0 })] }, total],
+      [{ vendors: [bartender({ category: 'Drinks' })] }, total - est.expected + 400],
+    ];
+    return cases.map(([edit, expected], i) => {
+      const got = money(edit);
+      const rows = barRows(got);
+      const bad = [differs(got, { expected }), rows.length !== 1 && `${rows.length} drinks rows`,
+        rows[0] && rows[0].source === 'estimate' && rows[0].label !== 'Bar / Beverage' && `estimate row named ${rows[0].label}`].filter(Boolean);
+      return bad.length ? `case ${i}: ${bad.join(', ')}` : '';
+    }).filter(Boolean).join(' | ');
+  });
+});

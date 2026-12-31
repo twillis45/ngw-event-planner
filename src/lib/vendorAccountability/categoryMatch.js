@@ -17,7 +17,7 @@ export const CATEGORY_REGISTRY = [
   ['catering',         'caterer',      ['catering', 'caterer', 'caterers', 'food', 'banquet', 'food & beverage']],
   ['catering',         'cart',         ['coffee cart', 'coffee', 'espresso', 'specialty cart']],
   ['catering',         'foodtruck',    ['food truck', 'foodtruck', 'food trucks']],
-  ['bar_beverage',     'bar',          ['bar / beverage', 'bar_beverage', 'bar', 'bartender', 'bartending', 'beverage', 'beverages', 'drinks', 'alcohol', 'liquor', 'spirits', 'mixology', 'mobile bar', 'cocktail', 'beer', 'wine']],
+  ['bar_beverage',     'bar',          ['bar / beverage', 'bar_beverage', 'bar', 'bartender', 'bartending', 'beverage', 'beverages', 'alcohol', 'liquor', 'spirits', 'mixology', 'mobile bar', 'cocktail', 'beer', 'wine']],
   ['photo_video',      'photographer', ['photo', 'photography', 'photographer', 'videography', 'videographer', 'video', 'photo/video', 'photo + video', 'photo_video']],
   ['photo_video',      'content',      ['content creator', 'content', 'social media']],
   ['dj_entertainment', 'entertainment', ['dj', 'entertainment', 'band', 'musician', 'music', 'live music', 'dj/entertainment', 'dj_entertainment']],
