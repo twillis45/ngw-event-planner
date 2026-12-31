@@ -10,11 +10,19 @@
 // row shape every budget line has: { id, category, budgeted, actual }. An
 // overall budget the host set is left alone (budgetFor reads it first).
 import { typedMoney } from './vendorMoney';
+import { STAY_ROLE } from './vendorPlan';
 
 export const TRIP_ROWS = {
   stay: { id: 'trip-stay', category: 'The stay' },
   flights: { id: 'trip-flights', category: 'Flights' },
 };
+
+// The Hiring row each trip line prices. Flights are the fare, not a party bus.
+const PRICES_ROLE = {
+  [TRIP_ROWS.stay.id]: (role) => STAY_ROLE.test(role),
+  [TRIP_ROWS.flights.id]: (role) => /^transport$|flights/i.test(role),
+};
+export const tripRowPrices = (line, role) => !!(line && PRICES_ROLE[line.id] && PRICES_ROLE[line.id](String(role || '')));
 
 const money = (v) => {
   const n = typedMoney(v);

@@ -69,6 +69,10 @@ export function chosenCatererUnbooked(event) {
 
 // buildVendorPlan(event, { metroFactor, metroLabel, rush }) → { relevant, categories, ... }
 // `rush` is the object returned by lib/vendorEstimator's getRushFactor(event.date).
+// The Hiring rows that are a trip's two legs (the hiding rule in lib/hostSpending).
+export const STAY_ROLE = /lodging/i;
+export const TRAVEL_ROLE = /transport/i;
+
 export function buildVendorPlan(event, opts = {}) {
   const ev = event || {};
   const playbook = getPlaybook(ev.type);

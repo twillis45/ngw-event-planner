@@ -410,7 +410,7 @@ import { buildBudgetRecoveryPlan, withPickedWays } from '@app/lib/budgetRecovery
 import { pickDroppableBudgetRow, cheaperBarOption } from '@app/lib/budgetSwap';
 import { eventContextNudge } from '@app/lib/eventContextNudges';
 import { derivePlaceIntelligence, placeIsOutdoors, outdoorsGuess } from '@app/lib/placeIntelligence';
-import { budgetHeroCopy, estimateShortfallNote, stayOnTopOfTheRangeNote, expectedHeadroom, expectedOverClause, afterSpendVerdict, budgetAskCopy, notIncludedLine } from '@app/lib/budgetCopy';
+import { budgetHeroCopy, estimateShortfallNote, stayOnTopOfTheRangeNote, expectedHeadroom, expectedOverClause, afterSpendVerdict, notIncludedLine } from '@app/lib/budgetCopy';
 import { budgetOverPanel, openStepsNeedYou, moneyPartLabel } from '@app/lib/budgetOverPanel';
 import { lateAndDueNowWords } from '@app/lib/openSteps';
 import { CRAB_REFERENCE_MARKET } from '@app/lib/crabServing';
@@ -13160,7 +13160,7 @@ export default function HostShellV2() {
       // disclosure says it must be (UX_08). "A different amount" opens the
       // Change drawer. Why these figures and what they leave out are one tap
       // down ("How we got these"); the rooms and shortfall notes stay in view.
-      const ask = budgetAskCopy({ expected: spend && spend.expected, typical, guests: _bc.guests, named: _bc.guestsLabel, type: event.type, mustMark: !!(estDisclosure && estDisclosure.mustMark) });
+      const ask = _bc.ask;
       const choices = _bc ? _bc.choices : [];
       const lit = _bc ? _bc.cta.lit : ask.headline;
       const picked = (budgetPick != null && choices.some((c) => c.amount === budgetPick)) ? budgetPick : lit;
@@ -13189,7 +13189,8 @@ export default function HostShellV2() {
         </>
       );
       // canvas MN1: one line that says why the last key exists, from the plan's own lines (budgetChoices.expected).
-      const coversLine = neuMode && choices.some((c) => c.key === 'covers') && Number(_bc.expected) > 0
+      // Only when every size is under the plan: the covering figure can sit below them all.
+      const coversLine = neuMode && choices.some((c) => c.key === 'covers') && _bc.tiers.every((t) => t.under)
         ? <p className="grounding" data-budget-covers>Your plan’s lines come to about {fmt(Math.round(Number(_bc.expected)))}, so {_bc.tiers.length === 3 ? 'the first three' : 'the sizes above'} won’t cover it.</p>
         : null;
       return (
@@ -18444,10 +18445,10 @@ export default function HostShellV2() {
                           go: () => setSheet({ kind: 'costshare' }),
                         };
                       })()
-                    // SPLIT THE COSTS (owner 11/16/2026, free, math only): a
-                    // local event splits what friends paid; a destination
-                    // event keeps its pass-unlocked "Who pays for what".
-                    : { key: 'split', label: 'Split the costs', sub: splitRowSub(event, foodPlan), go: () => setSheet({ kind: 'split' }) },
+                    : null,
+                  // SPLIT THE COSTS (owner 11/16/2026, free, math only). A trip
+                  // keeps "Who pays for what" above and has this too (W22).
+                  { key: 'split', label: 'Split the costs', sub: splitRowSub(event, foodPlan), go: () => setSheet({ kind: 'split' }) },
                   riskCount > 0
                     // WAVE-5: the row tints only when the registry actually raises a
                     // high risk — "N to know about" alone is information, not an ask.

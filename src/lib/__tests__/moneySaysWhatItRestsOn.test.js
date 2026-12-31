@@ -128,8 +128,10 @@ describe('A P1-7 — the budget hero lights the number its own sentence recommen
     expect(budgetProposalCta(1360, 1000)).toEqual({ lit: 1400, alt: 1000 });
   });
 
-  test('when the plan fits, the middle of the range stays lit and there is no second figure', () => {
-    expect(budgetProposalCta(800, 1000)).toEqual({ lit: 1000, alt: null });
+  // CHECKS-batch1 decision 1 (3.2) replaced "the middle stays lit": the plan's own total is lit, the middle the alternative.
+  test('when the plan is under the middle, the plan’s own total is lit; with a booking out the middle stays', () => {
+    expect(budgetProposalCta(800, 1000)).toEqual({ lit: 800, alt: 1000 });
+    expect(budgetProposalCta(800, 1000, 2)).toEqual({ lit: 1000, alt: null });
     expect(budgetProposalCta(0, 1000)).toEqual({ lit: 1000, alt: null });
   });
 

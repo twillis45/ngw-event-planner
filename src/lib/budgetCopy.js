@@ -206,6 +206,8 @@ export function estimateShortfallNote(est, opts) {
 // replaces the other — same ruling as estimateShortfallNote. The host is told
 // both, and offered a figure that covers the plan, rounded up to the hundred
 // the way the tiers are. `expected` is hostSpending's expected total.
+const roundUpHundred = (n) => Math.ceil(n / 100) * 100;
+
 export function planCostsAboveNote(expected, suggested) {
   const e = Math.round(Number(expected));
   const s = Math.round(Number(suggested));
@@ -213,7 +215,7 @@ export function planCostsAboveNote(expected, suggested) {
   // The lit button offers `cover` (budgetProposalCta), so the sentence names it:
   // a tappable number said nowhere on the screen read as a bug (owner, 11/24/2026:
   // "$300" headline, "about $334" here, "Use $400" lit).
-  const cover = Math.ceil(e / 100) * 100;
+  const cover = roundUpHundred(e);
   return {
     text: `Your plan’s own lines already add up to about ${fmt(e)} — more than this ${fmt(s)}. ${fmt(cover)} covers it, or trim the plan to fit.`,
     cover,
@@ -226,9 +228,13 @@ export function planCostsAboveNote(expected, suggested) {
  * buttons recommends the plan's figure, so that is the lit one and the middle
  * becomes the quiet alternative. Otherwise the middle stays lit, alone.
  */
-export function budgetProposalCta(expected, suggested) {
-  const over = planCostsAboveNote(expected, suggested);
+export function budgetProposalCta(expected, suggested, notPriced) {
   const s = Math.round(Number(suggested));
+  // Her plan's own total, rounded up (3.2): a range far above it is other events' spending, not her plan's.
+  // With a booking out there is no total yet, so the range's middle stands unless the priced part passes it.
+  const e = Math.round(Number(expected));
+  if (e > 0 && !notPriced) { const own = roundUpHundred(e); return { lit: own, alt: s > 0 && s !== own ? s : null }; }
+  const over = planCostsAboveNote(expected, suggested);
   return over ? { lit: over.cover, alt: s } : { lit: s, alt: null };
 }
 
@@ -249,8 +255,9 @@ export function budgetAskCopy({ expected, typical, guests, named, type, mustMark
   const g = Number(guests) || 0;
   // The count as the plan names it ("5–7" while replies are owed), else the number.
   const who = named || (g > 0 ? String(g) : '');
-  const cta = budgetProposalCta(expected, t);
-  const over = planCostsAboveNote(expected, t);
+  const cta = budgetProposalCta(expected, t, notPriced);
+  // The lit figure is the plan's own (above or below the range), not the range's middle.
+  const over = cta.lit !== t || planCostsAboveNote(expected, t);
   const headline = cta.lit;
   const perHead = g > 0 ? perHeadText(perHeadRange(headline, headline, g), fmt) : '';
   // "MID-RANGE", NOT "TYPICAL" (the host's own ruling, 2026-10-06, pinned by
