@@ -7,6 +7,9 @@ import { createRoot } from 'react-dom/client';
 import { act } from 'react-dom/test-utils';
 import GuestsPage from '../../guestsKit/GuestsPage.jsx';
 
+// The page's hostv2 parts resolve their own copy of React; one copy renders.
+jest.mock('../../../hostv2/node_modules/react', () => jest.requireActual('react'));
+
 const ev = {
   id: 'name-q', name: 'Sunday Brunch', type: 'Brunch', date: '2099-12-31', guestMode: 'list', guestEstimate: 8, guestCountSource: 'host',
   plusOnePolicy: 'no_plus_ones', kidsPolicy: 'adults_only', vendors: [], budget: [], timeline: [],
