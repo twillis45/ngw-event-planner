@@ -1,0 +1,3 @@
+import base from './playwright.config.mjs';
+const match = ['zzM7Picture', 'theRosterStaysUnderAQuestion', 'guestsTablet', 'theGuestContactFieldsFitThePane', 'theEscapeClosesOnlyTheOpenGuest', 'whatsNewOpensFromTheVersionLine', 'neuWhatsNew', 'aBackupPlaceNameDoesNotCrashTheStayForm', 'theFoodAskSaysItOnce', 'guestsListDefault', 'guestPhotosLiveInUpdates'].map((n) => `**/${n}.spec.mjs`);
+export default { ...base, testIgnore: [], testMatch: match, projects: base.projects.filter((p) => p.name === 'desktop').map((p) => ({ ...p, testIgnore: [], testMatch: match })), webServer: [base.webServer[0]] };
