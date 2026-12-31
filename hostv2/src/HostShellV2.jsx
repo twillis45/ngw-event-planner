@@ -13190,7 +13190,7 @@ export default function HostShellV2() {
       );
       // canvas MN1: one line that says why the last key exists, from the plan's own lines (budgetChoices.expected).
       // Only when every size is under the plan: the covering figure can sit below them all.
-      const coversLine = neuMode && choices.some((c) => c.key === 'covers') && _bc.tiers.every((t) => t.under)
+      const coversLine = neuMode && choices.some((c) => c.key === 'covers') && Number(_bc.expected) > 0 && _bc.tiers.every((t) => t.under)
         ? <p className="grounding" data-budget-covers>Your plan’s lines come to about {fmt(Math.round(Number(_bc.expected)))}, so {_bc.tiers.length === 3 ? 'the first three' : 'the sizes above'} won’t cover it.</p>
         : null;
       return (

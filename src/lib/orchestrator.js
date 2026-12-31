@@ -23,9 +23,10 @@ import { OrchestratorUnavailable } from './orchestratorClient';
 const CUT_OFF = ['max_tokens', 'model_context_window_exceeded', 'refusal'];
 
 // Numeric tokens (prices, counts, dates-as-numbers) for the grounding check.
+const plain = (n) => String(n).replace(/,/g, '').replace(/\.$/, '');
 function numbersIn(text) {
   // A comma joins digits only in threes: a JSON list [50,90] is two numbers, not 5090.
-  return (String(text || '').match(/\d+(?:,\d{3}(?!\d))*(?:\.\d+)?/g) || []).map((s) => s.replace(/,/g, ''));
+  return (String(text || '').match(/\d+(?:,\d{3}(?!\d))*(?:\.\d+)?/g) || []).map(plain);
 }
 
 // A MONEY FIGURE KEEPS ITS UNIT (NT9): "$50 a head" and "$50 total" are different
@@ -36,7 +37,6 @@ const PER_HEAD = String.raw`\s*(?:(?:a|per)\s+(?:head|guest|person)|\/\s?(?:head
 const HEAD_AFTER = new RegExp(`${AMOUNT}(?:\\s*[–-]\\s*\\$?${AMOUNT})?${PER_HEAD}`, 'gi');
 const TOTAL_SAID = new RegExp(String.raw`\$\s?${AMOUNT}\s+(?:in\s+)?(?:total|altogether)|\btotal(?:s|\s+(?:is|of|comes\s+to))?\s+(?:about\s+)?\$\s?${AMOUNT}(?![\d,]|${PER_HEAD})`, 'gi');
 const HEAD_KEY = /per_?(head|guest|person)/i;
-const plain = (n) => String(n).replace(/,/g, '').replace(/\.$/, '');
 const said = (re, text) => [...String(text || '').matchAll(re)].flatMap((m) => m.slice(1).filter(Boolean).map(plain));
 
 // Every figure a tool result holds, sorted by how it is held.

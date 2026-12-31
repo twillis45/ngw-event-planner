@@ -106,3 +106,27 @@ test('a receipt for a dish a guest brings is listed, marked, and not split', asy
   expect(s.expenses.map((x) => x.dishId)).toEqual(['p_turkey', 'p_mac']);
   expect(s.expenses.some((x) => 'brought' in x)).toBe(false);
 });
+
+// W22: a trip keeps "Who pays for what" and has the split too; each row opens its own sheet.
+const TRIP = { id: 'cust-split-trip', name: 'Our Santa Fe trip', type: 'Group Trip', date: dateIn(40), isDestination: true, city: 'Santa Fe', state: 'NM',
+  guestMode: 'list', guestEstimate: 6, budget: [], vendors: [], timeline: [], guests: [] };
+
+test('a trip opens both settle-up sheets', async ({ page }) => {
+  await page.addInitScript((e) => {
+    if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1');
+    localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e])); localStorage.setItem('ngw-hostv2-last-event', e.id);
+    localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString());
+    localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
+  }, TRIP);
+  await page.goto('?elegant=1');
+  await settled(page);
+  await openSectionByName(page, 'Split the costs');
+  await settled(page);
+  await expect(page.locator('[data-cost-split]')).toBeVisible();
+  await page.goto('?elegant=1');
+  await settled(page);
+  await openSectionByName(page, 'Who pays for what');
+  await settled(page);
+  await expect(page.getByRole('heading', { name: 'Who pays for what' }).first()).toBeVisible();
+  await expect(page.locator('[data-cost-split]')).toHaveCount(0);
+});
