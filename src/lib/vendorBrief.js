@@ -22,7 +22,7 @@
 // the fields a vendor needs to show up in the right place at the right time.
 // (Cue-level `notes` are day-of stage directions — written to be read aloud /
 // followed on site — not host bookkeeping, so they stay.)
-import { rowMin } from './dayAlerts';
+import { rowOrder } from './dayAlerts';
 import { venueFor } from './venueFor';
 import { guestCountFor } from './guestCountFor';
 import { DIET_TAGS, dietCountsFor, briefAllergyExtras, asAllergy, CELIAC_TAG, BRIEF_OTHER, BRIEF_HOST, BRIEF_ASK, BRIEF_NOTE } from './dietRows';
@@ -94,7 +94,7 @@ export function vendorRosSlice(ros, vendor) {
   const name = (vendor && vendor.name) || '';
   return (ros || [])
     .filter(r => r && (r.vendorName === name || r.owner === name))
-    .sort((a, b) => (rowMin(a) ?? -2) - (rowMin(b) ?? -2))
+    .sort((a, b) => (rowOrder(a) ?? -2) - (rowOrder(b) ?? -2))
     // `rel` travels with the row. Until 2026-07-14 the run of show manufactured a clock out
     // of a coarse "afternoon" (and, with nothing at all, out of a bare 15:00) — and THIS
     // function shipped those invented hours to a real caterer as their load-in time. The

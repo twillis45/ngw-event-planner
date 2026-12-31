@@ -10,6 +10,7 @@ import { computeDayAlerts } from '../lib/dayAlerts';
 import { deriveEventPhaseProgress } from '../lib/phaseProgress';
 import { dayState } from '../lib/dayState';
 import { vendorRosSlice } from '../lib/vendorBrief';
+import { ridesDue } from '../lib/dayOfEdits';
 
 const NOW = new Date('2026-12-30T12:00:00');
 const TODAY = '2026-12-30';
@@ -307,5 +308,24 @@ describe('S3 one opening step for every message draft', () => {
     const open = bodies.filter((b) => b.split(/^\}/m)[0].includes('opening(given, ')).map((b) => b.slice(0, b.indexOf('(')));
     expect(names.filter((n) => !open.includes(n) && !EXCUSED[n])).toEqual([]);
     expect(Object.keys(EXCUSED).filter((n) => !names.includes(n) || open.includes(n))).toEqual([]);
+  });
+});
+
+// Round 2 twins: a night-before job has no clock today; the ride check reads the whole night.
+describe('R3, R4 the same minute for every reader', () => {
+  const rows = [
+    { id: 'n', time: null, rel: 'The night before', nightBefore: true, segment: 'Pull the games' },
+    { id: 's', time: '08:00', segment: 'Snacks out' },
+  ];
+  const game = mk('Game Night', { date: '2027-12-31', startTime: '08:00' });
+  test('a night-before job has not started the day at 12:30 AM', () => {
+    const d = dayState(game, rows, new Date('2027-12-31T00:30:00'));
+    expect(d.started).toBe(false);
+    expect(d.nowActive).toBe(false);
+  });
+  test('the ride check waits for a last step after midnight', () => {
+    const e = mk("New Year's Eve Party", { date: '2027-12-31', startTime: '20:00' });
+    const run = [{ id: 'a', time: '20:00', segment: 'Guests arrive' }, { id: 'b', time: '01:00', dayShift: 1, segment: 'Send-off' }];
+    expect(ridesDue(e, run, new Date('2027-12-31T20:30:00'))).toBe(false);
   });
 });

@@ -180,7 +180,7 @@ export function eventFromSentence({ text, parsed, said = {}, profile = null, cus
     ...(parsed.datesToConfirm && !effEndDate ? { datesToConfirm: true } : {}),
     // A host's own event. The kind is left '' unless she said it: venueFor reads that as unanswered, never home (12/20/2026).
     recordKind: 'host_event',
-    venue: parsed.venue || '', ...saidPlaceKindFields(parsed.venueKind, parsed.venue),
+    venue: parsed.venue || '', ...saidPlaceKindFields(parsed.venueKind, parsed.venue, smartText),
     ...(parsed.secondPlace ? { secondPlace: parsed.secondPlace } : {}),
     // THE MONTH THE HOST NAMED, when they did not name a day ("in June of 2028",
     // "next month", "this fall"). It was heard at intake — the chip said

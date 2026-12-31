@@ -108,7 +108,7 @@ export function dialDots(moments, { active = 0, done = {}, nowMin = null, minsOf
   return list.map((m, i) => {
     const a = -Math.PI / 2 + (2 * Math.PI * i) / Math.max(n, 1);
     const ticked = !!(m && m.id && done[m.id]);
-    const at = m && m.time ? minsOf(m.time) : null;
+    const at = m && m.time ? minsOf(m.time, m) : null;
     let state = 'open';
     if (i === active) state = 'active';
     else if (ticked) state = 'done';
@@ -210,7 +210,7 @@ export function railLayout(beads, per = 84) {
 // SCREEN OFF's next moment (NeuScreenOff.jsx).
 /** The first moment from now that is not checked off, and when the last one before now was: { next, nextMins, prevMins }. */
 export function nextMoment(ros, minsOf, nowMins, done) {
-  const timed = (Array.isArray(ros) ? ros : []).filter((r) => r && r.time).map((r) => ({ r, m: minsOf(r.time) })).filter((x) => Number.isFinite(x.m)).sort((a, b) => a.m - b.m);
+  const timed = (Array.isArray(ros) ? ros : []).filter((r) => r && r.time).map((r) => ({ r, m: minsOf(r.time, r) })).filter((x) => Number.isFinite(x.m)).sort((a, b) => a.m - b.m);
   const hit = timed.find((x) => x.m >= nowMins && !doneOf(x.r, done));
   if (!hit) return { next: null, prevMins: null, nextMins: null };
   const past = timed.filter((x) => x.m < nowMins);
@@ -282,7 +282,7 @@ const DIAL_GAP = 6;
 export function dialClock(moments, { minsOf = () => null, startMin = null } = {}) {
   const list = Array.isArray(moments) ? moments : [];
   const n = list.length;
-  const t = list.map((m) => { const v = m && m.time ? minsOf(m.time) : null; return Number.isFinite(v) ? v : null; });
+  const t = list.map((m) => { const v = m && m.time ? minsOf(m.time, m) : null; return Number.isFinite(v) ? v : null; });
   // Anchor (the doors): the first timed row that is not prep, else the first timed row.
   // The event's own start time is when guests arrive (owner 12/11: a 9:45 AM cook step was called "Doors" because it
   // was the first non-prep row). Only without a start time does the first non-prep row stand in.

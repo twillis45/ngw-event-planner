@@ -36,7 +36,7 @@ export function useMatch(q) {
 /** What the board and the list both say, from the run of show and the clock alone. */
 export function dayModel(ros, { done = {}, nowMin = 0, minsOf = () => null, hostName = '' } = {}) {
   const rows = (Array.isArray(ros) ? ros : []).filter(Boolean);
-  const at = (r) => { const m = r.time ? minsOf(r.time) : null; return Number.isFinite(m) ? m : null; };
+  const at = (r) => { const m = r.time ? minsOf(r.time, r) : null; return Number.isFinite(m) ? m : null; };
   const open = rows.filter((r) => !doneOf(r, done));
   const behindOf = (r) => { const m = at(r); return m != null && m < nowMin ? nowMin - m : 0; };
   // The hero: the first open moment still to come, else the earliest open one (a day that has slipped has no "next").
@@ -122,7 +122,7 @@ function Lane({ lane, fmt12h, onDone }) {
   );
 }
 
-const hourLabel = (h) => (h % 12 || 12) + (h >= 12 && h < 24 ? 'p' : 'a');
+const hourLabel = (h) => (h % 12 || 12) + (h % 24 >= 12 ? 'p' : 'a');
 
 // THE WHOLE DAY ON ONE LINE: every moment a bead at its time, hours under it, now drawn through it.
 export function DayLine({ model, nowMin, fmt12h, dim = false, dots = true }) {

@@ -80,13 +80,14 @@ const isToday = (date) => isEventDay(date);
 // checklist still shows as due. The banner says "still open", not "late".
 const defaultOverdue = (event) => (task) => taskIsOpenPastWindow(task, event);
 
-/** Where a schedule row falls in the night, in minutes from the event day's midnight (null: no clock). The ONE
- *  reader for ordering and comparing rows: a row past midnight (`dayShift`) is the end of the night, not its start. */
+/** Where a schedule row falls in the night, in minutes from the event day's midnight (null: no clock today). The ONE
+ *  reader for comparing rows: a row past midnight (`dayShift`) is the end of the night, not its start. A night-before
+ *  job has no clock today, so it is never "started" or "now"; `rowOrder` still lists it first. */
 export const rowMin = (r) => {
-  if (r && r.nightBefore) return -1;
   const m = r && r.time ? parseMin(r.time) : null;
   return m == null ? null : m + 1440 * (Number(r.dayShift) || 0);
 };
+export const rowOrder = (r) => (r && r.nightBefore ? -1 : rowMin(r));
 
 export function computeDayAlerts(event, opts = {}) {
   const overdue = opts.isTaskOverdue || defaultOverdue(event);

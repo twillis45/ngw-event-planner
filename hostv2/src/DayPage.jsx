@@ -545,9 +545,10 @@ export default function DayPage(props) {
     const pad = (n) => String(n).padStart(2, '0');
     const next = editWithinRun(event, ros, (r) => {
       if (!r.time || r.done || (r.id && (event.rosDone || {})[r.id])) return r;
-      const m = cueMins(r.time);
-      if (m == null || Number.isNaN(m)) return r;
-      const t = Math.min(m + mins, 23 * 60 + 55);
+      const night = 1440 * (Number(r.dayShift) || 0); // a row past midnight stays on its own date
+      const m = cueMins(r.time, r);
+      if (m == null || Number.isNaN(m) || (night && m === night)) return r; // midnight is the clock's, not the party's
+      const t = Math.min(m + mins, night + 23 * 60 + 55) - night;
       return { ...r, time: pad(Math.floor(t / 60)) + ':' + pad(t % 60), ...('rel' in r ? { rel: null } : {}) };
     });
     patchEvent({ ros: next, rosEdited: true }, 'Pushed the rest of the day ' + mins + ' minutes.');
@@ -557,7 +558,7 @@ export default function DayPage(props) {
     const shown = liveIdx == null ? nowIdx : liveIdx;
     // BEHIND (canvas TD6): open moments whose time has passed, the moment that is on aside; each row says by how much,
     // and a moment coming within the hour says when. From the clock and the run of show, nothing else.
-    const minsTo = (c) => { const m = c && c.time ? cueMins(c.time) : null; return m == null || Number.isNaN(m) ? null : m - nowMin; };
+    const minsTo = (c) => { const m = c && c.time ? cueMins(c.time, c) : null; return m == null || Number.isNaN(m) ? null : m - nowMin; };
     const behindN = (openCues || []).filter((c) => c !== nowCue && (minsTo(c) ?? 0) < 0).length;
     const rowSub = (c) => { const d = minsTo(c); if (d == null) return null; if (d < 0) return { late: true, t: 'Behind · ' + (-d >= 60 ? Math.floor(-d / 60) + ' hr ' + (-d % 60) + ' min' : -d + ' min') }; if (d <= 60) return { late: false, t: 'Next · in ' + d + ' min' }; return null; };
     const ids = ros.filter(Boolean).map((r) => r.id).filter(Boolean);
@@ -948,7 +949,7 @@ export default function DayPage(props) {
                       type carries a full programme (14 rows on average). A host running
                       the day should see the whole day, not a teaser. */}
                   {cuesAfterNow.map((r, i) => {
-                    const m = cueMins(r.time);
+                    const m = cueMins(r.time, r);
                     const behind = m !== null && m < nowMin;
                     return (
                       // Tappable: a behind-schedule host records finished-late work

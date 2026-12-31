@@ -46,7 +46,9 @@ const PUBLIC_NAME_END = new RegExp(`\\b(?:${PUBLIC_PLACE_KINDS.join('|')})\\s*$`
 const HAS_ITS_VENUE_AWAY = /wedding|elopement|vow renewal|conference/i;
 // What her sentence's kind of place writes: "at my house" is her own answer, so it is not asked back.
 // Only when the place itself is her home: "the park near my house" stays a guess she can be asked about.
-export const saidPlaceKindFields = (kind, venue) => ({ venueKind: kind || '', ...(kind === 'home'
+// Nor when her home is only what it is NEAR ("the restaurant by my place").
+const NEAR_HOME = /\b(?:near|by|behind|beside|around|past|across\s+from|next\s+to|close\s+to|down\s+the\s+(?:street|road)\s+from|around\s+the\s+corner\s+from)\s+(?:my|our)\s+(?:house|home|place|apartment|backyard)\b/i;
+export const saidPlaceKindFields = (kind, venue, said = '') => ({ venueKind: kind || '', ...(kind === 'home' && !NEAR_HOME.test(said)
   && (!venue || isHomeVenueName(venue) || /^(?:my|our)\b|\b(?:house|home|place|apartment|backyard)\b/i.test(venue)) ? { venueConfirmed: true } : {}) });
 // THE KIND OF PLACE SHE SAID WITHOUT NAMING IT (12/30/2026): "at a park in Denver", "at a brewery", "at the Marriott
 // ballroom" were dropped. Kept in her words; the town is still read on its own.

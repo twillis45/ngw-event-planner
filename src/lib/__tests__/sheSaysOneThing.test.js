@@ -193,3 +193,10 @@ test.each(['Birthday for Ana and Family June 12 2027', 'Shower for Ana and Baby 
 test('F11: a public place she confirmed stays public when guests stay over', () => {
   expect(isTripEvent({ type: 'Birthday', isDestination: true, guestsStayOvernight: true, venuePublic: true, venueConfirmed: true })).toBe(false);
 });
+
+describe('R2 near her home is not at her home', () => {
+  test.each(['Birthday at the restaurant by my place June 12 2027', 'Birthday at a hall near my home June 12 2027', 'Birthday at Olive Garden near my house June 12 2027'])('%s is not confirmed as a home', (s) => {
+    const e = make(s).event || make(s);
+    expect(e.venueKind === 'home' && !!e.venueConfirmed).toBe(false);
+  });
+});

@@ -134,7 +134,7 @@ export function ridesDue(event, ros, now) {
   const l = dayOfList(event);
   const rides = l && l.items.find((i) => i.key === 'rides');
   if (!rides || rides.checked) return false;
-  const times = (ros || []).map((r) => parseMin(r && r.time)).filter((m) => m !== null);
+  const times = (ros || []).map(rowMin).filter((m) => m !== null);
   if (!times.length) return false;
   const nowMin = now.getHours() * 60 + now.getMinutes();
   return nowMin >= Math.max(...times) - 120 ? rides : false;
@@ -173,8 +173,8 @@ export function runningLate(event, minutes, now) {
   const moved = []; const kept = [];
   const next = full.map((r) => {
     if (!r || !r.id || !today.has(r.id) || done[r.id]) return r;
-    const m = parseMin(r.time);
-    if (m === null || m <= nowMin) return r;
+    const m = rowMin(r);
+    if (m === null || m <= nowMin || (r.dayShift && m % 1440 === 0)) return r; // midnight is the clock's, not the party's
     if (start !== null && m === start) { kept.push({ id: r.id, segment: r.segment, time: r.time }); return r; }
     const to = shift(r.time);
     moved.push({ id: r.id, segment: r.segment, from: r.time, to });

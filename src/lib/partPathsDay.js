@@ -18,7 +18,7 @@
 // A step shows done only from a saved fact (#367's rule): the day-of ticks
 // (safetyChecked, or the checklist step they come from) and the rosDone ledger.
 import { dayPhases, programmeDays, isMultiDay, phaseOfCue, rosAnchorMin, dayOfRow } from './dayPhases';
-import { parseMin, rowMin } from './dayAlerts';
+import { parseMin, rowOrder } from './dayAlerts';
 import { partPath } from './partPath';
 import { DATE_PART, datePathState } from './partPathsB';
 import { startTimeReading } from './startTimeFieldsToPersist';
@@ -43,7 +43,7 @@ export const cueDoneLabel = ({ solemn, last, walk = false }) =>
 const MINUTES_PER_DAY = 1440;
 const withMinute = (r) => {
   if (!r || r._min != null) return r;
-  const m = rowMin(r);
+  const m = rowOrder(r);
   return m == null ? r : { ...r, _min: (dayOfRow(r) - 1) * MINUTES_PER_DAY + m };
 };
 

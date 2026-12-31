@@ -334,7 +334,7 @@ import { isEntryField } from './keyboardSight.js';
 import { growToLines } from './growToLines.js';
 import { buildReturnSnapshot, readReturnSnapshot, writeReturnSnapshot, deriveReturnNarration, narrationDuplicatesTelling } from '@app/lib/returnNarration';
 import { makeRecord, appendDecision, latestRationaleForSubject } from '@app/lib/decisionMemory';
-import { computeDayAlerts, parseMin } from '@app/lib/dayAlerts';
+import { computeDayAlerts, rowMin } from '@app/lib/dayAlerts';
 import { raiseCounts } from '@app/lib/surfaceRegistry';
 import { riskSeverityLabel, riskSeverityTone, normalizeRiskSeverity } from '@app/lib/riskSeverity';
 import { coverRiskPatch } from '@app/lib/riskCover'; // "I’ve covered this": the value and its host_claim basis, one patch — see src/lib/riskCover.js
@@ -13859,7 +13859,7 @@ export default function HostShellV2() {
   const nowMin = dayNow.nowMin;
   // Cue-time math honoring BOTH stored forms — 24h "14:00" and 12h "2:00 PM"
   // (the original's toMins; parsing 12h as 24h creates the 3 AM-cookout bug).
-  const cueMins = (t) => parseMin(t); // lib/dayAlerts — one time parser (12h+24h)
+  const cueMins = (t, row) => rowMin(row || { time: t }); // lib/dayAlerts: the row's minute in the night
   const rosState = useMemo(() => { try { return classifyRos(ros); } catch { return ros.length ? 'timed' : 'empty'; } }, [ros]);
   // Any day of the event is live, a trip's day 3 as much as its day 1 (P1-5).
   const liveDay = stage === 'day' && (days === 0 || eventLive) && rosState === 'timed';
