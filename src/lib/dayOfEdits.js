@@ -51,9 +51,9 @@ export function shortStepName(text) {
   const full = String(text || '').trim();
   const safety = !!safetyWords(full);
   if (safety && safetyWords(s) !== safetyWords(full)) {
-    const sentences = full.split(/(?<=\.)\s+(?=[A-Z])/);
+    const sentences = full.split(/\.\s+(?=[A-Z])/);   // no lookbehind: it does not ship
     const last = sentences.reduce((at, x, i) => (safetyWords(x) ? i : at), 0);
-    s = sentences.slice(0, last + 1).join(' ').replace(/\.$/, '');
+    s = sentences.slice(0, last + 1).join('. ').replace(/\.$/, '');
   }
   return { name: s, short: s.length <= SHORT_NAME, ...(safety && { safety }) };
 }
