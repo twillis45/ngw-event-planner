@@ -37,6 +37,6 @@ describe('the depth look’s header and choices read', () => {
   // Told, not tapped (owner 12/28/2026). Flat until the styling diag of 12/31/2026 (owner: "Don't think it's consistent"): now the chosen
   // row of the option list, with the Budget list's recipe.
   it('where "Go with …" shows, the suggested choice is told instead: the chosen option row, never the lit key', () => {
-    expect(NEU).toContain('[data-neu][data-neu] .decopt.decopt.pick[data-told], [data-neu][data-neu] .decopt.decopt.pick[data-told]:active{ background:var(--neu-c-page); border:0; box-shadow:var(--neu-lift), var(--neu-lip-now); padding-inline:var(--sp-3); border-radius:var(--neu-r-key); cursor:default; }');
+    expect(NEU).toContain('[data-neu][data-neu] .decopt.decopt.pick[data-told], [data-neu][data-neu] .decopt.decopt.pick[data-told]:active{ background:var(--neu-c-page); border:0; box-shadow:var(--neu-lift), var(--neu-lip-now); border-radius:var(--neu-r-key); cursor:default; }');
   });
 });
