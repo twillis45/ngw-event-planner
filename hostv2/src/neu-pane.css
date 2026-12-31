@@ -64,3 +64,6 @@
 [data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="pane"] > .srail .srail-prog{ display:flex; align-items:center; gap:var(--neu-sp-gapTight); }
 /* the picture draws no key to the lights here; each key still says its state to a screen reader, and Your plan draws the legend */
 [data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-shell="pane"] > .srail .srail-legend{ display:none; }
+/* One pane, Next step: the content fills the pane, so the scroll spacer under it only made 24px of empty scroll that no
+   key reached (axe scrollable-region-focusable, 12/30/2026). */
+[data-neu][data-neu][data-shell="pane"] > .app:has(> .content > .board[data-shell-view="next"])::after{ display:none; }

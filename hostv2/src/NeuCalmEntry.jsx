@@ -29,6 +29,19 @@ export default function NeuCalmEntry({ name, dateLabel, days, ask, onOpen, onOpe
     raf = requestAnimationFrame(f);
     return () => cancelAnimationFrame(raf);
   }, [days, hold]);
+  const root = useRef(null);
+  // IT SAYS IT IS MODAL, SO NOTHING BEHIND IT TAKES THE KEYBOARD (a11y scan 12/30/2026: Tab reached "Mark as paid"
+  // under this screen). Everything beside it, up to the shell, is inert while it is up. Re-read on each render, since
+  // the shell's bars can arrive after it; only what was set here is taken back.
+  useEffect(() => {
+    const set = [];
+    for (let el = root.current; el && el.parentElement && el !== document.body; el = el.parentElement) {
+      for (const beside of el.parentElement.children) {
+        if (beside !== el && !beside.inert) { beside.inert = true; set.push(beside); }
+      }
+    }
+    return () => set.forEach((el) => { el.inert = false; });
+  });
   useEffect(() => {
     // Enter on a focused button is that button's own click (a row opens its item); only a bare Enter opens the plan.
     const onKey = (e) => { if (e.key === 'Escape' || (e.key === 'Enter' && !(e.target && e.target.closest && e.target.closest('button, a')))) onOpen(); };
@@ -41,7 +54,7 @@ export default function NeuCalmEntry({ name, dateLabel, days, ask, onOpen, onOpe
   const lateThen = !!((lead && lead.late) || (then && then.slice(0, 3).some((t) => t && t.late)));
   const ringWord = days === 0 ? 'today' : days === 1 ? 'day' : 'days';
   return (
-    <div className={'neu-calm' + (photo && photo.url && photo.on ? ' has-photo' : '') + (lateThen ? ' has-late-then' : '')} data-neu-calm role="dialog" aria-modal="true" aria-label={`${name}. ${ask ? 'One thing first: ' + ask : ''}`}>
+    <div ref={root} className={'neu-calm' + (photo && photo.url && photo.on ? ' has-photo' : '') + (lateThen ? ' has-late-then' : '')} data-neu-calm role="dialog" aria-modal="true" aria-label={`${name}. ${ask ? 'One thing first: ' + ask : ''}`}>
       {/* FB1: her photo fades into the top; the switch is only there when there is a photo. */}
       {photo && photo.url && photo.on && (<>
         <div className="neu-calm-photo" data-neu-calm-photo style={{ backgroundImage: `url(${photo.url})` }} aria-hidden="true" />
