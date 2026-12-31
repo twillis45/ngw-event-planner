@@ -123,8 +123,7 @@ export function heardVendorIntents(text) {
       const named = clause.match(/\b([A-Z][a-zA-Z]*(?:\s+[A-Z][a-zA-Z]*)?['’]s\s+(?:BBQ|Catering|Kitchen|Photography|Bakery))\b/);
       const booked = bookedIn.some((b) => b.includes(clause));
       const kin = helperNamed(clause);
-      rows.push(kin ? { category, name: kin, status: 'Considering', isInformal: true }
-        : { category, name: named ? named[1] : '', status: booked ? 'Booked' : 'Considering' });
+      rows.push({ category, name: kin || (named ? named[1] : ''), status: booked && !kin ? 'Booked' : 'Considering', ...(kin ? { isInformal: true } : {}) });
     }
   }
   return rows;
