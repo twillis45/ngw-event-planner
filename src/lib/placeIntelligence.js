@@ -14,6 +14,7 @@
 // card. It does not compute readiness scores — whole-event readiness stays
 // with wholeEventReadinessScore (PROGRESS doctrine). Counts, not percentages.
 
+import { vendorKind } from './vendorKinds';
 import { rainPlanStatus, RAIN_PLAN_TARGET, isLikelyOutdoor } from './weather';
 import { guestSafeText } from './guestFacing';
 import { venueFor, formatVenueAddress, OUTDOOR_PLACE_KINDS } from './venueFor';
@@ -114,6 +115,8 @@ export function derivePlaceIntelligence(event = {}) {
   const outdoors = placeIsOutdoors(event);
   const indoorOnly = event.indoorOutdoor === 'indoor';
   const hasVendors = (event.vendors || []).some((v) => v && has(v.name));
+  // Only someone who comes to set up is told where: the hall itself, a stay or a policy never loads in (vendorKinds).
+  const hasLoadIn = (event.vendors || []).some((v) => v && has(v.name) && vendorKind(v).time && vendorKind(v).time.arrives);
   const rain = rainPlanStatus(event);
 
   const sections = [];
@@ -208,7 +211,7 @@ export function derivePlaceIntelligence(event = {}) {
   }
 
   // 5 · Vendor setup / load-in — only exists when vendors exist.
-  if (!hasVendors) {
+  if (!hasLoadIn) {
     add('loadIn', 'Vendor setup', PLACE_STATES.NA, 'No vendors yet — load-in instructions aren’t needed.');
   } else if (has(event.loadInNotes)) {
     add('loadIn', 'Vendor setup', PLACE_STATES.HANDLED, 'Load-in notes saved — vendors can see where and when to set up.');
