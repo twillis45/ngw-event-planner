@@ -554,7 +554,7 @@ export default function DayPage(props) {
       if (!r.time || r.done || (r.id && (event.rosDone || {})[r.id])) return r;
       const night = 1440 * (Number(r.dayShift) || 0); // a row past midnight stays on its own date
       const m = cueMins(r.time, r);
-      if (m == null || Number.isNaN(m) || holdsForClock(r)) return r;
+      if (m == null || Number.isNaN(m)) return r;
       const t = Math.min(m + mins, night + 23 * 60 + 55) - night;
       return { ...r, time: pad(Math.floor(t / 60)) + ':' + pad(t % 60), ...('rel' in r ? { rel: null } : {}) };
     });
