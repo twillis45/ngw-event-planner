@@ -178,6 +178,7 @@ import { DAY_COMPLETE_COPY } from '@app/lib/dayOfCopy';
 import { identityStatement } from '@app/lib/eventIdentity';
 import { getToday, daysUntil, daysUntilEnd, eventDateStatus, rsvpDeadlineFor, taskTimeStatus, isDuringEvent, dayIndexOf, spanNights, spanEnd, targetMonthLabel, saturdaysOfMonth, localISO, usShortDate, isoDatesInWords } from '@app/lib/dates';
 import { dayOfHero, dayRunAfter } from '@app/lib/dayOfHero';
+import { dayLate } from '@app/lib/dayLate';
 import { dayState } from '@app/lib/dayState';
 import { todaysRos, editWithinRun, dayOfList, dayOfTickEdit, addMomentEdit, vendorArrivalEdit } from '@app/lib/dayOfEdits';
 import { afterOwed } from '@app/lib/afterOwed';
@@ -3054,11 +3055,14 @@ export default function HostShellV2() {
   // THE PLAN IS RE-READ AS TIME PASSES (owner 12/30/2026: at 1:21 PM it still said "Next up at 1:15 PM"): the day's
   // alerts read the wall clock inside eventPlan and raiseCounts, so both take the clock's minute. It moves only while live.
   const clockMinute = Math.floor(dayClock / 60000);
+  // ON THE DAY A SIDE SHELL'S RIGHT COLUMN HOLDS THE LATE LIST (not a phone turned sideways, where the column steps aside). Then the
+  // middle raises no late card, so there is one list and one count (owner 12/30/2026).
+  const listHoldsLate = neuMode && shellSide && !shortSide && eventLive;
   // ── THE REAL ENGINE ──
   const plan = useMemo(() => {
-    try { return eventPlan(event, ctx); }
+    try { return eventPlan(event, ctx, { dayListHeld: listHoldsLate }); }
     catch (err) { return { _error: String(err), nextActions: [], worries: [], setAside: [], progress: { done: 0, total: 0 }, handled: [], vendorReadinessRollup: null }; }
-  }, [event, ctx, todayKey, clockMinute]);
+  }, [event, ctx, todayKey, clockMinute, listHoldsLate]);
 
   // Blockers (the Reveal's own stage builder, ongoing view), decision board,
   // capacity, helpers, risks, and the wins — all production functions.
@@ -6330,7 +6334,7 @@ export default function HostShellV2() {
   const lateRows = useMemo(() => {
     try {
       return lateItems(calendarItems(event).items, localISO(getToday()))
-        .map((i) => ({ id: String(i.id), task: i.label, stepId: String(i.id).startsWith('task-') ? String(i.id).slice(5) : null, route: i.route || null, date: i.date }));
+        .map((i) => ({ id: String(i.id), task: i.label, stepId: String(i.id).startsWith('task-') ? String(i.id).slice(5) : null }));
     } catch (_e) { return []; }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [event, todayKey]);
@@ -13746,20 +13750,18 @@ export default function HostShellV2() {
       return { n: parts.reduce((a, [, n]) => a + n, 0), words: parts.map(([w]) => w).join(', '), pieces: parts.map(([word, count, to]) => ({ word, to, count })) };
     } catch { return null; }
   };
-  // ON THE DAY THE RIGHT COLUMN HOLDS THE DAY (owner 12/30/2026, "Add to right column"): what is late, each by name, and the run after
-  // the now card's cue. A side shell with its column (not a phone turned sideways, where the column steps aside and the run stays in
-  // the middle). Late is the Calendar's rows, else the plan's late asks: the same order the "N late" count reads.
-  const railHoldsDay = neuMode && shellSide && !shortSide && !!dayHero;
+  // ON THE DAY THE RIGHT COLUMN HOLDS THE DAY (owner 12/30/2026, "Add to right column"): the run after the now card's cue, and what is
+  // late that she can still do today, each by its short name (lib/dayLate).
+  const railHoldsDay = listHoldsLate && !!dayHero;
   const dayNextRows = () => dayRunAfter(event, new Date(dayClock)).map((r, i) => ({ key: String(r.id || i), title: r.segment, meta: r.time ? fmt12h(r.time) : '', open: () => setStage('day') }));
-  const dayLateRows = () => {
-    const rows = lateRows.length
-      ? lateRows.map((l) => ({ key: l.id, title: l.task, open: () => {
-        if (l.stepId) { routeSheet({ tab: 'Planning', taskId: l.stepId }); return; }
-        if (!(l.route && routeSheet(l.route))) setSheet({ kind: 'calendar', date: l.date });
-      } }))
-      : queueLateAsks(queue, event).map((a, i) => ({ key: String(a.id || i), title: thenTitle(a), open: () => { if (!(a.route && routeSheet(a.route))) setSheet({ kind: 'tasks' }); } }));
-    return rows.filter((r) => r.title !== (dayHero.cue || {}).segment);
-  };
+  const dayLateRows = () => dayLate(event, calendarItems(event).items, localISO(getToday())).rows
+    .filter((l) => l.label !== (dayHero.cue || {}).segment)
+    .map((l) => ({ key: l.id, title: l.name, long: !l.short, open: () => {
+      if (l.kind === 'task' && l.stepId) { routeSheet({ tab: 'Planning', taskId: l.stepId }); return; }
+      if (!(l.route && routeSheet(l.route))) setSheet({ kind: 'calendar', date: l.date });
+    } }));
+  // Beside the column's Late list the middle carries no late card of its own.
+  const besideLateList = (a) => !railHoldsDay || a.level === 'critical' || !actionIsLate(a, event);
   // The engine's order after the question's own step. By declared kinds only (cohesion F): the venue by asksForTheVenue, and a step with no
   // route of its own keeps its row, opening its own line on the checklist (actionRoute — never dropped). ONE PLACE TO ANSWER THE VENUE (owner,
   // 11/16/2026): while no venue is set the board already carries the venue box, so a "Name the venue" row would ask twice.
@@ -15763,9 +15765,9 @@ export default function HostShellV2() {
                         // Today's list leads: "Still to do today · N left", N being
                         // exactly the cards shown. With nothing for today, every card
                         // is folded, and the label says how optional they are.
-                        const todayList = queue.filter(show).filter(onTheDayList).length;
+                        const todayList = queue.filter(show).filter(besideLateList).filter(onTheDayList).length;
                         if (todayList) return <div className="sect" id="actionsAnchor"><h2>Still to do today</h2><div className="rule" /><span className="when">{todayList} left</span></div>;
-                        const late = queue.some((a) => actionIsLate(a, event));
+                        const late = queue.filter(besideLateList).some((a) => actionIsLate(a, event));
                         return <div className="sect" id="actionsAnchor"><h2>Still open from planning</h2><div className="rule" /><span className="when">{late ? 'if there’s time' : 'not today’s job'}</span></div>;
                       })()
                     : <div className="sect" id="actionsAnchor"><h2>What needs you</h2><div className="rule" /><span className="when">in order</span></div>}
@@ -15885,7 +15887,7 @@ export default function HostShellV2() {
 
 
               {(() => {
-                const shown = queue.filter(show);
+                const shown = queue.filter(show).filter(besideLateList);
                 // BOARD RULING (wave 6): cap the visible queue at 6 cards; the
                 // rest sit behind a quiet "+N more" expander at the end. Ranks
                 // number straight through — a bundle is ONE rank.

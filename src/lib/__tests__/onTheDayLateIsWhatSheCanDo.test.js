@@ -1,0 +1,35 @@
+// Owner 12/30/2026, "trim late list": on the event day the Late list holds only what can still be done today, under short names.
+import { dayLate, DAY_LATE_REACH } from '../dayLate';
+import { calendarItems } from '../planCalendar';
+import { playbookChecklist } from '../playbooks';
+import { shortStepName } from '../dayOfEdits';
+
+const TODAY = '2026-12-30';
+const NOW = new Date(TODAY + 'T13:21:00');
+beforeEach(() => jest.useFakeTimers().setSystemTime(NOW));
+afterEach(() => jest.useRealTimers());
+
+const base = { id: 'd', type: 'Birthday', name: 'Day', date: TODAY, startTime: '13:00', createdAt: '2026-11-01T12:00:00Z', guestMode: 'count', guestCount: 8, guests: [],
+  vendors: [{ id: 'v1', name: 'Test Florist', category: 'Florist', status: 'Booked' }] };
+const event = () => ({ ...base, timeline: [...playbookChecklist(base, new Date('2026-11-01T12:00:00Z')), { id: 'mine', task: 'Press the tablecloths', leadDays: -30, done: false }] });
+const run = () => { const e = event(); return dayLate(e, calendarItems(e).items, TODAY); };
+
+test('it keeps what can be done today and says what it hides', () => {
+  const { rows, hidden } = run();
+  const kept = rows.map((r) => r.name);
+  expect(kept).toEqual(expect.arrayContaining(['Press the tablecloths', 'Decor, balloons, drinks, paper goods, favors run', 'Food + pick up the cake']));
+  for (const gone of [/^Send invites/, /^Chase non-responders/, /pick a theme/i, /renting a room/]) {
+    expect(kept.filter((n) => gone.test(n))).toEqual([]);
+    expect(hidden.filter((h) => gone.test(h.label))).toHaveLength(1);
+  }
+  expect(DAY_LATE_REACH).toBe(7);
+});
+
+test('a short name only cuts what is there', () => {
+  expect(shortStepName('Serve food throughout, especially foods high in protein and healthy fat. Keep drinks out')).toEqual({ name: 'Serve food throughout', short: true });
+  expect(shortStepName('Keep an A-list and a B-list, and do not count on a share of guests declining').name).toBe('Keep an A-list and a B-list');
+  // A list and an opening "If" are not cut into something that says less than the step.
+  for (const whole of ['Check the place for level or ramp access, adequate parking, and enough restrooms', 'If you are renting a room, and it seats fewer, ask for its seated capacity first']) {
+    expect(shortStepName(whole)).toEqual({ name: whole, short: false });
+  }
+});
