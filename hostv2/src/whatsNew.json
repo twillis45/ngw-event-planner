@@ -1,7 +1,7 @@
 [
   {
     "date": "2026-12-31",
-    "through": "next",
+    "through": "v2026.12.31.2",
     "headline": "Drinks are counted once",
     "bullets": [
       "Your money total no longer counts your own drinks cost and the drinks estimate twice."
