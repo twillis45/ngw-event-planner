@@ -102,11 +102,14 @@ const clearUnderLine = (stage, host, nameEl) => {
   if (!over.length) return;
   // words set in a corner of the plate by their own position (Your money's view switch) do not move with the padding, and are not under the line
   const placed = (el) => { for (let a = el; a && a !== host; a = a.parentElement) if (getComputedStyle(a).position === 'absolute') return true; return false; };
+  // a switch that shares the line, past the name and its keys (Your money's two views), is on the line and not under it
+  const end = Math.max(nr.right, ...over.filter((p) => p.line).map((p) => p.right));
+  const shares = (el) => { const b = box(el.closest('[role="tablist"]') || el); return b.left >= end && b.top < nr.bottom; };
   const range = document.createRange(); const walker = document.createTreeWalker(host, NodeFilter.SHOW_TEXT);
   let under = 0;
   for (let n = walker.nextNode(); n; n = walker.nextNode()) {
     const el = n.parentElement;
-    if (!n.nodeValue.trim() || el === nameEl || el.closest('.ltrow') || !shown(el)) continue;
+    if (!n.nodeValue.trim() || el === nameEl || el.closest('.ltrow') || !shown(el) || shares(el)) continue;
     let scrolled = 0; for (let a = el; a; a = a.parentElement) scrolled += a.scrollTop;
     range.selectNodeContents(n);
     const set = placed(el);

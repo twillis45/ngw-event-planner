@@ -57,8 +57,10 @@
 /* the names live in the legend; the well is the picture */
 [data-neu] .neu-vp-wellrow .neu-wq-band > span, [data-neu] .neu-vp-wellrow .neu-wq-band > b{ display:none; }
 
-/* the legend holds the room its picked row's ring reaches into (--neu-sp-gapTight a side), so nothing of it is clipped */
-[data-neu] .neu-vp-leg{ display:flex; flex-direction:column; justify-content:space-between; gap:var(--neu-sp-gap); min-width:0; margin:0 calc(-1 * var(--neu-sp-gapTight)); padding:0 var(--neu-sp-gapTight); }
+[data-neu] .neu-vp-leg{ display:flex; flex-direction:column; justify-content:space-between; gap:var(--neu-sp-gap); min-width:0; }
+/* a picked band's ring stands --neu-sp-gapTight off what it says, so the whole legend column stands that far in and keeps one left edge; the legend
+   scrolls and stands a gap from the well, so its rows never reach outside it (12/31/2026) */
+[data-neu] .neu-vp-leg-top, [data-neu] .neu-vp-spent{ padding-inline:var(--neu-sp-gapTight); }
 [data-neu] .neu-vp-leg-top{ display:flex; flex-direction:column; gap:var(--neu-sp-gapRow); }
 [data-neu] .neu-vp-leg-l{ font-size:var(--neu-ty-label); line-height:1.4; color:var(--neu-c-muted); }
 [data-neu] .neu-vp-leg-v{ font-size:var(--neu-ty-readout); font-weight:700; font-variant-numeric:tabular-nums; color:var(--neu-c-ink); }
@@ -68,7 +70,7 @@
    nothing. The swatch hangs in the row's own indent, so a wrapped figure starts where the name does. */
 [data-neu] .neu-vp-band{
   --neu-leg-under:max(0%, (var(--neu-sz-legendStack) - 100%) * 999);
-  --neu-leg-gap:var(--neu-sp-gap); position:relative; display:flex; flex-wrap:wrap; align-items:center; align-content:center; column-gap:var(--neu-leg-gap); box-sizing:border-box; width:calc(100% + 2 * var(--neu-sp-gapTight)); margin:0 calc(-1 * var(--neu-sp-gapTight)); min-height:var(--neu-sz-tap); padding:0 var(--neu-sp-gapTight) 0 calc(var(--neu-sp-gapTight) + var(--neu-sz-swatch) + var(--neu-leg-gap)); border:0; background:none;
+  --neu-leg-gap:var(--neu-sp-gap); position:relative; display:flex; flex-wrap:wrap; align-items:center; align-content:center; column-gap:var(--neu-leg-gap); box-sizing:border-box; width:100%; min-height:var(--neu-sz-tap); padding:0 var(--neu-sp-gapTight) 0 calc(var(--neu-sp-gapTight) + var(--neu-sz-swatch) + var(--neu-leg-gap)); border:0; background:none;
   font:inherit; font-size:var(--neu-ty-body); color:var(--neu-c-ink); text-align:left; cursor:pointer;
 }
 /* stacked, half a row gap stands above the name and under the figure, so a figure reads with its own name */

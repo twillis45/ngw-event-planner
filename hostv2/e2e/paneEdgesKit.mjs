@@ -46,9 +46,11 @@ export const readUnderName = () => {
     let line = n.bottom;
     for (const k of document.querySelectorAll('.view > .ltrow :is(.ic, button)')) { const r = k.getBoundingClientRect(); if (vis(k) && r.width >= 4 && r.top < n.bottom && r.bottom > n.top) line = Math.max(line, r.bottom); }
     let top = Infinity, what = '';
+    const right = Math.max(n.right, ...[...document.querySelectorAll('.view > .ltrow :is(.ic, button)')].map((k) => k.getBoundingClientRect()).filter((r) => r.width >= 4 && r.top < n.bottom && r.bottom > n.top).map((r) => r.right));
     const range = document.createRange(); const walk = document.createTreeWalker(host, NodeFilter.SHOW_TEXT);
     for (let t = walk.nextNode(); t; t = walk.nextNode()) {
       const e = t.parentElement; if (!t.nodeValue.trim() || e === nm || e.closest('.ltrow') || !vis(e)) continue;
+      const on = (e.closest('[role="tablist"]') || e).getBoundingClientRect(); if (on.left >= right && on.top < n.bottom) continue;   // shares the line, not under it
       range.selectNodeContents(t);
       for (const r of range.getClientRects()) if (r.width >= 2 && r.height >= 2 && r.bottom > n.top && r.top < top) { top = r.top; what = t.nodeValue.trim().slice(0, 30); }
     }
