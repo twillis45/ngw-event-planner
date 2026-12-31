@@ -22,7 +22,6 @@ const STAY = { id: 'E2E_b2', type: 'Birthday', name: 'Mom’s 80th', date: '2027
   guestMode: 'count', guestEstimate: 10, venue: 'Blue Sands Resort', venueKind: 'venue', venueConfirmed: true, venueCity: 'Santa Fe', venueState: 'NM',
   isDestination: true, budget: [], timeline: [], guests: [], vendors: [] };
 
-test.beforeEach(({}, info) => { test.skip(info.project.name !== 'desktop', 'sets its own viewports'); });
 for (const [w, h] of SIZES) {
   test(`a baptism is asked, not planned as a baby shower (${w})`, async ({ page }) => {
     await page.setViewportSize({ width: w, height: h });
