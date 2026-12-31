@@ -182,7 +182,7 @@ function BriefPage({ brief: b, briefCode }) {
               <p className="inv2-fine vb2-when" data-brief="when">{[days, starts].filter(Boolean).join(' · ')}</p>
             )}
             {where && <p className="inv2-fine vb2-tight" data-brief="where">{where}</p>}
-            {where && b.venueKind !== 'home' && <div className="vb2-links"><ContactLink kind="map" value={where} /></div>}
+            {where && <div className="vb2-links"><ContactLink kind="map" value={where} /></div>}
             <hr className="inv2-rule" />
 
             {b.contactName && <p className="inv2-fine">Hi {b.contactName},</p>}

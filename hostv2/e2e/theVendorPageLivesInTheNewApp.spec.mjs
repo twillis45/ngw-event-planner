@@ -134,13 +134,13 @@ test.describe('board 2026-11-12: what the brief says', () => {
     await expect(page.locator('[data-brief="diet"]')).toHaveText('3 vegetarian · 1 nut allergy');
   });
 
-  test('…and not for a DJ', async ({ page }) => {
+  // Every vendor gets the host's guest count (owner 11/15/2026); the dietary tally stays with food.
+  test('a DJ gets the count and not the dietary tally', async ({ page }) => {
     await mockBrief(page, { ...CATERER, vendorName: 'Spin Cycle', category: 'DJ' });
     await openBrief(page);
     await expect(page.getByText('Spin Cycle', { exact: true })).toBeVisible();
-    await expect(page.locator('[data-brief="guest-count"]')).toHaveCount(0);
+    await expect(page.locator('[data-brief="guest-count"]')).toHaveText('40 guests');
     await expect(page.locator('[data-brief="diet"]')).toHaveCount(0);
-    expect(await bodyText(page)).not.toContain('40 guests');
   });
 
   test('rentals get the count but not the dietary tally', async ({ page }) => {

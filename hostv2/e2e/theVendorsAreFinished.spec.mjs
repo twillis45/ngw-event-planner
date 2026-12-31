@@ -23,7 +23,7 @@ test('she picks "Cancel them" and the words and the note follow', async ({ page 
   await card.evaluate((c) => c.click());
   const shot = async (name) => { if (!process.env.B8_SHOTS) return; for (const [w, h] of SIZES) { await page.setViewportSize({ width: w, height: h }); await settled(page); await page.screenshot({ path: `${process.env.B8_SHOTS}/${name}-${w}x${h}.png` }); } await page.setViewportSize({ width: 390, height: 844 }); await settled(page); };
   await shot('card');
-  await card.getByRole('button', { name: 'Write to them', exact: true }).click();
+  await card.getByRole('button', { name: 'Draft a note instead', exact: true }).click();
   const sheet = page.locator('.sheet').last();
   await sheet.locator('[data-vendor-moment]').selectOption('cancel');
   await expect(sheet.getByLabel('Edit the draft')).toHaveValue(/I need to cancel our booking/);

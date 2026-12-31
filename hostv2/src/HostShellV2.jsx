@@ -29647,7 +29647,7 @@ export default function HostShellV2() {
                               {(vConfirm.on_site_name || vConfirm.on_site_phone) && (
                                 <p className="grounding" style={{ margin: '0 0 2px' }}>On-site: {[vConfirm.on_site_name, formatPhoneUS(vConfirm.on_site_phone)].filter(Boolean).join(' · ')}</p>
                               )}
-                              {readReply(vConfirm).note && <p className="grounding" style={{ margin: '0 0 2px' }}>“{readReply(vConfirm).note}”</p>}
+                              {readReply(vConfirm).note && <p className="grounding" style={{ margin: '0 0 var(--sp-1)' }}>“{readReply(vConfirm).note}”</p>}
                               {(() => {
                                 const r = readReply(vConfirm);
                                 const word = vendorSearchWord(v);
@@ -30230,7 +30230,7 @@ export default function HostShellV2() {
                             </button>
                             <p className="grounding" style={{ margin: 'var(--sp-2) 0 0', textAlign: 'center' }}>
                               You read it first, then send it from your phone.{' '}
-                              <button className="mini" data-vwrite onClick={() => writeToVendor(v)}>{momentsFor(event, v, profile).length ? 'Write to them' : 'Draft a note instead'}</button>
+                              <button className="mini" data-vwrite onClick={() => writeToVendor(v)}>Draft a note instead</button>
                             </p>
                           </div>}
                           {briefSignIn === v.id && (
