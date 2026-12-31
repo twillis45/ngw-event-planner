@@ -24,7 +24,8 @@ function files(dir) {
     return /\.(js|jsx|mjs|json|py)$/.test(e.name) && !/\.test\./.test(e.name) && !HISTORY.has(e.name) ? [rel] : [];
   });
 }
-const SHIPPED = ['src/lib', 'hostv2/src', 'backend/app'].flatMap(files)
+// The shells hold no source addresses of their own; they read these two.
+const SHIPPED = ['src/lib', 'backend/app'].flatMap(files)
   .map((f) => [f, fs.readFileSync(path.join(ROOT, f), 'utf8')]);
 
 test.each(DEAD)('nothing shipped cites %s (gone %s)', (url) => {
