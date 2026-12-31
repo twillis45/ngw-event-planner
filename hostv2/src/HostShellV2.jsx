@@ -9619,7 +9619,7 @@ export default function HostShellV2() {
         v ? `${v} is bringing ${dish}.`
           : stillBrought ? `Cleared — nobody is named for ${dish} yet.` : `${dish} is back on your list.`);
     };
-    const dietText = dietTagText(r.dietFlags);
+    const dietText = at === 'line' ? '' : dietTagText(r.dietFlags);   // the item sheet already says it, in its one quiet line
     if (editing) {
       // OPENED IN PLACE (owner, render f-4, 11/24/2026): the dish's own bar,
       // "Who is bringing it?", a lit Save for a typed name, and "Not serving
