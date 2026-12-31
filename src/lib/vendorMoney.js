@@ -115,6 +115,9 @@ export function vendorCommittedCost(event) {
 
 const categoryLabel = (s) => String(s || '').trim().toLowerCase().replace(/\s+/g, ' ');
 
+/** The host's word for an estimated part (budgetOverPanel moneyPartLabel reads these). */
+export const ESTIMATE_PART_NAMES = { Catering: 'Food', 'Bar / Beverage': 'Drinks' };
+
 /** Explicit budget links win. An alias is a match only when it identifies one row category. */
 export function vendorBudgetCategory(vendor, rows = []) {
   const label = vendor.budgetCategory || vendor.category || vendor.name || vendor.id;
@@ -142,7 +145,12 @@ export function moneyCategories(event, estimates = []) {
     const exact = groups.get(categoryLabel(e.label));
     const matches = [...groups.values()].filter(g => normalizeCategory(e.label) !== 'other'
       && normalizeCategory(g.label) === normalizeCategory(e.label));
-    (exact || (matches.length > 0 ? matches[0] : group(e.label))).estimates.push(e);
+    // The app saves "Drinks" as a line's name (Log a payment), so the bar estimate takes a line or
+    // vendor named exactly that, unless a bar line or a bar vendor with money already holds it. Only
+    // the estimate looks: the matcher above also files vendors and longer names, and must not.
+    const named = e.label === 'Bar / Beverage' ? groups.get(categoryLabel(ESTIMATE_PART_NAMES[e.label])) : null;
+    const held = matches.some(g => g.rows.length || g.vendors.some(v => vendorPaid(v) > 0 || (vendorIsCommitted(v) && num(v.cost) > 0)));
+    ((named && !held && named) || exact || (matches.length > 0 ? matches[0] : group(e.label))).estimates.push(e);
   });
   return [...groups.values()].map(g => {
     const allocated = g.rows.reduce((s, r) => s + num(r.budgeted), 0);
@@ -160,7 +168,8 @@ export function moneyCategories(event, estimates = []) {
     // The group's key is a normalized category ("catering") when a vendor opened
     // it; an estimate's display label ("Catering") is the one a host reads.
     // With no estimate, the first vendor's own category ("DJ", never "dj_entertainment").
-    const keyed = !g.rows.length && g.label === normalizeCategory(g.label);
+    const keyed = !g.rows.length && (g.label === normalizeCategory(g.label)
+      || (g.estimates.length > 0 && categoryLabel(g.label) === categoryLabel(ESTIMATE_PART_NAMES[g.estimates[0].label])));
     const label = keyed && g.estimates.length ? g.estimates[0].label
       : keyed && g.vendors.length ? (g.vendors[0].category || g.vendors[0].name || g.label) : g.label;
     // An allocation owns the forecast, not the shopping receipt. Unpriced
