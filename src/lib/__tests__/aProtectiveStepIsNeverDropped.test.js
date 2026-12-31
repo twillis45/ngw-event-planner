@@ -18,7 +18,8 @@ const PROTECTS = {
   'Client Dinner': { t_dietary: 'food', t_confirm: 'food' },
   'Crab Feast': { t_reserve: 'food', t_pickup: 'food', t_rentpot: 'fire' },
   'Crawfish Boil': { t_rig: 'fire', t_pickup: 'food' },
-  'Day Party': { t_rsvp: 'ride', t_reset: 'cutoff' },
+  'Day Party': { t_rsvp: 'ride', t_last_call: 'cutoff' },
+  Wedding: { t_runofshow: 'weather' },
   Elopement: { t_confirm: 'food' },
   'Fish Fry': { t_fryer: 'fire' },
   Friendsgiving: { t_allergy_route: 'food', t_thaw: 'food', t_buffet: 'food', t_diet_route: 'diet', t_safe_first: 'diet' },
@@ -112,6 +113,7 @@ test('no playbook step about the forecast, a rain plan or a diet goes unmarked',
   const ABOUT = /forecast;|the forecast|rain (plan|backup)|dietar|\bdiets?\b|allerg/i;
   // Left off on purpose: invitations (nothing to do on the day) and these.
   const LEFT_OUT = {
+    'Couples Trip:t_older_doctor': 'a doctor visit weeks before travel',
     'Birthday:t_lists': 'keeping the guest list',
     'Friendsgiving:t_assign': 'handing out every dish; t_diet_route is the diet step',
     'Fundraiser / Gala:t_access_ask': 'a question added to the invite and form',
