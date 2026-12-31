@@ -226,8 +226,10 @@ describe('1 — the source universe is what we think it is', () => {
     // (549 since 12/31/2026, the safety-wording pass: `cdc-co`, `kingkooker-boil-burner`,
     // `cpsc-turkey-fryer-2003`, `nfpa-smoke-alarms`, `lsu-ag-crawfish`, `srac-crawfish`,
     // `niaaa-holiday-spirits`, `wa-lcb-party-tips`, `pa-responsible-hosting`.)
-    expect(cat.reduce((n, g) => n + g.sources.length, 0)).toBe(549);
-    expect(unionIds().size).toBe(549);        // therefore every id is globally unique
+    // (557, the second half of that pass: `fare-reaction`, `fare-shellfish`, `fda-seafood-serving`,
+    // `md-seafood-guide`, `foodsafety-pregnant`, `cdc-pregnant-foods`, `nfpa-thanksgiving`, `cdc-drowning`.)
+    expect(cat.reduce((n, g) => n + g.sources.length, 0)).toBe(557);
+    expect(unionIds().size).toBe(557);        // therefore every id is globally unique
   });
 
   test('no id appears in two axes', () => {

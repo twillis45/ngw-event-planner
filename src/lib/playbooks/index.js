@@ -19,7 +19,7 @@ import { isHostName, hostIsHonoree } from '../hostNameFor';
 import { cookDecisionFor, cookTasksFor, cookRisksFor, cookLeverOf } from './cookLever';
 import { aOccasion } from '../occasionWords';
 import { namedRows, CATERING_LINE_ID } from '../whoBrings';
-import { sharedSafetyRisksFor, inWarmMonths, TIME_OUT_LIMIT } from './sharedSafety';
+import { sharedSafetyRisksFor, inWarmMonths, TIME_OUT_LIMIT, withReactionLine } from './sharedSafety';
 import { emergencyWords } from '../knowledge/emergencyNumber';
 import { sharedCommonRisksFor, VENUE_RUNS_THE_ROOM } from './sharedCommon';
 import { tripKind } from '../tripCopy';
@@ -3920,6 +3920,7 @@ export function playbookRisks(event, domain) {
   const dre = domain ? RISK_DOMAIN_RE[domain] : null;
   const items = [...authoredRisks, ...sharedRisks, ...commonRisks]
     .filter((r) => r && r.trigger && r.mitigation)
+    .map((r) => { const said = withReactionLine(r); return { ...said, mitigation: said.mitigation.replace(/\b911\b/g, emergencyWords(event)) }; })
     // whenChoice gate (2026-09-13, found auditing Watch Party's new formats):
     // r_derby_time/r_rivalry were showing for EVERY major_event answer,
     // including UFC/Boxing and Wimbledon — risks had no gate at all, unlike
@@ -5875,7 +5876,7 @@ const DIET_KEYWORDS = {
 // Declared so the gate can tell "unmappable by nature" from "nobody noticed".
 export const DIET_TAGS_WITHOUT_KEYWORDS = Object.freeze([
   'Diabetic-friendly',                                  // a preparation property, not an ingredient name
-  'Pregnancy-safe (no raw/soft cheese/high-mercury)',   // a compound rule; the parenthetical is the guidance
+  'Pregnancy-safe (no raw/soft cheese/high-mercury/cold deli meat or smoked fish)',   // a compound rule; the parenthetical is the guidance
 ]);
 
 /** Every diet string the matcher understands. */

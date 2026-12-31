@@ -135,6 +135,13 @@ export const INCIDENT_SOURCES = {
     sourceClass: 'government',
     claim: 'Stop serving alcohol at least an hour before the party ends.',
   },
+  'cdc-drowning': {
+    org: 'CDC — Preventing Drowning',
+    url: 'https://www.cdc.gov/drowning/prevention/index.html',
+    fetched: '2026-12-31',
+    sourceClass: 'government',
+    claim: 'Avoid alcohol before or during swimming or boating; wearing life jackets reduces the risk of drowning while boating.',
+  },
   'madd-safe-party': {
     org: 'MADD — Safe Party Guide',
     url: 'https://madd.org/drunk-driving/safe-party-guide/',

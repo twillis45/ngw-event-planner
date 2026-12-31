@@ -34,6 +34,10 @@ export const putAwayStep = (when, extra) => ({
   id: 't_food_away', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', sources: ['fsis-danger-zone'], label: 'Put the food away within 2 hours (1 hour above 90°F)', when, whenChoice: PUT_AWAY_AT, ...extra,
 });
 
+// Said on every food-allergy risk, the shared one and a playbook's own (FARE, fare-reaction).
+export const ALLERGY_REACTION_LINE = 'If a reaction looks severe, use their epinephrine at the first sign and call 911.';
+export const withReactionLine = (r) => (/allerg/i.test(r.trigger || '') ? { ...r, mitigation: `${r.mitigation} ${ALLERGY_REACTION_LINE}`, sources: [...(r.sources || []), 'fare-reaction'] } : r);
+
 export const SHARED_SAFETY_RISKS = Object.freeze([
   {
     id: 'r_shared_impaired_driving', hazard: 'impaired-driving', target: 'rides', severity: 'critical',

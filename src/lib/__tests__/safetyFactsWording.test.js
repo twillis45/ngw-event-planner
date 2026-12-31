@@ -1,7 +1,7 @@
 // What a playbook tells a host about safety says what the pages it cites say
 // (second check of 12/31/2026, findings C1-C9). Each test reads EVERY playbook,
 // so a twin line added later is caught too.
-import { ALL_PLAYBOOKS, playbookDayOfChecklist } from '../playbooks';
+import { ALL_PLAYBOOKS, playbookDayOfChecklist, playbookRisks } from '../playbooks';
 import { resolveGroundingSource } from '../knowledge/groundingSources';
 
 // Research records and the reasons behind a call are not instructions to the host.
@@ -106,4 +106,48 @@ test('the rows rewritten for C1-C9 cite pages that are registered', () => {
     const s = resolveGroundingSource(id);
     expect(`${id} ${s && s.url}`).toMatch(/ https:/);
   }
+});
+
+// ── U1-U13: the lines no page backed, or that said nothing ──────────────────
+const ev = (type, foodChoices) => ({ id: 'e', type, date: '2027-06-12', venue: 'Our backyard', venueKind: 'home', venueState: 'TX', guestCount: 20, foodChoices });
+const risk = (type, id, picks) => (playbookRisks(ev(type, picks)).items.find((r) => r.id === id) || {}).mitigation || '';
+
+test('U1: every food-allergy risk says to use the epinephrine and call 911 (FARE)', () => {
+  const without = ALL_PLAYBOOKS.flatMap((p) => (playbookRisks(ev(p.type)) || { items: [] }).items
+    .filter((r) => /allerg/i.test(r.trigger) && !/epinephrine at the first sign and call 911/.test(r.mitigation))
+    .map((r) => `${p.type}: ${r.id}`));
+  expect(without).toEqual([]);
+});
+
+test('U2: the crab steaming step throws out dead crabs and keeps live and cooked apart', () => {
+  expect(byId('Crab Feast', 't_steam_self')).toMatch(/throw out dead crabs before cooking.*live and cooked crabs apart/i);
+});
+
+test('U4: an allergy portion gets its own clean pot, and the guest sits away from the steam', () => {
+  for (const [type, id] of [['Low Country Boil', 'r_allergy'], ['Low Country Boil', 'allergy'], ['Crawfish Boil', 'r_allergy']]) {
+    expect(byId(type, id)).toMatch(/separate clean pot.*away from.*steam/i);
+  }
+});
+
+test('U5: a boat or pool day has a water line (CDC)', () => {
+  expect(risk('Bachelorette Party', 'r_water', { vibe: 'Boat/pool day + night out' })).toMatch(/before any drinks.*life jackets/i);
+  expect(risk('Bachelorette Party', 'r_water', { vibe: 'Dinner + drinks' })).toBe('');
+});
+
+test('U7 and U8: fish has a doneness test and unopened clams are thrown out (FDA)', () => {
+  expect(byId('Fish Fry', 't_fry')).toMatch(/145°F.*fork/);
+  expect(byId('Low Country Boil', 'p_addins')).toMatch(/cracked.*do not open/i);
+});
+
+test('U9: the pregnancy-safe words name deli meat and smoked fish', () => {
+  expect(hits(ALL, (s) => /^Pregnancy-safe \(/.test(s) && !(/deli meat/.test(s) && /smoked fish/.test(s)))).toEqual([]);
+  expect(byId('Gender Reveal', 'p_snacks')).toMatch(/deli.*165°F.*smoked fish/i);
+});
+
+test('U10, U11, U12, U13: smoker attended, fryer 10 feet, ABC or BC, day-ahead stew chilled and reheated', () => {
+  expect(byId('Juneteenth Cookout', 'p_brisket')).toMatch(/stay with the smoker.*oven/i);
+  for (const id of ['t_fryer_safety', 'r_fryer', 'fire']) expect(byId('Thanksgiving Hosting', id)).toMatch(/at least 10 feet/);
+  expect(byId('Thanksgiving Hosting', 'r_fryer')).toMatch(/NFPA says oil turkey fryers are not safe/);
+  expect(hits(ALL, (s) => /class B\b/i.test(s))).toEqual([]);
+  expect(byId('Ethiopian Coffee Ceremony', 't_cook')).toMatch(/within 2 hours.*165°F/);
 });

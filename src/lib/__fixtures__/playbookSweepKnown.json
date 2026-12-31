@@ -812,7 +812,7 @@
   "Sweet 16": ["chaperone_plan","entrance_style","guest_count","phone_moment","theme","venue_type"],
   "Retirement Party": ["invite","music","tribute"],
   "Reunion": ["kids-plan","potluck-coordination"],
-  "Bachelorette Party": ["costsplit","dinner","drinkers","format","vibe"],
+  "Bachelorette Party": ["costsplit","dinner","drinkers","format"],
   "Bachelor Party": ["base","costsplit"],
   "Vow Renewal": ["ceremony","ceremony_style","meal_format","menu"],
   "The Cookout": ["game_day","music","shade_seating"],

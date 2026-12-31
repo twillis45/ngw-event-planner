@@ -12,6 +12,48 @@
 // view via groundingSources.js.
 
 export const FOOD_SAFETY_SOURCES = {
+  'fare-reaction': {
+    org: 'FARE — Recognizing and Treating Reaction Symptoms',
+    url: 'https://www.foodallergy.org/resources/recognizing-and-treating-reaction-symptoms',
+    fetched: '2026-12-31',
+    sourceClass: 'independent',
+    claim: 'Use epinephrine at the first sign of a severe allergic reaction, then call 911.',
+  },
+  'fare-shellfish': {
+    org: 'FARE — Shellfish Allergy',
+    url: 'https://www.foodallergy.org/living-food-allergies/food-allergy-essentials/common-allergens/shellfish',
+    fetched: '2026-12-31',
+    sourceClass: 'independent',
+    claim: 'Being where shellfish is cooking is a risk; the protein could be in the steam.',
+  },
+  'fda-seafood-serving': {
+    org: 'FDA — Selecting and Serving Fresh and Frozen Seafood Safely',
+    url: 'https://www.fda.gov/food/buy-store-serve-safe-food/selecting-and-serving-fresh-and-frozen-seafood-safely',
+    fetched: '2026-12-31',
+    sourceClass: 'government',
+    claim: 'Select and prepare only live crabs. Discard cracked or broken clams, and clams that do not open. Fish is done at 145°F, or when the flesh is clear and separates easily with a fork.',
+  },
+  'md-seafood-guide': {
+    org: 'Maryland Best — Maryland Seafood Guide (PDF)',
+    url: 'https://marylandsbest.maryland.gov/wp-content/uploads/MD_Seafood_Guide_2016_web.pdf',
+    fetched: '2026-12-31',
+    sourceClass: 'government',
+    claim: 'Cook live crabs the same day, discard dead crabs before cooking, and never let live and cooked crabs touch.',
+  },
+  'foodsafety-pregnant': {
+    org: 'FoodSafety.gov — Food Safety for Pregnant Women',
+    url: 'https://www.foodsafety.gov/people-at-risk/pregnant-women',
+    fetched: '2026-12-31',
+    sourceClass: 'government',
+    claim: 'No refrigerated smoked seafood unless cooked to 165°F, no raw seafood, no premade deli meat or seafood salads, no raw sprouts, eggs cooked firm.',
+  },
+  'cdc-pregnant-foods': {
+    org: 'CDC — Safer Food Choices for Pregnant Women',
+    url: 'https://www.cdc.gov/food-safety/foods/pregnant-women.html',
+    fetched: '2026-12-31',
+    sourceClass: 'government',
+    claim: 'Unheated deli meat, cold cuts, hot dogs and fermented sausages are risky in pregnancy, as are premade deli salads, raw sprouts and runny eggs.',
+  },
   'lsu-ag-crawfish': {
     org: 'LSU AgCenter — Enjoying Louisiana Crawfish (publication 2353, June 2011)',
     url: 'https://www.lsuagcenter.com/~/media/system/3/8/8/9/3889736fec72246f396a6f349c3eace9/pub2353enjoyinglouisianacrawfishhighres1.pdf',
