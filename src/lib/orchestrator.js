@@ -17,6 +17,10 @@
 // mock — so the whole loop is testable with no key, no backend, no network.
 
 import { toolSchemas, runTool } from './orchestratorTools';
+import { OrchestratorUnavailable } from './orchestratorClient';
+
+// A turn that stopped for one of these did not finish (mirrors backend ai.py).
+const CUT_OFF = ['max_tokens', 'model_context_window_exceeded', 'refusal'];
 
 // Numeric tokens (prices, counts, dates-as-numbers) for the grounding check.
 function numbersIn(text) {
@@ -54,6 +58,8 @@ export async function runOrchestration({ question, ctx, transport, maxTurns = 6,
 
   for (let turn = 0; turn < maxTurns; turn++) {
     const resp = await transport({ messages, tools });
+    // Half an answer, or half a tool request, is not one: the caller says unavailable.
+    if (resp && CUT_OFF.includes(resp.stop_reason)) throw new OrchestratorUnavailable(`cut off: ${resp.stop_reason}`);
     const content = (resp && Array.isArray(resp.content)) ? resp.content : [];
     const toolUses = content.filter((b) => b && b.type === 'tool_use');
 
