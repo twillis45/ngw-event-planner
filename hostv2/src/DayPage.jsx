@@ -688,6 +688,8 @@ export default function DayPage(props) {
       </div>
     );
   };
+  // The morning carries no old-page class (theMorningIsRebuilt's census), so its keys wear the neu one.
+  const dayKey = neuMorning ? 'neu-key' : 'mini';
   return (<>
           {/* ══════════ THE DAY — live command surface on the day itself,
               walkthrough preview any other day ══════════ */}
@@ -853,18 +855,18 @@ export default function DayPage(props) {
                 {/* The two answers to a late vendor sit side by side; calling and texting go under them. */}
                 {arrivalOf && (
                   <div className="actions-row" data-late-answers style={{ flexBasis: where ? '100%' : 'auto', alignSelf: 'center' }}>
-                    <button className="mini" data-vendor-here
+                    <button className={dayKey} data-vendor-here
                       onClick={() => { const ed = vendorArrivalEdit(event, arrivalOf[1], 'arrived'); if (ed) patchEvent(ed.patch, ed.msg); }}>They’re here</button>
-                    {where && <button type="button" className="mini" data-vendor-late
+                    {where && <button type="button" className={dayKey} data-vendor-late
                       onClick={() => { const ed = vendorArrivalEdit(event, arrivalOf[1], 'delayed'); if (ed) patchEvent(ed.patch, ed.msg); }}>Running late</button>}
                   </div>
                 )}
                 {where ? (
                   <div className="actions-row" data-alert-contact style={{ flexBasis: '100%' }}>
-                    <ContactLink kind="call" value={named.phone} />
-                    <ContactLink kind="text" value={named.phone} href={contactHref('text', named.phone, { body: where.body })} />
+                    <ContactLink kind="call" value={named.phone} base={dayKey} />
+                    <ContactLink kind="text" value={named.phone} href={contactHref('text', named.phone, { body: where.body })} base={dayKey} />
                   </div>
-                ) : <ContactActions who={named} kinds={['call', 'text']} data-alert-contact style={{ flexBasis: '100%' }} />}
+                ) : <ContactActions who={named} kinds={['call', 'text']} base={dayKey} data-alert-contact style={{ flexBasis: '100%' }} />}
                 </div>
                 );
               })}
@@ -873,7 +875,7 @@ export default function DayPage(props) {
                 return place ? (
                   <div data-day-venue>
                     <p className="meta">{place.name || place.address}</p>
-                    <ContactActions who={place} kinds={['call', 'map']} />
+                    <ContactActions who={place} kinds={['call', 'map']} base={dayKey} />
                   </div>
                 ) : null;
               })()}
