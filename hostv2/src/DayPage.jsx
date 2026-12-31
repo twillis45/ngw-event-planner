@@ -36,7 +36,7 @@ import { expectedHeadroom } from '@app/lib/budgetCopy';
 import { hasDayReminders } from './RemindersSheet.jsx';
 import { hostRosRows, playbookDuringCues, rosSuggestions, withheldPlaybookBeats } from '@app/lib/playbooks';
 import { incidentPlanFor } from '@app/lib/knowledge/incidentContext';
-import { rowMin } from '@app/lib/dayAlerts';
+import { rowMin, holdsForClock } from '@app/lib/dayAlerts';
 import { parseStartMinutes, startTimeFieldWords } from '@app/lib/eventWhen';
 import { arrivalWords } from '@app/lib/arrivalWords';
 import { proposeStartTime, startTimeIsConfirmed } from '@app/lib/startTime';
@@ -554,7 +554,7 @@ export default function DayPage(props) {
       if (!r.time || r.done || (r.id && (event.rosDone || {})[r.id])) return r;
       const night = 1440 * (Number(r.dayShift) || 0); // a row past midnight stays on its own date
       const m = cueMins(r.time, r);
-      if (m == null || Number.isNaN(m) || (night && m === night)) return r; // midnight is the clock's, not the party's
+      if (m == null || Number.isNaN(m) || holdsForClock(r)) return r;
       const t = Math.min(m + mins, night + 23 * 60 + 55) - night;
       return { ...r, time: pad(Math.floor(t / 60)) + ':' + pad(t % 60), ...('rel' in r ? { rel: null } : {}) };
     });

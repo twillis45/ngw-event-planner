@@ -3320,6 +3320,7 @@ export function playbookRunOfShow(event) {
         anchorSource,
         _min: total,
         ...(shift ? { dayShift: shift } : null),
+        ...(_mid === 0 && exact && total === 24 * 60 ? { countdown: true } : null),
         ...(entry.safeAhead === true ? { _safeAhead: true } : null),
         segment: resolveAnsweredCopy(cueText(entry), entry.copyByAnswer, event),
         location: '',

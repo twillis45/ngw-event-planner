@@ -10,7 +10,7 @@ import { computeDayAlerts } from '../lib/dayAlerts';
 import { deriveEventPhaseProgress } from '../lib/phaseProgress';
 import { dayState } from '../lib/dayState';
 import { vendorRosSlice } from '../lib/vendorBrief';
-import { ridesDue } from '../lib/dayOfEdits';
+import { ridesDue, runningLate } from '../lib/dayOfEdits';
 
 const NOW = new Date('2026-12-30T12:00:00');
 const TODAY = '2026-12-30';
@@ -327,5 +327,22 @@ describe('R3, R4 the same minute for every reader', () => {
     const e = mk("New Year's Eve Party", { date: '2027-12-31', startTime: '20:00' });
     const run = [{ id: 'a', time: '20:00', segment: 'Guests arrive' }, { id: 'b', time: '01:00', dayShift: 1, segment: 'Send-off' }];
     expect(ridesDue(e, run, new Date('2027-12-31T20:30:00'))).toBe(false);
+  });
+});
+
+// Round 3: only the countdown is pinned to the clock; any other 12:00 AM step moves with the night.
+describe('running late at 8:30 PM', () => {
+  const late = new Date('2027-12-31T20:30:00');
+  beforeAll(() => { jest.setSystemTime(late); });
+  afterAll(() => { jest.setSystemTime(NOW); });
+  test('a 12:00 AM toast moves; the countdown stays', () => {
+    const e = mk("New Year's Eve Party", { date: '2027-12-31', startTime: '20:00', ros: [
+      { id: 'c', time: '00:00', dayShift: 1, countdown: true, segment: 'Midnight: the count' }, { id: 'd', time: '00:00', dayShift: 1, segment: 'Dessert' }] });
+    const out = runningLate(e, 15, late);
+    expect(out.moved.map((r) => r.id)).toEqual(['d']);
+  });
+  test('the generated countdown, and only it, is marked', () => {
+    const rows = day("New Year's Eve Party", { date: '2027-12-31', startTime: '20:00' });
+    expect(rows.filter((r) => r.countdown).map((r) => r.segment)).toEqual([expect.stringMatching(/^Midnight: the count/)]);
   });
 });

@@ -15,7 +15,7 @@
 import { effectiveRos, playbookDayOfChecklist } from './playbooks';
 import { dayIndexOf, spanNights } from './dates';
 import { rainPlanStatus } from './weather';
-import { parseMin, rowMin } from './dayAlerts';
+import { parseMin, rowMin, holdsForClock } from './dayAlerts';
 import { clock12 } from './clock';
 import { buildMomentSegment } from './momentLibrary';
 import { isVendorBooked, isHiredVendor } from './workstreams';
@@ -174,7 +174,7 @@ export function runningLate(event, minutes, now) {
   const next = full.map((r) => {
     if (!r || !r.id || !today.has(r.id) || done[r.id]) return r;
     const m = rowMin(r);
-    if (m === null || m <= nowMin || (r.dayShift && m % 1440 === 0)) return r; // midnight is the clock's, not the party's
+    if (m === null || m <= nowMin || holdsForClock(r)) return r;
     if (start !== null && m === start) { kept.push({ id: r.id, segment: r.segment, time: r.time }); return r; }
     const to = shift(r.time);
     moved.push({ id: r.id, segment: r.segment, from: r.time, to });

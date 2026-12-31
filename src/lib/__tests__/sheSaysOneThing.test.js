@@ -195,8 +195,19 @@ test('F11: a public place she confirmed stays public when guests stay over', () 
 });
 
 describe('R2 near her home is not at her home', () => {
-  test.each(['Birthday at the restaurant by my place June 12 2027', 'Birthday at a hall near my home June 12 2027', 'Birthday at Olive Garden near my house June 12 2027'])('%s is not confirmed as a home', (s) => {
+  test.each(['Birthday at the restaurant by my place June 12 2027', 'Birthday at a hall near my home June 12 2027', 'Birthday at Olive Garden near my house June 12 2027',
+    'Birthday at the park across the street from my house June 12 2027', 'Birthday at a restaurant two doors down from our place June 12 2027',
+    'Birthday at a hall not far from my home June 12 2027', 'Birthday at the park around the block from our house June 12 2027',
+    'Birthday at a brewery opposite my apartment June 12 2027', 'Birthday at the park up the road from my mom’s house June 12 2027',
+    'Birthday at a restaurant close by our home June 12 2027', 'Birthday at the park a few blocks from my place June 12 2027'])('%s is not confirmed as a home', (s) => {
     const e = make(s).event || make(s);
     expect(e.venueKind === 'home' && !!e.venueConfirmed).toBe(false);
+  });
+});
+
+describe('R2 her home is still confirmed when it is the place', () => {
+  test.each(['Birthday at my house June 12 2027', 'Birthday June 12 2027 around 5 at our house', 'Birthday June 12 2027 over at my house'])('%s', (t) => {
+    const e = make(t).event || make(t);
+    expect([e.venueKind, !!e.venueConfirmed]).toEqual(['home', true]);
   });
 });

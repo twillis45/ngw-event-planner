@@ -87,6 +87,8 @@ export const rowMin = (r) => {
   const m = r && r.time ? parseMin(r.time) : null;
   return m == null ? null : m + 1440 * (Number(r.dayShift) || 0);
 };
+/** The count at midnight is pinned to the clock: running late never moves it. Every other 12:00 AM step moves. */
+export const holdsForClock = (r) => !!(r && r.countdown && rowMin(r) % 1440 === 0);
 export const rowOrder = (r) => (r && r.nightBefore ? -1 : rowMin(r));
 
 export function computeDayAlerts(event, opts = {}) {
