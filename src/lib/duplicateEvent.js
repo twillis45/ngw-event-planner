@@ -35,7 +35,7 @@ const GUEST_STATE = ['rsvp', 'rsvpAt', 'checkedIn', 'seat', 'seatId', 'tableId',
 const VENDOR_STATE = ['depositPaid', 'balancePaid', 'contractSigned', 'costAgreed', 'coiStatus', 'coiVerified',
   'arrivalTime', 'paidAt', 'confirmedAt', 'reconfirmedAt', 'replyText', 'lastReplyAt',
   // Whether logged money was part of this booking's price (lib/vendorMoney).
-  'loggedPart'];
+  'loggedPart', 'loggedRows'];
 const EVENT_STATE = ['id', 'createdAt', 'updatedAt', 'date', 'endDate',
   'rosDone', 'rosEdited', 'photos', 'thanks', 'thanksSent',
   'lodging', 'lodgingOptions', 'lodgingPick',

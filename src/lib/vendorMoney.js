@@ -147,6 +147,7 @@ export function vendorBudgetCategory(vendor, rows = []) {
 // answer on the vendor beside (never over) the amounts.
 export const MONEY_PART_ANSWERS = [['part', "Yes, it's part of it"], ['extra', "No, it's extra"]];
 
+const paidRowIds = (rows) => rows.filter(r => num(r.actual) > 0).map(r => r.id);
 const answerOf = (v) => (MONEY_PART_ANSWERS.some(([key]) => key === v.loggedPart) ? v.loggedPart : null);
 
 // The approved words name one vendor's price and fit money up to it. Two priced
@@ -175,9 +176,12 @@ export function bookedPriceLabel(c) {
   return ask && ask.answer === 'extra' ? `Booked price + your ${formatCurrency(ask.logged)}` : 'Booked price';
 }
 
-/** The answer, as an event edit for patchEvent. No amount changes. */
+/** The answer, as an event edit for patchEvent. No amount changes. It keeps which
+ *  entries the question named: the answer covers those and no others. */
 export function moneyPartPatch(event, vendorId, answer) {
-  return { vendors: (event.vendors || []).map(v => (v && v.id === vendorId ? { ...v, loggedPart: answer } : v)) };
+  const c = moneyCategories(event).find(x => x.ask && x.ask.vendorId === vendorId);
+  const loggedRows = c ? c.ask.rows : [];
+  return { vendors: (event.vendors || []).map(v => (v && v.id === vendorId ? { ...v, loggedPart: answer, loggedRows } : v)) };
 }
 
 /** One owner per category, derived on read. Forecasts never become commitments. */
@@ -213,13 +217,21 @@ export function moneyCategories(event, estimates = []) {
     const booked = [...groups.values()].find(g => g !== named
       && g.vendors.some(v => normalizeCategory(vendorBudgetCategory(v, rows)) === normalizeCategory(key)));
     if (!booked) return;
-    const logged = [...booked.rows, ...named.rows].reduce((s, r) => s + num(r.actual), 0);
-    const ask = moneyPartAsk(booked.vendors, logged);
-    if (!ask) return;
-    if (!ask.answer) { booked.askAlone = ask; return; }
-    booked.adopted = named.rows;
-    booked.estimates.push(...named.estimates);
-    groups.delete(categoryLabel(word));
+    const said = booked.vendors.find(answerOf);
+    if (said) {
+      // Only the lines her question named (owner's review, 12/31/2026).
+      const covered = named.rows.filter(r => (said.loggedRows || []).includes(r.id));
+      if (!covered.length) return;
+      booked.adopted = covered;
+      named.rows = named.rows.filter(r => !covered.includes(r));
+      if (named.rows.length) return;
+      booked.estimates.push(...named.estimates);
+      groups.delete(categoryLabel(word));
+      return;
+    }
+    const both = [...booked.rows, ...named.rows];
+    const ask = moneyPartAsk(booked.vendors, both.reduce((s, r) => s + num(r.actual), 0));
+    if (ask) booked.askAlone = { ...ask, rows: paidRowIds(both) };
   });
   return [...groups.values()].map(g => {
     // Lines taken in by an answer count here; the part keeps its own name.
@@ -245,7 +257,8 @@ export function moneyCategories(event, estimates = []) {
       : keyed && g.vendors.length ? (g.vendors[0].category || g.vendors[0].name || g.label) : g.label;
     // An allocation owns the forecast, not the shopping receipt. Unpriced
     // bookings cannot replace known payments with an invented zero.
-    const ask = g.askAlone || moneyPartAsk(g.vendors, actual);
+    const own = g.askAlone ? null : moneyPartAsk(g.vendors, actual);
+    const ask = g.askAlone || (own && { ...own, rows: paidRowIds(lines) });
     const answer = ask && ask.answer;
     const mine = answer ? savedPaid(g.vendors.find(v => v.id === ask.vendorId)) : 0;
     // Her word on the logged money: inside the price, or on top of it.

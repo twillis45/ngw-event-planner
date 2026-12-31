@@ -35,11 +35,11 @@ export function rolesFromRow(row) {
 export const seesMoneyAsk = (roles) => !roles || !!roles.money;
 
 // ── The three prints (mirrored in supabase/migrations/041_cohost_roles.sql;
-// 041 does not yet guard `loggedPart`, so only the app does) ──
+// 041 does not yet guard `loggedPart`/`loggedRows`, so only the app does) ──
 // Key order is fixed and arrays keep their order, so two prints are equal
 // exactly when the guarded fields are.
 const pickKeys = (o, keys) => keys.reduce((acc, k) => { acc[k] = (o && o[k] !== undefined) ? o[k] : null; return acc; }, {});
-const VENDOR_MONEY = ['cost', 'depositAmt', 'depositPaid', 'balancePaid', 'payDueDate', 'paymentNote', 'payVia', 'loggedPart'];
+const VENDOR_MONEY = ['cost', 'depositAmt', 'depositPaid', 'balancePaid', 'payDueDate', 'paymentNote', 'payVia', 'loggedPart', 'loggedRows'];
 
 export function moneyPrint(ev) {
   const e = ev || {};

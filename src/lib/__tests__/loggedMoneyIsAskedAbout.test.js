@@ -52,7 +52,7 @@ test('the answer overwrites no amount, and can be changed or taken back', () => 
   const event = plan();
   const patch = moneyPartPatch(event, 'v1', 'extra');
   expect(Object.keys(patch)).toEqual(['vendors']);
-  expect(patch.vendors).toEqual([{ ...event.vendors[0], loggedPart: 'extra' }]);
+  expect(patch.vendors).toEqual([{ ...event.vendors[0], loggedPart: 'extra', loggedRows: ['r1'] }]);
   const changed = { ...event, ...moneyPartPatch({ ...event, ...patch }, 'v1', 'part') };
   expect(only(changed).ask.answer).toBe('part');
   expect(changed.budget).toBe(event.budget);
@@ -132,7 +132,7 @@ test('yes: the vendor is owed the price less the logged money, everywhere it sho
   expect(draftVendorPaymentReminder(yes, v).body).toContain('remaining balance of $250');
   expect(getVendorChallengeSummary({ ...v, payDueDate: '' }, yes).financial.note).toContain('$250');
   // The saved record holds no paid amount of ours.
-  expect(Object.keys(v).sort()).toEqual([...Object.keys(due().vendors[0]), 'loggedPart'].sort());
+  expect(Object.keys(v).sort()).toEqual([...Object.keys(due().vendors[0]), 'loggedPart', 'loggedRows'].sort());
   expect(yes.budget).toEqual(due().budget);
 });
 
@@ -244,4 +244,31 @@ test('a co-host without money rights cannot answer, and is not asked', () => {
   expect(cohostRefusal(event, answer, { money: false }).key).toBe('money');
   expect(cohostRefusal(event, answer, { money: true })).toBeNull();
   expect([null, { money: true }, { money: false }].map(seesMoneyAsk)).toEqual([true, true, false]);
+});
+
+// An answer covers only the entries its question named (re-check, 12/31/2026).
+test('yes never takes in an entry the question did not name, on every playbook', () => {
+  const pairs = [['Catering', 'Food', 'Catering'], ['Bar / Beverage', 'Drinks', 'Bartender']];
+  const misses = [];
+  pb.ALL_PLAYBOOKS.forEach(({ type }) => pairs.forEach(([own, word, kind]) => {
+    const lines = [row({ category: own, actual: 50 }), row({ id: 'r2', category: word })];
+    const at = (cost, budget) => due({ category: kind, cost }, { type, budget });
+    const see = (e) => [hostSpending(e).expected, hostSpending(e).categories.filter((c) => c.ask).map((c) => c.ask.logged)];
+    const check = (why, got, want) => { if (String(got) !== String(want)) misses.push(`${type} / ${own} / ${why}: ${got} want ${want}`); };
+
+    // Too much together for the price: only the $50 is named, so only it moves.
+    const small = at(180, lines);
+    check('before', see(small)[1], [50]);
+    check('yes', see(answered(small, 'part')), [see(small)[0], 50]);
+    check('yes then no', see(answered(answered(small, 'part'), 'extra')), [see(small)[0] + 50, 50]);
+    // Both fit: the question names $200, and Yes covers both.
+    const big = at(400, lines);
+    check('joint', see(big)[1], [200]);
+    check('joint yes', see(answered(big, 'part')), [see(big)[0] - 150, 200]);
+    // A line logged after the answer was never named.
+    const first = answered(at(400, [lines[0]]), 'part');
+    const later = { ...first, budget: lines };
+    check('later line', see(later), [see(first)[0] + see(at(400, lines))[0] - see(at(400, [lines[0]]))[0], 50]);
+  }));
+  expect(misses).toEqual([]);
 });
