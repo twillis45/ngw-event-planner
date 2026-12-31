@@ -8090,7 +8090,8 @@ export default function HostShellV2() {
       const off = target ? target.getBoundingClientRect().top - el.getBoundingClientRect().top + el.scrollTop : 0;
       if (target && (sec !== 'choices' || off > el.clientHeight - 60)) el.scrollTop = Math.max(0, Math.round(off - 8));
     }
-  }, [sheet && sheet.kind]);   // eslint-disable-line react-hooks/exhaustive-deps
+    // The line under the sheet fills one render after it opens; a toast standing there takes its height off the scroller, so land again then.
+  }, [sheet && sheet.kind, sheetLineSlot]);   // eslint-disable-line react-hooks/exhaustive-deps
 
   // field's own Escape-to-cancel (food tune, vendor cost, diet, guest count)
   // runs first and Escape only closes the sheet when focus isn't in a text box.
