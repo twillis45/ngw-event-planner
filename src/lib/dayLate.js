@@ -2,7 +2,7 @@
 // The Calendar keeps every late item. The event day's list keeps only the ones a host can still act on with the day under way:
 //   step     hands-on work (HANDS_ON phases) that was due in the last DAY_LATE_REACH days; a step she typed herself stays,
 //            and so does a safe-ride step, whatever its phase or date (owner 12/31/2026)
-//            A step its playbook marks `protects` (a child, water, fire, food or a safe ride) is never dropped
+//            A step its playbook marks `protects` (a child, water, fire, food, a safe ride, an alcohol cutoff or ID check) is never dropped
 //   vendor   what the vendor needs today: when, where, who, how many, power, cleanup and pickup
 //   decision only allergies and diets (a plate can still be changed)
 //   money    a vendor's deposit or balance (not a lodging date that has passed)

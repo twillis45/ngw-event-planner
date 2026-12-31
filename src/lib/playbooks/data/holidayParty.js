@@ -97,7 +97,7 @@ const holidayParty = {
     { id: 't_invite', target: 'invite', facts: ['invites-out'], milestoneId: 'hp_invite', phase: 'guest', label: 'Send invite: date/time/venue, dress code, plus-one + dietary ask, soft RSVP-by date', when: 'T-28d' },
     // Linked (owner, 11/21/2026): the step is the call, so the pick clears it.
     { id: 't_menu_lock', target: 'spread', facts: [], coversCaterer: true, answeredBy: ['food_format'], milestoneId: 'hp_catering', phase: 'food', label: 'Lock the menu: ~10-12 bites/guest across hot + cold + a veg + a sweet (or ~0.5 lb/guest buffet)', when: 'T-28d' },
-    { id: 't_bar_model', target: 'vendors', facts: [], milestoneId: 'hp_bar', phase: 'beverage', label: 'Confirm bartender + service model; brief them to control the pour and ID/cut-off', when: 'T-21d',
+    { id: 't_bar_model', protects: 'cutoff', target: 'vendors', facts: [], milestoneId: 'hp_bar', phase: 'beverage', label: 'Confirm bartender + service model; brief them to control the pour and ID/cut-off', when: 'T-21d',
       // A dry party has no pour to control (owner, 11/21/2026). The count, the
       // shopping and the refills are still work, and drop the bar from their words.
       whenChoice: { id: 'alcohol_service', not: ['Zero-proof / dry'] } },
@@ -115,10 +115,10 @@ const holidayParty = {
     { id: 't_setup_decor', target: 'day', facts: [], milestoneId: 'hp_setup', phase: 'setup', label: 'Hang decor + lighting, set candles, stage the photo moment, start the playlist low', when: 'T0 -2h' },
     { id: 't_coat_entry', target: 'day', facts: [], milestoneId: 'hp_setup', phase: 'setup', label: 'Set the entry: coat rack/check, name-tag table, welcome drink staged', when: 'T0 -1h' },
     { id: 't_welcome', target: 'day', facts: [], milestoneId: 'event', phase: 'event', label: 'Greet at the door, hand a welcome drink, point to coats + name tags', when: 'T0 +0:00' },
-    { id: 't_replenish', target: 'list', facts: [], milestoneId: 'event', phase: 'food', label: 'Keep apps + bar + water replenished; assign a helper to watch food + over-serving', when: 'ongoing',
+    { id: 't_replenish', protects: 'cutoff', target: 'list', facts: [], milestoneId: 'event', phase: 'food', label: 'Keep apps + bar + water replenished; assign a helper to watch food + over-serving', when: 'ongoing',
       copyByAnswer: { alcohol_service: { 'Zero-proof / dry': 'Keep apps + drinks + water replenished; assign a helper to watch the food' } } },
     { id: 't_make_toast', target: 'day', facts: [], milestoneId: 'event', phase: 'event', label: 'Lower music, make the host/leadership toast, raise a glass', when: 'T0 +1:15' },
-    { id: 't_wind_down', target: 'day', facts: [], milestoneId: 'event', phase: 'event', label: 'Wind-down: coffee/dessert out, slow the music, surface rideshare/DD plan to anyone impaired', when: 'T0 +3:30' },
+    { id: 't_wind_down', protects: 'cutoff', target: 'day', facts: [], milestoneId: 'event', phase: 'event', label: 'Wind-down: coffee/dessert out, slow the music, surface rideshare/DD plan to anyone impaired', when: 'T0 +3:30' },
     { id: 't_reset', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Post-party reset: bottles to recycling, rentals stacked for return, leftovers + trash out', when: 'T0 +4:30' },
     { id: 't_left_car', target: 'none', facts: [], milestoneId: 'hp_morning_after', phase: 'guest', label: 'Text whoever left a car overnight before you need the driveway — tell them the car is fine, and agree on a pickup time', when: 'T0 +1d' },
     { id: 't_lost_found', target: 'updates', facts: [], milestoneId: 'hp_morning_after', phase: 'guest', label: 'Photograph the coats, scarves, and dishes left behind and post them once to the group — one message now beats six one-off texts in January', when: 'T0 +1d' },
