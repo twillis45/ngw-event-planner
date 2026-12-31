@@ -1,6 +1,6 @@
 """SP1 (12/30/2026): the written way to delete a host's data, rehearsed.
 
-Runs docs/security/delete_a_host/*.sql, the very files the runbook names, over
+Runs the two SQL blocks of docs/security/DELETE_A_HOST.md, as written there, over
 every migration on an empty local Postgres, with two made-up hosts. The account
 delete is what the dashboard's "Delete user" does: the auth.users row goes and
 the database's own triggers do the rest.
@@ -10,13 +10,14 @@ ngw_rls_test*. Skipped without it; CI's "RLS on Postgres" job sets it.
 """
 import asyncio
 import os
+import re
 from pathlib import Path
 from urllib.parse import urlparse
 
 import pytest
 
 REPO = Path(__file__).resolve().parents[2]
-SQL = REPO / "docs" / "security" / "delete_a_host"
+RUNBOOK = REPO / "docs" / "security" / "DELETE_A_HOST.md"
 STUB = Path(__file__).resolve().parent / "pg_support" / "supabase_stub.sql"
 MIGRATIONS = sorted((REPO / "supabase" / "migrations").glob("[0-9][0-9][0-9]_*.sql"))
 DSN = os.environ.get("NGW_DELETE_HOST_TEST_DATABASE_URL")
@@ -26,8 +27,11 @@ GONE, STAYS = "leaving.host@example.com", "other.host@example.com"
 GONE_ID, STAYS_ID = "00000000-0000-0000-0000-00000000aaaa", "00000000-0000-0000-0000-00000000bbbb"
 
 
-def sql(name, email):
-    return (SQL / name).read_text().replace("person@example.com", email)
+def sql(which, email):
+    """The runbook's SQL block: 0 is query A (find), 1 is query B (sweep and check)."""
+    blocks = re.findall(r"^```sql\n(.*?)^```", RUNBOOK.read_text(), re.M | re.S)
+    assert len(blocks) == 2, "the runbook holds query A and query B"
+    return blocks[which].replace("person@example.com", email)
 
 
 async def add_host(conn, uid, email, tag):
@@ -67,13 +71,13 @@ def test_the_leaving_host_is_gone_and_the_other_host_is_untouched():
             await conn.execute("insert into public.event_cohosts (event_id, email, invited_by) values ($1, $2, $3)",
                                other, GONE, STAYS_ID)
 
-            found = {(r["what"], r["value"]) for r in await conn.fetch(sql("1_find.sql", GONE))}
+            found = {(r["what"], r["value"]) for r in await conn.fetch(sql(0, GONE))}
             assert ("account", GONE_ID) in found and ("plan (deleted with them)", plan) in found
             assert ("file to remove: guest-photos", f"receipts/{plan}/1.jpg") in found
             assert not any(other in value for _, value in found)
 
             await conn.execute("delete from auth.users where id=$1", GONE_ID)
-            script = sql("2_after.sql", GONE)
+            script = sql(1, GONE)
             sweep, check = script.split("-- THE CHECK", 1)
             await conn.execute(sweep)
             assert [dict(r) for r in await conn.fetch("-- THE CHECK" + check)] == []
@@ -85,7 +89,7 @@ def test_the_leaving_host_is_gone_and_the_other_host_is_untouched():
             assert await conn.fetchval("select count(*) from public.email_stops where email=$1", STAYS) == 1
             assert await conn.fetchval("select count(*) from auth.users") == 1
             # The check really does look: the other host's address is still found.
-            left = await conn.fetch("-- THE CHECK" + sql("2_after.sql", STAYS).split("-- THE CHECK", 1)[1])
+            left = await conn.fetch("-- THE CHECK" + sql(1, STAYS).split("-- THE CHECK", 1)[1])
             assert {r["table_name"] for r in left} >= {"events", "email_stops"}
         finally:
             await conn.close()

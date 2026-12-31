@@ -90,19 +90,19 @@ const phoneSaves = (s, name) => { s.row = { id: s.row.id, data: { ...s.row.data,
 
 for (const [w, h] of [[390, 844], [1210, 834]]) {
   test(`an edit made on the phone arrives while the plan stays open · ${w}`, async ({ page }) => {
-    test.setTimeout(150_000);
+    test.setTimeout(120_000);
     const s = await land(page, w, h);
-    await page.waitForTimeout(32_000);
-    const quiet = s.pulls;
-    expect(s.stampReads, 'the poll asked').toBeGreaterThanOrEqual(1);
+    const at = s.pulls;
     phoneSaves(s, 'Supper on the porch');
-    await expect(page.locator('body')).toContainText('Supper on the porch', { timeout: 40_000 });
-    await page.waitForTimeout(32_000);
-    expect(s.pulls - quiet, 'one full pull for one edit').toBe(1);
+    await page.waitForTimeout(31_000);   // one poll interval
+    expect(s.stampReads, 'the poll asked').toBeGreaterThanOrEqual(1);
+    await expect(page.locator('body')).toContainText('Supper on the porch', { timeout: 10_000 });
+    await page.waitForTimeout(31_000);
+    expect(s.pulls - at, 'one full pull for one edit').toBe(1);
   });
 
   test(`typing is not interrupted; the edit arrives once she is done · ${w}`, async ({ page }) => {
-    test.setTimeout(150_000);
+    test.setTimeout(120_000);
     const s = await land(page, w, h);
     await page.evaluate(() => { const i = document.createElement('input'); i.id = 'typing-here'; document.body.appendChild(i); i.focus(); });
     const pulls = s.pulls;
@@ -115,7 +115,7 @@ for (const [w, h] of [[390, 844], [1210, 834]]) {
   });
 
   test(`a hidden tab asks the account nothing · ${w}`, async ({ page }) => {
-    test.setTimeout(150_000);
+    test.setTimeout(120_000);
     const s = await land(page, w, h);
     await setVisibility(page, 'hidden');
     const at = { stamps: s.stampReads, pulls: s.pulls };

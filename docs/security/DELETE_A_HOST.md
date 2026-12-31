@@ -13,8 +13,7 @@ step 4. Ask them to use it, then run step 4.
 
 0. **Check who is asking.** The request must come from the account's own email
    address, or be confirmed by a reply from it. Note the date you received it.
-1. **Find.** Run [`delete_a_host/1_find.sql`](delete_a_host/1_find.sql) and keep
-   the result. A `STOP` row means they own a studio other people use: make
+1. **Find.** Run query A below and keep the result. A `STOP` row means they own a studio other people use: make
    another member its owner first, or agree with them what happens to it.
 2. **Remove the files.** In Supabase, Storage, delete each `file to remove` row
    from the bucket it names. Never delete from `storage.objects` with SQL: the
@@ -24,13 +23,66 @@ step 4. Ask them to use it, then run step 4.
    links and photo records with it. If it refuses with
    `storage_transfer_required`, a file from step 2 is left; with
    `ownership_transfer_required`, see the `STOP` row.
-4. **Sweep and check.** Run [`delete_a_host/2_after.sql`](delete_a_host/2_after.sql).
+4. **Sweep and check.** Run query B below.
    No rows is the pass. A row naming another host's plan is that host's own
    guest or vendor entry: ask them, or tell the requester whom to ask.
 5. **Outside the database.** Search their address in Resend (sent email log) and
    in the support mailbox, and delete what we are not required to keep. Sentry
    and PostHog are not sent email addresses; if one turns up, delete it there.
 6. **Reply** with the date, what was removed, and what is kept and why.
+
+## Query A: find (step 1)
+
+```sql
+-- Reads only. Run in the Supabase SQL editor. Replace person@example.com
+-- (once, below) with the host's address.
+-- Keep the result until the job is done: after step 3 the plans are gone and
+-- these file names cannot be worked out again.
+with me as (select id from auth.users where lower(email) = lower('person@example.com')),
+solo as (   -- studios that are theirs alone: these are deleted with them
+  select s.id from public.studios s, me
+   where (s.created_by = me.id or exists (select 1 from public.studio_members m where m.studio_id = s.id and m.user_id = me.id))
+     and not exists (select 1 from public.studio_members m where m.studio_id = s.id and m.user_id <> me.id)),
+plans as (select e.id from public.events e where e.studio_id in (select id from solo))
+select 'account' as what, id::text as value from me
+union all select 'studio (deleted with them)', id::text from solo
+union all select 'plan (deleted with them)', id from plans
+union all select 'STOP: shared studio, make another member its owner first', m.studio_id::text
+  from public.studio_members m, me
+ where m.user_id = me.id and m.role = 'owner'
+   and exists (select 1 from public.studio_members o where o.studio_id = m.studio_id and o.user_id <> me.id)
+   and not exists (select 1 from public.studio_members o where o.studio_id = m.studio_id and o.user_id <> me.id and o.role = 'owner')
+union all select 'file to remove: ' || o.bucket_id, o.name
+  from storage.objects o, me where o.owner = me.id or o.owner_id = me.id::text
+union all select 'file to remove: guest-photos', p.storage_path from public.guest_photos p where p.event_id in (select id from plans)
+union all select 'file to remove: guest-photos', regexp_replace(p.storage_path, '\.jpg$', '.t.jpg') from public.guest_photos p where p.event_id in (select id from plans)
+union all select 'file to remove: guest-photos', r.storage_path from public.receipt_photos r where r.event_id in (select id from plans)
+union all select 'file to remove if it exists: guest-photos', 'host-photos/' || id::text || '.jpg' from solo;
+```
+
+## Query B: sweep and check (step 4)
+
+```sql
+-- After the account is deleted.
+-- Replace every person@example.com with the host's address, then run it all.
+-- What the account's own cleanup does not reach:
+delete from public.event_cohosts where lower(email) = lower('person@example.com');          -- invites to other hosts' plans
+delete from public.email_stops where event_id like 'account/%' and lower(email) = lower('person@example.com');
+delete from public.receipt_photos r where not exists (select 1 from public.events e where e.id = r.event_id);
+
+-- THE CHECK: every table that still mentions the address. No rows is the pass.
+-- A row here is usually another host's own guest list or vendor entry; that is
+-- their record (see the runbook).
+select table_name, (xpath('/row/c/text()', query_to_xml(format(
+         'select count(*) as c from public.%I t where lower(row_to_json(t)::text) like %L',
+         table_name, '%' || lower('person@example.com') || '%'), false, true, '')))[1]::text::int as rows_left
+  from information_schema.tables
+ where table_schema = 'public' and table_type = 'BASE TABLE'
+   and (xpath('/row/c/text()', query_to_xml(format(
+         'select count(*) as c from public.%I t where lower(row_to_json(t)::text) like %L',
+         table_name, '%' || lower('person@example.com') || '%'), false, true, '')))[1]::text::int > 0
+ order by 1;
+```
 
 ## What is kept
 
