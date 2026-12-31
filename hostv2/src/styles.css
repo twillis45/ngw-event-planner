@@ -8930,6 +8930,7 @@ html[data-kb] .create-submitbar{ bottom:calc(env(safe-area-inset-bottom, 0px) - 
 }
 @media (max-height:1099px){
   .stagewrap[data-tall="1"] .hero.elegant .ask{ font-size:40px; }
+  .stagewrap[data-tall="1"] .hero.elegant .decopts > .decopt{ padding-block:var(--sp-3); }  /* the larger choice type takes its room back from the row's own inset */
 }
 .stagewrap[data-tall="1"] .tt-stand-slot > .bento{ flex:0 0 auto; height:auto; min-height:0; margin:0; }
 /* The fold control keeps the app's tap floor at every height (CI, 11/23/2026:
