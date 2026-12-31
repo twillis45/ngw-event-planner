@@ -191,7 +191,12 @@ export async function finger(page, { emulateTouch = false } = {}) {
   const engine = page.context().browser().browserType().name();
   if (engine === 'chromium') {
     const cdp = await page.context().newCDPSession(page);
-    if (emulateTouch) await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 1 });
+    if (emulateTouch) {
+      await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 1 });
+      // Touch changes the layout (the desktop frame goes full bleed) a frame or two later: a box read before that is stale.
+      await page.waitForFunction(() => matchMedia('(pointer: coarse)').matches);
+      await layoutSettled(page);
+    }
     const send = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts });
     return {
       down: (x, y) => send('touchStart', [{ x, y, id: 1 }]),
