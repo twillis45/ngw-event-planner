@@ -45,10 +45,10 @@ for (const [look, w, h] of CELLS) {
     await page.goto('?elegant=1' + (look === 'neu' ? '&neu=1' : '') + '&theme=dark');
     await settled(page); await page.waitForTimeout(1200);
     if (await page.locator('[data-neu-calm-go]').count()) await page.locator('[data-neu-calm-go]').click();
-    await expect(page.locator('h2.ask').filter({ hasText: /^Buy the turkey/ }).first()).toBeVisible({ timeout: 15_000 });
+    await expect(page.locator('h2.ask').filter({ hasText: /^Buy a fresh turkey/ }).first()).toBeVisible({ timeout: 15_000 });
     await page.waitForTimeout(800);
     const measureOne = (label, atPx = 0) => page.evaluate(async ([text, atPx]) => {
-      const el = [...document.querySelectorAll('h2.ask')].find((e) => /^Buy the turkey|__hs__/.test(e.textContent) || e.dataset.hs) || document.querySelector('h2.ask');
+      const el = [...document.querySelectorAll('h2.ask')].find((e) => /^Buy a fresh turkey|__hs__/.test(e.textContent) || e.dataset.hs) || document.querySelector('h2.ask');
       el.dataset.hs = '1'; el.textContent = text;
       await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
       const own = (e) => [...e.childNodes].filter((c) => c.nodeType === 3).map((c) => c.textContent).join('').trim();

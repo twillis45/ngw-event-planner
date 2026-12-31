@@ -18,6 +18,7 @@
 // figure is an estimate, "($N est.)" when part of it is.
 import { unpricedText } from './shoppingSpent';
 import { expectedHeadroom } from './budgetCopy';
+import { ESTIMATE_PART_NAMES } from './vendorMoney';
 import { stillEstimated } from './hostSpending';
 import { moneyFigures, moneyText, MONEY_LABELS, bookingsOutText } from './moneyFigures';
 import { formatCurrency, formatMoney, roundCurrency } from './currency';
@@ -34,8 +35,7 @@ const LIST_PARTS = ['Catering', 'Bar / Beverage', 'Supplies'];
 export function moneyPartLabel(c) {
   const label = String((c && c.label) || '');
   if (c && c.source === 'estimate') {
-    if (label === 'Catering') return 'Food';
-    if (label === 'Bar / Beverage') return 'Drinks';
+    return ESTIMATE_PART_NAMES[label] || label;
   }
   return label;
 }

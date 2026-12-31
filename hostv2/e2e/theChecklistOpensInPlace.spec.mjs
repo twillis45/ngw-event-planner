@@ -2,7 +2,7 @@
 //
 // Cohesion batch D (audit 11/24/2026 #10 P1 and #33 P2; owner D1–D5 approved
 // 11/24/2026, renders/cohesion-d on renders/cohesion-defg). The Renna sample's
-// checklist was 41 steps in one unlabeled list with ~126 buttons and no lit
+// checklist was 43 steps in one unlabeled list with ~126 buttons and no lit
 // next step; the host was asked to tell and confirm herself.
 //
 // On the Renna sample (116 days out), at 390, 834, 1024 and 1440:
@@ -85,7 +85,7 @@ test(`the checklist has one next step, groups by when and opens in place — ${w
   expect(box.height).toBeGreaterThanOrEqual(44);
   const checkedOff = async () => ((await sheet.innerText()).match(/\b(\d+) of (\d+)\b/) || [''])[0];
   const heroBefore = await checkedOff();
-  expect(heroBefore, 'premise: the hero counts checked-off steps').toMatch(/of 41/);
+  expect(heroBefore, 'premise: the hero counts checked-off steps').toMatch(/of 43$/);
   // The rows' staggered entrance (cardin, rowEnter) must end before the row is
   // measured: the frozen clock above holds rowEnter's 900ms gate open, so a row
   // can still sit 10px low when step 4 reads it (flip triage, timing door).
@@ -111,6 +111,10 @@ test(`the checklist has one next step, groups by when and opens in place — ${w
   await expect(sheet.locator('[data-phase][data-open="false"]')).toHaveCount(0);
   const text = await sheet.innerText();
   expect(text).toMatch(/\bYours\b/);
+  // The two put-away steps on the day (owner 12/31/2026) are what make the count 43.
+  // A row prints the step's lead; the hours are in the opened step.
+  expect(text).toContain('\nPut the food away within 2 hours\n');
+  expect(text).toContain('\nPut away dessert and later dishes\n');
   expect(text).not.toMatch(/Mark Renna confirmed/);
   expect(text).not.toMatch(/Renna — not told yet/);
   await ctx.close();

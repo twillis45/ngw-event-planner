@@ -146,8 +146,9 @@ test('U9: the pregnancy-safe words name deli meat and smoked fish', () => {
 
 test('U10, U11, U12, U13: smoker attended, fryer 10 feet, ABC or BC, day-ahead stew chilled and reheated', () => {
   expect(byId('Juneteenth Cookout', 'p_brisket')).toMatch(/stay with the smoker.*oven/i);
-  for (const id of ['t_fryer_safety', 'r_fryer', 'fire']) expect(byId('Thanksgiving Hosting', id)).toMatch(/at least 10 feet/);
-  expect(byId('Thanksgiving Hosting', 'r_fryer')).toMatch(/NFPA says oil turkey fryers are not safe/);
+  for (const id of ['t_fryer_safety', 'fire']) expect(byId('Thanksgiving Hosting', id)).toMatch(/at least 10 feet/);
+  expect(byId('Thanksgiving Hosting', 'r_fryer')).toMatch(/10\+ ft from house and eaves/);
+  expect(byId('Thanksgiving Hosting', 'r_fryer')).toMatch(/NFPA calls oil fryers unsafe/);
   expect(hits(ALL, (s) => /class B\b/i.test(s))).toEqual([]);
   expect(byId('Ethiopian Coffee Ceremony', 't_cook')).toMatch(/within 2 hours.*165°F/);
 });

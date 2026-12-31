@@ -50,7 +50,11 @@ test('a Then start-time row opens a real time editor', async ({ page }, testInfo
   await row.click();
   await throughPane(page, page.getByRole('dialog', { name: 'Date & time' }));
   await expect(page.getByRole('dialog', { name: 'Date & time' })).toBeVisible();
-  await expect(page.getByRole('dialog').locator('input[type="time"]')).toBeVisible();
+  // The full sheet has the start field and the optional end field (owner 12/29/2026, "Approve the gap fixes").
+  const sheet = page.getByRole('dialog', { name: 'Date & time' });
+  await expect(sheet.locator('input[type="time"][aria-label="What time guests arrive"]')).toBeVisible();
+  await expect(sheet.locator('input[type="time"]')).toHaveCount(2);
+  await expect(sheet.getByLabel('When it ends')).toBeVisible();
   await page.screenshot({ path: testInfo.outputPath('then-date-editor.png'), fullPage: true });
 });
 

@@ -12768,8 +12768,8 @@ export default function HostShellV2() {
                   value={clock24(event.startTime)}
                   onChange={e => writeStartTime({ startTime: e.target.value }, 'Start time set — the day now runs on a real clock.')}
                   aria-label={startTimeFieldWords(event).aria} />
-                {/* WHEN IT ENDS (5.10): optional; vendors and pickups read it. Never inside the one question being asked (a.only). */}
-                {a.only !== 'time' && (<>
+                {/* WHEN IT ENDS (5.10): optional; vendors and pickups read it. Never inside the one question being asked (onlyTime). */}
+                {!onlyTime && (<>
                   <label className="of" htmlFor={'end-time-' + (a.only || 'all')}>When it ends</label>
                   <input id={'end-time-' + (a.only || 'all')} className="field" type="time" style={{ width: 'auto' }}
                     value={clock24(event.endTime)} onChange={(e) => patchEvent({ endTime: e.target.value }, 'End time saved.')} />

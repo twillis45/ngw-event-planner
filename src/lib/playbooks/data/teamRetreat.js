@@ -76,7 +76,7 @@ const teamRetreat = {
     { id: 't_agenda_lock', target: 'build-day', facts: [], milestoneId: 'tr_agenda_final', phase: 'program', label: 'Lock the daily flow with real downtime; prep slides/worksheets; assign session owners', when: 'T-21d' },
     { id: 't_reconfirm', protects: 'diet', target: 'vendors', facts: [], milestoneId: 'tr_reconfirm', phase: 'logistics', label: 'Call every vendor to reconfirm dates, counts, dietary, timings, AV', when: 'T-14d' },
     { id: 't_final_comms', target: 'updates', facts: [], milestoneId: 'tr_final_comms', phase: 'guest', label: 'Send arrival instructions, on-site contact numbers, and the day-1 schedule', when: 'T-7d' },
-    { id: 't_setup', target: 'guests', facts: [], milestoneId: 'tr_onsite_prep', phase: 'setup', label: 'Lay out name tags + welcome kits, test AV/Wi-Fi, set the room, name a day-of point person', when: 'T-1d' },
+    { id: 't_setup', target: 'space', facts: [], milestoneId: 'tr_onsite_prep', phase: 'setup', label: 'Lay out name tags + welcome kits, test AV/Wi-Fi, set the room, name a day-of point person', when: 'T-1d' },
     { id: 't_followup', target: 'none', facts: [], milestoneId: 'event', phase: 'followup', label: 'Within a week: send recap + decisions + owners, run a feedback survey so the work sticks', when: 'T0 +5d' },
   ],
 

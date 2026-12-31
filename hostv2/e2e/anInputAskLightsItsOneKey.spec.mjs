@@ -351,3 +351,18 @@ test('start-time (said): the note says what she said, and the time field shows h
     } finally { await ctx.close(); }
   }
 });
+
+// ONE QUESTION, ONE TIME FIELD (release review of f434f49f9, 12/31/2026): the start-time ask also drew "When it ends".
+// Every start-time seed at every viewport of the kit; the full Date & time editor keeps its end time.
+for (const name of Object.keys(ASKS).filter((k) => k.startsWith('start-time'))) for (const [key, vp] of Object.entries({ ...VP, S: { name: '740x360 touch', w: 740, h: 360, touch: true, mobile: true } })) {
+  test(`${name} ${key} ${vp.name}: the question has its one time field and no end time`, async ({ browser }) => {
+    test.setTimeout(90_000);
+    const { ctx, page } = await open(browser, { vp, ev: ASKS[name].ev, today: TODAY, theme: 'dark', skipCalm: true });
+    try {
+      const es = page.locator('.board[data-shell-view="next"] .escreen.on');
+      await expect(es.locator('input[type="time"]').first()).toBeAttached();
+      expect(await es.locator('input[type="time"]').count(), 'one time field').toBe(1);
+      expect(await es.getByText('When it ends').count(), 'no end time').toBe(0);
+    } finally { await ctx.close(); }
+  });
+}

@@ -28,6 +28,8 @@ const RULED = {
   'Anniversary:t_after_collect_photos': 'guest-list',  // asks the guests after the day
   'Reunion:t-photo-album': 'guest-list',               // asks everyone after the day
   "New Year's Eve Party:t_thanks_pourers": 'guest-list', // a thank-you
+  'Retirement Party:t_book_chase': 'guest-list',        // asks the guests after the day (12/31)
+  'Reunion:t-photo-send': 'guest-list',                 // sends to each household's contact (12/31)
 };
 
 const pbFor = (type) => pbm.ALL_PLAYBOOKS.find((p) => p.type === type);

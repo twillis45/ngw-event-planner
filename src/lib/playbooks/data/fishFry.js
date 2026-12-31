@@ -131,7 +131,7 @@ const fishFry = {
   ],
 
   risks: [
-    { id: 'r_hotoil', hazard: 'fire', target: 'none', trigger: 'Hot-oil burn, overflow, or grease fire from the propane fryer', severity: 'critical', mitigation: `Fry on level ground 10+ feet from the house, never ${NO_ROOF}, and never leave it alone. Fish fully thawed and patted dry; if the oil catches fire, get everyone away and call 911 now.` },
+    { id: 'r_hotoil', hazard: 'fire', target: 'none', trigger: 'Hot-oil burn, overflow, or grease fire from the propane fryer', severity: 'critical', mitigation: `Fry on level ground 10+ feet from the house, never ${NO_ROOF}, and stay with it. Fish fully thawed and dry; if it catches fire, get everyone away and call 911 now.` },
     { id: 'r_fuel', target: 'list', trigger: 'Propane runs out / burner won\'t light mid-fry', severity: 'high', mitigation: 'Test-fire the burner at a week out; start with a full tank and a backup on hand.' },
     { id: 'r_undersold', target: 'none', trigger: 'Fundraiser plates under-sell or no-show', severity: 'med', mitigation: 'Take pre-orders + pre-pay where possible; set a realistic target; plan to sell walk-up and to-go plates to clear extras.' },
     { id: 'r_fishqty', target: 'list', trigger: 'Run out of fish (or buy way too much)', severity: 'med', mitigation: 'Lock the count at 3 days out; plan ~0.5 lb/person; buy fresh the day before so it isn\'t sitting.' },

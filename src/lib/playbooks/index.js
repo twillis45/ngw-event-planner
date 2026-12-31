@@ -2089,7 +2089,7 @@ export const DESTINATION_TASKS = [
   // ANSWERED yes (whenChoice; the 'Not sure' default keeps it hidden, so an
   // unanswered question never claims a health need). No medical advice beyond
   // "worth a call to their doctor."
-  { id: 'dest_t_health', forGroup: true, target: 'guests', facts: [], label: 'Pace the schedule for the guests who need it — build in real rest, and if the destination is high-altitude or strenuous, a quick call to their doctor is worth it', when: 'T-60d', whenChoice: { id: 'dest_health', in: ['Yes'] } },
+  { id: 'dest_t_health', forGroup: true, target: 'your-days', facts: [], label: 'Pace the schedule for the guests who need it — build in real rest, and if the destination is high-altitude or strenuous, a quick call to their doctor is worth it', when: 'T-60d', whenChoice: { id: 'dest_health', in: ['Yes'] } },
   // whenMode as well as whenChoice: the dest_transport DECISION is dropped for a
   // driving trip, and choiceShown treats an absent pick as "unanswered -> show".
   // Without this gate the board correctly hid the question while the checklist
@@ -2109,7 +2109,7 @@ export const DESTINATION_TASKS = [
   // documents (consulmex.sre.gob.mx). Not here, for lack of a source: visa fees, per-country passport months, a currency
   // rate, a tipping norm, a time-zone claim. The budget line asks the host for numbers; it states none.
   { id: 'intl_t_entry', whenIntl: true, target: 'travel', facts: [], label: 'Look up the country’s entry rules on travel.state.gov (search the destination) — passport validity, whether you need a visa or an entry form, and local laws worth knowing', when: 'T-120d' },
-  { id: 'intl_t_passport', whenIntl: true, target: 'guests', facts: [], label: 'Check every traveler’s passport — the expiry date against the country’s rule, and that the name matches the ticket. A renewal takes time, so do it first', when: 'T-120d' },
+  { id: 'intl_t_passport', whenIntl: true, target: 'travel', facts: [], label: 'Check every traveler’s passport — the expiry date against the country’s rule, and that the name matches the ticket. A renewal takes time, so do it first', when: 'T-120d' },
   { id: 'intl_t_budget', whenIntl: true, target: 'money', facts: [], label: 'Add the trip’s big lines to Your money — flights, the stay, airport rides, insurance, food, activities, and a cushion for what you did not see coming. You enter the numbers', when: 'T-120d' },
   { id: 'intl_t_insurance', whenIntl: true, target: 'money', facts: [], label: 'Ask your health insurer whether it covers care abroad; if not, price travel insurance (cancellation, medical, and getting you home) before you pay non-refundable deposits', when: 'T-90d' },
   { id: 'intl_t_health', whenIntl: true, target: 'none', facts: [], label: 'Book a travel-health visit 4–6 weeks before you leave: routine vaccines, anything the destination calls for, and refills of any prescriptions', when: 'T-60d' },
@@ -3954,8 +3954,7 @@ export function playbookRisks(event, domain) {
   // plan already shows names the same hazard.
   const shown = authoredRisks.filter((r) => r && choiceShown(event, r.whenChoice) && (!r.whenAnswered || standsDown(event, r.whenAnswered)));
   const facts = safetyFactsFor(event, pb);
-  const sharedRisks = sharedSafetyRisksFor(facts, shown.filter((r) => !r.notFoodAllergy).map((r) => r.hazard).filter(Boolean))
-    .map((r) => ({ ...r, mitigation: r.mitigation.replace(/\b911\b/g, emergencyWords(event)) }));
+  const sharedRisks = sharedSafetyRisksFor(facts, shown.filter((r) => !r.notFoodAllergy).map((r) => r.hazard).filter(Boolean));
   // THE SHARED COMMON RISKS (owner, 12/2/2026; playbooks/sharedCommon.js): one
   // copy per recurring problem, unless a shown risk carries its `topic`; a
   // dismissal of the playbook row it replaced still holds.
@@ -5617,7 +5616,6 @@ function gatedOptionsFor(event, d) {
   // (show only while), standsDownWhen (hide once ANSWERED mooting), minGuests
   // (a guaranteed room block or a shuttle is absurd for a 6-person dinner).
   // The host's OWN chosen option is never hidden — an answer outranks a gate.
-  const chosenPick = choicePickFor(event, d.id);
   const gates = (d.optionGates && typeof d.optionGates === 'object') ? d.optionGates : null;
   // NO STOVE, NO "BAKE IT" (2026-09-22). Measured on the Santa Fe 80th with the
   // room-block answer stored: the Calls-to-make screen offered this host "Cake:
@@ -5633,6 +5631,9 @@ function gatedOptionsFor(event, d) {
   const noKitchen = (() => {
     try { return event.isDestination === true && lodgingKitchen(event) === false; } catch (_e) { return false; }
   })();
+  // The pick is read only when something can be hidden: the lookup is costly on a plan with a named row.
+  if (!gates && !noKitchen) return d.options;
+  const chosenPick = choicePickFor(event, d.id);
   return d.options.filter((o) => {
     if (o === chosenPick) return true;
     if (noKitchen && HOST_COOKS_OPTION_RE.test(String(o))) return false;
