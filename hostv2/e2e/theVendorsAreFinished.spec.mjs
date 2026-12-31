@@ -117,3 +117,32 @@ for (const look of ['?elegant=1', '?elegant=1&neu=1']) {
     await endSaved(page).toBe('21:00');
   });
 }
+
+// A vendor already told: the plan moved since (60 people then, 70 now; or a new day).
+const TOLD = (toldWas) => ({ ...EV, id: 'cust-told', date: dateIn(40), startTime: '18:00', startTimeSource: 'host', guestEstimate: 70,
+  vendors: [{ ...EV.vendors[0], markedSentAt: '2026-12-01', arrivalTime: '14:00', toldWas: { date: dateIn(40), start: '18:00', end: '', venue: '', guests: 70, arrival: '14:00', ...toldWas } }] });
+const card = async (page) => {
+  await page.goto('?elegant=1'); await settled(page); await openVendorCards(page); await settled(page);
+  return page.locator('.vcard', { hasText: 'Harvest Table Catering' }).first();
+};
+const stillHeld = (page) => page.evaluate(() => !!JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'))[0].vendors[0].toldWas);
+
+test('F4: a new guest count keeps them confirmed and says to check with them', async ({ page }) => {
+  await seed(page, TOLD({ guests: 60 }));
+  const c = await card(page);
+  await expect(c.locator('.vc-chip')).toHaveText('Check with them');
+  await expect(c.locator('[data-vaction="booking"]')).toContainText(/confirmed/i);
+});
+
+test('F5: opening Mail does not count as telling them; "Mark it sent" does', async ({ page }) => {
+  await seed(page, TOLD({ date: dateIn(33) }));
+  const c = await card(page);
+  await c.evaluate((n) => n.click());
+  await c.getByRole('button', { name: 'Draft a note instead', exact: true }).click();
+  const sheet = page.locator('.sheet').last();
+  await expect(sheet.getByLabel('Edit the draft')).toHaveValue(/Date: it was /);
+  await sheet.locator('[data-draft-mail]').click();   // opening Mail is not sending
+  expect(await stillHeld(page)).toBe(true);
+  await sheet.getByRole('button', { name: 'Mark it sent — I sent it myself' }).click();
+  await expect.poll(() => stillHeld(page)).toBe(false);
+});

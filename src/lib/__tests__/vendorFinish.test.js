@@ -173,12 +173,6 @@ describe('5.10: the details say pickup or arrival, and when it ends', () => {
   test('the vendor page carries the end', () => expect(buildVendorBriefPayload(who(), planned(), [], {}).endTime).toBe('21:00'));
 });
 
-describe('F5: only "Mark it sent" (or an email the server took) clears a change', () => {
-  const SHELL = require('fs').readFileSync(require('path').resolve(__dirname, '../../../hostv2/src/HostShellV2.jsx'), 'utf8');
-  test('opening Mail or Messages does not', () => expect(SHELL).not.toMatch(/channel !== 'copy' \? toldPatch\(\)/));
-  test('the note: marked by hand', () => expect(SHELL).toMatch(/sheet\.moment === 'changed' && channel === 'other' \? toldPatch\(\) : null/));
-  test('the details: marked by hand', () => expect(SHELL).toMatch(/logVendorContact\(v\.id, 'host-logged', true, toldPatch\(\)\)\}>Mark it sent/));
-});
 
 describe('F12: an order or a ride says what changed too', () => {
   test.each(['Grocery', 'Event insurance', 'Caterer or prepared dinner (market or restaurant)'])('%s', (category) => {
@@ -211,5 +205,4 @@ describe('F4 (owner ruling): a new guest count keeps them confirmed and says to 
     expect(confirmationStale(answer, back.vendors[0])).toBe(false);
     expect(guestsMoved(back, back.vendors[0])).toBe(true);
   });
-  test('the card says it', () => expect(require('fs').readFileSync(require('path').resolve(__dirname, '../../../hostv2/src/HostShellV2.jsx'), 'utf8')).toMatch(/guestsMoved\(event, v\)[\s\S]{0,80}Check with them/));
 });
