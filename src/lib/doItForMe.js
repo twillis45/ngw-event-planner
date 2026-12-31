@@ -332,7 +332,7 @@ function passedDraft(event, profile) {
   if (!isPastEvent(spanEnd(event))) return null;
   const thing = subjectThing(event);
   const date = fmtLongDate(event.date);
-  const host = hostName(profile);
+  const host = hostNameFor(event, profile);
   const body = `${thing.charAt(0).toUpperCase()}${thing.slice(1)}${date ? ` on ${date}` : ''} has passed.`;
   return { subject: `About ${thing}`, body: host ? `${body}\n\n— ${host}` : body };
 }
