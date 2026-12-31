@@ -140,6 +140,8 @@ const SELF_PINNED = [
   '**/spaceSheetIsRebuilt.spec.mjs',
   // Its own viewports, 390x844, 820x1180, 1194x834, 1440x900 and 1920x1080 (one content column and one top line on every screen; owner 12/25/2026).
   '**/oneColumn.spec.mjs',
+  // Its own viewports, 834x1194 to 1920x1080 (one content edge in every pane; owner 12/31/2026).
+  '**/oneEdgeInEveryPane.spec.mjs',
   // Its own viewports, 390x844, 820x1180 and 1440x900, dark and light (the Space sheet's Waiting on list and Set up area, Option 2 "People and things": measured rows, screens, taps, targets, text, contrast, theme; owner 12/18/2026).
   '**/spacePeopleAndThings.spec.mjs',
   // Its own viewports, 390x844, 820x1180 and 1440x900, dark and light (Calls to make, option C: the card, the open-call rows, one lit key, two-step settling; owner 12/17/2026).

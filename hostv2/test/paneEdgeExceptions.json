@@ -1,0 +1,8 @@
+{
+  "$note": "Panes whose approved design stands off the shared inset (--neu-sp-pad). Shrink only; adding one needs the owner. Read by e2e/oneEdgeInEveryPane.spec.mjs.",
+  "exceptions": [
+    { "pane": "neu-cal-plate is-month", "below": 1280, "why": "Calendar under 1280: the month well reaches into the plate's side room so a day keeps its tap size (theCalendarAtIpadAndDesktop.spec)" },
+    { "pane": "escreen", "why": "Next step's question card has its own inset (owner 12/1/2026, the question with a panel beside it)" },
+    { "pane": "gk-gdetail", "why": "the guest beside the list is a centered 560 reading column (guests kit)" }
+  ]
+}
