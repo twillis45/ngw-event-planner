@@ -46,3 +46,11 @@ test('a potluck pick made after she paid keeps it too', () => {
   const later = { ...ev, foodChoices: { potluck: 'Host grills, guests bring drinks' } };
   expect(spent(later)).toBe(40);
 });
+
+test.each([
+  ['Watch Party', 'alcohol', 'BYOB', 'p_drinks'],
+  ['The Cookout', 'drinks', 'Guests bring their own', 'p_grown_folks'],
+])('%s: a drinks answer picked after she paid keeps it too', (type, call, pick, id) => {
+  const ev = paid({ ...base, type }, id, 30);
+  expect(spent({ ...ev, foodChoices: { [call]: pick } })).toBe(30);
+});
