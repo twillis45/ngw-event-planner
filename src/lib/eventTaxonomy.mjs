@@ -431,7 +431,7 @@ const NO_PLAN_OCCASIONS = [
   [/\beid\b(?:\s+al[- ](?:fitr|adha))?/i, 'Eid'], [/\biftar\b/i, 'iftar'], [/\b(?:passover|seder)(?:\s+seder)?\b/i, 'Passover seder'],
   [/\bhanukkah\b|\bchanukah\b/i, 'Hanukkah'], [/\bdiwali\b|\bdeepavali\b/i, 'Diwali'], [/\bholi\b/i, 'Holi'],
   [/\blunar\s*new\s*year\b/i, 'Lunar New Year'], [/\bnowruz\b/i, 'Nowruz'], [/\beaster(?:\s+egg\s+hunt)?\b|\begg\s+hunt\b/i, 'Easter'],
-  [/\bchristmas\b/i, 'Christmas'],
+  [/\bchristmas\b(?!\s+(?:party|dinner|brunch))/i, 'Christmas'],
   // An anniversary that is not a couple's: the couple's plan needs a couple.
   [/\b(?:\d+(?:st|nd|rd|th)?[\s-]+(?:years?\s+)?)?(?:(?:sobriety|sober|recovery|church(?:['’]s)?|pastor(?:al|['’]s)?|ministry|company|business|work|club|chapter|sorority|fraternity)\s+anniversary|anniversary\s+of\s+(?:(?:my|his|her|their|our|the)\s+)?(?:sobriety|recovery|church|company|business))\b/i, 'anniversary'],
 ];

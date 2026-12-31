@@ -359,6 +359,7 @@ export function parseSmartEventText(text, opts = {}) {
     .replace(/\bgradu(?:aton|ation|tion|ateion|atin)\b/gi, 'graduation')
     .replace(/\bwed(?:ing|dding|ding)\b/gi, 'wedding')
     .replace(/\bb(?:rith|irt|irht|ithr)day\b/gi, 'birthday')
+    .replace(/\bgrad(?=\s+(?:party|dinner|cookout|bbq|brunch)\b)/gi, 'graduation')
     .replace(/\bbook\s+club\b/gi, 'get-together');
   // "50th birthday BBQ in my backyard" (50-host run, 11/16/2026) became "My
   // Cookout" and lost the 50th: the FORMAT out-ranked the OCCASION she named.

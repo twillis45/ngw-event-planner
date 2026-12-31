@@ -45,6 +45,10 @@ test('2.13: a couple’s anniversary still does', () => {
   expect(parse('Our 10th anniversary June 12 2027').type).toBe('Anniversary');
 });
 
+test.each([['grad party for Jake', 'Graduation']])('2.3: "%s" still names its kind', (t, k) => {
+  expect(parse(`${t} June 12 2027`).type).toBe(k);
+});
+
 test('SC8: the dinner the night before does not move her start', () => {
   expect(parse('Dinner the night before at 6pm, wedding June 12 2027 at 3pm').startTime).toBe('3:00 PM');
 });
