@@ -16,3 +16,18 @@ for (const [name, q] of [['depth', '&neu=1'], ['flat', '&neu=0']]) {
     expect(late.filter((t) => /(^|\D)(12|1):\d\d ?AM/i.test(t))).toEqual([]);
   });
 }
+
+test('"Push the rest" holds the countdown at midnight and moves the other 12:00 AM step', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.clock.setFixedTime(new Date('2026-12-31T20:30:00'));
+  const ros = [{ id: 'a', time: '21:00', segment: 'Snacks out', owner: 'Host' },
+    { id: 'c', time: '00:00', dayShift: 1, countdown: true, segment: 'Midnight: the count', owner: 'Host' },
+    { id: 'd', time: '00:00', dayShift: 1, segment: 'Dessert', owner: 'Host' }];
+  await bootNeu(page, { ...EV, ros, rosEdited: true }, { query: '&neu=1' });
+  await goToStage(page, 'The Day'); await settled(page);
+  await page.locator('[data-neu-stand-up]').click();
+  await page.locator('[data-neu-board-push]').click();
+  const times = () => page.evaluate(() => Object.fromEntries(JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'))[0].ros.map((r) => [r.id, r.time])));
+  await expect.poll(async () => (await times()).d).toBe('00:30');
+  expect(await times()).toEqual({ a: '21:30', c: '00:00', d: '00:30' });
+});
