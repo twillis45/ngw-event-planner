@@ -25204,7 +25204,7 @@ export default function HostShellV2() {
                   // host attesting they sent it themselves — those are handoffs.
                   // Told of the change: the next one compares with today's facts.
                   logVendorContact(sheet.vendorId, channel === 'copy' ? 'drafted' : 'host-logged', channel === 'other',
-                    sheet.moment === 'changed' && channel === 'other' ? toldPatch() : null);
+                    sheet.moment === 'changed' && channel !== 'copy' ? toldPatch() : null);
                   return;
                 }
                 // SENT, MARKED, AND STILL ASKED FOR (owner, live, 11/18/2026): the
@@ -29277,7 +29277,7 @@ export default function HostShellV2() {
                       </button>
                     )}
                     </Panel>
-                    {(gi === 1 && !settledVendorsOpen && !group.some(v => v.id === sheet.focus) ? [] : group).map(v => {
+                    {(gi === 1 && !settledVendorsOpen ? [] : group).map(v => {
                     let acct = null;
                     try { acct = quickAccountabilityForVendor(v, event); } catch { acct = null; }
                     const worry = acct && acct.tier && acct.tier !== 'on_track' && (acct.reasons || []).length ? acct.reasons[0] : null;
@@ -29403,7 +29403,7 @@ export default function HostShellV2() {
                           if (vConfirm && vConfirm.state !== 'confirmed') {
                             chip = { text: 'They flagged something', tone: 'warn' };
                           } else if (guestsMoved(event, v)) {
-                            chip = { text: 'Check with them', tone: 'warn' };
+                            chip = { text: 'x', tone: 'warn' };
                           } else if (cs2 && cs2.silent) {
                             chip = { text: `Silent ${cs2.daysSince} days`, tone: 'warn' };
                           } else if (worry) {
