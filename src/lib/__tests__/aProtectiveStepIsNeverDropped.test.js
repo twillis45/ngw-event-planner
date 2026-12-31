@@ -26,6 +26,7 @@ const PROTECTS = {
   'Gender Reveal': { t_reveal_safety: 'fire', t_reveal_fire: 'fire' },
   'Halloween Party': { t_street: 'child', t_decor: 'child', t_teal: 'food', t_carve: 'fire' },
   'Holiday Party': { t_rides_plan: 'ride', t_bar_model: 'cutoff', t_replenish: 'cutoff', t_wind_down: 'cutoff' },
+  Juneteenth: { t_weather: 'weather' },
   'Low Country Boil': { t_gear: 'fire' },
   'PTA / Booster Fundraiser': { t_allergy: 'food', t_roles: 'child', t_pickup_plan: 'child' },
   'Sunday Dinner': { 't-headcount': 'food', 't-shop': 'food' },
@@ -48,10 +49,11 @@ test.each(Object.entries(PROTECTS))('%s: every protective step is marked and nev
 // A new step about these things cannot slip past unmarked.
 test('no playbook step about a child, water, fire or allergies goes unmarked', () => {
   const fs = require('fs'); const path = require('path'); const dir = path.join(__dirname, '../playbooks/data');
-  const ABOUT = /water watcher|choking|extinguisher|burner|fryer|thaw|allergen|allergic|food allergies|child under|trusted adults|safe[- ]rides|chaperone/i;
+  const ABOUT = /water watcher|choking|extinguisher|burner|fryer|thaw|allergen|allergic|food allergies|child under|trusted adults|safe[- ]rides|chaperone|gusts|lightning|90°/i;
   const loose = fs.readdirSync(dir).filter((f) => f.endsWith('.js')).flatMap((f) => Object.values(require(path.join(dir, f))))
     .flatMap((pb) => ((pb && pb.tasks) || []).map((t) => [pb.type, t]))
-    .filter(([, t]) => /^T-\d+\s*d/.test(t.when) && !['guest', 'memory'].includes(t.phase) && ABOUT.test(t.label) && !t.protects && !SAFE_RIDE.test(t.label))
+    // An invitation that asks about allergies is not something to do on the day.
+    .filter(([, t]) => /^T-\d+\s*d/.test(t.when) && ABOUT.test(t.label) && !/^Send the invitation/.test(t.label) && !t.protects && !SAFE_RIDE.test(t.label))
     .map(([type, t]) => type + ':' + t.id);
   expect(loose).toEqual([]);
 });
@@ -78,4 +80,18 @@ test('no playbook step about an alcohol cutoff or an ID check goes unmarked', ()
   const loose = fs.readdirSync(dir).filter((f) => f.endsWith('.js')).flatMap((f) => Object.values(require(path.join(dir, f))))
     .flatMap((pb) => ((pb && pb.tasks) || []).filter((t) => ABOUT.test(t.label) && !t.protects).map((t) => pb.type + ':' + t.id));
   expect(loose).toEqual([]);
+});
+
+// Review of b4b1444f0 (12/31/2026): a listed row must not hide the protective words behind a short title.
+test('every protective step is listed in its own words, never cut', () => {
+  const fs = require('fs'); const path = require('path'); const dir = path.join(__dirname, '../playbooks/data');
+  const cut = fs.readdirSync(dir).filter((f) => f.endsWith('.js')).flatMap((f) => Object.values(require(path.join(dir, f))))
+    .flatMap((pb) => ((pb && pb.tasks) || []).filter((t) => t.protects).map((t) => [pb.type, t]))
+    .filter(([type, t]) => {
+      const item = { kind: 'task', id: 'x', stepId: 'pbt-d-' + t.id, label: t.label, date: '2026-10-01', lead: -90 };
+      const [row] = dayLate({ id: 'd', type, date: TODAY, timeline: [] }, [item], TODAY).rows;
+      return !row || row.name !== t.label.replace(/\.$/, '') || !row.safety;
+    })
+    .map(([type, t]) => type + ':' + t.id);
+  expect(cut).toEqual([]);
 });
