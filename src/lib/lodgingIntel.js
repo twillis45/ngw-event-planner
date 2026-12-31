@@ -1648,7 +1648,7 @@ export function rankCandidates(candidates, event, opts) {
 const guestsOf = (ev) => guestCountFor(ev).count || 0;
 
 export const LODGING_MUST_HAVES = [
-  { id: 'hottub',   label: 'Hot tub',            search: { 'amenities[]': '25' }, match: /hot ?tub|jacuzzi|spa\b/i },
+  { id: 'hottub',   label: 'Hot tub',            search: { 'amenities[]': '25' }, match: /hot ?tub|jacuzzi/i },
   { id: 'pool',     label: 'Pool',               search: { 'amenities[]': '7' },  match: /\bpool\b/i },
   { id: 'pets',     label: 'Pets welcome',       search: { pets: '1' },           match: /pet|dog friendly|dogs? ok/i },
   { id: 'stepfree', label: 'Step-free access',   search: null, match: /step-free|ground floor|single (level|story|storey)|no stairs|elevator|accessible/i },

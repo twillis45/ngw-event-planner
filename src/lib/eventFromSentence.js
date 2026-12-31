@@ -5,6 +5,8 @@
 //     first, then what her sentence said, then the playbook's typical;
 //   eventFromSentence(...) — the event object, before any shell saves it.
 // Saving, analytics, the reveal and the notices stay in each shell.
+import { saidPlaceKindFields } from './venueFor';
+import { GENERIC_GATHERING_WORDS } from './eventTaxonomyAdapter';
 import { occasionShortName } from './occasionWords';
 import { eventNameFrom } from './eventName';
 import { sentenceAsRead, OWN_GATHERINGS } from './smartParseEvent';
@@ -17,7 +19,7 @@ import { townFieldsToPersist } from './townFieldsToPersist';
 import { travelFieldsToPersist } from './travelFieldsToPersist';
 import { heardMustHaves, heardStayStyle } from './lodgingIntel';
 import { heardAccessNeeds } from './accessNeeds';
-import { potluckPickFor, byobPickFor, adultsOnlyPickFor, ageBandPickFor, surprisePickFor, heardKidsCount, heardAllergyCounts, heardOvernightCount } from './heardFacts';
+import { potluckPickFor, byobPickFor, adultsOnlyPickFor, ageBandPickFor, surprisePickFor, drinkPickFor, heardDietCounts, heardKidsCount, heardAllergyCounts, heardOvernightCount } from './heardFacts';
 import { heardVendorIntents } from './heardClauses';
 import { timeOfDayFor } from './knownFacts';
 import { defaultStartTime } from './startTime';
@@ -129,7 +131,11 @@ export function eventFromSentence({ text, parsed, said = {}, profile = null, cus
   // name is how the one mourning flag travels when no plan fits (lib/solemn).
   const answers = said.answers || {};   // to the two Create questions (lib createRows planQuestions)
   const mourned = griefGatheringFor(smartText, answers.memorial) ? mourningIn(smartText, answers.memorial) : null;
-  const milestoneName = (mourned && griefOccasion(smartText, answers.memorial)) || (OWN_GATHERINGS[answers.plan] ? OWN_GATHERINGS[answers.plan].name
+  // A day with no plan of its own keeps her word for it, whichever plan she picks ("Leo’s Baptism").
+  const noPlanName = parsed.noPlanFor ? parsed.noPlanFor.replace(/(^|\s)([a-z])/g, (m, a, b) => a + b.toUpperCase()) : '';
+  // A party of no kind yet keeps her word ("Party"), never "Event".
+  const partyWord = !effType && (smartText.match(new RegExp(GENERIC_GATHERING_WORDS.source, 'i')) || [''])[0].trim();
+  const milestoneName = (mourned && griefOccasion(smartText, answers.memorial)) || noPlanName || (partyWord && partyWord.replace(/(^|\s)([a-z])/g, (m, a, b) => a + b.toUpperCase())) || (OWN_GATHERINGS[answers.plan] ? OWN_GATHERINGS[answers.plan].name
     : (cap ? occasions.map((o) => (/birthday|anniversary/i.test(o) ? cap + ' ' + o : o)) : occasions).join(' & '));
   const ev = {
     id: newId, rsvpCode,
@@ -162,7 +168,8 @@ export function eventFromSentence({ text, parsed, said = {}, profile = null, cus
     ...(parsed.datesToConfirm && !effEndDate ? { datesToConfirm: true } : {}),
     // A host's own event. The kind is left '' unless she said it: venueFor reads that as unanswered, never home (12/20/2026).
     recordKind: 'host_event',
-    venue: parsed.venue || '', venueKind: parsed.venueKind || '',
+    venue: parsed.venue || '', ...saidPlaceKindFields(parsed.venueKind),
+    ...(parsed.secondPlace ? { secondPlace: parsed.secondPlace } : {}),
     // THE MONTH THE HOST NAMED, when they did not name a day ("in June of 2028",
     // "next month", "this fall"). It was heard at intake — the chip said
     // "Jun 2028 · pick a day" — and then dropped here, so the board answered
@@ -322,7 +329,7 @@ export function eventFromSentence({ text, parsed, said = {}, profile = null, cus
     // allergy" and "3 staying overnight" were heard, listed as dropped, and
     // asked for again. lib/heardFacts.js reads them; only what she said.
     ...(() => { const n = heardKidsCount(smartText); return n ? { kidsCount: Math.min(n, Number(effGuests) || n) } : {}; })(),
-    ...(() => { const dc = heardAllergyCounts(smartText); return dc ? { dietCounts: dc } : {}; })(),
+    ...(() => { const dc = { ...heardDietCounts(smartText), ...heardAllergyCounts(smartText) }; return Object.keys(dc).length ? { dietCounts: dc } : {}; })(),
     ...(() => { const n = heardOvernightCount(smartText); return n ? { overnightCount: n } : {}; })(),
     budget: [],
     guests: [], vendors: heardVendorIntents(smartText).map((v, i) => ({ ...v, id: 'v-' + newId + '-' + i })), timeline: [],
@@ -364,7 +371,7 @@ export function eventFromSentence({ text, parsed, said = {}, profile = null, cus
   try {
     const decs = (getPlaybook(ev.type) || {}).decisions || [];
     const _band = ageBandPickFor(decs, parsed.milestone, smartText);
-    [potluckPickFor(decs, smartText), byobPickFor(decs, smartText), adultsOnlyPickFor(decs, ev.kidsPolicy), _band, surprisePickFor(decs, smartText, _band)].filter(Boolean).forEach(({ id, pick }) => {
+    [potluckPickFor(decs, smartText), byobPickFor(decs, smartText), drinkPickFor(decs, smartText), adultsOnlyPickFor(decs, ev.kidsPolicy), _band, surprisePickFor(decs, smartText, _band)].filter(Boolean).forEach(({ id, pick }) => {
       ev.foodChoices = { ...(ev.foodChoices || {}), [id]: pick };
       ev.choiceSource = { ...(ev.choiceSource || {}), [id]: 'host' };
     });

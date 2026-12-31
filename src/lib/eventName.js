@@ -83,7 +83,8 @@ function phraseOf(sentence, occasion, date = '', endDate = '') {
   for (; i < words.length; i += 1) {
     const raw = words[i];
     const w = raw.replace(/[,.;:!?()]+$/, '');
-    if (!w || STOP.test(w) || /\d/.test(w)) break;
+    // A number that is part of the occasion's own name ("Sweet 16") stays.
+    if (!w || STOP.test(w) || (/\d/.test(w) && !(/^\d+$/.test(w) && straight(String(occasion || '')).split(/\s+/).includes(w)))) break;
     // A possessive that is part of the occasion's own name ("New Year's Eve") is not a person: the phrase runs through it.
     if (/['’]s$/i.test(w) && !names(w)) {
       if (out.some(names)) break;

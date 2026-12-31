@@ -67,16 +67,16 @@ describe('TYPES — two playbooks nobody could ask for by name', () => {
     // \bday only matches the standalone word — "Sunday" has no boundary before
     // its "day". The taxonomy documents an earlier bug where it did collide.
     expect(P('big game this sunday, 5 people').type).toBe('Watch Party');
-    expect(P('sunday dinner june 14 2027, 8 people').type).toBe('Dinner Party');
+    // SC1 (audit batch 2, owner-approved 12/30/2026): Sunday Dinner has its own plan and is read as it.
+    expect(P('sunday dinner june 14 2027, 8 people').type).toBe('Sunday Dinner');
   });
 
   test('the words that say an event without saying which kind', () => {
-    // "the function", "pull up" and "linkup" returned NO TYPE at all, so a host
-    // who wrote the way people text got an empty plan instead of a correctable
-    // one. They resolve through the generic fallback — and SAY they did.
+    // Audit 2.3 (owner-approved 12/30/2026): "ask instead of guessing". These words name no kind, so the Create page
+    // asks "Which occasion is it?"; no Birthday is guessed for them.
     for (const s of ['the function is june 14 2027, 40 folks',
       'pull up june 14 2027, 50 people', 'family linkup july 4 2027, 25 people']) {
-      expect(P(s).type).toBeTruthy();
+      expect(P(s).type).toBeNull();
       expect(P(s).typeBasis).toBe('generic');
     }
   });

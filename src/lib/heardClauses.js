@@ -48,13 +48,14 @@
 // not have to retype her sentence to get it back.
 //
 // PURE: no I/O, no UI, no storage. The caller persists.
+import { KIN_SOURCE } from './kinWords.mjs';
 import { unusedClauses, parseSmartEventText } from './smartParseEvent';
 import { getPlaybook } from './playbooks';
 import { heardAccessNeeds } from './accessNeeds';
 import { heardMustHaves, heardStayStyle } from './lodgingIntel';
 import { heardFoods } from './heardFoods';
 import { heardGameStyle } from './heardGameStyle';
-import { potluckPickFor, byobPickFor, heardKidsCount, heardAllergyCounts, heardOvernightCount } from './heardFacts';
+import { potluckPickFor, byobPickFor, heardKidsCount, heardDietCounts, heardAllergyCounts, heardOvernightCount } from './heardFacts';
 import { heardCelebrationPlace } from './tripMeals';
 
 // ── THIS FILE IS THE COMPOSITION ROOT (Sprint 0.5 Decision 2) ──────────────
@@ -96,6 +97,15 @@ import { heardCelebrationPlace } from './tripMeals';
 // Category labels come from the existing vendor vocabulary; an unnamed role
 // stays unnamed.
 const SAID_BOOKED = /\b(?:already\s+(?:booked|hired|have|got|secured|reserved)|(?:we|i)(?:['’]ve| have)?\s+(?:booked|hired|secured|reserved)|booked|hired|locked in)\b/i;
+// "My cousin is the DJ", "Uncle Ray is catering", "the DJ is my friend Marcus": who, or '' when it names no one of hers.
+const KIN_DOES_IT = new RegExp(`\\b(?:my|our)\\s+(${KIN_SOURCE})\\b(?:\\s+([A-Z][a-z]+))?`, 'i');
+function helperNamed(clause) {
+  const m = KIN_DOES_IT.exec(clause);
+  if (!m || !/\b(?:is|are|will|as|doing|does|handling)\b|['’]s\s+(?:the|doing)\b/i.test(clause)) return '';
+  if (/^[A-Z]/.test(m[2] || '')) return m[2];
+  return m[1].charAt(0).toUpperCase() + m[1].slice(1).toLowerCase();
+}
+
 export function heardVendorIntents(text) {
   const rows = [];
   const bookedIn = String(text || '').split(/[,;]/).map((c) => c.trim()).filter((c) => SAID_BOOKED.test(c));
@@ -112,7 +122,9 @@ export function heardVendorIntents(text) {
       if (!patterns.some((re) => re.test(clause)) || rows.some((v) => v.category === category)) continue;
       const named = clause.match(/\b([A-Z][a-zA-Z]*(?:\s+[A-Z][a-zA-Z]*)?['’]s\s+(?:BBQ|Catering|Kitchen|Photography|Bakery))\b/);
       const booked = bookedIn.some((b) => b.includes(clause));
-      rows.push({ category, name: named ? named[1] : '', status: booked ? 'Booked' : 'Considering' });
+      const kin = helperNamed(clause);
+      rows.push(kin ? { category, name: kin, status: 'Considering', isInformal: true }
+        : { category, name: named ? named[1] : '', status: booked ? 'Booked' : 'Considering' });
     }
   }
   return rows;
@@ -156,7 +168,7 @@ const heardStoredPicks = (text) => {
   return picks.length ? picks : null;
 };
 const SEAM_READERS = [heardAccessNeeds, heardMustHaves, heardStayStyle, heardVendorIntents, heardFoodNames, heardGameStyle,
-  heardStoredPicks, heardKidsCount, heardAllergyCounts, heardOvernightCount, heardCelebrationPlace];
+  heardStoredPicks, heardKidsCount, heardDietCounts, heardAllergyCounts, heardOvernightCount, heardCelebrationPlace];
 
 /**
  * clausesNotUsed(text) → the clauses NOTHING in creation read.

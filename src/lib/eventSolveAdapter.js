@@ -11,7 +11,7 @@ export {
   completionFromEvent,
   EVENT_TAXONOMY,
   resolveCanonicalType,
-  GENERIC_GATHERING_WORDS,
+  GENERIC_GATHERING_WORDS, NO_PLAN_OCCASIONS,
   griefGatheringFor,
   intakeFamilyFor,
   budgetFamilyFor,

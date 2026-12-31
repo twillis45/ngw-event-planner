@@ -185,6 +185,33 @@ export function heardAllergyCounts(text) {
   return Object.keys(out).length ? out : null;
 }
 
+// A diet she counted ("2 vegans"), in the dietary steppers' words (lib/dietRows DIET_TAGS).
+const DIETS = [['Vegetarian', 'vegetarians?'], ['Vegan', 'vegans?'], ['Gluten-free', 'gluten[\\s-]?free'], ['Halal', 'halal'], ['Kosher', 'kosher']];
+/** "2 vegans", "3 halal" → { Vegan: 2 }. A diet with no number is not counted. null when none. */
+export function heardDietCounts(text) {
+  const out = {};
+  for (const [tag, word] of DIETS) {
+    const m = String(text || '').match(new RegExp(`\\b${NUM}\\s+(?:guests?\\s+(?:are\\s+)?|people\\s+(?:are\\s+)?|of (?:them|us) (?:are\\s+)?)?(?:${word})\\b(?!\\s+(?:dish|option|meal|cake|food))`, 'i'));
+    const n = m ? toNumber(m[1]) : 0;
+    if (n > 0) out[tag] = n;
+  }
+  return Object.keys(out).length ? out : null;
+}
+
+// What she said is poured: each with the words a drinks call's option uses for it.
+const DRINK_SAID = [
+  [/\bno\s+(?:alcohol|booze|liquor)\b|\balcohol[\s-]?free\b|\bdry\s+(?:party|wedding|event)\b/i, /^(no alcohol|dry\b|zero-proof|family-friendly \/ dry|mocktails \+ soft drinks only)/i],
+  [/\bopen\s+bar\b/i, /\bopen bar\b/i],
+  [/\bcash\s+bar\b/i, /\bcash bar\b/i],
+];
+/** The drinks call's option for what she said, when the playbook offers one. */
+export function drinkPickFor(decisions, text) {
+  const said = DRINK_SAID.find(([re]) => re.test(String(text || '')));
+  const d = said && (decisions || []).find((x) => x && x.drinksCall);
+  const pick = d && Array.isArray(d.options) ? d.options.map((o) => String((o && o.label) || o)).find((o) => said[1].test(o)) : null;
+  return pick ? { id: d.id, pick } : null;
+}
+
 /** "3 staying overnight" → 3. */
 export function heardOvernightCount(text) {
   const m = String(text || '').match(new RegExp(`\\b${NUM}\\s+(?:guests?\\s+|people\\s+|of (?:them|us)\\s+)?(?:are\\s+|will be\\s+)?staying\\s+(?:overnight|over|the night)\\b`, 'i'));

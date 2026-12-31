@@ -400,14 +400,14 @@ const run = (name, h = heard(), p = plans(), decide) => CHECKS[name](h, p, decid
 
 // The size of each list as accepted 12/30/2026 (6,835 in all; 7,248 the day it was written). A list may be shorter, never longer.
 const CEILING = {
-  'creation: the kind of party she typed': 107,
-  'creation: the name keeps her words': 6,
-  'creation: the place she said': 245,
+  'creation: the kind of party she typed': 4,
+  'creation: the name keeps her words': 1,
+  'creation: the place she said': 98,
   'creation: only a budget is a budget': 0,
   'creation: the party date is the party date': 0,
   'creation: her headcount': 0,
   'creation: a local hotel is not a trip': 3,
-  'creation: her start and end time': 130,
+  'creation: her start and end time': 53,
   'plan: rows fit the place': 3271,
   'plan: the place changes the plan': 187,
   'plan: the steps this place needs': 1188,
@@ -421,7 +421,7 @@ const CEILING = {
   'plan: a no at the door changes something': 98,
   'occasion: grief never gets a party invite': 2,
   'occasion: a holiday weekend is not a mourning day': 0,
-  'occasion: a faith or family day is not another party': 26,
+  'occasion: a faith or family day is not another party': 0,
   'plan: no bar for a child or a teen': 9,
   'plan: midnight is at midnight': 3,
   'plan: packing up comes after the program': 5,
@@ -430,14 +430,14 @@ const CEILING = {
   'creation: an end time is not the start time': 0,
   'creation: "I am" is not the morning, or a name': 0,
   'creation: a guest flying in does not make a home party a trip': 0,
-  'creation: what she said is kept': 22,
+  'creation: what she said is kept': 20,
   'creation: the count in her words': 0,
   'plan: a fact she gave reaches a word she reads': 191,
   'plan: outside in January, someone says cold': 49,
   'plan: a dry party has no bar': 32,
   'plan: an 8 AM party does not start its day before 5': 68,
   'words: the cook is told the diets she recorded': 0,
-  'words: her own party is not someone else’s': 23,
+  'words: her own party is not someone else’s': 0,
 };
 
 describe('every playbook, at every kind of place', () => {

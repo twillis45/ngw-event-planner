@@ -36,7 +36,9 @@ describe('(premise) the defect is real and this is its size', () => {
       const got = parseSmartEventText(`${typo} party in Austin Texas on June 14 2027, 30 people`).type;
       if (got && got !== pb.type) wrong++;
     }
-    expect(wrong).toBeGreaterThan(25);
+    // Audit 2.3 (owner-approved 12/30/2026): "party" no longer falls through to a Birthday, so the size dropped from
+    // over 25 to 6. It may only shrink from here.
+    expect(wrong).toBeLessThanOrEqual(6);
   });
 });
 

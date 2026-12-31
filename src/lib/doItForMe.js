@@ -184,13 +184,25 @@ function subjectThing(event) {
   const honoree = (event && event.honoree ? String(event.honoree) : '').trim();
   const type = (event && event.type ? String(event.type) : 'celebration').toLowerCase();
   if (honoree) return `${honoree}’s ${type}`;
-  const name = (event && event.name ? String(event.name) : '').trim();
-  return name || `our ${type}`;
+  const name = hostedName(event) ? String(event.name).trim() : '';
+  return name || `our ${type || 'celebration'}`;
 }
 
 // The event's own name inside the host's sentence: "My Cookout" reads "our Cookout".
 function hostedName(event) {
-  return String((event && event.name) || '').trim().replace(/^my\s+/i, 'our ');
+  // "Event" is the stored placeholder for an unnamed plan; it is never said to a guest.
+  return String((event && event.name) || '').trim().replace(/^event$/i, '').replace(/^my\s+/i, 'our ');
+}
+
+// HER OWN PARTY IS NOT SOMEONE ELSE'S (12/30/2026): when the host is the one honored, the words to guests do not
+// name her as a third person ("We’re celebrating Sam" signed Sam).
+function asHerOwn(event, profile) {
+  const who = String((event && event.honoree) || '').trim();
+  const host = String((event && hostNameFor(event, profile)) || '').trim();
+  if (!who || who.toLowerCase() !== host.toLowerCase()) return event;
+  const name = String(event.name || '').trim();
+  const lead = [who + '’s ', who + "'s "].find((p) => name.toLowerCase().startsWith(p.toLowerCase()));
+  return { ...event, honoree: '', name: lead ? 'My ' + name.slice(lead.length) : name };
 }
 
 // The plan as her sentence names it, in the nudge and the thank-you: the honoree's
@@ -327,8 +339,9 @@ export function tripLines(event) {
   return out;
 }
 
-export function draftInvite(event, profile, opts = {}) {
-  if (!event) return { subject: '', body: '' };
+export function draftInvite(given, profile, opts = {}) {
+  if (!given) return { subject: '', body: '' };
+  const event = asHerOwn(given, profile);
   const voice = (opts && opts.voice) || 'as-written';
   if (voice !== 'as-written') {
     const out = inviteInVoice(event, profile, opts, voice);
@@ -352,6 +365,7 @@ export function draftInvite(event, profile, opts = {}) {
   const lines = [v.emoji ? `${v.emoji} ${v.head}` : v.head, hers || v.line, ''].filter((l, i) => i || l);
   if (when)  lines.push(when);
   if (place) lines.push(place);
+  if (event.secondPlace && event.secondPlace.name) lines.push(`${event.secondPlace.label}: ${event.secondPlace.name}`);
   if (dress) lines.push(dress);
   if (when || place || dress) lines.push('');
   const trip = tripLines(event);
@@ -611,8 +625,9 @@ export function draftVenueInquiry(event, profile) {
 }
 
 // #3 — the thank-yous. One warm note the host sends to guests / anyone who helped.
-export function draftThankYou(event, profile) {
-  if (!event) return { subject: '', body: '' };
+export function draftThankYou(given, profile) {
+  if (!given) return { subject: '', body: '' };
+  const event = asHerOwn(given, profile);
   const honoree = (event.honoree ? String(event.honoree) : '').trim();
   const type = (event.type ? String(event.type) : 'celebration').toLowerCase();
   const host = hostName(profile);

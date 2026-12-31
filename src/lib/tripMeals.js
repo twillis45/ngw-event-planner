@@ -191,6 +191,14 @@ export function heardCelebrationPlace(text) {
   return article === 'the' ? `the ${words}` : words;
 }
 
+/** The dinner's own hour when her sentence gives one ("dinner Saturday at 7pm" → "19:00"); null otherwise. */
+export function heardDinnerTime(text) {
+  const m = String(text || '').match(/\b(?:dinner|supper|banquet)\b(?![^,.;]*\b(?:before|after)\b)[^,.;]*?\bat\s+(\d{1,2})(?::(\d{2}))?\s*([ap])\.?m\b/i);
+  if (!m) return null;
+  const h = (Number(m[1]) % 12) + (m[3].toLowerCase() === 'p' ? 12 : 0);
+  return `${String(h).padStart(2, '0')}:${m[2] || '00'}`;
+}
+
 /**
  * What creation writes for the dinner: only what the sentence said. `heard` is
  * the parser's result; its `celebrationNight` is a night she named by its
@@ -200,7 +208,8 @@ export function celebrationFieldsToPersist(text, heard = {}) {
   const place = heardCelebrationPlace(text);
   const night = heard && ISO.test(String(heard.celebrationNight || '')) ? heard.celebrationNight : null;
   const occasion = night && heard.celebrationOccasion ? String(heard.celebrationOccasion) : null;
-  const c = { ...(place ? { place } : {}), ...(night ? { night } : {}), ...(occasion ? { occasion } : {}) };
+  const time = heard && heard.isDestination ? heardDinnerTime(text) : null;
+  const c = { ...(time ? { time } : {}), ...(place ? { place } : {}), ...(night ? { night } : {}), ...(occasion ? { occasion } : {}) };
   return Object.keys(c).length ? { celebration: c } : {};
 }
 

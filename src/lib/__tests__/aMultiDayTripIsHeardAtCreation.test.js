@@ -33,8 +33,8 @@ const MULTI = [
   ['trip to Nashville Dec 3 – Dec 6 for 8', 'Group Trip', '2026-12-03', '2026-12-06', false],
   ['12/3-12/6 Nashville trip', 'Group Trip', '2026-12-03', '2026-12-06', false],
   ['3 nights in Nashville starting Dec 3', null, '2026-12-03', '2026-12-06', false],
-  // Team Retreat is deliberately outside HOST_TYPES (smartParseEvent): an owner call.
-  ['team retreat Jan 14-16', null, '2027-01-14', '2027-01-16', false],
+  // SC1 (audit batch 2, owner-approved 12/30/2026): a work event she names by its name is read; the picker still omits it.
+  ['team retreat Jan 14-16', 'Team Retreat', '2027-01-14', '2027-01-16', false],
   ['bachelorette weekend in Austin March 6-8', 'Bachelorette Party', '2027-03-06', '2027-03-08', false],
   // Owner ruling 11/22/2026, "trip wins": a trip over Dec 31 is a Group Trip,
   // and the 31st is its celebration night (aHolidayInsideATripIsTheTripsNight).

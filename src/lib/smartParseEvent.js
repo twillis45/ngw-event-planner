@@ -10,6 +10,7 @@
 // the host to pick a real day from (see HostShellV2.jsx's date editor) rather
 // than guessing a specific day and silently committing it.
 
+import { SAID_KIND_OF_PLACE } from './venueFor';
 import { DATE_WORDS, DAY_WORDS, MONTH_WORDS, MONTHS, PARTS_OF_DAY } from './eventName';
 import { readIntlDestination } from './intlDestination';
 import { ALL_PLAYBOOKS } from './playbooks';
@@ -17,7 +18,7 @@ import { matchVacationArea } from './vacationAreas';
 import { matchLandmark } from './knowledge/landmarkGazetteer';
 import { mourningIn } from './griefWords.mjs';
 import { REL_WORDS, KIN_SOURCE, isTitle, isFamilyTitle } from './kinWords.mjs';
-import { resolveCanonicalType, griefGatheringFor, GENERIC_GATHERING_WORDS } from './eventTaxonomyAdapter';
+import { resolveCanonicalType, griefGatheringFor, GENERIC_GATHERING_WORDS, NO_PLAN_OCCASIONS } from './eventTaxonomyAdapter';
 import { parseVenueLocation, resolveSpokenCity, US_STATE_NAME_TO_ABBR, readState, isUsStateAbbr, STATE_CODE_IS_A_WORD } from './cityText';
 import { resolveHoliday } from './holidayDates.mjs';
 // ── EVERY DATE THIS PARSER EMITS IS A LOCAL CALENDAR DATE ───────────────────
@@ -42,6 +43,21 @@ import { weekdayClash as _weekdayClash } from './weekdayClash';
 export const HOST_TYPES = ALL_PLAYBOOKS
   .map(pb => pb && pb.type)
   .filter(t => t && !/board meeting|conference|team retreat/i.test(t));
+// What her sentence may NAME is every plan there is: a work event she types is read as one (12/30/2026), though the
+// picker does not offer it.
+const NAMEABLE_TYPES = ALL_PLAYBOOKS.map(pb => pb && pb.type).filter(Boolean);
+
+// ── A MEAL ON ANOTHER DAY IS NOT HERS (12/30/2026) ──────────────────────────
+// "Birthday June 12, dinner the night before at 7pm" moved her start time, and "…, rehearsal dinner June 11" planned a
+// Dinner Party. Such a clause is set aside when the rest of the sentence still names her event.
+const _ANOTHER_DAYS_MEAL = new RegExp(`(^|[,;.])[^,;.]*\\b(?:rehearsal\\s+dinner\\s+(?:on\\s+)?(?:${MONTH_WORDS})\\.?\\s+\\d{1,2}|(?:dinner|brunch|lunch|drinks|breakfast)\\s+(?:is\\s+)?(?:the\\s+)?(?:night|day|morning|evening)\\s+(?:before|after))\\b[^,;.]*`, 'gi');
+function setOtherMealsAside(text, setAside) {
+  const taken = [];
+  const rest = text.replace(_ANOTHER_DAYS_MEAL, (m, lead) => { taken.push(m.slice(lead.length).trim()); return lead; });
+  if (!taken.length || !resolveCanonicalType(rest.replace(_WEDDING_EVENT, 'wedding'))) return text;
+  setAside.push(...taken);
+  return rest;
+}
 
 // A MONTH WORD IS A WHOLE MONTH TOKEN (audit lane B, 11/22/2026). Every month
 // pattern below read `(may|mar|jun|…)[a-z]*`, so "maybe 30-35" was May 30,
@@ -257,6 +273,12 @@ function setSideEventsAside(text, setAside, plan) {
   return _A_COUNT.test(rest) || !shared.length ? rest : `${rest} ${shared[0]}`;
 }
 
+// TWO PLACES IN ONE DAY (12/30/2026): the reception's, named after the ceremony's.
+function _secondPlace(t) {
+  const m = /\b(?:then|followed\s+by|and)\s+(?:the\s+|a\s+)?(reception|dinner|party)\s+(?:at|in)\s+((?:the\s+)?[A-Z][\w'’&.-]*(?:\s+[A-Z][\w'’&.-]*){0,4})/.exec(t);
+  return m && /\bceremony\b/i.test(t.slice(0, m.index)) ? { label: m[1].charAt(0).toUpperCase() + m[1].slice(1).toLowerCase(), name: m[2].replace(/[.,]+$/, '') } : null;
+}
+
 // ── A PARTY AT A HOTEL IS NOT A STAY (GAPS-workflow #5) ─────────────────────
 // "At a hotel in Atlanta" and "shuttle from the hotel" marked guests as staying overnight. A hotel that is the
 // venue is taken out before the stay words are read; "staying at the hotel" and a room block still count.
@@ -282,7 +304,7 @@ export function sentenceAsRead(text, opts = {}) {
 export function parseSmartEventText(text, opts = {}) {
   // Read and deliberately not used; unusedClauses lists each one.
   const setAside = [];
-  const t = setSideEventsAside(setOtherDatesAside(String(text || ''), setAside), setAside, opts.plan);
+  const t = setOtherMealsAside(setSideEventsAside(setOtherDatesAside(String(text || ''), setAside), setAside, opts.plan), setAside);
   const now = opts.now instanceof Date && !isNaN(opts.now) ? opts.now : new Date();
 
   // ── Type ────────────────────────────────────────────────────────────────
@@ -296,7 +318,7 @@ export function parseSmartEventText(text, opts = {}) {
     const text = String(rawText || '').replace(/[‘’]/g, "'");
     let out = null;
     // "Our wedding is a Sunday brunch" is the wedding, not a brunch.
-    try { const c = theWeddingIsThat(text) ? 'Wedding' : resolveCanonicalType(text, opts.memorial); if (c && HOST_TYPES.includes(c)) out = c; } catch { out = null; }
+    try { const c = theWeddingIsThat(text) ? 'Wedding' : resolveCanonicalType(text, opts.memorial); if (c && (HOST_TYPES.includes(c) || (NAMEABLE_TYPES.includes(c) && text.toLowerCase().includes(c.toLowerCase())))) out = c; } catch { out = null; }
     // A mourning gathering with no plan of its own stays unpicked; no other word in the sentence may choose one.
     if (!out && !griefGatheringFor(text, opts.memorial)) {
       // WHOLE WORDS ONLY (clean-host run, 11/5/2026): a bare substring test made
@@ -336,18 +358,19 @@ export function parseSmartEventText(text, opts = {}) {
     .replace(/\banniver(?:sery|sary|sairy|ssary|sry)\b/gi, 'anniversary')
     .replace(/\bgradu(?:aton|ation|tion|ateion|atin)\b/gi, 'graduation')
     .replace(/\bwed(?:ing|dding|ding)\b/gi, 'wedding')
+    .replace(/\bb(?:rith|irt|irht|ithr)day\b/gi, 'birthday')
     .replace(/\bbook\s+club\b/gi, 'get-together');
   // "50th birthday BBQ in my backyard" (50-host run, 11/16/2026) became "My
   // Cookout" and lost the 50th: the FORMAT out-ranked the OCCASION she named.
   // When she says "Nth birthday", a format type (cookout, dinner, brunch…)
   // yields to Birthday; a specific occasion (quinceañera, sweet 16…) does not.
   const _saidNthBirthday = /\b\d{1,3}(?:st|nd|rd|th)\s+birthday\b/i.test(tType);
-  const _resolved = _resolveType(tType);
+  // A day with no plan of its own leaves the kind unpicked, unless she also named a kind we plan ("baptism brunch").
+  const _noPlan = NO_PLAN_OCCASIONS.filter(([re]) => re.test(tType));
+  const _resolved = _resolveType(_noPlan.reduce((s, [re]) => s.replace(re, ' '), tType)
+    .replace(_noPlan.length ? new RegExp(GENERIC_GATHERING_WORDS.source, 'gi') : /(?!)/, ' '));
   const _isFormatType = (x) => /cookout|bbq|barbecue|dinner|picnic|brunch|pool|happy hour|potluck|get-together|crab|boil|fish fry|game night/i.test(String(x || ''));
-  const type = OWN_GATHERINGS[opts.plan] ? 'Get-Together' : (_saidNthBirthday && _isFormatType(_resolved) ? 'Birthday' : _resolved) || (_possMilestone ? 'Birthday' : null);
-  // The generic word she actually used ("party", "fiesta", "celebration"), so a
-  // guess is declared in her words, not ours (run 2, R2-8).
-  const _typeWord = (() => { const m = t.match(new RegExp(GENERIC_GATHERING_WORDS.source, 'i')); return m ? m[0] : null; })();
+  let type = OWN_GATHERINGS[opts.plan] ? 'Get-Together' : (_saidNthBirthday && _isFormatType(_resolved) ? 'Birthday' : _resolved) || (_possMilestone && !_noPlan.length ? 'Birthday' : null);
 
   // ── WAS THAT TYPE A GUESS? ───────────────────────────────────────────────
   //
@@ -377,10 +400,14 @@ export function parseSmartEventText(text, opts = {}) {
     // Inferred from "<Name>'s Nth" alone: still a guess, but not a "party" one,
     // so it is declared for what it is (the reveal names the milestone word).
     if (typeBasis === 'generic' && !_resolveType(tType) && _possMilestone) typeBasis = 'milestone';
+    // "PARTY" NAMES NO KIND (owner, 12/30/2026: ask instead of guessing). An age she said ("turns 5") still does.
+    if (typeBasis === 'generic') {
+      if (/\bturn(?:s|ing)\s+\d{1,3}\b|\b\d{1,3}(?:st|nd|rd|th)\b/i.test(tType) && type === 'Birthday') typeBasis = 'milestone';
+      else type = null; // the basis stays 'generic': the Create page quotes her word when it asks
+    }
   }
-  // Only a GENERIC guess quotes the word it rested on; a named occasion carries
-  // none, so the word is never mistaken for something the plan used.
-  const typeHeard = typeBasis === 'generic' ? _typeWord : null;
+  // The generic word she actually used ("party", "fiesta"), quoted back to her (run 2, R2-8).
+  const typeHeard = typeBasis === 'generic' ? (t.match(new RegExp(GENERIC_GATHERING_WORDS.source, 'i')) || [null])[0] : null;
 
   // ── Guests ──────────────────────────────────────────────────────────────
   let guests = null;
@@ -1098,7 +1125,12 @@ export function parseSmartEventText(text, opts = {}) {
       if (!m) return null;
       if (/^(January|February|March|April|May|June|July|August|September|October|November|December|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|My|Our|The|A|An|Me|Us|Him|Her|Them|Everyone|Family|Friends|St|Saint)$/i.test(m[1])) return null;
       // "Grandma Rose", "Mrs. Ellis": the title and the name are one name (12/30/2026).
-      if (!isTitle(m[1])) return m;
+      if (!isTitle(m[1])) {
+        // "For Ana and Luis" is both of them.
+        const two = /^\s*(?:and|&)\s+([A-Z][a-z'’-]+)\b/.exec(t.slice(m.index + m[0].length));
+        return two && !NOT_A_NAME.test(two[1]) && !new RegExp(`^(?:${DAY_WORDS}|${MONTH_WORDS})$`, 'i').test(two[1]) && !resolveCanonicalType(two[1])
+          ? [m[0] + two[0], `${m[1]} and ${two[1]}`] : m;
+      }
       const dot = t[m.index + m[0].length] === '.' ? '.' : '';
       const names = namesAfter(m.index + m[0].length + dot.length, 2);
       return [m[0], m[1] + (names ? dot + names : '')];
@@ -1207,6 +1239,7 @@ export function parseSmartEventText(text, opts = {}) {
     // guests read this line in the invite.
     || t.match(/\b(?:in|at)\s+((?:the\s+|a\s+)?(?:church|fellowship|banquet|fire|legion|social|event|reception|dining|great)\s+(?:hall|room|space|center|centre))\b/i)
     || t.match(/\b(?:in|at)\s+((?:the\s+|a\s+)?(?:vfw|elks?\s*lodge|masonic\s*(?:temple|lodge)|rec(?:reation)?\s*center|senior\s*center|banquet\s*facility|ballroom|event\s*space|country\s*club))\b/i)
+    || t.match(SAID_KIND_OF_PLACE)
     // THE CHURCH, AND A RELATIVE'S PLACE WITH NO NOUN (audit lane B, 11/22/2026).
     // "fish fry fundraiser at the church", "repast … at the church fellowship
     // hall" and "Thanksgiving weekend at my mom's" kept no place and said
@@ -2454,6 +2487,10 @@ export function parseSmartEventText(text, opts = {}) {
 
   return {
     hostName,
+    // The second place she named ("…then reception at Ruby Hall"): the first stays the venue.
+    secondPlace: _secondPlace(t),
+    // The day she named that has no plan yet ('' when none): said back to her, never swapped for another party.
+    noPlanFor: !typeOut && _noPlan.length ? _noPlan[0][1] : '',
     type: typeOut, typeRoutedFrom, typeBasis: typeBasisOut, typeHeard, secondaryType, theme, themeBasis, guests, guestPairs, budget, moneyAsk, setAside, date, dateBasis, weekdayClash, impossibleDate, endDate, datesToConfirm, monthYear, milestone, nights, lodgingKind,
     // The trip's night the host named by its holiday, and that holiday (null when none).
     celebrationNight: _nyeNight, celebrationOccasion: _nyeNight ? 'New Year’s Eve' : null,
