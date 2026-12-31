@@ -4,6 +4,7 @@ import { test, expect, settled, dateIn, openVendorCards } from './fixtures.mjs';
 
 const EV = { id: 'cust-vfin', name: 'Dana’s 50th', type: 'Birthday', date: dateIn(40), guestEstimate: 60, guestMode: 'count', guestCountSource: 'host',
   budget: [], guests: [], timeline: [], vendors: [{ id: 'v-cat', name: 'Harvest Table Catering', category: 'Catering', status: 'Confirmed', cost: 900, phone: '(410) 555-0142', email: 'x@example.com' }] };
+const SIZES = [[360, 780], [390, 844], [412, 915], [834, 1194], [1194, 834], [1440, 900], [1920, 1080], [2560, 1440], [3440, 1440]];
 const API = 'https://e2e-mock.invalid';
 const CODE = 'abcdefghij1234567890xy';
 
@@ -20,12 +21,14 @@ test('she picks "Cancel them" and the words and the note follow', async ({ page 
   await settled(page);
   const card = page.locator('.vcard', { hasText: 'Harvest Table Catering' }).first();
   await card.evaluate((c) => c.click());
+  const shot = async (name) => { if (!process.env.B8_SHOTS) return; for (const [w, h] of SIZES) { await page.setViewportSize({ width: w, height: h }); await settled(page); await page.screenshot({ path: `${process.env.B8_SHOTS}/${name}-${w}x${h}.png` }); } await page.setViewportSize({ width: 390, height: 844 }); await settled(page); };
+  await shot('card');
   await card.getByRole('button', { name: 'Write to them', exact: true }).click();
   const sheet = page.locator('.sheet').last();
   await sheet.locator('[data-vendor-moment]').selectOption('cancel');
   await expect(sheet.getByLabel('Edit the draft')).toHaveValue(/I need to cancel our booking/);
   await expect(sheet).toContainText('Read what you signed first.');
-  if (process.env.B8_SHOTS) for (const [w, h] of [[390, 844], [1194, 834], [1920, 1080]]) { await page.setViewportSize({ width: w, height: h }); await settled(page); await page.screenshot({ path: `${process.env.B8_SHOTS}/write-${w}.png` }); }
+  await shot('write');
 });
 
 test('the vendor page asks the time, and "I can’t make it" is its own answer', async ({ page }) => {
@@ -37,7 +40,7 @@ test('the vendor page asks the time, and "I can’t make it" is its own answer',
   await page.goto('?vendor=' + CODE);
   await page.getByRole('button', { name: "All good — I'm confirmed" }).click();
   const send = page.getByRole('button', { name: /^Send to/ });
-  if (process.env.B8_SHOTS) await page.screenshot({ path: `${process.env.B8_SHOTS}/vendor-page-390.png`, fullPage: true });
+  if (process.env.B8_SHOTS) for (const [w, h] of SIZES) { await page.setViewportSize({ width: w, height: h }); await page.screenshot({ path: `${process.env.B8_SHOTS}/vendor-page-${w}x${h}.png`, fullPage: true }); }
   await expect(send).toBeDisabled();
   await page.getByLabel('Your time').fill('15:00');
   await expect(send).toBeEnabled();
