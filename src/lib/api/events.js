@@ -710,6 +710,29 @@ export function undoUseTheirs(previous) {
 // ─── Public API (signatures unchanged) ─────────────────────────────────────────
 
 /** Load all events for the current studio. Falls back to local cache. */
+// THE LIGHT READ (item 44, 12/30/2026): ids and version stamps only, own and
+// co-hosted plans, for the poll that looks for another device's edit
+// (hostv2/src/useAccountPoll.js). NOTHING is recorded here: a stamp noted by
+// this read would count as "seen", and the next save from this device could
+// then overwrite the newer edit. Throws on a failed read, so the caller can
+// back off. Null when there is no account to read.
+export async function loadPlanStamps() {
+  if (!isSupabaseConfigured() || !supabase) return null;
+  const sid = await currentStudioId();
+  if (!sid || !isCloudStudioId(sid)) return null;
+  const read = async (query) => { const { data, error } = await query; if (error) throw error; return data || []; };
+  const [own, cohosted] = await Promise.all([
+    read(supabase.from('events').select('id, updated_at').eq('studio_id', sid)),
+    read(supabase.from('events').select('id, updated_at').neq('studio_id', sid)),
+  ]);
+  return own.concat(cohosted);
+}
+/** Of those rows, the ones later than anything this device has produced or loaded. */
+export function newerThanHere(rows) {
+  const stamps = readStamps();
+  return (rows || []).filter((r) => r && r.id && newerStamp(r.updated_at, stamps[r.id]));
+}
+
 export async function loadEvents() {
   if (!isSupabaseConfigured() || !supabase) return readLocal();
   const sid = await currentStudioId();

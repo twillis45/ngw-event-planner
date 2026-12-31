@@ -329,6 +329,7 @@ import { priceLine, foundTotal, lockAfterAmount } from '@app/lib/priceLine';
 import { markSignal, lastSignalNote } from './offline/lastSignal';
 import { applyWaitingUpdate } from './offline/register';
 import { isEntryField } from './keyboardSight.js';
+import { useAccountPoll } from './useAccountPoll.js';
 import { growToLines } from './growToLines.js';
 import { buildReturnSnapshot, readReturnSnapshot, writeReturnSnapshot, deriveReturnNarration, narrationDuplicatesTelling } from '@app/lib/returnNarration';
 import { makeRecord, appendDecision, latestRationaleForSubject } from '@app/lib/decisionMemory';
@@ -2512,6 +2513,7 @@ export default function HostShellV2() {
   // is from the first render.
   const keepDraftOnSignIn = useRef(() => {});
   const cohostRepull = useRef(false);   // the co-host claim's one extra sync per session
+  const pullRef = useRef(null);         // the plan pull alone, for the poll (useAccountPoll)
   // THE SIGN-IN WORK RUNS ONCE PER ACCOUNT (live check, 12/5/2026). Supabase
   // tells this page "signed in" far more often than anyone signs in: at boot
   // (beside getSession), whenever the tab comes back into view, and whenever
@@ -2862,12 +2864,15 @@ export default function HostShellV2() {
       pullPlans(false);
     };
     document.addEventListener('visibilitychange', onVisible);
+    pullRef.current = () => (dead || pulling ? null : pullPlans(false));
     return () => {
       dead = true;
+      pullRef.current = null;
       document.removeEventListener('visibilitychange', onVisible);
       try { sub && sub.subscription && sub.subscription.unsubscribe(); } catch { /* gone */ }
     };
   }, []);
+  useAccountPoll(pullRef, !!(session && session.user));   // another device's edit, while this one stays open
   // SYNC-HONESTY-1: when the connection comes back, retry anything queued
   // while offline. installOnlineFlush is a no-op when nothing's queued.
   useEffect(() => installOnlineFlush(res => {
