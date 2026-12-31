@@ -40,6 +40,9 @@ export function swipeLabel(dir, line, got) {
 }
 
 /** The one line that says the swipe (owner 12/29/2026: "No swipe?"); left says what it does on this line. */
-export function swipeHint(line) {
-  return 'Swipe right for bought, left to ' + (line && line.added ? 'remove' : 'skip') + '.';
+export function swipeHint(line, { bought = true } = {}) {
+  const left = line && line.added ? 'remove' : 'skip';
+  // A list with nothing to buy says the left swipe alone (owner 12/31/2026: "Swipe left to skip."; no other words approved).
+  if (!bought) return left === 'skip' ? 'Swipe left to skip.' : null;
+  return 'Swipe right for bought, left to ' + left + '.';
 }

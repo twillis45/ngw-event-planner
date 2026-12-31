@@ -31,6 +31,7 @@ import { tableCountBasis } from '@app/lib/seatingPlan';
 import { rowStatus } from '@app/lib/rowStatus';
 import { spaceDoneCopy } from './partDone.js';
 import { SupplySwipe, SupplySkipKey, SkippedSupply } from './SupplyRow.jsx';
+import { swipeHint } from './rowSwipe';
 import './helpers.css';
 
 export const SPACE_TITLE = 'Gear';
@@ -325,6 +326,7 @@ export default function SpacePartPage({ event, capacity, engine, a, common, onBa
     {!all.length && !g.skipped.length ? <p className="fine" data-space-empty>Nothing to set up or borrow for this one.</p> : null}
     {/* the old sheet's own words, once nothing is left to get or to confirm (the depth look's done card says them itself) */}
     {!spDone && g.total && !g.toGet.length && !g.brought.length ? <p className="fine" data-gear-covered>Everything is covered.</p> : null}
+    {a.supplySkips && g.rows.some((r) => !r.added) ? <p className="swipe-hint" data-swipe-hint="gear">{swipeHint(null, { bought: false })}</p> : null}
     {/* data-space-bring: where "Also to borrow or rent" lands, the first list of things to bring that has a row */}
     <Group bring={brought.length > 0} skips={a.supplySkips} id="brought" label="Someone is bringing it" items={brought} selectedId={sel} onOpen={setOpenId} />
     <Group bring={!brought.length && toGet.length > 0} skips={a.supplySkips} id="toget" label="Still to get" items={toGet} selectedId={sel} onOpen={setOpenId} />
