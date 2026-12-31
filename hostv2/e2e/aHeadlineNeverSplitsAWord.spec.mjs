@@ -1,6 +1,8 @@
 // A HEADLINE NEVER SPLITS A WORD (owner 12/29/2026, iPad landscape with Calls open: "Confir / m 15 / guest / s?"). The middle pane was
 // cut into the two Calls columns at widths where the design stacks them (under 1280), and the headline was told to break anywhere.
 import { test, expect, settled, dateIn, openSectionByName, sheetSettled } from './fixtures.mjs';
+import { boot, openDoor } from './oneColumnRule.mjs';
+import { BRUNCH } from './plateSeeds.mjs';
 
 // The owner's case: a count nobody confirmed yet, so the open call is "Confirm 15 guests?".
 const EV = { id: 'e2e-headline', name: 'Test Birthday', type: 'Birthday', createdAt: '2026-11-20', date: dateIn(60), startTime: '14:00', startTimeSource: 'host',
@@ -39,5 +41,31 @@ for (const theme of ['light', 'dark']) for (const [w, h] of [[390, 844], [834, 1
     await expect(page.locator('.neu-calls-q:visible').first()).toContainText('Confirm 15 guests');
     await page.screenshot({ path: `test-results/headline/${theme}-${w}.png`, animations: 'disabled' });
     expect(await splitWords(page)).toEqual([]);
+  });
+}
+
+// AND STAYS IN ITS CARD (12/31/2026, Guests at 1024x768: "someone?" ran out past the card's right side). A word is never split, so the column
+// has to hold its longest word at the size the question is set.
+for (const theme of ['light', 'dark']) for (const [w, h] of [[360, 780], [390, 844], [834, 1194], [1024, 768], [1194, 834], [1366, 1024], [1440, 900]]) {
+  test(`Guests' question, ${theme} ${w}x${h}: every word stands inside its card`, async ({ browser, baseURL }) => {
+    const ctx = await browser.newContext({ viewport: { width: w, height: h }, colorScheme: theme, baseURL, hasTouch: w < 1400 });
+    const page = await ctx.newPage();
+    await page.route('https://e2e-mock.invalid/**', (r) => r.fulfill({ status: 200, json: { ok: true } }));
+    try {
+      await boot(page, { ...BRUNCH, id: 'pe' });   // boot sets dark; light is asked for after it
+      if (theme === 'light') { await page.addInitScript(() => localStorage.setItem('ngw-theme', 'light')); await page.goto('?elegant=1&neu=1&theme=light'); await settled(page); const go = page.locator('[data-neu-calm-go]'); if (await go.count()) await go.first().click(); await page.waitForTimeout(700); }
+      await openDoor(page, { attr: 'data-yp-section', id: 'guests' });
+      const ask = page.locator('.neu-g-ask:visible').first(); await expect(ask).toContainText('Can guests bring someone?', { timeout: 15_000 });
+      await page.waitForTimeout(800);
+      // how far the question's words reach past the card's inner sides
+      const past = await ask.evaluate((el) => {
+        const card = el.parentElement; const c = getComputedStyle(card); const b = card.getBoundingClientRect();
+        const range = document.createRange(); range.selectNodeContents(el);
+        return Math.round(Math.max(...[...range.getClientRects()].map((r) => Math.max(r.right - (b.right - parseFloat(c.paddingRight)), b.left + parseFloat(c.paddingLeft) - r.left))));
+      });
+      await page.screenshot({ path: `test-results/headline/guests-${theme}-${w}.png`, animations: 'disabled' });
+      expect(past, 'the words reach no further than the card holds them').toBeLessThanOrEqual(1);
+      expect(await splitWords(page)).toEqual([]);
+    } finally { await ctx.close(); }
   });
 }
