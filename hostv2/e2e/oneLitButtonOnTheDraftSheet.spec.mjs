@@ -163,7 +163,8 @@ test('the RSVP nudge, signed out: Share… is the one, then the text queue', asy
   await expect.poll(() => lit(page)).toEqual(['Text Riley Park']);
 });
 
-test('a vendor’s draft, signed in with their email: “Send it to …” is the one', async ({ page }) => {
+// HER OWN MAIL LEADS (owner “Approve all four” vendor recommendations, 12/29, GAPS6): the app’s send is there and quiet.
+test('a vendor’s draft, signed in with their email: “Open in Mail” is the one', async ({ page }) => {
   const STEP = 'Confirm every reservation: the place to stay, the dinners, and anything else that is booked';
   const id = 'one-lit-vendor';
   const trip = {
@@ -185,5 +186,5 @@ test('a vendor’s draft, signed in with their email: “Send it to …” is th
   const sheet = page.locator('.sheet').last();
   await expect(sheet.getByRole('button', { name: 'Send it to events@husk.example', exact: true })).toBeVisible();
   await expect(sheet.getByRole('button', { name: 'Share…', exact: true })).toBeVisible();
-  await expect.poll(() => lit(page)).toEqual(['Send it to events@husk.example']);
+  await expect.poll(() => lit(page)).toEqual(['Open in Mail']);
 });

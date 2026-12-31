@@ -193,7 +193,7 @@ export function calendarItems(event, now) {
     try { dueNow = !overdue && !until && !stepIsDone(ev, t) && taskIsOpenPastWindow(t, ev, now); } catch { dueNow = false; }
     items.push({ id: stepItemId(t), date: localISO(plus(start, lead)), kind: 'task',
       label: String(t.task).trim(), done: stepIsDone(ev, t), overdue, ...(dueNow ? { dueNow: true } : {}), ...(until ? { setAside: true, until } : {}),
-      ...(helperOf.get(t.id) ? { who: helperOf.get(t.id) } : {}) });
+      lead, stepId: t.id != null ? String(t.id) : null, ...(helperOf.get(t.id) ? { who: helperOf.get(t.id) } : {}) });
   }
   const today = localISO(getToday(now));
   for (const v of Array.isArray(ev.vendors) ? ev.vendors : []) {
@@ -202,7 +202,7 @@ export function calendarItems(event, now) {
     for (const p of open) {
       if (!p || !p.dueDate) continue;
       items.push({ id: 'vendor-' + (v.id || v.name) + '-' + (p.key || p.promiseText), date: String(p.dueDate).slice(0, 10), kind: 'vendor',
-        label: `${v.name || 'Vendor'}: ${p.promiseText || 'follow up'}`, done: false, overdue: String(p.dueDate).slice(0, 10) < today,
+        promiseKey: p.key || null, label: `${v.name || 'Vendor'}: ${p.promiseText || 'follow up'}`, done: false, overdue: String(p.dueDate).slice(0, 10) < today,
         // Where it is done: the vendor's promises block, the route vendorAccountability's own raises use (click audit 12/18/2026).
         route: vendorDoor(v, 'promises') });
     }
@@ -216,7 +216,7 @@ export function calendarItems(event, now) {
       for (const t of Array.isArray(ev.timeline) ? ev.timeline : []) { if (t && !t.retired) for (const id of stepCalls(ev, t)) answered.add(id); }
       for (const d of (playbookDecisionBoard(ev, now) || {}).open || []) {
         if (!d || /^f-/.test(String(d.id)) || !d.dueDate || answered.has(d.id)) continue;
-        items.push({ id: 'call-' + d.id, date: d.dueDate, kind: 'call', label: callLabel(d), done: false, overdue: d.status === 'overdue', route: { tab: 'Decisions', decisionId: d.id },
+        items.push({ id: 'call-' + d.id, decisionId: d.id, date: d.dueDate, kind: 'call', label: callLabel(d), done: false, overdue: d.status === 'overdue', route: { tab: 'Decisions', decisionId: d.id },
           ...(d.status !== 'overdue' && d.dueDate < today ? { dueNow: true } : {}) });
       }
     } catch (_e) { /* no board read, no calls placed */ }

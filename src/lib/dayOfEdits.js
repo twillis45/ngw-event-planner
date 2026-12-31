@@ -32,6 +32,21 @@ export const stepTitle = (r) => {
   return s;
 };
 
+// A LATE ROW'S SHORT NAME (owner 12/30/2026, "trim late list": never paragraph step text). Only cuts what is there, never a new
+// word: stepTitle's clause, then the first sentence, then asides in brackets, then a second clause after ", and/but/so/not/
+// especially". A cut is made only where what is left still says the act: not inside a list (an earlier comma), and not after an
+// opening "If …" or "Before …". `short` is false when no honest cut brings it under SHORT_NAME.
+export const SHORT_NAME = 60;
+export function shortStepName(text) {
+  let s = stepTitle({ task: text }).split(/\.\s+(?=[A-Z])/)[0].replace(/\.$/, '');
+  if (s.length > SHORT_NAME) s = s.replace(/\s*\([^()]*\)/g, '');
+  if (s.length > SHORT_NAME) {
+    const head = s.split(/, (?:and|but|so|not|especially) /)[0];
+    if (head !== s && !head.includes(',') && !/^(if|when|before|after|once|unless|while|because|as|for|with|in|on|at)\b/i.test(head)) s = head;
+  }
+  return { name: s, short: s.length <= SHORT_NAME };
+}
+
 export function todaysRos(event, now) {
   let all = [];
   try { all = effectiveRos(event) || []; } catch { all = Array.isArray(event && event.ros) ? event.ros : []; }

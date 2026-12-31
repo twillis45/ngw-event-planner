@@ -23,7 +23,7 @@ export function DayRows({ label, rows, ...rest }) {
       <div className="ef-sect">{label}</div>
       {rows.map((r) => (
         <button key={r.key} type="button" className="ef-row" onClick={r.open}>
-          <span className="t">{r.title}</span>
+          <span className={r.long ? 't is-long' : 't'}>{r.title}</span>
           <span className="ef-r">{r.meta ? <span className="ef-why">{r.meta}</span> : null}<Glyph name="chevron" size={12} className="ef-g" /></span>
         </button>
       ))}
