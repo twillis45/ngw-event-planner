@@ -48,7 +48,7 @@ export const corners = (radiusNames) => {
       const sig = el.tagName.toLowerCase() + '.' + String(el.getAttribute('class') || '').trim().split(/\s+/).join('.'); const said = (el.getAttribute('aria-label') || el.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 30);
       if (drawn === cs && box.width >= ROW && !el.matches('input, select, textarea')) {
         // an outline with no face under it stands where it is offset to
-        const bare = cs.boxShadow === 'none' && /^(transparent|rgba\(.*, 0\))$/.test(cs.backgroundColor) && cs.outlineStyle !== 'none';
+        const bare = (cs.boxShadow === 'none' || /^rgba?\([^)]*\) 0px 0px 0px [\d.]+px$/.test(cs.boxShadow)) && /^(transparent|rgba\(.*, 0\))$/.test(cs.backgroundColor) && cs.outlineStyle !== 'none';
         const out = bare ? Math.max(0, parseFloat(cs.outlineOffset)) : 0;
         const at = insets(el, box);
         if (at && Math.min(...at) + out < inner - 0.5) bad.push({ state, sig, r: `${cs.borderTopLeftRadius}, inner padding ${Math.round(at[0] + out)}/${Math.round(at[1] + out)} not ${inner}`, t: said });
