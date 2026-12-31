@@ -5609,7 +5609,6 @@ function gatedOptionsFor(event, d) {
   // (show only while), standsDownWhen (hide once ANSWERED mooting), minGuests
   // (a guaranteed room block or a shuttle is absurd for a 6-person dinner).
   // The host's OWN chosen option is never hidden — an answer outranks a gate.
-  const chosenPick = choicePickFor(event, d.id);
   const gates = (d.optionGates && typeof d.optionGates === 'object') ? d.optionGates : null;
   // NO STOVE, NO "BAKE IT" (2026-09-22). Measured on the Santa Fe 80th with the
   // room-block answer stored: the Calls-to-make screen offered this host "Cake:
@@ -5625,6 +5624,9 @@ function gatedOptionsFor(event, d) {
   const noKitchen = (() => {
     try { return event.isDestination === true && lodgingKitchen(event) === false; } catch (_e) { return false; }
   })();
+  // The pick is read only when something can be hidden: the lookup is costly on a plan with a named row.
+  if (!gates && !noKitchen) return d.options;
+  const chosenPick = choicePickFor(event, d.id);
   return d.options.filter((o) => {
     if (o === chosenPick) return true;
     if (noKitchen && HOST_COOKS_OPTION_RE.test(String(o))) return false;

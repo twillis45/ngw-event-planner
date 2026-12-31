@@ -147,7 +147,8 @@ test('RK4 rain on the day: the forecast turns, the playbook\'s wet-weather plan 
   await expect(row).toContainText('If the forecast turns');
   // the lead card carries the forecast line once the rows above it are covered; the row itself says the plan when opened
   await row.click(); await page.waitForTimeout(600);
-  await expect(page.getByText('Pop the canopies or move the spread to the garage/indoors; grill under cover; notify the family the morning of — the function still happens.').first()).toBeVisible();
+  await expect(page.getByText('Pop the canopies or move the spread indoors, and tell the family that morning. The grill never goes under any roof, canopy, carport, pavilion, deck or garage; if it rains, use the oven. The function still happens.').first()).toBeVisible();
+  await expect(page.getByText(/grill under cover/)).toHaveCount(0);
 });
 
 test('RK4 a clear forecast adds no rain row', async ({ page }) => {
