@@ -29,8 +29,9 @@ for (const vp of [[390, 844], [1194, 834]]) {
 
   test(`${vp[0]} · the New Year's Eve drinks question`, async ({ page }, info) => {
     await boot(page, plan("New Year's Eve Party"), vp);
+    await page.getByRole('button', { name: /^Menu/ }).last().click();
     const answer = page.getByText('Guests bring their own', { exact: true }).last();
-    await answer.scrollIntoViewIfNeeded();
+    await answer.evaluate((el) => el.scrollIntoView({ block: 'center' }));
     await expect(answer).toBeVisible();
     await info.attach(`nye-drinks-${vp[0]}`, { body: await page.screenshot(), contentType: 'image/png' });
   });
