@@ -8102,7 +8102,8 @@ export default function HostShellV2() {
       const off = target ? target.getBoundingClientRect().top - el.getBoundingClientRect().top + el.scrollTop : 0;
       if (target && (sec !== 'choices' || off > el.clientHeight - 60)) el.scrollTop = Math.max(0, Math.round(off - 8));
     }
-  }, [sheet && sheet.kind]);   // eslint-disable-line react-hooks/exhaustive-deps
+    // The line under the sheet fills one render after it opens; a toast standing there takes its height off the scroller, so land again then.
+  }, [sheet && sheet.kind, sheetLineSlot]);   // eslint-disable-line react-hooks/exhaustive-deps
 
   // field's own Escape-to-cancel (food tune, vendor cost, diet, guest count)
   // runs first and Escape only closes the sheet when focus isn't in a text box.
@@ -13780,7 +13781,7 @@ export default function HostShellV2() {
   const dayNextRows = () => dayRunAfter(event, new Date(dayClock)).map((r, i) => ({ key: String(r.id || i), title: r.segment, meta: r.time ? fmt12h(r.time) : '', open: () => setStage('day') }));
   const dayLateRows = () => dayLate(event, calendarItems(event).items, localISO(getToday())).rows
     .filter((l) => l.label !== (dayHero.cue || {}).segment)
-    .map((l) => ({ key: l.id, title: l.name, long: !l.short, open: () => {
+    .map((l) => ({ key: l.id, title: l.name, long: !l.short && !l.safety, open: () => {
       if (l.kind === 'task' && l.stepId) { routeSheet({ tab: 'Planning', taskId: l.stepId }); return; }
       if (!(l.route && routeSheet(l.route))) setSheet({ kind: 'calendar', date: l.date });
     } }));

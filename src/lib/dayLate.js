@@ -1,6 +1,7 @@
 // ─── ON THE DAY, "LATE" IS WHAT SHE CAN STILL DO (owner 12/30/2026, "trim late list") ─────────────────
 // The Calendar keeps every late item. The event day's list keeps only the ones a host can still act on with the day under way:
-//   step     hands-on work (HANDS_ON phases) that was due in the last DAY_LATE_REACH days; a step she typed herself stays
+//   step     hands-on work (HANDS_ON phases) that was due in the last DAY_LATE_REACH days; a step she typed herself stays,
+//            and so does a safe-ride step, whatever its phase or date (owner 12/31/2026)
 //   vendor   what the vendor needs today: when, where, who, how many, power, cleanup and pickup
 //   decision only allergies and diets (a plate can still be changed)
 //   money    a vendor's deposit or balance (not a lodging date that has passed)
@@ -8,7 +9,7 @@
 // Invitations, replies, bookings, ordering ahead and planning choices drop out. `hidden` says which and why.
 import { lateItems } from './planCalendar';
 import { playbookChecklist } from './playbooks';
-import { shortStepName } from './dayOfEdits';
+import { shortStepName, SAFE_RIDE } from './dayOfEdits';
 
 export const DAY_LATE_REACH = 7;
 const HANDS_ON = new Set(['shopping', 'food', 'beverage', 'setup', 'prep', 'decor', 'safety', 'photo', 'payment']);
@@ -20,6 +21,7 @@ function whyNot(item, phaseOf) {
     case 'task': {
       const phase = phaseOf.get(item.stepId);
       if (!phase) return null;   // her own step: not ours to judge
+      if (SAFE_RIDE.test(item.label)) return null;
       if (!HANDS_ON.has(phase)) return 'not hands-on work for the day';
       return item.lead >= -DAY_LATE_REACH ? null : `due more than ${DAY_LATE_REACH} days before`;
     }
@@ -32,7 +34,7 @@ function whyNot(item, phaseOf) {
   }
 }
 
-/** { rows: [{ ...item, name, short }], hidden: [{ label, why }] } from calendarItems' own late rows. */
+/** { rows: [{ ...item, name, short, safety }], hidden: [{ label, why }] } from calendarItems' own late rows. */
 export function dayLate(event, items, today) {
   const phaseOf = new Map();
   try { for (const r of playbookChecklist(event) || []) if (r && r.phase) phaseOf.set(String(r.id), r.phase); } catch { /* no playbook: her steps stand */ }
@@ -41,7 +43,7 @@ export function dayLate(event, items, today) {
     const why = whyNot(i, phaseOf);
     if (why) { hidden.push({ label: i.label, why }); continue; }
     const s = i.kind === 'task' ? shortStepName(i.label) : { name: i.label, short: true };
-    rows.push({ ...i, name: s.name, short: s.short });
+    rows.push({ ...i, name: s.name, short: s.short, safety: !!s.safety });
   }
   return { rows, hidden };
 }

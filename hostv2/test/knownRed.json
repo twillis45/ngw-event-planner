@@ -788,23 +788,6 @@
    "evidence": "12/21 desktop sort on f3b445d2a: Error: keys under 44px on Next step |  | expect(received).toEqual(expected) // deep equality |  | - Expected  -  1 | + Received  + 12 |  | - Array [] | + Array [ | +   Object { | +     \"h\": 14, | +   "
   },
   {
-   "id": "e2e/theMenuHeroRollsToTheNextQuestion.spec.mjs > Birthday: every open menu question is offered in turn, then the hero moves on [desktop]",
-   "owner": "Todd",
-   "expires": "2027-01-15",
-   "kind": "playwright",
-   "file": "e2e/theMenuHeroRollsToTheNextQuestion.spec.mjs",
-   "title": "Birthday: every open menu question is offered in turn, then the hero moves on",
-   "project": "desktop",
-   "area": "Old on baseline, same cell red in CI",
-   "causeId": "C23",
-   "track": "a",
-   "firstSeen": "2026-12-21",
-   "firstSeenSource": "baseline desktop sort, 12/21/2026, clean f3b445d2a (sr-base chunks)",
-   "cause": "Same failing cell on baseline f3b445d2a (12/21 desktop sort) and in CI run ci10, with the same first error line, so it predates the preview. Root cause uninvestigated.",
-   "status": "reproduced",
-   "evidence": "12/21 desktop sort on f3b445d2a: Error: expect(received).toBe(expected) // Object.is equality |  | Expected: 0 | Received: 3"
-  },
-  {
    "id": "e2e/theMonthListsThePickedDay.spec.mjs > (a b c g) a day shows dots only, every cell one height, numbers in line, no sideways scroll — 1194x834 dark [desktop]",
    "owner": "Todd",
    "expires": "2027-01-15",
@@ -939,23 +922,6 @@
    "cause": "Same failing cell on baseline f3b445d2a (12/21 desktop sort) and in CI run ci10, with the same first error line, so it predates the preview. Root cause uninvestigated.",
    "status": "reproduced",
    "evidence": "12/21 desktop sort on f3b445d2a: Error: Wednesday, January 20 30 days Sam turns 40 Birthday 3 of 5 basics set What’s counted How much do you want to spend? $3,900 $156 a head est. Lean $1,500 $60 a head Mid‑range Covers your plan’s $"
-  },
-  {
-   "id": "e2e/theStoreHeaderAndTheCart.spec.mjs > ?neu=1: the sheet holds title, amount line, ONE \"where this came from\", Buy it at, Low/High, What you paid, two rows, Skip / Got it, in that order [desktop]",
-   "owner": "Todd",
-   "expires": "2027-01-15",
-   "kind": "playwright",
-   "file": "e2e/theStoreHeaderAndTheCart.spec.mjs",
-   "title": "?neu=1: the sheet holds title, amount line, ONE \"where this came from\", Buy it at, Low/High, What you paid, two rows, Skip / Got it, in that order",
-   "project": "desktop",
-   "area": "Single specs",
-   "causeId": "C21",
-   "track": "a",
-   "firstSeen": "2026-12-13",
-   "firstSeenSource": "earliest scratchpad report where this id failed: food-base-desktop.json",
-   "cause": "One or two cells each on the old list; symptoms in the evidence field. Root cause uninvestigated.",
-   "status": "reproduced",
-   "evidence": "12/16 run on origin/neu-preview 07f3c7adc, retries 0: Error: the owner counted about 15 controls and 4 headings in one screen of the old inline item | expect(received).toBeLessThanOrEqual(expected)"
   },
   {
    "id": "e2e/theSweepHoldsTheShell.spec.mjs > (c) dark at 1194x834, every card heading sits 16px inside its card [desktop]",
