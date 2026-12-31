@@ -103,10 +103,15 @@ const DAY = { ...EV, id: 'cust-end', date: quietDateIn(40), startTime: '18:00', 
 for (const look of ['?elegant=1', '?elegant=1&neu=1']) {
   test(`5.10: the end time is asked and kept on Date & time (${look})`, async ({ page }) => {
     await seed(page, DAY);
-    await page.goto(look); await settled(page);
+    await page.goto(look + '&parts=new'); await settled(page);
     if (await page.locator('[data-neu-calm]').count()) { await page.keyboard.press('Escape'); await page.waitForTimeout(400); }
-    await goToStage(page, 'Your plan'); await settled(page);
-    await page.locator('[data-your-plan] [data-yp-part="datetime"]:visible, [data-your-plan] [data-yp-section="date"]:visible').first().click();
+    // Date & time's doors: the board's chip where there is one, else Space's Dates row.
+    const chip = page.locator('button.chip', { hasText: /^Date & time$/ }).first();
+    if (await chip.isVisible().catch(() => false)) await chip.click();
+    else {
+      await openSectionByName(page, 'Space, seats & helpers', { settle: 700 });
+      await page.locator('[data-parts-kit="space"] [data-row="dates"]').click();
+    }
     // The depth look asks it in a row and a sheet (phones) or in the date editor's own field (wider screens).
     const row = page.locator('[data-dt-row="ends"]:visible').first();
     const field = page.getByLabel('When it ends').first();
@@ -151,8 +156,8 @@ test('F5: opening Mail does not count as telling them; "Mark it sent" does', asy
 });
 
 test('a link to a paid, settled vendor opens the fold and shows their card', async ({ page }) => {
-  await seed(page, { ...EV, id: 'cust-fold', totalBudget: 2000, vendors: [{ id: 'v-cat', name: 'Harvest Table Catering', category: 'Catering', status: 'Confirmed', cost: 900, quotedPrice: 900,
-    depositAmt: 900, depositPaid: true, amountPaid: 900, balancePaid: true, coi: 'on_file', arrivalTime: '14:00', phone: '(410) 555-0142', email: 'x@example.com' }] });
+  await seed(page, { ...EV, id: 'cust-fold', totalBudget: 2000, vendors: [{ id: 'v-cat', name: 'Harvest Table Catering', category: 'Balloons', isInformal: true, status: 'Confirmed', cost: 900,
+    depositAmt: 900, depositPaid: true, amountPaid: 900, balancePaid: true, phone: '(410) 555-0142', email: 'x@example.com' }] });
   await page.goto('?elegant=1'); await settled(page);
   // First the fold as it rests: their card is behind it.
   await openVendorCards(page); await settled(page);
@@ -162,7 +167,7 @@ test('a link to a paid, settled vendor opens the fold and shows their card', asy
   await openSectionByName(page, /money|budget/i); await settled(page);
   console.log('PROBE', JSON.stringify(await page.locator('button:visible, [role="button"]:visible').evaluateAll((els) => els.map((e) => (e.getAttribute('data-bop-part') || '') + '|' + e.innerText.replace(/\s+/g, ' ').slice(0, 40)))));
   // Her money's own row for that vendor is the link.
-  await page.locator('button:visible', { hasText: /^Catering|Harvest Table/ }).first().click();
+  await page.locator('button:visible', { hasText: /Balloons|Harvest Table/ }).first().click();
   const card = page.locator('.vcard', { hasText: 'Harvest Table Catering' }).first();
   await expect(card).toBeVisible();
   await expect(page.locator('.fold-btn', { hasText: /settled/ })).toContainText('▾');
