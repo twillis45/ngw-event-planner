@@ -166,9 +166,9 @@ test('a link to a paid, settled vendor opens the fold and shows their card', asy
   await expect(page.locator('.fold-btn', { hasText: /1 settled/ })).toBeVisible();
   await expect(page.locator('.vcard', { hasText: 'Harvest Table Catering' })).toHaveCount(0);
   await page.goto('?elegant=1'); await settled(page);
-  await openSectionByName(page, /money|budget/i); await settled(page);
-  // Her money's own row for that vendor is the link.
-  await page.locator('button:visible', { hasText: /^\s*Balloons\s*\$900/ }).last().click();   // the money row of the page on top
+  // Her money's own row for that vendor ("Balloons $900", under Where you stand) is the link.
+  await goToStage(page, 'Your plan'); await settled(page);
+  await page.locator('[data-bop-part="Balloons"]:visible').first().click();
   const card = page.locator('.vcard', { hasText: 'Harvest Table Catering' }).first();
   await expect(card).toBeVisible();
   await expect(page.locator('.fold-btn', { hasText: /settled/ })).toContainText('▾');
