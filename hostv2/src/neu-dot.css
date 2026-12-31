@@ -81,6 +81,7 @@
 [data-neu][data-neu][data-neu][data-neu] .gk.gk-v2 [aria-checked="true"] > .radio::after,
 [data-neu][data-neu][data-neu][data-neu] .gk.gk-v2 [data-picked] > .radio::after,
 [data-neu][data-neu][data-neu][data-neu] .optrow.on .optdot,
+[data-neu][data-neu][data-neu][data-neu] .decopt.pick .optdot,
 [data-neu][data-neu][data-neu][data-neu] .mini[aria-pressed="true"]::before,
 [data-neu][data-neu][data-neu][data-neu] .toast-eye::before,
 [data-neu][data-neu][data-neu][data-neu] .srctier.on .srctier-name::before,

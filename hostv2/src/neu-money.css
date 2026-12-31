@@ -287,7 +287,7 @@
 [data-neu][data-neu] .optlist[aria-label="Budget"] .optrow{ min-height:56px; padding:var(--sp-3) var(--sp-4); border-top:0; border-radius:var(--neu-r-key); background:var(--neu-c-page); box-shadow:var(--neu-raise); }
 [data-neu][data-neu][data-neu] .optlist[aria-label="Budget"] .optrow.on{ background:var(--neu-c-page); box-shadow:var(--neu-lift), var(--neu-lip-now); }
 [data-neu][data-neu][data-neu] :is(.optlist[aria-label="Budget"], .decopt) .optdot{ width:var(--neu-led-size); height:var(--neu-led-size); border:0; background:var(--neu-c-well); box-shadow:var(--neu-carve); }
-[data-neu][data-neu][data-neu] :is(.optlist[aria-label="Budget"] .optrow.on, .decopt.pick) .optdot{ background:var(--neu-now); box-shadow:var(--neu-glow-now); }
+[data-neu][data-neu][data-neu] .optlist[aria-label="Budget"] .optrow.on .optdot{ background:var(--neu-now); box-shadow:var(--neu-glow-now); }
 [data-neu][data-neu] .optlist[aria-label="Budget"] .optrow.on .optdot::after{ display:none; }
 [data-neu][data-neu] .optlist[aria-label="Budget"] .optlabel, [data-neu][data-neu] .optlist[aria-label="Budget"] .optsub{ color:var(--neu-c-ink); }
 [data-neu][data-neu] .optlist[aria-label="Budget"] .optlabel{ font-size:15px; }
