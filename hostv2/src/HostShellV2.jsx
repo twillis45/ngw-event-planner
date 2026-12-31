@@ -27961,7 +27961,7 @@ export default function HostShellV2() {
                       the totals it moves. The chosen chip stays pressed, so the
                       answer can be changed; the toast carries Undo. */}
                   {(spend.categories || []).filter(c => c.ask).map(c => (
-                    <div className="card" role="group" aria-label={moneyPartQuestion(c.ask)} data-money-ask key={c.label}>
+                    <div className="card" role="group" aria-label={moneyPartQuestion(c.ask)} data-money-ask key={c.label} style={{ padding: 'var(--sp-3)' }}>
                       <p className="grounding">{moneyPartQuestion(c.ask)}</p>
                       <div className="actions-row" style={{ marginTop: 'var(--sp-2)' }}>
                         {MONEY_PART_ANSWERS.map(([v, label]) => (
