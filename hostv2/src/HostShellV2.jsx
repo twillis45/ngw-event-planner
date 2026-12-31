@@ -12721,10 +12721,12 @@ export default function HostShellV2() {
                   value={clock24(event.startTime)}
                   onChange={e => writeStartTime({ startTime: e.target.value }, 'Start time set — the day now runs on a real clock.')}
                   aria-label={startTimeFieldWords(event).aria} />
-                {/* WHEN IT ENDS (5.10): optional; vendors and pickups read it. */}
-                <label className="of" htmlFor={'end-time-' + (a.only || 'all')}>When it ends</label>
-                <input id={'end-time-' + (a.only || 'all')} className="field" type="time" style={{ width: 'auto' }}
-                  value={clock24(event.endTime)} onChange={(e) => patchEvent({ endTime: e.target.value }, 'End time saved.')} />
+                {/* WHEN IT ENDS (5.10): optional; vendors and pickups read it. Never inside the one question being asked (a.only). */}
+                {a.only !== 'time' && (<>
+                  <label className="of" htmlFor={'end-time-' + (a.only || 'all')}>When it ends</label>
+                  <input id={'end-time-' + (a.only || 'all')} className="field" type="time" style={{ width: 'auto' }}
+                    value={clock24(event.endTime)} onChange={(e) => patchEvent({ endTime: e.target.value }, 'End time saved.')} />
+                </>)}
                 {/* WHEN ONLY THE EVENT TYPE IS KNOWN the proposal is a guess about a fact only she knows (owner 12/24/2026, Q1): the lit key WAITS for her time, and "Start at 3:00 PM" is the quiet key.
                     Where the time is grounded (a real sunset, or her own word) the proposal is the lit key. */}
                 <div data-key-column={lit ? '' : undefined}>

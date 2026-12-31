@@ -107,13 +107,16 @@ for (const look of ['?elegant=1', '?elegant=1&neu=1']) {
     if (await page.locator('[data-neu-calm]').count()) { await page.keyboard.press('Escape'); await page.waitForTimeout(400); }
     await goToStage(page, 'Your plan'); await settled(page);
     await page.locator('[data-your-plan] [data-yp-part="datetime"]:visible, [data-your-plan] [data-yp-section="date"]:visible').first().click();
-    await expect(page.locator('[data-parts-kit="date"]').first()).toBeVisible();
-    if (look.includes('neu')) {
-      await page.locator('[data-dt-row="ends"]').click();
+    // The depth look asks it in a row and a sheet (phones) or in the date editor's own field (wider screens).
+    const row = page.locator('[data-dt-row="ends"]:visible').first();
+    const field = page.getByLabel('When it ends').first();
+    await expect(row.or(field).first()).toBeVisible();
+    if (await row.isVisible()) {
+      await row.click();
       await page.locator('[data-dt-hour="9"]').click();
       await page.locator('[data-dt-ampm="pm"]').click();
       await page.locator('[data-dt-commit]').click();
-    } else await page.getByLabel('When it ends').first().fill('21:00');
+    } else await field.fill('21:00');
     await endSaved(page).toBe('21:00');
   });
 }
