@@ -6,6 +6,7 @@ import { draftInvite, draftThankYou } from '../doItForMe';
 import { isTripEvent, placeKindOfName } from '../venueFor';
 import { heardMustHaves } from '../lodgingIntel';
 import { celebrationFieldsToPersist } from '../tripMeals';
+import { guestFacingDays } from '../itinerary';
 
 const NOW = new Date('2026-12-30T12:00:00Z');
 const parse = (t) => parseSmartEventText(t, { now: NOW });
@@ -104,4 +105,9 @@ test('3.s1: "at my house" answers the kind of place', () => {
 });
 test('what is used is not listed as unused', () => {
   expect(clausesNotUsed('Cookout June 12 2027, no alcohol, 2 vegans')).not.toContain('2 vegans');
+});
+
+test('M5: the hour she gave reaches the guests’ plan', () => {
+  const ev = { type: 'Birthday', date: '2027-06-14', endDate: '2027-06-17', isDestination: true, celebration: { night: '2027-06-15', time: '19:00' } };
+  expect(guestFacingDays(ev).rows.find((r) => r.celebration).time).toBe('7:00 PM');
 });

@@ -18,6 +18,7 @@
 
 import { spanNights } from './dates';
 import { seasonShown } from './season';
+import { clock12 } from './clock';
 import { celebrationAppliesWith, celebrationNight, celebrationTitle, celebrationPlace, mealItineraryRows, tripIsMultiDay, placeWithArticle } from './tripMeals';
 
 const SLOTS = ['morning', 'midday', 'afternoon', 'evening', 'night'];
@@ -189,7 +190,7 @@ function celebrationRow(ev) {
   const n = celebrationNight(ev);
   const place = celebrationPlace(ev);
   return {
-    day: n.effectiveIndex, slot: 'evening', time: null,
+    day: n.effectiveIndex, slot: 'evening', time: clock12((ev.celebration && ev.celebration.time) || '') || null,
     title: celebrationTitle(ev),
     note: n.picked ? (place ? `at ${placeWithArticle(place)}` : null) : 'suggested night — not picked yet',
     anchor: true, celebration: true,

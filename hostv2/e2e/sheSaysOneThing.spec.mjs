@@ -57,7 +57,7 @@ test('the trip dinner keeps its own hour', async ({ page }) => {
   await settled(page);
   const tabs = page.locator('[data-shell-tabs]');
   if (await tabs.count()) { await tabs.getByRole('button', { name: /Your plan/ }).click(); await settled(page); }
-  await page.locator('[data-dinner-go]').click();
+  await page.locator('[data-trip-days]').click();
   const time = page.locator('[data-dinner-time]');
   await time.fill('19:00');
   await expect.poll(async () => (await stored(page)).celebration?.time).toBe('19:00');

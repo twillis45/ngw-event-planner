@@ -20072,8 +20072,17 @@ export default function HostShellV2() {
                         <strong className="trip-card-t">{trip.title}</strong>
                         {cm && cm.low != null ? <span className="trip-card-n">{fmt(cm.low)}–{fmt(cm.high)} ›</span> : <Glyph name="chevron" size={12} className="trip-card-n" />}
                       </span>
-                      <span className="trip-card-sub">{[n.picked ? n.label : 'Night not picked', 'evening', placeA].filter(Boolean).join(' · ')}</span>
+                      <span className="trip-card-sub">{[n.picked ? n.label : 'Night not picked', clock12((event.celebration && event.celebration.time) || '') || 'evening', placeA].filter(Boolean).join(' · ')}</span>
                     </button>
+                  )}
+                  {/* The dinner's time is set here: the dinner sheet itself only links out (owner 11/21/2026). */}
+                  {trip.cel && (
+                    <div>
+                      <label className="shelf-label" htmlFor="dinner-time" style={{ display: 'block', marginTop: 'var(--sp-3)' }}>What time is the dinner?</label>
+                      <input id="dinner-time" data-dinner-time className="field" type="time" value={clock24((event.celebration && event.celebration.time) || '')}
+                        style={{ fontSize: 'var(--t-input)', padding: 'var(--field-compact)' }}
+                        onChange={(e) => patchEvent({ celebration: { ...(event.celebration || {}), time: e.target.value } }, e.target.value ? `The dinner is at ${clock12(e.target.value)}.` : 'Dinner time cleared.')} />
+                    </div>
                   )}
                   {/* WHAT KIND OF STAY (owner 12/15/2026): the one question that decides the food, asked here once from the one table
                       (src/lib/stayTypes.js). The stay's own food questions are calls on the Food page. Unanswered, it keeps the kitchen-ask hook. */}
@@ -20179,7 +20188,7 @@ export default function HostShellV2() {
                     <>
                       {it.rows.map((r, i) => r.celebration ? (
                         <button type="button" className="line trip-itin-cel" key={i} data-itin-celebration onClick={() => setSheet({ kind: 'celebration' })}>
-                          <span>{dayLabelFor(event, r.day)} evening — <strong>{r.title}</strong>{r.note ? <span className="of"> · {r.note}</span> : null}</span>
+                          <span>{dayLabelFor(event, r.day)} {r.time || 'evening'} — <strong>{r.title}</strong>{r.note ? <span className="of"> · {r.note}</span> : null}</span>
                           <span className="of">{celebrationNight(event).picked ? 'the dinner ›' : 'pick the night ›'}</span>
                         </button>
                       ) : (
@@ -20200,7 +20209,7 @@ export default function HostShellV2() {
                         // The dinner's day is the night pick on its own sheet
                         // (one source); here it reads, and the row opens it.
                         <button type="button" className="line trip-itin-cel" key={i} data-itin-celebration onClick={() => setSheet({ kind: 'celebration' })}>
-                          <span>{dayLabelFor(event, r.day)} evening — <strong>{r.title}</strong>{r.note ? <span className="of"> · {r.note}</span> : null}</span>
+                          <span>{dayLabelFor(event, r.day)} {r.time || 'evening'} — <strong>{r.title}</strong>{r.note ? <span className="of"> · {r.note}</span> : null}</span>
                           <span className="of">the dinner ›</span>
                         </button>
                       ) : (
@@ -20279,10 +20288,6 @@ export default function HostShellV2() {
                       <OptionList ariaLabel="Which night is the dinner?" style={{ marginTop: 'var(--sp-2)' }}
                         options={nightOptions} value={n.iso}
                         onPick={(iso) => { const d = trip.days.find((x) => x.iso === iso); if (d) pickDinnerNight(d); }} />
-                      <label className="shelf-label" htmlFor="dinner-time" style={{ display: 'block', marginTop: 'var(--sp-3)' }}>What time is the dinner?</label>
-                      <input id="dinner-time" data-dinner-time className="field" type="time" value={clock24(dinnerTime)}
-                        style={{ fontSize: 'var(--t-input)', padding: 'var(--field-compact)' }}
-                        onChange={(e) => patchEvent({ celebration: { ...(event.celebration || {}), time: e.target.value } }, e.target.value ? `The dinner is at ${clock12(e.target.value)}.` : 'Dinner time cleared.')} />
                     </div>
                   </Panel>
                   <Panel on={panels}>
