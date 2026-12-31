@@ -12,7 +12,7 @@
 // safety. Quantities reflect common Lowcountry-boil norms (see `knowledge`),
 // authored honestly and labeled `synthesized` until verified. ESM default export.
 
-import { putAwayStep, putRestAwayStep, NO_ROOF, BURN_LINE, FIRE_CALL_LINE, ALLERGY_REACTION_LINE } from '../sharedSafety';
+import { putAwayStep, putRestAwayStep, NO_ROOF, BURN_LINE, FIRE_CALL_LINE, ALLERGY_REACTION_LINE, BOIL_ALLERGY_TIP } from '../sharedSafety';
 
 const lowCountryBoil = {
   type: 'Low Country Boil',
@@ -132,7 +132,7 @@ const lowCountryBoil = {
   ],
 
   risks: [
-    { id: 'r_allergy', sources: ['fare-shellfish'], hazard: 'allergy', target: 'allergy', trigger: 'A guest with a shellfish allergy (shrimp + any clams/crab/crawfish add-ins)', severity: 'critical', mitigation: 'Ask about shellfish allergies first, cook their sausage, corn and potatoes in a separate clean pot, and seat them away from the pot’s steam. Keep any epinephrine pen close.' },
+    { id: 'r_allergy', sources: ['fare-shellfish'], hazard: 'allergy', target: 'allergy', trigger: 'A guest with a shellfish allergy (shrimp + any clams/crab/crawfish add-ins)', severity: 'critical', mitigation: BOIL_ALLERGY_TIP },
     { id: 'r_burner', hazard: 'fire', target: 'crab', trigger: 'Propane burner tips, flares, or runs out / boiling-water scald or burn', severity: 'critical', mitigation: `Set the burner on level ground well away from the house, fill the pot two-thirds at most and never leave it alone. Full tank plus a spare, kids and pets back, and if it catches fire, get everyone away and call 911 now.` },
     { id: 'r_overcook', target: 'none', trigger: 'Shrimp overcook and go rubbery (wrong drop order/timing)', severity: 'med', mitigation: 'Drop in order: potatoes, then sausage, then corn, then shrimp for just 2 to 3 minutes. Pull the basket the moment the shrimp turn pink.' },
     { id: 'r_shrimpqty', target: 'list', trigger: 'Run out of shrimp (or buy way too much)', severity: 'med', mitigation: 'Lock the count at 3 days out; plan ~0.5 lb shrimp/adult; buy fresh the day before so it isn\'t sitting, and call ahead so the market doesn\'t sell out.' },

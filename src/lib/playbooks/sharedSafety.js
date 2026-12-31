@@ -64,6 +64,8 @@ export const BURN_LINE = 'Cool a burn under running water and get care.';
 export const COFFEE_LINE = "Coffee won't sober anyone up; only time does.";
 export const ALLERGY_CHECK = "Ask what they can't eat and check dishes and labels together.";
 export const ALLERGY_SEALED = 'Not sure? Offer sealed food with a label they can read.';
+// Crawfish and Low Country boils: one line for both (ALLERGY-TIPS, 12/31/2026).
+export const BOIL_ALLERGY_TIP = 'Ask ahead about shellfish, cook their food in a separate clean pot, seat them away from the steam, and keep any epinephrine pen close.';
 export const withReactionLine = (r) => (r.hazard === 'allergy' && !r.notFoodAllergy ? { ...r, mitigation: `${r.mitigation} ${ALLERGY_REACTION_LINE}`, sources: [...(r.sources || []), 'fare-reaction'] } : r);
 
 export const SHARED_SAFETY_RISKS = Object.freeze([
@@ -75,7 +77,7 @@ export const SHARED_SAFETY_RISKS = Object.freeze([
   {
     id: 'r_shared_allergy', hazard: 'allergy', target: 'allergy', severity: 'critical',
     trigger: 'Food allergies not collected before the menu is set',
-    mitigation: 'Ask every guest about food allergies when they reply, and tell whoever cooks before the menu is final. Label each dish so nobody has to guess.',
+    mitigation: 'Ask every guest about food allergies when they reply, tell whoever cooks before the menu is final, and label each dish.',
   },
   {
     id: 'r_shared_food_temp', hazard: 'food-poisoning', target: 'food', severity: 'critical',
