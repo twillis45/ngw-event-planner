@@ -40,6 +40,7 @@ const SELF_PINNED = [
   '**/aHeadlineNeverSplitsAWord.spec.mjs',
   '**/aPartThatNeedsYouIsAmberOnTheBar.spec.mjs',
   '**/theNextStepChoicesSayWhatTheyMean.spec.mjs',
+  '**/theChoiceScreenIsOneRecipe.spec.mjs',
   '**/theStepItIsOnHasRoundCorners.spec.mjs',
   '**/theTopKeyCoversNothing.spec.mjs',
   '**/theVendorBalanceIsNeverCut.spec.mjs',
