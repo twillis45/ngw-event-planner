@@ -164,8 +164,8 @@ export const INCIDENT_SOURCES = {
     org: 'NCSL — Social Host Liability for Underage Drinking (page dated 2014 — pattern only, never counts)',
     url: 'https://www.ncsl.org/financial-services/social-host-liability-for-underage-drinking-statutes',
     fetched: '2026-07-28',
-    lastVerified: '2026-12-30',
-    steward: 'unassigned',
+    // UNVERIFIED (12/30/2026): the page gives state counts (31 civil, 30 and the
+    // Virgin Islands criminal) and no comparison with serving adults. No step uses it.
     claim: 'Most states treat hosting minors who drink far more strictly than serving adults — many impose civil liability and criminal penalties on adults who host or permit underage drinking. The page’s state counts are from 2014; ship the pattern, not the numbers.',
   },
   'ncmec-missing-child': {

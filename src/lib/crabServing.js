@@ -69,7 +69,7 @@ export const CRAB_SERVING_GUIDE = Object.freeze({
     captainWhites: Object.freeze({
       // Their own product page, verbatim, read 7/14/2026 and gone by 12/30/2026:
       // "For adults 2-4 crabs per person is recommended." No other page of theirs says it.
-      perPerson: [2, 4], tier: 'cited',
+      perPerson: [2, 4], tier: 'unverified',   // its page is gone (see above)
       // The correction that matters: this playbook told hosts Captain White's was at the
       // Maine Ave Fish Market. It LEFT in November 2021 (Washingtonian 2021-11-04; DCist
       // 2023-09-12) and now trades from Oxon Hill, MD — a drive, not a walk from the Wharf.

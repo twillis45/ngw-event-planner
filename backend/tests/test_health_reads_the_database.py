@@ -2,7 +2,9 @@
 # never asks it. /health stays as it is (Render restarts the service on it, and
 # a restart does not mend a database). /health/db is the second check: it reads
 # the database, and says only whether it could.
+import asyncio
 import sys
+import time
 import types
 
 if "asyncpg" not in sys.modules:
@@ -10,6 +12,7 @@ if "asyncpg" not in sys.modules:
     _stub.Pool = object
     sys.modules["asyncpg"] = _stub
 
+import httpx
 from fastapi.testclient import TestClient
 
 import app.main as main_mod
@@ -49,6 +52,7 @@ def _client(monkeypatch, fail=False):
         return _Pool(conn)
     monkeypatch.setattr(main_mod, "get_pool", get_pool, raising=False)
     monkeypatch.setattr(main_mod, "_db_checked", (0.0, False), raising=False)
+    monkeypatch.setattr(main_mod, "_db_reading", None, raising=False)
     return TestClient(main_mod.app), conn
 
 
@@ -77,3 +81,31 @@ def test_a_burst_of_calls_reads_the_database_once(monkeypatch):
     for _ in range(20):
         client.get("/health/db")
     assert len(conn.asked) == 1
+
+
+async def _together(n):
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=main_mod.app), base_url="http://t") as c:
+        return await asyncio.gather(*(c.get("/health/db") for _ in range(n)))
+
+
+def test_twenty_calls_at_once_read_the_database_once(monkeypatch):
+    _, conn = _client(monkeypatch)
+
+    async def slow(q, *a, **k):
+        conn.asked.append(q)
+        await asyncio.sleep(0.05)
+    conn.fetchval = slow
+    assert {r.status_code for r in asyncio.run(_together(20))} == {200}
+    assert len(conn.asked) == 1
+
+
+def test_a_pool_that_will_not_open_is_answered_within_the_limit(monkeypatch):
+    _client(monkeypatch)
+
+    async def hangs():
+        await asyncio.sleep(3)
+    monkeypatch.setattr(main_mod, "get_pool", hangs)
+    monkeypatch.setattr(main_mod, "_DB_CHECK_TIMEOUT_SECONDS", 0.2)
+    at = time.monotonic()
+    [r] = asyncio.run(_together(1))
+    assert r.status_code == 503 and time.monotonic() - at < 1

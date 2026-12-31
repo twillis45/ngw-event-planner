@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Daily: the week-before reminder to each host whose event is 7 days away
-(plan G87, owner ruling 11/19/2026). The rules are in app/host_reminders.py.
+"""Hourly in the Eastern morning: the week-before reminder to each host whose
+event is 7 days away (plan G87, owner ruling 11/19/2026), and on Mondays the
+"This week" note (11/29/2026). The rules are in app/host_reminders.py.
 
 Scheduled by the `ngw-host-reminders` cron service in render.yaml, with the API
 service's DATABASE_URL and email settings. The owner approves that service in

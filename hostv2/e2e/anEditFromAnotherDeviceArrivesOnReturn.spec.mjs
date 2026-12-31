@@ -38,7 +38,7 @@ const setVisibility = (page, v) => page.evaluate((state) => {
 }, v);
 const hideAndShow = async (page) => { await setVisibility(page, 'hidden'); await setVisibility(page, 'visible'); };
 
-async function land(page, w, h) {
+async function land(page, w, h, { cohosted = false } = {}) {
   await page.setViewportSize({ width: w, height: h });
   const ev = EV();
   // The account's copy. `row` changes when "the phone" saves.
@@ -53,9 +53,11 @@ async function land(page, w, h) {
       // One pull is two reads: her own plans (studio_id=eq) and plans she co-hosts (neq).
       // The poll's light read asks for no `data`: counted apart from a pull.
       const light = !new URL(url).searchParams.get('select').split(',').includes('data');
-      if (url.includes('studio_id=eq.')) {
-        if (light) { s.stampReads++; return json([{ id: s.row.id, updated_at: s.row.updated_at }]); }
-        s.pulls++; return json([s.row]);
+      // A co-hosted plan is in another studio: only the neq read returns it.
+      if (url.includes('studio_id=eq.') !== cohosted) {
+        const row = { ...s.row, ...(cohosted ? { studio_id: 'aaaaaaaa-2222-3333-4444-555555555555' } : {}) };
+        if (light) { s.stampReads++; return json([{ id: row.id, updated_at: row.updated_at }]); }
+        s.pulls++; return json([row]);
       }
       return json([]);
     }
@@ -99,6 +101,14 @@ for (const [w, h] of [[390, 844], [1210, 834]]) {
     await expect(page.locator('body')).toContainText('Supper on the porch', { timeout: 10_000 });
     await page.waitForTimeout(31_000);
     expect(s.pulls - at, 'one full pull for one edit').toBe(1);
+  });
+
+  test(`a co-host's edit to a shared plan arrives while it stays open · ${w}`, async ({ page }) => {
+    test.setTimeout(120_000);
+    const s = await land(page, w, h, { cohosted: true });
+    phoneSaves(s, 'Supper on the porch');
+    await page.waitForTimeout(31_000);
+    await expect(page.locator('body')).toContainText('Supper on the porch', { timeout: 10_000 });
   });
 
   test(`typing is not interrupted; the edit arrives once she is done · ${w}`, async ({ page }) => {

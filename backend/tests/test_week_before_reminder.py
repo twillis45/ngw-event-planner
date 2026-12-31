@@ -240,6 +240,22 @@ def test_a_refused_send_is_not_recorded_as_sent():
     assert counts["failed"] == 1 and conn.sent == set()
 
 
+def test_nothing_is_sent_after_the_morning(monkeypatch):
+    """Owner ruling 11/29/2026: Monday morning Eastern. A later run sends nothing,
+    so a plan saved on Monday afternoon is not mailed that afternoon."""
+    monkeypatch.setattr(hr, "is_email_configured", lambda: True)
+
+    async def no_pool():
+        raise AssertionError("must not touch the database")
+    for hour_utc in (17, 20, 23):        # noon to evening, Eastern (EST)
+        now = dt.datetime(2026, 11, 30, hour_utc, 23, tzinfo=dt.timezone.utc)
+        assert asyncio.run(hr.run(no_pool, now=now)) == {"after_morning": 1}
+    for now in (dt.datetime(2026, 11, 30, 16, 23, tzinfo=dt.timezone.utc),   # 11:23 EST
+                dt.datetime(2026, 6, 1, 15, 23, tzinfo=dt.timezone.utc)):    # 11:23 EDT
+        with pytest.raises(AssertionError, match="must not touch"):
+            asyncio.run(hr.run(no_pool, now=now))
+
+
 def test_no_email_configured_means_no_run(monkeypatch):
     monkeypatch.setattr(hr, "is_email_configured", lambda: False)
 

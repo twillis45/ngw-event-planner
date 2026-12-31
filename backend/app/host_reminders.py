@@ -5,7 +5,7 @@ promotions only to people who tick an unchecked opt-in at sign-up." Every send
 here goes through app/host_email.py, the gate for host-facing email.
 
 THE WEEK-BEFORE REMINDER
-  · WHEN: hourly from 14:23 to 23:23 UTC (the `ngw-host-reminders` cron in
+  · WHEN: hourly in the Eastern morning (the `ngw-host-reminders` cron in
     render.yaml runs scripts/send_host_reminders.py) for every event whose saved `date` is
     exactly 7 days after today. "Today" is the US Eastern date: neither the
     event nor the account stores a time zone (see routers/guest_photos.py, "The
@@ -27,8 +27,9 @@ THE WEEK-BEFORE REMINDER
     rules the server does not have, so the email does not claim one.
   · CAPPED at MAX_PER_RUN sends a run, fail-soft per host, and the log carries
     counts only — never an address. A host past the cap has no sent row, so the
-    next hour's run takes them; after the 23:23 run nothing carries over to the
-    next day.
+    next hour's run takes them. Nothing is sent from noon Eastern. A week-before
+    host still waiting then gets it the next morning (CATCH_UP_DAYS); a Monday
+    note still waiting then is not sent.
 
 PROMOTIONS: only the gate and one placeholder template. Nothing schedules or
 sends one; the owner has not written an offer.
@@ -136,7 +137,7 @@ def compose_week_before(event_name, day: _dt.date, stop_token: str, days_out: in
     return subject, body, text
 
 
-# ── the daily run ────────────────────────────────────────────────────────────
+# ── the morning runs ────────────────────────────────────────────────────────────
 
 _DUE = """
 select e.id, e.data, h.email, h.owner_id
@@ -355,10 +356,16 @@ async def send_this_week(conn, today: Optional[_dt.date] = None, cap: int = MAX_
     return counts
 
 
-async def run(get_pool) -> dict:
+MORNING_ENDS = 12   # owner ruling 11/29/2026: Monday MORNING, Eastern
+
+
+async def run(get_pool, now: Optional[_dt.datetime] = None) -> dict:
     if not is_email_configured():
         log.error("host reminders: email is not configured (RESEND_API_KEY, COMMUNICATION_EMAIL_FROM); nothing sent")
         return {"blocked": "email_not_configured"}
+    # The later runs exist to carry the hosts past the cap, inside the morning.
+    if (now or _dt.datetime.now(_dt.timezone.utc)).astimezone(EASTERN).hour >= MORNING_ENDS:
+        return {"after_morning": 1}
     pool = await get_pool()
     async with pool.acquire() as conn:
         counts = await send_week_before(conn)

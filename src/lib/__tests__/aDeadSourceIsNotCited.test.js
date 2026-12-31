@@ -12,7 +12,7 @@ const DEAD = [
   ['https://www.hillsborough.net/395/Teenage-Party-Guide-for-Parents-Teens', '2026-12-30'],
   ['https://captainwhitesseafood.com/products/male-blue-crabs', '2026-12-30'],
   ['https://www.amazon.com/alm/storefront\'', '2026-12-30'],   // the bare path only; ?almBrandId= works
-  ['https://www.instacart.com/developer ', '2026-12-30'],
+  ['https://www.instacart.com/developer', '2026-12-30'],
 ];
 // publishedKcrs.json keeps what a past review was shown, on the date it was shown.
 const HISTORY = new Set(['publishedKcrs.json']);
@@ -45,6 +45,22 @@ test('no price claim still quotes the figures of the water page that is gone', (
     fs.readFileSync(path.join(ROOT, f), 'utf8').split('\n').forEach((line, i) => {
       if (!line.includes('bottledwater-case-2026')) return;
       GONE_FIGURES.filter((g) => line.includes(g)).forEach((g) => rows.push(`${path.basename(f)}:${i + 1} ${g}`));
+    });
+  });
+  expect(rows).toEqual([]);
+});
+
+test('a figure whose page is gone is not labeled as cited (Captain White\'s 2-4 crabs)', () => {
+  const { CRAB_SERVING_GUIDE } = require('../crabServing');
+  expect(CRAB_SERVING_GUIDE.dmvVendors.captainWhites.tier).toBe('unverified');
+});
+
+test('a claim whose water figures were re-read says so, and that the rest was not', () => {
+  const rows = [];
+  files('src/lib/playbooks/data').filter((f) => !HELD.includes(path.basename(f))).forEach((f) => {
+    fs.readFileSync(path.join(ROOT, f), 'utf8').split('\n').forEach((line, i) => {
+      if (!line.includes('bottledwater-case-2026') || !/\$0\.1[27]-0\.24|premium brand (is|was) priced|no premium brand/.test(line)) return;
+      if (!line.includes('12/30/2026')) rows.push(`${path.basename(f)}:${i + 1}`);
     });
   });
   expect(rows).toEqual([]);

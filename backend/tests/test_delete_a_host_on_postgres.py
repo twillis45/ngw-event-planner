@@ -71,10 +71,33 @@ def test_the_leaving_host_is_gone_and_the_other_host_is_untouched():
             await conn.execute("insert into public.event_cohosts (event_id, email, invited_by) values ($1, $2, $3)",
                                other, GONE, STAYS_ID)
 
+            # A co-host uploaded a contract to the leaving host's plan (no owner of
+            # hers on it), and the leaving host uploaded one to the other host's.
+            theirs, mine = f"contracts/{plan}/v1/from-cohost.pdf", f"contracts/{other}/v1/from-leaving.pdf"
+            for name, owner in ((theirs, STAYS_ID), (mine, GONE_ID)):
+                await conn.execute("insert into storage.objects (bucket_id, name, owner) values ('event-files', $1, $2)", name, owner)
+            # A plan known only to event_owners (backend/migrations 0002, 0003b).
+            for path in sorted((REPO / "backend" / "migrations").glob("000[23]*event_owners*.sql")):
+                await conn.execute(path.read_text())
+            await conn.execute("insert into public.event_owners (event_id, owner_id) values ('owned-only', $1)", GONE_ID)
+            await conn.execute("insert into public.receipt_photos (id, event_id, storage_path, byte_size) "
+                               "values (gen_random_uuid(), 'owned-only', 'receipts/owned-only/1.jpg', 10)")
+            # The other host deleted a plan since the last nightly sweep: the
+            # record is how the sweep finds its file.
+            orphan = "receipts/their-deleted-plan/9.jpg"
+            await conn.execute("insert into public.receipt_photos (id, event_id, storage_path, byte_size) "
+                               "values (gen_random_uuid(), 'their-deleted-plan', $1, 10)", orphan)
+
             found = {(r["what"], r["value"]) for r in await conn.fetch(sql(0, GONE))}
             assert ("account", GONE_ID) in found and ("plan (deleted with them)", plan) in found
             assert ("file to remove: guest-photos", f"receipts/{plan}/1.jpg") in found
-            assert not any(other in value for _, value in found)
+            assert ("file to remove: event-files", theirs) in found
+            assert ("file to remove: guest-photos", "receipts/owned-only/1.jpg") in found
+            # A file in another host's plan is that plan's: stop, never "remove".
+            assert [w for w, v in found if v == mine] == ["STOP: their file in another plan, agree what happens first: event-files"]
+            assert [v for w, v in found if other in v] == [mine]
+            # As step 2 of the runbook: those files are gone before the account.
+            await conn.execute("delete from storage.objects")
 
             await conn.execute("delete from auth.users where id=$1", GONE_ID)
             script = sql(1, GONE)
@@ -82,7 +105,12 @@ def test_the_leaving_host_is_gone_and_the_other_host_is_untouched():
             await conn.execute(sweep)
             assert [dict(r) for r in await conn.fetch("-- THE CHECK" + check)] == []
 
-            for table in ("events", "rsvp_submissions", "receipt_photos"):
+            due = [r["storage_path"] for r in await conn.fetch("select storage_path from public.receipt_photos_due_for_purge()")]
+            assert orphan in due, "the nightly sweep must still find the other host's file"
+            # Their own receipt records stay until the sweep removes file and record.
+            assert {f"receipts/{plan}/1.jpg", "receipts/owned-only/1.jpg"} <= set(due)
+
+            for table in ("events", "rsvp_submissions"):
                 col = "id" if table == "events" else "event_id"
                 assert await conn.fetchval(f"select count(*) from public.{table} where {col}=$1", plan) == 0, table
                 assert await conn.fetchval(f"select count(*) from public.{table} where {col}=$1", other) == 1, table
