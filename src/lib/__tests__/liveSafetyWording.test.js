@@ -147,6 +147,7 @@ test('nothing is plated hours ahead and left out, and nothing is tempered on the
 
 // ── the owner's approved wording (WORDING.md, approved 12/31/2026) ──────────
 const APPROVED = {
+  "Crawfish boil, burner risk": "Set the burner on level ground well away from the house, don’t overfill the pot, and never leave it alone. Keep kids and pets well back; if it catches fire, get everyone away and call 911 now.",
   "Thanksgiving, casseroles": "Casseroles come out now, one hour before they go in; potatoes on to boil; check the bird's temperature against the map, and if dinner has to slip, call it now",
   "Get-Together (backyard BBQ), grill risk": "Grill outdoors only, well away from house, deck rails and eaves, kids and pets 3 feet back. Scrape the grease first and never leave it lit and alone; if it catches fire, get everyone away and call 911 now.",
   "Get-Together, rain plan": "Pop the canopy or move indoors, and tell guests that morning. The grill never goes under any roof, canopy, carport, pavilion, deck or garage; if it rains, use the oven.",
@@ -157,16 +158,16 @@ const APPROVED = {
   "Every other event with a grill (shared risk)": "Set the grill well away from the house, deck railings and branches, kids and pets 3 feet back. Stay with it while lit; lid on a grease fire, never water, and if it spreads, get everyone away and call 911 now.",
   "Crab feast, rain plan": "Turn off the burner and the gas. The steam pot never goes under any roof, canopy, carport, pavilion, deck or garage. Move the table under cover and steam again after the rain; a little rain never stopped a crab feast.",
   "Crawfish boil, pot trouble": "If anything catches fire, get everyone away and call 911 now. If it only boils over, cut the propane, step back and don't reach over it. Lower the heat before the sack goes in so it doesn't surge. Cool a burn under running water and get care.",
-  "Low country boil, burner risk": "Set the burner on level ground well away from the house, fill the pot two-thirds at most and never leave it alone. Full tank plus a spare, kids and pets back, and if it catches fire, get everyone away and call 911 now.",
+  "Low country boil, burner risk": "Set the burner on level ground well away from the house, fill the pot two-thirds at most and stay with it. Full tank plus a spare, kids and pets back; if it catches fire, get everyone away and call 911 now.",
   "Low country boil, rain risk": "The burner never goes under any roof, canopy, carport, pavilion, deck or garage. Have a rain date and an indoor table spot.",
   "Low country boil, burner trouble": "If the burner flares or anything catches fire, get everyone away and call 911 now. Never use water. If the pot only boils over, cut the propane. Cool a burn under running water and get care. If the tank runs low, swap in the spare; gas stations and hardware stores exchange them.",
   "Low country boil, rain plan": "Cover the pot; turn off the burner and the gas. The burner never goes under any roof, canopy, carport, pavilion, deck or garage. Move the table under cover; if it's a washout, use the rain date.",
   "Low country boil, burner check": "Burner on level, steady ground, away from the house and overhangs. Fill the pot two-thirds at most so it can't boil over the flame; never leave it alone. Heat gloves, long paddle, two hands on the hot basket. Class B extinguisher in reach, full tank plus a spare. If it catches fire, get everyone away and call 911 now.",
   "Low country boil, weather check": "The burner never goes under any roof, canopy, carport, pavilion, deck or garage. Cover the table and set a rain date.",
-  "Fish fry, hot oil risk": "Fry on level ground 10+ feet from the house, never under any roof, canopy, carport, pavilion, deck or garage, and never leave it alone. Fish fully thawed and patted dry; if the oil catches fire, get everyone away and call 911 now.",
+  "Fish fry, hot oil risk": "Fry on level ground 10+ feet from the house, never under any roof, canopy, carport, pavilion, deck or garage, and stay with it. Fish fully thawed and dry; if it catches fire, get everyone away and call 911 now.",
   "Fish fry, oil trouble": "If the oil flares or catches fire, get everyone away and call 911 now. Never use water. If it's too full, stop adding fish and let it settle. Cool a burn under running water and get care.",
   "Fish fry, fryer check": "Fryer on level ground, well away from house, deck and overhangs. Never overfill it or leave it alone. Class B/K extinguisher and metal lid in reach. If the oil catches fire, get everyone away and call 911 now; never use water. Long tools, heat gloves, fish patted dry.",
-  "Thanksgiving, turkey fryer risk": "Fry on level ground well away from the house, turkey fully thawed and dry, burner off as it goes in. One sober adult stays with the pot the whole time; if it catches fire, get everyone away and call 911 now.",
+  "Thanksgiving, turkey fryer risk": "NFPA calls oil fryers unsafe; try the oven. Or fry on level ground 10+ ft from house and eaves, thawed dry bird, burner off to add it, sober adult by it; if it catches fire, get everyone away and call 911 now.",
   "Thanksgiving, leftovers": "Pack leftovers within 2 hours of serving (1 hour above 90°F), and send everyone home with a plate",
   "Thanksgiving, grazing table out": "Mash done and held warm; gravy finished with the drippings; rolls in for ten minutes; grazing table out",
   "Thanksgiving, dinner": "Dinner: everything on the table at once. Carve, sauce boats out, grazing food back in the fridge or on ice, then sit down yourself. Leftovers in the fridge or on ice within 2 hours of the food going out (1 hour above 90°F). Pack to-go plates by then.",
@@ -235,4 +236,22 @@ test('every food-allergy risk a host reads ends with the epinephrine and 911 lin
 test('no charcoal disc is listed for the incense', () => {
   expect(hits(ALL, (s) => /charcoal disc/i.test(s))).toEqual([]);
   expect(require('fs').readFileSync(require('path').join(__dirname, '../knowledge/storeUnitMap.js'), 'utf8')).not.toMatch(/charcoal disc/i);
+});
+
+// ── the four fire fixes, as a host reads them (owner, 12/31/2026) ───────────
+test('each fire fix a host reads fits two sentences and 250 characters and says to call 911', () => {
+  for (const [type, id, foodChoices] of [['Fish Fry', 'r_hotoil'], ['Crawfish Boil', 'r_burner'], ['Low Country Boil', 'r_burner'], ['Thanksgiving Hosting', 'r_fryer', { turkey_method: 'Deep-fried outside' }]]) {
+    const row = playbookRisks({ id: 'f', type, date: '2027-11-25', guestCount: 20, foodChoices }).items.find((r) => r.id === id);
+    expect(`${type}: ${row.mitigation}`).toMatch(/get everyone away and call 911 now\.$/);
+    expect(row.mitigation.length).toBeLessThanOrEqual(250);
+    expect(row.mitigation.split(/(?<=[.!?])\s+(?=[A-Z0-9])/).length).toBeLessThanOrEqual(2);
+  }
+});
+
+test('the turkey fryer warning names its two pages', () => {
+  const { FIRE_SAFETY_SOURCES } = require('../knowledge/fireSafetyContext');
+  const row = pb('Thanksgiving Hosting').risks.find((r) => r.id === 'r_fryer');
+  expect(row.sources).toEqual(['usfa-turkey-fryer', 'nfpa-thanksgiving']);
+  for (const id of row.sources) expect((FIRE_SAFETY_SOURCES[id] || {}).url).toMatch(/^https:/);
+  expect(FIRE_SAFETY_SOURCES['nfpa-thanksgiving'].claim).toMatch(/turkey fryers are not safe/i);
 });
