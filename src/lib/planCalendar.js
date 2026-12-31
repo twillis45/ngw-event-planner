@@ -14,7 +14,8 @@
 // (the dates.js convention), so a calendar never shifts a day across a time
 // zone. PURE except for the optional `now`.
 import { eventClock } from './eventWhen';
-import { localISO, getToday, daysUntil, rsvpDeadlineFor } from './dates';
+import { localISO, getToday, daysUntil, rsvpDeadlineFor, spanEnd } from './dates';
+import { parseClock } from './clock';
 import { taskLeadDays, taskIsOpenPastWindow } from './taskLead';
 import { stepIsLate } from './openSteps';
 import { inferPromisesFromVendor, promiseNeedsHost } from './vendorAccountability/derive';
@@ -456,7 +457,9 @@ function timedEntry(ev, it) {
   if (!at || !day) return null;
   const stampOf = (d) => `${d.getFullYear()}${pad2(d.getMonth() + 1)}${pad2(d.getDate())}T${pad2(d.getHours())}${pad2(d.getMinutes())}00`;
   const begin = new Date(day.getFullYear(), day.getMonth(), day.getDate(), Math.floor(at.mins / 60), at.mins % 60);
-  const hours = typicalDurationHours(ev);
+  // Her end wins, on the next day when it is past midnight; a span of days keeps the authored length.
+  const end = spanEnd(ev) > String(ev.date).slice(0, 10) ? null : parseClock(ev.endTime);
+  const hours = end == null ? typicalDurationHours(ev) : ((end - at.mins + 1440) % 1440 || 1440) / 60;
   const lines = ['DTSTART:' + stampOf(begin)];
   if (hours) lines.push('DTEND:' + stampOf(new Date(begin.getTime() + hours * 3600000)));
   return { lines, start: `${pad2(Math.floor(at.mins / 60))}:${pad2(at.mins % 60)}`, minutes: hours ? Math.round(hours * 60) : null };

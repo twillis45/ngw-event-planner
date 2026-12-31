@@ -8,6 +8,7 @@
 //
 // ESM-only (per the prod-bundle lesson — no CJS module.exports in src/).
 
+import { parseClock } from '../clock';
 import { seasonShown } from '../season';
 import { rsvpState, rsvpIsSettled, notRepliedYet } from '../rsvp';
 import { guestCountFor, guestCountIsConfirmed, lockedHeadcount, listOverTyped } from '../guestCountFor';
@@ -3141,6 +3142,8 @@ export function playbookDuringCues(event) {
   return out;
 }
 
+const STOPS_BEFORE_END = /at least an hour before the (?:end|hard-out|posted end)/i;
+
 export function playbookRunOfShow(event) {
   if (!event) return null;
   const playbook = getPlaybook(event.type);
@@ -3258,6 +3261,9 @@ export function playbookRunOfShow(event) {
     }
     return max;
   })();
+  // HER END (batch 4, W8), as minutes from the start: what "End" rows and the bar's last hour are measured from.
+  const _endAt = exact && !spanNights(event) ? parseClock(event.endTime) : null;
+  const _herEnd = _endAt === null ? null : (_endAt - (baseMin % 1440) + 1440) % 1440 || 1440;
   // The same scan, keyed by the words the author can anchor to. Last match wins
   // — "after the toast" means after the toasting is done.
   const _momentAt = (() => {
@@ -3299,8 +3305,10 @@ export function playbookRunOfShow(event) {
       const _mid = rosMidnightDelta(entry.when);
       // "T0 last day" on a one-day plan is after the program, not at the doors (batch 3: the bill was settled on arrival).
       const _oneDayLast = _programEnd !== null && !spanNights(event) && /last day/i.test(String(entry.when || ''));
-      const off = _endDelta !== null
-        ? (_programEnd === null ? null : _programEnd + (_endDelta === 0 ? 5 : _endDelta))
+      const _end = _herEnd ?? _programEnd;
+      const off = _herEnd !== null && STOPS_BEFORE_END.test(cueText(entry)) ? _herEnd - 60
+        : _endDelta !== null
+        ? (_end === null ? null : _end + (_endDelta === 0 ? 5 : _endDelta))
         : _moment !== null
           ? (_momentMin === null ? null : _momentMin + 5)
           : _mid !== null && exact && baseMin >= 12 * 60 ? 24 * 60 + _mid - baseMin

@@ -10,6 +10,7 @@
 // the host to pick a real day from (see HostShellV2.jsx's date editor) rather
 // than guessing a specific day and silently committing it.
 
+import { clock24, parseClock } from './clock';
 import { SAID_KIND_OF_PLACE } from './venueFor';
 import { DATE_WORDS, DAY_WORDS, MONTH_WORDS, MONTHS, PARTS_OF_DAY } from './eventName';
 import { readIntlDestination } from './intlDestination';
@@ -141,6 +142,10 @@ function _nextWeekdayDate(t, now) {
 // other time was saved as a 9:00 PM start and went out on the invite. The words for
 // an end leave before the start is read. "3 to 7pm" is read as a range, below.
 const END_TIME = /\b(?:until|till?|(?:end|finish)(?:s|es|ing)?|(?:over|done|out|wrap(?:s|ped|ping)?(?:\s+up)?)(?=\s+(?:by|at|around|about)\b))(?:\s+(?:by|at|around|about))?\s+(?:noon|midday|midnight|\d{1,2}(?::\d{2})?(?:\s*[ap]\.?m\b\.?)?)(?![\d/:])/gi;
+const RANGE_TIME = /\b(\d{1,2})(?::(\d{2}))?\s*([ap])?\.?m?\.?\s*(?:-|–|—|to|until|till)\s*(\d{1,2})(?::(\d{2}))?\s*([ap])\.?m\.?\b/i;
+// "open bar until 9" ends the bar, not the party.
+const NOT_THE_PARTYS_END = /\b(?:bar|dj|band|music|work|works|working)\s+$/i;
+const noStreet = (s) => s.replace(/\b\d{1,5}\s+(?:[NSEW]\.?\s+)?(?:[A-Z][\w'’-]*\s+){1,3}(?:Rd|Road|St|Street|Ave|Avenue|Blvd|Boulevard|Dr|Drive|Ln|Lane|Ct|Court|Way|Pl|Place|Pkwy|Parkway|Ter|Terrace|Cir|Circle|Hwy|Highway|Trl|Trail|Loop|Row|Sq|Square|rd|road|st|street|ave|avenue|blvd|dr|drive|ln|lane|ct|court|way|pl|place)\b\.?/g, ' ');
 // "I am hosting" is not the morning (GAPS4 #3).
 const startWords = (s) => s.replace(END_TIME, ' ').replace(/\bI\s+am\b/gi, 'I’m');
 
@@ -2202,7 +2207,7 @@ export function parseSmartEventText(text, opts = {}) {
     // matched case-SENSITIVELY on purpose — that is what tells "at 7 Oak Lane"
     // (an address) from "at 7 at the lake" (a time); the time patterns below
     // stay case-insensitive. Only the time search sees the blanked copy.
-    const tNoStreet = tFull.replace(/\b\d{1,5}\s+(?:[NSEW]\.?\s+)?(?:[A-Z][\w'’-]*\s+){1,3}(?:Rd|Road|St|Street|Ave|Avenue|Blvd|Boulevard|Dr|Drive|Ln|Lane|Ct|Court|Way|Pl|Place|Pkwy|Parkway|Ter|Terrace|Cir|Circle|Hwy|Highway|Trl|Trail|Loop|Row|Sq|Square|rd|road|st|street|ave|avenue|blvd|dr|drive|ln|lane|ct|court|way|pl|place)\b\.?/g, ' ');
+    const tNoStreet = noStreet(tFull);
     const t = startWords(tNoStreet);
     // "at 1", "at 1:30", "at 1pm", "1:30pm", "kickoff at 1", "doors at 6:30".
     // Anchored on a preposition/cue or an explicit meridiem so it cannot eat a
@@ -2241,7 +2246,7 @@ export function parseSmartEventText(text, opts = {}) {
     // the range ENDS in am/pm, so a count or an age span is never a time. The
     // start takes its own meridiem, else the end's — unless that would put it
     // after the end ("11-2pm" is 11 AM).
-    const range = tNoStreet.match(/\b(\d{1,2})(?::(\d{2}))?\s*([ap])?\.?m?\.?\s*(?:-|–|—|to|until|till)\s*(\d{1,2})(?::(\d{2}))?\s*([ap])\.?m\.?\b/i);
+    const range = tNoStreet.match(RANGE_TIME);
     if (range) {
       const sh = parseInt(range[1], 10); const eh = parseInt(range[4], 10);
       const endMer = range[6].toLowerCase();
@@ -2284,6 +2289,32 @@ export function parseSmartEventText(text, opts = {}) {
     if (h === 24) h = 0;
     const h12 = h % 12 || 12;
     return { startTime: `${h12}:${String(min).padStart(2, '0')} ${h >= 12 ? 'PM' : 'AM'}`, startTimeBasis: basis };
+  })();
+
+  // THE END SHE SAID (batch 4, W8): a range's last time, or "until / ends at …". Saved only when the half of the day is
+  // hers, or follows from the start she gave: with no start, nothing is saved.
+  const endTime = (() => {
+    // An end with no start of hers stays as said, listed as not used (GAPS4 #1).
+    const from = parseClock(startTimeParsed && startTimeParsed.startTime);
+    if (from == null) return null;
+    const s = noStreet(t);
+    const range = s.match(RANGE_TIME);
+    if (range) return clock24(`${range[4]}:${range[5] || '00'} ${range[6].toUpperCase()}M`) || null;
+    for (const m of s.matchAll(END_TIME)) {
+      if (/^(?:st|nd|rd|th|\s*(?:days?|weeks?|months?|years?|guests?|people)\b)/i.test(s.slice(m.index + m[0].length))) continue;
+      if (NOT_THE_PARTYS_END.test(s.slice(0, m.index))) continue;
+      const said = /(noon|midday|midnight|(\d{1,2})(?::(\d{2}))?(?:\s*([ap])\.?m\b\.?)?)$/i.exec(m[0]);
+      if (/^midnight$/i.test(said[1])) return '00:00';
+      if (/^(?:noon|midday)$/i.test(said[1])) return '12:00';
+      const h = Number(said[2]); const min = said[3] || '00';
+      if (said[4]) { const at = clock24(`${h}:${min} ${said[4].toUpperCase()}M`); if (at) return at; continue; }
+      if (h > 12 && said[3]) { const at = clock24(`${h}:${min}`); if (at) return at; continue; }
+      if (h < 1 || h > 12) continue;
+      const am = (h % 12) * 60 + Number(min);
+      const at = [am, am + 720].find((x) => x > from) ?? am;   // the first such time after the start
+      return clock24(`${Math.floor(at / 60)}:${min}`) || null;
+    }
+    return null;
   })();
 
   // ── Secondary type — a DUAL / compound event ("retirement AND 50th birthday") ─
@@ -2515,6 +2546,7 @@ export function parseSmartEventText(text, opts = {}) {
     healthNoted,
     startTime: startTimeParsed ? startTimeParsed.startTime : null,
     startTimeBasis: startTimeParsed ? startTimeParsed.startTimeBasis : null,
+    endTime,
     venueAddress: venueAddress || null,
     venueZip: venueZip || null,
     honoree: (hm && hm[1]) || (mourned && mourned.person) || null,
