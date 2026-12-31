@@ -283,7 +283,7 @@ const theCookout = {
       // and walking it over to a person who is already sitting down. The
       // program had the order and not the act.
       { when: 'T0 +55m', what: 'Fix plates for the elders who are already seated and carry them over — the people who should be sitting do not stand in the line' },
-      { when: 'T0 +1:30', what: 'Main service: sides out, keep the grill going for second rounds' },
+      { when: 'T0 +1:30', what: 'Main service: sides out, keep the grill going for second rounds; set out containers so folks can make a to-go plate' },
       { when: 'T0 +2:15', what: 'Spades table and the music turns up' },
       // The header names "a section for grown folks" and `dayParty.js` is built
       // entirely on that idea, so the shift is already this corpus's own
