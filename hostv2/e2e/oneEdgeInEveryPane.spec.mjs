@@ -5,7 +5,7 @@
 import fs from 'node:fs';
 import { test, expect, goToStage } from './fixtures.mjs';
 import { boot, toPlan, openDoor } from './oneColumnRule.mjs';
-import { readPanes } from './paneEdgesKit.mjs';
+import { readPanes, readUnderName } from './paneEdgesKit.mjs';
 import { BRUNCH } from './plateSeeds.mjs';
 
 const SIZES = [[834, 1194], [1194, 834], [1024, 1366], [1366, 1024], [1440, 900], [1920, 1080]];
@@ -17,7 +17,7 @@ const excepted = (pane, w) => EXC.some((x) => x.pane.split(' ').every((c) => pan
 for (const [w, h] of SIZES)
   test(`one content edge in every pane — ${w}x${h}`, async ({ browser, baseURL }) => {
     test.setTimeout(900_000);
-    const bad = []; let seen = 0;
+    const bad = []; let seen = 0; let named = 0;
     const run = async (name, fn) => {
       const ctx = await browser.newContext({ viewport: { width: w, height: h }, colorScheme: 'dark', baseURL, hasTouch: w < 1400 });
       const page = await ctx.newPage(); page.setDefaultTimeout(8000);
@@ -28,6 +28,8 @@ for (const [w, h] of SIZES)
         await page.waitForTimeout(600);
         const got = await page.evaluate(readPanes);
         if (OUT) { fs.appendFileSync(`${OUT}/panes.jsonl`, JSON.stringify({ name, size: `${w}x${h}`, ...got }) + '\n'); await page.screenshot({ path: `${OUT}/${name}-${w}x${h}.png` }); }
+        const under = await page.evaluate(readUnderName);
+        for (const n of under.names) if (n.gap != null) { named += 1; if (n.gap < under.gap - 0.5) bad.push(`${name}: "${n.what}" stands ${n.gap} under the line of the screen's name "${n.name}", not ${under.gap}`); }
         for (const p of got.panes) {
           const rows = p.rows.filter((r) => r.block); if (!rows.length || excepted(p.pane, w)) continue;
           seen += 1;
@@ -46,6 +48,7 @@ for (const [w, h] of SIZES)
     await run('the-day', (page) => goToStage(page, 'The Day'));
     await run('after', (page) => goToStage(page, 'After'));
     expect(seen, 'premise: panes were measured').toBeGreaterThan(20);
+    if (w < 1920) expect(named, 'premise: names were measured').toBeGreaterThan(5);
     console.log(`PANE EDGES ${w}x${h}: ${seen} panes, ${bad.length} off\n  ` + bad.join('\n  '));
     expect(bad, 'one content edge in every pane').toEqual([]);
   });

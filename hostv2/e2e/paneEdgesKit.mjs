@@ -34,3 +34,25 @@ export const readPanes = () => {
     return { pane: name(el), x: Math.round(b.left), w: Math.round(b.width), name: nm ? Math.round((nm.x - b.left) * 10) / 10 : null, rows };
   }) };
 };
+
+// The line under the screen's name: how far the first thing drawn under it (words, or a plate of its own) stands below the name's line, the keys
+// seated on that line counted with it. The least is --neu-sp-gapRow (owner 12/31/2026: "Planning for 10" touched "Guests").
+export const readUnderName = () => {
+  const probe = document.createElement('div'); probe.style.cssText = 'position:absolute;visibility:hidden;width:var(--neu-sp-gapRow)'; document.querySelector('.stagewrap').appendChild(probe);
+  const gap = probe.getBoundingClientRect().width; probe.remove();
+  const vis = (e) => { const c = getComputedStyle(e); return c.visibility !== 'hidden' && c.display !== 'none' && +c.opacity > 0.05 && e.getClientRects().length; };
+  const names = [...document.querySelectorAll('.neu-screen-name')].filter(vis).map((nm) => {
+    const host = nm.parentElement; const n = nm.getBoundingClientRect();
+    let line = n.bottom;
+    for (const k of document.querySelectorAll('.view > .ltrow :is(.ic, button)')) { const r = k.getBoundingClientRect(); if (vis(k) && r.width >= 4 && r.top < n.bottom && r.bottom > n.top) line = Math.max(line, r.bottom); }
+    let top = Infinity, what = '';
+    const range = document.createRange(); const walk = document.createTreeWalker(host, NodeFilter.SHOW_TEXT);
+    for (let t = walk.nextNode(); t; t = walk.nextNode()) {
+      const e = t.parentElement; if (!t.nodeValue.trim() || e === nm || e.closest('.ltrow') || !vis(e)) continue;
+      range.selectNodeContents(t);
+      for (const r of range.getClientRects()) if (r.width >= 2 && r.height >= 2 && r.bottom > n.top && r.top < top) { top = r.top; what = t.nodeValue.trim().slice(0, 30); }
+    }
+    return { name: nm.textContent, gap: top === Infinity ? null : Math.round((top - line) * 10) / 10, what };
+  });
+  return { gap, names };
+};
