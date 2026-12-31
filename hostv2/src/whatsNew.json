@@ -1,17 +1,16 @@
 [
   {
     "date": "2026-12-30",
-    "through": "v2026.12.30.3",
-    "headline": "Money that says what’s missing, and clearer marks",
+    "through": "next",
+    "headline": "Money that says what’s missing",
     "bullets": [
       "Unless you’re already over budget, Your money no longer says what’s left while bookings still need a price. It says how many. Only what you’ve paid counts as spent, so an item you check off without a price shows as “1 price to add.”",
-      "Over budget? Pick a shopping item under the ways to get back under and it’s skipped, with Undo. It used to only add up the savings.",
-      "Each status mark has its own shape: a check for done, a ring and dot for on now, an exclamation point for late, plain amber for needs you. More of them have a word beside them."
+      "Over budget? Pick a shopping item under the ways to get back under and it’s skipped, with Undo. It used to only add up the savings."
     ]
   },
   {
     "date": "2026-12-30",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "We ask when we’re not sure",
     "bullets": [
       "Say “everyone chips in $50” or name a wedding and its rehearsal dinner, and we ask which you meant. A rain date, a reply-by date or an end time is no longer taken for the start of your event.",
@@ -21,7 +20,7 @@
   },
   {
     "date": "2026-12-30",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "Nothing holds you up",
     "bullets": [
       "Not ready to answer a question on Guests? Tap “Decide later.” It waits under Your answers. On a phone or tablet, Return starts a new line, so you can add several names at once.",
@@ -31,7 +30,7 @@
   },
   {
     "date": "2026-12-29",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "Your food total is your shopping list",
     "bullets": [
       "The big number on Food now adds up your shopping list only. The line under it says whether that’s our estimate, what you’ve paid, or some of each.",
@@ -41,7 +40,7 @@
   },
   {
     "date": "2026-12-29",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "A price like 12,50 is never read as $1,250",
     "bullets": [
       "If a price isn’t clear, we now ask you to type it like 12.50 or 1,200, and nothing is saved until it is."
@@ -49,7 +48,7 @@
   },
   {
     "date": "2026-12-29",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "Next takes you down your shopping list",
     "bullets": [
       "Open an item on your phone and type its price. Next on the keyboard keeps it and opens the item below, and the last one says Done.",
@@ -58,7 +57,7 @@
   },
   {
     "date": "2026-12-29",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "A plus-one without a name still counts",
     "bullets": [
       "When a guest is bringing someone but doesn’t say who, that person is now in your headcount, your meals and your seating."
@@ -66,7 +65,7 @@
   },
   {
     "date": "2026-12-29",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "The first names don’t shrink your food",
     "bullets": [
       "Start adding names and the food stays sized for the number you expect, until your list reaches it."
@@ -74,7 +73,7 @@
   },
   {
     "date": "2026-12-29",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "Our typical number isn’t yours until you say so",
     "bullets": [
       "If we filled in a usual headcount for you, Guests now tells you it’s typical and still asks for yours. One tap keeps it."
@@ -82,7 +81,7 @@
   },
   {
     "date": "2026-12-29",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "Told guests yourself? We’ll still catch a change",
     "bullets": [
       "If you marked someone as told, or a yes or maybe came in, changing the day, time or place now reminds you to let people know, even if you never sent invites from here.",
@@ -91,7 +90,7 @@
   },
   {
     "date": "2026-12-29",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "Take a table away and nobody is lost",
     "bullets": [
       "Anyone who was sitting there goes back to waiting for a seat, wherever you remove it.",
@@ -100,7 +99,7 @@
   },
   {
     "date": "2026-12-29",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "Skip a thank-you and it stays skipped",
     "bullets": [
       "Marking everyone thanked now leaves out anyone you skipped, and the step finishes when every yes is thanked or skipped."
@@ -108,7 +107,7 @@
   },
   {
     "date": "2026-12-29",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "Your messages say more about allergies",
     "bullets": [
       "The message you send a caterer now includes celiac and the allergies you checked yourself. If there’s one we can’t name, it tells them to ask you.",
@@ -117,7 +116,7 @@
   },
   {
     "date": "2026-12-29",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "Access needs aren’t called allergies",
     "bullets": [
       "When all a reply asks for is something like wheelchair seating, the button says “Access needs” and shows you the guest’s words before you mark it noted."
@@ -125,15 +124,15 @@
   },
   {
     "date": "2026-12-29",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "Insurance you don’t need stops holding things up",
     "bullets": [
-      "A vendor’s insurance that you waived, or that we only suggest, no longer keeps a step open. The suggestion stays on the vendor’s page."
+      "A vendor’s insurance that you waived, or that we only suggest, no longer keeps a step open. We may still suggest asking."
     ]
   },
   {
     "date": "2026-12-29",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "Closer estimates for vendors who charge per person",
     "bullets": [
       "A quinceañera caterer’s per-guest price is now multiplied by your headcount. It used to be counted once.",
@@ -142,15 +141,15 @@
   },
   {
     "date": "2026-12-29",
-    "through": "v2026.12.30.3",
-    "headline": "The Super Bowl, only on its Sunday",
+    "through": "next",
+    "headline": "The Super Bowl is our pick only on its Sunday",
     "bullets": [
       "A watch party on any other date no longer offers the Super Bowl as our pick."
     ]
   },
   {
     "date": "2026-12-29",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "Leftovers packed in time",
     "bullets": [
       "Thanksgiving and brunch schedules now put leftovers away within two hours of the food going out."
@@ -158,7 +157,7 @@
   },
   {
     "date": "2026-12-29",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "What you type stays with its event",
     "bullets": [
       "Switch events partway through entering how many came, or adding a place to stay, and it no longer shows up on the other one."
@@ -166,7 +165,7 @@
   },
   {
     "date": "2026-12-29",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "When the plan changes, your guests can hear it from you",
     "bullets": [
       "Change the day, time or place after your invites go out, and the app says your guests haven’t been told. Updates and questions then lists who to text, one at a time, with the change already written.",
@@ -176,7 +175,7 @@
   },
   {
     "date": "2026-12-29",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "Type what you paid and it’s bought",
     "bullets": [
       "Things you buy on your shopping list now have a Paid box right on the row. Type the amount and the item is checked off.",
@@ -186,7 +185,7 @@
   },
   {
     "date": "2026-12-29",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "Every person counts, kids too",
     "bullets": [
       "A reply that brings five now counts as five in your headcount, not as one.",
@@ -195,7 +194,7 @@
   },
   {
     "date": "2026-12-29",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "A step stays open until it’s really done",
     "bullets": [
       "A step that asks for two things, like confirming the headcount and something else, now waits for your check mark instead of closing on the first one.",
@@ -205,7 +204,7 @@
   },
   {
     "date": "2026-12-29",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "Reopen the count and your list comes back",
     "bullets": [
       "If locking the count switched your guest list to a headcount, “Reopen the count” now restores the list, along with reminders to chase replies. Counts locked before this update stay as they are."
@@ -213,7 +212,7 @@
   },
   {
     "date": "2026-12-29",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "Describe your event the way you’d say it",
     "bullets": [
       "“My 2 kids, 40 guests” now starts a plan for 40, and “5 kids and 20 adults” makes 25.",
@@ -222,7 +221,7 @@
   },
   {
     "date": "2026-12-29",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "Rain on the day, in one slim row",
     "bullets": [
       "The weather alert now gives the forecast first, then whether you have a rain plan. It turns amber only when an outdoor event has none."
@@ -230,7 +229,7 @@
   },
   {
     "date": "2026-12-29",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "Chosen answers are easier to spot",
     "bullets": [
       "A chosen button now has a ring and heavier letters, with a stronger blue glow in the light theme.",
@@ -239,7 +238,7 @@
   },
   {
     "date": "2026-12-29",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "Turn your iPad and keep your place",
     "bullets": [
       "Turn the screen and turn it back, and you’re where you were. An open list of suggestions no longer pushes the boxes beside it."
@@ -247,7 +246,7 @@
   },
   {
     "date": "2026-12-29",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "Fewer repeats beside the sidebar",
     "bullets": [
       "When the sidebar is up, Settings and “Feeling stuck?” appear once, at its foot, and the extra menu button is gone."
@@ -255,7 +254,7 @@
   },
   {
     "date": "2026-12-28",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "Which Maria replied?",
     "bullets": [
       "When a reply could be from two or more people on your list, Guests now asks “Which Maria replied?” instead of guessing. The reply is saved, and nobody is marked until you pick.",
@@ -264,7 +263,7 @@
   },
   {
     "date": "2026-12-28",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "Your saved details stay put",
     "bullets": [
       "Import your guest list again, and anything the new file leaves blank keeps what you had.",
@@ -274,7 +273,7 @@
   },
   {
     "date": "2026-12-28",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "Run it again starts with a clean invite",
     "bullets": [
       "A plan you copy with “Run it again” no longer says invitations went out, and last time’s table assignments are cleared."
@@ -282,7 +281,7 @@
   },
   {
     "date": "2026-12-28",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "A new opening",
     "bullets": [
       "The app opens on its name, then the cover lifts to show your plan. It plays once a visit, and a tap skips it.",
@@ -291,7 +290,7 @@
   },
   {
     "date": "2026-12-28",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "Before your first plan, you see only what’s yours",
     "bullets": [
       "If you haven’t made a plan yet, the sample’s calls and payments no longer show up as if they were your own. “Explore a sample first” still opens it."
@@ -299,7 +298,7 @@
   },
   {
     "date": "2026-12-28",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "A quieter iPad, held upright",
     "bullets": [
       "On most iPads held upright, Next step is now the question, its answers and one button.",
@@ -308,7 +307,7 @@
   },
   {
     "date": "2026-12-28",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "Next step’s top row on a phone",
     "bullets": [
       "Your event’s name, the pencil, Settings and Search now share one row at the top of Next step, in line with the other tabs."
@@ -316,7 +315,7 @@
   },
   {
     "date": "2026-12-28",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "Every screen starts on the same line",
     "bullets": [
       "On a phone or an upright iPad, the way back and the screen’s name sit above the page, and long names on pop-up pages are no longer cut short."
@@ -324,7 +323,7 @@
   },
   {
     "date": "2026-12-28",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "Your plan in a compact grid",
     "bullets": [
       "On a laptop, or an iPad held sideways, the keys on Your plan sit closer together, four or six across, so more of them fit at once."
@@ -332,7 +331,7 @@
   },
   {
     "date": "2026-12-28",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "More names to pick from your list",
     "bullets": [
       "Who you borrowed something from, the day-of contact, who shares the costs and who takes over a part can now be picked from your guests. You can still type someone who isn’t there."
@@ -340,7 +339,7 @@
   },
   {
     "date": "2026-12-28",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "Which day is it?",
     "bullets": [
       "Type a weekday and a date that don’t match, like “Sunday brunch Dec 30”, and we ask which one you meant. Skip it and the date you typed stays."
@@ -348,7 +347,7 @@
   },
   {
     "date": "2026-12-28",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "Food notes stay in a guest’s own words",
     "bullets": [
       "A note like “two kids’ meals (ages 6, 9)” is no longer broken into pieces or labeled an allergy.",
@@ -357,7 +356,7 @@
   },
   {
     "date": "2026-12-28",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "Lock the guest count and it’s settled",
     "bullets": [
       "Tapping a key like “Lock 20 in” now closes the call to confirm your guest count. On some plans it used to stay open."
@@ -365,7 +364,7 @@
   },
   {
     "date": "2026-12-28",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "Over budget, in plainer words",
     "bullets": [
       "When your estimates come to more than your budget, we now say your expected costs are over, not your spending.",
@@ -374,7 +373,7 @@
   },
   {
     "date": "2026-12-28",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "Your money fits small screens",
     "bullets": [
       "On a phone, long category names wrap instead of being cut off. Turned sideways, the two panels stack when space is tight, and a name no longer prints over its price."
@@ -382,7 +381,7 @@
   },
   {
     "date": "2026-12-28",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "Shorter, clearer names",
     "bullets": [
       "“Food, drinks & supplies” is now “Food & supplies”, and “Travel & where everyone stays” is “Travel & stays”.",
@@ -391,7 +390,7 @@
   },
   {
     "date": "2026-12-28",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "Buttons land where they say",
     "bullets": [
       "“Shop the list” goes to the store links for the item, so you can look up prices.",
@@ -400,7 +399,7 @@
   },
   {
     "date": "2026-12-28",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "Easier typing on a phone",
     "bullets": [
       "The box you’re typing in moves clear of the keyboard, with address matches right under it.",
@@ -410,7 +409,7 @@
   },
   {
     "date": "2026-12-28",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "The right phone number for a vendor",
     "bullets": [
       "Company contacts now match a vendor’s whole name, so “Delta Tent Rentals” no longer gets the number for Delta Air Lines."
@@ -418,7 +417,7 @@
   },
   {
     "date": "2026-12-28",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "What’s next skips what’s done",
     "bullets": [
       "On the day, a step you’ve already checked off is no longer announced as the next one."
@@ -426,7 +425,7 @@
   },
   {
     "date": "2026-12-28",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "Hotel trips skip the diet choices",
     "bullets": [
       "When your trip is staying at a hotel, we no longer offer a list of diets to count. Allergies are still asked."
@@ -434,7 +433,7 @@
   },
   {
     "date": "2026-12-25",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "A shopping step is done only when it is",
     "bullets": [
       "On a plan’s timeline, a shopping step that covers your whole list no longer shows Done while things on that list are still unbought. It opens again if you add something."
@@ -442,7 +441,7 @@
   },
   {
     "date": "2026-12-25",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "Pick who’s helping from your list",
     "bullets": [
       "When you add a helper, you now choose from your guests and the people already helping. The link goes to the person you picked."
@@ -450,7 +449,7 @@
   },
   {
     "date": "2026-12-25",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "Small screens fit better",
     "bullets": [
       "On a phone, a long name, status or web link stays inside its row instead of running under the words beside it, and a question’s choices fit inside their card."
@@ -458,7 +457,7 @@
   },
   {
     "date": "2026-12-25",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "Next step asks before it sends",
     "bullets": [
       "Next step now asks you to name your event, and to add the street address, before it offers to send the invitation. An invitation that can’t go out yet no longer leads."
@@ -466,7 +465,7 @@
   },
   {
     "date": "2026-12-25",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "Status words you can read",
     "bullets": [
       "On “Your event, started” each step says Done, Needs you or Open in plain text, and only the dot carries color."
@@ -474,7 +473,7 @@
   },
   {
     "date": "2026-12-25",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "A steadier tab bar and selected look",
     "bullets": [
       "The selected tab on a phone is one pressed pill, selected choices share one glow, and the guest list raises people who are coming and sinks those who haven’t replied."
@@ -482,7 +481,7 @@
   },
   {
     "date": "2026-12-24",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "A time like 5:30 PM stays 5:30 PM",
     "bullets": [
       "A plan made from a sentence such as “dinner at 5:30 PM” now shows 5:30 PM on its date page and in the calendar. Before, they could show the morning."
@@ -490,7 +489,7 @@
   },
   {
     "date": "2026-12-24",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "Next step waits when it needs your answer",
     "bullets": [
       "If we only have a guess at your start time, the lit key waits and says why."
@@ -498,7 +497,7 @@
   },
   {
     "date": "2026-12-24",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "Calls to make shows once in Next step",
     "bullets": [
       "Held sideways, an iPad no longer shows the Calls to make link twice. In the dark theme its count is now readable."
@@ -506,7 +505,7 @@
   },
   {
     "date": "2026-12-23",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "The iPad sidebar keeps Search and Settings in view",
     "bullets": [
       "Search, Feeling stuck? and Settings now stay at the bottom of the iPad sidebar, held sideways, while the keys scroll above them. Every key is still one scroll away."
@@ -514,7 +513,7 @@
   },
   {
     "date": "2026-12-23",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "Helpers are counted as people",
     "bullets": [
       "The board counts helpers as people, so a plan with three helpers reads \u201cHelpers 0 of 3\u201d, however many jobs they hold.",
@@ -524,7 +523,7 @@
   },
   {
     "date": "2026-12-23",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "A plan with no day yet lights one key: Pick the day",
     "bullets": [
       "When a plan has no date, the one lit key on the first screen is \u201cPick the day\u201d. It opens the day sheet, or that month\u2019s Saturdays if you named only a month.",
@@ -533,7 +532,7 @@
   },
   {
     "date": "2026-12-23",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "An opened vendor shows \u201cReach them\u201d once",
     "bullets": [
       "Opening a vendor no longer shows the \u201cReach them\u201d heading and its note twice. A vendor you order from still reads \u201cHow to order\u201d."
@@ -541,7 +540,7 @@
   },
   {
     "date": "2026-12-23",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "Late calls open Calls to make",
     "bullets": [
       "On a desktop, when every late item in Today\u2019s session is a call, tapping \u201cN late\u201d opens Calls to make, where each late call is marked and can be answered.",
@@ -550,7 +549,7 @@
   },
   {
     "date": "2026-12-23",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "What\u2019s counted: the line under each open part is easier to read",
     "bullets": [
       "The blue line under each open part (like \u201cName the venue\u201d) is now easier to read in dark mode, and a little deeper in light mode. The depth look is unchanged."
@@ -558,7 +557,7 @@
   },
   {
     "date": "2026-12-22",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "The Next step card no longer shrinks with some fonts",
     "bullets": [
       "The card stays centered on a wide window, whichever font your computer uses."
@@ -566,7 +565,7 @@
   },
   {
     "date": "2026-12-22",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "The food card asks who\u2019s making the food",
     "bullets": [
       "When the choice is cooking, a caterer or a potluck, the card now asks \u201cWho\u2019s making the food?\u201d instead of \u201cDecide the menu.\u201d"
@@ -574,7 +573,7 @@
   },
   {
     "date": "2026-12-22",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "Allergies and diets stay two separate answers",
     "bullets": [
       "Allergies are no longer mixed into the Diets and preferences list. They are asked, and answered, on their own.",
@@ -584,7 +583,7 @@
   },
   {
     "date": "2026-12-22",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "Next step is one centered card on a wide window",
     "bullets": [
       "On a laptop, a desktop or an iPad, the Next step card now centers its headline, the line under it, the status and the main button. The answers stay left-aligned.",
@@ -593,7 +592,7 @@
   },
   {
     "date": "2026-12-22",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "Find fares tells you when it needs a sign-in",
     "bullets": [
       "If Find fares needs you to be signed in, it now says \"Sign in to find fares\" instead of a vague \"Couldn\u2019t reach the fare service\", with no Try again button.",
@@ -603,7 +602,7 @@
   },
   {
     "date": "2026-12-22",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "Add the location puts the cursor where you can see it",
     "bullets": [
       "Tapping \"Add the location\" now puts the cursor in the box on the Venue screen you are looking at, whether it opens as a page or over one, not in a hidden one behind it."
@@ -611,7 +610,7 @@
   },
   {
     "date": "2026-12-22",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "A trip asks about your stay",
     "bullets": [
       "On a trip, the first thing to settle is now called Your stay, not Venue, and it no longer mentions a field that isn\u2019t there."
@@ -619,7 +618,7 @@
   },
   {
     "date": "2026-12-21",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "The kind-of-place answers are easier to hit",
     "bullets": [
       "With a mouse, the three answers about the kind of place are now taller and easier to hit."
@@ -627,7 +626,7 @@
   },
   {
     "date": "2026-12-21",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "Find a fare and the menu no longer sit on each other",
     "bullets": [
       "On Compare and Drafts, the Find a fare button and the \u22ef menu now sit side by side at the top of the page, so you can see both and tap either one.",
@@ -636,7 +635,7 @@
   },
   {
     "date": "2026-12-21",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "People you\u2019re hiring keeps its first vendor open",
     "bullets": [
       "On a wide window, closing a vendor\u2019s card no longer leaves the list loose across the screen. The list stays in its frame and the first vendor stays open beside it, as What could go wrong does."
@@ -644,7 +643,7 @@
   },
   {
     "date": "2026-12-21",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "The vendor card lines up with the list on a very wide window",
     "bullets": [
       "On People you\u2019re hiring in a window wider than the app, the vendor card is now as wide as the list beside it, and the Next step board no longer shows through next to it."
@@ -652,7 +651,7 @@
   },
   {
     "date": "2026-12-21",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "A signed contract's Remove button says what it removes",
     "bullets": [
       "On a vendor with a contract file on record, the button now reads \u201cRemove the contract file\u201d and sits on its own line at the end of the contract row."
@@ -660,7 +659,7 @@
   },
   {
     "date": "2026-12-20",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "Next step asks what kind of place first",
     "bullets": [
       "When you have named only the town, Next step now asks \u201cWhere is it?\u201d with the same three choices as the Venue page: a private home, a venue, or a public place.",
@@ -669,7 +668,7 @@
   },
   {
     "date": "2026-12-20",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "A park or a beach is no longer a venue to book",
     "bullets": [
       "The Venue page now has a third answer, \u201cA public place\u201d. Name a park or a beach and the app stops asking you to book the venue, call its contact, or confirm its rules.",
@@ -679,7 +678,7 @@
   },
   {
     "date": "2026-12-20",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "The Venue page asks what kind of place first",
     "bullets": [
       "For every event, the Venue page now asks what kind of place it is, a private home or a venue, before it asks which place. You can say the kind without picking the place yet.",
@@ -688,7 +687,7 @@
   },
   {
     "date": "2026-12-20",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "A trip with only a town now asks where",
     "bullets": [
       "When people are traveling in and you have only named the town, the board now asks \u201cPick the place in\u2026\u201d first. It used to assume you were at home. If it is a private home, say so (on a trip, \u201cStaying with people\u201d)."
@@ -697,7 +696,7 @@
   },
   {
     "date": "2026-12-20",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "A diet question no longer hides the over-budget Next step",
     "bullets": [
       "When the only open question was who follows a diet, the plan stayed quiet about being over budget. It now says \u201cBring the plan inside your budget.\u201d A diet question doesn\u2019t change the cost."
@@ -705,7 +704,7 @@
   },
   {
     "date": "2026-12-19",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "The reply nudge has its own key again",
     "bullets": [
       "When the Next step says to nudge the guests who haven\u2019t replied, the key under it now says the same thing, \u201cNudge the 8 who haven\u2019t replied\u201d, and opens the nudge. It had turned into a count, \u201c8 haven\u2019t replied\u201d, that read like a label."
@@ -713,7 +712,7 @@
   },
   {
     "date": "2026-12-19",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "A risk button says where it goes",
     "bullets": [
       "On a risk, the button that read Open the timeline opened your checklist. It now says Open your checklist.",
@@ -722,7 +721,7 @@
   },
   {
     "date": "2026-12-19",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "Helpers who aren’t guests show on Guests",
     "bullets": [
       "A helper you add who isn’t on your guest list now appears at the end of Guests under “Helping, not on the list”, with a dashed circle, what they’re helping with, and “Not counted”.",
@@ -731,7 +730,7 @@
   },
   {
     "date": "2026-12-19",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "Paste a venue's website",
     "bullets": [
       "When a plan's venue has no town yet, the key under the venue field, \u201cPaste the venue\u2019s website\u201d, reads the page you give it and shows the name, address and phone it found, with where each came from. Nothing is saved until you tap Use these.",
@@ -741,7 +740,7 @@
   },
   {
     "date": "2026-12-19",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "A DJ call now says Go with a DJ",
     "bullets": [
       "The button on the DJ call used to read Hire a DJ, though it only saved your choice and hired no one. It now says Go with a DJ, like every other call.",
@@ -750,7 +749,7 @@
   },
   {
     "date": "2026-12-19",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "The Date tile stays lit while its page is open",
     "bullets": [
       "In the sidebar, pressing Date keeps its tile selected for as long as Date & time is open, the same as Venue, Guests or Your money. Before, no tile showed where you were."
@@ -758,7 +757,7 @@
   },
   {
     "date": "2026-12-19",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "Guests who are helping wear a small tool mark",
     "bullets": [
       "A guest with a job on your plan, such as a task or a dish they are bringing, now has a small tool badge at the bottom-right of their circle. Guests with no job have none.",
@@ -768,7 +767,7 @@
   },
   {
     "date": "2026-12-19",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "What’s counted says late only when a step is late",
     "bullets": [
       "Under Counted on their own, the Checklist row used to read “3 late” on a plan made today, while Next step, your checklist and the Calendar said Due now. It now counts the steps that are late, the same ones they do.",
@@ -778,7 +777,7 @@
   },
   {
     "date": "2026-12-18",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "Dates now agree across your plan",
     "bullets": [
       "A call and the checklist step that answers it are now one date. A plan you already have may show some calls on a new day, for example Day Party food moves from 21 days out to 28.",
@@ -788,7 +787,7 @@
   },
   {
     "date": "2026-12-18",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "Tap an item and land on it",
     "bullets": [
       "On the welcome screen, a row under When you’re ready takes you to its item and marks nothing done for you. Book the DJ opens the DJ’s Hire key.",
@@ -798,7 +797,7 @@
   },
   {
     "date": "2026-12-18",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "On a big screen every panel starts level with the sidebar",
     "bullets": [
       "Seats, Space, Venue, Your checklist, Your money and Food now start on the same line as the sidebar. Before, each screen began a little higher or a lot lower.",
@@ -808,7 +807,7 @@
   },
   {
     "date": "2026-12-18",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "A guest you add contact info for gets the invite too",
     "bullets": [
       "Someone who had no email or phone when you shared the link or marked it sent now counts as new once you add a way to reach them, and the top key offers them the invite alone. It used to stay hidden.",
@@ -818,7 +817,7 @@
   },
   {
     "date": "2026-12-18",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "Each sent message reads in three lines",
     "bullets": [
       "In Everything that went out, each message now shows who it went to, then what it was, then how and when. A long subject stays on one line. Before, it all ran together beside the status.",
@@ -827,7 +826,7 @@
   },
   {
     "date": "2026-12-18",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "Next step counts your plan parts once",
     "bullets": [
       "On an iPad held upright and on a desktop, the Plan parts count now shows once, in the bar above the question. The same count no longer repeats on a strip inside the card.",
@@ -836,7 +835,7 @@
   },
   {
     "date": "2026-12-18",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "Every helper message is written one way",
     "bullets": [
       "Send Jordan their job, Draft helper messages and the Email button all open the same message. It names only that person's jobs and their times from the run of the day, with the address once.",
@@ -846,7 +845,7 @@
   },
   {
     "date": "2026-12-18",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "The Venue page says the place once",
     "bullets": [
       "The top of the Venue page is now the venue's name, with its address once underneath as a map link. Before, the whole line you typed was the headline and the address came back in the rows below it.",
@@ -856,7 +855,7 @@
   },
   {
     "date": "2026-12-18",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "Space, seats & helpers leads with who you are waiting on",
     "bullets": [
       "Up front, the sheet lists what is still open: helpers who have not told you yes, borrowed things not back yet, and the supplies you still need. Each row has one key: They confirmed, It's back, See list.",
@@ -866,7 +865,7 @@
   },
   {
     "date": "2026-12-18",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "Guests now has two panes on a tablet",
     "bullets": [
       "On an iPad, Guests shows your replies on the left and Updates and questions on the right. The ring is your Coming key, and Maybe, No reply and Can't make it sit beside it.",
@@ -876,7 +875,7 @@
   },
   {
     "date": "2026-12-17",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "The call in front of you leads the list",
     "bullets": [
       "On Calls to make, the call shown in the card is now the first row under Open calls. The rest follow in their usual order.",
@@ -886,7 +885,7 @@
   },
   {
     "date": "2026-12-17",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "Calls to make, one at a time",
     "bullets": [
       "The call in front of you is a card with its answers as keys. Our pick is already chosen. Tap another answer to choose it, then tap the lit key to settle it. Nothing settles until you do.",
@@ -896,7 +895,7 @@
   },
   {
     "date": "2026-12-17",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "A picked address now finds its ZIP",
     "bullets": [
       "Pick an address from the search and, when it came back with no ZIP, we look the spot up once and save the ZIP it has.",
@@ -906,7 +905,7 @@
   },
   {
     "date": "2026-12-17",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "Your address now keeps its ZIP",
     "bullets": [
       "Type a street with its town and ZIP, like 100 Example Ln, Annapolis 21401, and the ZIP is saved with the address, even with no state. Prices, weather and the map read from it.",
@@ -916,7 +915,7 @@
   },
   {
     "date": "2026-12-17",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "Select several guests at once",
     "bullets": [
       "Open the three dots and choose Select, hold a row, or press S. Check as many as you like, then mark them all at once, nudge the ones you can reach, or remove them.",
@@ -926,7 +925,7 @@
   },
   {
     "date": "2026-12-17",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "Swipe a guest when you filter the list",
     "bullets": [
       "Tap Coming, Maybe, No reply or Can\u2019t and the list shows names as rows. Swipe a row right for Coming or Maybe, left for Can\u2019t make it, No reply or Remove.",
@@ -936,7 +935,7 @@
   },
   {
     "date": "2026-12-17",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "Search finds what your plan calls things",
     "bullets": [
       "Type venue, food or a part\u2019s name, like Where it happens, and Search takes you to it. It used to read only the small notes under each section.",
@@ -945,7 +944,7 @@
   },
   {
     "date": "2026-12-17",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "The reply counts now filter your guest list",
     "bullets": [
       "From 8 names, tap Coming, Maybe, No reply or Can\u2019t to see only those guests. Tap it again, or Show everyone, to see them all.",
@@ -955,7 +954,7 @@
   },
   {
     "date": "2026-12-17",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "Calls, the checklist and updates say things once",
     "bullets": [
       "Calls shows its keys once, on the left plate, and has its Start to finish like every other part.",
@@ -965,7 +964,7 @@
   },
   {
     "date": "2026-12-17",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "Every shopping item shows the price links that fit it",
     "bullets": [
       "Wine and bar items show Total Wine. Food and drinks without alcohol show Walmart and Target. Party supplies show Amazon, Walmart and Target.",
@@ -975,7 +974,7 @@
   },
   {
     "date": "2026-12-17",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "What\u2019s counted shows what is open first",
     "bullets": [
       "It opens with a plain line, like \u201c2 parts still open.\u201d Each open part comes first, with why it is open and what to do about it.",
@@ -985,7 +984,7 @@
   },
   {
     "date": "2026-12-17",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "Something else now shows more kinds of events",
     "bullets": [
       "Tapping Something else under What\u2019s the occasion shows every kind of event, grouped. Pick one and the questions go on, or tap Back to the short list.",
@@ -994,7 +993,7 @@
   },
   {
     "date": "2026-12-17",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "Pages fade in and out on a wide screen",
     "bullets": [
       "Opening a tile in the sidebar now fades its page in over the sidebar, instead of cutting and sliding up. Guests and Messages fade too, so every tile moves the same way.",
@@ -1003,7 +1002,7 @@
   },
   {
     "date": "2026-12-17",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "Nudge one guest on any plan, and an Undo you can see",
     "bullets": [
       "Nudge one guest now shows for a plan you shared by link, the same as Nudge everyone.",
@@ -1013,7 +1012,7 @@
   },
   {
     "date": "2026-12-17",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "The plan strip says how many basics are set and names the open one",
     "bullets": [
       "It now reads \u201c7 of 8 basics set\u201d instead of \u201chandled\u201d, because each basic only needs its date, place or count to be filled in.",
@@ -1023,7 +1022,7 @@
   },
   {
     "date": "2026-12-17",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "Your guests are the first thing on Guests",
     "bullets": [
       "On a wide screen, Guests opens on your guest list, with the reply ring and counts above it.",
@@ -1033,7 +1032,7 @@
   },
   {
     "date": "2026-12-17",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "Meal questions on a stay",
     "bullets": [
       "On a trip with a stay, the first button on Food now reads \u201cAnswer the 3 meal questions.\u201d"
@@ -1041,7 +1040,7 @@
   },
   {
     "date": "2026-12-17",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "Tapping Add on a job no longer reopens People you're hiring",
     "bullets": [
       "If you had set every job to do it yourself, tapping Add made People you're hiring read \u201cnot done\u201d and dropped Your plan by one, before you had said who you were hiring.",
@@ -1050,7 +1049,7 @@
   },
   {
     "date": "2026-12-17",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "Who's going is shorter on a tablet",
     "bullets": [
       "Allergies and diets are each one row with an Add key, and name, birthday and passport share a row from a tablet up."
@@ -1058,7 +1057,7 @@
   },
   {
     "date": "2026-12-17",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "Helpers read Confirmed everywhere",
     "bullets": [
       "A helper you marked as done reads Confirmed on the sheet, the same word the page uses.",
@@ -1067,7 +1066,7 @@
   },
   {
     "date": "2026-12-17",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "Guests open in place on Seats and Food",
     "bullets": [
       "On Seats and on Food, a guest opens in a panel over the page, so you stay where you were.",
@@ -1077,7 +1076,7 @@
   },
   {
     "date": "2026-12-17",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "Who's helping counts people, not jobs",
     "bullets": [
       "One person bringing seven dishes is one helper with seven items, shown once, not seven rows.",
@@ -1086,7 +1085,7 @@
   },
   {
     "date": "2026-12-17",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "A venue named Blake House no longer plans for rain",
     "bullets": [
       "The rain plan used to treat any name that merely contained a word like lake, barn, field or tent as outdoors. Blake House, Barnes Hotel and Springfield Inn did, and so did notes that said tentative.",
@@ -1096,7 +1095,7 @@
   },
   {
     "date": "2026-12-17",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "A New Year's Eve in a restaurant or hotel stops asking you to host",
     "bullets": [
       "New Year's Eve now asks whether it is at home, in a restaurant, in a hotel or in a hall. Name a restaurant or a hotel and it already knows.",
@@ -1106,7 +1105,7 @@
   },
   {
     "date": "2026-12-17",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "Easier to tap, easier to read",
     "bullets": [
       "Choice rows, like the ones in You & settings, are a little taller, so they are easier to tap.",
@@ -1115,7 +1114,7 @@
   },
   {
     "date": "2026-12-17",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "A trip's food page stops contradicting itself",
     "bullets": [
       "On a cruise or an all-inclusive stay, the Food page no longer says the day needs a caterer or dishes to bring. It says there is nothing to shop for, because the stay serves the meals.",
@@ -1124,7 +1123,7 @@
   },
   {
     "date": "2026-12-16",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "Planned meals now count in your budget",
     "bullets": [
       "On a trip where you pay for the group dinners out, your budget now includes them as a planned estimate, marked est., once you have said how many guests are coming.",
@@ -1134,7 +1133,7 @@
   },
   {
     "date": "2026-12-16",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "Dining out is not a reason to hire",
     "bullets": [
       "A hotel or a day trip means meals out, so its card offers no \u201cHire a caterer\u201d and no \u201cReady-to-eat dishes.\u201d It points to Food across the trip.",
@@ -1144,7 +1143,7 @@
   },
   {
     "date": "2026-12-16",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "Vendor types typed as plurals work again",
     "bullets": [
       "Typing Photographers, DJs, Florists or Bartenders as a vendor type gets the right questions and promises again.",
@@ -1153,7 +1152,7 @@
   },
   {
     "date": "2026-12-16",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "An email address never reads as the host, anywhere",
     "bullets": [
       "A guest\u2019s invite, a helper\u2019s link, the family link and a vendor page now skip an email address on the host line and show the next name you gave, or nothing.",
@@ -1162,7 +1161,7 @@
   },
   {
     "date": "2026-12-16",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "Make it yours keeps what you already said",
     "bullets": [
       "An answer you saved on the Start to finish card, like the one moment that must happen, is no longer erased when you save the full form after it.",
@@ -1171,7 +1170,7 @@
   },
   {
     "date": "2026-12-16",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "A trip's food page says the real work",
     "bullets": [
       "On a rental, hotel or cabin trip, the Food page's key says \u201cAnswer the 3 stay questions,\u201d not \u201cMake the 3 menu calls.\u201d",
@@ -1181,7 +1180,7 @@
   },
   {
     "date": "2026-12-16",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "Your email address is never your name",
     "bullets": [
       "If your name field holds an email address, guests and vendors no longer see it as “Hosted by,” in a vendor text, or on a vendor page button. They see the next name you gave, or none."
@@ -1189,7 +1188,7 @@
   },
   {
     "date": "2026-12-16",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "Buttons land where they say",
     "bullets": [
       "On a party at home, the risk “A guest who toasted drives home” now opens the day plan, where the sober-ride check lives, instead of a Getting around page with nothing on it.",
@@ -1199,7 +1198,7 @@
   },
   {
     "date": "2026-12-16",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "A car service is no longer treated like a rental",
     "bullets": [
       "A ride service on your list now asks about passengers, pickup times and a driver contact, not a delivery window, a pickup window or a final inventory list.",
@@ -1208,7 +1207,7 @@
   },
   {
     "date": "2026-12-16",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "A couples trip’s food page matches its stay",
     "bullets": [
       "An all-inclusive stay no longer asks you to make menu calls or note dietary needs. It asks only what the stay leaves to you, like dinners out and drinks.",
@@ -1218,7 +1217,7 @@
   },
   {
     "date": "2026-12-16",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "A private room at a restaurant is heard",
     "bullets": [
       "Say “renting a private room at a restaurant” when you start a plan and it is kept as your place, a restaurant, instead of left out. The Venue page asks which restaurant it is, not “private home, or a venue?”",
@@ -1228,7 +1227,7 @@
   },
   {
     "date": "2026-12-16",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "Trips for two read like trips for two",
     "bullets": [
       "On a couples trip, the meal plans say “A table for two each night” instead of a group dinner, and a hotel no longer shows a grocery row. A hotel stay shows “A hotel or resort” in both places.",
@@ -1238,7 +1237,7 @@
   },
   {
     "date": "2026-12-16",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "Next step headlines read whole",
     "bullets": [
       "The big question on Next step is at most three lines on a phone, and a hyphenated word like “self-led” or “plates-for-sale” stays on one line instead of breaking in the middle."
@@ -1246,7 +1245,7 @@
   },
   {
     "date": "2026-12-16",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "Your plan’s keys say the work",
     "bullets": [
       "On Your plan, the lit key for Guests, Food and People you’re hiring now says what to do next, like “Answer the 3 guest questions” or “Go with designated grill master,” instead of a plain “Open.”"
@@ -1254,7 +1253,7 @@
   },
   {
     "date": "2026-12-12",
-    "through": "v2026.12.30.3",
+    "through": "next",
     "headline": "Brunch is its own occasion",
     "bullets": [
       "Type “brunch for 10 on a Saturday”, or a Mother’s Day or Easter brunch, and the plan is a Brunch, not a dinner party: a late-morning start, eggs at the center, a sweet bake, fruit, coffee and juice, and a mimosa bar if you want one.",
