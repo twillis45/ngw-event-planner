@@ -3,6 +3,8 @@
 // tiles, The Day's whole list, and Next step's late rows (which also wear the "!", not plain amber). Over budget's mark stays inside its plate (phone).
 // Also (owner 12/29, review round 2 of 12/30/2026): open checklist steps, More for today's rows, thank-you faces, helper faces, a "maybe" guest,
 // the date and call rows, the hollow well of a step still to do, and the sidebar's "Keep it on track" names at 1440x900.
+// EXCEPT THE PLAN TILES' "Open" AND "Done" (owner 12/30/2026, supersedes the above for these tiles only): the hollow ring and the check say
+// them, so no word is drawn there; each tile still speaks its state to a screen reader. "Needs you" and a count of what is left are still drawn.
 // Which marks stand without a word, and where each other mark's word is written: test/theWordlessMarksAreOwned.test.mjs.
 import { test, expect, settled, goToStage, quietDateIn, dateIn, openSectionByName } from './fixtures.mjs';
 import { VPS, open, toPlan, collect } from './dotDomeFixture.mjs';
@@ -25,30 +27,44 @@ const shown = (el, hostSel) => {
 };
 
 for (const vp of [DESK, PHONE, NARROW]) {
-  test(`every Your plan tile with a mark says its state or why, whole: ${vp.width}`, async ({ page }) => {
+  test(`every Your plan tile with a mark speaks its state, and draws the word that adds something: ${vp.width}`, async ({ page }) => {
     await open(page, vp, 'dark'); await toPlan(page, vp);
-    const got = await page.evaluate((src) => {
+    const got = await page.evaluate(([src, words]) => {
       const shown = new Function('return ' + src)();
       return [...document.querySelectorAll('.board[data-shell-view="plan"] .yp-row')].filter((r) => r.getClientRects().length && (r.querySelector('.yp-st') || r.hasAttribute('data-before-day')))
-        .map((r) => ({ k: r.getAttribute('data-yp-section') || r.getAttribute('data-yp-part'), bad: shown(r.querySelector('.neu-yp-why') || r.querySelector('.neu-yp-word'), '.yp-row') }));
-    }, shown.toString());
+        .map((r) => { const st = r.querySelector('.yp-st'); const why = r.querySelector('.neu-yp-why'); const word = r.querySelector('.neu-yp-word');
+          const needs = r.hasAttribute('data-before-day') || st.classList.contains('is-now');
+          const said = needs ? words[1] : st.classList.contains('is-done') ? words[0] : words[2];
+          return { k: r.getAttribute('data-yp-section') || r.getAttribute('data-yp-part'), needs,
+            bad: st && st.textContent !== said ? 'speaks ' + st.textContent + ', the mark is ' + said
+              : needs ? shown(why || word, '.yp-row') : why || word ? 'draws ' + (why || word).textContent : null }; });
+    }, [shown.toString(), WORDS]);
     expect(got.length, 'tiles with a mark').toBeGreaterThan(5);
-    expect(got.filter((x) => x.bad), 'tiles whose word is missing or cut').toEqual([]);
+    expect(got.filter((x) => x.needs).length, 'tiles that need you').toBeGreaterThan(0);
+    expect(got.filter((x) => !x.needs).length, 'open and done tiles').toBeGreaterThan(0);
+    expect(got.filter((x) => x.bad), 'tiles whose word is wrong, missing or cut').toEqual([]);
   });
 }
 
 for (const vp of [DESK, { name: 'IL', width: 1180, height: 820 }, { name: 'W', width: 1920, height: 1080 }]) {
-  test(`every sidebar tile with a mark says its state, whole: ${vp.width}`, async ({ page }) => {
+  test(`every sidebar tile with a mark speaks its state, and draws only "Needs you": ${vp.width}`, async ({ page }) => {
     await open(page, vp, 'dark'); await settled(page);
     const got = await page.evaluate(([src, words]) => {
       const shown = new Function('return ' + src)();
       return [...document.querySelectorAll('.srail .srail-g:has(.srail-prog) > .srail-row')].filter((r) => r.getClientRects().length && r.querySelector('.yp-st'))
         // the word is the mark's: amber (something left before the day, or needs you) says Needs you, the check says Done, the empty well Open
-        .map((r) => { const w = r.querySelector('.yp-st'); const want = r.hasAttribute('data-before-day') || w.classList.contains('is-now') ? words[1] : w.classList.contains('is-done') ? words[0] : words[2];
-          return { k: r.textContent, bad: shown(w, '.srail-row') || (w.textContent === want ? null : 'says ' + w.textContent + ', the mark is ' + want) }; });
+        .map((r) => { const w = r.querySelector('.yp-st'); const needs = r.hasAttribute('data-before-day') || w.classList.contains('is-now');
+          const want = needs ? words[1] : w.classList.contains('is-done') ? words[0] : words[2];
+          const b = w.getBoundingClientRect();
+          return { k: r.textContent, needs, bad: (w.textContent === want ? null : 'says ' + w.textContent + ', the mark is ' + want)
+            || (needs ? shown(w, '.srail-row') : b.width > 1 || b.height > 1 ? 'drawn' : null)
+            // still part of the button's spoken name
+            || (r.getAttribute('aria-labelledby').split(' ').includes(w.id) ? null : 'not spoken') }; });
     }, [shown.toString(), WORDS]);
     expect(got.length, 'sidebar tiles with a mark').toBeGreaterThan(5);
-    expect(got.filter((x) => x.bad), 'sidebar tiles whose word is missing or cut').toEqual([]);
+    expect(got.filter((x) => x.needs).length, 'tiles that need you').toBeGreaterThan(0);
+    expect(got.filter((x) => !x.needs).length, 'open and done tiles').toBeGreaterThan(0);
+    expect(got.filter((x) => x.bad), 'sidebar tiles whose word is wrong, missing or cut').toEqual([]);
   });
 }
 
@@ -208,25 +224,25 @@ test('every Start to finish step draws a mark, the step to do included', async (
 });
 
 // the sidebar scrolls; the row under "Keep it on track" is still read at rest at 1440x900 (review round 2, C)
-test('the "Keep it on track" keys show their name and word at rest: 1440x900', async ({ page }) => {
+test('the "Keep it on track" keys show their name and any word at rest: 1440x900', async ({ page }) => {
   await open(page, DESK, 'dark'); await settled(page);
   const got = await page.locator('.srail .srail-g:has(.srail-prog)').evaluate((group) => {
     const head = [...group.querySelectorAll('*')].find((e) => !e.children.length && e.textContent.trim() === 'Keep it on track').getBoundingClientRect();
     const below = [...group.querySelectorAll(':scope > .srail-row')].filter((r) => r.getBoundingClientRect().top >= head.bottom - 1);
     const first = below[0].getBoundingClientRect().top;
     return below.filter((r) => Math.abs(r.getBoundingClientRect().top - first) < 2).map((r) => ({ k: r.querySelector('.neu-yp-key').textContent,
-      hidden: [r.querySelector('.neu-yp-key'), r.querySelector('.yp-st')].filter((w) => { if (!w) return false; const b = w.getBoundingClientRect(); const at = document.elementFromPoint(b.left + b.width / 2, b.bottom - 2); return !(at && r.contains(at)); }).map((w) => w.textContent) }));
+      hidden: [r.querySelector('.neu-yp-key'), r.querySelector('.yp-st:not(.sr-only)')].filter((w) => { if (!w) return false; const b = w.getBoundingClientRect(); const at = document.elementFromPoint(b.left + b.width / 2, b.bottom - 2); return !(at && r.contains(at)); }).map((w) => w.textContent) }));
   });
   expect(got.length, 'keys in that row').toBeGreaterThan(1);
   expect(got.filter((x) => x.hidden.length), 'keys whose name or word is out of view').toEqual([]);
 });
 
 // owner 12/30/2026 ("Do status dots fit tiles?"): the sidebar's word sits directly under the name, in the taller row too
-test('every sidebar key has its word directly under the name: 1440', async ({ page }) => {
+test('every sidebar word sits directly under the name: 1440', async ({ page }) => {
   await open(page, DESK, 'dark'); await settled(page);
-  const gaps = await page.locator('.srail .srail-g:has(.srail-prog) > .srail-row:has(.yp-st)').evaluateAll((rows) => rows.map((r) => ({
+  const gaps = await page.locator('.srail .srail-g:has(.srail-prog) > .srail-row:has(.yp-st:not(.sr-only))').evaluateAll((rows) => rows.map((r) => ({
     k: r.querySelector('.neu-yp-key').textContent, gap: Math.round(r.querySelector('.yp-st').getBoundingClientRect().top - r.querySelector('.neu-yp-key').getBoundingClientRect().bottom) })));
-  expect(gaps.length).toBeGreaterThan(6);
+  expect(gaps.length, 'tiles with a drawn word').toBeGreaterThan(0);
   expect(gaps.filter((x) => x.gap > 2), 'words that float below their name').toEqual([]);
 });
 

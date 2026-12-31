@@ -38,19 +38,20 @@ export function NeuVenueKick({ steps, label, said }) {
   );
 }
 
+/** `cue`: the place is typed and no kind is said, so every choice wears the blue light (the next tap). */
 /** Where is it? One key per kind (venueFor VENUE_KINDS). `on` is the type the host has answered ('home' | 'venue' | 'public' | null); a tap
  *  is the host's own answer (confirmVenue), so it writes at once and says so. Under the keys, one line for the SELECTED key only, read
  *  from the same kind's `sub`; nothing until one is selected. */
 // `subs`: each key says its own line (VENUE_KINDS `sub`), for Next step, where no caption follows the pick (owner 12/29/2026, "difference between").
-export function NeuVenueKeys({ on, onPick, trip, kinds = VENUE_KINDS, subs = false }) {
+export function NeuVenueKeys({ on, onPick, trip, kinds = VENUE_KINDS, subs = false, cue = false }) {
   const keys = kinds.map((x) => ({ k: x.value, t: trip ? x.tripLabel : x.label, sub: x.sub }));
   const picked = keys.find((x) => x.k === on);
   return (
     <>
       <div className="neu-vn-keys" role="group" aria-label={trip ? 'Where are you staying?' : 'Where is it?'} data-vn-keys>
         {keys.map((x) => (
-          <button key={x.k} type="button" className="neu-key neu-vn-key" aria-pressed={on === x.k} data-vn-key={x.k} onClick={() => onPick(x.k)}>
-            {light(on === x.k ? 'now' : 'open')}<span>{x.t}{subs ? <small className="neu-vn-sub">{x.sub}</small> : null}</span>
+          <button key={x.k} type="button" className="neu-key neu-vn-key" aria-pressed={on === x.k} data-vn-key={x.k} data-vn-cue={cue ? '' : undefined} onClick={() => onPick(x.k)}>
+            {light(cue || on === x.k ? 'now' : 'open')}<span>{x.t}{subs ? <small className="neu-vn-sub">{x.sub}</small> : null}</span>
           </button>
         ))}
       </div>
@@ -129,7 +130,7 @@ export default function NeuVenuePage({ event, save, engine, a, common, s, path, 
     rows = false;
     body = (
       <div className="neu-vn-where" data-kind={answered || undefined} data-vn-where>
-        <NeuVenueKeys on={answered} onPick={pickKind} trip={trip} kinds={venueKindsFor(event)} />
+        <NeuVenueKeys on={answered} onPick={pickKind} trip={trip} kinds={venueKindsFor(event)} cue={!capturing && !answered} />
         {capturing
           ? <div className="partcapture neu-vn-cap" data-venue-capture>{a.capture}</div>
           : <><p className="neu-vn-note" data-vn-note>{trip ? 'Staying with people has nothing to book. A hotel or rental you may book and pay a deposit.' : 'A private home has nothing to book. A venue you may book and pay a deposit.'}</p></>}

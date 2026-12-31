@@ -32,6 +32,38 @@ export const stepTitle = (r) => {
   return s;
 };
 
+// A LATE ROW'S SHORT NAME (owner 12/30/2026, "trim late list": never paragraph step text). Only cuts what is there, never a new
+// word: stepTitle's clause, then the first sentence, then asides in brackets, then a second clause after ", and/but/so/not/
+// especially". A cut is made only where what is left still says the act: not inside a list (an earlier comma), and not after an
+// opening "If …" or "Before …". `short` is false when no honest cut brings it under SHORT_NAME.
+// SAFETY WORDS STAY (owner 12/31/2026): a step that names an alcohol cutoff or a safe ride is never cut past them. Where the cut
+// above would drop one, the name is the step's own text through the last sentence that says one (and the guidance line that
+// follows it), however long; `safety` marks it.
+export const SHORT_NAME = 60;
+// A SAFE RIDE is also what puts a step on the day's Late list whatever its phase or date (lib/dayLate, owner 12/31/2026).
+export const SAFE_RIDE = /ride-?shar|safe[- ]rides?|rides check|check rides|confirm rides|line up a ride|rides home|ride (the \w+ )?home|designated[- ]driver|\bDD\b/i;
+const SAFETY_WORDS = new RegExp(/stop (serving|pouring)|last call|cut[- ]?off|over-?serv|\bsober\b|\bimpaired\b|anyone (who )?(drank|has been drinking)/.source + '|' + SAFE_RIDE.source, 'gi');
+// A sentence that says whose guidance the one before it was goes with it.
+const WHOSE_GUIDANCE = /guidance|other states differ/i;
+const safetyWords = (s) => (s.match(SAFETY_WORDS) || []).join().toLowerCase();
+export function shortStepName(text) {
+  let s = stepTitle({ task: text }).split(/\.\s+(?=[A-Z])/)[0].replace(/\.$/, '');
+  if (s.length > SHORT_NAME) s = s.replace(/\s*\([^()]*\)/g, '');
+  if (s.length > SHORT_NAME) {
+    const head = s.split(/, (?:and|but|so|not|especially) /)[0];
+    if (head !== s && !head.includes(',') && !/^(if|when|before|after|once|unless|while|because|as|for|with|in|on|at)\b/i.test(head)) s = head;
+  }
+  const full = String(text || '').trim();
+  const safety = !!safetyWords(full);
+  if (safety && safetyWords(s) !== safetyWords(full)) {
+    const sentences = full.split(/\.\s+(?=[A-Z])/);   // no lookbehind: it does not ship
+    let last = sentences.reduce((at, x, i) => (safetyWords(x) ? i : at), 0);
+    while (WHOSE_GUIDANCE.test(sentences[last + 1] || '')) last += 1;
+    s = sentences.slice(0, last + 1).join('. ').replace(/\.$/, '');
+  }
+  return { name: s, short: s.length <= SHORT_NAME, ...(safety && { safety }) };
+}
+
 export function todaysRos(event, now) {
   let all = [];
   try { all = effectiveRos(event) || []; } catch { all = Array.isArray(event && event.ros) ? event.ros : []; }
