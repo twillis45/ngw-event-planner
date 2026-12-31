@@ -26,6 +26,8 @@
 import { isVendorBooked } from './workstreams';
 import { roundCurrency } from './currency';
 import { normalizeCategory } from './vendorAccountability/playbooks.js';
+import { roleNounFor } from './heroAsk';
+import { formatCurrency } from './currency';
 
 const num = (v) => (Number.isFinite(Number(v)) ? Number(v) : 0);
 
@@ -103,6 +105,36 @@ export function vendorBudgetCategory(vendor, rows = []) {
   return matches.length === 1 ? matches[0] : key !== 'other' && matches.length === 0 ? key : label;
 }
 
+// ── IS HER LOGGED MONEY PART OF THE VENDOR'S PRICE? (owner, 12/31/2026) ─────
+// She logged money in a category and one vendor there is booked at a price.
+// The app cannot know whether it is the same money, so it asks, and keeps the
+// answer on the vendor beside (never over) the amounts.
+export const MONEY_PART_ANSWERS = [['part', "Yes, it's part of it"], ['extra', "No, it's extra"]];
+
+// The approved words name one vendor's price and fit money up to it. Two priced
+// vendors, or more logged than the price, are not asked.
+function moneyPartAsk(vendors, logged) {
+  const priced = vendors.filter(v => vendorIsCommitted(v) && num(v.cost) > 0);
+  if (priced.length !== 1 || !(logged > 0)) return null;
+  const v = priced[0];
+  const answer = MONEY_PART_ANSWERS.some(([key]) => key === v.loggedPart) ? v.loggedPart : null;
+  if (!answer && roundCurrency(logged) > num(v.cost)) return null;
+  // "Food truck" and "Photo booth" are filed as catering and rentals.
+  const filed = normalizeCategory(v.category);
+  const role = filed === 'catering' ? 'caterer' : filed === 'rentals' ? 'rentals' : roleNounFor(v.category);
+  return { vendorId: v.id, logged: roundCurrency(logged), price: num(v.cost), role, answer };
+}
+
+export function moneyPartQuestion(ask) {
+  const whose = ask.role.endsWith('s') ? `${ask.role}'` : `${ask.role}'s`;
+  return `Is your ${formatCurrency(ask.logged)} part of the ${whose} ${formatCurrency(ask.price)}?`;
+}
+
+/** The answer, as an event edit for patchEvent. No amount changes. */
+export function moneyPartPatch(event, vendorId, answer) {
+  return { vendors: (event.vendors || []).map(v => (v && v.id === vendorId ? { ...v, loggedPart: answer } : v)) };
+}
+
 /** One owner per category, derived on read. Forecasts never become commitments. */
 export function moneyCategories(event, estimates = []) {
   const rows = (Array.isArray(event.budget) ? event.budget : []).filter(Boolean);
@@ -143,18 +175,25 @@ export function moneyCategories(event, estimates = []) {
       : keyed && g.vendors.length ? (g.vendors[0].category || g.vendors[0].name || g.label) : g.label;
     // An allocation owns the forecast, not the shopping receipt. Unpriced
     // bookings cannot replace known payments with an invented zero.
-    const spent = Math.max(0, source === 'vendor' && contract > 0 ? paid : actual, bought, paid);
-    const committed = Math.max(contract, spent);
+    const ask = moneyPartAsk(g.vendors, actual);
+    const answer = ask && ask.answer;
+    // Her word on the logged money: inside the price, or on top of it.
+    const byHand = answer === 'extra' ? paid + actual : answer === 'part' ? Math.max(paid, actual) : null;
+    const owed = answer === 'extra' ? contract + actual : contract;
+    const vendorMoneyOut = byHand != null ? byHand : source === 'vendor' && contract > 0 ? paid : actual;
+    const spent = Math.max(0, vendorMoneyOut, bought, paid);
+    const committed = Math.max(owed, spent);
     // A row that only RECORDS PAYMENTS (nothing budgeted) does not replace the
     // plan's estimate (owner acceptance run 11/5/2026, issue #100 D-9): filing a
     // $62.48 grocery payment under Food set expected to $62.48 and the rest of
     // the food estimate vanished. Allocation owns expected only when one was set.
-    const expected = Math.max(committed, contract > 0 ? contract : allocated > 0 ? allocated : g.rows.length && !g.estimates.length ? allocated : estimate);
+    const expected = Math.max(committed, contract > 0 ? owed : allocated > 0 ? allocated : g.rows.length && !g.estimates.length ? allocated : estimate);
     return { label, source, expected: roundCurrency(expected), committed: roundCurrency(committed), spent: roundCurrency(spent),
       spentEstimated: bought > Math.max(contract > 0 ? paid : actual, paid)
         ? Math.min(spent, Math.max(0, g.estimates.reduce((s, e) => s + num(e.spentEstimated), 0))) : 0,
       budgetRowIds: g.rows.map(r => r.id), vendorIds: g.vendors.map(v => v.id),
-      discrepancy: (contract > 0 && g.rows.length > 0 && actual !== paid) || (bought > 0 && ((contract > 0 && bought !== paid) || (actual > 0 && bought !== actual)))
+      ...(ask ? { ask } : {}),
+      discrepancy: (contract > 0 && g.rows.length > 0 && actual !== paid && !answer) || (bought > 0 && ((contract > 0 && bought !== paid) || (actual > 0 && bought !== actual)))
         ? { budgetActual: actual, vendorPaid: paid, shoppingPaid: bought } : null };
   });
 }

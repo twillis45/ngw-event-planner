@@ -87,7 +87,11 @@ function vendorNoun(a, event) {
   const route = (a && (a.route || a.primaryRoute)) || {};
   const id = (a && a.vendorId != null) ? a.vendorId : route.vendorId;
   const v = id != null ? ((event && event.vendors) || []).find((x) => x && String(x.id) === String(id)) : null;
-  const cat = String((v && (v.category || v.type)) || (a && a.vendorCategory) || '').toLowerCase();
+  return roleNounFor((v && (v.category || v.type)) || (a && a.vendorCategory));
+}
+/** The host's word for the job a vendor category is ("Catering" → "caterer"). */
+export function roleNounFor(category) {
+  const cat = String(category || '').toLowerCase();
   const key = cat ? Object.keys(HERO_NOUN).find((k) => cat.includes(k)) : null;
   return key ? HERO_NOUN[key] : 'vendor';
 }

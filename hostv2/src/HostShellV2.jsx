@@ -221,7 +221,7 @@ import { whatMoved, whatMovedLine, movesHeadcount } from '@app/lib/whatMoved';
 import { shoppingLineCost, shoppingLineIsFirm, receiptLines, receiptSave, receiptDelete, receiptFor, foodReceiptsOf, groupMoney, paidFromReceipt, paidFromTyped } from '@app/lib/shoppingSpent';
 import { formatCurrency, formatMoney, roundCurrency } from '@app/lib/currency';
 import { publicAppUrl } from '@app/lib/publicAppUrl';
-import { budgetPaymentPatch, parseVendorCost, paymentAboveWholePlan } from '@app/lib/vendorMoney';
+import { budgetPaymentPatch, parseVendorCost, paymentAboveWholePlan, moneyPartQuestion, moneyPartPatch, MONEY_PART_ANSWERS } from '@app/lib/vendorMoney';
 import { budgetFor, budgetTotal } from '@app/lib/budgetFor';
 import { guestCountFor } from '@app/lib/guestCountFor';
 import { bringRowFor } from '@app/lib/bringRows';
@@ -27957,6 +27957,20 @@ export default function HostShellV2() {
                   {money.planned > 0 ? <p className="grounding" data-money-note>{MONEY_BAR_NOTE}</p>
                     : <p className="grounding"><b>{moneyText(mf, 'expected')}</b> expected in total, including estimates for things not bought or booked yet.</p>}
                   {spend.priceSources ? <p className="grounding" data-testid="price-sources">{spend.priceSources.text}</p> : null}
+                  {/* IS IT THE SAME MONEY? (owner, 12/31/2026): asked here, beside
+                      the totals it moves. The chosen chip stays pressed, so the
+                      answer can be changed; the toast carries Undo. */}
+                  {(spend.categories || []).filter(c => c.ask).map(c => (
+                    <div className="card" role="group" aria-label={moneyPartQuestion(c.ask)} data-money-ask key={c.label}>
+                      <p className="grounding">{moneyPartQuestion(c.ask)}</p>
+                      <div className="actions-row" style={{ marginTop: 'var(--sp-2)' }}>
+                        {MONEY_PART_ANSWERS.map(([v, label]) => (
+                          <button key={v} type="button" className="chip" style={{ minHeight: 'var(--tap-min)' }} aria-pressed={c.ask.answer === v}
+                            onClick={() => { if (c.ask.answer !== v) patchEvent(moneyPartPatch(event, c.ask.vendorId, v), label); }}>{label}</button>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
                   {(spend.moneyDiscrepancies || []).length > 0 && (
                     <div className="card" role="note">
                       <p className="grounding">Payment records overlap or differ. Each category is counted once; review the records before relying on spent.</p>
