@@ -147,6 +147,7 @@ test('nothing is plated hours ahead and left out, and nothing is tempered on the
 
 // ── the owner's approved wording (WORDING.md, approved 12/31/2026) ──────────
 const APPROVED = {
+  "Thanksgiving, casseroles": "Casseroles come out now, one hour before they go in; potatoes on to boil; check the bird's temperature against the map, and if dinner has to slip, call it now",
   "Get-Together (backyard BBQ), grill risk": "Grill outdoors only, well away from house, deck rails and eaves, kids and pets 3 feet back. Scrape the grease first and never leave it lit and alone; if it catches fire, get everyone away and call 911 now.",
   "Get-Together, rain plan": "Pop the canopy or move indoors, and tell guests that morning. The grill never goes under any roof, canopy, carport, pavilion, deck or garage; if it rains, use the oven.",
   "Get-Together, 5 hours before": "Keep meat and fish cold until they hit the grill; check your fuel",
