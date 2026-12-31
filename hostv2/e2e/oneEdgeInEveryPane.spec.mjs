@@ -48,7 +48,7 @@ for (const [w, h] of SIZES)
     await run('the-day', (page) => goToStage(page, 'The Day'));
     await run('after', (page) => goToStage(page, 'After'));
     expect(seen, 'premise: panes were measured').toBeGreaterThan(20);
-    if (w < 1920) expect(named, 'premise: names were measured').toBeGreaterThan(5);
+    if (w > h) expect(named, 'premise: names were measured').toBeGreaterThan(5);
     console.log(`PANE EDGES ${w}x${h}: ${seen} panes, ${bad.length} off\n  ` + bad.join('\n  '));
     expect(bad, 'one content edge in every pane').toEqual([]);
   });
