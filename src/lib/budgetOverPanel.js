@@ -17,6 +17,7 @@
 // est. marks follow the app's one vocabulary (UX_08): "(est.)" when the whole
 // figure is an estimate, "($N est.)" when part of it is.
 import { expectedHeadroom } from './budgetCopy';
+import { ESTIMATE_PART_NAMES } from './vendorMoney';
 import { formatCurrency, roundCurrency } from './currency';
 
 const fmt = (n) => formatCurrency(Math.abs(Number(n) || 0));
@@ -30,8 +31,7 @@ const LIST_PARTS = ['Catering', 'Bar / Beverage', 'Supplies'];
 export function moneyPartLabel(c) {
   const label = String((c && c.label) || '');
   if (c && c.source === 'estimate') {
-    if (label === 'Catering') return 'Food';
-    if (label === 'Bar / Beverage') return 'Drinks';
+    return ESTIMATE_PART_NAMES[label] || label;
   }
   return label;
 }
