@@ -27,8 +27,8 @@ const pb = (type) => ALL_PLAYBOOKS.find((p) => p.type === type);
 const byId = (type, id) => strings([].concat(...Object.values(pb(type)).filter(Array.isArray)).find((r) => r && r.id === id)).join(' ');
 
 test('C1: charcoal is never burned indoors or by a doorway (CDC, CPSC 465)', () => {
-  expect(hits(ALL, (s) => /roast indoors with|by an open door|roast[^.]*by the door|silence[^.]*detector/i.test(s))).toEqual([]);
-  expect(byId('Ethiopian Coffee Ceremony', 'r_openflame')).toMatch(/outdoors.*carbon monoxide/i);
+  expect(hits(ALL, (s) => /roast indoors with|by an open door|roast[^.]*by the door|(?<!never )silence[^.]*detector/i.test(s))).toEqual([]);
+  expect(byId('Ethiopian Coffee Ceremony', 'r_openflame')).toMatch(/never burn charcoal indoors, in a garage or near a doorway.*carbon monoxide/i);
 });
 
 test('C2 and C9: no burner, fryer, steam pot or grill goes under a roof, canopy or garage', () => {

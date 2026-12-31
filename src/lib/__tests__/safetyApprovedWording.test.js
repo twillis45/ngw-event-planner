@@ -18,7 +18,7 @@ test('the shared lines are the approved words', () => {
   expect(S.KEEP_COLD).toBe('keep it cold until guests arrive');
   expect(S.NO_ROOF).toBe('under any roof, canopy, carport, pavilion, deck or garage');
   expect(S.FIRE_CALL_LINE).toBe('If it catches fire, get everyone away and call 911 now.');
-  expect(S.CHARCOAL_LINE).toBe("Never burn charcoal indoors or in a garage: it gives off carbon monoxide you can't smell.");
+  expect(S.CHARCOAL_LINE).toBe("Never burn charcoal indoors, in a garage or near a doorway: it gives off carbon monoxide you can't smell.");
   expect(S.BURN_LINE).toBe('Cool a burn under running water and get care.');
   expect(S.COFFEE_LINE).toBe("Coffee won't sober anyone up; only time does.");
   expect(S.ALLERGY_REACTION_LINE).toBe('At the first sign of a severe reaction, use their epinephrine and call 911.');
