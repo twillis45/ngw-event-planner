@@ -55,22 +55,19 @@ const pastTheShell = (page) => page.evaluate(() => {
     .slice(0, 8).map((e) => `${e.tagName}.${e.className} ${Math.round(e.getBoundingClientRect().bottom - edge)}px`);
 });
 
-for (const theme of ['light', 'dark']) for (const [vp, [w, h]] of Object.entries(VPS)) {
-  test(`${vp}, ${theme}: no serious or critical axe finding on any main screen`, async ({ page }) => {
-    test.setTimeout(240_000);
+for (const theme of ['light', 'dark']) for (const [vp, [w, h]] of Object.entries(VPS)) for (const [name, how] of SCREENS) {
+  test(`${vp}, ${theme}, ${name}: no serious or critical axe finding`, async ({ page }) => {
     await page.setViewportSize({ width: w, height: h });
     await page.emulateMedia({ colorScheme: theme });
+    await open(page, theme, name, how);
     const found = [];
-    for (const [name, how] of SCREENS) {
-      await open(page, theme, name, how);
-      for (const f of await scan(page)) {
-        if (f.id === 'color-contrast' && f.data && theme === 'light'
-          && f.data.fgColor === TOKENS.color.light.selectedInk.toLowerCase() && f.data.contrastRatio >= SELECTED_INK_FLOOR.light) continue;
-        if (f.id === 'target-size' && await reachesWhenScrolled(page, f.sel)) continue;
-        const extra = f.id === 'scrollable-region-focusable' ? ' past: ' + (await pastTheShell(page)).join(' | ')
-          : f.id === 'color-contrast' && f.data ? ` ${f.data.contrastRatio} ${f.data.fgColor} on ${f.data.bgColor}` : '';
-        found.push(`${name}: ${f.id} ${f.sel}${extra}`);
-      }
+    for (const f of await scan(page)) {
+      if (f.id === 'color-contrast' && f.data && theme === 'light'
+        && f.data.fgColor === TOKENS.color.light.selectedInk.toLowerCase() && f.data.contrastRatio >= SELECTED_INK_FLOOR.light) continue;
+      if (f.id === 'target-size' && await reachesWhenScrolled(page, f.sel)) continue;
+      const extra = f.id === 'scrollable-region-focusable' ? ' past: ' + (await pastTheShell(page)).join(' | ')
+        : f.id === 'color-contrast' && f.data ? ` ${f.data.contrastRatio} ${f.data.fgColor} on ${f.data.bgColor}` : '';
+      found.push(`${f.id} ${f.sel}${extra}`);
     }
     expect(found).toEqual([]);
   });
