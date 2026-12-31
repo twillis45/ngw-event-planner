@@ -33,7 +33,7 @@ export const FIRE_SAFETY_SOURCES = {
     url: 'https://www.cpsc.gov/Newsroom/News-Releases/2004/CPSC-Issues-Safety-Tips-for-Turkey-Fryers',
     fetched: '2026-12-31',
     sourceClass: 'government',
-    claim: 'Never use a fryer in, on, or under a garage, breezeway, carport, porch, or any structure that can catch fire.',
+    claim: 'Never use a fryer in, on, or under a garage, breezeway, carport, porch, or any structure that can catch fire. If oil smokes, turn the gas off. If a fire occurs, immediately call 911; do not attempt to extinguish it with water.',
   },
   'nfpa-smoke-alarms': {
     org: 'NFPA — Smoke Alarms',

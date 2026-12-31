@@ -8,7 +8,7 @@
 // general, not legal advice (see knowledge.note). The reader (../index.js)
 // consumes `purchases` first for the operational candidate.
 
-import { PUT_FOOD_AWAY, putAwayStep, PUT_AWAY_AT } from '../sharedSafety';
+import { putAwayStep } from '../sharedSafety';
 
 const holidayParty = {
   type: 'Holiday Party',
@@ -248,7 +248,6 @@ const holidayParty = {
       { when: 'during', what: 'Bus empties into trash/recycling; keep stations consolidated and tidy; do not deep-clean mid-party' },
       { when: 'T0 +3:30', what: 'Close the bar at least an hour before the end; coffee/dessert out; surface rideshare/DD plan to anyone impaired' },
       { when: 'T0 +4:30', what: 'Bottles/cans to recycling, rentals scraped + stacked for return, trash out, linens to laundry' },
-      { when: 'T0 +2:40', whenChoice: PUT_AWAY_AT, what: PUT_FOOD_AWAY },
     ],
   },
 

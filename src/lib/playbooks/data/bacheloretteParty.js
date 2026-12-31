@@ -16,6 +16,7 @@
 // citations. ESM default export — no CJS in src/ (prod-bundle-safe). No
 // fabricated sources.
 
+import { putAwayStep } from '../sharedSafety';
 const bacheloretteParty = {
   type: 'Bachelorette Party',
   // The meatless main when any guest is vegan, declared free of every animal product.
@@ -75,6 +76,7 @@ const bacheloretteParty = {
     { id: 't_nonperish_shop', target: 'list', facts: [], shopClock: true, milestoneId: 'bp_shop_nonperish', phase: 'shopping', label: 'Sash/banner/decor, favors + matching items, games, liquor, mixers, paper goods', when: 'T-3d' },
     { id: 't_fresh_shop', target: 'list', facts: [], shopClock: true, milestoneId: 'bp_shop_fresh', phase: 'shopping', label: 'Apps/grazing, garnishes, bubbly, juice, electrolytes, and lots of water', when: 'T-1d' },
     { id: 't_setup', target: 'day', facts: [], milestoneId: 'bp_setup', phase: 'setup', label: 'Build grazing board and keep it cold until guests arrive, batch the cocktail, hang sash/decor, set games + a visible water station', when: 'T0 -3h' },
+    putAwayStep('T0 +2:00'),
     { id: 't_close', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Account for every guest, ride the bride home first/safe, pack favors + gifts, water + trash sweep, settle the tab/split', when: 'T0 +6:00' },
   ],
 

@@ -37,7 +37,7 @@
 // sources, no fabricated costProvenance. ESM default export.
 import { SCHEDULE_WORD } from '../../scheduleWords';
 import { VENUE_RUNS_THE_ROOM } from '../sharedCommon';
-import { PUT_FOOD_AWAY, putAwayStep, PUT_AWAY_AT } from '../sharedSafety';
+import { putAwayStep, PUT_AWAY_AT } from '../sharedSafety';
 
 // WHERE THE PLACE DOES THE HOSTING (NYE-25 triage 12/16/2026, WP-3). A
 // restaurant's private room or a hotel's event room sets, stocks, pours and
@@ -277,7 +277,6 @@ const newYearsEveParty = {
     cleanup: [
       { when: 'during', whenChoice: AT_HOME, what: 'Bottles to the staged recycling as they empty; abandoned glasses swept each hour; the spread consolidated as it thins' },
       { when: 'T0 +4:30', whenChoice: AT_HOME, what: 'The honest minimum before bed: midnight food away, bottles out, flutes soaking — the rest belongs to the new year\'s slow morning' },
-      { when: 'T0 +1:55', whenChoice: [AT_HOME, PUT_AWAY_AT], what: PUT_FOOD_AWAY },
     ],
   },
 

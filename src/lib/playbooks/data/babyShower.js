@@ -5,6 +5,7 @@
 // common US host/shower rules of thumb (see `knowledge`), authored honestly as
 // established-consensus / trade-heuristic and labeled `synthesized` until a
 // foreground verification pass attaches citations. ESM default export.
+import { putAwayStep } from '../sharedSafety';
 import { ALLERGY_OPTIONS } from '../../dietOptions';
 import { THE_SCHEDULE } from '../../scheduleWords';
 
@@ -69,7 +70,8 @@ const babyShower = {
     { id: 't_fresh_shop', target: 'spread', facts: [], shopClock: true, milestoneId: 'bs_shop_fresh', phase: 'shopping', label: 'Fresh food, cake/desserts, flowers', when: 'T-1d' },
     { id: 't_prep', target: 'none', facts: [], milestoneId: 'bs_setup', phase: 'food', label: 'Make-ahead bites + dessert; assemble favors; set games', when: 'T-1d evening' },
     { id: 't_decorate', target: 'day', facts: [], milestoneId: 'bs_setup', phase: 'setup', label: 'Decorate, set the table, food + mocktail station', when: 'T0 -3h' },
-    { id: 't_reset', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Gift list for thank-yous, pack leftovers, favors out, bag trash + recycling', when: 'T0 +3:00' },
+    { id: 't_reset', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Gift list for thank-yous, favors out, bag trash + recycling', when: 'T0 +3:00' },
+    putAwayStep('T0 +2:00'),
   ],
 
   purchases: [
@@ -115,7 +117,7 @@ const babyShower = {
   headcountLockDays: 4,
 
   risks: [
-    { id: 'r_dietary', sources: ['foodsafety-pregnant', 'cdc-pregnant-foods'], hazard: 'allergy', target: 'food', trigger: 'Menu not screened for pregnancy-safe foods', severity: 'critical', mitigation: 'Avoid raw fish, soft/unpasteurized cheese, deli meats unless heated to 165°F, refrigerated smoked fish, high-mercury fish; label items; offer mocktails.' },
+    { id: 'r_dietary', sources: ['foodsafety-pregnant', 'cdc-pregnant-foods'], hazard: 'pregnancy-food', target: 'food', trigger: 'Menu not screened for pregnancy-safe foods', severity: 'critical', mitigation: 'Avoid raw fish, soft/unpasteurized cheese, deli meats unless heated to 165°F, refrigerated smoked fish, high-mercury fish; label items; offer mocktails.' },
     { id: 'r_gifts', target: 'gifts', trigger: 'No gift-tracking plan', severity: 'med', mitigation: 'Assign someone to log gifts as opened for thank-you notes.' },
     { id: 'r_overwhelm', target: 'schedule', trigger: 'Guest of honor over-scheduled with games', severity: 'low', mitigation: 'Keep it to 1–2 short games; protect rest time for a pregnant guest of honor.' },
   ],
@@ -143,7 +145,7 @@ const babyShower = {
     ],
     cleanup: [
       { when: 'during', what: 'Log gifts as opened; bus into a tub' },
-      { when: 'T0 +3h', what: 'Leftovers to containers, favors out, gift haul packed, bag trash/recycling' },
+      { when: 'T0 +3h', what: 'Favors out, gift haul packed, bag trash/recycling' },
     ],
   },
 

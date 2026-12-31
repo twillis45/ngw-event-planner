@@ -13,7 +13,7 @@
 // are common norms (see `knowledge`), authored honestly and labeled `synthesized`.
 // ESM default export.
 
-import { PUT_FOOD_AWAY, putAwayStep, PUT_AWAY_AT } from '../sharedSafety';
+import { putAwayStep } from '../sharedSafety';
 
 const ethiopianCoffeeCeremony = {
   type: 'Ethiopian Coffee Ceremony',
@@ -157,7 +157,6 @@ const ethiopianCoffeeCeremony = {
     cleanup: [
       { when: 'during', what: 'Refill the jebena with fresh water between rounds; keep coals attended; tidy cups as you go' },
       { when: 'T0 +3h', what: 'Cool the brazier + jebena fully, hand-wash the clay pot + cups, sweep the grass, air out the room' },
-      { when: 'T0 +2:30', whenChoice: PUT_AWAY_AT, what: PUT_FOOD_AWAY },
     ],
   },
 

@@ -12,7 +12,7 @@
 // safety. Quantities reflect common Lowcountry-boil norms (see `knowledge`),
 // authored honestly and labeled `synthesized` until verified. ESM default export.
 
-import { PUT_FOOD_AWAY, putAwayStep, PUT_AWAY_AT } from '../sharedSafety';
+import { putAwayStep } from '../sharedSafety';
 
 const lowCountryBoil = {
   type: 'Low Country Boil',
@@ -140,7 +140,7 @@ const lowCountryBoil = {
   ],
 
   contingencies: [
-    { id: 'c_burner', sources: ['kingkooker-boil-burner'], when: 'r_burner', plan: 'If the burner flares or the pot boils over: cut the propane first. For a flare or grease-style flame use the ABC or BC extinguisher — never water. If anyone is scalded, cool the burn under running water and seek care. If the tank runs low mid-boil, swap to the backup — gas stations and hardware stores do propane exchange.' },
+    { id: 'c_burner', sources: ['cpsc-turkey-fryer-2003', 'kingkooker-boil-burner'], when: 'r_burner', plan: 'If the burner or pot catches fire, get everyone away and call 911; never water. An ABC or BC extinguisher may, in some cases, contain it. If the pot boils over, cut the propane first. If anyone is scalded, cool the burn under running water and seek care. If the tank runs low mid-boil, swap to the backup — gas stations and hardware stores do propane exchange.' },
     { id: 'c_overcook', when: 'r_overcook', plan: 'If shrimp start to overcook, kill the heat and lift the basket out of the water immediately rather than letting them sit. If a batch turns rubbery, serve it with extra butter and sauce and adjust timing for the next pot.' },
     { id: 'c_shrimpqty', when: 'r_shrimpqty', plan: 'Short on shrimp: stretch the pot with extra sausage, corn, and potatoes (cheap and filling) and add more bread on the side. Too much: it keeps a day or two and a cold boil makes a great next-day shrimp salad.' },
     { id: 'c_weather', sources: ['kingkooker-boil-burner', 'cpsc-turkey-fryer-2003'], when: 'r_weather', plan: 'Cover the pot, turn off the burner and the gas, and wait it out or use the rain date. The burner never goes under a canopy, carport or roof; only the eating table goes under cover.' },
@@ -191,7 +191,6 @@ const lowCountryBoil = {
     cleanup: [
       { when: 'during', what: 'Keep the burner attended at all times; restock butter, sauce, and lemon on the table; clear shells into buckets' },
       { when: 'T0 +4h', what: 'Cut the propane and let the pot and water cool fully before moving; roll up the paper with shells and cobs inside; fold tables/chairs; bag trash' },
-      { when: 'T0 +2:45', whenChoice: PUT_AWAY_AT, what: PUT_FOOD_AWAY },
     ],
   },
 
@@ -200,7 +199,7 @@ const lowCountryBoil = {
   // severity drives ordering; state persists in event.safetyChecked[id].
   dayOfChecklist: [
     { id: 'burner', sources: ['kingkooker-boil-burner'], label: 'Burner + boiling-water safety', detail: 'Burner on level, stable ground, at least 10 feet from the house and anything that burns, with nothing overhead; pot filled no more than ~2/3 so it never boils over the flame. Never leave it unattended. Heat gloves + a long paddle; lift the heavy scalding basket with two hands. ABC or BC extinguisher within reach; full tank + a backup.', severity: 'high' },
-    { id: 'allergy', sources: ['fare-shellfish'], label: 'Shellfish allergy check', detail: 'Shrimp + any crab/clam add-ins are major allergens — a reaction can be anaphylaxis-grade. Ask guests ahead; give their sausage/corn/potatoes a separate clean pot first, and seat them away from the steam of the boil. Know the nearest ER; keep any guest’s epinephrine on hand.', severity: 'high' },
+    { id: 'allergy', sources: ['fare-shellfish', 'fare-reaction'], label: 'Shellfish allergy check', detail: 'Shrimp + any crab/clam add-ins are major allergens — a reaction can be anaphylaxis-grade. Ask guests ahead; give their sausage/corn/potatoes a separate clean pot first, and seat them away from the steam of the boil. Know the nearest ER; keep any guest’s epinephrine on hand. If it looks severe, use their epinephrine at the first sign and call 911.', severity: 'high' },
     { id: 'child', label: 'Keep kids + pets back', detail: 'A clear zone around the burner and the scalding pot — assign someone to hold the perimeter.', severity: 'high' },
     { id: 'food', label: 'Food safety', detail: 'Keep shrimp on ice until they drop; serve the boil hot off the table; cold sides on ice, nothing perishable out too long.', severity: 'med' },
     { id: 'weather', sources: ['kingkooker-boil-burner', 'cpsc-turkey-fryer-2003'], label: 'Wind / rain plan', detail: 'Rain: cover the pot and turn off the burner and the gas. Never a canopy, carport or roof over the burner; a cover for the eating table only.', severity: 'low' },

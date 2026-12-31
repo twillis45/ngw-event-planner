@@ -12,7 +12,7 @@
 // guest/hour, ~1-1.5 lb ice/guest). The home is the centerpiece, so decor stays
 // minimal and a house-tour flow + a gift landing spot are first-class concerns.
 
-import { PUT_FOOD_AWAY, putAwayStep, PUT_AWAY_AT } from '../sharedSafety';
+import { putAwayStep } from '../sharedSafety';
 
 const housewarming = {
   type: 'Housewarming',
@@ -193,7 +193,6 @@ const housewarming = {
     cleanup: [
       { when: 'during', what: 'Quietly clear stray cups into the staged tub, top up the board + ice, blot any spills immediately — do not do a full wash mid-party' },
       { when: 'T0 +3:30', what: 'Glasses to the dishwasher, bottles/cans to recycling, trash out, gift spot tidied' },
-      { when: 'T0 +3:00', whenChoice: PUT_AWAY_AT, what: PUT_FOOD_AWAY },
     ],
   },
 

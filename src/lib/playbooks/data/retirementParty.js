@@ -17,7 +17,7 @@
 // 'synthesized'.
 import { SCHEDULE_WORD } from '../../scheduleWords';
 import { barSpiritsLines } from '../barSpirits';
-import { PUT_FOOD_AWAY, putAwayStep, PUT_AWAY_AT } from '../sharedSafety';
+import { putAwayStep } from '../sharedSafety';
 
 const retirementParty = {
   type: 'Retirement Party',
@@ -161,7 +161,7 @@ const retirementParty = {
     { id: 't_tribute', target: 'day', facts: [], milestoneId: 'event', phase: 'program', label: 'Gather the room, pour the toast, run the slideshow + speeches in order — The tribute', when: 'T0 +1:15' },
     { id: 't_card', target: 'none', facts: [], milestoneId: 'event', phase: 'program', label: 'Make sure everyone signs the card / leaves a note before they drift off; hand it to the honoree at the end', when: 'ongoing' },
     { id: 't_clear', target: 'list', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Bus empties/plates into the staged tub continuously; do not wash mid-party', when: 'ongoing' },
-    putAwayStep('T0 +2:45'),
+    putAwayStep('T0 +2:15'),
     { id: 't_reset', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Post-party reset: bottles to recycling, send the honoree home with the card, photos, and gifts', when: 'T0 +3:30' },
 
     // ── AFTER THE DAY ───────────────────────────────────────────────────────
@@ -298,7 +298,7 @@ const retirementParty = {
       { when: 'T0 -3h', what: 'Set the room: ample accessible seating, clear walkways, a buffet table low enough to reach from a chair (36 inches or lower), bar, cake/display tables; reserve front-row seats near the speakers' },
       { when: 'T0 -2h', what: 'Stage the memory/photo display, the signing card + pens, and the slideshow screen; place coffee/tea station, decor, centerpieces' },
       { when: 'T0 -55m', what: 'Test the mic + speaker and the slideshow on the actual screen; set music volume; pre-clean — empty dishwasher, stage bus tub + recycling bin' },
-      { when: 'T0 -30m', what: 'Final setup check: greet early arrivals, confirm the buffet/bar and seating are ready, first appetizers out', copyByAnswer: { surprise: { 'Full surprise': 'Surprise prep: get guests in and quiet, brief the co-conspirator and the lookout, position the surprise guest out of sight, first appetizers out', 'Soft surprise (honoree knows, not the details)': 'Get guests settled in and greeted, quietly confirm arrival timing with your co-conspirator for the honoree, first appetizers out' } } },
+      { when: 'T0 -30m', what: 'Final setup check: greet early arrivals, confirm the buffet/bar and seating are ready, first appetizers ready', copyByAnswer: { surprise: { 'Full surprise': 'Surprise prep: get guests in and quiet, brief the co-conspirator and the lookout, position the surprise guest out of sight, first appetizers ready', 'Soft surprise (honoree knows, not the details)': 'Get guests settled in and greeted, quietly confirm arrival timing with your co-conspirator for the honoree, first appetizers ready' } } },
     ],
     program: [
       { when: 'T0', what: 'Doors: guests in and settled, drinks out, sign the card on the way in' },
@@ -315,7 +315,6 @@ const retirementParty = {
       { when: 'during', what: 'Bus empties/plates into the staged tub continuously; keep the recycling bin and to-go containers visible; do not wash mid-party' },
       { when: 'after the toast', what: 'Clear used flutes/cake plates; refresh the buffet, napkins, and coffee station for the back half of the party' },
       { when: 'T0 +3:30', what: 'Bottles + cans to recycling, glassware staged for rental return or wash, linens to soak; send the honoree home with the card, photos, flowers, and gifts' },
-      { when: 'T0 +2:45', whenChoice: PUT_AWAY_AT, what: PUT_FOOD_AWAY },
     ],
   },
 

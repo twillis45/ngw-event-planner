@@ -18,7 +18,7 @@
 
 import { ALLERGY_OPTIONS } from '../../dietOptions';
 import { CRAB_SERVING_GUIDE } from '../../crabServing.js';
-import { PUT_FOOD_AWAY, putAwayStep, PUT_AWAY_AT } from '../sharedSafety';
+import { putAwayStep } from '../sharedSafety';
 
 const crabFeast = {
   type: 'Crab Feast',
@@ -318,7 +318,6 @@ const crabFeast = {
     cleanup: [
       { when: 'during', what: 'Keep a shell bucket on the table; refill Old Bay, paper towels, drinks, and ice; do an interim roll-and-bag if the shell piles up' },
       { when: 'T0 +4:00', what: 'Roll the paper-and-shell straight off the table into heavy bags, double-bag and move it outside (it sours fast in heat); wash mallets/knives/dishes; break down tables and coolers' },
-      { when: 'T0 +2:30', whenChoice: PUT_AWAY_AT, what: PUT_FOOD_AWAY },
     ],
   },
 

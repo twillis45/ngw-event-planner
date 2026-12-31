@@ -7,6 +7,7 @@
 // grounded in common US home-cooking norms and synthesized from publicly reported
 // soul-food tradition — not fabricated citations (see knowledge.note).
 
+import { putAwayStep } from '../sharedSafety';
 const sundayDinner = {
   type: 'Sunday Dinner',
   // What the time she types means (lib/eventAnchor, cause 5; owner ruling 11/23/2026):
@@ -238,6 +239,7 @@ const sundayDinner = {
     { id: 't-cook-day', target: 'day', facts: [], milestoneId: 'm-meal', phase: 'execution', label: 'Cook the main and finish hot sides (mac, yams, cornbread) timed to land together', when: 'T0' },
     { id: 't-grace', target: 'day', facts: [], milestoneId: 'm-meal', phase: 'execution', label: 'Gather everyone, say grace, and make plates for the elders first', when: 'T0' },
     { id: 't-wrap-plates', target: 'day', facts: [], milestoneId: 'm-plates-out', phase: 'cleanup', label: 'Fix to-go plates for whoever is leaving; box leftovers; run the dishes', when: 'T0' },
+    putAwayStep('T0 +1:40'),
   ],
 
   purchases: [
@@ -538,7 +540,7 @@ const sundayDinner = {
       { when: 'T0 +30m', what: 'Plates: elders first, then the kids, then everyone' },
       { when: 'T0 +1:15', what: 'Seconds, and the table talk that’s the whole point' },
       { when: 'T0 +1:45', what: 'Dessert and coffee' },
-      { when: 'T0 +2:30', what: 'Clear together; to-go plates for whoever’s driving home' },
+      { when: 'T0 +1:25', what: 'Clear together; to-go plates for whoever’s driving home' },
     ],
     cleanup: [
       { when: 'during', what: 'Keep dishes warm and refilled; keep the kitchen open so people drift in and help' },

@@ -15,7 +15,7 @@
 // Quantities are real pupusa-party norms (see `knowledge`), labeled `synthesized`
 // until a verification pass attaches citations. ESM default export.
 
-import { PUT_FOOD_AWAY, putAwayStep, PUT_AWAY_AT } from '../sharedSafety';
+import { putAwayStep } from '../sharedSafety';
 
 const pupusaGathering = {
   type: 'Pupusa Gathering',
@@ -143,7 +143,6 @@ const pupusaGathering = {
     cleanup: [
       { when: 'during', what: 'Keep curtido/salsa replenished; jar refrigerated fillings between batches; pass pupusas hot so they don\'t stack and steam' },
       { when: 'T0 +4h', what: 'Cool + scrape the comal, wash the griddle, bag trash' },
-      { when: 'T0 +2:30', whenChoice: PUT_AWAY_AT, what: PUT_FOOD_AWAY },
     ],
   },
 

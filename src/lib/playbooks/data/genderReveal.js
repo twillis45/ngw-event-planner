@@ -18,6 +18,7 @@
 // honestly as established-consensus / trade-heuristic and labeled `synthesized`
 // (no fabricated citations). ESM default export.
 
+import { putAwayStep } from '../sharedSafety';
 const genderReveal = {
   type: 'Gender Reveal',
   // The meatless main when any guest is vegan, declared free of every animal product.
@@ -180,7 +181,8 @@ const genderReveal = {
     { id: 't_fresh_shop', target: 'none', facts: [], shopClock: true, milestoneId: 'gr_shop_fresh', phase: 'shopping', label: 'Fresh snacks; pick up cake/reveal item; keep cake refrigerated', when: 'T-1d' },
     { id: 't_prep', target: 'none', facts: [], milestoneId: 'gr_setup', phase: 'food', label: 'Prep make-ahead bites; batch the mocktail; assemble favors', when: 'T-1d evening' },
     { id: 't_decorate', target: 'day', facts: [], milestoneId: 'gr_setup', phase: 'setup', label: 'Pink/blue decor, snack + drink station, set up the guessing board, stage the reveal spot', when: 'T0 -2h' },
-    { id: 't_reset', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Collect confetti/powder debris, pack leftovers + cake, save photos, bag trash + recycling', when: 'T0 +2:30' },
+    { id: 't_reset', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Collect confetti/powder debris, save photos, bag trash + recycling', when: 'T0 +2:30' },
+    putAwayStep('T0 +2:00'),
   ],
 
   purchases: [
@@ -230,7 +232,7 @@ const genderReveal = {
     { id: 'r_reveal_stunt', hazard: 'fire', target: 'rain', trigger: 'Reveal uses fireworks, Tannerite/explosive targets, homemade pyro, or hot/burning smoke devices — especially near dry brush', severity: 'critical', mitigation: 'Use balloons, food, confetti or a rated non-pyro powder cannon; no explosives, fireworks or open flame. Outdoors, check fire conditions and keep water or an extinguisher close.' },
     { id: 'r_secret_leak', target: 'none', trigger: 'Hosts open the envelope or the wrong color is prepped', severity: 'high', mitigation: 'Hand the sealed result straight to the baker/shop; never open it; have them confirm color privately and pick up the item neutral.' },
     { id: 'r_capture_miss', target: 'none', trigger: 'The un-repeatable reveal moment is not captured on camera', severity: 'med', mitigation: 'Assign a dedicated shooter, frame parents + reveal in one shot, charge devices, do a quick test, and have a backup phone filming.' },
-    { id: 'r_smoke_health', hazard: 'allergy', target: 'rain', trigger: 'Colored smoke device irritates asthmatic/allergic guests', severity: 'critical', mitigation: 'Prefer confetti/powder over smoke; if any smoke is used keep it outdoors, downwind, and away from kids and sensitive guests.' },
+    { id: 'r_smoke_health', hazard: 'smoke', target: 'rain', trigger: 'Colored smoke device irritates asthmatic/allergic guests', severity: 'critical', mitigation: 'Prefer confetti/powder over smoke; if any smoke is used keep it outdoors, downwind, and away from kids and sensitive guests.' },
     { id: 'r_powder_inhale', hazard: 'fire', target: 'none', trigger: 'Powder cannon fired into faces / too close to guests', severity: 'critical', mitigation: 'Aim up and away, keep guests back several feet, use only non-toxic rated powder.' },
   ],
 
@@ -264,7 +266,7 @@ const genderReveal = {
     ],
     cleanup: [
       { when: 'during', what: 'Bus plates/cups into a tub between rounds; keep a trash bag near the reveal spot' },
-      { when: 'T0 +2:30', what: 'Sweep/bag confetti or powder debris, pack leftovers + cake, back up the reveal photos/video, bag trash + recycling' },
+      { when: 'T0 +2:30', what: 'Sweep/bag confetti or powder debris, back up the reveal photos/video, bag trash + recycling' },
     ],
   },
 

@@ -10,7 +10,7 @@
 // `synthesized` until verified. Hot-oil safety is treated as a real risk.
 // ESM default export.
 
-import { PUT_FOOD_AWAY, putAwayStep, PUT_AWAY_AT } from '../sharedSafety';
+import { putAwayStep } from '../sharedSafety';
 
 const fishFry = {
   type: 'Fish Fry',
@@ -139,7 +139,7 @@ const fishFry = {
   ],
 
   contingencies: [
-    { id: 'c_hotoil', sources: ['kingkooker-boil-burner'], when: 'r_hotoil', plan: 'If oil flares: cut the propane and smother with a metal lid or the ABC or BC extinguisher — Never water. If overfilling, stop adding fish and let the level settle. If anyone is burned, cool with running water and seek care.' },
+    { id: 'c_hotoil', sources: ['cpsc-turkey-fryer-2003', 'kingkooker-boil-burner'], when: 'r_hotoil', plan: 'If the oil smokes, turn the gas off. If it catches fire, get everyone away and call 911; never water. An ABC or BC extinguisher may, in some cases, contain it. If overfilling, stop adding fish and let the level settle. If anyone is burned, cool with running water and seek care.' },
     { id: 'c_fuel', when: 'r_fuel', plan: 'Swap to the backup tank; gas stations and hardware stores do propane exchange. Keep fish on ice until the burner is back.' },
     { id: 'c_undersold', when: 'r_undersold', plan: 'Open up walk-up + to-go plates, post in the group chat, and box extras to sell or send home with folks.' },
     { id: 'c_oildisposal', when: 'r_oildisposal', plan: 'Leave the pot to cool overnight in a safe spot; strain through a coffee filter to reuse, or funnel into a sealed jug for trash/recycling drop-off.' },
@@ -173,7 +173,6 @@ const fishFry = {
     cleanup: [
       { when: 'during', what: 'Keep the fryer attended at all times; box to-go plates; restock bread, hot sauce, and lemon on the line' },
       { when: 'T0 +4h', what: 'Cut the propane and let oil cool fully before moving; strain/store or jug used oil (never the drain); fold tables/chairs; bag trash' },
-      { when: 'T0 +2:30', whenChoice: PUT_AWAY_AT, what: PUT_FOOD_AWAY },
     ],
   },
 

@@ -58,6 +58,10 @@ const ticketProvenance = (n) => ({
 const ANSWER_ALIASES = {
   [BAR_COVER_ID]: { 'The non-alcoholic drinks and ice': 'The non-alcoholic drinks' },
   hosting_model: { 'Ordered in — a restaurant or caterer cooks, the group splits the bill': 'Hire a caterer' },
+  // Answers withdrawn as unsafe on 12/31/2026 read as the safe one.
+  cooklocation: { 'Carport / open garage (door up)': 'Backyard / driveway' },
+  roast_location: { 'Roast outdoors / by an open door': 'Roast outdoors, away from doors and windows', 'Roast indoors with strong ventilation': 'Stovetop roast under a vent hood' },
+  dietary: { 'Pregnancy-safe (no raw/soft cheese/high-mercury)': 'Pregnancy-safe (no raw/soft cheese/high-mercury/cold deli meat or smoked fish)' },
 };
 /** The host's answers with any retired wording read as its current wording. Same object when nothing is aliased. */
 export function aliasedChoices(choices) {
@@ -65,7 +69,9 @@ export function aliasedChoices(choices) {
   let out = null;
   for (const [id, map] of Object.entries(ANSWER_ALIASES)) {
     const v = c[id];
-    if (typeof v === 'string' && map[v] != null) { out = out || { ...c }; out[id] = map[v]; }
+    const read = (x) => (typeof x === 'string' && map[x] != null ? map[x] : x);
+    const said = Array.isArray(v) ? v.map(read) : read(v);
+    if (Array.isArray(v) ? said.some((x, i) => x !== v[i]) : said !== v) { out = out || { ...c }; out[id] = said; }
   }
   return out || c;
 }

@@ -7,7 +7,7 @@
 // US open-house rules of thumb (see `knowledge`), authored honestly and labeled
 // `synthesized` until verified. ESM default export.
 
-import { PUT_FOOD_AWAY, putAwayStep, PUT_AWAY_AT } from '../sharedSafety';
+import { putAwayStep } from '../sharedSafety';
 
 const graduation = {
   type: 'Graduation',
@@ -155,7 +155,6 @@ const graduation = {
     cleanup: [
       { when: 'during', what: 'Replenish buffet in waves; collect cards/gifts to the card box' },
       { when: 'T0 +4h', what: 'Take down the display, bag trash/recycling, return rentals' },
-      { when: 'T0 +2:55', whenChoice: PUT_AWAY_AT, what: PUT_FOOD_AWAY },
     ],
   },
 

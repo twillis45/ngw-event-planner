@@ -1,7 +1,7 @@
 // What a playbook tells a host about safety says what the pages it cites say
 // (second check of 12/31/2026, findings C1-C9). Each test reads EVERY playbook,
 // so a twin line added later is caught too.
-import { ALL_PLAYBOOKS, playbookDayOfChecklist, playbookRisks } from '../playbooks';
+import { ALL_PLAYBOOKS, choicePickFor, playbookDayOfChecklist, playbookRisks } from '../playbooks';
 import { resolveGroundingSource } from '../knowledge/groundingSources';
 
 // Research records and the reasons behind a call are not instructions to the host.
@@ -114,7 +114,7 @@ const risk = (type, id, picks) => (playbookRisks(ev(type, picks)).items.find((r)
 
 test('U1: every food-allergy risk says to use the epinephrine and call 911 (FARE)', () => {
   const without = ALL_PLAYBOOKS.flatMap((p) => (playbookRisks(ev(p.type)) || { items: [] }).items
-    .filter((r) => /allerg/i.test(r.trigger) && !/epinephrine at the first sign and call 911/.test(r.mitigation))
+    .filter((r) => /allerg/i.test(r.trigger) && !/smoke/i.test(r.trigger) && !/epinephrine at the first sign and call 911/.test(r.mitigation))
     .map((r) => `${p.type}: ${r.id}`));
   expect(without).toEqual([]);
 });
@@ -173,4 +173,120 @@ test('R1 twins: nothing plated or built hours ahead is left out, and nothing is 
     .map((r) => `${p.type}: ${r.when} ${(r.what || r.label).slice(0, 80)}`));
   expect(early).toEqual([]);
   expect(hits(ALL, (s) => /to temper\b|bring proteins to room temp/i.test(s))).toEqual([]);
+});
+
+// ── the safety review of 12/31/2026 (REVIEW-safety-facts.md) ────────────────
+
+test('F1: every step for a fire at a fryer, burner or grill says to call 911 (CPSC, NFPA, burner manual)', () => {
+  const missing = [];
+  for (const p of ALL_PLAYBOOKS) {
+    for (const c of (p.contingencies || []).filter((x) => /^r_(hotoil|burner|fryer|grill)/.test(x.when))) {
+      if (/flare|catches fire|boils over/i.test(c.plan) && !/call 911/i.test(c.plan)) missing.push(`${p.type}: ${c.id}`);
+    }
+  }
+  for (const p of ALL_PLAYBOOKS) {
+    for (const r of (playbookRisks(ev(p.type, { turkey_method: 'Deep-fried outside' })) || { items: [] }).items) {
+      if (r.hazard === 'fire' && /fryer|burner|grill/i.test(`${r.id} ${r.trigger}`) && !/call 911/i.test(r.mitigation)) missing.push(`${p.type}: ${r.id}`);
+    }
+  }
+  expect(missing).toEqual([]);
+  expect(hits(ALL, (s) => /smother with a metal lid or the/i.test(s))).toEqual([]);
+});
+
+// F2-F4: when food FIRST goes out in every kind where the host holds it, in
+// minutes from arrival, or the row that says so. A new playbook must be listed.
+const FOOD_OUT = {
+  Anniversary: /Serve the meal \/ refill/, 'Baby Shower': 0, 'Bachelor Party': /^Food, and water/, 'Bachelorette Party': 0,
+  'Get-Together': /Grill starts serving/, Birthday: 0, 'Bridal Shower': 0, 'Card Party': /^Break: food out/,
+  'Crab Feast': /crabs hit the table/, 'Crawfish Boil': /First boil/, 'Ethiopian Coffee Ceremony': /snacks go out/,
+  'Day Party': 0, 'Dinner Party': /Plate\/serve appetizer/, 'Engagement Party': /^Passed bites/, 'Fish Fry': /First batch out/,
+  'Game Night': 0, 'Gender Reveal': 0, Graduation: /^Food out/, 'Halloween Party': 0, 'Holiday Party': /^Food out/,
+  Housewarming: /Grazing table opens/, 'Juneteenth Cookout': /^Blessing, then the meal/, 'Kwanzaa Gathering': /^The meal/,
+  'Low Country Boil': /^The dump/, "New Year's Eve Party": 0, 'Pupusa Gathering': /First round/, Repast: /Blessing over the food/,
+  'Retirement Party': /Open the buffet/, Reunion: /then the meal/, 'Sunday Dinner': /make plates for the elders/,
+  'Sweet 16': /Set out food at serving/, 'The Cookout': /First plates off/, 'Vow Renewal': /Move to the reception/,
+  'Watch Party': -30,
+};
+// These write their own put-away row in their own words.
+const OWN_PUT_AWAY = {
+  'Thanksgiving Hosting': [/^Dinner:/, /Leftovers packed into send-home/],
+  Friendsgiving: [/^Dinner:/, /Leftovers packed within two hours/],
+  Brunch: [/buffet opens/, /Leftovers into containers/],
+};
+// A venue, caterer or vendor holds the food, or the plan serves none.
+const NOT_HOST_HELD = ['Wedding', 'Elopement', 'Quinceañera', 'Surprise Proposal', 'Board Meeting', 'Conference', 'Team Retreat', 'Client Dinner', 'Fundraiser / Gala', 'PTA / Booster Fundraiser', 'Group Trip', 'Couples Trip'];
+const dayRows = (p) => [...Object.values(p.schedules || {}).flat(), ...(p.tasks || [])].map((r) => ({ ...r, t: r.what || r.label || '' }));
+const rowAt = (p, re) => mins((dayRows(p).find((r) => re.test(r.t) && mins(r.when) != null) || {}).when);
+
+test('F2-F4: in every kind, food is put away within two hours of first going out, and nothing packs or refreshes it later', () => {
+  const bad = [];
+  for (const p of ALL_PLAYBOOKS) {
+    if (NOT_HOST_HELD.includes(p.type)) continue;
+    const own = OWN_PUT_AWAY[p.type];
+    const entry = own ? own[0] : FOOD_OUT[p.type];
+    const out = typeof entry === 'number' ? entry : entry ? rowAt(p, entry) : null;
+    if (out == null) { bad.push(`${p.type}: not listed, or its food-out row is gone`); continue; }
+    const step = own ? rowAt(p, own[1]) : mins(((p.tasks || []).find((t) => t.id === 't_food_away') || {}).when);
+    if (step == null) { bad.push(`${p.type}: no put-away step`); continue; }
+    if (step - out > 120) bad.push(`${p.type}: out ${out}m, put away ${step}m`);
+    for (const r of dayRows(p)) {
+      const at = mins(r.when);
+      if (at == null || at <= step || NOT_PACKING.test(r.t)) continue;
+      if (/leftover|to-go (plate|pan|box|container)|plate to take home|make (a |their )?(to-go )?plate|hot food refresh|restock food|^break: (hot )?food/i.test(r.t)) bad.push(`${p.type}: after put-away, ${r.when} ${r.t.slice(0, 60)}`);
+    }
+  }
+  expect(bad).toEqual([]);
+  // A day that keeps bringing food out brings it in small waves, each timed.
+  expect(sched('Day Party').find((r) => r.when === 'during').what).toMatch(/waves.*within 2 hours/i);
+});
+
+test('F4 twins: no row lays food out well before guests arrive', () => {
+  const EARLY = /spread laid out|sides out buffet|set out warm mains|appetizers out|set the food spread|set out food/i;
+  const early = ALL_PLAYBOOKS.flatMap((p) => dayRows(p).filter((r) => { const at = mins(r.when); return at != null && at <= -30 && EARLY.test(r.t); }).map((r) => `${p.type}: ${r.when} ${r.t.slice(0, 80)}`));
+  expect(early).toEqual([]);
+});
+
+test('F5: the reaction line follows the allergy hazard, never smoke', () => {
+  const without = []; const wrongly = [];
+  for (const p of ALL_PLAYBOOKS) {
+    for (const r of (playbookRisks(ev(p.type)) || { items: [] }).items) {
+      const said = /epinephrine at the first sign and call 911/.test(r.mitigation);
+      if (r.hazard === 'allergy' && !said) without.push(`${p.type}: ${r.id}`);
+      if (/smoke/i.test(r.trigger) && (said || r.hazard === 'allergy')) wrongly.push(`${p.type}: ${r.id}`);
+    }
+  }
+  expect({ without, wrongly }).toEqual({ without: [], wrongly: [] });
+});
+
+test('F8: a saved answer that is no longer offered reads as the safe one', () => {
+  const read = (type, id, v) => choicePickFor(ev(type, { [id]: v }), id);
+  expect(read('Fish Fry', 'cooklocation', 'Carport / open garage (door up)')).toBe('Backyard / driveway');
+  expect(read('Ethiopian Coffee Ceremony', 'roast_location', 'Roast outdoors / by an open door')).toBe('Roast outdoors, away from doors and windows');
+  expect(read('Ethiopian Coffee Ceremony', 'roast_location', 'Roast indoors with strong ventilation')).toBe('Stovetop roast under a vent hood');
+  expect(read('Baby Shower', 'dietary', 'Pregnancy-safe (no raw/soft cheese/high-mercury)')).toMatch(/deli meat or smoked fish/);
+  expect(read('Baby Shower', 'dietary', ['Vegan', 'Pregnancy-safe (no raw/soft cheese/high-mercury)'])).toEqual(['Vegan', expect.stringMatching(/smoked fish/)]);
+});
+
+test('F10: a step due after guests arrive is not listed as before they arrive', () => {
+  for (const type of ['Birthday', 'Ethiopian Coffee Ceremony', 'Sweet 16']) {
+    expect(playbookDayOfChecklist(ev(type)).items.filter((i) => /put the food away/i.test(i.label))).toEqual([]);
+  }
+});
+
+test('F12: every day-of allergy check says to use the epinephrine and call 911', () => {
+  const without = ALL_PLAYBOOKS.flatMap((p) => (p.dayOfChecklist || [])
+    .filter((i) => /allerg/i.test(i.label) && /epinephrine|nearest ER/i.test(i.detail) && !/epinephrine at the first sign and call 911/.test(i.detail))
+    .map((i) => `${p.type}: ${i.id}`));
+  expect(without).toEqual([]);
+});
+
+test('F13: reworded faults are caught too', () => {
+  const underRoof = (s) => /\b(burner|fryer|steam pot|charcoal)\b/i.test(s) && /patio roof|porch|awning|under (a|the) [a-z ]*roof|in the (living room|kitchen|house|dining room)|indoors/i.test(s) && !/\bnever\b|\bnot\b|\bno\b|\baway from\b|outdoors only|stays? outside/i.test(s);
+  expect(hits(sentences, underRoof)).toEqual([]);
+  const lateBar = (s) => /\b(last call|close[sd]? the bar|stop (serving|pouring))\b[^.;]*\b(minutes|min)\b[^.;]*\bbefore\b/i.test(s);
+  expect(hits(sentences, lateBar)).toEqual([]);
+  // The reviewer's three, so the lists themselves cannot quietly narrow.
+  expect(underRoof('Set the burner under the patio roof')).toBe(true);
+  expect(underRoof('Light the charcoal in the living room')).toBe(true);
+  expect(lateBar('Last call twenty minutes before the end')).toBe(true);
 });

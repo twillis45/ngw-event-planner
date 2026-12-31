@@ -19,7 +19,7 @@
 // the shirt price band are synthesized — no fetched sources, no fabricated
 // citations, per the corroboration ratchet.
 import { A_SCHEDULE, THE_SCHEDULE } from '../../scheduleWords';
-import { PUT_FOOD_AWAY, putAwayStep, PUT_AWAY_AT } from '../sharedSafety';
+import { putAwayStep } from '../sharedSafety';
 
 const reunion = {
   type: 'Reunion',
@@ -567,7 +567,6 @@ const reunion = {
     ],
     cleanup: [
       { when: 'during', what: 'Keep cold food on ice and the drink station stocked; keep an eye on kids near water, grills and the parking area' },
-      { when: 'T0 +3:15', whenChoice: PUT_AWAY_AT, do: PUT_FOOD_AWAY },
       { when: 'T0+4.5h', do: 'Bag all trash and recycling; collect coolers, rentals, and shared supplies.' },
       { when: 'T0+5h', do: 'Walk the entire site for litter and left-behind items; return the space cleaner than found.' },
     ],

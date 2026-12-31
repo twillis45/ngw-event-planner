@@ -17,7 +17,7 @@
 // and labeled `synthesized` until a verification pass attaches citations.
 // ESM default export.
 
-import { PUT_FOOD_AWAY, putAwayStep, TIME_OUT_LIMIT, PUT_AWAY_AT } from '../sharedSafety';
+import { putAwayStep, TIME_OUT_LIMIT } from '../sharedSafety';
 
 const dayParty = {
   type: 'Day Party',
@@ -92,7 +92,7 @@ const dayParty = {
     { id: 't_fresh_shop', target: 'none', facts: [], shopClock: true, milestoneId: 'dp_shop_fresh', phase: 'shopping', label: 'Fresh garnish (citrus, mint, berries), punch fruit, ingredients for bites', when: 'T-1d' },
     { id: 't_batch', target: 'none', facts: [], milestoneId: 'dp_batch', phase: 'food', label: 'Batch the punch (dilute ~10% water), prep cold bites, chill all drinks overnight, build the playlist as a backup', when: 'T-1d evening' },
     { id: 't_setup', target: 'day', facts: [], milestoneId: 'dp_setup', phase: 'setup', label: 'Bar + drink station, DJ power + speakers, shade/canopy, seating pods, decor + photo wall, ice in coolers and tubs', when: 'T0 -2:00' },
-    putAwayStep('T0 +4:00'),
+    putAwayStep('T0 +1:55'),
     { id: 't_reset', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Cut the music down at the posted hour; bag trash + recycling, return rentals, take down photo wall', when: 'T0 +5:00' },
   ],
 
@@ -181,10 +181,9 @@ const dayParty = {
       { when: 'T0 +4:35', what: 'Music fades at the posted hour; lights up; guide people out' },
     ],
     cleanup: [
-      { when: 'during', what: 'Refresh the grazing table in waves; keep cold bites on ice; bag cans/bottles for recycling as you go; keep water flowing' },
+      { when: 'during', what: 'Refresh the grazing table in small waves, each cleared within 2 hours; keep cold bites on ice; bag cans/bottles for recycling as you go; keep water flowing' },
       { when: 'T0 +4.5h', what: 'Fade the music down at the posted hour' },
       { when: 'T0 +5h', what: 'Bag trash + recycling, return rentals, take down the photo wall + decor, settle safe rides for any over-served guest' },
-      { when: 'T0 +4:00', whenChoice: PUT_AWAY_AT, what: PUT_FOOD_AWAY },
     ],
   },
 

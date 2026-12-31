@@ -34,9 +34,18 @@ export const putAwayStep = (when, extra) => ({
   id: 't_food_away', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', sources: ['fsis-danger-zone'], label: 'Put the food away within 2 hours (1 hour above 90°F)', when, whenChoice: PUT_AWAY_AT, ...extra,
 });
 
+// The put-away row on the day sheet is built from the step, so the two cannot differ.
+export const putAwayRows = (pb) => ((pb && pb.tasks) || []).filter((t) => t.id === 't_food_away')
+  .map((t) => ({ when: t.when, whenChoice: t.whenChoice, what: PUT_FOOD_AWAY }));
+
+// Said on every fryer, burner and grill fire risk (CPSC, NFPA cooking page).
+export const FIRE_CALL_LINE = 'In a fire, get everyone away and call 911.';
+export const withFireLine = (r) => (r.hazard === 'fire' && /fryer|burner|grill/i.test(`${r.id} ${r.trigger}`)
+  ? { ...r, mitigation: `${r.mitigation} ${FIRE_CALL_LINE}`, sources: [...(r.sources || []), /grill/i.test(r.id) ? 'nfpa-cooking-tips' : 'cpsc-turkey-fryer-2003'] } : r);
+
 // Said on every food-allergy risk, the shared one and a playbook's own (FARE, fare-reaction).
 export const ALLERGY_REACTION_LINE = 'If it looks severe, use their epinephrine at the first sign and call 911.';
-export const withReactionLine = (r) => (/allerg/i.test(r.trigger || '') ? { ...r, mitigation: `${r.mitigation} ${ALLERGY_REACTION_LINE}`, sources: [...(r.sources || []), 'fare-reaction'] } : r);
+export const withReactionLine = (r) => (r.hazard === 'allergy' ? { ...r, mitigation: `${r.mitigation} ${ALLERGY_REACTION_LINE}`, sources: [...(r.sources || []), 'fare-reaction'] } : r);
 
 export const SHARED_SAFETY_RISKS = Object.freeze([
   {

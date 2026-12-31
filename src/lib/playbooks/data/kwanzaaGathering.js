@@ -17,7 +17,7 @@
 // secular vs alongside faith. Authored dignity-first, insider-respectful, with
 // no caricature. Labeled `synthesized`; NO fabricated sources. ESM default export.
 
-import { PUT_FOOD_AWAY, putAwayStep, PUT_AWAY_AT } from '../sharedSafety';
+import { putAwayStep } from '../sharedSafety';
 
 const kwanzaaGathering = {
   type: 'Kwanzaa Gathering',
@@ -163,7 +163,7 @@ const kwanzaaGathering = {
       { when: 'T0 -4h', what: 'Set the kinara, mkeka, the ears of corn and the unity cup' },
       { when: 'T0 -2:55', what: 'Cook or reheat the meal; decide who lights and who speaks tonight' },
       { when: 'T0 -1:30', what: 'Lay the mkeka; set the kinara with the mishumaa saba (black candle center, three red to the left, three green to the right); place the muhindi (one ear per child), mazao bowl, the unity cup, and the zawadi' },
-      { when: 'T0 -0:45', what: 'Set the food spread + serving dishes; fill the unity cup for the libation; cue the music low; set out trash + recycling bins' },
+      { when: 'T0 -0:45', what: 'Set out serving dishes (the food waits hot or cold until the blessing); fill the unity cup for the libation; cue the music low; set out trash + recycling bins' },
     ],
     program: [
       { when: 'T0', what: 'Gather: greet everyone, the kinara set and ready' },
@@ -178,7 +178,6 @@ const kwanzaaGathering = {
       { when: 'during', what: 'Keep hot dishes warm and cold sides chilled; bag bottles/cans for recycling as you go' },
       { when: 'T0 +2:30', what: 'Set out to-go containers/foil so guests can take a plate of the Karamu home' },
       { when: 'T0 +3h', what: 'Safely extinguish all candles, bag trash/recycling, store the kinara/mkeka/unity cup for next year, return borrowed dishes' },
-      { when: 'T0 +2:45', whenChoice: PUT_AWAY_AT, what: PUT_FOOD_AWAY },
     ],
   },
 

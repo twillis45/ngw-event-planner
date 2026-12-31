@@ -8,7 +8,7 @@
 // ESM default export.
 
 import { barSpiritsLines } from '../barSpirits';
-import { PUT_FOOD_AWAY, putAwayStep, TIME_OUT_LIMIT, PUT_AWAY_AT } from '../sharedSafety';
+import { putAwayStep, TIME_OUT_LIMIT } from '../sharedSafety';
 const backyardBbq = {
   type: 'Get-Together',
   // What the time she types means (lib/eventAnchor, cause 5): when guests arrive.
@@ -177,7 +177,6 @@ const backyardBbq = {
     cleanup: [
       { when: 'during', what: 'Keep cold food on ice; bag cans for recycling as you go' },
       { when: 'T0 +4h', what: 'Cool + scrape the grill, bag trash/recycling, fold chairs/canopy' },
-      { when: 'T0 +2:30', whenChoice: PUT_AWAY_AT, what: PUT_FOOD_AWAY },
     ],
   },
 

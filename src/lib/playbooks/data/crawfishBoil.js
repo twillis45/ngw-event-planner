@@ -12,7 +12,7 @@
 // boiling-water, and live-crawfish handling are treated as real risks.
 // ESM default export.
 
-import { PUT_FOOD_AWAY, putAwayStep, PUT_AWAY_AT } from '../sharedSafety';
+import { putAwayStep } from '../sharedSafety';
 
 const crawfishBoil = {
   type: 'Crawfish Boil',
@@ -139,7 +139,7 @@ const crawfishBoil = {
   ],
 
   contingencies: [
-    { id: 'c_burner', when: 'r_burner', plan: 'If the pot boils over or flares: cut the propane and step back — don\'t reach over a boiling-over pot. Lower the heat before adding the sack so it doesn\'t surge. If anyone is scalded, cool the burn under running water and seek care for anything serious.' },
+    { id: 'c_burner', sources: ['cpsc-turkey-fryer-2003', 'kingkooker-boil-burner'], when: 'r_burner', plan: 'If it catches fire, get everyone away and call 911; never water. An ABC or BC extinguisher may, in some cases, contain it. If the pot boils over, cut the propane and step back — don\'t reach over it. Lower the heat before adding the sack so it doesn\'t surge. If anyone is scalded, cool the burn under running water and seek care for anything serious.' },
     { id: 'c_fuel', when: 'r_fuel', plan: 'Swap to the backup tank; gas stations and hardware stores do propane exchange. Keep the live crawfish cool and shaded until the burner is back.' },
     { id: 'c_deadcrawfish', when: 'r_deadcrawfish', plan: 'Cull anything dead or crushed before boiling — never boil dead crawfish. If a lot have died, call the supplier (or the boiled-by-the-pound fallback) and adjust the count.' },
     { id: 'c_supply', when: 'r_supply', plan: 'If sacks fall through, switch to a boiled-by-the-pound order from a seafood place and lean harder on the fixings and sides to round out the table.' },
@@ -172,7 +172,6 @@ const crawfishBoil = {
     cleanup: [
       { when: 'during', what: 'Keep the pot attended at all times; pull each boil into the basket; cut the heat and let it soak before the dump; restock napkins, drinks, and ice' },
       { when: 'T0 +5h', what: 'Cut the propane and let the pot/water cool before moving; roll the paper up with the shells and bag it; break down the rig and bag trash' },
-      { when: 'T0 +2:45', whenChoice: PUT_AWAY_AT, what: PUT_FOOD_AWAY },
     ],
   },
 

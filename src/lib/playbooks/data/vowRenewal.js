@@ -13,7 +13,7 @@
 // candidate; the rest is available as the engine grows.
 import { SCHEDULE_WORD, THE_SCHEDULE } from '../../scheduleWords';
 import { barSpiritsLines } from '../barSpirits';
-import { PUT_FOOD_AWAY, putAwayStep, PUT_AWAY_AT } from '../sharedSafety';
+import { putAwayStep } from '../sharedSafety';
 
 const vowRenewal = {
   type: 'Vow Renewal',
@@ -111,7 +111,7 @@ const vowRenewal = {
     { id: 't_guestbook', target: 'guests', facts: [], milestoneId: 'event', phase: 'memory', label: 'Point arriving + seated guests to the guest book; make sure everyone signs', when: 'ongoing' },
     { id: 't_cake', target: 'day', facts: [], milestoneId: 'event', phase: 'food', label: 'Cut + serve the cake; do a photo of the cut', when: 'T0 +2:15' },
     { id: 't_clear', target: 'list', facts: [], milestoneId: 'event', phase: 'cleanup', label: "Clear into the staged bus tub (don't wash mid-party); keep trash/recycling moving", when: 'ongoing' },
-    putAwayStep('T0 +3:15'),
+    putAwayStep('T0 +2:45'),
     { id: 't_reset', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Post-event reset: run dishwasher, break down the arch, return rentals box, bottles to recycling', when: 'T0 +4:00' },
   ],
 
@@ -223,7 +223,6 @@ const vowRenewal = {
       { when: 'during', what: 'Clear courses/plates into the staged bus tub; keep trash + recycling moving; do not wash mid-party' },
       { when: 'after the cake', what: 'Box leftover cake to send home; consolidate open bottles; collect the signed guest book somewhere safe' },
       { when: 'T0 +4h', what: 'Run dishwasher, hand-wash delicates, bottles to recycling, break down + return the arch and rentals, music gear away, linens to soak' },
-      { when: 'T0 +3:15', whenChoice: PUT_AWAY_AT, what: PUT_FOOD_AWAY },
     ],
   },
 

@@ -9,7 +9,7 @@
 
 import { ALLERGY_OPTIONS } from '../../dietOptions';
 import { barSpiritsLines } from '../barSpirits';
-import { PUT_FOOD_AWAY, putAwayStep, TIME_OUT_LIMIT, PUT_AWAY_AT } from '../sharedSafety';
+import { putAwayStep, TIME_OUT_LIMIT } from '../sharedSafety';
 const dinnerParty = {
   type: 'Dinner Party',
   // What the time she types means (lib/eventAnchor, cause 5; owner ruling 11/23/2026):
@@ -100,7 +100,7 @@ const dinnerParty = {
     { id: 't_main', target: 'day', facts: [], milestoneId: 'event', phase: 'food', label: 'Reheat + plate mains; rest proteins; dress salad last-minute', when: 'T0 +1:00' },
     { id: 't_clear', target: 'none', facts: [], milestoneId: 'event', phase: 'cleanup', label: "Clear courses into the staged bus tub (don't wash mid-party)", when: 'ongoing' },
     { id: 't_coffee', target: 'day', facts: [], milestoneId: 'event', phase: 'beverage', label: 'Coffee/tea + dessert + digestifs', when: 'T0 +2:30' },
-    putAwayStep('T0 +3:00'),
+    putAwayStep('T0 +2:15'),
     { id: 't_reset', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Post-party reset: run dishwasher, hand-wash delicates, trash out, linens to soak', when: 'T0 +4:00' },
   ],
 
@@ -173,7 +173,6 @@ const dinnerParty = {
     cleanup: [
       { when: 'during', what: 'Clear courses into the staged bus tub; do not wash mid-party' },
       { when: 'T0 +4h', what: 'Run dishwasher, hand-wash delicates, bottles to recycling, linens to soak' },
-      { when: 'T0 +3:00', whenChoice: PUT_AWAY_AT, what: PUT_FOOD_AWAY },
     ],
   },
 

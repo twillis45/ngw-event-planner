@@ -19,7 +19,7 @@ import { isHostName, hostIsHonoree } from '../hostNameFor';
 import { cookDecisionFor, cookTasksFor, cookRisksFor, cookLeverOf } from './cookLever';
 import { aOccasion } from '../occasionWords';
 import { namedRows, CATERING_LINE_ID } from '../whoBrings';
-import { sharedSafetyRisksFor, inWarmMonths, TIME_OUT_LIMIT, withReactionLine } from './sharedSafety';
+import { sharedSafetyRisksFor, inWarmMonths, TIME_OUT_LIMIT, withReactionLine, withFireLine, putAwayRows } from './sharedSafety';
 import { emergencyWords } from '../knowledge/emergencyNumber';
 import { sharedCommonRisksFor, VENUE_RUNS_THE_ROOM } from './sharedCommon';
 import { tripKind } from '../tripCopy';
@@ -3253,7 +3253,8 @@ export function playbookRunOfShow(event) {
     };
   })();
   for (const kind of ROS_SCHEDULE_KINDS) {
-    const list = Array.isArray(playbook.schedules[kind.key]) ? playbook.schedules[kind.key] : [];
+    const authored = Array.isArray(playbook.schedules[kind.key]) ? playbook.schedules[kind.key] : [];
+    const list = kind.key === 'cleanup' ? [...authored, ...putAwayRows(playbook)] : authored;
     for (const entry of list) {
       // An End-anchored row resolves only when this playbook HAS a program to
       // end. Without one there is nothing to measure from, and it stays dropped
@@ -3920,7 +3921,7 @@ export function playbookRisks(event, domain) {
   const dre = domain ? RISK_DOMAIN_RE[domain] : null;
   const items = [...authoredRisks, ...sharedRisks, ...commonRisks]
     .filter((r) => r && r.trigger && r.mitigation)
-    .map((r) => { const said = withReactionLine(r); return { ...said, mitigation: said.mitigation.replace(/\b911\b/g, emergencyWords(event)) }; })
+    .map((r) => { const said = withFireLine(withReactionLine(r)); return { ...said, mitigation: said.mitigation.replace(/\b911\b/g, emergencyWords(event)) }; })
     // whenChoice gate (2026-09-13, found auditing Watch Party's new formats):
     // r_derby_time/r_rivalry were showing for EVERY major_event answer,
     // including UFC/Boxing and Wimbledon — risks had no gate at all, unlike
@@ -4128,8 +4129,9 @@ export function playbookDayOfChecklist(event) {
   // arrival-day run of show; those rows are its own day-of rows.
   const ownRows = (authored && authored.length) ? [] : (() => {
     try {
+      // The list reads "Before guests arrive": putting the food away comes after they do.
       const steps = (playbookChecklist(event) || [])
-        .filter((r) => r && r.leadDays === 0 && r.id && r.task)
+        .filter((r) => r && r.leadDays === 0 && r.id && r.task && !String(r.id).endsWith('-t_food_away'))
         .map((r) => ({ id: r.id, label: r.task, detail: '', severity: 'high' }));
       if (steps.length) return steps;
       return (playbookRunOfShow(event) || [])

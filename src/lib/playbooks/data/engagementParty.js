@@ -12,6 +12,7 @@
 // Per the authoring brief these are synthesized from trade consensus and NOT
 // individually cited: knowledge.sources stays [] and verificationStatus is
 // 'synthesized'.
+import { putAwayStep } from '../sharedSafety';
 import { SCHEDULE_WORD } from '../../scheduleWords';
 import { barSpiritsLines } from '../barSpirits';
 
@@ -106,7 +107,8 @@ const engagementParty = {
     { id: 't_toast_pour', target: 'day', facts: [], milestoneId: 'event', phase: 'program', label: 'Pre-pour champagne, gather the room, cue speakers — The toast', when: 'T0 +1:15' },
     { id: 't_photo', target: 'day', facts: [], milestoneId: 'event', phase: 'program', label: 'Group photo of the couple right after the toast (peak-energy moment)', when: 'T0 +1:30' },
     { id: 't_clear', target: 'list', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Bus empties/plates into the staged tub continuously; do not wash mid-party', when: 'ongoing' },
-    { id: 't_reset', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Post-party reset: leftovers boxed, bottles to recycling, glassware staged for return/wash', when: 'T0 +3:30' },
+    { id: 't_reset', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Post-party reset: bottles to recycling, glassware staged for return/wash', when: 'T0 +3:30' },
+    putAwayStep('T0 +2:30'),
   ],
 
   purchases: [
@@ -213,7 +215,7 @@ const engagementParty = {
     cleanup: [
       { when: 'during', what: 'Bus empties/plates into the staged tub continuously; keep the recycling bin visible for bottles/cans; do not wash mid-party' },
       { when: 'after toast', what: 'Clear used flutes; refresh the grazing station + napkins for the back half of the party' },
-      { when: 'T0 +3:30', what: 'Leftovers boxed, bottles + cans to recycling, glassware staged for rental return or wash, linens to soak, trash out' },
+      { when: 'T0 +3:30', what: 'Bottles + cans to recycling, glassware staged for rental return or wash, linens to soak, trash out' },
     ],
   },
 
