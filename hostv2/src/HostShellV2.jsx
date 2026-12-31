@@ -27331,7 +27331,7 @@ export default function HostShellV2() {
                               {(neuMode && !vendorAsPaid(v, event).balancePaid)
                                 ? <HoldToConfirm label="Mark paid in full" hint="Hold to mark it paid in full · let go to cancel" onConfirm={() => toggleVendorPaid(v)} />
                                 : (
-                              <button data-vaction="money" className="chip" aria-pressed={!!vendorAsPaid(v, event).balancePaid} onClick={() => { if (v.balancePaid || !vendorAsPaid(v, event).balancePaid) toggleVendorPaid(v); }}>
+                              <button data-vaction="money" className="chip" aria-pressed={!!vendorAsPaid(v, event).balancePaid} disabled={!v.balancePaid && !!vendorAsPaid(v, event).balancePaid} onClick={() => toggleVendorPaid(v)}>
                                 {vendorAsPaid(v, event).balancePaid ? 'Paid in full' : 'Mark paid in full'}
                               </button>
                                 )}

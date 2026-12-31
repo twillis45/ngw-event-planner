@@ -10,10 +10,10 @@ const SHELL = fs.readFileSync(path.join(__dirname, '..', 'src', 'HostShellV2.jsx
 
 describe('money that moves is a hold, behind the flag', () => {
   it('the deposit is held under the flag, and a chip without it', () => {
-    expect(SHELL).toMatch(/vendorDepositOwed\(v\) \? \(neuMode\s*\?\s*<HoldToConfirm label="Mark deposit paid"/);
+    expect(SHELL).toMatch(/vendorDepositOwed\(vendorAsPaid\(v, event\)\) \? \(neuMode\s*\?\s*<HoldToConfirm label="Mark deposit paid"/);
   });
   it('paid in full is held only when marking it, never when taking it back', () => {
-    expect(SHELL).toMatch(/\(neuMode && !v\.balancePaid\)\s*\?\s*<HoldToConfirm label="Mark paid in full"/);
-    expect(SHELL).toContain("{v.balancePaid ? 'Paid in full' : 'Mark paid in full'}");
+    expect(SHELL).toMatch(/\(neuMode && !vendorAsPaid\(v, event\)\.balancePaid\)\s*\?\s*<HoldToConfirm label="Mark paid in full"/);
+    expect(SHELL).toContain("{vendorAsPaid(v, event).balancePaid ? 'Paid in full' : 'Mark paid in full'}");
   });
 });
