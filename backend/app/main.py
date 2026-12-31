@@ -1,6 +1,7 @@
 """NGW Events API — FastAPI entrypoint.
 Run locally:  uvicorn app.main:app --reload --port 8000
 """
+import asyncio
 import json
 import logging
 import os
@@ -9,6 +10,7 @@ from datetime import datetime, timezone
 import sentry_sdk
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 
 import base64
 import hashlib
@@ -16,7 +18,7 @@ import hmac
 import time
 from .config import ALLOWED_ORIGINS, ALLOWED_ORIGIN_REGEX
 from . import analytics
-from .db import close_pool
+from .db import close_pool, get_pool
 from .link_scrub import scrub_links
 from .routers import communication, lodging, venue
 from .routers import docusign
@@ -180,6 +182,47 @@ async def health():
         "version": os.environ.get("RELEASE_VERSION") or "unknown",
         "started_at": _STARTED_AT,
     }
+
+
+# THE SECOND CHECK (PF6, 12/30/2026): /health above never asks the database, so
+# it says "ok" with the database down. It stays that way (Render restarts the
+# service on it, and a restart does not mend a database). Point an uptime
+# monitor here. Public, so the answer is kept for a few seconds (the pool holds
+# five connections) and says nothing about why a read failed.
+_DB_CHECK_TTL_SECONDS = 15
+_DB_CHECK_TIMEOUT_SECONDS = 5
+_db_checked = (0.0, False)   # (time.monotonic() of the last read, did it work)
+_db_reading = None           # the read in flight: callers meanwhile share it
+
+
+async def _read_database():
+    global _db_checked
+
+    async def read():
+        pool = await get_pool()
+        async with pool.acquire() as conn:
+            await conn.fetchval("select 1 from public.events limit 1")
+    try:
+        # One limit around all of it: opening the pool can hang on its own.
+        await asyncio.wait_for(read(), _DB_CHECK_TIMEOUT_SECONDS)
+        ok = True
+    except Exception as e:   # noqa: BLE001 - any failure is "unreachable"
+        logging.getLogger(__name__).warning("health/db: read failed (%s)", type(e).__name__)
+        ok = False
+    _db_checked = (time.monotonic(), ok)
+    return ok
+
+
+@app.get("/health/db")
+async def health_db():
+    global _db_reading
+    at, ok = _db_checked
+    if not at or time.monotonic() - at >= _DB_CHECK_TTL_SECONDS:
+        task = _db_reading
+        if task is None or task.done() or task.get_loop() is not asyncio.get_running_loop():
+            task = _db_reading = asyncio.ensure_future(_read_database())
+        ok = await asyncio.shield(task)
+    return JSONResponse({"ok": ok, "database": "ok" if ok else "unreachable"}, status_code=200 if ok else 503)
 
 
 RESEND_WEBHOOK_TOLERANCE_SECONDS = 300   # Svix's own default

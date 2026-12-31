@@ -6,7 +6,7 @@ and returns a `products_link_url` that opens a ready-to-checkout Instacart list
 the host completes for pickup or delivery.
 
 GETTING A KEY (host/operator action):
-  1. Sign up at https://www.instacart.com/developer (Instacart Developer Platform).
+  1. Sign up at https://docs.instacart.com/developer_platform_api/ (Instacart Developer Platform).
   2. Create an app; copy the API key (Bearer token).
   3. Set INSTACART_API_KEY in the backend env. For sandbox testing set
      INSTACART_API_BASE=https://connect.dev.instacart.tools (default is production

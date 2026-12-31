@@ -704,6 +704,12 @@ jobs:
         working-directory: backend
         env:
           NGW_RECEIPT_PHOTOS_TEST_DATABASE_URL: postgresql://postgres:ci-throwaway@localhost:5432/ngw_rls_test_receipts
+      # The written way to delete a host's data (docs/security/DELETE_A_HOST.md), on made-up hosts.
+      - run: psql -v ON_ERROR_STOP=1 -c 'create database ngw_rls_test_delete_host'
+      - run: python -m pytest tests/test_delete_a_host_on_postgres.py --strict-markers -v
+        working-directory: backend
+        env:
+          NGW_DELETE_HOST_TEST_DATABASE_URL: postgresql://postgres:ci-throwaway@localhost:5432/ngw_rls_test_delete_host
 
   # ── CRA production build ───────────────────────────────────────────────────
   # Proves main still produces a deployable artifact. It previously did not:

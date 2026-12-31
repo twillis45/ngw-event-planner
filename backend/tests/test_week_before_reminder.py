@@ -215,6 +215,14 @@ def test_the_cap_holds_per_run():
     assert len(conn.sent) == 2                                   # the rest are not recorded as sent
 
 
+def test_the_next_hour_takes_those_the_cap_left():
+    conn = Conn({f"e{i}": (plan(), f"h{i}@x.test") for i in range(5)})
+    out = Outbox()
+    for _hour in range(4):
+        run(conn, out, cap=2)
+    assert sorted(m["to"] for m in out.mail) == [f"h{i}@x.test" for i in range(5)]   # each once
+
+
 def test_one_failure_does_not_stop_the_run(caplog):
     conn = Conn({"e1": (plan(), "a@x.test"), "e2": (plan(), "b@x.test"), "e3": (plan(), "c@x.test")})
     out = Outbox(fail_for={"b@x.test"})
@@ -230,6 +238,22 @@ def test_a_refused_send_is_not_recorded_as_sent():
     conn = Conn({"e1": (plan(), "a@x.test")})
     counts = run(conn, Outbox(fail_for={"a@x.test"}, exc=ResendRejected))
     assert counts["failed"] == 1 and conn.sent == set()
+
+
+def test_nothing_is_sent_after_the_morning(monkeypatch):
+    """Owner ruling 11/29/2026: Monday morning Eastern. A later run sends nothing,
+    so a plan saved on Monday afternoon is not mailed that afternoon."""
+    monkeypatch.setattr(hr, "is_email_configured", lambda: True)
+
+    async def no_pool():
+        raise AssertionError("must not touch the database")
+    for hour_utc in (17, 20, 23):        # noon to evening, Eastern (EST)
+        now = dt.datetime(2026, 11, 30, hour_utc, 23, tzinfo=dt.timezone.utc)
+        assert asyncio.run(hr.run(no_pool, now=now)) == {"after_morning": 1}
+    for now in (dt.datetime(2026, 11, 30, 16, 23, tzinfo=dt.timezone.utc),   # 11:23 EST
+                dt.datetime(2026, 6, 1, 15, 23, tzinfo=dt.timezone.utc)):    # 11:23 EDT
+        with pytest.raises(AssertionError, match="must not touch"):
+            asyncio.run(hr.run(no_pool, now=now))
 
 
 def test_no_email_configured_means_no_run(monkeypatch):

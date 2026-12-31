@@ -38,11 +38,11 @@ const setVisibility = (page, v) => page.evaluate((state) => {
 }, v);
 const hideAndShow = async (page) => { await setVisibility(page, 'hidden'); await setVisibility(page, 'visible'); };
 
-async function land(page, w, h) {
+async function land(page, w, h, { cohosted = false } = {}) {
   await page.setViewportSize({ width: w, height: h });
   const ev = EV();
   // The account's copy. `row` changes when "the phone" saves.
-  const s = { row: { id: ev.id, data: ev, updated_at: T_LOADED }, pulls: 0, claims: 0, profile: 0 };
+  const s = { row: { id: ev.id, data: ev, updated_at: T_LOADED }, pulls: 0, stampReads: 0, claims: 0, profile: 0 };
   await page.route(`${PROJECT}/**`, async (route) => {
     const req = route.request();
     const url = req.url();
@@ -51,7 +51,14 @@ async function land(page, w, h) {
     if (url.includes('/rest/v1/studio_settings')) s.profile++;
     if (url.includes('/rest/v1/events') && req.method() === 'GET') {
       // One pull is two reads: her own plans (studio_id=eq) and plans she co-hosts (neq).
-      if (url.includes('studio_id=eq.')) { s.pulls++; return json([s.row]); }
+      // The poll's light read asks for no `data`: counted apart from a pull.
+      const light = !new URL(url).searchParams.get('select').split(',').includes('data');
+      // A co-hosted plan is in another studio: only the neq read returns it.
+      if (url.includes('studio_id=eq.') !== cohosted) {
+        const row = { ...s.row, ...(cohosted ? { studio_id: 'aaaaaaaa-2222-3333-4444-555555555555' } : {}) };
+        if (light) { s.stampReads++; return json([{ id: row.id, updated_at: row.updated_at }]); }
+        s.pulls++; return json([row]);
+      }
       return json([]);
     }
     // Every write is answered here and goes nowhere.
@@ -77,6 +84,54 @@ async function land(page, w, h) {
   // Let the sign-in run finish, then outlast the 30-second limit it started.
   await page.waitForTimeout(31_000);
   return s;
+}
+
+// ─── AND WHILE IT STAYS OPEN (item 44, 12/30/2026) ──────────────────────────
+// No tab switch: the poll (useAccountPoll) asks for ids and stamps every 30s.
+const phoneSaves = (s, name) => { s.row = { id: s.row.id, data: { ...s.row.data, name }, updated_at: T_PHONE }; };
+
+for (const [w, h] of [[390, 844], [1210, 834]]) {
+  test(`an edit made on the phone arrives while the plan stays open · ${w}`, async ({ page }) => {
+    test.setTimeout(120_000);
+    const s = await land(page, w, h);
+    const at = s.pulls;
+    phoneSaves(s, 'Supper on the porch');
+    await page.waitForTimeout(31_000);   // one poll interval
+    expect(s.stampReads, 'the poll asked').toBeGreaterThanOrEqual(1);
+    await expect(page.locator('body')).toContainText('Supper on the porch', { timeout: 10_000 });
+    await page.waitForTimeout(31_000);
+    expect(s.pulls - at, 'one full pull for one edit').toBe(1);
+  });
+
+  test(`a co-host's edit to a shared plan arrives while it stays open · ${w}`, async ({ page }) => {
+    test.setTimeout(120_000);
+    const s = await land(page, w, h, { cohosted: true });
+    phoneSaves(s, 'Supper on the porch');
+    await page.waitForTimeout(31_000);
+    await expect(page.locator('body')).toContainText('Supper on the porch', { timeout: 10_000 });
+  });
+
+  test(`typing is not interrupted; the edit arrives once she is done · ${w}`, async ({ page }) => {
+    test.setTimeout(120_000);
+    const s = await land(page, w, h);
+    await page.evaluate(() => { const i = document.createElement('input'); i.id = 'typing-here'; document.body.appendChild(i); i.focus(); });
+    const pulls = s.pulls;
+    phoneSaves(s, 'Supper on the porch');
+    await page.waitForTimeout(40_000);
+    expect(s.pulls - pulls, 'full pulls while a field has focus').toBe(0);
+    await expect(page.locator('body')).not.toContainText('Supper on the porch');
+    await page.evaluate(() => document.getElementById('typing-here').remove());
+    await expect(page.locator('body')).toContainText('Supper on the porch', { timeout: 10_000 });
+  });
+
+  test(`a hidden tab asks the account nothing · ${w}`, async ({ page }) => {
+    test.setTimeout(120_000);
+    const s = await land(page, w, h);
+    await setVisibility(page, 'hidden');
+    const at = { stamps: s.stampReads, pulls: s.pulls };
+    await page.waitForTimeout(65_000);
+    expect({ stamps: s.stampReads - at.stamps, pulls: s.pulls - at.pulls }).toEqual({ stamps: 0, pulls: 0 });
+  });
 }
 
 for (const [w, h] of [[390, 844], [1194, 834]]) {

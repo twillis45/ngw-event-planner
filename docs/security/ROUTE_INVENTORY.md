@@ -11,7 +11,7 @@ from the SHA under test.
 - **public** routes take no sign-in on purpose. The reason names what stands in for it,
   usually an unguessable code or token in the path or body.
 
-148 method-and-path pairs: 94 gated, 54 public.
+149 method-and-path pairs: 94 gated, 55 public.
 
 | Method | Path | Access | Source |
 |---|---|---|---|
@@ -163,3 +163,4 @@ from the SHA under test.
 | POST | `/api/webhooks/relay` | gate: require_planner | `app/routers/webhooks.py relay_webhook()` |
 | GET | `/api/webhooks/status` | public: config presence only | `app/routers/webhooks.py webhook_status()` |
 | GET | `/health` | public: liveness probe — no data, no writes | `app/main.py health()` |
+| GET | `/health/db` | public: database probe — reads one constant, answers ok or unreachable, kept 15s; no data, no writes | `app/main.py health_db()` |

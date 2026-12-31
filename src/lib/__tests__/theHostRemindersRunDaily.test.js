@@ -26,11 +26,15 @@ test('a cron service runs the host reminders from the backend folder', () => {
   expect(fs.existsSync(SCRIPT)).toBe(true);
 });
 
-test('it runs once a day', () => {
+// HOURLY, THROUGH THE MORNING (PF9; owner ruling 11/29/2026, Monday morning). One run sends at most
+// MAX_PER_RUN; a single daily run left everyone past the cap unsent, the same
+// plans every week (the query is ordered by id). The once-only record in
+// host_reminders_sent lets each later hour take only those still owed.
+test('it runs hourly from 14:23 to 16:23 UTC, every day', () => {
   const [min, hour, dom, mon, dow, ...rest] = String(cron.schedule || '').trim().split(/\s+/);
   expect(rest).toEqual([]);
   expect(min).toMatch(/^\d{1,2}$/);
-  expect(hour).toMatch(/^\d{1,2}$/);
+  expect(hour).toBe('14-16');          // 9:23 to 11:23 AM EST; 10:23 and 11:23 EDT
   expect([dom, mon, dow]).toEqual(['*', '*', '*']);
 });
 

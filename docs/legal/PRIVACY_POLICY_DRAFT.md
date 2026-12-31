@@ -339,7 +339,7 @@ Every email below goes through **Resend** (section 4).
   reminder a week before your event. Each one has a link to stop plan
   reminders. ⟶ `backend/app/host_reminders.py` (`compose_week_before`,
   `DAYS_BEFORE = 7`, a real plan only; the Monday note, `WEEK_AHEAD_DAYS = 18`,
-  "A week with nothing in it sends nothing"); the daily `ngw-host-reminders`
+  "A week with nothing in it sends nothing"); the `ngw-host-reminders` (hourly, mornings)
   cron in Render's "ngw-events-backend" Blueprint, last run Successful (owner's
   screenshot, 12/2/2026) ⟵
 - **Offers and news**, only if you ticked "Email me offers and news from No
