@@ -108,7 +108,7 @@ const vowRenewal = {
     { id: 't_vows', target: 'day', facts: [], milestoneId: 'event', phase: 'ceremony', label: 'Run the ceremony: processional, welcome, readings, vows, ring/keepsake exchange, pronouncement', when: 'T0 +0:10' },
     { id: 't_toast', target: 'day', facts: [], milestoneId: 'event', phase: 'ceremony', label: 'Pour champagne; give/receive the toast to the couple right after the vows', when: 'T0 +0:35' },
     { id: 't_food', target: 'day', facts: [], milestoneId: 'event', phase: 'food', label: 'Move to the reception: serve the meal / open the app stations; keep the bar stocked', when: 'T0 +0:50' },
-    { id: 't_guestbook', target: 'guests', facts: [], milestoneId: 'event', phase: 'memory', label: 'Point arriving + seated guests to the guest book; make sure everyone signs', when: 'ongoing' },
+    { id: 't_guestbook', target: 'day', facts: [], milestoneId: 'event', phase: 'memory', label: 'Point arriving + seated guests to the guest book; make sure everyone signs', when: 'ongoing' },
     { id: 't_cake', target: 'day', facts: [], milestoneId: 'event', phase: 'food', label: 'Cut + serve the cake; do a photo of the cut', when: 'T0 +2:15' },
     { id: 't_clear', target: 'list', facts: [], milestoneId: 'event', phase: 'cleanup', label: "Clear into the staged bus tub (don't wash mid-party); keep trash/recycling moving", when: 'ongoing' },
     putAwayStep('T0 +2:45'),

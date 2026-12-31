@@ -253,7 +253,7 @@ const sweet16 = {
       // A self-run playlist has no DJ to brief (owner, 11/21/2026); the floor,
       // the entrance and the venue walk are still work, and say so without one.
       whenChoice: { id: 'music_source', not: ['Self-run playlist + rented PA/lights'] } },
-    { id: 't_guestlist', target: 'guests', facts: [], milestoneId: 'theme_invites', phase: 'plan', label: 'Build guest list with parent contacts; note adult-to-teen ratio', when: 'T-40d' },
+    { id: 't_guestlist', target: 'guest-list', facts: [], milestoneId: 'theme_invites', phase: 'plan', label: 'Build guest list with parent contacts; note adult-to-teen ratio', when: 'T-40d' },
     { id: 't_invites', target: 'invite', facts: ['invites-out'], milestoneId: 'theme_invites', phase: 'plan', label: 'Send invitations with RSVP date, drop-off/pickup times, and no-alcohol note', when: 'T-35d' },
     { id: 't_decor_order', target: 'list', facts: [], milestoneId: 'book_photo_booth', phase: 'plan', label: 'Order themed decor, balloon arch, backdrop, and favors', when: 'T-30d' },
     { id: 't_social', target: 'hashtag', facts: [], milestoneId: 'book_photo_booth', phase: 'plan', label: 'Set up the social moment: custom hashtag + photo-booth frame/filter', when: 'T-28d' },

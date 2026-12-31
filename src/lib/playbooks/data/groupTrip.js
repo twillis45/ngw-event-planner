@@ -184,7 +184,7 @@ const groupTrip = {
 
   tasks: [
     { id: 't_dates', target: 'date-options', facts: ['dates-polled'], milestoneId: 'gt_commit', phase: 'planning', label: 'Offer two or three date ranges and give everyone three days to answer', when: 'T-120d' },
-    { id: 't_commit', target: 'guests', facts: [], milestoneId: 'gt_commit', phase: 'guest', label: 'Ask each person for a firm yes. "Probably" and "I\'ll try" are not a yes until the deposit is paid', when: 'T-120d' },
+    { id: 't_commit', target: 'chase', facts: [], milestoneId: 'gt_commit', phase: 'guest', label: 'Ask each person for a firm yes. "Probably" and "I\'ll try" are not a yes until the deposit is paid', when: 'T-120d' },
     { id: 't_money', target: 'money', facts: [], milestoneId: 'gt_commit', phase: 'planning', label: 'Put the money plan in writing before anyone books: what is shared, what each person pays on their own, how the place is split, and when you settle up', when: 'T-120d' },
     { id: 't_deposit', target: 'money', facts: [], milestoneId: 'gt_commit', phase: 'planning', label: 'Collect each person\'s deposit within 48 hours of locking the dates, and tell everyone their share of the total in writing', when: 'T-120d', whenChoice: { id: 'money_plan', in: [DEPOSIT_FIRST, POOL] } },
     { id: 't_book_stay', target: 'where-staying', facts: [], milestoneId: 'gt_stay', phase: 'logistics', label: 'Book the place: check its cancellation policy before you pay, and pay by credit card through the booking site, never by wire transfer, gift card, or a payment app', when: 'T-105d' },

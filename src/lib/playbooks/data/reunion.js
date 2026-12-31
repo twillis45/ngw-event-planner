@@ -393,16 +393,16 @@ const reunion = {
   tasks: [
     { id: 't-venue-call', target: 'details', facts: [], milestoneId: 'set-date-venue', phase: 'planning', label: 'Call the park / reserve the pavilion and confirm what it includes (tables, grills, power, parking)', when: 'T-75d' },
     { id: 't-permit-check', target: 'place-rules', facts: [], milestoneId: 'set-date-venue', phase: 'planning', label: 'Check whether a reservation permit, alcohol rule, or amplified-sound rule applies', when: 'T-72d' },
-    { id: 't-list-households', target: 'guests', facts: [], milestoneId: 'build-guest-list', phase: 'planning', label: 'List every household and a contact for each; flag out-of-town travelers', when: 'T-70d' },
+    { id: 't-list-households', target: 'guest-list', facts: [], milestoneId: 'build-guest-list', phase: 'planning', label: 'List every household and a contact for each; flag out-of-town travelers', when: 'T-70d' },
     { id: 't-recruit-volunteers', target: 'space', facts: [], milestoneId: 'build-guest-list', phase: 'planning', label: 'Recruit 3-5 volunteers (setup, grill, registration table, kids, cleanup)', when: 'T-66d' },
     { id: 't-send-invite', target: 'invite', facts: ['invites-out'], milestoneId: 'send-save-the-dates', phase: 'planning', label: 'Send save-the-date / invite with date, place, time, and what to bring', when: 'T-56d' },
     // Split in two (owner ruling, 11/21/2026): the call clears on the pick, and
     // telling guests is its own step, due the same day, open until ticked.
     { id: 't-decide-food', target: 'spread', facts: ['calls-answered'], answeredBy: ['food-model'], milestoneId: 'choose-food-model', phase: 'planning', label: 'Decide potluck vs host-cooked BBQ vs catered', when: 'T-55d' },
-    { id: 't-tell-food', target: 'guests', facts: [], milestoneId: 'choose-food-model', phase: 'guest', label: 'Tell guests the food plan', when: 'T-55d' },
+    { id: 't-tell-food', target: 'updates', facts: [], milestoneId: 'choose-food-model', phase: 'guest', label: 'Tell guests the food plan', when: 'T-55d' },
     { id: 't-signup-categories', target: 'spread', facts: [], milestoneId: 'open-potluck-signup', phase: 'planning', label: 'Set up the dish sign-up by category (or last-name letter) and share the link', when: 'T-42d', whenChoice: { id: 'food-model', in: ['Potluck (assigned by household)'] } },
     { id: 't-host-staples', target: 'list', facts: [], milestoneId: 'open-potluck-signup', phase: 'planning', label: 'Claim the host staples nobody signs up for: ice, drinks, paper goods, condiments', when: 'T-40d', whenChoice: { id: 'food-model', in: ['Potluck (assigned by household)'] } },
-    { id: 't-book-catering', target: 'guests', facts: [], catererOut: ['host-cooks'], coversCaterer: true, catererOnly: true, milestoneId: 'book-vendors', phase: 'planning', label: 'If catering/food truck: book and pay deposit, confirm headcount window', when: 'T-40d' },
+    { id: 't-book-catering', target: 'vendors', facts: [], catererOut: ['host-cooks'], coversCaterer: true, catererOnly: true, milestoneId: 'book-vendors', phase: 'planning', label: 'If catering/food truck: book and pay deposit, confirm headcount window', when: 'T-40d' },
     { id: 't-book-rentals', target: 'space', facts: [], milestoneId: 'book-vendors', phase: 'planning', label: 'Reserve any tents, extra tables/chairs, or a bounce house', when: 'T-38d' },
     { id: 't-restroom-plan', target: 'place-notes', facts: [], milestoneId: 'book-vendors', phase: 'planning', label: 'Confirm restrooms — park facilities or order a portable unit for a remote site', when: 'T-36d' },
     { id: 't-chase-rsvps', target: 'chase', facts: ['replies-chased'], milestoneId: 'collect-rsvps', phase: 'planning', label: 'Chase non-responders by household; lock an adult/kid headcount', when: 'T-21d' },
@@ -410,7 +410,7 @@ const reunion = {
       // No group photo (owner, 11/21/2026): "Skip / candids only" retires the four group-photo steps.
       whenChoice: { id: 'group-photo', not: ['Skip / candids only'] } },
     { id: 't-runofshow', target: 'build-day', facts: [], milestoneId: 'finalize-runofshow', phase: 'planning', label: `Write ${THE_SCHEDULE}: arrival, photo, meal, games, cleanup — assign each to a volunteer`, when: 'T-13d' },
-    { id: 't-nametags', target: 'guests', facts: [], milestoneId: 'finalize-runofshow', phase: 'planning', label: 'Prep name tags, markers, and a sign-in / contact-update sheet for the registration table', when: 'T-12d' },
+    { id: 't-nametags', target: 'guest-list', facts: [], milestoneId: 'finalize-runofshow', phase: 'planning', label: 'Prep name tags, markers, and a sign-in / contact-update sheet for the registration table', when: 'T-12d' },
     { id: 't-weather-check', protects: 'weather', target: 'weather', facts: [], milestoneId: 'confirm-weather-plan', phase: 'planning', label: 'Check the 7-day forecast; confirm the rain backup (indoor space or tent on hold)', when: 'T-7d', whenChoice: { id: 'venue-setting', ask: 'Outside, inside, or outside with somewhere to move to?', in: ['Outdoor park pavilion', 'Backyard', 'Outdoor with indoor backup'] } },
     { id: 't-shop-dry', target: 'list', facts: [], shopClock: true, milestoneId: 'shop-nonperishables', phase: 'purchasing', label: 'Buy drinks, water, paper goods, trash bags, sunscreen, bug spray, games', when: 'T-3d' },
     { id: 't-shop-fresh', target: 'list', facts: ['then:food-bought'], shopClock: true, milestoneId: 'shop-perishables-ice', phase: 'purchasing', label: 'Buy protein, perishables, and ice (day before or morning of)', when: 'T-1d' },
@@ -445,8 +445,8 @@ const reunion = {
 
     // SHARED PAYMENTS (cost-share → 'Each family chips in a set amount')
     { id: 't-costshare-amount', target: 'list', facts: [], milestoneId: 'send-save-the-dates', phase: 'planning', label: 'Set the per-family amount and say plainly what it covers — the pavilion, the meat, shirts, paper goods — in the invitation itself', when: 'T-56d', whenChoice: { id: 'cost-share', in: ['Each family chips in a set amount'] } },
-    { id: 't-costshare-deadline', target: 'guests', facts: [], milestoneId: 'collect-rsvps', phase: 'planning', label: 'Give the chip-in a real deadline about three weeks out, and send one kind reminder to the households that miss it', when: 'T-21d', whenChoice: { id: 'cost-share', in: ['Each family chips in a set amount'] } },
-    { id: 't-costshare-ledger', target: 'guests', facts: [], milestoneId: 'finalize-runofshow', phase: 'planning', label: 'Keep the treasurer\'s ledger current — every household\'s payment in, every receipt out, visible to anyone who asks', when: 'T-14d', whenChoice: { id: 'cost-share', in: ['Each family chips in a set amount'] } },
+    { id: 't-costshare-deadline', target: 'cost-split', facts: [], milestoneId: 'collect-rsvps', phase: 'planning', label: 'Give the chip-in a real deadline about three weeks out, and send one kind reminder to the households that miss it', when: 'T-21d', whenChoice: { id: 'cost-share', in: ['Each family chips in a set amount'] } },
+    { id: 't-costshare-ledger', target: 'cost-split', facts: [], milestoneId: 'finalize-runofshow', phase: 'planning', label: 'Keep the treasurer\'s ledger current — every household\'s payment in, every receipt out, visible to anyone who asks', when: 'T-14d', whenChoice: { id: 'cost-share', in: ['Each family chips in a set amount'] } },
     { id: 't-costshare-settle', target: 'money', facts: [], milestoneId: 'setup-day', phase: 'cleanup', label: 'Settle up within the week — the treasurer reimburses everyone who fronted receipts, then shares the final tally with the family', when: 'T0+1d', whenChoice: { id: 'cost-share', in: ['Each family chips in a set amount'] } },
 
     // PHOTOGRAPHY (group-photo → 'Hire a photographer for 1 hour')
@@ -454,12 +454,12 @@ const reunion = {
     { id: 't-shot-list', target: 'vendors', facts: [], milestoneId: 'finalize-runofshow', phase: 'planning', label: 'Send the photographer the shot list — the whole group, each family branch, the elders, the four-generations frame', when: 'T-7d', whenChoice: { id: 'group-photo', in: ['Hire a photographer for 1 hour'] } },
 
     // SHIRTS (reunion-shirts → 'Yes — matching shirts')
-    { id: 't-shirt-sizes', target: 'guests', facts: [], milestoneId: 'send-save-the-dates', phase: 'planning', label: 'Collect shirt sizes by household as RSVPs come in — adult and kid counts per size', when: 'T-42d', whenChoice: { id: 'reunion-shirts', in: ['Yes — matching shirts'] } },
+    { id: 't-shirt-sizes', target: 'guest-list', facts: [], milestoneId: 'send-save-the-dates', phase: 'planning', label: 'Collect shirt sizes by household as RSVPs come in — adult and kid counts per size', when: 'T-42d', whenChoice: { id: 'reunion-shirts', in: ['Yes — matching shirts'] } },
     { id: 't-shirt-order', target: 'none', facts: [], milestoneId: 'book-vendors', phase: 'planning', label: 'Place the shirt order — bulk printers need two to three weeks, and a reorder never arrives in time', when: 'T-28d', whenChoice: { id: 'reunion-shirts', in: ['Yes — matching shirts'] } },
     { id: 't-shirt-handout', target: 'day', facts: [], milestoneId: 'setup-day', phase: 'setup', label: 'Hand out shirts at the registration table, checked off by household', when: 'T0', whenChoice: { id: 'reunion-shirts', in: ['Yes — matching shirts'] } },
 
     // ── AFTER THE DAY — negative-offset milestones, see the block above ──
-    { id: 't-photo-send', target: 'guests', facts: [], milestoneId: 'share-group-photo', phase: 'photo', label: 'Send the full-resolution group photo to one contact in every household — the file itself, not a link that expires, because half the family will want it printed', when: 'T0 +3d', whenChoice: { id: 'group-photo', not: ['Skip / candids only'] } },
+    { id: 't-photo-send', target: 'guest-list', facts: [], milestoneId: 'share-group-photo', phase: 'photo', label: 'Send the full-resolution group photo to one contact in every household — the file itself, not a link that expires, because half the family will want it printed', when: 'T0 +3d', whenChoice: { id: 'group-photo', not: ['Skip / candids only'] } },
     { id: 't-photo-album', target: 'guest-list', facts: [], milestoneId: 'share-group-photo', phase: 'photo', label: 'Open one shared album and ask everyone to drop their phone photos in this week, while the day is still on the camera roll', when: 'T0 +3d' },
     { id: 't-photo-mail', target: 'none', facts: [], milestoneId: 'share-group-photo', phase: 'photo', label: 'Print the group photo for the elders and anyone who does not use a phone for pictures, and mail it', when: 'T0 +3d', whenChoice: { id: 'group-photo', not: ['Skip / candids only'] } },
     { id: 't-return-rentals', target: 'vendors', facts: [], whenRented: true, milestoneId: 'return-borrowed', phase: 'cleanup', label: 'Return the tents, tables, chairs, and any bounce house by the time on the rental contract — late days bill as full days', when: 'T0 +2d' },
@@ -473,7 +473,7 @@ const reunion = {
     // from booking, and it is the one that catches a van that was never actually
     // reserved.
     { id: 't-reconfirm-vendors', target: 'vendors', facts: [], milestoneId: 'confirm-weather-plan', phase: 'vendor', label: 'Reconfirm every booked vendor and rental a week out: date, delivery window, headcount, and who they call on the day', when: 'T-7d' },
-    { id: 't-update-roster', target: 'guests', facts: [], milestoneId: 'carry-the-next-one', phase: 'guest', label: 'Type the sign-in sheet into the family contact list while the handwriting is fresh — new addresses, new phone numbers, new babies, and who moved', when: 'T0 +14d' },
+    { id: 't-update-roster', target: 'guest-list', facts: [], milestoneId: 'carry-the-next-one', phase: 'guest', label: 'Type the sign-in sheet into the family contact list while the handwriting is fresh — new addresses, new phone numbers, new babies, and who moved', when: 'T0 +14d' },
     { id: 't-next-date', target: 'none', facts: [], milestoneId: 'carry-the-next-one', phase: 'planning', label: 'Ask the family for the next reunion year and month now, while everyone is still saying "we should do this more often"', when: 'T0 +14d' },
     { id: 't-next-committee', target: 'none', facts: [], milestoneId: 'carry-the-next-one', phase: 'planning', label: 'Name who is carrying the next one — a host or a committee, out loud and in writing — so it is not one person\'s job by default again', when: 'T0 +14d' },
     putAwayStep('T0 +3:15', { milestoneId: 'setup-day' }),

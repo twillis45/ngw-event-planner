@@ -2089,7 +2089,7 @@ export const DESTINATION_TASKS = [
   // ANSWERED yes (whenChoice; the 'Not sure' default keeps it hidden, so an
   // unanswered question never claims a health need). No medical advice beyond
   // "worth a call to their doctor."
-  { id: 'dest_t_health', forGroup: true, target: 'guests', facts: [], label: 'Pace the schedule for the guests who need it — build in real rest, and if the destination is high-altitude or strenuous, a quick call to their doctor is worth it', when: 'T-60d', whenChoice: { id: 'dest_health', in: ['Yes'] } },
+  { id: 'dest_t_health', forGroup: true, target: 'your-days', facts: [], label: 'Pace the schedule for the guests who need it — build in real rest, and if the destination is high-altitude or strenuous, a quick call to their doctor is worth it', when: 'T-60d', whenChoice: { id: 'dest_health', in: ['Yes'] } },
   // whenMode as well as whenChoice: the dest_transport DECISION is dropped for a
   // driving trip, and choiceShown treats an absent pick as "unanswered -> show".
   // Without this gate the board correctly hid the question while the checklist
@@ -2109,7 +2109,7 @@ export const DESTINATION_TASKS = [
   // documents (consulmex.sre.gob.mx). Not here, for lack of a source: visa fees, per-country passport months, a currency
   // rate, a tipping norm, a time-zone claim. The budget line asks the host for numbers; it states none.
   { id: 'intl_t_entry', whenIntl: true, target: 'travel', facts: [], label: 'Look up the country’s entry rules on travel.state.gov (search the destination) — passport validity, whether you need a visa or an entry form, and local laws worth knowing', when: 'T-120d' },
-  { id: 'intl_t_passport', whenIntl: true, target: 'guests', facts: [], label: 'Check every traveler’s passport — the expiry date against the country’s rule, and that the name matches the ticket. A renewal takes time, so do it first', when: 'T-120d' },
+  { id: 'intl_t_passport', whenIntl: true, target: 'none', facts: [], label: 'Check every traveler’s passport — the expiry date against the country’s rule, and that the name matches the ticket. A renewal takes time, so do it first', when: 'T-120d' },
   { id: 'intl_t_budget', whenIntl: true, target: 'money', facts: [], label: 'Add the trip’s big lines to Your money — flights, the stay, airport rides, insurance, food, activities, and a cushion for what you did not see coming. You enter the numbers', when: 'T-120d' },
   { id: 'intl_t_insurance', whenIntl: true, target: 'money', facts: [], label: 'Ask your health insurer whether it covers care abroad; if not, price travel insurance (cancellation, medical, and getting you home) before you pay non-refundable deposits', when: 'T-90d' },
   { id: 'intl_t_health', whenIntl: true, target: 'none', facts: [], label: 'Book a travel-health visit 4–6 weeks before you leave: routine vaccines, anything the destination calls for, and refills of any prescriptions', when: 'T-60d' },
