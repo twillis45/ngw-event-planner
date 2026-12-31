@@ -25559,7 +25559,7 @@ export default function HostShellV2() {
                   const offered = v ? momentsFor(event, v, profile) : [];
                   return offered.length > 1 ? (
                     <label className="vd-field"><span className="of vd-label">What this is about</span>
-                      <select className="field vd-input" data-vendor-moment value={sheet.moment} onChange={(e) => writeToVendor(v, e.target.value)}>
+                      <select className="field vd-input" data-vendor-moment aria-label="What this is about" value={sheet.moment} onChange={(e) => writeToVendor(v, e.target.value)}>
                         {offered.map((m) => <option key={m} value={m}>{MOMENT_WORDS[m]}</option>)}
                       </select></label>
                   ) : null;

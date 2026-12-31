@@ -30,6 +30,7 @@ import { invitePalette } from '@app/lib/inviteTone';
 import { fetchPublicVendorBrief, isVendorBriefApiConfigured, looksLikeBriefCode, submitVendorBriefConfirmation, vendorBriefIdempotencyKey } from '@app/lib/api/vendorBrief';
 import { buildConfirmationPayload, encodeReply } from '@app/lib/vendorBriefConfirm';
 import { vendorKind } from '@app/lib/vendorKinds';
+import { clock24 } from '@app/lib/clock';
 import { snapshotStillLive } from '@app/lib/vendorBriefSunset';
 import { briefShowsHeadcount, briefFeedsGuests, briefDietLine } from '@app/lib/vendorBrief';
 import { formatPhoneUS } from '@app/lib/contactFormat';
@@ -333,7 +334,7 @@ function ConfirmBlock({ briefCode, contactName, priorState, sender, timeAsk, cha
       <div className="inv2-label">{confirming ? 'Confirm your details' : state === 'question' ? `Ask ${to} a question` : state === 'cant' ? `Tell ${to} you can’t make it` : `Tell ${to} what’s off`}</div>
       {confirming && timeAsk && (<>
         <p className="inv2-fine">{timeAsk}</p>
-        <input className="field" type="time" aria-label="Your time" value={arrival} onChange={(e) => setArrival(e.target.value)} />
+        <input className="field" type="time" aria-label="Your time" value={clock24(arrival)} onChange={(e) => setArrival(e.target.value)} />
       </>)}
       <input className="field" placeholder="On-site contact name" aria-label="On-site contact name" value={name} onChange={(e) => setName(e.target.value)} />
       <ContactInput kind="phone" label="On-site phone" className="field" placeholder="On-site phone" value={phone} onWrite={setPhone} problemClassName="inv2-fine contact-problem-guest" />
