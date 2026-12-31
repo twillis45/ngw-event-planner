@@ -22,6 +22,7 @@ import DoneCard, { neuIsOn } from './DoneCard.jsx';
 import { spaceDoneCopy } from './partDone.js';
 import { useState } from 'react';
 import { BringDoor, BringList, BringItem, useBringBack } from './NeuSpaceBring.jsx';
+import { SupplySwipe } from './SupplyRow.jsx';
 import { NeuBxSpace, useBxWide } from './NeuBxB.jsx';
 
 export const SPACE_TITLE = 'Space, seats & helpers';
@@ -40,16 +41,21 @@ export default function SpacePartPage({ event, capacity, engine, a, common, onBa
   // brings it, our price range (labelled an estimate), or how many are left.
   const bringVal = (r) => (r.remaining === 0 ? (r.helper ? r.helper + ' brings ' + r.need : 'Covered')
     : (r.costLow || r.costHigh) ? moneyRange(r.costLow, r.costHigh, usd) + ' est.' : 'Still need ' + r.remaining);
+  const hasBring = s.bring.total > 0 || s.bring.skipped.length > 0;
   const priced = s.bring.rows.some((r) => r.remaining > 0 && (r.costLow || r.costHigh));
   const helperWords = helperRowWords(s.helpers.people);
   const after = (<>
     <EngineBlock engine={engine} path={path} />
-    {s.bring.total > 0 && neuBring && <BringDoor left={s.bring.left} onOpen={() => setBringView({ list: true })} />}
-    {s.bring.total > 0 && !neuBring && <><h2 className="psh">What to bring</h2>
+    {hasBring && neuBring && <BringDoor left={s.bring.left} allSkipped={!s.bring.total} onOpen={() => setBringView({ list: true })} />}
+    {hasBring && !neuBring && <><h2 className="psh">What to bring</h2>
       <PartRows data="bring" rows={s.bring.rows.map((r) => ({
         key: 'bring-' + r.key, label: (r.verb ? r.verb + ' ' : '') + r.label, sub: 'Need ' + r.need + (r.have ? ' · you have ' + r.have : ''),
         val: bringVal(r), warn: r.remaining > 0 && !(r.costLow || r.costHigh), go: bringOpen(r.key),
-      }))} />
+        wrap: (row) => <SupplySwipe added={r.added} onSkip={() => a.supplySkips.skip(r.key, r.label)} onRemove={() => a.supplySkips.remove(r.key, r.label)}>{row}</SupplySwipe>,
+      })).concat(s.bring.skipped.map((r) => ({
+        key: 'bring-' + r.key, cls: 'supply-skipped', label: <><s>{r.label}</s> <span className="tag plan">skipped — tap to restore</span></>,
+        go: () => a.supplySkips.restore(r.key, r.label),
+      })))} />
       <p className="fine" data-bring-source>Sized for {a.guestCount ? a.guestCount + ' guests' : 'your guest count'}{priced ? '; prices are our estimate' : ''}. <button className="link" data-how onClick={a.space}>How we got this</button></p>
     </>}
     {s.borrowed.total > 0 && <PartRows data="borrowed" rows={[{ key: 'borrowed', label: 'Borrowed', sub: s.borrowed.stillToGo ? 'Still to go back: ' + s.borrowed.stillToGo : 'Everything borrowed is back', val: s.borrowed.back + ' of ' + s.borrowed.total + ' back', go: a.borrowed }]} />}
@@ -82,12 +88,13 @@ export default function SpacePartPage({ event, capacity, engine, a, common, onBa
   const viewBody = !neuBring || !bringView ? null : item ? (
     <BringItem r={item}
       onHave={() => { const h = item.need; save && save({ patch: { capacityHave: { ...(event.capacityHave || {}), [item.key]: h }, capacityQty: { ...(event.capacityQty || {}), [item.key]: 0 }, capacityOwned: { ...(event.capacityOwned || {}), [item.key]: true } }, msg: item.label + ' fully covered — the plan stops pricing it.' }); setBringView({ list: true }); }}
-      onHelper={a.helpersSheet} onRentals={() => a.openBring(item.key)} onList={a.decor || null} />
-  ) : <BringList rows={s.bring.rows} guests={a.guestCount} type={event.type} onItem={(key) => setBringView({ item: key })} />;
+      onHelper={a.helpersSheet} onRentals={() => a.openBring(item.key)} onList={a.decor || null}
+      onSkip={() => { a.supplySkips.skip(item.key, item.label); setBringView({ list: true }); }} onRemove={() => { a.supplySkips.remove(item.key, item.label); setBringView({ list: true }); }} />
+  ) : <BringList rows={s.bring.rows} skipped={s.bring.skipped} skips={a.supplySkips} guests={a.guestCount} type={event.type} onItem={(key) => setBringView({ item: key })} />;
   if (viewBody) {
     return (
       <PartPage {...common} part="space" sub={null} question={null} status={common && common.status}
-        hero={item ? { label: 'What to bring · ' + item.label, figure: item.remaining ? 'Still need ' + item.remaining : 'Covered' } : { label: 'What to bring', figure: s.bring.left ? s.bring.left + ' still needed' : 'All covered' }}
+        hero={item ? { label: 'What to bring · ' + item.label, figure: item.remaining ? 'Still need ' + item.remaining : 'Covered' } : { label: 'What to bring', figure: s.bring.left ? s.bring.left + ' still needed' : s.bring.total ? 'All covered' : 'all skipped' }}
         guide={null} hideEmptyPath actionOff heading="Your space, start to finish" path={{ steps: [], current: null, action: null }}
         after={viewBody} moreTitle={spaceTitle} more={[]} />
     );

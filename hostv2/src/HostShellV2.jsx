@@ -393,6 +393,7 @@ import { MealTypeCounts, AllergyLines, DietLines, AllergyCheckLine, splitDietary
 import { shoppingLight } from './shoppingLight';
 import { trimGap, trimOrder, trimSkipNote } from '@app/lib/shoppingTrim';
 import { swipeIntent, swipeOutcome, swipeLabel, swipeHint } from './rowSwipe';
+import { SupplySwipe, SupplySkipKey, SkippedSupply } from './SupplyRow.jsx';
 import './shoppingList.css';
 import './neu-pop.css';
 import './neu-wc.css';
@@ -10046,6 +10047,13 @@ export default function HostShellV2() {
     const m = { ...(event.foodSkip || {}) }; delete m[it.id];
     patchEvent({ foodSkip: m }, (it.short || it.item) + ' is back in the total.');
   };
+  // SUPPLIES AND RENTALS, the same way (owner approved 12/31/2026): one writer each for the row, the swipe, the part page and
+  // the item view. patchEvent offers Undo. The name is the engine row's.
+  const supplySkips = {
+    skip: (key, name) => patchEvent({ capacitySkip: { ...(event.capacitySkip || {}), [key]: true } }, name + ' skipped and out of the total.'),
+    restore: (key, name) => { const m = { ...(event.capacitySkip || {}) }; delete m[key]; patchEvent({ capacitySkip: m }, name + ' is back in the total.'); },
+    remove: (key, name) => patchEvent({ capacityAdd: (event.capacityAdd || []).filter((a) => a.id !== key) }, name + ' removed.'),
+  };
   // ── MONEY'S WAYS BACK UNDER (owner 12/29 "skip it with undo") ──
   // A way that is a list line (skipId) skips or restores that line; any other opens its own place.
   const myWayPicks = wayPicks.eventId === event.id ? wayPicks.list : [];
@@ -18944,6 +18952,7 @@ export default function HostShellV2() {
               guestCount: (() => { try { return guestCountFor(event).count; } catch { return null; } })(),
               serviceStyle: (() => { try { return serviceStyle(event); } catch { return null; } })(),
               occasion: aOccasion(event.type || 'event'),
+              supplySkips,
               openBring: (key) => { if (key != null) setSettledOpen(m => ({ ...m, ['cap_' + key]: true })); legacy('space')(); },
               borrowed: legacy('space', { focus: 'borrowed' }),
               helpersSheet: legacy('space'),
@@ -19863,7 +19872,7 @@ export default function HostShellV2() {
                   onPlus: () => stepTableCount(+1),
                 };
               })();
-                const bringNode = capacity && (capacity.items || []).filter(it => it && !it.skipped).length > 0 && (
+                const bringNode = capacity && (capacity.items || []).filter(Boolean).length > 0 && (
                   <div aria-label="What to bring" data-space-bring>
                     <div className="fstat-list">
                 {(capacity.items || []).filter(it => it && !it.skipped).map((it, i) => {
@@ -19886,8 +19895,10 @@ export default function HostShellV2() {
                       capacityOwned: { ...(event.capacityOwned || {}), [it.key]: h >= baseNeed },
                     }, h >= baseNeed ? ((it.short || it.item) + ' fully covered — the plan stops pricing it.') : h > 0 ? ('Counting your ' + h + ' — the plan now prices the remaining ' + (baseNeed - h) + '.') : 'Back to the full count.');
                   };
+                  const name = it.short || it.item;
                   return (
                     <div key={it.key || i}>
+                      <SupplySwipe added={it.added} onSkip={() => supplySkips.skip(it.key, name)} onRemove={() => supplySkips.remove(it.key, name)}>
                       <button className="fstat" onClick={() => setSettledOpen(m => ({ ...m, [capKey]: !open }))} aria-expanded={open}
                         aria-label={(it.short || it.item) + ' — ' + (remaining === 0 ? 'covered' : 'still need ' + remaining) + '. Tap to set what you have.'}>
                         <span className="fstat-l">{it.verb ? it.verb + ' ' : ''}{it.short || it.item} <span className="of">need {baseNeed}</span></span>
@@ -19896,6 +19907,7 @@ export default function HostShellV2() {
                           {remaining === 0 ? (helperName ? helperName + ' brings ' + baseNeed : 'covered') : (it.costLow || it.costHigh) ? fmt(it.costLow) + '–' + fmt(it.costHigh) + ' est.' : 'still need ' + remaining}
                         </RowValue>
                       </button>
+                      </SupplySwipe>
                       {open && (
                         <div style={{ padding: '2px 2px 12px' }}>
                           <div className="actions-row" style={{ marginTop: 'var(--sp-1)', alignItems: 'center' }}>
@@ -19959,11 +19971,15 @@ export default function HostShellV2() {
                               ))}
                             </div>
                           )}
+                          <SupplySkipKey name={name} added={it.added} onSkip={() => supplySkips.skip(it.key, name)} onRemove={() => supplySkips.remove(it.key, name)} />
                         </div>
                       )}
                     </div>
                   );
                 })}
+                {(capacity.items || []).filter(it => it && it.skipped).map((it) => (
+                  <SkippedSupply key={it.key} name={it.short || it.item} onRestore={() => supplySkips.restore(it.key, it.short || it.item)} />
+                ))}
                     </div>
                   </div>
                 );

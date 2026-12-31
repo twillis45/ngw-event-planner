@@ -165,7 +165,9 @@ export function spacePathState(ev, { capacity = null, helpers = [], seating = nu
       host: basis === 'host',
       value: tablesWord(n) + (basis === 'host' ? ' · your number' : ' · our estimate'),
     } : null,
-    bring: { rows, total: rows.length, left: rows.filter((r) => r.remaining > 0).length },
+    // Skipped lines are in no count; they are listed apart so each can be brought back.
+    bring: { rows, total: rows.length, left: rows.filter((r) => r.remaining > 0).length,
+      skipped: ((capacity && capacity.items) || []).filter((it) => it && it.skipped).map((it) => ({ key: it.key, label: String(it.short || it.item || ''), added: !!it.added })) },
     borrowed: b,
     helpers: { total: jobs.length, confirmed: jobs.filter(isConfirmed).length, open: jobs.filter((h) => !isConfirmed(h)), people: helperPeople(jobs) },
   };

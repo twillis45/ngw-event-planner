@@ -8,7 +8,7 @@
 // The lit step and the button come from one source (the path's `action`).
 // What the page shows around the path (a line above it, rows below it, the ⋯
 // sheet's rows) is the part's own and is passed in; the page owns the layout.
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import Sheet from './Sheet.jsx';
 import { haptic } from '../lib/feedback';
 
@@ -29,9 +29,12 @@ export function PartRows({ rows, data }) {
           {r.val && <span className={'val' + (r.warn ? ' warn' : r.tone ? ' ' + r.tone : '')}>{r.val}</span>}
           {(r.go || r.href) && chev}
         </>);
+        // `wrap` puts a gesture around one row (What to bring's swipe to Skip); `cls` marks its state.
+        const cls = r.cls ? ' ' + r.cls : '';
+        if (r.wrap) return <Fragment key={r.key}>{r.wrap(r.go ? <button className={'row gk-go' + cls} data-row={r.key} onClick={r.go}>{inner}</button> : <div className={'row' + cls} data-row={r.key}>{inner}</div>)}</Fragment>;
         if (r.href) return <a key={r.key} className="row gk-go" data-row={r.key} href={r.href} target="_blank" rel="noopener noreferrer">{inner}</a>;
         return r.go
-          ? <button key={r.key} className="row gk-go" data-row={r.key} onClick={r.go}>{inner}</button>
+          ? <button key={r.key} className={'row gk-go' + cls} data-row={r.key} onClick={r.go}>{inner}</button>
           : <div key={r.key} className="row" data-row={r.key}>{inner}</div>;
       })}
     </div>

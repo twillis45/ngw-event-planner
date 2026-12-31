@@ -269,7 +269,7 @@ export function NeuBxSpace({ event, s, a, hero, buffetFor, save, spDone }) {
       <BxPane id="space" label={spaceName.replace(/&/g, 'and')}>
         <BxHead kick={spaceName} figure={buffetFor ? buffetFor + ' ' + plural(buffetFor, 'seat', 'seats') : hero ? hero.figure : 'Space'} />
         {buffetFor ? <p className="neu-af-fine" data-seat-check>A buffet needs a seat for each guest, not a place at a table.</p> : null}
-        {s.bring.total > 0 ? <BxRow light={s.bring.left ? 'needs' : 'done'} title="What to bring" val={s.bring.left ? s.bring.left + ' still needed' : 'All covered'} onClick={a.space} data={{ 'data-bx-bring': '' }} /> : null}
+        {s.bring.total > 0 || s.bring.skipped.length > 0 ? <BxRow light={s.bring.left ? 'needs' : 'done'} title="What to bring" val={s.bring.left ? s.bring.left + ' still needed' : s.bring.total ? 'All covered' : 'all skipped'} onClick={a.space} data={{ 'data-bx-bring': '' }} /> : null}
         <p className="neu-af-label">Who’s helping{people.length ? ' · ' + helperCountWords(people) : ''}</p>
         <div className="neu-bx-faces" data-bx-faces>
           {people.map((p) => (
