@@ -16,7 +16,7 @@ const PROTECTS = {
   Birthday: { t_water_watcher: 'water', t_choking: 'child', t_first_food: 'child', t_kid_allergy: 'child', t_kid_allergy_food: 'child', t_kid_adults: 'child',
     t_kid_clear: 'child', t_teen_rules: 'child', t_teen_adults: 'child', t_teen_supplies: 'child', t_host_rules: 'ride', t_older_food: 'food' },
   'Client Dinner': { t_dietary: 'food', t_confirm: 'food' },
-  'Crab Feast': { t_reserve: 'food', t_pickup: 'food' },
+  'Crab Feast': { t_reserve: 'food', t_pickup: 'food', t_rentpot: 'fire' },
   'Crawfish Boil': { t_rig: 'fire', t_pickup: 'food' },
   'Day Party': { t_rsvp: 'ride' },
   Elopement: { t_confirm: 'food' },
@@ -30,6 +30,7 @@ const PROTECTS = {
   'PTA / Booster Fundraiser': { t_allergy: 'food', t_roles: 'child', t_pickup_plan: 'child' },
   'Sunday Dinner': { 't-headcount': 'food', 't-shop': 'food' },
   'Sweet 16': { t_chaperones: 'child', t_menu_order: 'food' },
+  'Watch Party': { t_prep: 'food' },
   'Thanksgiving Hosting': { t_dietary: 'food', t_thaw: 'food', t_fryer_safety: 'fire', t_serveware: 'food' },
 };
 

@@ -450,7 +450,7 @@ const watchParty = {
     // chili came off. Gating a clause on whether a PURCHASE is still present
     // would need new engine surface (whenChoice keys off decisions, not
     // purchases) — worth doing deliberately, not inside a copy fix.
-    { id: 't_prep', target: 'none', facts: [], milestoneId: 'wp_setup', phase: 'food', label: 'Prep what can be made ahead; thaw anything frozen; clear the fridge for drinks', when: 'T-1d evening' },
+    { id: 't_prep', protects: 'food', target: 'none', facts: [], milestoneId: 'wp_setup', phase: 'food', label: 'Prep what can be made ahead; thaw anything frozen; clear the fridge for drinks', when: 'T-1d evening' },
     // t_cook now speaks the chosen method. The BACK-TIMING is the point: every
     // branch still lands food out ~30 min before kickoff, but the start time and
     // the equipment differ, and the old single label implied an oven for all five.
