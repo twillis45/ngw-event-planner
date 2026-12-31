@@ -19,6 +19,7 @@
 import fs from 'node:fs';
 import { test, expect, settled, openSectionByName } from './fixtures.mjs';
 import { AHEAD } from './phoneSweepKit.mjs';
+import { corners } from './roundCornerKit.mjs';
 
 const OUT = new URL('../review-artifacts/one-selected/', import.meta.url).pathname;
 fs.mkdirSync(OUT, { recursive: true });
@@ -26,7 +27,8 @@ const EXC = JSON.parse(fs.readFileSync(new URL('../test/selectedExceptions.json'
 const REPORT = !!process.env.OS_REPORT;
 const PHASE = process.env.OS_PHASE || 'after';
 const PARTS = ['venue', 'guests', 'food', 'budget', 'vendors', 'space', 'seating', 'decisions', 'tasks', 'calendar', 'risks', 'messages', 'split', 'meaning', 'family', 'cohosts', 'ask', 'help', 'settings', 'pass'];
-const VPS = [{ w: 1440, h: 900 }, { w: 390, h: 844 }];
+const VPS = [{ w: 1440, h: 900 }, { w: 1194, h: 834 }, { w: 390, h: 844 }];
+const RADII = Object.keys(JSON.parse(fs.readFileSync(new URL('../src/neuTokens.json', import.meta.url), 'utf8')).radius).filter((k) => !k.startsWith('$'));
 
 // ONE SOURCE: the BIG list is read from the rule in src/neu-selected.css that gives a control --neu-sel-big (a second copy here would drift).
 const BIG = fs.readFileSync(new URL('../src/neu-selected.css', import.meta.url), 'utf8').match(/\[data-neu\] :is\((.*?)\)\{ --neu-sel: var\(--neu-sel-big\); \}/)[1];
@@ -104,11 +106,13 @@ for (const vp of VPS) for (const theme of ['dark', 'light']) {
     // RED-PROOF of the glow (OS_REDPROOF_GLOW=1): strip the ::before glow from the rail and Your plan; the spec must fail naming the rail rows and plan rows.
     if (process.env.OS_REDPROOF_GLOW) await page.evaluate(() => { const sh = new CSSStyleSheet(); sh.replaceSync('[data-neu] .srail-place::before, [data-neu] .srail-row::before, [data-neu] .yp-row::before{ box-shadow:none !important; }'); document.adoptedStyleSheets = [...document.adoptedStyleSheets, sh]; });
     const all = []; let floor = null; let red = !!process.env.OS_REDPROOF;
+    const square = new Map();
     const here = async (id) => {
       await page.waitForTimeout(600);
       const r = await page.evaluate(collect, { exc: EXC, redproof: red, big: BIG, track: TRACK });
       floor = r.floor; if (red && r.out.length) red = false;
       for (const o of r.out) all.push({ screen: id, ...o });
+      for (const c of await page.evaluate(corners, RADII)) if (!square.has(c.sig + c.state)) square.set(c.sig + c.state, `${id}: ${c.state} ${c.sig} radius ${c.r} "${c.t}"`);
     };
     const go = async (name) => { const t = page.locator('[data-shell-tab="' + name + '"], [data-shell-place="' + name + '"]').first(); if (await t.count()) { await t.click({ timeout: 4000 }).catch(() => {}); await page.waitForTimeout(700); } };
     if (await page.locator('[data-neu-calm-go]').count()) { await here('calm-entry'); await page.locator('[data-neu-calm-go]').click(); await page.waitForTimeout(700); }
@@ -146,6 +150,8 @@ for (const vp of VPS) for (const theme of ['dark', 'light']) {
     const tag = vp.w + '-' + theme;
     fs.writeFileSync(OUT + 'measure-' + PHASE + '-' + tag + '.json', JSON.stringify({ floor, count: all.length, recipe: by('recipe').length, dead: by('dead').length, differs: by('differs').length, lone: by('lone').length, excepted: by('excepted').length, all }, null, 1));
     console.log('SELECTED ' + tag + ' ' + JSON.stringify({ n: all.length, recipe: by('recipe').length, dead: by('dead').length, differs: by('differs').length, lone: by('lone').length, excepted: by('excepted').length }));
+    console.log('SQUARE ' + tag + ' ' + square.size + '\n  ' + [...square.values()].join('\n  '));
+    expect([...square.values()], 'every highlight wears a corner from the shared radius tokens').toEqual([]);
     expect(all.filter((r) => r.big && r.verdict === 'recipe').length, 'the crawl finds big controls wearing the glow').toBeGreaterThan(0);
     expect(all.filter((r) => !r.big && r.verdict === 'recipe').length, 'the crawl finds small controls wearing the ring').toBeGreaterThan(0);
     expect(all.length, 'the crawl found selected controls (a crawl that finds none proves nothing)').toBeGreaterThan(15);
