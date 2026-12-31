@@ -8,6 +8,13 @@
 // taught response is lid + burner off, never water.
 
 export const FIRE_SAFETY_SOURCES = {
+  'nfpa-thanksgiving': {
+    org: 'NFPA — Thanksgiving Safety',
+    url: 'https://www.nfpa.org/education-and-research/home-fire-safety/thanksgiving',
+    fetched: '2026-12-31',
+    sourceClass: 'independent',
+    claim: 'Oil turkey fryers are not safe; NFPA strongly discourages their use.',
+  },
   'nfpa-grilling-tips': {
     org: 'NFPA — Grilling Safety Tips (agency PDF)',
     url: 'https://content.nfpa.org/-/media/project/storefront/catalog/files/safety-tip-sheets/grillingsafetytips.pdf',

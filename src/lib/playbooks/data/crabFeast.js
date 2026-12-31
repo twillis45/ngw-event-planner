@@ -17,6 +17,7 @@
 // foreground verification pass attaches citations. ESM default export.
 
 import { CRAB_SERVING_GUIDE } from '../../crabServing.js';
+import { PUT_AWAY_BY, TOSS_LATE, ROOF_LIST } from '../sharedSafety';
 
 const crabFeast = {
   type: 'Crab Feast',
@@ -154,8 +155,8 @@ const crabFeast = {
     { id: 't_steam', target: 'day', facts: [], milestoneId: 'cf_pickup_steam', phase: 'food', label: 'Pick up the hot steamed crabs at your locked slot and get them to the table fast', when: 'T0', whenChoice: { id: 'steam_vs_order', in: ['Order steamed for pickup'] } },
     { id: 't_steam_self', target: 'day', facts: [], milestoneId: 'cf_pickup_steam', phase: 'food', label: 'Steam your own: water + apple-cider vinegar + beer below the rack, layer crabs, heavy Old Bay per layer, ~20–30 min until bright red', when: 'T0', whenChoice: { id: 'steam_vs_order', in: ['Steam them myself', 'Buy live, steam in batches'] } },
     { id: 't_setup', target: 'day', facts: [], milestoneId: 'cf_setup', phase: 'setup', label: 'Cover the tables in newspaper/brown paper, set tools and butter/vinegar, ice the drinks, stage a trash/recycle station and a shell bucket', when: 'T0 -0:30' },
-    { id: 't_dump', target: 'day', facts: [], milestoneId: 'event', phase: 'food', label: 'Dump the hot crabs down the middle of the table, dust with extra Old Bay, and let everyone dig in; refill sides, drinks, and paper towels', when: 'T0' },
-    { id: 't_clean', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Roll the shell and paper straight off the table into trash bags; bag/double-bag the shell, wash mallets & dishes, store leftovers (pick extra crab meat)', when: 'T0 +4:00' },
+    { id: 't_dump', target: 'day', facts: [], milestoneId: 'event', phase: 'food', label: 'Dump the hot crabs down the middle of the table, dust with extra Old Bay, and let everyone dig in; refill sides, drinks, and paper towels. ' + PUT_AWAY_BY, when: 'T0' },
+    { id: 't_clean', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Roll the shell and paper straight off the table into trash bags; bag/double-bag the shell, wash mallets & dishes, ' + TOSS_LATE, when: 'T0 +4:00' },
   ],
 
   purchases: [
@@ -276,7 +277,7 @@ const crabFeast = {
     { id: 'r_boil', target: 'crab', trigger: 'Crabs come out boiled/waterlogged instead of steamed', severity: 'med', mitigation: 'Keep the liquid (water + vinegar + beer) below the rack so the crabs steam in vapor, not submerged. Season heavy per layer and steam ~20–30 min until bright red; don\'t crowd the pot — work in batches.' },
     { id: 'r_cold', target: 'crab', trigger: 'Steamed crabs go cold before the table is ready', severity: 'low', mitigation: 'Time pickup/steam to the start of the feast; transport hot in a cooler or insulated box; have the table covered and tools laid out before the crabs land.' },
     { id: 'r_shell', topic: 'cleanup', target: 'vendors-tab', trigger: 'Shell trash overwhelms the cleanup / starts to smell', severity: 'med', mitigation: 'Keep a shell bucket on the table during; roll the paper-and-shell straight into heavy contractor bags; double-bag and get it out of the house/heat quickly (it sours fast in summer).' },
-    { id: 'r_seafood', hazard: 'allergy', target: 'diet', trigger: 'A guest has a shellfish allergy', severity: 'critical', mitigation: 'Ask ahead. Have a clearly separate non-shellfish plate (corn, slaw, potato salad, a grilled item) and keep it away from the crab/shrimp steam and tools.' },
+    { id: 'r_seafood', hazard: 'allergy', target: 'diet', trigger: 'A guest has a shellfish allergy', severity: 'critical', mitigation: 'Ask ahead and keep a separate no-shellfish plate (corn, slaw, potato salad, a grilled item) away from the crab/shrimp steam and tools.' },
   ],
 
   contingencies: [
@@ -284,7 +285,7 @@ const crabFeast = {
     { id: 'c_count', when: 'r_count', plan: 'Stretch with more shrimp, corn, and sides if crabs run low; if you over-bought, pick the extra meat for crab cakes/dip and send guests home with crabs.' },
     { id: 'c_boil', when: 'r_boil', plan: 'Lower the liquid below the rack and re-steam a fresh batch hotter and shorter; if crabs are waterlogged, pat dry and re-dust heavy with Old Bay.' },
     { id: 'c_shell', when: 'r_shell', plan: 'Stage a second shell bucket and extra bags; do an interim roll-and-bag mid-feast so the table resets clean, and move bagged shell straight outside/to the bin.' },
-    { id: 'c_weather', when: 'r_weather', plan: 'Move under the canopy, deck cover, or garage; push the steam pot to a sheltered spot; keep the feast going — a little rain never stopped a crab feast.' },
+    { id: 'c_weather', when: 'r_weather', plan: 'Turn off the burner and the gas. The steam pot never goes under ' + ROOF_LIST + '. Move the table under cover and steam again after the rain; a little rain never stopped a crab feast.' },
   ],
 
   // THE DAY'S CUES FOLLOW THE STEAM-OR-ORDER CALL (batch 11, #233 Left). The
@@ -305,15 +306,15 @@ const crabFeast = {
     ],
     program: [
       { when: 'T0', what: 'Doors: paper down, mallets out, drinks on ice' },
-      { when: 'T0 +30m', what: 'The crabs hit the table hot from the pickup — Old Bay, vinegar, shell bucket', copyByAnswer: { steam_vs_order: { 'Steam them myself': 'First steam hits the table — Old Bay, vinegar, shell bucket', 'Buy live, steam in batches': 'First steam hits the table — Old Bay, vinegar, shell bucket' } } },
+      { when: 'T0 +30m', what: 'The crabs hit the table hot from the pickup — Old Bay, vinegar, shell bucket. ' + PUT_AWAY_BY, copyByAnswer: { steam_vs_order: { 'Steam them myself': 'First steam hits the table — Old Bay, vinegar, shell bucket. ' + PUT_AWAY_BY, 'Buy live, steam in batches': 'First steam hits the table — Old Bay, vinegar, shell bucket. ' + PUT_AWAY_BY } } },
       { when: 'T0 +1:15', what: 'Sides out; the rest of the crabs stay hot in the cooler', copyByAnswer: { steam_vs_order: { 'Steam them myself': 'Sides out and the second steam goes on', 'Buy live, steam in batches': 'Sides out and the second steam goes on' } } },
       { when: 'T0 +2h', what: 'Second round to the table; refill the seasoning and the paper towels' },
       { when: 'T0 +3h', what: 'Dessert and the last of the picking' },
-      { when: 'T0 +4:05', what: 'Wind down: shells bagged, table stripped, to-go containers out' },
+      { when: 'T0 +4:05', what: 'Wind down: shells bagged, table stripped' },
     ],
     cleanup: [
       { when: 'during', what: 'Keep a shell bucket on the table; refill Old Bay, paper towels, drinks, and ice; do an interim roll-and-bag if the shell piles up' },
-      { when: 'T0 +4:00', what: 'Roll the paper-and-shell straight off the table into heavy bags, double-bag and move it outside (it sours fast in heat); wash mallets/knives/dishes; pick and store any leftover crab meat; break down tables and coolers' },
+      { when: 'T0 +4:00', what: 'Roll the paper-and-shell straight off the table into heavy bags, double-bag and move it outside (it sours fast in heat); wash mallets/knives/dishes; ' + TOSS_LATE + '; break down tables and coolers' },
     ],
   },
 

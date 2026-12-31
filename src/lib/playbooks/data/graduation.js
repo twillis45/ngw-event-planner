@@ -7,6 +7,8 @@
 // US open-house rules of thumb (see `knowledge`), authored honestly and labeled
 // `synthesized` until verified. ESM default export.
 
+import { PUT_AWAY_BY, TOSS_LATE_FIRST } from '../sharedSafety';
+
 const graduation = {
   type: 'Graduation',
   // The meatless main when any guest is vegan, declared free of every animal product.
@@ -75,7 +77,7 @@ const graduation = {
     // one, and the day-before is when it gets made.
     { id: 't_prep_ahead', target: 'none', facts: [], milestoneId: 'gr_shop_fresh', phase: 'food', label: 'Prep the cold sides and anything that keeps overnight', when: 'T-1d' },
     { id: 't_setup', target: 'day', facts: [], milestoneId: 'gr_setup', phase: 'setup', label: 'Set buffet flow, drinks station, photo display, seating + shade', when: 'T0 -3h' },
-    { id: 't_reset', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Pack leftovers, collect cards/gifts, bag trash + recycling, take down display', when: 'T0 +4:00' },
+    { id: 't_reset', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: TOSS_LATE_FIRST + ', collect cards/gifts, bag trash + recycling, take down display', when: 'T0 +4:00' },
   ],
 
   purchases: [
@@ -143,15 +145,15 @@ const graduation = {
     program: [
       { when: 'T0', what: 'Doors: guests in, drinks out, the grad’s photos on display' },
       { when: 'T0 +30m', what: 'Photos with each side of the family before anyone eats' },
-      { when: 'T0 +1h', what: 'Food out — buffet moves faster than plates for this one' },
+      { when: 'T0 +1h', what: 'Food out — buffet moves faster than plates for this one. ' + PUT_AWAY_BY },
       { when: 'T0 +1:45', what: 'The toast: parents, then anyone who wants to say something short' },
       { when: 'T0 +2:15', what: 'Cake, and open the cards where people can see' },
       { when: 'T0 +3h', what: 'The hang; the grad’s friends will separate from the adults, let them' },
-      { when: 'T0 +4:05', what: 'Wind down, to-go plates, thank the people who traveled' },
+      { when: 'T0 +4:05', what: 'Wind down, thank the people who traveled' },
     ],
     cleanup: [
       { when: 'during', what: 'Replenish buffet in waves; collect cards/gifts to the card box' },
-      { when: 'T0 +4h', what: 'Pack leftovers, take down the display, bag trash/recycling, return rentals' },
+      { when: 'T0 +4h', what: TOSS_LATE_FIRST + ', take down the display, bag trash/recycling, return rentals' },
     ],
   },
 

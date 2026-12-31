@@ -30,6 +30,8 @@
 // synthesized per-guest heuristics. No fabricated sources, no fabricated
 // costProvenance. ESM default export.
 
+import { PUT_AWAY_BY, TOSS_LATE } from '../sharedSafety';
+
 const halloweenParty = {
   type: 'Halloween Party',
   // What the time she types means (lib/eventAnchor, cause 5): when guests arrive.
@@ -224,7 +226,7 @@ const halloweenParty = {
     { id: 'r_flame', hazard: 'fire', target: 'none', trigger: 'An open flame near costumes, wigs, or crepe decor', severity: 'critical', mitigation: 'No real candles anywhere at this party — LED lights in every pumpkin and luminaria. Billowy costumes and synthetic wigs near a flame are the classic Halloween injury story, and decor fires are the classic property one.' },
     { id: 'r_trip', target: 'none', trigger: 'A guest falls on a dark walkway, a step, or a decoration in the path', severity: 'high', mitigation: 'Light every path and step guests use, and keep decorations and cords off them. Walk the route in the dark the night before.' },
     { id: 'r_cars', hazard: 'children-traffic', target: 'none', trigger: 'Kids on foot in the dark near moving cars', severity: 'critical', mitigation: 'Block or watch the driveway, give every kid a glow bracelet and keep one adult at the street edge the whole time. Cars never enter the walking area.' },
-    { id: 'r_allergy', hazard: 'allergy', target: 'diet', trigger: 'A candy or treat reaches a kid with a food allergy', severity: 'critical', mitigation: 'A teal-pumpkin table of non-food treats beside the candy, labels on anything homemade, no loose unwrapped candy, and the kid count question at RSVP includes allergies. Parents manage the rest when the information is visible.' },
+    { id: 'r_allergy', hazard: 'allergy', target: 'diet', trigger: 'A candy or treat reaches a kid with a food allergy', severity: 'critical', mitigation: 'Ask kids’ allergies at RSVP, set non-food treats on a teal-pumpkin table by the candy, label homemade food, and skip unwrapped candy.' },
     { id: 'r_scare', target: 'none', trigger: 'The scare level lands wrong — little kids in tears, or adults bored at a tame party', severity: 'med', mitigation: 'Publish the scare level in the invitation, make the spooky zone opt-in with a clear threshold, and keep the main rooms friendly. One startled toddler resets a family party\'s whole mood.' },
     { id: 'r_drunk_driving', hazard: 'impaired-driving', target: 'rides', trigger: 'A guest who drank drives home through streets full of trick-or-treaters', severity: 'critical', mitigation: 'The rides check happens before wind-down, not at the door: rideshare, a sober driver, or the couch. The one-drink-per-guest buying plan and a real zero-proof option keep this manageable by design.' },
     { id: 'r_candy_out', target: 'seating', trigger: 'The candy or treat table runs empty mid-party', severity: 'low', mitigation: 'Hold a reserve bag back from the initial table fill, and let the take-home moment at the end distribute whatever survived.' },
@@ -249,7 +251,7 @@ const halloweenParty = {
     ],
     program: [
       { when: 'T0', what: 'Arrivals: costumes admired at the door, kids pointed to the stations, adults to the drinks' },
-      { when: 'T0 +45m', what: 'Food out in full; the photo corner starts working the room' },
+      { when: 'T0 +45m', what: 'Food out in full; the photo corner starts working the room. ' + PUT_AWAY_BY },
       { when: 'T0 +1:30', what: 'The costume contest: gather everyone, run the categories, keep it under fifteen minutes' },
       { when: 'T0 +1:50', what: 'Prizes handed out and the winners photographed while the room is still assembled' },
       { when: 'T0 +2:30', what: 'The shift: kids\' games wind down, the spooky zone and the dancing take over — or the kids party ends here, on time, as promised' },
@@ -258,7 +260,7 @@ const halloweenParty = {
     ],
     cleanup: [
       { when: 'during', what: 'Candy-wrapper and cup sweep each hour; face-paint wipes deployed on sight; the treat table consolidated as it empties' },
-      { when: 'T0 +4:45', what: 'The night-of teardown: food away, outdoor candy and breakables in, cobwebs down from anywhere weather reaches, trash out' },
+      { when: 'T0 +4:45', what: 'The night-of teardown: ' + TOSS_LATE + ', outdoor candy and breakables in, cobwebs down from anywhere weather reaches, trash out' },
     ],
   },
 

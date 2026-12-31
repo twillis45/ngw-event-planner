@@ -8,6 +8,7 @@
 // ESM default export — no CJS in src/ (prod-bundle-safe).
 
 import { barSpiritsLines } from '../barSpirits';
+import { PUT_AWAY_BY, TOSS_LATE_FIRST } from '../sharedSafety';
 const birthday = {
   type: 'Birthday',
   // The meatless main when any guest is vegan, declared free of every animal product.
@@ -108,7 +109,7 @@ const birthday = {
     { id: 't_decorate', target: 'day', facts: [], milestoneId: 'bd_setup', phase: 'setup', label: 'Hang decor, blow up balloons, set the table + food station', when: 'T0 -3h' },
     { id: 't_chill', target: 'day', facts: [], milestoneId: 'bd_setup', phase: 'beverage', label: 'Chill drinks; set up the drinks station + ice', when: 'T0 -2h' },
     { id: 't_cake', target: 'day', facts: [], milestoneId: 'event', phase: 'food', label: 'Cake + candles moment; cut + serve', when: 'T0 +1:30' },
-    { id: 't_reset', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Pack leftovers, hand out favors, bag trash + recycling, deflate/clear decor', when: 'T0 +3:00' },
+    { id: 't_reset', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: TOSS_LATE_FIRST + ', hand out favors, bag trash + recycling, deflate/clear decor', when: 'T0 +3:00' },
     { id: 't_after_giftlog', target: 'gifts', facts: [], milestoneId: 'bd_after_gifts', phase: 'guest', label: 'Go through the gifts with the guest list beside you and write down the giver next to each one — the cards come off in the unwrapping and this is the last hour anyone remembers', when: 'T0 +1d' },
     { id: 't_after_cashgifts', target: 'gifts', facts: ['gift-cash-logged'], milestoneId: 'bd_after_gifts', phase: 'guest', label: 'Record the cash and gift cards separately, with the amount, then put them somewhere that is not the card box on the counter', when: 'T0 +1d' },
     { id: 't_after_absent', target: 'gifts', facts: ['gifts-by-mail-logged'], milestoneId: 'bd_after_gifts', phase: 'guest', label: 'Add the gifts that arrived by mail or came from people who could not make it — those are the ones that get thanked last, if at all', when: 'T0 +1d' },
@@ -191,15 +192,15 @@ const birthday = {
     ],
     program: [
       { when: 'T0', what: 'Doors: greet people, drinks out, music on' },
-      { when: 'T0 +30m', what: 'Food out while everyone’s still arriving' },
+      { when: 'T0 +30m', what: 'Food out while everyone’s still arriving. ' + PUT_AWAY_BY },
       { when: 'T0 +1:15', what: 'Cake, candles and the song — do it before anyone starts leaving' },
       { when: 'T0 +1:40', what: 'Gifts if there are gifts; someone writes down who gave what' },
       { when: 'T0 +2h', what: 'The hang — this is the actual party, don’t over-program it' },
-      { when: 'T0 +3:30', what: 'Wind down: to-go plates, thank people as they go' },
+      { when: 'T0 +3:30', what: 'Wind down: thank people as they go' },
     ],
     cleanup: [
       { when: 'during', what: 'Bus into a tub; keep a trash + recycling bag visible' },
-      { when: 'T0 +3h', what: 'Leftovers to containers, favors out, bag trash/recycling, deflate/clear decor' },
+      { when: 'T0 +3h', what: TOSS_LATE_FIRST + ', favors out, bag trash/recycling, deflate/clear decor' },
     ],
   },
 

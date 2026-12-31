@@ -8,6 +8,7 @@
 // ESM default export.
 
 import { barSpiritsLines } from '../barSpirits';
+import { PUT_AWAY_BY, TOSS_LATE, FIRE_LINE, ROOF_LIST } from '../sharedSafety';
 const backyardBbq = {
   type: 'Get-Together',
   // What the time she types means (lib/eventAnchor, cause 5): when guests arrive.
@@ -68,7 +69,7 @@ const backyardBbq = {
     { id: 't_fresh_shop', target: 'list', facts: [], shopClock: true, milestoneId: 'bbq_shop_fresh', phase: 'shopping', label: 'Proteins, buns, produce, condiments', when: 'T-1d' },
     { id: 't_prep', target: 'none', facts: [], milestoneId: 'bbq_setup', phase: 'food', label: 'Marinate proteins; prep cold sides', when: 'T-1d evening' },
     { id: 't_grill', target: 'day', facts: [], milestoneId: 'event', phase: 'food', label: 'Fire up the grill on the lead your fuel needs — the fire task on your checklist has the number; cook in batches', when: 'T0 -0:45' },
-    { id: 't_reset', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Cool + scrape the grill, pack leftovers, bag trash + recycling, fold chairs/canopy', when: 'T0 +4:00' },
+    { id: 't_reset', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Cool + scrape the grill, ' + TOSS_LATE + ', bag trash + recycling, fold chairs/canopy', when: 'T0 +4:00' },
   ],
 
   purchases: [
@@ -130,13 +131,13 @@ const backyardBbq = {
 
   risks: [
     { id: 'r_fuel', target: 'list', trigger: 'Out of charcoal / empty propane tank', severity: 'high', mitigation: 'Check + buy fuel at 3 days out; keep a spare bag/tank.' },
-    { id: 'r_grillfire', hazard: 'fire', target: 'rain', trigger: 'Grill flare-up or grease fire', severity: 'critical', mitigation: 'Grill outdoors only, well away from the house, deck rails and eaves, with a 3-foot zone kids and pets stay out of. Scrape the grease first, and never leave it alone while lit.' },
+    { id: 'r_grillfire', hazard: 'fire', target: 'rain', trigger: 'Grill flare-up or grease fire', severity: 'critical', mitigation: 'Grill outdoors only, well away from house, deck rails and eaves, kids and pets 3 feet back. Scrape the grease first and never leave it lit and alone; if it catches fire, ' + FIRE_LINE + '.' },
     { id: 'r_foodsafe', hazard: 'food-poisoning', target: 'food', trigger: 'Food left out in the heat', severity: 'critical', mitigation: 'Keep cold food on ice; don\'t leave perishables out >1h in 90°F+; grill to safe temps.' },
     { id: 'r_bugs', target: 'list', trigger: 'Mosquitoes / sun run guests off', severity: 'low', mitigation: 'Bug spray, citronella, shade, and water available.' },
   ],
 
   contingencies: [
-    { id: 'c_rain', when: 'r_weather', plan: 'Pop the canopy or move to the garage/indoors; grill under cover; notify guests the morning of.' },
+    { id: 'c_rain', when: 'r_weather', plan: 'Pop the canopy or move indoors, and tell guests that morning. The grill never goes under ' + ROOF_LIST + '; if it rains, use the oven.' },
     { id: 'c_fuel', when: 'r_fuel', plan: 'Send someone for a bag of charcoal / a swap propane tank; gas stations carry both.' },
     { id: 'c_heat', when: 'r_foodsafe', plan: 'Stage cold dishes over ice trays; bring perishables out in waves rather than all at once.' },
   ],
@@ -158,7 +159,7 @@ const backyardBbq = {
     preparation: [
     ],
     setup: [
-      { when: 'T0 -5h', what: 'Pull proteins from the fridge to temper; light the coals late but check you have enough fuel' },
+      { when: 'T0 -5h', what: 'Keep meat and fish cold until they hit the grill; check your fuel' },
       { when: 'T0 -4h', what: 'Drinks into the cooler now so they’re cold by the time people arrive' },
       { when: 'T0 -3h', what: 'Check the forecast and make the rain call while there’s still time to move things' },
       { when: 'T0 -1h', what: 'Set up coolers + ice, canopy/shade, chairs, food + drinks tables' },
@@ -166,15 +167,15 @@ const backyardBbq = {
     ],
     program: [
       { when: 'T0', what: 'Doors: drinks on ice, music on, greet people at the gate' },
-      { when: 'T0 +30m', what: 'Grill starts serving — first plates to whoever’s been waiting' },
+      { when: 'T0 +30m', what: 'Grill starts serving — first plates to whoever’s been waiting. ' + PUT_AWAY_BY },
       { when: 'T0 +1:15', what: 'Everything out: sides, condiments, second rounds' },
       { when: 'T0 +2h', what: 'The hang — yard games, music, let it run itself' },
       { when: 'T0 +3h', what: 'Dessert and the last call on the grill' },
-      { when: 'T0 +4:05', what: 'Wind down, to-go plates, coals out' },
+      { when: 'T0 +4:05', what: 'Wind down, coals out' },
     ],
     cleanup: [
       { when: 'during', what: 'Keep cold food on ice; bag cans for recycling as you go' },
-      { when: 'T0 +4h', what: 'Cool + scrape the grill, pack leftovers, bag trash/recycling, fold chairs/canopy' },
+      { when: 'T0 +4h', what: 'Cool + scrape the grill, ' + TOSS_LATE + ', bag trash/recycling, fold chairs/canopy' },
     ],
   },
 

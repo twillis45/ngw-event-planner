@@ -13,6 +13,8 @@
 // no caricature. Quantities are common US cookout rules of thumb. Labeled
 // `synthesized`; NO fabricated sources. ESM default export.
 
+import { PUT_AWAY_BY, TOSS_LATE } from '../sharedSafety';
+
 const juneteenthCookout = {
   type: 'Juneteenth Cookout',
   // What the time she types means (lib/eventAnchor, cause 5): when guests arrive.
@@ -82,11 +84,11 @@ const juneteenthCookout = {
     { id: 't_fresh_shop', target: 'list', facts: [], shopClock: true, milestoneId: 'jt_shop_fresh', phase: 'shopping', label: 'Ribs, chicken, links, sides produce, watermelon, strawberries; pick up the cake', when: 'T-1d' },
     { id: 't_prep', target: 'none', facts: [], milestoneId: 'jt_setup', phase: 'food', label: 'Rub/marinate proteins overnight; make cold sides + potato salad; chill the red drink + watermelon', when: 'T-1d evening' },
     { id: 't_smoke', target: 'day', facts: [], milestoneId: 'event', phase: 'food', label: 'Start the smoke/grill early (ribs take hours); cook in batches; keep mains warm', when: 'T0 -4:00' },
-    { id: 't_foodsafe', target: 'day', facts: [], milestoneId: 'event', phase: 'event', label: 'Food safety (name a cooler captain): keep potato salad, mac, deviled sides on ice; in 85°+ heat nothing perishable sits out past 2 hours — set a discard time. Separate platters + utensils for raw vs cooked meat; chicken to 165°F.', when: 'T0 -0:15' },
-    { id: 't_elders', target: 'day', facts: [], milestoneId: 'event', phase: 'event', label: 'Make the elders’ plates first — covered, walked over to shaded seats with a real glass of red drink, before the line opens. No grandmother stands in June heat in a line; give the kids the job of carrying them.', when: 'T0 +0:25' },
+    { id: 't_foodsafe', target: 'day', facts: [], milestoneId: 'event', phase: 'event', label: 'Name a cooler captain. Potato salad, mac and deviled sides stay on ice; nothing perishable out past 2 hours (1 hour above 90°F), so set a toss time. Separate platters and utensils for raw and cooked meat; chicken to 165°F.', when: 'T0 -0:15' },
+    { id: 't_elders', target: 'day', facts: [], milestoneId: 'event', phase: 'event', label: 'Make the elders’ plates first — covered, walked over to shaded seats with a real glass of red drink, before the line opens. No grandmother stands in June heat in a line; give the kids the job of carrying them. ' + PUT_AWAY_BY, when: 'T0 +0:25' },
     { id: 't_moment', target: 'day', facts: [], milestoneId: 'event', phase: 'event', label: 'The meaning moment (before the first plates, ~5pm so it lands before the food coma): pause the music; the host or the eldest reads General Order No. 3 (Galveston, June 19, 1865) and names that freedom came two and a half years after the Emancipation Proclamation; pour a libation — a little red drink on the ground, or say the names of family no longer here; toast, then bless the food. One minute, a real voice — a named moment, not a maybe.', when: 'T0 +0:30' },
-    { id: 't_togo', target: 'day', facts: [], milestoneId: 'event', phase: 'event', label: 'Set out to-go containers / foil so everyone fixes a plate to take home — and make two extra: one for a neighbor who’s alone, one for someone who couldn’t come. On Juneteenth the plate gets shared down the street.', when: 'T0 +3:30' },
-    { id: 't_reset', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Cool + scrape the grill/smoker, pack leftovers, bag trash + recycling, fold chairs/canopies, take down decor', when: 'T0 +5:00' },
+    { id: 't_togo', target: 'day', facts: [], milestoneId: 'event', phase: 'event', label: 'Set out to-go containers / foil so everyone fixes a plate to take home — and make two extra: one for a neighbor who’s alone, one for someone who couldn’t come. On Juneteenth the plate gets shared down the street.', when: 'T0 +1:30' },
+    { id: 't_reset', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Cool + scrape the grill/smoker, ' + TOSS_LATE + ', bag trash + recycling, fold chairs/canopies, take down decor', when: 'T0 +5:00' },
   ],
 
   purchases: [
@@ -173,7 +175,7 @@ const juneteenthCookout = {
       { when: 'T0 -3h', what: 'Shade and seating placed for elders before anyone else arrives' },
       { when: 'T0 -2h', what: 'Raise canopies/shade, set out tables (food, drinks, red-table/dessert, program), arrange chairs in shade' },
       { when: 'T0 -1h', what: 'Coolers + ice (family vs grown), drink station with red drink front and center, red-black-green decor, music on' },
-      { when: 'T0 -0:30', what: 'Set out warm mains + sides in waves, dessert/red-table staged, to-go containers nearby, trash + recycling bins out' },
+      { when: 'T0 -0:30', what: 'Set out warm mains + sides in waves, dessert/red-table staged, to-go containers nearby, trash + recycling bins out. ' + PUT_AWAY_BY },
     ],
     program: [
       { when: 'T0', what: 'Doors: red drinks out, music on, flag or display where people see it' },
@@ -181,12 +183,12 @@ const juneteenthCookout = {
       { when: 'T0 +1h', what: 'Blessing, then the meal — elders first' },
       { when: 'T0 +2h', what: 'Music, games, and the visiting' },
       { when: 'T0 +3h', what: 'Red dessert and the last round' },
-      { when: 'T0 +4h', what: 'Send-off: to-go plates, thank the people who cooked' },
+      { when: 'T0 +4h', what: 'Send-off: thank the people who cooked' },
     ],
     cleanup: [
       { when: 'during', what: 'Keep cold sides on ice; restock buffet in waves; bag cans for recycling as you go' },
-      { when: 'T0 +3:30', what: 'Put out to-go containers/foil so guests can fix a plate to take home' },
-      { when: 'T0 +5h', what: 'Cool + scrape the grill/smoker, pack leftovers, bag trash/recycling, fold chairs/canopies, take down decor' },
+      { when: 'T0 +1:30', what: 'Put out to-go containers/foil so guests can fix a plate to take home' },
+      { when: 'T0 +5h', what: 'Cool + scrape the grill/smoker, ' + TOSS_LATE + ', bag trash/recycling, fold chairs/canopies, take down decor' },
     ],
   },
 

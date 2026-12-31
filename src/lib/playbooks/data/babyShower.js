@@ -7,6 +7,8 @@
 // foreground verification pass attaches citations. ESM default export.
 import { THE_SCHEDULE } from '../../scheduleWords';
 
+import { KEEP_COLD } from '../sharedSafety';
+
 const babyShower = {
   type: 'Baby Shower',
   // The meatless main when any guest is vegan, declared free of every animal product.
@@ -113,7 +115,7 @@ const babyShower = {
   headcountLockDays: 4,
 
   risks: [
-    { id: 'r_dietary', hazard: 'allergy', target: 'food', trigger: 'Menu not screened for pregnancy-safe foods', severity: 'critical', mitigation: 'Avoid raw fish, soft/unpasteurized cheese, deli meats, high-mercury fish; label items; offer mocktails.' },
+    { id: 'r_dietary', hazard: 'allergy', notFoodAllergy: true, target: 'food', trigger: 'Menu not screened for pregnancy-safe foods', severity: 'critical', mitigation: 'Avoid raw fish, soft/unpasteurized cheese, deli meats, high-mercury fish; label items; offer mocktails.' },
     { id: 'r_gifts', target: 'gifts', trigger: 'No gift-tracking plan', severity: 'med', mitigation: 'Assign someone to log gifts as opened for thank-you notes.' },
     { id: 'r_overwhelm', target: 'timeline', trigger: 'Guest of honor over-scheduled with games', severity: 'low', mitigation: 'Keep it to 1–2 short games; protect rest time for a pregnant guest of honor.' },
   ],
@@ -125,7 +127,7 @@ const babyShower = {
 
   schedules: {
     preparation: [
-      { when: 'T0 -3h', what: 'Plate food, set mocktail station' },
+      { when: 'T0 -3h', what: 'Plate food and ' + KEEP_COLD + '; set mocktail station' },
     ],
     setup: [
       { when: 'T0 -2:55', what: 'Decorate, set table, food + dessert table' },

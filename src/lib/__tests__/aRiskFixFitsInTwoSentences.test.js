@@ -7,17 +7,21 @@
 // on that card, so those fixes keep their emergency step.
 const { ALL_PLAYBOOKS } = require('../playbooks');
 const { cookRisksFor } = require('../playbooks/cookLever');
-const { SHARED_SAFETY_RISKS } = require('../playbooks/sharedSafety');
+const { SHARED_SAFETY_RISKS, withReactionLine } = require('../playbooks/sharedSafety');
 const { SHARED_COMMON_RISKS } = require('../playbooks/sharedCommon');
 
 const texts = [];
 for (const pb of ALL_PLAYBOOKS) {
   for (const r of [...(pb.risks || []), ...cookRisksFor(pb)]) {
-    texts.push([`${pb.type}:${r.id}`, r.mitigation]);
-    if (r.mitigationByMode && r.mitigationByMode.count) texts.push([`${pb.type}:${r.id} (by headcount)`, r.mitigationByMode.count]);
+    // Counted as shown: a food-allergy fix carries the reaction line on screen.
+    texts.push([`${pb.type}:${r.id}`, withReactionLine(r, r.mitigation)]);
+    if (r.mitigationByMode && r.mitigationByMode.count) texts.push([`${pb.type}:${r.id} (by headcount)`, withReactionLine(r, r.mitigationByMode.count)]);
+    for (const [key, map] of Object.entries((r.copyByAnswer && r.copyByAnswer.mitigation) || {})) {
+      for (const [answer, words] of Object.entries(map)) texts.push([`${pb.type}:${r.id} (${key}=${answer})`, withReactionLine(r, words)]);
+    }
   }
 }
-for (const r of SHARED_SAFETY_RISKS) texts.push([`Shared:${r.id}`, r.mitigation]);
+for (const r of SHARED_SAFETY_RISKS) texts.push([`Shared:${r.id}`, withReactionLine(r, r.mitigation)]);
 for (const r of SHARED_COMMON_RISKS) {
   texts.push([`Shared:${r.id}`, typeof r.mitigation === 'function' ? r.mitigation(3) : r.mitigation]);
   if (r.mitigationByMode) texts.push([`Shared:${r.id} (by headcount)`, r.mitigationByMode.count(3)]);

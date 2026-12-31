@@ -84,7 +84,7 @@ test('and it changes NO beat — the agenda is untouched', async ({ page }) => {
   const t = await bodyText(page);
   expect(t).toMatch(/set food \+ drinks stations/i);
   expect(t).toMatch(/Food out while everyone.s still arriving/i);
-  expect(t).toMatch(/Leftovers to containers/i);
+  expect(t).toMatch(/Toss anything perishable left out over 2 hours \(1 hour above 90°F\), favors out/i);
 });
 
 test('NEGATIVE CONTROL: a host cooking in a rental is told nothing', async ({ page }) => {

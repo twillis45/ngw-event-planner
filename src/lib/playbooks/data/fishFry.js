@@ -10,6 +10,8 @@
 // `synthesized` until verified. Hot-oil safety is treated as a real risk.
 // ESM default export.
 
+import { PUT_AWAY_BY, TOSS_LATE, FIRE_LINE, ROOF_LIST, COOL_BURN } from '../sharedSafety';
+
 const fishFry = {
   type: 'Fish Fry',
   // What the time she types means (lib/eventAnchor, cause 5): when guests arrive.
@@ -44,7 +46,7 @@ const fishFry = {
     { id: 'fish', costPendingPicks: ['Whiting', 'Catfish', 'Porgies'], costPending: 'No fetched per-pound price for whiting, catfish or porgies; the mix is priced at its one band until one is registered.', weight: 'med', reversibility: 'reversible', emotionalWeight: 'low', difmCapable: 'can-derive', priorityBasis: { rationale: 'The fish is the whole point, but it stays swappable until the fresh buy the day before; a whiting-and-catfish mix is a safe default.', tier: 'reasoned' }, ask: 'Whiting, catfish, porgies, or a mix?', label: 'The fish', options: ['Whiting', 'Catfish', 'Porgies', 'Whiting + catfish mix'], default: 'Whiting + catfish mix', defaultWhy: 'The whiting-and-catfish mix is the default: the affordable crowd favorite and the Deep-South classic, so people pick their plate. Change it to whiting alone to feed a big number on a tight budget, at roughly 15% under the mix.', when: 'T-10d', blocks: ['food'], why: 'Whiting is the affordable crowd favorite; catfish is the Deep-South classic; porgies fry up sweet. A mix lets people pick. All get a seasoned cornmeal dredge.' },
     { id: 'starch', costViaLines: true, weight: 'low', reversibility: 'reversible', emotionalWeight: 'low', difmCapable: 'can-derive', priorityBasis: { rationale: 'Fish-and-spaghetti is the signature pairing, but it is a cheap pantry call that changes nothing else — the lowest-stakes pick here.', tier: 'reasoned' }, label: 'The starch side — spaghetti or grits?', options: ['Spaghetti (red sauce)', 'Grits', 'Both', 'Fries only'], default: 'Spaghetti (red sauce)', defaultWhy: 'Spaghetti is the default: fried fish and spaghetti is the signature Black-Southern pairing. Change it to grits if that\'s how your family serves fish; the white bread stays either way, since it makes the sandwich.', when: 'T-10d', blocks: ['food'], affects: ['p_starch'], why: 'Fried fish and spaghetti is the signature Black-Southern pairing; grits is the breakfast-fish tradition. Either way the white bread stays — it makes the fish sandwich.' },
     { id: 'drinks', drinksCall: true, costViaLines: true, weight: 'low', reversibility: 'reversible', emotionalWeight: 'low', difmCapable: 'can-derive', priorityBasis: { rationale: 'Sweet tea and red drink are the table and a grown section is optional — a cheap, swappable call the app can default.', tier: 'reasoned' }, ask: 'Sweet tea and red drink only, or a grown section too?', label: 'Drinks', options: ['Sweet tea + red drink + soda + water', 'Add a grown section (beer/brown liquor)', 'Family-friendly / dry'], default: 'Sweet tea + red drink + soda + water', defaultWhy: 'Sweet tea and red drink are the default: they\'re the table at a fish fry and keep it church-friendly if you sell plates. Change it by adding a grown section if this is a home gathering and the adults want one.', when: 'T-7d', blocks: ['beverage'], affects: ['p_drinks'], why: 'Sweet tea and red drink are the table. A grown section for the adults is optional; a fundraiser usually stays dry to keep it church-friendly.' },
-    { id: 'cooklocation', weight: 'high', reversibility: 'reversible', emotionalWeight: 'low', difmCapable: 'needs-host', priorityBasis: { rationale: 'A propane fryer is a hot-oil fire hazard, so where it sits (level ground, well clear of the house) is a safety call only you can make for your space.', tier: 'reasoned' }, ask: 'The backyard, the driveway, or the church lot?', label: 'Where the fryer goes', options: ['Backyard / driveway', 'Carport / open garage (door up)', 'Church lot / pavilion'], default: 'Backyard / driveway', when: 'T-7d', blocks: ['logistics'], why: 'The propane fryer lives outdoors on level ground, well away from the house. This decision sets the safe spot before fry day.' },
+    { id: 'cooklocation', weight: 'high', reversibility: 'reversible', emotionalWeight: 'low', difmCapable: 'needs-host', priorityBasis: { rationale: 'A propane fryer is a hot-oil fire hazard, so where it sits (level ground, well clear of the house) is a safety call only you can make for your space.', tier: 'reasoned' }, ask: 'The backyard, the driveway, or the church lot?', label: 'Where the fryer goes', options: ['Backyard / driveway', 'Church lot / pavilion'], default: 'Backyard / driveway', when: 'T-7d', blocks: ['logistics'], why: 'The propane fryer lives outdoors on level ground, well away from the house. This decision sets the safe spot before fry day.' },
   ],
 
   milestones: [
@@ -67,8 +69,8 @@ const fishFry = {
     { id: 't_fish', target: 'list', facts: [], shopClock: true, milestoneId: 'ff_shop_fish', phase: 'shopping', label: 'Buy fresh whiting/catfish/porgies + slaw cabbage, potatoes, sides produce', when: 'T-1d' },
     { id: 't_season', target: 'spread', facts: [], milestoneId: 'ff_prep', phase: 'food', label: 'Season/soak the fish; set up the seasoned-cornmeal dredge station; make slaw, potato salad, spaghetti sauce ahead', when: 'T-1d evening' },
     { id: 't_heatoil', target: 'day', facts: [], milestoneId: 'ff_setup', phase: 'setup', label: 'Set fryer on level ground, fill oil to the line (never over), bring to ~350°F; never leave it unattended', when: 'T0 -1:00' },
-    { id: 't_fry', target: 'day', facts: [], milestoneId: 'event', phase: 'food', label: 'Fry in small batches hot and fresh; hold on a sheet-pan rack; keep the line moving', when: 'T0' },
-    { id: 't_cooloil', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Cut the propane, let the oil cool fully before moving it, strain/store or dispose of oil, wrap leftovers, bag trash', when: 'T0 +4:00' },
+    { id: 't_fry', target: 'day', facts: [], milestoneId: 'event', phase: 'food', label: 'Fry in small batches hot and fresh; hold on a sheet-pan rack; keep the line moving. ' + PUT_AWAY_BY, when: 'T0' },
+    { id: 't_cooloil', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Cut the propane, let the oil cool fully before moving it, strain/store or dispose of oil, ' + TOSS_LATE + ', bag trash', when: 'T0 +4:00' },
   ],
 
   purchases: [
@@ -127,7 +129,7 @@ const fishFry = {
   ],
 
   risks: [
-    { id: 'r_hotoil', hazard: 'fire', target: 'none', trigger: 'Hot-oil burn, overflow, or grease fire from the propane fryer', severity: 'critical', mitigation: 'Fry on level ground at least 10 feet from the house, and never leave it alone. Fish goes in fully thawed and patted dry.' },
+    { id: 'r_hotoil', hazard: 'fire', target: 'none', trigger: 'Hot-oil burn, overflow, or grease fire from the propane fryer', severity: 'critical', mitigation: 'Fry on level ground 10+ feet from the house, never under ' + ROOF_LIST + ', and stay with it. Fish fully thawed and dry; if it catches fire, ' + FIRE_LINE + '.' },
     { id: 'r_fuel', target: 'list', trigger: 'Propane runs out / burner won\'t light mid-fry', severity: 'high', mitigation: 'Test-fire the burner at a week out; start with a full tank and a backup on hand.' },
     { id: 'r_undersold', target: 'none', trigger: 'Fundraiser plates under-sell or no-show', severity: 'med', mitigation: 'Take pre-orders + pre-pay where possible; set a realistic target; plan to sell walk-up and to-go plates to clear extras.' },
     { id: 'r_fishqty', target: 'list', trigger: 'Run out of fish (or buy way too much)', severity: 'med', mitigation: 'Lock the count at 3 days out; plan ~0.5 lb/person; buy fresh the day before so it isn\'t sitting.' },
@@ -136,7 +138,7 @@ const fishFry = {
   ],
 
   contingencies: [
-    { id: 'c_hotoil', when: 'r_hotoil', plan: 'If oil flares: cut the propane and smother with a metal lid or the Class B/K extinguisher — Never water. If overfilling, stop adding fish and let the level settle. If anyone is burned, cool with running water and seek care.' },
+    { id: 'c_hotoil', when: 'r_hotoil', plan: "If the oil flares or catches fire, " + FIRE_LINE + ". Never use water. If it's too full, stop adding fish and let it settle. " + COOL_BURN },
     { id: 'c_fuel', when: 'r_fuel', plan: 'Swap to the backup tank; gas stations and hardware stores do propane exchange. Keep fish on ice until the burner is back.' },
     { id: 'c_undersold', when: 'r_undersold', plan: 'Open up walk-up + to-go plates, post in the group chat, and box extras to sell or send home with folks.' },
     { id: 'c_oildisposal', when: 'r_oildisposal', plan: 'Leave the pot to cool overnight in a safe spot; strain through a coffee filter to reuse, or funnel into a sealed jug for trash/recycling drop-off.' },
@@ -161,7 +163,7 @@ const fishFry = {
       // of service. Conditional in the same voice the T-10d task uses, because
       // the fundraiser framing is a decision, not the default.
       { when: 'T0 +15m', what: 'If you sold plates: box the pre-orders first and put a name on each one, so they go out before the walk-up line starts' },
-      { when: 'T0 +30m', what: 'First batch out — serve while it’s hot, elders first' },
+      { when: 'T0 +30m', what: 'First batch out — serve while it’s hot, elders first. ' + PUT_AWAY_BY },
       { when: 'T0 +1:15', what: 'Second batch; sides and bread down the line' },
       { when: 'T0 +2h', what: 'Third batch for the late arrivals and anyone going back' },
       { when: 'T0 +2:45', what: 'Dessert' },
@@ -169,7 +171,7 @@ const fishFry = {
     ],
     cleanup: [
       { when: 'during', what: 'Keep the fryer attended at all times; box to-go plates; restock bread, hot sauce, and lemon on the line' },
-      { when: 'T0 +4h', what: 'Cut the propane and let oil cool fully before moving; strain/store or jug used oil (never the drain); wrap leftovers; fold tables/chairs; bag trash' },
+      { when: 'T0 +4h', what: 'Cut the propane and let oil cool fully before moving; strain/store or jug used oil (never the drain); ' + TOSS_LATE + '; fold tables/chairs; bag trash' },
     ],
   },
 
@@ -177,7 +179,7 @@ const fishFry = {
   // OUTDOOR fish fry where HOT OIL is the headline hazard. Oil/fire safety leads.
   // severity drives ordering; state persists in event.safetyChecked[id].
   dayOfChecklist: [
-    { id: 'hotoil', label: 'Hot-oil + fryer safety', detail: 'Fryer on level ground, well away from the house, deck, and overhangs. Never overfill. Never leave it unattended. Class B/K extinguisher and a metal lid within reach — never water on a grease fire. Long tools + heat gloves; pat fish dry.', severity: 'high' },
+    { id: 'hotoil', label: 'Hot-oil + fryer safety', detail: 'Fryer on level ground, well away from house, deck and overhangs. Never overfill it or leave it alone. Class B/K extinguisher and metal lid in reach. If the oil catches fire, ' + FIRE_LINE + '; never use water. Long tools, heat gloves, fish patted dry.', severity: 'high' },
     { id: 'fuel', label: 'Propane / burner check', detail: 'Test-fire the burner, start with a full tank and a backup on hand so the fry never stalls.', severity: 'high' },
     { id: 'food', label: 'Food safety', detail: 'Keep fish on ice until it fries; hold cooked fish hot on wire racks (not stacked on paper); cold sides on ice, nothing perishable out too long.', severity: 'high' },
     { id: 'child', label: 'Keep kids + pets back', detail: 'A clear zone around the fryer — hot oil and curious kids/pets do not mix. Assign someone to keep the perimeter.', severity: 'high' },

@@ -13,6 +13,8 @@
 // CJS in src/ (prod-bundle-safe). No fabricated sources.
 import { THE_SCHEDULE } from '../../scheduleWords';
 
+import { KEEP_COLD } from '../sharedSafety';
+
 const bridalShower = {
   type: 'Bridal Shower',
   // The meatless main when any guest is vegan, declared free of every animal product.
@@ -141,7 +143,7 @@ const bridalShower = {
 
   schedules: {
     preparation: [
-      { when: 'T0 -3h', what: 'Plate food, build the coffee/mimosa bar, chill bubbly + juice' },
+      { when: 'T0 -3h', what: 'Plate food and ' + KEEP_COLD + '; build the coffee/mimosa bar, chill bubbly + juice' },
     ],
     setup: [
       { when: 'T0 -2:55', what: 'Decorate, set the table, food + dessert/cake table, gift-opening area with a chair for the bride' },

@@ -1023,7 +1023,7 @@ export const NO_STORE_TERM = Object.freeze({
   'p_batch_spirits': 'spirits: probed 11/23/2026 at Harris Teeter Old Town Alexandria VA and McHenry Row Baltimore MD, liquor terms return sauces and mixers; spirits come from a liquor store.',
   'p_horchata_tamarindo': 'tamarindo drink mix is a Latin-grocer item, like the morro-seed horchata.',
   'p_veganwat_shiro': 'shiro (chickpea flour): "chickpea flour" and "garbanzo bean flour" matched nothing (Old Town, 11/24/2026); an Ethiopian or Indian grocer item.',
-  'p_frankincense_charcoal': 'a charcoal disc or censer from a specialty shop.',
+  'p_frankincense_charcoal': 'a censer from a specialty shop.',
   'p_beverages_aguas': 'aguas frescas: "agua fresca" returned a spiked malt beverage (Old Town, 11/24/2026); made from fruit, or bought at a Latin grocer.',
   'p_florals_ceremony': 'a florist\'s work (ceremony flowers).',
   'p_florals_bouquet': 'a florist\'s work (a bouquet).',

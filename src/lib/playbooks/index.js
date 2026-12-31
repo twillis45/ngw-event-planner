@@ -15,7 +15,7 @@ import { guestTally, tallyLine } from '../guestTally';
 import { isHostName } from '../hostNameFor';
 import { cookDecisionFor, cookTasksFor, cookRisksFor, cookLeverOf } from './cookLever';
 import { aOccasion } from '../occasionWords';
-import { sharedSafetyRisksFor, inWarmMonths } from './sharedSafety';
+import { sharedSafetyRisksFor, withReactionLine, inWarmMonths } from './sharedSafety';
 import { sharedCommonRisksFor } from './sharedCommon';
 import { cashBarDecisionsFor, cashBarKeeps, aliasedChoices } from './cashBarCover';
 import { cateredCourseDecisionsFor, cateredCourseCovers, cateredCoursePendingWhy } from './cateredCourse';
@@ -3627,7 +3627,7 @@ export function playbookRisks(event, domain) {
       return {
         id: r.id,
         trigger: resolveAnsweredCopy(String(kidWording || r.trigger).trim(), r.copyByAnswer && r.copyByAnswer.trigger, event),
-        mitigation: resolveAnsweredCopy(String(byGuestMode(event, { list: r.mitigation, count: r.mitigationByMode && r.mitigationByMode.count })).trim(), r.copyByAnswer && r.copyByAnswer.mitigation, event),
+        mitigation: withReactionLine(r, resolveAnsweredCopy(String(byGuestMode(event, { list: r.mitigation, count: r.mitigationByMode && r.mitigationByMode.count })).trim(), r.copyByAnswer && r.copyByAnswer.mitigation, event)),
         severity: sev, rank: (sev in RISK_RANK) ? RISK_RANK[sev] : 2,
         hazard: r.hazard || null,
         topic: r.topic || null,

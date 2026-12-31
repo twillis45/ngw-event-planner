@@ -58,6 +58,9 @@ const ticketProvenance = (n) => ({
 const ANSWER_ALIASES = {
   [BAR_COVER_ID]: { 'The non-alcoholic drinks and ice': 'The non-alcoholic drinks' },
   hosting_model: { 'Ordered in — a restaurant or caterer cooks, the group splits the bill': 'Hire a caterer' },
+  // Retired for safety (12/31/2026): charcoal is never burned indoors or by a doorway, and no fryer goes under a carport.
+  roast_location: { 'Roast outdoors / by an open door': 'Roast outdoors, away from doors and windows', 'Roast indoors with strong ventilation': 'Stovetop roast under a vent hood' },
+  cooklocation: { 'Carport / open garage (door up)': 'Backyard / driveway' },
 };
 /** The host's answers with any retired wording read as its current wording. Same object when nothing is aliased. */
 export function aliasedChoices(choices) {

@@ -17,6 +17,8 @@
 // and labeled `synthesized` until a verification pass attaches citations.
 // ESM default export.
 
+import { PUT_AWAY_BY, TOSS_LATE, TOSS_LATE_FIRST } from '../sharedSafety';
+
 const dayParty = {
   type: 'Day Party',
   // The meatless main when any guest is vegan, declared free of every animal product.
@@ -90,7 +92,7 @@ const dayParty = {
     { id: 't_fresh_shop', target: 'none', facts: [], shopClock: true, milestoneId: 'dp_shop_fresh', phase: 'shopping', label: 'Fresh garnish (citrus, mint, berries), punch fruit, ingredients for bites', when: 'T-1d' },
     { id: 't_batch', target: 'none', facts: [], milestoneId: 'dp_batch', phase: 'food', label: 'Batch the punch (dilute ~10% water), prep cold bites, chill all drinks overnight, build the playlist as a backup', when: 'T-1d evening' },
     { id: 't_setup', target: 'day', facts: [], milestoneId: 'dp_setup', phase: 'setup', label: 'Bar + drink station, DJ power + speakers, shade/canopy, seating pods, decor + photo wall, ice in coolers and tubs', when: 'T0 -2:00' },
-    { id: 't_reset', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Last call ~30 min before end; cut the music down at the posted hour; pack leftovers, bag trash + recycling, return rentals, take down photo wall', when: 'T0 +5:00' },
+    { id: 't_reset', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Last call ~30 min before end; cut the music down at the posted hour; ' + TOSS_LATE + ', bag trash + recycling, return rentals, take down photo wall', when: 'T0 +5:00' },
   ],
 
   purchases: [
@@ -160,7 +162,7 @@ const dayParty = {
 
   schedules: {
     preparation: [
-      { when: 'T0 -3h', what: 'Final garnish prep; stage food on the grazing table; charge the backup speaker' },
+      { when: 'T0 -3h', what: 'Finish garnishes; plate the grazing platters and keep them cold; charge the backup speaker' },
     ],
     setup: [
       { when: 'T0 -5h', what: 'Sound check with the DJ at real volume — before the neighbors are home' },
@@ -172,7 +174,7 @@ const dayParty = {
     program: [
       { when: 'T0', what: 'Doors: DJ on, bar open, the room still bright' },
       { when: 'T0 +1h', what: 'First set — build it, don’t peak yet' },
-      { when: 'T0 +2h', what: 'Food out while the floor rests' },
+      { when: 'T0 +2h', what: 'Food out while the floor rests. ' + PUT_AWAY_BY },
       { when: 'T0 +3h', what: 'Peak: the set everyone came for' },
       { when: 'T0 +4h', what: 'Last call announced ~30 minutes before the posted end' },
       { when: 'T0 +4:35', what: 'Music fades at the posted hour; lights up; guide people out' },
@@ -180,7 +182,7 @@ const dayParty = {
     cleanup: [
       { when: 'during', what: 'Refresh the grazing table in waves; keep cold bites on ice; bag cans/bottles for recycling as you go; keep water flowing' },
       { when: 'T0 +4.5h', what: 'Last call ~30 min before end; fade the music down at the posted hour' },
-      { when: 'T0 +5h', what: 'Pack leftovers + punch, bag trash + recycling, return rentals, take down the photo wall + decor, settle safe rides for any over-served guest' },
+      { when: 'T0 +5h', what: TOSS_LATE_FIRST + ', bag trash + recycling, return rentals, take down the photo wall + decor, settle safe rides for any over-served guest' },
     ],
   },
 

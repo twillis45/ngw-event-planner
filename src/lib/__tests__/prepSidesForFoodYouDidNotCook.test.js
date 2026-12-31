@@ -114,7 +114,7 @@ describe('the prep row reads the host’s own food answer', () => {
     const text = rosOf(ev('Drop-off catering')).map((x) => x.segment).join(' | ');
     expect(text).toMatch(/set food \+ drinks stations/i);
     expect(text).toMatch(/Food out while everyone.s still arriving/i);
-    expect(text).toMatch(/Leftovers to containers/i);
+    expect(text).toMatch(/Toss anything perishable left out over 2 hours \(1 hour above 90°F\), favors out/i);
     expect(rosOf(ev('Drop-off catering')).length).toBe(rosOf(ev('Cook/grill yourself')).length);
   });
 

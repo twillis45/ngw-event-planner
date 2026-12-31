@@ -9,6 +9,7 @@
 // candidate; the rest is available as the engine grows.
 import { THE_SCHEDULE } from '../../scheduleWords';
 import { barSpiritsLines } from '../barSpirits';
+import { PUT_AWAY_BY, TOSS_LATE, TOSS_LATE_FIRST } from '../sharedSafety';
 
 const anniversary = {
   type: 'Anniversary',
@@ -95,11 +96,11 @@ const anniversary = {
     { id: 't_chill', target: 'day', facts: [], milestoneId: 'an_setup', phase: 'beverage', label: 'Chill whites + champagne 2-3h ahead; build the bar/drinks station + ice', when: 'T0 -3h' },
     { id: 't_clean_pre', target: 'day', facts: [], milestoneId: 'an_setup', phase: 'cleanup', label: 'Pre-clean: empty dishwasher, clear sink, stage a bus tub + trash/recycling station', when: 'T0 -2h' },
     { id: 't_greet', target: 'day', facts: [], milestoneId: 'event', phase: 'event', label: 'Greet guests; pour welcome drinks; let the looping slideshow play softly', when: 'T0 +0:00' },
-    { id: 't_food', target: 'day', facts: [], milestoneId: 'event', phase: 'food', label: 'Serve the meal / refill the app stations; keep the bar stocked', when: 'T0 +0:30' },
+    { id: 't_food', target: 'day', facts: [], milestoneId: 'event', phase: 'food', label: 'Serve the meal / refill the app stations; keep the bar stocked. ' + PUT_AWAY_BY, when: 'T0 +0:30' },
     { id: 't_toast', target: 'day', facts: [], milestoneId: 'event', phase: 'memory', label: 'Gather everyone; pour champagne; run the slideshow; give the toast to the couple', when: 'T0 +1:45' },
     { id: 't_cake', target: 'day', facts: [], milestoneId: 'event', phase: 'food', label: 'Cut + serve the anniversary cake right after the toast', when: 'T0 +2:15' },
     { id: 't_clear', target: 'list', facts: [], milestoneId: 'event', phase: 'cleanup', label: "Clear into the staged bus tub (don't wash mid-party); keep trash/recycling moving", when: 'ongoing' },
-    { id: 't_reset', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Post-party reset: leftovers into containers, run dishwasher, return rentals box, bottles to recycling', when: 'T0 +4:00' },
+    { id: 't_reset', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Post-party reset: ' + TOSS_LATE + ', run dishwasher, return rentals box, bottles to recycling', when: 'T0 +4:00' },
     { id: 't_after_rentals', target: 'vendors', facts: [], whenRented: true, milestoneId: 'an_after_return', phase: 'cleanup', label: 'Get the rentals back on their return date — chairs, linens, glassware, the coffee urn — counted against the rental sheet before they go', when: 'T0 +2d' },
     { id: 't_after_borrowed', target: 'borrowed', facts: ['borrowed-back'], milestoneId: 'an_after_return', phase: 'cleanup', label: 'Return what family lent for the memory table: the framed photos, the wedding album, the cake stand — the irreplaceable things go back first', when: 'T0 +2d' },
     { id: 't_after_projector', target: 'borrowed', facts: ['borrowed-back'], milestoneId: 'an_after_return', phase: 'cleanup', label: 'Return the borrowed projector, screen, and speakers with every cable and adapter they arrived with', when: 'T0 +2d' },
@@ -194,11 +195,11 @@ const anniversary = {
     program: [
       { when: 'T0', what: 'Doors: guests in, drinks out, photo table where people will see it' },
       { when: 'T0 +30m', what: 'The welcome toast — keep the couple’s entrance simple' },
-      { when: 'T0 +1h', what: 'Dinner: blessing, then serve; elders first' },
+      { when: 'T0 +1h', what: 'Dinner: blessing, then serve; elders first. ' + PUT_AWAY_BY },
       { when: 'T0 +1:45', what: 'The tribute — slideshow, the kids’ speeches, the letters' },
       { when: 'T0 +2:15', what: 'Cake, and their song' },
       { when: 'T0 +2:45', what: 'The floor opens; play the era they got married in' },
-      { when: 'T0 +4:05', what: 'Wind down, to-go plates, help the elders to their cars' },
+      { when: 'T0 +4:05', what: 'Wind down, help the elders to their cars' },
     ],
     cleanup: [
       { when: 'during', what: 'Clear courses/plates into the staged bus tub; keep trash + recycling moving; do not wash mid-party' },
@@ -211,7 +212,7 @@ const anniversary = {
       // playbook has a cake beat. A beat placed confidently at the wrong hour is
       // worse than an absent one.
       { when: 'after the cake', what: 'Box leftover cake to send home; consolidate open bottles' },
-      { when: 'T0 +4h', what: 'Leftovers into containers (send some home), run dishwasher, hand-wash delicates, bottles to recycling, pack the rentals/return box, AV gear away, linens to soak' },
+      { when: 'T0 +4h', what: TOSS_LATE_FIRST + ', run dishwasher, hand-wash delicates, bottles to recycling, pack the rentals/return box, AV gear away, linens to soak' },
     ],
   },
 

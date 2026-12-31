@@ -230,7 +230,7 @@ const genderReveal = {
     { id: 'r_reveal_stunt', hazard: 'fire', target: 'rain', trigger: 'Reveal uses fireworks, Tannerite/explosive targets, homemade pyro, or hot/burning smoke devices — especially near dry brush', severity: 'critical', mitigation: 'Use balloons, food, confetti or a rated non-pyro powder cannon; no explosives, fireworks or open flame. Outdoors, check fire conditions and keep water or an extinguisher close.' },
     { id: 'r_secret_leak', target: 'none', trigger: 'Hosts open the envelope or the wrong color is prepped', severity: 'high', mitigation: 'Hand the sealed result straight to the baker/shop; never open it; have them confirm color privately and pick up the item neutral.' },
     { id: 'r_capture_miss', target: 'none', trigger: 'The un-repeatable reveal moment is not captured on camera', severity: 'med', mitigation: 'Assign a dedicated shooter, frame parents + reveal in one shot, charge devices, do a quick test, and have a backup phone filming.' },
-    { id: 'r_smoke_health', hazard: 'allergy', target: 'rain', trigger: 'Colored smoke device irritates asthmatic/allergic guests', severity: 'critical', mitigation: 'Prefer confetti/powder over smoke; if any smoke is used keep it outdoors, downwind, and away from kids and sensitive guests.' },
+    { id: 'r_smoke_health', hazard: 'allergy', notFoodAllergy: true, target: 'rain', trigger: 'Colored smoke device irritates asthmatic/allergic guests', severity: 'critical', mitigation: 'Prefer confetti/powder over smoke; if any smoke is used keep it outdoors, downwind, and away from kids and sensitive guests.' },
     { id: 'r_powder_inhale', hazard: 'fire', target: 'none', trigger: 'Powder cannon fired into faces / too close to guests', severity: 'critical', mitigation: 'Aim up and away, keep guests back several feet, use only non-toxic rated powder.' },
   ],
 
@@ -260,7 +260,7 @@ const genderReveal = {
       { when: 'T0 +1:15', what: 'The reveal' },
       { when: 'T0 +1:30', what: 'Photos with both families' },
       { when: 'T0 +2:15', what: 'Cake' },
-      { when: 'T0 +3h', what: 'Wind down, to-go plates' },
+      { when: 'T0 +3h', what: 'Wind down' },
     ],
     cleanup: [
       { when: 'during', what: 'Bus plates/cups into a tub between rounds; keep a trash bag near the reveal spot' },

@@ -12,6 +12,8 @@
 // safety. Quantities reflect common Lowcountry-boil norms (see `knowledge`),
 // authored honestly and labeled `synthesized` until verified. ESM default export.
 
+import { PUT_AWAY_BY, TOSS_LATE, FIRE_LINE, ROOF_LIST, COOL_BURN } from '../sharedSafety';
+
 const lowCountryBoil = {
   type: 'Low Country Boil',
   // What the time she types means (lib/eventAnchor, cause 5): when guests arrive.
@@ -68,8 +70,8 @@ const lowCountryBoil = {
     { id: 't_shrimp', target: 'list', facts: [], shopClock: true, milestoneId: 'lcb_shop_shrimp', phase: 'shopping', label: 'Buy fresh head-on or shell-on shrimp (and crab/crawfish/clams if doing add-ins) the day before', when: 'T-1d' },
     { id: 't_prep', target: 'day', facts: [], milestoneId: 'lcb_prep', phase: 'food', label: 'Scrub potatoes, shuck and halve corn, slice sausage into rounds, mix cocktail sauce, melt butter, set out hot sauce + lemon; ice down the drinks', when: 'T0 -3:00' },
     { id: 't_heat', target: 'day', facts: [], milestoneId: 'lcb_setup', phase: 'setup', label: 'Set burner on level ground away from the house, fill the pot no more than ~2/3, add Old Bay/crab boil, bring to a rolling boil; cover the table with newspaper/kraft paper', when: 'T0 -1:00' },
-    { id: 't_boil', target: 'day', facts: [], milestoneId: 'event', phase: 'food', label: 'Staged drop: potatoes ~15 min, add sausage ~5 min, add corn ~3 min, then shrimp last ~3 min until just pink; lift the basket to drain, dump down the middle of the table', when: 'T0' },
-    { id: 't_cool', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Cut the propane, let the pot and water cool fully before moving, roll up the paper with the shells inside, wrap leftovers, bag trash', when: 'T0 +4:00' },
+    { id: 't_boil', target: 'day', facts: [], milestoneId: 'event', phase: 'food', label: 'Staged drop: potatoes ~15 min, add sausage ~5 min, add corn ~3 min, then shrimp last ~3 min until just pink; lift the basket to drain, dump down the middle of the table. ' + PUT_AWAY_BY, when: 'T0' },
+    { id: 't_cool', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Cut the propane, let the pot and water cool fully before moving, roll up the paper with the shells inside, ' + TOSS_LATE + ', bag trash', when: 'T0 +4:00' },
   ],
 
   purchases: [
@@ -128,19 +130,19 @@ const lowCountryBoil = {
   ],
 
   risks: [
-    { id: 'r_allergy', hazard: 'allergy', target: 'diet', trigger: 'A guest with a shellfish allergy (shrimp + any clams/crab/crawfish add-ins)', severity: 'critical', mitigation: 'Ask about shellfish allergies before the day, and pull a separate portion of sausage, corn and potatoes before the shrimp go in. Keep any guest’s epinephrine pen close by.' },
-    { id: 'r_burner', hazard: 'fire', target: 'crab', trigger: 'Propane burner tips, flares, or runs out / boiling-water scald or burn', severity: 'critical', mitigation: 'Set the burner on level ground well away from the house, fill the pot no more than two-thirds and never leave it alone. Keep kids and pets back, and start with a full propane tank plus a spare.' },
+    { id: 'r_allergy', hazard: 'allergy', target: 'diet', trigger: 'A guest with a shellfish allergy (shrimp + any clams/crab/crawfish add-ins)', severity: 'critical', mitigation: 'Ask about shellfish allergies before the day, pull a separate portion of sausage, corn and potatoes before the shrimp go in, and keep any guest’s epinephrine pen close by.' },
+    { id: 'r_burner', hazard: 'fire', target: 'crab', trigger: 'Propane burner tips, flares, or runs out / boiling-water scald or burn', severity: 'critical', mitigation: 'Set the burner on level ground well away from the house, fill the pot two-thirds at most and stay with it. Full tank plus a spare, kids and pets back; if it catches fire, ' + FIRE_LINE + '.' },
     { id: 'r_overcook', target: 'none', trigger: 'Shrimp overcook and go rubbery (wrong drop order/timing)', severity: 'med', mitigation: 'Drop in order: potatoes, then sausage, then corn, then shrimp for just 2 to 3 minutes. Pull the basket the moment the shrimp turn pink.' },
     { id: 'r_shrimpqty', target: 'list', trigger: 'Run out of shrimp (or buy way too much)', severity: 'med', mitigation: 'Lock the count at 3 days out; plan ~0.5 lb shrimp/adult; buy fresh the day before so it isn\'t sitting, and call ahead so the market doesn\'t sell out.' },
     { id: 'r_bland', target: 'crab', trigger: 'Bland boil — under-seasoned water', severity: 'low', mitigation: 'Season the water aggressively with Old Bay + crab boil so it tastes strong on its own; the potatoes and shrimp soak it up. Let everything steep a couple of minutes after the heat is off, and serve hot sauce/lemon on the side to adjust.' },
-    { id: 'r_weather', topic: 'weather', target: 'rain', trigger: 'Rain or wind on an outdoor backyard/beach boil', severity: 'low', mitigation: 'Have a canopy or covered spot for the burner (never enclose it — propane needs ventilation), and a rain date or indoor fallback for the eating table.' },
+    { id: 'r_weather', topic: 'weather', target: 'rain', trigger: 'Rain or wind on an outdoor backyard/beach boil', severity: 'low', mitigation: 'The burner never goes under ' + ROOF_LIST + '. Have a rain date and an indoor table spot.' },
   ],
 
   contingencies: [
-    { id: 'c_burner', when: 'r_burner', plan: 'If the burner flares or the pot boils over: cut the propane first. For a flare or grease-style flame use the Class B extinguisher — never water. If anyone is scalded, cool the burn under running water and seek care. If the tank runs low mid-boil, swap to the backup — gas stations and hardware stores do propane exchange.' },
+    { id: 'c_burner', when: 'r_burner', plan: 'If the burner flares or anything catches fire, ' + FIRE_LINE + '. Never use water. If the pot only boils over, cut the propane. ' + COOL_BURN + ' If the tank runs low, swap in the spare; gas stations and hardware stores exchange them.' },
     { id: 'c_overcook', when: 'r_overcook', plan: 'If shrimp start to overcook, kill the heat and lift the basket out of the water immediately rather than letting them sit. If a batch turns rubbery, serve it with extra butter and sauce and adjust timing for the next pot.' },
     { id: 'c_shrimpqty', when: 'r_shrimpqty', plan: 'Short on shrimp: stretch the pot with extra sausage, corn, and potatoes (cheap and filling) and add more bread on the side. Too much: it keeps a day or two and a cold boil makes a great next-day shrimp salad.' },
-    { id: 'c_weather', when: 'r_weather', plan: 'Move the burner under an open canopy or carport (door up, well ventilated — never indoors) and bring the eating table under cover; if it is truly washed out, fall back to the rain date.' },
+    { id: 'c_weather', when: 'r_weather', plan: "Cover the pot; turn off the burner and the gas. The burner never goes under " + ROOF_LIST + ". Move the table under cover; if it's a washout, use the rain date." },
   ],
 
   schedules: {
@@ -179,7 +181,7 @@ const lowCountryBoil = {
       // one nobody volunteers for once the eating is done. Naming a pair at the
       // start is what makes the wind-down beat land on a person.
       { when: 'T0', what: 'Doors: table papered and taped down by two people before anyone arrives, drinks on ice, pot on and attended' },
-      { when: 'T0 +45m', what: 'The dump: everything onto the table at once, butter and sauce down the line' },
+      { when: 'T0 +45m', what: 'The dump: everything onto the table at once, butter and sauce down the line. ' + PUT_AWAY_BY },
       { when: 'T0 +1:30', what: 'Second round for anyone still going; restock lemon and sauce' },
       { when: 'T0 +2:15', what: 'Sides and bread out' },
       { when: 'T0 +3h', what: 'Dessert' },
@@ -187,7 +189,7 @@ const lowCountryBoil = {
     ],
     cleanup: [
       { when: 'during', what: 'Keep the burner attended at all times; restock butter, sauce, and lemon on the table; clear shells into buckets' },
-      { when: 'T0 +4h', what: 'Cut the propane and let the pot and water cool fully before moving; roll up the paper with shells and cobs inside; wrap leftovers; fold tables/chairs; bag trash' },
+      { when: 'T0 +4h', what: 'Cut the propane and let the pot and water cool fully before moving; roll up the paper with shells and cobs inside; ' + TOSS_LATE + '; fold tables/chairs; bag trash' },
     ],
   },
 
@@ -195,11 +197,11 @@ const lowCountryBoil = {
   // OUTDOOR propane-pot boil: scalding water/burner + shellfish allergy lead.
   // severity drives ordering; state persists in event.safetyChecked[id].
   dayOfChecklist: [
-    { id: 'burner', label: 'Burner + boiling-water safety', detail: 'Burner on level, stable ground away from the house and overhangs; pot filled no more than ~2/3 so it never boils over the flame. Never leave it unattended. Heat gloves + a long paddle; lift the heavy scalding basket with two hands. Class B extinguisher within reach; full tank + a backup.', severity: 'high' },
+    { id: 'burner', label: 'Burner + boiling-water safety', detail: "Burner on level, steady ground, away from the house and overhangs. Fill the pot two-thirds at most so it can't boil over the flame; never leave it alone. Heat gloves, long paddle, two hands on the hot basket. Class B extinguisher in reach, full tank plus a spare. If it catches fire, " + FIRE_LINE + ".", severity: 'high' },
     { id: 'allergy', label: 'Shellfish allergy check', detail: 'Shrimp + any crab/clam add-ins are major allergens — a reaction can be anaphylaxis-grade. Ask guests ahead; pull a shellfish-free portion of sausage/corn/potatoes before the shrimp go in. Know the nearest ER; keep any guest’s epinephrine on hand.', severity: 'high' },
     { id: 'child', label: 'Keep kids + pets back', detail: 'A clear zone around the burner and the scalding pot — assign someone to hold the perimeter.', severity: 'high' },
     { id: 'food', label: 'Food safety', detail: 'Keep shrimp on ice until they drop; serve the boil hot off the table; cold sides on ice, nothing perishable out too long.', severity: 'med' },
-    { id: 'weather', label: 'Wind / rain plan', detail: 'A canopy or carport for the burner — open and well ventilated, never enclosed (propane needs air) — and a cover for the eating table.', severity: 'low' },
+    { id: 'weather', label: 'Wind / rain plan', detail: 'The burner never goes under ' + ROOF_LIST + '. Cover the table and set a rain date.', severity: 'low' },
     { id: 'cooldown', label: 'Pot cool-down + cleanup', detail: 'Let the pot and water cool fully before moving; roll the paper up with shells inside; bags and shell buckets staged.', severity: 'low' },
     { id: 'emergency', label: 'Emergency basics', detail: 'First-aid kit (burn care) on hand; know the nearest ER; phones charged.', severity: 'low' },
   ],
