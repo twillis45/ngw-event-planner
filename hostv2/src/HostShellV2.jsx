@@ -5592,7 +5592,7 @@ export default function HostShellV2() {
   // offered beside it. Saying it now records it, the same fact the "Mark
   // deposit paid" chip writes; money reads the fact, never the word.
   // Marking them locked in is her record that they confirmed: they hold today's facts (owner ruling on "Check with them").
-  const statusPatch = (status) => (status === 'Deposit Paid' ? { status, depositPaid: true } : status === 'Confirmed' ? { status, ...toldPatch() } : { status });
+  const statusPatch = (status) => (status === 'Deposit Paid' ? { status, depositPaid: true } : { status });
   const cycleVendorStatus = (v) => {
     const cur = (v.status === 'Booked' || v.status === 'Paid') ? 'Confirmed' : v.status;
     const next = VENDOR_STATUS_LADDER[(VENDOR_STATUS_LADDER.indexOf(cur) + 1) % VENDOR_STATUS_LADDER.length];
