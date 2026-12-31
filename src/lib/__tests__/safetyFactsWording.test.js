@@ -163,7 +163,7 @@ test('R1: Thanksgiving casseroles come out within two hours of the oven, and the
   expect(cooked - out).toBeGreaterThan(0);
   expect(cooked - out).toBeLessThanOrEqual(120);
   expect(atOf('Thanksgiving Hosting', /grazing table out/i)).toBeGreaterThanOrEqual(-30);
-  expect(sched('Thanksgiving Hosting').find((r) => /^Dinner:/.test(r.what)).what).toMatch(/grazing food back (in the fridge or )?on ice/i);
+  expect(sched('Thanksgiving Hosting').find((r) => /^Dinner:/.test(r.what)).what).toMatch(/grazing food back somewhere cold/i);
 });
 
 test('R1 twins: nothing plated or built hours ahead is left out, and nothing is tempered on the counter', () => {
