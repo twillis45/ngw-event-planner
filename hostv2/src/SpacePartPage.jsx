@@ -207,7 +207,7 @@ function ItemDetail({ r, raw, event, a, save, onGone }) {
         </div>
       ) : null}
       {a.decor ? <Act k="list" title="On your shopping list" sub="decor, cleanup and rentals" onClick={a.decor} /> : null}
-      <SupplySkipKey name={cap(r.label)} added={r.added} onSkip={() => { onGone(); a.supplySkips.skip(r.key, cap(r.label)); }} onRemove={() => { onGone(); a.supplySkips.remove(r.key, cap(r.label)); }} />
+      <SupplySkipKey name={r.label} added={r.added} onSkip={() => { onGone(); a.supplySkips.skip(r.key, cap(r.label)); }} onRemove={() => { onGone(); a.supplySkips.remove(r.key, cap(r.label)); }} />
     </div>
   );
 }

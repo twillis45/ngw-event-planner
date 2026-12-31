@@ -84,7 +84,7 @@
 /* A skipped supply or rental, gray like a skipped line of the list (SupplyRow.jsx). */
 .supply-skipped { opacity:.7; }
 .supply-skipped s { color:var(--muted); }
-.supply-skipped .tag.plan { color:var(--muted); background:var(--line-soft); }
+.supply-skipped .tag.plan { color:var(--muted); background:var(--line-soft); align-self:flex-start; }
 .fo-skip .fo-remove { color:var(--danger); border-color:color-mix(in srgb, var(--danger) 45%, transparent); }
 
 /* ── Slice 5: three panes on an iPad (sidebar · list · detail). In the side

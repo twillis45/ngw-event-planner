@@ -15,7 +15,7 @@ test('a finger swipes folding chairs off, the row stays gray, and it comes back'
   await chairs.scrollIntoViewIfNeeded();
   const b = await chairs.boundingBox();
   await swipe(page, { from: { x: b.x + b.width - 20, y: b.y + b.height / 2 }, to: { x: b.x + 20, y: b.y + b.height / 2 } });
-  await expect(page.getByText(/skipped and out of the total\./)).toBeVisible();
+  await expect(page.getByText(/skipped and out of the total\./).first()).toBeVisible();   // said on the page and to a screen reader
   const gray = page.locator('[data-supply-skipped]', { hasText: 'Folding chairs' });
   await expect(gray).toContainText('skipped — tap to restore');
   await gray.click();
