@@ -35,9 +35,14 @@ test('the clock is Sunday, November 22, 2026, wherever this runs', () => {
 describe('4 · every clause is used or reported', () => {
   const dropped = (text) => clausesNotUsed(text).join(' | ').toLowerCase();
 
-  test('BYOB the playbook cannot hold is reported (New Year\'s Eve, Crab Feast)', () => {
-    expect(dropped("New Year's Eve party at my place, about 30 people, BYOB")).toMatch(/byob/);
-    expect(dropped('Labor Day crab feast in Annapolis, about 40, BYOB')).toMatch(/byob/);
+  // Owner 12/30/2026 ("Add both for drinks"): New Year's Eve and Crab Feast now
+  // hold it; Crawfish Boil still has no such answer.
+  test('BYOB the playbook cannot hold is reported (Crawfish Boil)', () => {
+    expect(dropped('Crawfish boil at my place in April, about 30 people, BYOB')).toMatch(/byob/);
+  });
+  test('BYOB is used on New Year\'s Eve and Crab Feast', () => {
+    expect(dropped("New Year's Eve party at my place, about 30 people, BYOB")).not.toMatch(/byob/);
+    expect(dropped('Labor Day crab feast in Annapolis, about 40, BYOB')).not.toMatch(/byob/);
   });
   test('BYOB a playbook holds as its drinks answer is used, not reported (Watch Party)', () => {
     expect(dropped('Super Bowl watch party at my apartment Feb 7, 12 people, BYOB')).not.toMatch(/byob/);

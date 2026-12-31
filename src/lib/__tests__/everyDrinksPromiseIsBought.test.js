@@ -52,6 +52,13 @@ const RULES = [
 
 // [type, option, class, why the words alone misread it]
 const READS_AS = [
+  // Owner 12/30/2026: the four "who brings the drinks" questions.
+  ['Reunion', 'You provide the drinks', 'beerWine', 'The default: the one line is beer and wine.'],
+  ['Reunion', 'Family brings the drinks', 'byob', 'The family brings the beer and wine; the host buys none.'],
+  ['Sunday Dinner', 'You provide the drinks', 'beerWine', 'The default: the one line is wine.'],
+  ['Sunday Dinner', 'Family brings the drinks', 'byob', 'The family brings the wine; the host buys none.'],
+  ['New Year\'s Eve Party', 'You provide the drinks', 'either', 'The evening bar is one line for wine, beer and a batch cocktail.'],
+  ['Bachelorette Party', 'You provide the drinks', 'spirits', 'The default: liquor for the batch cocktail and shots, with mixers.'],
   ['Brunch', 'Mimosa bar', 'beerWine', 'Sparkling wine cut with juice (p_bubbly); a mimosa pours no spirits.'],
   ['Brunch', 'Mimosa + Bloody Mary bar', 'spirits', 'The Bloody Mary bar pours vodka (p_bloody_vodka, priced with p_bloody\'s cited batch), with its mixer and celery garnish.'],
   ['Day Party', 'Self-serve punch + beer/wine', 'spirits', 'The punch pours from the playbook\'s spirits line (p_liquor, "Spirits for signature cocktail + punch").'],

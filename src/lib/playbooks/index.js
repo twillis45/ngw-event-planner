@@ -5556,6 +5556,16 @@ export function computeMomentum(sessionHistory, openCount, nowTs) {
   return { trend, daysSinceLastSession, sessionCount: sorted.length };
 }
 
+// An option gated on another answer (`optionGates[..].whenChoice`: "Guests bring
+// their own" only at a potluck, owner 12/30/2026) is offered only then. Her own
+// pick is never hidden.
+function offeredOptions(event, d) {
+  const gates = d.optionGates;
+  if (!gates || !Array.isArray(d.options)) return d.options;
+  const mine = choicePickFor(event, d.id);
+  return d.options.filter((o) => o === mine || !(gates[o] && gates[o].whenChoice) || choiceShown(event, gates[o].whenChoice));
+}
+
 // Options accessor for a single menu/sourcing decision, so the Decisions board can
 // settle it INLINE (radio divider-rows) without routing the host to the FoodPlan
 // "Your choices" mirror. Returns null unless `id` is a genuine menu decision with
@@ -6174,7 +6184,7 @@ export function playbookFoodPlan(event, opts = {}) {
     .filter(isMenuDecision)
     .filter((d) => !DESTINATION_DECISION_IDS.has(d.id))
     .filter((d) => choiceShown(event, d.whenChoice))
-    .map((d) => ({ id: d.id, label: d.label, options: d.options, default: d.default, why: d.why || '', chosen: picks[d.id] || d.default, ...(d.fromSourcing ? { fromSourcing: d.fromSourcing } : null) }));
+    .map((d) => ({ id: d.id, label: d.label, options: offeredOptions(event, d), default: d.default, why: d.why || '', chosen: picks[d.id] || d.default, ...(d.fromSourcing ? { fromSourcing: d.fromSourcing } : null) }));
 
   // Sprint 60F — make the spread REACT to the menu/sourcing choices. A purchase
   // tagged whenChoice:{id,in:[...]} appears only when the effective pick for that

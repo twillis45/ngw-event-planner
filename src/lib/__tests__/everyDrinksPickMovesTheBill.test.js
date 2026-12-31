@@ -30,6 +30,11 @@ const CONTEXT = {
 
 // [type, the picks that price the same, why]
 const SAME_TIER = [
+  // Owner 12/30/2026: "Guests bring their own" leaves the host buying what a dry party buys.
+  ['Brunch', ['Guests bring their own', 'No alcohol (coffee, tea and juice)'], 'Either way the host buys no alcohol.'],
+  ['Crab Feast', ['Dry / family-friendly', 'Guests bring their own'], 'Either way the host buys no alcohol.'],
+  ['Halloween Party', ['Guests bring their own', 'Zero-proof only'], 'Either way the host buys no alcohol.'],
+  ['The Cookout', ['Guests bring their own', 'Red drink + soda + water (family-friendly)'], 'Either way the host buys no alcohol.'],
   // Owner 12/30/2026: on BYOB everyone brings their own, so the host buys what a dry party buys.
   ['Birthday', ['BYOB', 'No alcohol'], 'Guests bring their own drinks on BYOB, so the host buys no alcohol at either pick.'],
   ['Graduation', ['BYOB', 'No alcohol'], 'Guests bring their own drinks on BYOB, so the host buys no alcohol at either pick.'],
@@ -43,7 +48,7 @@ const SAME_TIER = [
   ['Holiday Party', ['Hosted full bar, bartender controls pour', 'Hosted full bar, self-serve'],
     'Who pours is not what is bought. The one-cocktail pick now leaves the full bar\'s spirits and mixers (12/1/2026).'],
   ['Bachelor Party', ['Beer only / BYOB', 'Light / pace-it'], 'Both buy the beer without the spirits; no source sizes a lighter-drinking crowd.'],
-  ['Fish Fry', ['Sweet tea + red drink + soda + water', 'Family-friendly / dry'], 'The default pours no alcohol, so dry buys the same.'],
+  ['Fish Fry', ['Sweet tea + red drink + soda + water', 'Family-friendly / dry', 'Guests bring their own'], 'The default pours no alcohol, so dry buys the same.'],
   ['Day Party', ['Signature cocktail + batched punch + beer/wine + water', 'Self-serve punch + beer/wine', 'Hired bartender'],
     'The bartender is a vendor booking, and the punch pours from the same spirits line as the cocktail.'],
   ['Juneteenth Cookout', ['Red drink + soda + water + iced tea', 'Family-friendly / dry'], 'Neither buys the grown-folks line.'],

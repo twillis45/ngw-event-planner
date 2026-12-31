@@ -27,6 +27,8 @@ test('each playbook names at most one drinks call, and these are they', () => {
   }
   expect(tagged).toEqual({
     'Dinner Party': 'alcohol', Birthday: 'alcohol', Brunch: 'drinks', 'Get-Together': 'alcohol', Graduation: 'alcohol',
+    // 12/30/2026: four more ask who brings the drinks.
+    "New Year's Eve Party": 'drinks', 'Bachelorette Party': 'drinks', Reunion: 'drinks', 'Sunday Dinner': 'drinks',
     'Watch Party': 'alcohol', 'Game Night': 'drinks', Housewarming: 'drinks', 'Gender Reveal': 'beverage',
     'Engagement Party': 'bar', Anniversary: 'beverage', 'Holiday Party': 'alcohol_service',
     'Retirement Party': 'bar', 'Thanksgiving Hosting': 'drinks', 'Bachelor Party': 'bar', 'Vow Renewal': 'beverage', 'The Cookout': 'drinks',

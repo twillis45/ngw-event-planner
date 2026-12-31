@@ -68,7 +68,7 @@ test('Bachelor hears "BYOB" too; its one answer names the beer she buys, so the 
 });
 
 test('every answer worded as guests bringing is tagged, and every tag names a real answer', () => {
-  const worded = /\b(byob|bring your own|guests bring|friends bring|everyone brings|bring a bottle|their own)\b/i;
+  const worded = /\b(byob|bring your own|guests bring|friends bring|family brings|everyone brings|bring a bottle|their own)\b/i;
   for (const pb of ALL_PLAYBOOKS) {
     const call = (pb.decisions || []).find((d) => d.drinksCall);
     if (!call) continue;
