@@ -59,7 +59,7 @@ export const ALLERGY_REACTION_LINE = 'At the first sign of a severe reaction, us
 // The other lines said in more than one place (owner's approved words, 12/31/2026).
 export const KEEP_COLD = 'keep it cold until guests arrive';
 export const NO_ROOF = 'under any roof, canopy, carport, pavilion, deck or garage';
-export const CHARCOAL_LINE = "Never burn charcoal indoors or in a garage: it gives off carbon monoxide you can't smell.";
+export const CHARCOAL_LINE = "Never burn charcoal indoors, in a garage or near a doorway: it gives off carbon monoxide you can't smell.";
 export const BURN_LINE = 'Cool a burn under running water and get care.';
 export const COFFEE_LINE = "Coffee won't sober anyone up; only time does.";
 export const ALLERGY_CHECK = "Ask what they can't eat and check dishes and labels together.";
