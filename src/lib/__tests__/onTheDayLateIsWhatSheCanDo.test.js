@@ -71,5 +71,5 @@ test.each([
   const e0 = { ...base, type, vendors: [] };
   const e = { ...e0, timeline: playbookChecklist(e0, new Date('2026-11-01T12:00:00Z')) };
   const listed = dayLate(e, calendarItems(e).items, TODAY).rows.map((r) => r.stepId);
-  expect(listed).toEqual(expect.arrayContaining(ids));
+  expect(listed).toEqual(expect.arrayContaining(ids.map((id) => 'pbt-' + base.id + '-' + id)));
 });
