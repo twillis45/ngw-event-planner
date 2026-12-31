@@ -6,17 +6,27 @@ const EV = { id: 'e2e-choice-recipe', recordKind: 'host_event', type: 'Cookout',
   guestMode: 'count', guestEstimate: 29, guestCount: 29, guestCountSource: 'host', totalBudget: 435, budget: [], vendors: [], guests: [], timeline: [], createdAt: '2026-11-20',
   venue: 'Home', venueKind: 'home', venueCity: 'Anytown', venueState: 'GA', dietaryNoted: true, allergiesNoted: true };
 
+async function open(page, width, height, theme) {
+  await page.setViewportSize({ width, height });
+  await page.addInitScript(([e, t]) => { sessionStorage.setItem('ngw-neu-calm-seen', '1'); localStorage.setItem('ngw-theme', t);
+    localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e])); localStorage.setItem('ngw-hostv2-last-event', e.id);
+    localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1'); }, [EV, theme]);
+  await page.goto('?elegant=1&neu=1'); await settled(page);
+  const go = page.locator('[data-neu-calm-go]');
+  if (await go.count()) await go.first().click();
+  await expect(page.locator('.decopt[data-told]:visible')).toBeVisible({ timeout: 15_000 });
+  await page.waitForTimeout(600);
+}
+
+// ONE INSET FOR EVERY ROW (review 12/31/2026): how far each answer's name starts from the first one's.
+const nameLefts = () => {
+  const x = [...document.querySelectorAll('.decopts .decopt .decopt-name')].filter((e) => e.getClientRects().length).map((e) => e.getBoundingClientRect().left);
+  return x.map((v) => Math.round(Math.abs(v - x[0])));
+};
+
 for (const [width, height] of [[390, 844], [834, 1072], [1194, 834]]) {
   test(`${width}x${height}: rows, one axis, "our pick" beside its name, one order, Undo on the line`, async ({ page }) => {
-    await page.setViewportSize({ width, height });
-    await page.addInitScript((e) => { sessionStorage.setItem('ngw-neu-calm-seen', '1'); localStorage.setItem('ngw-theme', 'light');
-      localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e])); localStorage.setItem('ngw-hostv2-last-event', e.id);
-      localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString()); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1'); }, EV);
-    await page.goto('?elegant=1&neu=1'); await settled(page);
-    const go = page.locator('[data-neu-calm-go]');
-    if (await go.count()) await go.first().click();
-    await expect(page.locator('.decopt[data-told]:visible')).toBeVisible({ timeout: 15_000 });
-    await page.waitForTimeout(600);
+    await open(page, width, height, 'light');
     const m = await page.evaluate(() => {
       const shown = (q) => [...document.querySelectorAll(q)].filter((e) => e.getClientRects().length);
       const one = (q) => shown(q)[0];
@@ -42,6 +52,7 @@ for (const [width, height] of [[390, 844], [834, 1072], [1194, 834]]) {
     expect(m.gap).toBeLessThanOrEqual(16);
     expect(m.sameBaseline).toBe(true);
     expect(m.nameSize).toBe(17);
+    for (const d of await page.evaluate(nameLefts)) expect(d, 'every name starts on one line down the list').toBeLessThanOrEqual(1);
     expect(m.linkOnAxis).toBe(true);
     expect(m.others, 'every other answer is shown, turned either way').toBeGreaterThan(0);
     expect(m.belowTold).toBe(true);
@@ -58,4 +69,28 @@ for (const [width, height] of [[390, 844], [834, 1072], [1194, 834]]) {
     });
     expect(off, 'Undo sits on the baseline of "Decided"').toBeLessThanOrEqual(1);
   });
+}
+
+// A SIDEWAYS PHONE (review 12/31/2026: the raised row was 17px high, its lip through the name): the told row's words stand
+// inside its edges, clear of them by the smallest step, and the names still share one inset.
+for (const theme of ['light', 'dark']) {
+  for (const [width, height] of [[844, 390], [667, 375]]) {
+    test(`${width}x${height}, ${theme}: the told row's words clear its edges, one inset`, async ({ page }) => {
+      await open(page, width, height, theme);
+      await page.screenshot({ path: `test-results/choice-recipe/${width}-${theme}.png`, animations: 'disabled' });
+      const m = await page.evaluate(() => {
+        const row = [...document.querySelectorAll('.decopt[data-told]')].find((e) => e.getClientRects().length);
+        const r = row.getBoundingClientRect(); const step = parseFloat(getComputedStyle(row).getPropertyValue('--sp-1'));
+        const walk = document.createTreeWalker(row, NodeFilter.SHOW_TEXT); const out = [];
+        for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+          if (!n.textContent.trim()) continue;
+          const g = document.createRange(); g.selectNodeContents(n);
+          for (const t of g.getClientRects()) if (t.top - r.top < step - 0.5 || r.bottom - t.bottom < step - 0.5) out.push(`${n.textContent.trim().slice(0, 30)}: ${Math.round(t.top - r.top)}/${Math.round(r.bottom - t.bottom)} of ${Math.round(r.height)}`);
+        }
+        return out;
+      });
+      expect(m).toEqual([]);
+      for (const d of await page.evaluate(nameLefts)) expect(d, 'every name starts on one line down the list').toBeLessThanOrEqual(1);
+    });
+  }
 }
