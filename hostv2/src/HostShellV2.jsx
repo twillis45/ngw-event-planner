@@ -13758,7 +13758,7 @@ export default function HostShellV2() {
   const dayNextRows = () => dayRunAfter(event, new Date(dayClock)).map((r, i) => ({ key: String(r.id || i), title: r.segment, meta: r.time ? fmt12h(r.time) : '', open: () => setStage('day') }));
   const dayLateRows = () => dayLate(event, calendarItems(event).items, localISO(getToday())).rows
     .filter((l) => l.label !== (dayHero.cue || {}).segment)
-    .map((l) => ({ key: l.id, title: l.name, long: !l.short, open: () => {
+    .map((l) => ({ key: l.id, title: l.name, long: !l.short && !l.safety, open: () => {
       if (l.kind === 'task' && l.stepId) { routeSheet({ tab: 'Planning', taskId: l.stepId }); return; }
       if (!(l.route && routeSheet(l.route))) setSheet({ kind: 'calendar', date: l.date });
     } }));

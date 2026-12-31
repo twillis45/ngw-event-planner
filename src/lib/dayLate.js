@@ -32,7 +32,7 @@ function whyNot(item, phaseOf) {
   }
 }
 
-/** { rows: [{ ...item, name, short }], hidden: [{ label, why }] } from calendarItems' own late rows. */
+/** { rows: [{ ...item, name, short, safety }], hidden: [{ label, why }] } from calendarItems' own late rows. */
 export function dayLate(event, items, today) {
   const phaseOf = new Map();
   try { for (const r of playbookChecklist(event) || []) if (r && r.phase) phaseOf.set(String(r.id), r.phase); } catch { /* no playbook: her steps stand */ }
@@ -41,7 +41,7 @@ export function dayLate(event, items, today) {
     const why = whyNot(i, phaseOf);
     if (why) { hidden.push({ label: i.label, why }); continue; }
     const s = i.kind === 'task' ? shortStepName(i.label) : { name: i.label, short: true };
-    rows.push({ ...i, name: s.name, short: s.short });
+    rows.push({ ...i, name: s.name, short: s.short, safety: !!s.safety });
   }
   return { rows, hidden };
 }

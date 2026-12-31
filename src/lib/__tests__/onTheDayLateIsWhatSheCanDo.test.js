@@ -33,3 +33,29 @@ test('a short name only cuts what is there', () => {
     expect(shortStepName(whole)).toEqual({ name: whole, short: false });
   }
 });
+
+// Owner 12/31/2026: the short name keeps the safety words (alcohol cutoff, safe ride) even if it runs long. Every playbook step.
+const SAID = /stop (serving|pouring)|last call|cut[- ]?off|over-?serv|ride-?shar|safe[- ]rides?|rides check|check rides|line up a ride|rides home|designated[- ]driver|\bDD\b|\bsober\b|\bimpaired\b|anyone (who )?(drank|has been drinking)/gi;
+const said = (s) => (String(s).match(SAID) || []).map((w) => w.toLowerCase());
+const playbookSteps = () => {
+  const fs = require('fs'); const path = require('path'); const dir = path.join(__dirname, '../playbooks/data');
+  return fs.readdirSync(dir).filter((f) => f.endsWith('.js')).flatMap((f) => Object.values(require(path.join(dir, f))))
+    .flatMap((pb) => (pb && pb.tasks) || []);
+};
+
+test('no short name drops a safety word, on any playbook step', () => {
+  const steps = playbookSteps().filter((t) => said(t.label).length);
+  expect(steps.length).toBeGreaterThanOrEqual(12);
+  const dropped = steps.filter((t) => said(shortStepName(t.label).name).join() !== said(t.label).join()).map((t) => `${t.id}: ${shortStepName(t.label).name}`);
+  expect(dropped).toEqual([]);
+});
+
+test('a safety step keeps its own words through the last safety sentence, and is shown whole', () => {
+  const rules = playbookSteps().find((t) => t.id === 't_host_rules');
+  const s = shortStepName(rules.label);
+  expect(s.safety).toBe(true);
+  expect(s.name).toContain('stop serving alcohol one to two hours before the party ends, and line up safe rides home');
+  expect(rules.label.startsWith(s.name)).toBe(true);           // only cut, never reworded
+  expect(s.name).not.toContain('Washington State');
+  expect(run().rows.find((r) => r.name === s.name).safety).toBe(true);
+});
