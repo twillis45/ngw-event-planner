@@ -56,6 +56,20 @@ test('a safety step keeps its own words through the last safety sentence, and is
   expect(s.safety).toBe(true);
   expect(s.name).toContain('stop serving alcohol one to two hours before the party ends, and line up safe rides home');
   expect(rules.label.startsWith(s.name)).toBe(true);           // only cut, never reworded
-  expect(s.name).not.toContain('Washington State');
+  // Owner 12/31/2026: the guidance's own attribution stays with it.
+  expect(s.name).toMatch(/That is Washington State guidance; other states differ$/);
   expect(run().rows.find((r) => r.name === s.name).safety).toBe(true);
+});
+
+// Owner 12/31/2026: a safe-ride step is on the day's Late list past the 7-day and phase rules, on every playbook.
+test.each([
+  ['Bachelor Party', ['t_rides']],
+  ['Holiday Party', ['t_rides_plan']],
+  ['Day Party', ['t_rsvp']],
+  ['Bachelorette Party', ['t_book', 't_safety']],
+])('%s: the safe-ride steps are on the day’s Late list', (type, ids) => {
+  const e0 = { ...base, type, vendors: [] };
+  const e = { ...e0, timeline: playbookChecklist(e0, new Date('2026-11-01T12:00:00Z')) };
+  const listed = dayLate(e, calendarItems(e).items, TODAY).rows.map((r) => r.stepId);
+  expect(listed).toEqual(expect.arrayContaining(ids.map((id) => 'pbt-' + base.id + '-' + id)));
 });

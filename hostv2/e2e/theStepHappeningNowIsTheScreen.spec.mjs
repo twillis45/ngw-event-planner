@@ -140,6 +140,7 @@ for (const theme of ['light', 'dark']) {
       // safety step keeps its cutoff and safe-ride words and is drawn whole (owner 12/31/2026).
       const safe = late.filter({ hasText: 'stop serving alcohol' });
       await expect(safe).toContainText('line up safe rides home');
+      await expect(safe).toContainText('That is Washington State guidance; other states differ');
       expect(await safe.evaluate((e) => e.scrollHeight - e.clientHeight), 'no safety word is clipped').toBeLessThanOrEqual(1);
       for (const gone of [/Send invites/, /Chase non-responders/, /pick a theme/i, /renting a room/]) await expect(late.filter({ hasText: gone })).toHaveCount(0);
       await expect(late.filter({ hasText: 'Food + pick up the cake' })).toHaveCount(1);
