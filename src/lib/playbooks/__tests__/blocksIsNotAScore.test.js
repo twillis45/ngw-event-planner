@@ -51,6 +51,7 @@
 // to make a number move. This test exists to stop the finding being "fixed"
 // later by someone who reads only the first paragraph.
 import { ALL_PLAYBOOKS, derivedImportanceOf, playbookDecisionBoard } from '../index';
+import { CENSUS } from '../../__fixtures__/corpusCensus';
 
 const authored = () => ALL_PLAYBOOKS.flatMap((pb) => (pb.decisions || []).map((d) => ({ pb, d })));
 const hasBlocks = (d) => Array.isArray(d.blocks) && d.blocks.length > 0;
@@ -61,7 +62,7 @@ describe('blocks: measured, and deliberately not a ranking signal', () => {
     const withBlocks = all.filter(({ d }) => hasBlocks(d));
     const noWeight = all.filter(({ d }) => d.weight == null);
     const blocksAndNoWeight = all.filter(({ d }) => hasBlocks(d) && d.weight == null);
-    expect(all.length).toBeGreaterThanOrEqual(260);
+    expect(all.length).toBeGreaterThanOrEqual(CENSUS.decisions.value);
     expect(withBlocks.length / all.length).toBeGreaterThan(0.9); // ~95%
     expect(noWeight).toEqual([]);          // 260/260 author weight
     expect(blocksAndNoWeight).toEqual([]); // ⇒ the blocks branch is unreachable

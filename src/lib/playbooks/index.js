@@ -5556,14 +5556,45 @@ export function computeMomentum(sessionHistory, openCount, nowTs) {
   return { trend, daysSinceLastSession, sessionCount: sorted.length };
 }
 
-// An option gated on another answer (`optionGates[..].whenChoice`: "Guests bring
-// their own" only at a potluck, owner 12/30/2026) is offered only then. Her own
-// pick is never hidden.
-function offeredOptions(event, d) {
-  const gates = d.optionGates;
-  if (!gates || !Array.isArray(d.options)) return d.options;
-  const mine = choicePickFor(event, d.id);
-  return d.options.filter((o) => o === mine || !(gates[o] && gates[o].whenChoice) || choiceShown(event, gates[o].whenChoice));
+// THE ONE OPTION GATE, for the decision board and the food plan's answers.
+function gatedOptionsFor(event, d) {
+  if (!Array.isArray(d.options)) return d.options;
+  // optionGates (audit 2026-07-27, F8/C): per-option pruning a prior answer makes
+  // possible — keyed by option string like optionNotes. Forms: whenChoice
+  // (show only while), standsDownWhen (hide once ANSWERED mooting), minGuests
+  // (a guaranteed room block or a shuttle is absurd for a 6-person dinner).
+  // The host's OWN chosen option is never hidden — an answer outranks a gate.
+  const chosenPick = choicePickFor(event, d.id);
+  const gates = (d.optionGates && typeof d.optionGates === 'object') ? d.optionGates : null;
+  // NO STOVE, NO "BAKE IT" (2026-09-22). Measured on the Santa Fe 80th with the
+  // room-block answer stored: the Calls-to-make screen offered this host "Cake:
+  // bake, order, or cupcakes?" with **Bake it** live and tappable, and
+  // `food_style` with **Cook/grill yourself**, while the food sheet two screens
+  // away said "there is no kitchen to cook in". Offering a control the host
+  // cannot act on is worse than a wrong number — they can tap it.
+  //
+  // Same shape as the gates below, and it obeys the same rule stated four lines
+  // up: the host's OWN pick is never hidden. A host who chose "Bake it" and
+  // THEN answered "room block" keeps seeing their answer — withdrawing it under
+  // them would silently rewrite a decision they made.
+  const noKitchen = (() => {
+    try { return event.isDestination === true && lodgingKitchen(event) === false; } catch (_e) { return false; }
+  })();
+  return d.options.filter((o) => {
+    if (o === chosenPick) return true;
+    if (noKitchen && HOST_COOKS_OPTION_RE.test(String(o))) return false;
+    const g = gates && gates[o];
+    if (!g) return true;
+    if (g.whenChoice && !choiceShown(event, g.whenChoice)) return false;
+    // The SAME predicate the board applies to a whole decision, applied here to
+    // one option. It was written out by hand in both places until 2026-09-24.
+    if (standsDown(event, g.standsDownWhen)) return false;
+    if (g.minGuests) {
+      const n = guestCountFor(event).count || 0;
+      if (n && n < g.minGuests) return false;
+    }
+    return true;
+  });
 }
 
 // Options accessor for a single menu/sourcing decision, so the Decisions board can
@@ -5606,42 +5637,7 @@ export function playbookDecisionOptions(event, id) {
       known: _known.known, meanwhile: _known.meanwhile || null, optionLabels: _known.labels || null,
     };
   }
-  // optionGates (audit 2026-07-27, F8/C): per-option pruning a prior answer makes
-  // possible — keyed by option string like optionNotes. Forms: whenChoice
-  // (show only while), standsDownWhen (hide once ANSWERED mooting), minGuests
-  // (a guaranteed room block or a shuttle is absurd for a 6-person dinner).
-  // The host's OWN chosen option is never hidden — an answer outranks a gate.
-  const chosenPick = choicePickFor(event, d.id);
-  const gates = (d.optionGates && typeof d.optionGates === 'object') ? d.optionGates : null;
-  // NO STOVE, NO "BAKE IT" (2026-09-22). Measured on the Santa Fe 80th with the
-  // room-block answer stored: the Calls-to-make screen offered this host "Cake:
-  // bake, order, or cupcakes?" with **Bake it** live and tappable, and
-  // `food_style` with **Cook/grill yourself**, while the food sheet two screens
-  // away said "there is no kitchen to cook in". Offering a control the host
-  // cannot act on is worse than a wrong number — they can tap it.
-  //
-  // Same shape as the gates below, and it obeys the same rule stated four lines
-  // up: the host's OWN pick is never hidden. A host who chose "Bake it" and
-  // THEN answered "room block" keeps seeing their answer — withdrawing it under
-  // them would silently rewrite a decision they made.
-  const noKitchen = (() => {
-    try { return event.isDestination === true && lodgingKitchen(event) === false; } catch (_e) { return false; }
-  })();
-  const gatedOptions = (Array.isArray(d.options) ? d.options : []).filter((o) => {
-    if (o === chosenPick) return true;
-    if (noKitchen && HOST_COOKS_OPTION_RE.test(String(o))) return false;
-    const g = gates && gates[o];
-    if (!g) return true;
-    if (g.whenChoice && !choiceShown(event, g.whenChoice)) return false;
-    // The SAME predicate the board applies to a whole decision, applied here to
-    // one option. It was written out by hand in both places until 2026-09-24.
-    if (standsDown(event, g.standsDownWhen)) return false;
-    if (g.minGuests) {
-      const n = guestCountFor(event).count || 0;
-      if (n && n < g.minGuests) return false;
-    }
-    return true;
-  });
+  const gatedOptions = gatedOptionsFor(event, d);
   if (gatedOptions.length === 0) return null;
   // `copyWhen` — an authored string that asserts the host is on their own stands
   // down when the app genuinely knows otherwise (hostCapacity:'has_help', or
@@ -6184,7 +6180,7 @@ export function playbookFoodPlan(event, opts = {}) {
     .filter(isMenuDecision)
     .filter((d) => !DESTINATION_DECISION_IDS.has(d.id))
     .filter((d) => choiceShown(event, d.whenChoice))
-    .map((d) => ({ id: d.id, label: d.label, options: offeredOptions(event, d), default: d.default, why: d.why || '', chosen: picks[d.id] || d.default, ...(d.fromSourcing ? { fromSourcing: d.fromSourcing } : null) }));
+    .map((d) => ({ id: d.id, label: d.label, options: gatedOptionsFor(event, d), default: d.default, why: d.why || '', chosen: picks[d.id] || d.default, ...(d.fromSourcing ? { fromSourcing: d.fromSourcing } : null) }));
 
   // Sprint 60F — make the spread REACT to the menu/sourcing choices. A purchase
   // tagged whenChoice:{id,in:[...]} appears only when the effective pick for that

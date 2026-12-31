@@ -46,11 +46,7 @@ const FOUR = ['howMuchOpensUp', 'researchCanAddACostFactor', 'whatElseThisChange
 const BIG = 100;
 
 // repo-relative file -> [[literal, reason]]. Empty on purpose: nothing restates a total today.
-const EXCEPTIONS = {
-  'src/lib/__tests__/foodDefaultsToTheGroceryStore.test.js': [[260, 'A price band in dollars.']],
-  'src/lib/__tests__/taskLeadVocabulary.test.js': [[182, 'Days before the event.']],
-  'src/lib/playbooks/__tests__/blocksIsNotAScore.test.js': [[260, 'A floor on rows read, not the zero bucket.']],
-};
+const EXCEPTIONS = {};
 
 // ── numeric tokens in CODE, from the real JavaScript tokenizer ──
 // @babel/parser is already in node_modules (react-scripts' own toolchain, the one that

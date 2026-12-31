@@ -34,6 +34,10 @@ export const CENSUS_ADDITIONS = [
   ['Thanksgiving Hosting', 'diets_table'],
   ['Friendsgiving', 'diets_table'],
   ["New Year's Eve Party", 'venue'],
+  ["New Year's Eve Party", 'drinks'],
+  ['Bachelorette Party', 'drinks'],
+  ['Reunion', 'drinks'],
+  ['Sunday Dinner', 'drinks'],
 ];
 
 // Blast-radius distribution: decisions by how many other decisions they open up.
@@ -50,7 +54,7 @@ export const DISTRIBUTION = { 0: N.decisions - WITH_DOWNSTREAM, ...DISTRIBUTION_
 // Totals that used to be pinned before the three 12/23/2026 additions. A suite that
 // still states one of these is stale, so the ratchet watches them in the census-reading suites
 // (elsewhere they are prices and counts of other things, e.g. foodDefaultsToTheGroceryStore).
-export const RETIRED = [290, 296, 497, 503, 169, 175, 164, 170, 249, 255, 404, 410, 102, 104, 31, 64, 78];
+export const RETIRED = [290, 296, 497, 503, 169, 175, 164, 170, 249, 255, 404, 410, 102, 104, 31, 64, 78, 299, 508, 178, 173, 258, 415];
 
 // Every CURRENT total the ratchet watches (under 10 would match every small count).
 export const CENSUS_VALUES = [...new Set([...Object.values(N), VENDOR_ROW_LIFT, WITH_DOWNSTREAM, ...Object.values(DISTRIBUTION)])].filter((n) => n >= 10);

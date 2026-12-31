@@ -120,7 +120,7 @@ export const COST_SOURCES = {
     url: 'https://www.kroger.com/p/kroger-purified-bottled-water/0001111009855',
     corroboratingUrl: 'https://www.kroger.com/p/kroger-purified-bottled-water/0001111049213',
     fetched: '2026-12-30',
-    claim: 'Kroger purified water, 16.9oz: 40-pack $4.99 ($0.12 a bottle), 24-pack $4.19 ($0.17). One chain, online price; tax and deposits extra. No premium brand was priced.',
+    claim: 'Kroger purified water, 16.9oz: 40-pack $4.99 ($0.12 a bottle) in one reading and $6.49 ($0.16) at a named store on 12/31/2026; 24-pack $4.19 ($0.17). One chain, online price, varies by store; tax and deposits extra. No premium brand was priced.',
   },
   'walmart-water-2026': {
     org: 'Walmart product page, Great Value purified drinking water, 24-pack (fetched)',
