@@ -25,11 +25,18 @@ import { timeAnchorFields } from './eventAnchor';
 import { heardGameStyle } from './heardGameStyle';
 import { getPlaybook, playbookChecklist, playbookFoodPlan, playbookTypicalGuests } from './playbooks';
 import { celebrationFieldsToPersist } from './tripMeals';
-import { storedStep } from './checklistReconcile';
 import { celebrationApplies } from './tripFood';
 import { heardFoods, uncoveredFoods } from './heardFoods';
 import { passVerdictAtCreation } from './passGate';
 import { asksIfAnyoneTravels } from './destinationAsk';
+
+/** A generated row as a NEW list saves it (both writers: creation from her sentence, and "Draft my checklist").
+ *  A step too late as written keeps its provenance, so the checklist can group it (audit batch 3, 2.8). */
+export const storedStep = (r) => ({
+  id: r.id, week: r.week || '', leadDays: r.leadDays != null ? r.leadDays : null, task: r.task || '', done: false, owner: '', category: r.category || '',
+  ...(r.provenance && r.provenance.tooLate ? { provenance: r.provenance } : null),
+});
+
 // `said` holds her corrections on the create screen; any left out are unset.
 export function effectiveAnswers(parsed, said = {}) {
   const { fType = null, fGuests = null, fDate = '', fEndDate = '', fName = '', fCity = '', fBudget = null, fIsDestination = null, fOvernight = null, fTravelMode = null } = said;

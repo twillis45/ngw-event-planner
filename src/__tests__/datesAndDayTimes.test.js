@@ -149,7 +149,7 @@ describe('2.8 the list the app saves keeps what makes a step too late', () => {
     const { eventFromSentence } = require('../lib/eventFromSentence');
     const text = 'Thanksgiving dinner for 12 at home';
     const e = { ...eventFromSentence({ text, parsed: parseSmartEventText(text, { now: NOW }), said: {}, id: 'e', rsvpCode: 'r', now: NOW }), date: '2027-01-01' };
-    const { storedStep } = require('../lib/checklistReconcile');
+    const { storedStep } = require('../lib/eventFromSentence');
     const saved = { ...e, timeline: pb.playbookChecklist(e, NOW).map(storedStep) };
     const labels = checklistPhases(saved, saved.timeline.map((t, i) => ({ t, i })), NOW).map((x) => x.label);
     expect(labels).toContain('Too late · do this instead');

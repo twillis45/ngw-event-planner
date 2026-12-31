@@ -45,13 +45,6 @@ const DERIVED_FIELDS = ['task', 'week', 'leadDays', 'category', 'phase', 'proven
 /** Host-owned state, preserved across every reconcile. */
 const KEPT_FIELDS = ['done', 'owner', 'note', 'notes', 'assignee', 'boughtAt', 'doneAt'];
 
-/** A generated row as a NEW list saves it (both writers: creation from her sentence, and "Draft my checklist").
- *  A step too late as written keeps its provenance, so the checklist can group it (audit batch 3, 2.8). */
-export const storedStep = (r) => ({
-  id: r.id, week: r.week || '', leadDays: r.leadDays != null ? r.leadDays : null, task: r.task || '', done: false, owner: '', category: r.category || '',
-  ...(r.provenance && r.provenance.tooLate ? { provenance: r.provenance } : null),
-});
-
 const isEngineRow = (r) => !!(r && typeof r.id === 'string' && r.id.startsWith('pbt-'));
 
 /**
