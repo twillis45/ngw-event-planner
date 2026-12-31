@@ -6,20 +6,18 @@
 // so a fix need not carry it. An allergic reaction and a lost child are not
 // on that card, so those fixes keep their emergency step.
 //
-// Allergy fixes are counted AS SHOWN (owner, 12/31/2026): with the reaction
-// line the engine adds and the longest emergency wording (a plan with no place
+// Allergy and fire fixes are counted AS SHOWN (owner, 12/31/2026): with the reaction
+// and 911 lines the engine adds and the longest emergency wording (a plan with no place
 // yet). Every wording an answer can swap in is read, for every risk.
-// Fire fixes are still counted as written: four of them run over on screen and
-// wait for the owner's words (Fish Fry hot oil, both boil burners, the fryer).
 const { ALL_PLAYBOOKS } = require('../playbooks');
 const { cookRisksFor } = require('../playbooks/cookLever');
-const { SHARED_SAFETY_RISKS, withReactionLine } = require('../playbooks/sharedSafety');
+const { SHARED_SAFETY_RISKS, withReactionLine, withFireLine } = require('../playbooks/sharedSafety');
 const { EMERGENCY_WORDS } = require('../knowledge/emergencyNumber');
 const { SHARED_COMMON_RISKS } = require('../playbooks/sharedCommon');
 
 const texts = [];
 // The line on screen: what playbookRisks (playbooks/index.js) does to a fix.
-const shown = (r, t) => (r.hazard === 'allergy' ? withReactionLine({ ...r, mitigation: t }).mitigation.replace(/\b911\b/g, EMERGENCY_WORDS.unknown) : t);
+const shown = (r, t) => (['allergy', 'fire'].includes(r.hazard) ? withFireLine(withReactionLine({ ...r, mitigation: t })).mitigation.replace(/\b911\b/g, EMERGENCY_WORDS.unknown) : t);
 const say = (label, r, t) => texts.push([label, shown(r, t)]);
 for (const pb of ALL_PLAYBOOKS) {
   for (const r of [...(pb.risks || []), ...cookRisksFor(pb)]) {
