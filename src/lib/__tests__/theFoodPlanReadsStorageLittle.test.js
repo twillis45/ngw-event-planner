@@ -13,10 +13,12 @@ const PLAN = {
 };
 
 // 12,096 reads before the fix, 9,072 after.
-test('one food plan reads browser storage fewer than 10,500 times', () => {
+const CEILING = 10500;
+
+test('one food plan reads browser storage fewer times than the ceiling', () => {
   const read = jest.spyOn(Object.getPrototypeOf(window.localStorage), 'getItem');
   try {
     expect(playbookFoodPlan(PLAN).list.length).toBeGreaterThan(0);
-    expect(read.mock.calls.length).toBeLessThan(10500);
+    expect(read.mock.calls.length).toBeLessThan(CEILING);
   } finally { read.mockRestore(); }
 });
