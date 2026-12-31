@@ -37,7 +37,8 @@ const CARD_ASK = {
 const OPTIONS_ASK = {
   id: 'E2E_TEST_bar-options', name: 'Rosa’s Harvest Dinner', type: 'Dinner Party', createdAt: '2026-11-01',
   date: dateIn(25), startTime: '18:00', startTimeSource: 'host',
-  venue: 'Home', venueKind: 'home', venueAddress: '42 Elm Ct, Springfield, VA 22150', venueCity: 'Springfield', venueState: 'VA',
+  // A rented hall: a private home is asked for no insurance (owner “Approve all three”, 12/29).
+  venue: 'Elm Court Hall', venueKind: 'venue', venueAddress: '42 Elm Ct, Springfield, VA 22150', venueCity: 'Springfield', venueState: 'VA',
   guestMode: 'list', guestEstimate: 12, guestCountSource: 'host', totalBudget: 900,
   guests: [{ id: 'g1', name: 'Ada Pine', rsvp: 'Yes' }, { id: 'g2', name: 'Ben Oak', rsvp: 'Maybe' }, { id: 'g3', name: 'Cy Fern', rsvp: '' }],
   vendors: [{ id: 'v1', name: 'Maple Table Catering', category: 'Catering', status: 'Considering', cost: 600, budgetCategory: 'Food' }],

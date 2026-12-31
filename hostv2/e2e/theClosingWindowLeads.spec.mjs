@@ -44,8 +44,10 @@ const openBoard = async (page) => {
       startTime: '3:00 PM', startTimeSource: 'host',
       guestMode: 'count', guestCount: 80, guests: [], totalBudget: 40000,
       venue: 'The Ironwood Room, Silver Spring, MD', venueCity: 'Silver Spring', state: 'MD',
-      vendors: [{ id: 'v1', name: 'Ironwood', category: 'Venue', status: 'Deposit Paid', cost: 12000 }],
-      budget: [{ category: 'Venue', budgeted: 12000 }],
+      // A caterer, not the venue: a venue is never asked for insurance (lib/vendorKinds, the vendor work of 12/2026),
+      // and this case needs one vendor with both a certificate to chase and a reconfirm.
+      vendors: [{ id: 'v1', name: 'Ironwood', category: 'Caterer', status: 'Deposit Paid', cost: 12000 }],
+      budget: [{ category: 'Catering', budgeted: 12000 }],
     }]));
     localStorage.setItem('ngw-hostv2-last-event', 'e2e-cw');
     localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString());

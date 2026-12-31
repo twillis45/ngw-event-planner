@@ -2208,7 +2208,7 @@ const isHeldCall = (event, a) => {
   if (a.id === 'food' || a.id === 'phase:food' || Array.isArray(a.records)) return isHeld(event, foodPanelCallId(event, a));
   return false;
 };
-export function eventPlan(event, ctx = null) {
+export function eventPlan(event, ctx = null, { dayListHeld = false } = {}) {
   if (!event) return {
     nextActions: [], setAside: [], worries: [], progress: { done: 0, total: 0 }, handled: [],
     vendorReadiness: { total: 0, booked: 0, confirmed: 0, toConfirm: 0, needsAttention: 0 }, workstreams: [],
@@ -2485,6 +2485,8 @@ export function eventPlan(event, ctx = null) {
   // phase ledger's summary item gets to claim them.
   let raised = [];
   try { raised = raiseAll(event) || []; } catch (_e) { raised = []; }
+  // On the event day a screen that lists the late items by name does not also raise "N steps past their window" (owner 12/30/2026).
+  if (dayListHeld) raised = raised.filter((r) => !(r.surface === 'day-of' && r.key === 'overdue-tasks'));
   const raisedDecisionKeys = new Set(
     raised.filter((r) => r.surface === 'decisions' && r.key != null).map((r) => r.key),
   );
