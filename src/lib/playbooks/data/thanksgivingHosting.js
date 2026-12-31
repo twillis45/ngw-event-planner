@@ -43,7 +43,7 @@
 // totaled above the split default. The ×1.3 "host cooks the whole meal" and the
 // dead ×1.9 "ordered" factor are gone too: the line rule already restores the
 // sides when the host cooks them, and an ordered dinner is the vendor's rate.
-import { PUT_AWAY_BY } from '../sharedSafety';
+import { PUT_AWAY_BY, FIRE_LINE } from '../sharedSafety';
 
 const GUESTS_BRING_SIDES = { id: 'hosting_model', in: ['Host cooks the turkey and core dishes, guests bring sides and desserts', 'Full potluck — Friendsgiving style, host assigns dishes'] };
 
@@ -235,7 +235,7 @@ const thanksgivingHosting = {
     { id: 't_potluck_intake', target: 'day', facts: [], milestoneId: 'event', phase: 'food', label: 'Land each arriving dish: label it, assign it oven or counter space from the map, and confirm its serving spoon', when: 'T0 +0:20', whenChoice: { id: 'hosting_model', in: ['Host cooks the turkey and core dishes, guests bring sides and desserts', 'Full potluck — Friendsgiving style, host assigns dishes'] } },
     { id: 't_rest_window', target: 'day', facts: [], milestoneId: 'event', phase: 'food', label: 'Turkey out to rest under foil — the rest makes the carving, and the freed oven belongs to the sides now', when: 'T0 -1h', whenChoice: { id: 'turkey_method', in: ['Roasted in the oven'] } },
     { id: 't_serve', target: 'day', facts: [], milestoneId: 'event', phase: 'food', label: 'Everything to the table at once: carve, sauce boats out, sides in their spots, and sit down yourself', when: 'T0 +1h' },
-    { id: 't_leftovers', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Pack leftovers into containers within two hours of serving (one hour above 90°F) — and send every guest home with a plate', when: 'T0 +3:00' },
+    { id: 't_leftovers', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Pack leftovers within 2 hours of serving (1 hour above 90°F), and send everyone home with a plate', when: 'T0 +3:00' },
   ],
 
   purchases: [
@@ -307,7 +307,7 @@ const thanksgivingHosting = {
     { id: 'r_leftovers', target: 'food', trigger: 'Food sits out all afternoon while everyone digests', severity: 'med', mitigation: 'Two hours is the safety line for perishable food at room temperature. Pack leftovers when dessert goes out — it feels early and it is exactly right — and the send-home containers make it hospitality instead of cleanup.' },
     // Gated to the fryer pick (11/20/2026): it showed on every roasted-bird plan.
     // The kitchen-fire day-of check stays for everyone.
-    { id: 'r_fryer', hazard: 'fire', target: 'none', whenChoice: { id: 'turkey_method', in: ['Deep-fried outside'] }, trigger: 'A turkey fryer near the house, or a bird not fully thawed and dried going into hot oil', severity: 'critical', mitigation: 'Fry on level ground well away from the house, with the turkey fully thawed and dried and the burner off as it goes in. One sober adult stays with the pot the whole time; if it catches fire, get away and call 911.' },
+    { id: 'r_fryer', hazard: 'fire', target: 'none', whenChoice: { id: 'turkey_method', in: ['Deep-fried outside'] }, trigger: 'A turkey fryer near the house, or a bird not fully thawed and dried going into hot oil', severity: 'critical', mitigation: 'Fry on level ground well away from the house, turkey fully thawed and dry, burner off as it goes in. One sober adult stays with the pot the whole time; if it catches fire, ' + FIRE_LINE + '.' },
     { id: 'r_kitchen_crowd', target: 'seating', trigger: 'Everyone gathers in the kitchen during the most dangerous hour', severity: 'low', mitigation: 'Put the drinks and the grazing table in another room on purpose. Give would-be helpers real jobs away from the stove: drinks, the kids table, the door.' },
   ],
 
@@ -328,12 +328,12 @@ const thanksgivingHosting = {
       { when: 'T0 -3h', what: 'Drinks iced — away from the kitchen on purpose; kids table stocked' },
       { when: 'T0 -2h', what: 'Casseroles come out now, an hour ahead of going in; potatoes on to boil; thermometer check on the bird against the map, and the serve-time call made now if it must slip' },
       { when: 'T0 -1h', what: 'Turkey out to rest under foil — the freed oven starts the side rotation: casseroles in, stuffing browning' },
-      { when: 'T0 -0:30', what: 'Mash finished and held warm; gravy finished with the drippings; rolls in for their ten minutes; grazing table out' },
+      { when: 'T0 -0:30', what: 'Mash done and held warm; gravy finished with the drippings; rolls in for ten minutes; grazing table out' },
     ],
     program: [
       { when: 'T0', what: 'Arrivals: coats, first drinks, travelers landed and settled; helpers given real jobs away from the stove' },
       { when: 'T0 +20m', what: 'Arriving dishes landed, labeled, and slotted into the oven map; serving spoons matched to dishes' },
-      { when: 'T0 +1h', what: 'Dinner: everything to the table at once — carve, sauce boats out, sides in their places; the grazing table goes back somewhere cold; sit down yourself. ' + PUT_AWAY_BY },
+      { when: 'T0 +1h', what: 'Dinner: everything on the table at once. Carve, sauce boats out, grazing food back in the fridge or on ice, then sit down yourself. ' + PUT_AWAY_BY },
       { when: 'T0 +1:45', what: 'Seconds round; kids table check; the thankful-for moment if your table does one' },
       { when: 'T0 +2:30', what: 'Dessert and coffee: pies out with the whipped cream, the table cleared to make room' },
       { when: 'T0 +3:00', what: 'Leftovers packed into send-home containers — inside the two-hour safety window, dressed as hospitality' },

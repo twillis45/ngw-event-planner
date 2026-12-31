@@ -16,7 +16,7 @@
 // export.
 
 import { barSpiritsLines } from '../barSpirits';
-import { PUT_AWAY_BY, TOSS_LATE } from '../sharedSafety';
+import { PUT_AWAY_BY, TOSS_LATE, ROOF_LIST } from '../sharedSafety';
 const theCookout = {
   type: 'The Cookout',
   // What the time she types means (lib/eventAnchor, cause 5): when guests arrive.
@@ -165,7 +165,7 @@ const theCookout = {
     { id: 't_setup', target: 'day', facts: [], milestoneId: 'co_setup', phase: 'setup', label: 'Set up canopies + seating, coolers + ice, food + drink tables, spades table, music; light the pit early', when: 'T0 -2:00' },
     { id: 't_grill', target: 'day', facts: [], milestoneId: 'event', phase: 'food', label: 'Grill master fires the pit and works batches all afternoon; elders served first; bless the food before the plates go', when: 'T0',
       copyByAnswer: { grill_master: { 'Host grills': 'Fire the pit and work batches all afternoon; elders served first; bless the food before the plates go', 'Hire a pitmaster / caterer': 'The pitmaster works the pit all afternoon; elders served first; bless the food before the plates go' } } },
-    { id: 't_togo', target: 'day', facts: [], milestoneId: 'event', phase: 'food', label: 'Set out foil pans + to-go containers so everybody can make a to-go plate', when: 'T0 +2:00' },
+    { id: 't_togo', target: 'day', facts: [], milestoneId: 'event', phase: 'food', label: 'Foil pans and to-go containers out so everybody can make a plate', when: 'T0 +2:00' },
     { id: 't_cleanup', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Cool + scrape the grill, ' + TOSS_LATE + ', bag trash + recycling, fold canopies/chairs', when: 'T0 +7:00' },
   ],
 
@@ -256,7 +256,7 @@ const theCookout = {
   ],
 
   contingencies: [
-    { id: 'c_rain', when: 'r_weather', plan: 'Pop the canopies or move the spread indoors. The grill never goes under a canopy, a roof or into the garage; if it rains, cook in the oven; notify the family the morning of — the function still happens.' },
+    { id: 'c_rain', when: 'r_weather', plan: 'Pop the canopies or move the spread indoors, and tell the family that morning. The grill never goes under ' + ROOF_LIST + '; if it rains, use the oven. The function still happens.' },
     { id: 'c_grillmaster', when: 'r_grillmaster', plan: 'Tap the named backup; pre-cook ribs (oven/smoker) and finish on the grill to take pressure off; recruit a second set of hands on the pit.' },
     { id: 'c_fuel', when: 'r_fuel', plan: 'Send someone for charcoal/a swap propane tank — gas stations carry both; keep the pit covered to hold heat in the meantime.' },
     { id: 'c_ice', when: 'r_ice', plan: 'Midday ice run; consolidate coolers; prioritize ice for the red drink, water, and the grown-folks cooler.' },
@@ -283,7 +283,7 @@ const theCookout = {
       // and walking it over to a person who is already sitting down. The
       // program had the order and not the act.
       { when: 'T0 +55m', what: 'Fix plates for the elders who are already seated and carry them over — the people who should be sitting do not stand in the line' },
-      { when: 'T0 +1:30', what: 'Main service: sides out, keep the grill going for second rounds; set out containers so folks can make a to-go plate' },
+      { when: 'T0 +1:30', what: 'Sides out, grill going for seconds, to-go containers out' },
       { when: 'T0 +2:15', what: 'Spades table and the music turns up' },
       // The header names "a section for grown folks" and `dayParty.js` is built
       // entirely on that idea, so the shift is already this corpus's own

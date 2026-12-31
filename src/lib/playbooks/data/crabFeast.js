@@ -17,7 +17,7 @@
 // foreground verification pass attaches citations. ESM default export.
 
 import { CRAB_SERVING_GUIDE } from '../../crabServing.js';
-import { PUT_AWAY_BY, TOSS_LATE } from '../sharedSafety';
+import { PUT_AWAY_BY, TOSS_LATE, ROOF_LIST } from '../sharedSafety';
 
 const crabFeast = {
   type: 'Crab Feast',
@@ -285,7 +285,7 @@ const crabFeast = {
     { id: 'c_count', when: 'r_count', plan: 'Stretch with more shrimp, corn, and sides if crabs run low; if you over-bought, pick the extra meat for crab cakes/dip and send guests home with crabs.' },
     { id: 'c_boil', when: 'r_boil', plan: 'Lower the liquid below the rack and re-steam a fresh batch hotter and shorter; if crabs are waterlogged, pat dry and re-dust heavy with Old Bay.' },
     { id: 'c_shell', when: 'r_shell', plan: 'Stage a second shell bucket and extra bags; do an interim roll-and-bag mid-feast so the table resets clean, and move bagged shell straight outside/to the bin.' },
-    { id: 'c_weather', when: 'r_weather', plan: 'Turn off the burner and the gas. The steam pot never goes under a canopy, deck or garage. Move the eating table under cover and steam again when the rain passes; keep the feast going — a little rain never stopped a crab feast.' },
+    { id: 'c_weather', when: 'r_weather', plan: 'Turn off the burner and the gas. The steam pot never goes under ' + ROOF_LIST + '. Move the table under cover and steam again after the rain; a little rain never stopped a crab feast.' },
   ],
 
   // THE DAY'S CUES FOLLOW THE STEAM-OR-ORDER CALL (batch 11, #233 Left). The

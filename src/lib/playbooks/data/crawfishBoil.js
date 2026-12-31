@@ -12,7 +12,7 @@
 // boiling-water, and live-crawfish handling are treated as real risks.
 // ESM default export.
 
-import { PUT_AWAY_BY, TOSS_LATE } from '../sharedSafety';
+import { PUT_AWAY_BY, TOSS_LATE, FIRE_LINE, COOL_BURN } from '../sharedSafety';
 
 const crawfishBoil = {
   type: 'Crawfish Boil',
@@ -138,7 +138,7 @@ const crawfishBoil = {
   ],
 
   contingencies: [
-    { id: 'c_burner', when: 'r_burner', plan: 'If anything catches fire: get everyone back and call 911. If the pot only boils over, cut the propane and step back — don\'t reach over it. Lower the heat before adding the sack so it doesn\'t surge. If anyone is scalded, cool the burn under running water and seek care for anything serious.' },
+    { id: 'c_burner', when: 'r_burner', plan: "If anything catches fire, " + FIRE_LINE + ". If it only boils over, cut the propane, step back and don't reach over it. Lower the heat before the sack goes in so it doesn't surge. " + COOL_BURN },
     { id: 'c_fuel', when: 'r_fuel', plan: 'Swap to the backup tank; gas stations and hardware stores do propane exchange. Keep the live crawfish cool and shaded until the burner is back.' },
     { id: 'c_deadcrawfish', when: 'r_deadcrawfish', plan: 'Cull anything dead or crushed before boiling — never boil dead crawfish. If a lot have died, call the supplier (or the boiled-by-the-pound fallback) and adjust the count.' },
     { id: 'c_supply', when: 'r_supply', plan: 'If sacks fall through, switch to a boiled-by-the-pound order from a seafood place and lean harder on the fixings and sides to round out the table.' },

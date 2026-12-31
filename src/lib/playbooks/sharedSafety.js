@@ -24,11 +24,25 @@
 // tips: "well away", no number of feet), and the National Weather Service's
 // heat-illness signs (nws-heat). PURE: no I/O, no clock, no storage.
 
-// The two put-away lines (FSIS "Danger Zone": 2 hours, 1 above 90°F), written once: the
-// playbooks read them here. PUT_AWAY_BY goes where the food goes out; TOSS_LATE on later rows.
-export const PUT_AWAY_BY = 'Leftovers go in the refrigerator or on ice within 2 hours of the food going out (1 hour above 90°F); pack take-home plates by then';
-export const TOSS_LATE = 'throw out anything perishable left out over 2 hours (1 hour above 90°F)';
+// THE SHARED SAFETY LINES, the owner's approved words (12/31/2026), written once: the
+// playbooks read them here. PUT_AWAY_BY goes where the food goes out (FSIS "Danger Zone":
+// 2 hours, 1 above 90°F); TOSS_LATE on later rows.
+export const PUT_AWAY_BY = 'Leftovers in the fridge or on ice within 2 hours of the food going out (1 hour above 90°F). Pack to-go plates by then.';
+export const TOSS_LATE = 'toss anything perishable left out over 2 hours (1 hour above 90°F)';
 export const TOSS_LATE_FIRST = TOSS_LATE[0].toUpperCase() + TOSS_LATE.slice(1);
+export const KEEP_COLD = 'keep it cold until guests arrive';
+export const ROOF_LIST = 'any roof, canopy, carport, pavilion, deck or garage';
+export const FIRE_LINE = 'get everyone away and call 911 now';
+export const NO_CHARCOAL = 'Never burn charcoal indoors or in a garage';
+export const COOL_BURN = 'Cool a burn under running water and get care.';
+export const NO_SOBER = "Coffee won't sober anyone up; only time does.";
+export const ASK_CANT_EAT = "Ask what they can't eat and check dishes and labels together.";
+export const SEALED_IF_UNSURE = 'Not sure? Offer sealed food with a label they can read.';
+// FARE "Recognizing and Responding to a Reaction". Added where the risks are read, so
+// every food-allergy risk ends with it; a smoke or pregnancy row says notFoodAllergy.
+export const ALLERGY_REACTION_LINE = 'At the first sign of a severe reaction, use their epinephrine and call 911.';
+export const withReactionLine = (r, mitigation) => (r.hazard === 'allergy' && !r.notFoodAllergy
+  ? `${mitigation} ${ALLERGY_REACTION_LINE}` : mitigation);
 
 export const SHARED_SAFETY_RISKS = Object.freeze([
   {
@@ -49,7 +63,7 @@ export const SHARED_SAFETY_RISKS = Object.freeze([
   {
     id: 'r_shared_grill_fire', hazard: 'fire', target: 'day', severity: 'critical',
     trigger: 'The grill flares up or burns someone',
-    mitigation: 'Set the grill well away from the house, deck railings and branches, with a 3-foot zone kids and pets stay out of. Someone stays with it while lit; a grease fire gets the lid, never water, and if it spreads call 911.',
+    mitigation: 'Set the grill well away from the house, deck railings and branches, kids and pets 3 feet back. Stay with it while lit; lid on a grease fire, never water, and if it spreads, ' + FIRE_LINE + '.',
   },
   {
     id: 'r_shared_heat', hazard: 'heat', target: 'day', severity: 'critical',
