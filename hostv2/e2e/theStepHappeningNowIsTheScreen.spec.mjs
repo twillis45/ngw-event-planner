@@ -124,7 +124,8 @@ for (const [label, width, height] of [['phone', 390, 844], ['phone in Safari', 3
 const LATE = { createdAt: '2026-11-01T12:00:00Z', timeline: [
   { id: 'l1', task: 'Press the tablecloths', leadDays: -5, done: false },
   { id: 'l2', task: 'Order the candles', leadDays: -3, done: false },
-  { id: 'l3', task: NOW_STEP, leadDays: -2, done: false }] };
+  { id: 'l3', task: NOW_STEP, leadDays: -2, done: false },
+  { id: 'l4', task: 'Set out the plates, the cups, the napkins, the forks, the spoons, and the serving trays for the table', leadDays: -1, done: false }] };
 const rail = (page) => page.locator('#neu-vp-rail');
 for (const theme of ['light', 'dark']) {
   for (const [label, width, height] of [['iPad sideways', 1194, 834], ['iPad in a browser window', 1180, 650], ['wide', 2560, 1440]]) {
@@ -135,6 +136,15 @@ for (const theme of ['light', 'dark']) {
       await expect(rail(page).locator('[data-shell-run] .ef-row .t')).toHaveText(['Start the coffee', 'Cake']);
       await expect(rail(page).getByText(NOW_STEP)).toHaveCount(0);
       await expect(rail(page).getByText(/\d+ late/)).toHaveCount(0);
+      // Only what can still be done today (owner 12/30/2026, "trim late list"), each name at most two lines.
+      for (const gone of [/Send invites/, /Chase non-responders/, /pick a theme/i, /renting a room/]) await expect(late.filter({ hasText: gone })).toHaveCount(0);
+      await expect(late.filter({ hasText: 'Food + pick up the cake' })).toHaveCount(1);
+      const tall = await late.evaluateAll((els) => els.filter((e) => e.getBoundingClientRect().height > 3 * parseFloat(getComputedStyle(e).fontSize)).map((e) => e.textContent));
+      expect(tall, 'no paragraph in the list').toEqual([]);
+      // One list and one count: the middle's late card is gone, and the count beside its list is the cards listed.
+      await expect(board(page).getByText('past their window')).toHaveCount(0);
+      const m = await counted(page);
+      expect(m.cards).toBe(m.said);
       // Said in one column: the middle no longer lists the run.
       await expect(board(page).locator('[data-shell-run]')).toHaveCount(1);
       await expect(board(page).getByText('Then, today')).toHaveCount(1);
@@ -163,4 +173,9 @@ test('a phone turned sideways has no right column, so the run stays in the middl
   await boot(page, { at: '13:21:00', width: 844, height: 390, extra: LATE });
   await expect(rail(page)).toBeHidden();
   await expect(board(page).locator('[data-shell-run] .ef-row .t')).toHaveText(['Start the coffee', 'Cake']);
+});
+
+test('a phone has no right column, so its late card stays', async ({ page }) => {
+  await boot(page, { at: '13:21:00', extra: LATE });
+  await expect(board(page).locator('h3', { hasText: 'past their window' })).toBeVisible();
 });

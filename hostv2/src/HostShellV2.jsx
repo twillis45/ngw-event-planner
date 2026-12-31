@@ -44,7 +44,7 @@ import { saveCustomEvents, patchSavedEvent, exportCustomEvents, listBackups, res
 import { buildCrabProcurement } from '@app/lib/procurement';
 import { buildAssembleRevealStages, unresolvedBlockerStages } from '@app/lib/assembleRevealEngines';
 import { buildExperienceContext } from '@app/lib/experienceContext';
-import { STATUS } from './statusLegend';
+import { STATUS, tileState, tileShowsWord } from './statusLegend';
 import { deriveHelperResponsibilities, helperStatusLine, guestHelperRoles, helperPeople as helpersByPerson, helperCountWord, helperNoun } from '@app/lib/helperResponsibility';
 import { buildCrabPlan, crabSex, defaultCountPerUnit, lineCrabCount, recommendCrabOrder } from '@app/lib/crabPlan';
 import { buildVendorPlan, vendorFitsRole } from '@app/lib/vendorPlan';
@@ -180,6 +180,7 @@ import { DAY_COMPLETE_COPY } from '@app/lib/dayOfCopy';
 import { identityStatement } from '@app/lib/eventIdentity';
 import { getToday, daysUntil, daysUntilEnd, eventDateStatus, rsvpDeadlineFor, taskTimeStatus, isDuringEvent, dayIndexOf, spanNights, spanEnd, targetMonthLabel, saturdaysOfMonth, localISO, usShortDate, isoDatesInWords } from '@app/lib/dates';
 import { dayOfHero, dayRunAfter } from '@app/lib/dayOfHero';
+import { dayLate } from '@app/lib/dayLate';
 import { dayState } from '@app/lib/dayState';
 import { todaysRos, editWithinRun, dayOfList, dayOfTickEdit, addMomentEdit, vendorArrivalEdit } from '@app/lib/dayOfEdits';
 import { afterOwed } from '@app/lib/afterOwed';
@@ -251,7 +252,7 @@ import { restoreLinePatch } from '@app/lib/shoppingSpent';
 import { formatCurrency, formatMoney, roundCurrency } from '@app/lib/currency';
 import { publicAppUrl } from '@app/lib/publicAppUrl';
 import { budgetPaymentPatch, parseVendorCost, paymentAboveWholePlan, vendorBalance, vendorPaid } from '@app/lib/vendorMoney';
-import { MONEY_HINT, typedMoney } from '@app/lib/vendorMoney';
+import { MONEY_HINT, typedMoney, vendorOwes } from '@app/lib/vendorMoney';
 import { itemKind } from '@app/lib/itemKind';
 import { packsToCover, storeSearchTerm } from '@app/lib/knowledge/storeUnitMap';
 import { budgetFor, budgetTotal } from '@app/lib/budgetFor';
@@ -3058,11 +3059,14 @@ export default function HostShellV2() {
   // THE PLAN IS RE-READ AS TIME PASSES (owner 12/30/2026: at 1:21 PM it still said "Next up at 1:15 PM"): the day's
   // alerts read the wall clock inside eventPlan and raiseCounts, so both take the clock's minute. It moves only while live.
   const clockMinute = Math.floor(dayClock / 60000);
+  // ON THE DAY A SIDE SHELL'S RIGHT COLUMN HOLDS THE LATE LIST (not a phone turned sideways, where the column steps aside). Then the
+  // middle raises no late card, so there is one list and one count (owner 12/30/2026).
+  const listHoldsLate = neuMode && shellSide && !shortSide && eventLive;
   // ── THE REAL ENGINE ──
   const plan = useMemo(() => {
-    try { return eventPlan(event, ctx); }
+    try { return eventPlan(event, ctx, { dayListHeld: listHoldsLate }); }
     catch (err) { return { _error: String(err), nextActions: [], worries: [], setAside: [], progress: { done: 0, total: 0 }, handled: [], vendorReadinessRollup: null }; }
-  }, [event, ctx, todayKey, clockMinute]);
+  }, [event, ctx, todayKey, clockMinute, listHoldsLate]);
 
   // Blockers (the Reveal's own stage builder, ongoing view), decision board,
   // capacity, helpers, risks, and the wins — all production functions.
@@ -6341,7 +6345,7 @@ export default function HostShellV2() {
   const lateRows = useMemo(() => {
     try {
       return lateItems(calendarItems(event).items, localISO(getToday()))
-        .map((i) => ({ id: String(i.id), task: i.label, stepId: String(i.id).startsWith('task-') ? String(i.id).slice(5) : null, route: i.route || null, date: i.date }));
+        .map((i) => ({ id: String(i.id), task: i.label, stepId: String(i.id).startsWith('task-') ? String(i.id).slice(5) : null }));
     } catch (_e) { return []; }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [event, todayKey]);
@@ -7222,8 +7226,9 @@ export default function HostShellV2() {
   // aria-labelledby, so a collapsed rail (label display:none) still names it.
   // The comma between them is one hidden span in the sidebar (side-comma), for
   // the ear only; the tag's own text stays the bare state, as Your plan reads it.
-  // `word`: a row lit amber for what is left before the day says so, whatever its own state (the word is the mark's; owner 12/29/2026).
-  const shellStateTag = (s0, id, word) => s0 && <span className={'yp-st is-' + s0} data-yp-state={s0} id={id}>{word || SHELL_STATE[s0]}</span>;
+  // `s0` is the tile's one state (tileState), so the mark and the word cannot differ. `onTile`: the tag is on a plan tile, where a quiet
+  // word (tileShowsWord) is left for the ear alone.
+  const shellStateTag = (s0, id, onTile) => s0 && <span className={'yp-st is-' + s0 + (onTile && !tileShowsWord(s0) ? ' sr-only' : '')} data-yp-state={s0} id={id}>{SHELL_STATE[s0]}</span>;
   // The sidebar's date line: the day, and how far off it is.
   const shellSideWhen = (() => {
     if (!event.date) return '';
@@ -9630,7 +9635,7 @@ export default function HostShellV2() {
         v ? `${v} is bringing ${dish}.`
           : stillBrought ? `Cleared — nobody is named for ${dish} yet.` : `${dish} is back on your list.`);
     };
-    const dietText = dietTagText(r.dietFlags);
+    const dietText = at === 'line' ? '' : dietTagText(r.dietFlags);   // the item sheet already says it, in its one quiet line
     if (editing) {
       // OPENED IN PLACE (owner, render f-4, 11/24/2026): the dish's own bar,
       // "Who is bringing it?", a lit Save for a typed name, and "Not serving
@@ -11904,7 +11909,9 @@ export default function HostShellV2() {
     try { coiAct = coiNextAction(v, event, v.name || 'this vendor'); } catch { coiAct = null; }
     const good = (() => { try { return isVendorConfirmed(v); } catch { return false; } })();
     const vConfirm = confirmationByVendor[String(v.id)] || null;
-    return !!good && !worry && !coiAct && !(vConfirm && vConfirm.state !== 'confirmed') && !guestsMoved(event, v);
+    // The fold says "nothing owed": money still due on a known price is owed (vendorMoney holds the sum).
+    const owed = vendorBalance(v) > 0 && vendorOwes(v);
+    return !!good && !owed && !worry && !coiAct && !(vConfirm && vConfirm.state !== 'confirmed') && !guestsMoved(event, v);
   }, [event, confirmationByVendor]);
 
   // ── WHO CAN BE GIVEN A JOB (ownership ruling clause 4, 2026-08-21) ─────────
@@ -13310,7 +13317,7 @@ export default function HostShellV2() {
   const barTone = (p) => {
     const k = shellSectionOf(p.id);
     const s0 = k ? shellRowState(k) : shellLooseState(p);
-    return (k && beforeDayNeeds.has(k)) || s0 === 'now' ? 'needs' : s0 || 'open';
+    return (k && beforeDayNeeds.has(k)) || tileState(s0) === 'now' ? 'needs' : s0 || 'open';
   };
   const barNeeds = ((shellRibbon && shellRibbon.parts) || []).filter((p) => !p.now && barTone(p) === 'needs')
     .map((p) => ({ id: p.id, name: partTitle(event, p.id) }));
@@ -13766,20 +13773,18 @@ export default function HostShellV2() {
       return { n: parts.reduce((a, [, n]) => a + n, 0), words: parts.map(([w]) => w).join(', '), pieces: parts.map(([word, count, to]) => ({ word, to, count })) };
     } catch { return null; }
   };
-  // ON THE DAY THE RIGHT COLUMN HOLDS THE DAY (owner 12/30/2026, "Add to right column"): what is late, each by name, and the run after
-  // the now card's cue. A side shell with its column (not a phone turned sideways, where the column steps aside and the run stays in
-  // the middle). Late is the Calendar's rows, else the plan's late asks: the same order the "N late" count reads.
-  const railHoldsDay = neuMode && shellSide && !shortSide && !!dayHero;
+  // ON THE DAY THE RIGHT COLUMN HOLDS THE DAY (owner 12/30/2026, "Add to right column"): the run after the now card's cue, and what is
+  // late that she can still do today, each by its short name (lib/dayLate).
+  const railHoldsDay = listHoldsLate && !!dayHero;
   const dayNextRows = () => dayRunAfter(event, new Date(dayClock)).map((r, i) => ({ key: String(r.id || i), title: r.segment, meta: r.time ? fmt12h(r.time) : '', open: () => setStage('day') }));
-  const dayLateRows = () => {
-    const rows = lateRows.length
-      ? lateRows.map((l) => ({ key: l.id, title: l.task, open: () => {
-        if (l.stepId) { routeSheet({ tab: 'Planning', taskId: l.stepId }); return; }
-        if (!(l.route && routeSheet(l.route))) setSheet({ kind: 'calendar', date: l.date });
-      } }))
-      : queueLateAsks(queue, event).map((a, i) => ({ key: String(a.id || i), title: thenTitle(a), open: () => { if (!(a.route && routeSheet(a.route))) setSheet({ kind: 'tasks' }); } }));
-    return rows.filter((r) => r.title !== (dayHero.cue || {}).segment);
-  };
+  const dayLateRows = () => dayLate(event, calendarItems(event).items, localISO(getToday())).rows
+    .filter((l) => l.label !== (dayHero.cue || {}).segment)
+    .map((l) => ({ key: l.id, title: l.name, long: !l.short, open: () => {
+      if (l.kind === 'task' && l.stepId) { routeSheet({ tab: 'Planning', taskId: l.stepId }); return; }
+      if (!(l.route && routeSheet(l.route))) setSheet({ kind: 'calendar', date: l.date });
+    } }));
+  // Beside the column's Late list the middle carries no late card of its own.
+  const besideLateList = (a) => !railHoldsDay || a.level === 'critical' || !actionIsLate(a, event);
   // The engine's order after the question's own step. By declared kinds only (cohesion F): the venue by asksForTheVenue, and a step with no
   // route of its own keeps its row, opening its own line on the checklist (actionRoute — never dropped). ONE PLACE TO ANSWER THE VENUE (owner,
   // 11/16/2026): while no venue is set the board already carries the venue box, so a "Name the venue" row would ask twice.
@@ -14457,7 +14462,7 @@ export default function HostShellV2() {
                     </span>
                     {neuMode && shellOn && <span className="neu-yp-key" aria-hidden="true">{key || keyWord(r.label)}</span>}
                     {PLAN_NEXT_MARK && railNextK === r.k && <span className="yp-nx" data-yp-nx>Next</span>}
-                    {shellOn && shellStateTag(shellRowState(r.k), 'side-st-' + r.k, beforeDayNeeds.has(r.k) ? STATUS.needs.word : null)}
+                    {shellOn && shellStateTag(tileState(shellRowState(r.k), beforeDayNeeds.has(r.k)), 'side-st-' + r.k, railTiles)}
                   </button>
                 );
             };
@@ -14473,7 +14478,7 @@ export default function HostShellV2() {
                 <span className="srail-l" id={'side-l-part-' + p.id}>{partTitle(event, p.id)}</span>
                 {neuMode && <span className="neu-yp-key" aria-hidden="true">{key || keyWord(partTitle(event, p.id))}</span>}
                 {PLAN_NEXT_MARK && railNextK === 'part:' + p.id && <span className="yp-nx" data-yp-nx>Next</span>}
-                {shellStateTag(shellLooseState(p), 'side-st-part-' + p.id)}
+                {shellStateTag(shellLooseState(p), 'side-st-part-' + p.id, railTiles)}
               </button>
               );
             };
@@ -15000,7 +15005,7 @@ export default function HostShellV2() {
                   // The plate's key does what its words say: "Shop the list" lands on the item; the plate's rows still open the page.
                   const onLit = row.k === 'food' && shopWords() && litKeyFor(pp) === shopWords() ? () => shopFirstLine(openShopping) : undefined;
                   return (
-                    <NeuDeskPlate key={row.k} openK={row.k} title={row.label} kicker={row.state ? SHELL_STATE[row.state] : null} lede={lede}
+                    <NeuDeskPlate key={row.k} openK={row.k} title={row.label} kicker={row.state ? SHELL_STATE[tileState(row.state, beforeDayNeeds.has(row.k))] : null} lede={lede}
                       steps={steps} sections={sections} keyLabel={'Open ' + row.label} litLabel={litKeyFor(pp)} onKey={row.open} onLit={onLit}>{body}</NeuDeskPlate>
                   );
                 })();
@@ -15053,20 +15058,20 @@ export default function HostShellV2() {
                                   {sectionIcon(p.id === 'datetime' || p.id === 'date' ? 'calendar' : 'tasks')}
                                   <span className="yp-name">{partTitle(event, p.id)}{when && (p.id === 'datetime' || p.id === 'date') ? <small>{when}</small> : null}</span><span className="neu-yp-key" aria-hidden="true">{d.key}</span>
                                   {PLAN_NEXT_MARK && heroK === 'part:' + p.id && <span className="yp-nx" data-yp-nx>Next</span>}
-                                  {shellLooseState(p) ? <span className="neu-yp-word" aria-hidden="true">{SHELL_STATE[shellLooseState(p)]}</span> : null}
+                                  {tileShowsWord(shellLooseState(p)) ? <span className="neu-yp-word" aria-hidden="true">{SHELL_STATE[shellLooseState(p)]}</span> : null}
                                   {st(shellLooseState(p))}
                                   <Glyph name="chevron" size={12} className="chev" />
                                 </button>
                               ); }
                               const r = d.row;
-                              const s0 = shellRowState(r.k);
+                              const s0 = tileState(shellRowState(r.k), beforeDayNeeds.has(r.k));
                               return (
                                 <button key={r.k} type="button" className="yp-row" data-yp-section={r.k} data-yp-next={heroK === r.k ? '' : undefined} data-before-day={beforeDayNeeds.has(r.k) ? '' : undefined} data-yp-open={deskSel && deskK === r.k ? '' : undefined} data-yp-sel={selK === r.k ? '' : undefined} aria-current={selK === r.k ? 'true' : undefined} aria-pressed={deskSel ? deskK === r.k : undefined} onClick={deskTap(r.k, () => goToSection(r.k))}>
                                   {sectionIcon(r.k)}
                                   <span className="yp-name">{r.label}<small>{beforeDayNeeds.get(r.k) ? 'Before the day: ' + beforeDayNeeds.get(r.k) : r.sub}</small></span><span className="neu-yp-key" aria-hidden="true">{d.key}</span>
                                   {PLAN_NEXT_MARK && heroK === r.k && <span className="yp-nx" data-yp-nx>Next</span>}
                                   {/* a key that says why already has its words beside the mark; a second line would not fit a board key */}
-                                  {s0 && !beforeDayNeeds.get(r.k) ? <span className="neu-yp-word" aria-hidden="true">{SHELL_STATE[s0]}</span> : null}
+                                  {tileShowsWord(s0) && !beforeDayNeeds.get(r.k) ? <span className="neu-yp-word" aria-hidden="true">{SHELL_STATE[s0]}</span> : null}
                                   {beforeDayNeeds.get(r.k) ? <span className="neu-yp-why" aria-hidden="true">{beforeDayNeeds.get(r.k)}</span> : null}
                                   {st(s0)}
                                   <Glyph name="chevron" size={12} className="chev" />
@@ -15783,9 +15788,9 @@ export default function HostShellV2() {
                         // Today's list leads: "Still to do today · N left", N being
                         // exactly the cards shown. With nothing for today, every card
                         // is folded, and the label says how optional they are.
-                        const todayList = queue.filter(show).filter(onTheDayList).length;
+                        const todayList = queue.filter(show).filter(besideLateList).filter(onTheDayList).length;
                         if (todayList) return <div className="sect" id="actionsAnchor"><h2>Still to do today</h2><div className="rule" /><span className="when">{todayList} left</span></div>;
-                        const late = queue.some((a) => actionIsLate(a, event));
+                        const late = queue.filter(besideLateList).some((a) => actionIsLate(a, event));
                         return <div className="sect" id="actionsAnchor"><h2>Still open from planning</h2><div className="rule" /><span className="when">{late ? 'if there’s time' : 'not today’s job'}</span></div>;
                       })()
                     : <div className="sect" id="actionsAnchor"><h2>What needs you</h2><div className="rule" /><span className="when">in order</span></div>}
@@ -15905,7 +15910,7 @@ export default function HostShellV2() {
 
 
               {(() => {
-                const shown = queue.filter(show);
+                const shown = queue.filter(show).filter(besideLateList);
                 // BOARD RULING (wave 6): cap the visible queue at 6 cards; the
                 // rest sit behind a quiet "+N more" expander at the end. Ranks
                 // number straight through — a bundle is ONE rank.
@@ -29243,7 +29248,7 @@ export default function HostShellV2() {
                     const all = (event.vendors || []).filter(v => {
                       if (!v) return false;
                       if (q && !((String(v.name || '') + ' ' + String(v.category || '')).toLowerCase().includes(q))) return false;
-                      if (vendorLens === 'open') return !vendorSettled(v);
+                      if (vendorLens === 'open') return v.id === sheet.focus || !vendorSettled(v);
                       if (vendorLens === 'settled') return vendorSettled(v);
                       if (vendorLens === 'informal') return !!v.isInformal;
                       return true;
@@ -29266,13 +29271,13 @@ export default function HostShellV2() {
                     <Panel on={panels}>
                     {gi === 1 && group.length > 0 && (
                       <button className="fold-btn" style={{ color: 'var(--ok)' }}
-                        onClick={(e) => { e.stopPropagation(); setSettledVendorsOpen(o => !o); }}>
+                        onClick={(e) => { e.stopPropagation(); const open = settledVendorsOpen || group.some(v => v.id === sheet.focus); setSettledVendorsOpen(!open); if (open) setSheet(s => ({ ...s, focus: null })); }}>
                         {group.length} settled — nothing owed, nothing outstanding
-                        <span className="chev" aria-hidden="true">{settledVendorsOpen ? '▾' : '›'}</span>
+                        <span className="chev" aria-hidden="true">{settledVendorsOpen || group.some(v => v.id === sheet.focus) ? '▾' : '›'}</span>
                       </button>
                     )}
                     </Panel>
-                    {(gi === 1 && !settledVendorsOpen ? [] : group).map(v => {
+                    {(gi === 1 && !settledVendorsOpen && !group.some(v => v.id === sheet.focus) ? [] : group).map(v => {
                     let acct = null;
                     try { acct = quickAccountabilityForVendor(v, event); } catch { acct = null; }
                     const worry = acct && acct.tier && acct.tier !== 'on_track' && (acct.reasons || []).length ? acct.reasons[0] : null;

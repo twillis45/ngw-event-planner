@@ -20,6 +20,12 @@
 [data-neu][data-neu] .neu-vn-key{ flex-direction:column; align-items:flex-start; justify-content:flex-start; gap:14px; min-height:76px; padding:14px 16px; border-radius:22px; font-size:16px; font-weight:500; text-align:left; line-height:1.2; }
 [data-neu][data-neu] .neu-vn-key[aria-pressed="true"]{ font-weight:700; }
 [data-neu] .neu-vn-key .neu-light{ flex:none; }
+/* The words take the key's width, so the key's height is measured from the lines they really wrap to. Sized to themselves, iOS kept the
+   key at its one-line height and "A private home" spilled out of it (owner's iPad, 12/30/2026). */
+[data-neu] .neu-vn-key > span{ align-self:stretch; min-width:0; }
+/* NOTHING PICKED AND THE PLACE ALREADY TYPED: the three choices are the next tap, so each light is the blue one and breathes, on the lit key's beat (owner 12/30/2026). */
+[data-neu] .neu-vn-key[data-vn-cue] .neu-light{ animation:neu-led-fade var(--neu-lit-breath) var(--ease-standard) infinite; }
+@media (prefers-reduced-motion:reduce){ [data-neu] .neu-vn-key[data-vn-cue] .neu-light{ animation:none; } }
 [data-neu] .neu-vn-sub{ display:block; margin-top:var(--sp-1); font-size:var(--t-row-sub); font-weight:400; line-height:1.35; color:var(--neu-c-ink2); }
 [data-neu] .neu-vn-note{ margin:0 2px; font-size:13px; line-height:1.45; color:var(--neu-c-ink2); }
 [data-neu] .neu-vn-note b{ color:var(--neu-c-ink); font-weight:600; }

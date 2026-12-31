@@ -149,3 +149,15 @@ test('F5: opening Mail does not count as telling them; "Mark it sent" does', asy
   await sheet.getByRole('button', { name: 'Mark it sent — I sent it myself' }).click();
   await expect.poll(() => stillHeld(page)).toBe(false);
 });
+
+test('a link to a paid, settled vendor opens the fold and shows their card', async ({ page }) => {
+  await seed(page, { ...EV, id: 'cust-fold', totalBudget: 2000, vendors: [{ id: 'v-cat', name: 'Harvest Table Catering', category: 'Catering', status: 'Confirmed', cost: 900, quotedPrice: 900,
+    depositAmt: 900, depositPaid: true, amountPaid: 900, balancePaid: true, coi: 'on_file', arrivalTime: '14:00', phone: '(410) 555-0142', email: 'x@example.com' }] });
+  await page.goto('?elegant=1'); await settled(page);
+  await openSectionByName(page, /money|budget/i); await settled(page);
+  // Her money's own row for that vendor is the link.
+  await page.locator('button:visible', { hasText: /^Catering|Harvest Table/ }).first().click();
+  const card = page.locator('.vcard', { hasText: 'Harvest Table Catering' }).first();
+  await expect(card).toBeVisible();
+  await expect(page.locator('.fold-btn', { hasText: /settled/ })).toContainText('▾');
+});

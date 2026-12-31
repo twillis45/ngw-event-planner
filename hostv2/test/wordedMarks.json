@@ -13,7 +13,7 @@
    "mark": "const light = (st) =>",
    "sites": 1,
    "word": "helper: each call of light( is counted",
-   "says": "light(on === x.k"
+   "says": "light(cue || on === x.k"
   },
   {
    "file": "NeuVpParts.jsx",
@@ -311,7 +311,7 @@
   },
   {
    "file": "NeuVenuePage.jsx",
-   "mark": "light(on === x.k ? 'now' : 'open')",
+   "mark": "light(cue || on === x.k ? 'now' : 'open')",
    "sites": 1,
    "word": "not a state: the picked kind of place, a pressed key with its name",
    "says": "neu-vn-sub"

@@ -53,12 +53,13 @@
 [data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row:has(.neu-yp-why){ gap:3px; padding-block:6px; }
 [data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-panel:has(.neu-yp-why) .yp-row{ justify-content:flex-start; gap:calc(var(--neu-sp-gapRow) / 2); padding-block:var(--neu-sp-gapRow); }
 [data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row .neu-yp-why{ margin-top:0; font-size:11px; }
-/* The key says its state in a word beside its mark (owner 12/29: "a word beside every mark"). */
+/* The key says its state in a word beside its mark (owner 12/29: "a word beside every mark"); on these tiles "Open" and "Done" are
+   said by the mark alone (owner 12/30/2026), and the keys keep their size either way. */
 .neu-yp-word{ display:none; }
 [data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row .neu-yp-word{ display:block; max-width:100%; font-size:var(--neu-ty-small); line-height:1.2; font-weight:500; color:var(--neu-c-ink2); white-space:nowrap; }
-[data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-panel:has(.neu-yp-word) .yp-row{ justify-content:flex-start; gap:calc(var(--neu-sp-gapRow) / 4); padding-block:var(--neu-sp-keyInX); aspect-ratio:auto; min-height:var(--neu-sz-keyMaster); }
+[data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-panel:has(.yp-st) .yp-row{ justify-content:flex-start; gap:calc(var(--neu-sp-gapRow) / 4); padding-block:var(--neu-sp-keyInX); aspect-ratio:auto; min-height:var(--neu-sz-keyMaster); }
 /* Beside the sidebar and held upright a key is a board key of one height (size.keyMaster): the word takes its room from the gaps, not the key. */
-[data-neu][data-neu][data-neu][data-neu]:is([data-shell="side"], [data-shell="pane"]) .board[data-shell-view="plan"] .yp-panel:has(.neu-yp-word) .yp-row{ gap:calc(var(--neu-sp-gapRow) / 4) !important; padding-block:var(--neu-sp-revealInset) !important; }
+[data-neu][data-neu][data-neu][data-neu]:is([data-shell="side"], [data-shell="pane"]) .board[data-shell-view="plan"] .yp-panel:has(.yp-st) .yp-row{ gap:calc(var(--neu-sp-gapRow) / 4) !important; padding-block:var(--neu-sp-revealInset) !important; }
 /* ─── RADIO LISTS, ONE RULE FOR EVERY CALL SITE (owner 12/11/2026) ─────────────
    "Innovative and minimalist." A choice row is a label with its note UNDER it, not
    a three-column row that wraps the label to three lines on a phone. The dot is a
