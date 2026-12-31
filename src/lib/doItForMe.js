@@ -205,6 +205,9 @@ function asHerOwn(event, profile) {
   return { ...event, honoree: '', name: lead ? 'My ' + name.slice(lead.length) : name };
 }
 
+// The second place of the day, one line for every message to guests ('' when none).
+export const secondPlaceLine = (event) => (event && event.secondPlace && event.secondPlace.name ? `${event.secondPlace.label}: ${event.secondPlace.name}` : '');
+
 // The plan as her sentence names it, in the nudge and the thank-you: the honoree's
 // event, else the plan's own name as the invite uses it ("My Friendsgiving" reads
 // "our Friendsgiving"), else the type. Seen in the 11/28/2026 real-delivery check:
@@ -365,7 +368,7 @@ export function draftInvite(given, profile, opts = {}) {
   const lines = [v.emoji ? `${v.emoji} ${v.head}` : v.head, hers || v.line, ''].filter((l, i) => i || l);
   if (when)  lines.push(when);
   if (place) lines.push(place);
-  if (event.secondPlace && event.secondPlace.name) lines.push(`${event.secondPlace.label}: ${event.secondPlace.name}`);
+  if (secondPlaceLine(event)) lines.push(secondPlaceLine(event));
   if (dress) lines.push(dress);
   if (when || place || dress) lines.push('');
   const trip = tripLines(event);
@@ -404,7 +407,7 @@ function inviteInVoice(event, profile, opts, voice) {
   const url = (opts && opts.rsvpUrl) ? String(opts.rsvpUrl).trim() : '';
   const thing = subjectThing(event);
   const when = [date, time].filter(Boolean).join(' · ');
-  const facts = [when, place, dressLine(event), ...tripLines(event)].filter(Boolean);
+  const facts = [when, place, secondPlaceLine(event), dressLine(event), ...tripLines(event)].filter(Boolean);
   const honoree = (event.honoree || '').trim();
   const join = (parts) => parts.filter((p) => p != null).join('\n').replace(/\n{3,}/g, '\n\n').trim();
   if (v.sombre) {
@@ -445,8 +448,9 @@ function giftWishLine(gw, v) {
 // invite. DERIVED from event facts + playbook signals, HONEST-EMPTY (a line prints only when real),
 // tone-gated by inviteVoice (a somber event never gets a festive brief). Host overrides live in
 // event.guestBrief / giftWish; the host confirms + shares. Spec: docs/ecosystem/INVITE_RSVP_MODEL.md.
-export function draftGuestBrief(event, profile, opts = {}) {
-  if (!event) return { subject: '', body: '' };
+export function draftGuestBrief(given, profile, opts = {}) {
+  if (!given) return { subject: '', body: '' };
+  const event = asHerOwn(given, profile);
   const v = inviteVoice(event);
   const date = fmtLongDate(event.date);
   const time = inviteTime(event);
@@ -462,6 +466,7 @@ export function draftGuestBrief(event, profile, opts = {}) {
   lines.push('');
   if (when) lines.push(when);
   if (place) lines.push(place);
+  if (secondPlaceLine(event)) lines.push(secondPlaceLine(event));
 
   // Parking — override wins; else a light at-home default. Never invented for a real venue.
   const parking = (gb.parking || '').trim() || (atHome ? 'Street parking; a rideshare can drop right at the door.' : '');
@@ -654,8 +659,9 @@ export function draftThankYou(given, profile) {
 // RSVP chase — a gentle nudge to the people who haven't replied yet. The single
 // highest-leverage do-it-for-me: replies grow the headcount that sizes everything.
 // opts.rsvpUrl points them back to the hosted page (so the count comes back).
-export function draftRsvpChase(event, profile, opts = {}) {
-  if (!event) return { subject: '', body: '' };
+export function draftRsvpChase(given, profile, opts = {}) {
+  if (!given) return { subject: '', body: '' };
+  const event = asHerOwn(given, profile);
   const v = inviteVoice(event);
   const date = fmtLongDate(event.date);
   const time = timePhrase(event);
@@ -930,8 +936,9 @@ export function draftDietaryNote(event, profile, opts = {}) {
 // Recap keepsake — a warm, shareable few lines the host WANTS to send round after the
 // event ("Maya's Graduation — thank you"). Grounded in the event + its heart; tone
 // follows the occasion (somber events get remembrance, not "it was everything!").
-export function draftRecap(event, profile) {
-  if (!event) return { subject: '', body: '' };
+export function draftRecap(given, profile) {
+  if (!given) return { subject: '', body: '' };
+  const event = asHerOwn(given, profile);
   const v = inviteVoice(event);
   const name = (event.name ? String(event.name) : '').trim() || subjectThing(event);
   const date = fmtLongDate(event.date);
@@ -1169,8 +1176,9 @@ export function draftShoppingList(event, profile, opts = {}) {
 // Day-before details — the logistics blast every host sends the night before (where,
 // when, what to bring). Kills the day-of "what's the address?" texts. From venue/date/
 // time the host already gave us; opts.rsvpUrl optional. Never invents parking/bring info.
-export function draftDayBeforeDetails(event, profile, opts = {}) {
-  if (!event) return { subject: '', body: '' };
+export function draftDayBeforeDetails(given, profile, opts = {}) {
+  if (!given) return { subject: '', body: '' };
+  const event = asHerOwn(given, profile);
   const v = inviteVoice(event);
   const name = subjectThing(event);
   const date = fmtLongDate(event.date);
@@ -1185,6 +1193,7 @@ export function draftDayBeforeDetails(event, profile, opts = {}) {
   const lines = [v.sombre ? `A few details for ${name}` : `See you soon! A few details for ${name}:`, ''];
   if (when)  lines.push(when);
   if (place) lines.push(place.charAt(0).toUpperCase() + place.slice(1));
+  if (secondPlaceLine(event)) lines.push(secondPlaceLine(event));
   if (bring) lines.push(`Bring: ${bring}`);
   lines.push('');
   lines.push(v.sombre ? 'Thank you for being with us.' : 'Can’t wait to see you!');
@@ -1419,9 +1428,9 @@ export function draftVendorBriefAsk(event, vendor, profile = null) {
 // vendor/load-in/COI/payment/budget/planner content (test-banned). Editable in
 // the existing DraftSheet before the host copies/sends — never auto-sent.
 export function draftGuestUpdate(event, opts = {}, profile = null) {
-  const ev = event || {};
+  const ev = asHerOwn(event || {}, profile);
   const type = opts.type || 'general';
-  const name = String(ev.name || '').trim();
+  const name = hostedName(ev);
   const forName = name ? ` for ${name}` : '';
   // venueFor constitution (ratchet shrink): name + gated city from the one
   // accessor — a polluted venueCity can no longer leak into guest drafts.
@@ -1457,6 +1466,7 @@ export function draftGuestUpdate(event, opts = {}, profile = null) {
     subject = `Location reminder${forName}`;
     lines = [`Hi everyone — location reminder${forName}:`, ''];
     lines.push(venueName ? `The event is at ${venueName}${city ? ` in ${city}` : ''}.` : '[Add the location here]');
+    if (secondPlaceLine(ev)) lines.push(secondPlaceLine(ev));
     lines.push('', parking ? `Parking: ${parking}` : '[Add entrance or parking details here if needed]');
   } else if (type === 'time') {
     subject = `Time reminder${forName}`;

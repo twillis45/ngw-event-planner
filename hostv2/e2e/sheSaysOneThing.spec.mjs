@@ -60,6 +60,57 @@ test('the trip dinner keeps its own hour', async ({ page }) => {
   await page.locator('[data-trip-days]').click();
   const time = page.locator('[data-dinner-time]');
   await time.fill('19:00');
+  await time.blur();
   await expect.poll(async () => (await stored(page)).celebration?.time).toBe('19:00');
   await time.scrollIntoViewIfNeeded(); await shot(page, 'dinner-time');
 });
+
+const toPlan = async (page) => {
+  const tabs = page.locator('[data-shell-tabs]');
+  if (await tabs.count()) { await tabs.getByRole('button', { name: /Your plan/ }).click(); await settled(page); }
+};
+test('Undo of the dinner time returns the earlier time', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await fresh(page);
+  await page.goto('?elegant=1');
+  await page.getByRole('button', { name: 'Start my event' }).first().click();
+  await page.getByPlaceholder(/crab feast/i).first().fill(SANTA_FE);
+  await page.getByRole('button', { name: /^Put my plan together$/ }).click();
+  await page.getByRole('button', { name: /^Open your plan$/ }).click();
+  await settled(page);
+  await toPlan(page);
+  await page.locator('[data-trip-days]').click();
+  const time = page.locator('[data-dinner-time]');
+  const before = (await stored(page)).celebration?.time;
+  await time.fill('19:00');
+  await time.blur();
+  await expect.poll(async () => (await stored(page)).celebration?.time).toBe('19:00');
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect.poll(async () => (await stored(page)).celebration?.time).toBe(before);
+});
+for (const look of ['', '&neu=1']) {
+  test(`the reception place is shown, changed, undone and removed${look ? ' (depth look)' : ''}`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await fresh(page);
+    await page.goto('?elegant=1' + look);
+    await page.getByRole('button', { name: 'Start my event' }).first().click();
+    await page.getByPlaceholder(/crab feast/i).first().fill('Wedding June 12 2027, ceremony at St. Mark’s Church then reception at Ruby Hall');
+    await page.getByRole('button', { name: /^Put my plan together$/ }).click();
+    await page.getByRole('button', { name: /^Open your plan$/ }).click();
+    await settled(page);
+    await toPlan(page);
+    await openSectionByName(page, 'Venue');
+    const field = page.getByLabel('Reception place');
+    await expect(field).toHaveValue('Ruby Hall');
+    await field.scrollIntoViewIfNeeded(); await shot(page, look ? 'reception-depth' : 'reception');
+    await field.fill('Oak Room');
+    await field.blur();
+    await expect.poll(async () => (await stored(page)).secondPlace?.name).toBe('Oak Room');
+    await page.getByRole('button', { name: 'Undo' }).click();
+    await expect.poll(async () => (await stored(page)).secondPlace?.name).toBe('Ruby Hall');
+    await field.fill('');
+    await field.blur();
+    await expect.poll(async () => (await stored(page)).secondPlace).toBeFalsy();
+    await expect(field).toHaveCount(0);
+  });
+}

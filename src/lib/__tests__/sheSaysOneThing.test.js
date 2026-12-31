@@ -2,7 +2,7 @@
 import { parseSmartEventText } from '../smartParseEvent';
 import { eventFromSentence } from '../eventFromSentence';
 import { clausesNotUsed } from '../heardClauses';
-import { draftInvite, draftThankYou } from '../doItForMe';
+import { draftInvite, draftThankYou, draftGuestBrief, draftDayBeforeDetails, draftGuestUpdate, draftRsvpChase, draftRecap } from '../doItForMe';
 import { isTripEvent, placeKindOfName } from '../venueFor';
 import { heardMustHaves } from '../lodgingIntel';
 import { celebrationFieldsToPersist } from '../tripMeals';
@@ -67,7 +67,7 @@ test('W11: the reception’s hall is kept beside the church, and reaches the inv
   expect(draftInvite(e, null).body).toContain('Reception: Ruby Hall');
 });
 
-test('W26: dry and counted diets fill their fields', () => {
+test('W26: counted diets fill their fields', () => {
   const e = make('Cookout June 12 2027, no alcohol, 2 vegans, 3 halal');
   expect(e.dietCounts).toEqual({ Vegan: 2, Halal: 3 });
 });
@@ -110,4 +110,86 @@ test('what is used is not listed as unused', () => {
 test('M5: the hour she gave reaches the guests’ plan', () => {
   const ev = { type: 'Birthday', date: '2027-06-14', endDate: '2027-06-17', isDestination: true, celebration: { night: '2027-06-15', time: '19:00' } };
   expect(guestFacingDays(ev).rows.find((r) => r.celebration).time).toBe('7:00 PM');
+});
+
+// ── Review round 1 (REVIEW-audit-b2.md) ──
+test.each(['Party June 12th 2027 for 30', 'Party on the 5th of June', 'The function is June 14th 2027', 'Party at 5th Avenue Hall June 12 2027'])('F1: a date is not an age: "%s"', (t) => {
+  expect(parse(t).type).toBeFalsy();
+});
+test('F1: "1st communion" is a faith day, not a first birthday', () => {
+  const e = make("My daughter's 1st communion June 12 2027");
+  expect(e.type || '').toBe('');
+  expect(e.name).not.toMatch(/birthday/i);
+});
+test.each(['Surprise 50th party for Dad June 12 2027', "Dad's 50th bash June 12 2027", 'Mia turns 5, party June 12 2027'])('F1: an age still counts: "%s"', (t) => {
+  expect(parse(t).type).toBe('Birthday');
+});
+
+const dj = (t) => make(`Birthday June 12 2027, ${t}`).vendors.find((x) => x.category === 'DJ' || x.category === 'Catering') || {};
+test.each(['my sister will hire the DJ', 'my cousin is not the DJ', 'my sister is looking for a DJ'])('F2: "%s" names no helper', (t) => {
+  expect(dj(t).isInformal).toBeFalsy();
+});
+test.each([['Uncle Ray is catering', 'Ray'], ['my cousin is the DJ', 'Cousin'], ['the DJ is my friend Marcus', 'Marcus'], ['my brother Sam will DJ', 'Sam'], ['my aunt is doing the food as caterer', 'Aunt']])('F2: "%s" is the helper', (t, who) => {
+  expect(dj(t)).toMatchObject({ isInformal: true, name: who });
+});
+
+const TWO = 'Wedding June 12 2027, ceremony at St. Mark’s Church then reception at Ruby Hall';
+test('F3/F4: the second place is in every message to guests, and leaves when removed', () => {
+  const e = make(TWO);
+  const all = (ev) => [...['as-written', 'tighter', 'warmer', 'playful', 'formal'].map((voice) => draftInvite(ev, null, { voice }).body),
+    draftGuestBrief(ev, null).body, draftDayBeforeDetails(ev, null).body, draftGuestUpdate(ev, { type: 'location' }).body];
+  for (const body of all(e)) expect(body).toContain('Reception: Ruby Hall');
+  for (const body of all({ ...e, secondPlace: null })) expect(body).not.toContain('Reception:');
+});
+test('F4: a comma reads too, and a date is not part of the name', () => {
+  expect(parse('Ceremony at St. Mark’s, reception at Ruby Hall').secondPlace).toEqual({ label: 'Reception', name: 'Ruby Hall' });
+  expect(parse('Wedding ceremony at St. Mark’s then reception at Ruby Hall June 12').secondPlace.name).toBe('Ruby Hall');
+});
+
+test.each(['Birthday at the park near my house June 12 2027', 'Cookout by my house at the park June 12 2027'])('F5: "%s" is not stored as her confirmed home', (t) => {
+  expect(make(t).venueConfirmed).toBeFalsy();
+});
+test('F5: "at my house" is her answer', () => {
+  expect(make('Cookout at my house June 12 2027').venueConfirmed).toBe(true);
+});
+
+test.each([['Birthday June 12 2027, waiting on confirmation from the caterer', 'Birthday'], ['Birthday party June 13 2027, Sunday dinner after', 'Birthday'],
+  ['Baby shower June 12 2027, Easter weekend is out', 'Baby Shower']])('F6: the kind she named wins over a later remark: "%s"', (t, k) => {
+  expect(parse(t).type).toBe(k);
+  expect(make(t).name).not.toMatch(/Confirmation|Sunday|Easter/);
+});
+
+test('F7: her own party never names her as someone else, in any message to guests', () => {
+  const e = { type: 'Birthday', name: 'Sam’s Birthday', honoree: 'Sam', hostName: 'Sam', date: '2027-06-12' };
+  const p = { name: 'Sam' };
+  for (const d of [draftInvite(e, p), draftGuestBrief(e, p), draftRsvpChase(e, p), draftDayBeforeDetails(e, p), draftRecap(e, p), draftGuestUpdate(e, {}, p), draftGuestUpdate(e, { type: 'location' }, p), draftThankYou(e, p)]) {
+    expect(`${d.subject} ${d.body}`).not.toMatch(/Sam[’']s/);
+  }
+});
+
+test.each([['10th sobriety anniversary', /sobriety anniversary/i], ['Our church anniversary', /church anniversary/i]])('F8: "%s" is said back in her words', (t, re) => {
+  expect(parse(`${t} June 12 2027`).noPlanFor).toMatch(re);
+  expect(make(`${t} June 12 2027`).name).toMatch(re);
+});
+test.each([['5 years sober party June 12 2027', /sober party/i], ['Welcome home party for my son June 12 2027', /welcome home/i], ['The function is June 14th 2027', /^(?!.*\bis\b).*function/i]])('F8: "%s" keeps her words in the name', (t, re) => {
+  expect(make(t).name).toMatch(re);
+});
+
+test.each(['open bar', 'cash bar', 'dry party'])('F9: "%s" fills the drinks choice and is not also listed as unused', (w) => {
+  const t = `Wedding June 12 2027, ${w}`;
+  const e = make(t);
+  const filled = Object.values(e.foodChoices || {}).join(' ');
+  if (/bar|alcohol|dry|mocktail|zero-proof/i.test(filled)) expect(clausesNotUsed(t).join(' ')).not.toMatch(new RegExp(w, 'i'));
+  else expect(clausesNotUsed(t).join(' ')).toMatch(new RegExp(w, 'i'));
+});
+test('F9: the open bar reaches a drinks choice on a wedding', () => {
+  expect(Object.values(make('Wedding June 12 2027, open bar').foodChoices || {}).join(' ')).toMatch(/open bar/i);
+});
+
+test.each(['Birthday for Ana and Family June 12 2027', 'Shower for Ana and Baby Leo June 12 2027'])('F10: "%s" keeps the person, not the group word', (t) => {
+  expect(parse(t).honoree).toBe('Ana');
+});
+
+test('F11: a public place she confirmed stays public when guests stay over', () => {
+  expect(isTripEvent({ type: 'Birthday', isDestination: true, guestsStayOvernight: true, venuePublic: true, venueConfirmed: true })).toBe(false);
 });

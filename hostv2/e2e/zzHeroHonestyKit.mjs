@@ -36,9 +36,8 @@ export const COOKOUT = (over = {}) => ({ id: 'hha-cookout', name: 'Todd’s Wint
 export const COOKOUT_CALM = (over = {}) => COOKOUT({ totalBudget: 1200, guestEstimate: 8, guests: [1, 2, 3, 4, 5, 6, 7, 8].map((n) => g(n, 'Maybe')), date: '2027-01-18',
   dietaryNoted: true, allergiesNoted: true, rainPlan: 'Move it indoors', must_have_moment: 'The toast', venueConfirmed: true,
   foodChoices: { grill_master: 'Host grills', cooking_model: 'Host cooks everything', drinks: 'Red drink + soda + water (family-friendly)', music: 'Curated playlist + good speaker', game_day: 'No — cookout only', shade_seating: 'Existing patio/yard shade' }, ...over });
-// SEEDS: a plan type the app's own sentence box cannot file. HOST_TYPES (src/lib/smartParseEvent.js) leaves out "the business types a host never
-// plans" (board meeting, conference, team retreat), so no sentence yields a Team Retreat: the parser returns type null or Day Party (measured
-// 12/23/2026), and ensurePlan used to try four sentences until the 120 s limit. The seed is the trip crawl's own Team Retreat (tripWorkflowsSeeds.mjs:
+// SEEDS: a plan the matrix takes ready-made. A Team Retreat named in a sentence is read now (12/30/2026), but the picker does not
+// offer it, so the matrix keeps the trip crawl's own Team Retreat (tripWorkflowsSeeds.mjs:
 // one seed per travel type, already made-up and multi-day), read by `created` before the cache. Its dates are relative to the real day, which the
 // matrix allows: every state shifts the pinned clock from the seed's own date (build() in the spec).
 const { default: TEAM_RETREAT } = await loadRootLib('playbooks/data/teamRetreat.js', { bundle: true });
@@ -50,7 +49,7 @@ export const retreatSeedFaults = () => {
   return [ev.type === TEAM_RETREAT.type ? null : 'type ' + ev.type, days >= need ? null : days + ' days, the playbook says ' + need].filter(Boolean);
 };
 export const created = (k) => (SEEDS[k] ? SEEDS[k]() : JSON.parse(fs.readFileSync(CACHE + 'ev-' + k + '.json', 'utf8')));
-// A plan typed the way a host types it (the six types the sentence box files; a Team Retreat is a hand seed, see SEEDS).
+// A plan typed the way a host types it (the six types; a Team Retreat is a hand seed, see SEEDS).
 export const SENTENCES = {
   couples: ['Couples trip to Cancun, Mexico for 2, June 10-14, we are flying'], wedding: ['Wedding for 80 guests on September 18 at a vineyard in Virginia'],
   birthday: ['Birthday party for my daughter turning 8, 15 kids, May 15 at our house'], elopement: ['Elopement for two in Sedona, Arizona on June 6'], group: ['Group trip to Nashville for 8 friends, June 18-21'],

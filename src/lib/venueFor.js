@@ -45,12 +45,14 @@ const PUBLIC_NAME_END = new RegExp(`\\b(?:${PUBLIC_PLACE_KINDS.join('|')})\\s*$`
 // A plan that travels and stays over is a trip too ("an 80th birthday trip"); a wedding away still has its venue.
 const HAS_ITS_VENUE_AWAY = /wedding|elopement|vow renewal|conference/i;
 // What her sentence's kind of place writes: "at my house" is her own answer, so it is not asked back.
-export const saidPlaceKindFields = (kind) => ({ venueKind: kind || '', ...(kind === 'home' ? { venueConfirmed: true } : {}) });
+// Only when the place itself is her home: "the park near my house" stays a guess she can be asked about.
+export const saidPlaceKindFields = (kind, venue) => ({ venueKind: kind || '', ...(kind === 'home'
+  && (!venue || isHomeVenueName(venue) || /^(?:my|our)\b|\b(?:house|home|place|apartment|backyard)\b/i.test(venue)) ? { venueConfirmed: true } : {}) });
 // THE KIND OF PLACE SHE SAID WITHOUT NAMING IT (12/30/2026): "at a park in Denver", "at a brewery", "at the Marriott
 // ballroom" were dropped. Kept in her words; the town is still read on its own.
 export const SAID_KIND_OF_PLACE = /\b(?:[Ii]n|[Aa]t)\s+((?:a|an|the)\s+(?:(?:state|city|county|local|public)\s+)?(?:park|brewery|winery|banquet\s+hall|museum|vineyard|barn|farm)|the\s+[A-Z][\w'’&-]+\s+(?:ballroom|hall|room|pavilion|Ballroom|Hall|Room|Pavilion))\b(?!['’]s)/;
 export const isTripEvent = (event) => !!event && (/trip/i.test(String(event.type || '')) || !!String(event.venueCountry || '').trim()
-  || (event.isDestination === true && event.guestsStayOvernight === true && !HAS_ITS_VENUE_AWAY.test(String(event.type || ''))));
+  || (event.isDestination === true && event.guestsStayOvernight === true && !(event.venuePublic === true && event.venueConfirmed) && !HAS_ITS_VENUE_AWAY.test(String(event.type || ''))));
 // A HOTEL OR RESORT AS THE VENUE (12/30/2026): a many-day plan is asked once whether everyone sleeps there, before
 // the stay is asked again. The question and what each answer writes, for both venue pages.
 export const stayHereAsk = (event, vf) => {
@@ -89,6 +91,7 @@ const KIND_WORDS = [
   ['courthouse', /\b(courthouse|city hall|registry office|county clerk)\b/i],
   // "café" ends in a letter that \b does not count as a word letter, so it is
   // matched on its own: with a trailing \b, "La Plazuela Café" was no kind.
+  // "olive garden" is named: "Garden" ends parks and botanic gardens as often as restaurants, so no suffix rule.
   ['restaurant', /\b(olive garden|restaurant|bistro|grill|kitchen|cafe|trattoria|steakhouse|tavern|brasserie|osteria|diner|eatery|cantina|taqueria|pizzeria|chophouse|supper club|ale\s?house)\b|\bcafé(?![\p{L}\p{N}_])/iu],
   ['bar', /\b(bar|pub|brewery|brewing|taproom|winery|lounge|beer garden)\b/i],
   ['hotel', /\b(hotel|resort|marriott|hilton|hyatt|westin|sheraton)\b/i],

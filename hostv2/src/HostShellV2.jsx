@@ -20085,9 +20085,11 @@ export default function HostShellV2() {
                   {trip.cel && (
                     <div>
                       <label className="shelf-label" htmlFor="dinner-time" style={{ display: 'block', marginTop: 'var(--sp-3)' }}>What time is the dinner?</label>
-                      <input id="dinner-time" data-dinner-time className="field" type="time" value={clock24((event.celebration && event.celebration.time) || '')}
+                      <input key={(event.celebration && event.celebration.time) || ''} id="dinner-time" data-dinner-time className="field" type="time" defaultValue={clock24((event.celebration && event.celebration.time) || '')}
                         style={{ fontSize: 'var(--t-input)', padding: 'var(--field-compact)' }}
-                        onChange={(e) => patchEvent({ celebration: { ...(event.celebration || {}), time: e.target.value } }, e.target.value ? `The dinner is at ${clock12(e.target.value)}.` : 'Dinner time cleared.')} />
+                        onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }}
+                        // Saved on leaving the field, so Undo returns the whole earlier time, not the last part typed.
+                        onBlur={(e) => e.target.value !== clock24((event.celebration && event.celebration.time) || '') && patchEvent({ celebration: { ...(event.celebration || {}), time: e.target.value } }, e.target.value ? `The dinner is at ${clock12(e.target.value)}.` : 'Dinner time cleared.')} />
                     </div>
                   )}
                   {/* WHAT KIND OF STAY (owner 12/15/2026): the one question that decides the food, asked here once from the one table

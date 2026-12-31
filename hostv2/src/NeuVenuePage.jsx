@@ -9,6 +9,7 @@ import PartPage from '@app/guestsKit/PartPage.jsx';
 import { confirmVenue, venueHeadline, venueKindsFor, VENUE_KINDS, isTripEvent, stayHereAsk } from '@app/lib/venueFor';
 import { STATUS } from './statusLegend.js';
 import DoneCard from './DoneCard.jsx';
+import SecondPlaceRow from './SecondPlaceRow.jsx';
 import { NeuDateRows } from './NeuDatePage.jsx';
 import { engineGo } from './partsEngine.js';
 import { NeuBxVenue, useBxWide } from './NeuBxB.jsx';
@@ -191,6 +192,7 @@ export default function NeuVenuePage({ event, save, engine, a, common, s, path, 
         <button type="button" className="mini" data-stay-elsewhere onClick={() => save(stayAsk.answers[1])}>{stayAsk.answers[1].label}</button>
       </NeuVenueAsk>
     )}
+    <SecondPlaceRow event={event} save={save} />
     {ask}
     {rows && !ask && <NeuDateRows rows={[...stepRows, stayRow]} />}
     {rows && s.place.items.length > 0 && vf.display && (ask || !vDone) && cur !== 'address' && !(ask && cur === 'space' && vf.isHome && !trip) ? <NeuVenueChecks items={s.place.items} keys={s.place.keys} go={a.space} /> : null}

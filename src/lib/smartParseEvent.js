@@ -273,10 +273,18 @@ function setSideEventsAside(text, setAside, plan) {
   return _A_COUNT.test(rest) || !shared.length ? rest : `${rest} ${shared[0]}`;
 }
 
+// AN AGE SHE SAID, never a date or a street ("June 12th", "5th Avenue"): "turns 5", "50th party", "Dad's 50th".
+const AGE_SAID = new RegExp('\\bturn(?:s|ing)\\s+\\d{1,3}\\b'
+  + `|(?<!(?:\\b(?:${MONTH_WORDS})\\.?|\\bthe)\\s+)\\b\\d{1,3}(?:st|nd|rd|th)\\s+(?:birthday|bday|party|bash|celebration|fiesta|shindig|soiree)\\b`
+  + "|(?:\\b(?:his|her|their|my)|['’]s)\\s+\\d{1,3}(?:st|nd|rd|th)\\b(?!\\s+(?:of|avenue|ave|street|st|floor|holy|communion|anniversary|reunion|grade)\\b)", 'i');
+
 // TWO PLACES IN ONE DAY (12/30/2026): the reception's, named after the ceremony's.
+const _PLACE_WORD = `(?!(?:${MONTH_WORDS}|${DAY_WORDS})\\b)[A-Z][\\w'’&.-]*`;
+const _TRAILING_DATE = new RegExp(`(?:\\s+(?:${MONTH_WORDS}|${DAY_WORDS})\\.?)+$`, 'i');
+const _SECOND_PLACE = new RegExp(`(?:\\b(?:then|followed\\s+by|and)|,)\\s+(?:the\\s+|a\\s+)?([Rr]eception|[Dd]inner|[Pp]arty)\\s+(?:at|in)\\s+((?:the\\s+)?${_PLACE_WORD}(?:\\s+${_PLACE_WORD}){0,4})`);
 function _secondPlace(t) {
-  const m = /\b(?:then|followed\s+by|and)\s+(?:the\s+|a\s+)?(reception|dinner|party)\s+(?:at|in)\s+((?:the\s+)?[A-Z][\w'’&.-]*(?:\s+[A-Z][\w'’&.-]*){0,4})/.exec(t);
-  return m && /\bceremony\b/i.test(t.slice(0, m.index)) ? { label: m[1].charAt(0).toUpperCase() + m[1].slice(1).toLowerCase(), name: m[2].replace(/[.,]+$/, '') } : null;
+  const m = _SECOND_PLACE.exec(t);
+  return m && /\bceremony\b/i.test(t.slice(0, m.index)) ? { label: m[1].charAt(0).toUpperCase() + m[1].slice(1).toLowerCase(), name: m[2].replace(_TRAILING_DATE, '').replace(/[.,]+$/, '') } : null;
 }
 
 // ── A PARTY AT A HOTEL IS NOT A STAY (GAPS-workflow #5) ─────────────────────
@@ -339,7 +347,7 @@ export function parseSmartEventText(text, opts = {}) {
   // directly before the ordinal, never an ordinal followed by a word that makes
   // it something else (anniversary, grade, street, …), and only when nothing
   // else named the occasion: a stated type always wins.
-  const _POSS_ORDINAL = /\b[\w]+['’]s\s+(\d{1,3}(?:st|nd|rd|th))\b(?!\s+(?:anniversary|wedding|reunion|retirement|year|years|grade|street|st\b|avenue|ave\b|floor|place|annual|jubilee|birthday))/i;
+  const _POSS_ORDINAL = /\b[\w]+['’]s\s+(\d{1,3}(?:st|nd|rd|th))\b(?!\s+(?:holy|communion|anniversary|wedding|reunion|retirement|year|years|grade|street|st\b|avenue|ave\b|floor|place|annual|jubilee|birthday))/i;
   const _possMilestone = t.match(_POSS_ORDINAL)
     // "Surprise 50th for my husband Jordan" (50-host run, 11/16/2026): an
     // ordinal FOR one person is that person's birthday. Never with a couple or
@@ -367,8 +375,13 @@ export function parseSmartEventText(text, opts = {}) {
   // yields to Birthday; a specific occasion (quinceañera, sweet 16…) does not.
   const _saidNthBirthday = /\b\d{1,3}(?:st|nd|rd|th)\s+birthday\b/i.test(tType);
   // A day with no plan of its own leaves the kind unpicked, unless she also named a kind we plan ("baptism brunch").
-  const _noPlan = NO_PLAN_OCCASIONS.filter(([re]) => re.test(tType));
-  const _resolved = _resolveType(_noPlan.reduce((s, [re]) => s.replace(re, ' '), tType)
+  // The kind she named first wins over a later remark ("Birthday…, Sunday dinner after", "…confirmation from the caterer").
+  const _partyWords = new RegExp(GENERIC_GATHERING_WORDS.source, 'gi');
+  const _afterAKind = (re) => { const m = re.exec(tType); try { return !!(m && m.index && _resolveType(tType.slice(0, m.index).replace(_partyWords, ' '))); } catch { return false; } };
+  const _occasions = NO_PLAN_OCCASIONS.filter(([re]) => re.test(tType));
+  const _noPlan = _occasions.filter(([re]) => !_afterAKind(re));
+  const _laterRemarks = [..._occasions.map(([re]) => re).filter(_afterAKind), ...[/\bsunday\s+(?:family\s+)?dinner\b/i].filter(_afterAKind)];
+  const _resolved = _resolveType(_laterRemarks.reduce((s, re) => s.replace(re, ' '), _noPlan.reduce((s, [re]) => s.replace(re, ' '), tType))
     .replace(_noPlan.length ? new RegExp(GENERIC_GATHERING_WORDS.source, 'gi') : /(?!)/, ' '));
   const _isFormatType = (x) => /cookout|bbq|barbecue|dinner|picnic|brunch|pool|happy hour|potluck|get-together|crab|boil|fish fry|game night/i.test(String(x || ''));
   let type = OWN_GATHERINGS[opts.plan] ? 'Get-Together' : (_saidNthBirthday && _isFormatType(_resolved) ? 'Birthday' : _resolved) || (_possMilestone && !_noPlan.length ? 'Birthday' : null);
@@ -396,14 +409,14 @@ export function parseSmartEventText(text, opts = {}) {
   if (OWN_GATHERINGS[opts.plan]) typeBasis = 'named';
   else if (type) {
     let specific = null;
-    try { specific = _resolveType(tType.replace(_GENERIC_PARTY_WORDS, ' ')); } catch { specific = null; }
+    try { specific = _resolveType(_laterRemarks.reduce((s, re) => s.replace(re, ' '), tType).replace(_GENERIC_PARTY_WORDS, ' ')); } catch { specific = null; }
     typeBasis = specific === type || griefGatheringFor(tType, opts.memorial) ? 'named' : 'generic';
     // Inferred from "<Name>'s Nth" alone: still a guess, but not a "party" one,
     // so it is declared for what it is (the reveal names the milestone word).
     if (typeBasis === 'generic' && !_resolveType(tType) && _possMilestone) typeBasis = 'milestone';
     // "PARTY" NAMES NO KIND (owner, 12/30/2026: ask instead of guessing). An age she said ("turns 5") still does.
     if (typeBasis === 'generic') {
-      if (/\bturn(?:s|ing)\s+\d{1,3}\b|\b\d{1,3}(?:st|nd|rd|th)\b/i.test(tType) && type === 'Birthday') typeBasis = 'milestone';
+      if (AGE_SAID.test(tType) && type === 'Birthday') typeBasis = 'milestone';
       else type = null; // the basis stays 'generic': the Create page quotes her word when it asks
     }
   }
@@ -1129,7 +1142,7 @@ export function parseSmartEventText(text, opts = {}) {
       if (!isTitle(m[1])) {
         // "For Ana and Luis" is both of them.
         const two = /^\s*(?:and|&)\s+([A-Z][a-z'’-]+)\b/.exec(t.slice(m.index + m[0].length));
-        return two && !NOT_A_NAME.test(two[1]) && !new RegExp(`^(?:${DAY_WORDS}|${MONTH_WORDS})$`, 'i').test(two[1]) && !resolveCanonicalType(two[1])
+        return two && !NOT_A_NAME.test(two[1]) && !isTitle(two[1]) && !/^(?:family|friends|baby|kids|children|everyone|co|crew|team|guests)$/i.test(two[1]) && !new RegExp(`^(?:${DAY_WORDS}|${MONTH_WORDS})$`, 'i').test(two[1]) && !resolveCanonicalType(two[1])
           ? [m[0] + two[0], `${m[1]} and ${two[1]}`] : m;
       }
       const dot = t[m.index + m[0].length] === '.' ? '.' : '';
@@ -2491,7 +2504,8 @@ export function parseSmartEventText(text, opts = {}) {
     // The second place she named ("…then reception at Ruby Hall"): the first stays the venue.
     secondPlace: _secondPlace(t),
     // The day she named that has no plan yet ('' when none): said back to her, never swapped for another party.
-    noPlanFor: !typeOut && _noPlan.length ? _noPlan[0][1] : '',
+    // An anniversary that is not a couple's is said back in her words.
+    noPlanFor: !typeOut && _noPlan.length ? (_noPlan[0][1] === 'anniversary' ? _noPlan[0][0].exec(tType)[0].toLowerCase() : _noPlan[0][1]) : '',
     type: typeOut, typeRoutedFrom, typeBasis: typeBasisOut, typeHeard, secondaryType, theme, themeBasis, guests, guestPairs, budget, moneyAsk, setAside, date, dateBasis, weekdayClash, impossibleDate, endDate, datesToConfirm, monthYear, milestone, nights, lodgingKind,
     // The trip's night the host named by its holiday, and that holiday (null when none).
     celebrationNight: _nyeNight, celebrationOccasion: _nyeNight ? 'New Year’s Eve' : null,

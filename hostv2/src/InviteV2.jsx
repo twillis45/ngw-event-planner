@@ -41,6 +41,7 @@ import { hashtagLine } from '@app/lib/eventHashtag';
 import { venueFor, formatVenueAddress, venueGeoQuery, venueLineParts } from '@app/lib/venueFor';
 import { useBreakpoint } from '@app/lib/viewport';
 import { guestFacingDays, dayLabelFor } from '@app/lib/itinerary';
+import { secondPlaceLine } from '@app/lib/doItForMe';
 // GUEST PAYLOAD: this page used buildExperienceContext for exactly ONE thing —
 // ctx.eventIdentity, to choose a headline. But experienceContext imports
 // assembleRevealEngines, which drags the whole planning engine (and the 40
@@ -1159,6 +1160,7 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null,
                   <a className="addr" data-invite-maps href={mapsHref} target="_blank" rel="noreferrer" aria-label={place.line + '. Opens in Maps'}>
                     <AddressLines place={place} />
                   </a>
+                  {secondPlaceLine(event) ? <div data-invite-second>{secondPlaceLine(event)}</div> : null}
                 </div></>)}
               </>)}
               {/* ── Trip Brief v0 (destination events) — host-authored stay +

@@ -55,7 +55,7 @@ import { heardAccessNeeds } from './accessNeeds';
 import { heardMustHaves, heardStayStyle } from './lodgingIntel';
 import { heardFoods } from './heardFoods';
 import { heardGameStyle } from './heardGameStyle';
-import { potluckPickFor, byobPickFor, heardKidsCount, heardDietCounts, heardAllergyCounts, heardOvernightCount } from './heardFacts';
+import { potluckPickFor, byobPickFor, drinkPickFor, heardKidsCount, heardDietCounts, heardAllergyCounts, heardOvernightCount } from './heardFacts';
 import { heardCelebrationPlace } from './tripMeals';
 
 // ── THIS FILE IS THE COMPOSITION ROOT (Sprint 0.5 Decision 2) ──────────────
@@ -98,12 +98,32 @@ import { heardCelebrationPlace } from './tripMeals';
 // stays unnamed.
 const SAID_BOOKED = /\b(?:already\s+(?:booked|hired|have|got|secured|reserved)|(?:we|i)(?:['’]ve| have)?\s+(?:booked|hired|secured|reserved)|booked|hired|locked in)\b/i;
 // "My cousin is the DJ", "Uncle Ray is catering", "the DJ is my friend Marcus": who, or '' when it names no one of hers.
-const KIN_DOES_IT = new RegExp(`\\b(?:my|our)\\s+(${KIN_SOURCE})\\b(?:\\s+([A-Z][a-z]+))?`, 'i');
-function helperNamed(clause) {
-  const m = KIN_DOES_IT.exec(clause);
-  if (!m || !/\b(?:is|are|will|as|doing|does|handling)\b|['’]s\s+(?:the|doing)\b/i.test(clause)) return '';
-  if (/^[A-Z]/.test(m[2] || '')) return m[2];
-  return m[1].charAt(0).toUpperCase() + m[1].slice(1).toLowerCase();
+// The person must be the one DOING the job: "will hire the DJ" and "is not the DJ" name no helper.
+const WHOSE = `(?:\\b(?:my|our)\\s+(${KIN_SOURCE})\\b(?:\\s+([A-Z][a-z]+))?|\\b(uncle|aunt|auntie|cousin|grandma|grandpa|nana)\\s+([A-Z][a-z]+))`;
+const JOBS = {
+  DJ: ['DJ(?:ing)?', 'DJs?'],
+  Catering: ['(?:cater(?:ing|er)?|food)', 'caters?'],
+  'Mobile Bar': ['(?:mobile\\s+)?bar(?:tender|tending)?', 'bartends?'],
+  Photography: ['(?:photograph(?:y|er|ing)|photos|pictures)', 'photographs?'],
+};
+function helperNamed(clause, category) {
+  const [job, verb] = JOBS[category];
+  const det = '(?:(?:the|our|my|a)\\s+)?';
+  const shapes = [
+    `${WHOSE}(?:\\s+(?:is|will\\s+be)|['’]s)\\s+(?:going\\s+to\\s+be\\s+)?(?:(?:doing|handling)\\s+)?${det}${job}\\b`,
+    `${WHOSE}\\s+(?:(?:will|can|is\\s+going\\s+to)\\s+)?(?:(?:do|does|handle|handles|take|takes)\\s+${det}${job}|${verb})\\b`,
+    `${WHOSE}\\s+as\\s+${det}${job}\\b`,
+    `\\b${job}\\s+(?:is|will\\s+be)\\s+${WHOSE}`,
+  ];
+  for (const shape of shapes) {
+    const m = new RegExp(shape, 'i').exec(clause);
+    if (!m) continue;
+    const kin = m[1] || m[3];
+    const named = m[2] || m[4];
+    if (/^[A-Z]/.test(named || '')) return named;
+    return kin.charAt(0).toUpperCase() + kin.slice(1).toLowerCase();
+  }
+  return '';
 }
 
 export function heardVendorIntents(text) {
@@ -122,7 +142,7 @@ export function heardVendorIntents(text) {
       if (!patterns.some((re) => re.test(clause)) || rows.some((v) => v.category === category)) continue;
       const named = clause.match(/\b([A-Z][a-zA-Z]*(?:\s+[A-Z][a-zA-Z]*)?['’]s\s+(?:BBQ|Catering|Kitchen|Photography|Bakery))\b/);
       const booked = bookedIn.some((b) => b.includes(clause));
-      const kin = helperNamed(clause);
+      const kin = helperNamed(clause, category);
       rows.push({ category, name: kin || (named ? named[1] : ''), status: booked && !kin ? 'Booked' : 'Considering', ...(kin ? { isInformal: true } : {}) });
     }
   }
@@ -163,7 +183,7 @@ const heardStoredPicks = (text) => {
   let type = null;
   try { type = parseSmartEventText(text).type; } catch { type = null; }
   const decs = ((type && getPlaybook(type)) || {}).decisions || [];
-  const picks = [potluckPickFor(decs, text), byobPickFor(decs, text)].filter(Boolean);
+  const picks = [potluckPickFor(decs, text), byobPickFor(decs, text), drinkPickFor(decs, text)].filter(Boolean);
   return picks.length ? picks : null;
 };
 const SEAM_READERS = [heardAccessNeeds, heardMustHaves, heardStayStyle, heardVendorIntents, heardFoodNames, heardGameStyle,

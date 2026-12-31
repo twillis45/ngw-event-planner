@@ -224,7 +224,7 @@ const KEYWORDS = [
   // ── Cultural / religious ceremonies (resolve to the nearest host model, flagged) ──
   [/bar\s*mitzvah|bat\s*mitzvah|b['’]?nai\s*mitzvah/, 'Sweet 16'],
   [/quincea|quince\b/, 'Quinceañera'],
-  [/bris\b|brit\s*milah|baby\s*naming|naming\s*ceremony|christening|baptism|first\s*communion|confirmation\b/, 'Baby Shower'],
+  [/bris\b|brit\s*milah|baby\s*naming|naming\s*ceremony|christening|baptism|first\s*communion|confirmation\b(?!\s+(?:number|code|email|from))/, 'Baby Shower'],
   [/mehndi|sangeet|haldi|nikah|walima|baraat|\broka\b/, 'Wedding'],
   // KWANZAA HAS ITS OWN PLAYBOOK (audit lane B, 11/22/2026): it sat in the
   // line below and every "Kwanzaa gathering … for 20" was planned as a
@@ -426,8 +426,8 @@ const CULTURAL_FLAGS = [
 const NO_PLAN_OCCASIONS = [
   [/\bbar\s*mitzvah\b/i, 'bar mitzvah'], [/\bbat\s*mitzvah\b/i, 'bat mitzvah'], [/\bb['’]?nai\s*mitzvah\b/i, 'b’nai mitzvah'],
   [/\bbris\b|\bbrit\s*milah\b/i, 'bris'], [/\b(?:baby\s*naming|naming\s*ceremony)\b/i, 'naming ceremony'],
-  [/\bchristening\b/i, 'christening'], [/\bbaptism\b/i, 'baptism'], [/\bfirst\s*(?:holy\s*)?communion\b/i, 'First Communion'],
-  [/\bconfirmation\b(?!\s+(?:number|code|email))/i, 'confirmation'],
+  [/\bchristening\b/i, 'christening'], [/\bbaptism\b/i, 'baptism'], [/\b(?:first|1st)\s*(?:holy\s*)?communion\b/i, 'First Communion'],
+  [/\bconfirmation\b(?!\s+(?:number|code|email|from))/i, 'confirmation'],
   [/\beid\b(?:\s+al[- ](?:fitr|adha))?/i, 'Eid'], [/\biftar\b/i, 'iftar'], [/\b(?:passover|seder)(?:\s+seder)?\b/i, 'Passover seder'],
   [/\bhanukkah\b|\bchanukah\b/i, 'Hanukkah'], [/\bdiwali\b|\bdeepavali\b/i, 'Diwali'], [/\bholi\b/i, 'Holi'],
   [/\blunar\s*new\s*year\b/i, 'Lunar New Year'], [/\bnowruz\b/i, 'Nowruz'], [/\beaster(?:\s+egg\s+hunt)?\b|\begg\s+hunt\b/i, 'Easter'],

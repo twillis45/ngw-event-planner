@@ -37,8 +37,8 @@ describe('(premise) the defect is real and this is its size', () => {
       if (got && got !== pb.type) wrong++;
     }
     // Audit 2.3 (owner-approved 12/30/2026): "party" no longer falls through to a Birthday, so the size dropped from
-    // over 25 to 6. It may only shrink from here.
-    expect(wrong).toBeLessThanOrEqual(6);
+    // over 25 to 5. It may only shrink from here (the approval is of the audit list, not of this number).
+    expect(wrong).toBeLessThanOrEqual(5);
   });
 });
 
