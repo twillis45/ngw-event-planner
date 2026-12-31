@@ -11,12 +11,12 @@ const PLAN = {
   budget: [], vendors: [], guests: [],
   foodOwner: { p_potato_salad: false },
 };
-const CEILING = 10500;
 
-test('one food plan stays under the storage-read ceiling', () => {
+// 12,096 reads before the fix, 9,072 after.
+test('one food plan reads browser storage fewer than 10,500 times', () => {
   const read = jest.spyOn(Object.getPrototypeOf(window.localStorage), 'getItem');
   try {
     expect(playbookFoodPlan(PLAN).list.length).toBeGreaterThan(0);
-    expect(read.mock.calls.length).toBeLessThan(CEILING);
+    expect(read.mock.calls.length).toBeLessThan(10500);
   } finally { read.mockRestore(); }
 });

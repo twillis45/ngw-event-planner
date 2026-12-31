@@ -1,7 +1,7 @@
 // ─── THE NEXT-STEP HEADLINE FITS ITS CARD (owner 12/15/2026: "just deal with the size") ───────────────────────────────────────────
 // The Next step card's headline is the step's own label, word for word. It was set at one fixed display size however long it
-// was: Friendsgiving's "Buy the turkey: ..." (242 characters) ran 8 to 13 lines at 36 to 52px and pushed "N days late", the
-// supporting line and "Open the list" / "Mark done" to the bottom of the screen. This spec seeds that step as the Next step and
+// was: Friendsgiving's "Buy the turkey: ..." (242 characters, 12/15) ran 8 to 13 lines at 36 to 52px and pushed "N days late", the
+// supporting line and "Open the list" / "Mark done" to the bottom of the screen. This spec seeds a 245-character step (Birthday's helpers ask) as the Next step and
 // measures it in a real browser, in the depth look (?neu=1) in both themes at 390x844, 820x1180, 1180x820 and 1440x900.
 //
 // THE RULE (what the leading apps do with a primary task title that can be long): Apple's Reminders and Things 3 set a task
@@ -17,20 +17,15 @@ import { test, expect, settled, dateIn, heroButtons, heroButtonsSelector } from 
 import fs from 'node:fs';
 // HERO_HEAD_MAX is read from its one home (the lib module imports extensionless paths, which a spec cannot load)
 const HERO_HEAD_MAX = +/export const HERO_HEAD_MAX = (\d+)/.exec(fs.readFileSync(new URL('../../src/lib/heroAsk.js', import.meta.url), 'utf8'))[1];
-const LABEL = 'Buy the turkey: about a pound and a quarter per guest, in a size that fits your oven. A frozen bird now; a fresh one reserved now and picked up a day or two before. Over about 20 pounds, roast two smaller birds or a bird and a breast instead';
-// Every Friendsgiving step ahead of the turkey (T-21d to T-14d), done, and every call answered: the turkey (T-7d) is the Next step, and late.
-const DONE = ['t_model', 't_money', 't_invite', 't_assign', 't_assign_main', 't_assign_light', 't_order', 't_order_prepared', 't_kitchen', 't_allergy_route', 't_diet_route'];
+const LABEL = 'Ask a relative or a sitter to help during the party, and line up trusted adults to walk the younger children to the bathroom, since they can wander. If parents are dropping off, confirm each pick-up time and keep a contact number for emergencies';
+// Every Birthday step ahead of the helpers ask, done, for a child's party 3 days out: that step (T-7d) is the Next step, and late.
+const DONE = ['t_kid_length', 't_invite', 't_kid_allergy', 't_kid_count', 't_rsvp', 't_water_watcher'];
 const ID = 'e2e-hero-size';
 const EVENT = {
-  id: ID, name: 'Vida’s Friendsgiving', type: 'Friendsgiving', createdAt: '2026-10-01', date: dateIn(3), startTime: '16:00', startTimeSource: 'host',
+  id: ID, name: 'Vida’s Birthday', type: 'Birthday', createdAt: '2026-10-01', date: dateIn(3), startTime: '16:00', startTimeSource: 'host',
   venue: 'Elm Court Hall', venueAddress: '42 Elm Ct, Springfield, VA 22150', guestMode: 'list', guestEstimate: 12, guestCountSource: 'host', totalBudget: 700, dietaryNoted: true, allergiesNoted: true,
   guests: Array.from({ length: 12 }, (_, i) => ({ id: 'g' + i, name: 'Guest Number' + i, rsvp: i < 7 ? 'Yes' : 'Pending', email: 'g' + i + '@example.com' })), vendors: [], budget: [],
-  foodChoices: {
-    hosting_model: 'Potluck — host makes the main, friends each bring an assigned dish', main_dish: 'Roast turkey',
-    drinks: 'Friends bring a bottle; host covers ice, water, and something alcohol-free', serve_time: 'Evening, around 6 or 7',
-    service_style: 'Buffet — fill a plate, sit where there is room', dietary_table: 'One or two needs — label dishes and plan a safe plate',
-    diets_table: 'One or two friends — make sure each has a real dish', cost_split: 'The potluck is the split — no money changes hands',
-  },
+  foodChoices: { age_band: 'A child, 2 to 12' },
   timeline: DONE.map((t) => ({ id: `pbt-${ID}-${t}`, task: t, leadDays: -21, week: '3 weeks out', done: true, owner: '', category: 'planning', phase: 'planning' })),
 };
 const VIEWPORTS = [{ w: 390, h: 844 }, { w: 820, h: 1180 }, { w: 1180, h: 820 }, { w: 1280, h: 720 }, { w: 1440, h: 900 }];
@@ -47,8 +42,8 @@ const boot = async (page, { w, h }, look, theme) => {
   await settled(page);
   await page.waitForTimeout(1200);
   if (await page.locator('[data-neu-calm-go]').count()) await page.locator('[data-neu-calm-go]').click();
-  const ask = page.locator('h2.ask').filter({ hasText: /^Buy the turkey/ }).first();
-  await expect(ask, 'the turkey step is the Next step').toBeVisible({ timeout: 15_000 });
+  const ask = page.locator('h2.ask').filter({ hasText: /^Ask a relative or a sitter/ }).first();
+  await expect(ask, 'the helpers step is the Next step').toBeVisible({ timeout: 15_000 });
   await page.waitForTimeout(800);
   return ask;
 };
@@ -63,7 +58,7 @@ const measure = (ask) => ask.evaluate((el) => {
 for (const look of ['neu', 'default']) for (const theme of ['dark', 'light']) {
   if (look === 'default' && theme === 'light') continue;
   for (const vp of VIEWPORTS) {
-    test(`the headline of a 242-character step fits its card: ${look} look, ${theme}, ${vp.w}x${vp.h}`, async ({ page }) => {
+    test(`the headline of a 245-character step fits its card: ${look} look, ${theme}, ${vp.w}x${vp.h}`, async ({ page }) => {
       const ask = await boot(page, vp, look, theme);
       const m = await measure(ask);
       if (process.env.HERO_SHOTS) await page.screenshot({ path: process.env.HERO_SHOTS + `/after-${look}-${theme}-${vp.w}x${vp.h}.png` });
@@ -83,7 +78,7 @@ for (const look of ['neu', 'default']) for (const theme of ['dark', 'light']) {
       if (look !== 'neu') return;
       // THE WHOLE HERO, at scrollTop 0 on the real scroll container (an inner element or the window): headline top, keys bottom, card top to hint bottom.
       const fit = await page.evaluate((litSel) => {
-        const askEl = [...document.querySelectorAll('h2.ask')].find((e) => /^Buy the turkey/.test(e.textContent));
+        const askEl = [...document.querySelectorAll('h2.ask')].find((e) => /^Ask a relative or a sitter/.test(e.textContent));
         const scrollers = []; for (let n = askEl; n; n = n.parentElement) { const o = getComputedStyle(n).overflowY; if ((o === 'auto' || o === 'scroll') && n.scrollHeight > n.clientHeight + 1) scrollers.push(n); }
         const root = document.scrollingElement; if (root.scrollHeight > root.clientHeight + 1) scrollers.push(root);
         const info = scrollers.map((n) => (n === root ? 'window' : (n.tagName.toLowerCase() + '.' + String(n.className).trim().split(/\s+/).join('.'))) + ' overflow ' + (n.scrollHeight - n.clientHeight) + 'px');
@@ -91,7 +86,7 @@ for (const look of ['neu', 'default']) for (const theme of ['dark', 'light']) {
         const card = askEl.closest('.hero') || askEl.closest('.escreen');
         const own = (e) => [...e.childNodes].filter((c) => c.nodeType === 3).map((c) => c.textContent).join('').trim();
         const hint = [...document.querySelectorAll('body *')].find((e) => /^does it$/i.test(own(e)) && e.getClientRects().length);
-        // THE LIT KEY IS FOUND BY WHAT IT IS, NOT BY ITS WORDS (owner 12/16/2026: the one lit key names the next work, so its label is the step's own, here "Buy the turkey"): the hero's one .cta that is not soft, wherever the shell draws it (fixtures heroButtonsSelector).
+        // THE LIT KEY IS FOUND BY WHAT IT IS, NOT BY ITS WORDS (owner 12/16/2026: the one lit key names the next work, so its label is the step's own, here the helpers ask): the hero's one .cta that is not soft, wherever the shell draws it (fixtures heroButtonsSelector).
         const lit = document.querySelector(litSel);
         const keys = [lit, ...['Mark done'].map((t) => [...card.querySelectorAll('button')].find((b) => (b.textContent || '').trim() === t))];
         const a = askEl.getBoundingClientRect(), c = card.getBoundingClientRect();
