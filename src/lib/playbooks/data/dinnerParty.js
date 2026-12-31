@@ -153,7 +153,7 @@ const dinnerParty = {
   schedules: {
     cooking: [
       { when: 'T0 -4h', what: 'Slow-cook/roast items; prep salad components (dress later)' },
-      { when: 'T0 -1h', what: 'Reheat make-ahead; bring proteins to room temp' },
+      { when: 'T0 -1h', what: 'Reheat make-ahead; keep proteins cold until they cook' },
       { when: 'T0 -15m', what: 'Plate appetizer; finish/plate mains; dress salad' },
     ],
     setup: [

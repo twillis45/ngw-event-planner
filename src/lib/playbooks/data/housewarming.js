@@ -78,7 +78,7 @@ const housewarming = {
     { id: 't_clean_pre', target: 'day', facts: [], milestoneId: 'hw_setup', phase: 'cleanup', label: 'Pre-clean: empty dishwasher, clear sink, stage a trash + recycling station and a tub for used glasses', when: 'T0 -3h' },
     { id: 't_entry', target: 'day', facts: [], milestoneId: 'hw_setup', phase: 'setup', label: 'Set the entry: shoe tray + basket, coat space (hooks or a cleared bed), a small friendly sign, and a clear gift-landing spot', when: 'T0 -2h' },
     { id: 't_station', target: 'day', facts: [], milestoneId: 'hw_setup', phase: 'beverage', label: 'Build the self-serve drinks station: beer/wine/soda, ice tub, cups/glasses, opener, signature-cocktail batch in a pitcher', when: 'T0 -2h' },
-    { id: 't_board_out', target: 'day', facts: [], milestoneId: 'hw_setup', phase: 'food', label: 'Set the board out, scatter a couple of snack bowls along the tour path, light unscented candles', when: 'T0 -1h' },
+    { id: 't_board_out', target: 'day', facts: [], milestoneId: 'hw_setup', phase: 'food', label: 'Scatter a couple of snack bowls along the tour path, light unscented candles', when: 'T0 -1h' },
     // MOVED OFF A DEAD SURFACE, 2026-09-23. These were one `schedules.cleanup`
     // row at `T0 +1d morning` — a post-event token the day board drops by rule —
     // so nothing here ever reached a host. This playbook's own day-of reset task
@@ -173,19 +173,19 @@ const housewarming = {
 
   schedules: {
     preparation: [
-      { when: 'T0 -3h', what: 'Pull the board to come to room temp ~45 min before; slice baguette; fill snack bowls' },
+      { when: 'T0 -3h', what: 'Slice baguette and fill snack bowls; the board stays cold until guests arrive' },
       { when: 'T0 -1h', what: 'Final wipe of bathrooms + kitchen, take out current trash, set the playlist' },
     ],
     setup: [
       { when: 'T0 -2:55', what: 'Pre-clean: empty dishwasher, clear sink, stage trash + recycling station and a used-glass tub' },
       { when: 'T0 -2h', what: 'Set the entry: shoe tray + basket, coat space, welcome/shoes-off sign, and the gift-landing spot near the door' },
       { when: 'T0 -1:55', what: 'Build the self-serve drinks station: beer/wine/soda, ice tub, cups/glasses, opener, cocktail pitcher; pre-chill bottles' },
-      { when: 'T0 -55m', what: 'Set the board out, scatter snack bowls along the tour path, light unscented candles, decide and clear the house-tour route' },
+      { when: 'T0 -55m', what: 'Scatter snack bowls along the tour path, light unscented candles, decide and clear the house-tour route' },
     ],
     program: [
       { when: 'T0', what: 'Doors: drinks out, coats somewhere obvious, music on' },
       { when: 'T0 +30m', what: 'The tour — do it once, for whoever’s here, not five times' },
-      { when: 'T0 +1h', what: 'Grazing table opens; keep it topped up in waves' },
+      { when: 'T0 +1h', what: 'Grazing table opens: bring the board out, and keep it topped up in waves' },
       { when: 'T0 +1:45', what: 'The toast: short, thank whoever helped you move' },
       { when: 'T0 +2:15', what: 'The hang; let people find their own corners' },
       { when: 'T0 +3:35', what: 'Wind down: cups cleared quietly' },

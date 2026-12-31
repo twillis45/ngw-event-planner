@@ -151,3 +151,26 @@ test('U10, U11, U12, U13: smoker attended, fryer 10 feet, ABC or BC, day-ahead s
   expect(hits(ALL, (s) => /class B\b/i.test(s))).toEqual([]);
   expect(byId('Ethiopian Coffee Ceremony', 't_cook')).toMatch(/within 2 hours.*165°F/);
 });
+
+// ── food that waits OUT before anyone eats it (audit b3 round 2, R1) ─────────
+// The same two hours, on the other side of the doors.
+const sched = (type) => Object.values(pb(type).schedules).flat();
+const atOf = (type, re) => mins((sched(type).find((r) => re.test(r.what || '')) || {}).when);
+
+test('R1: Thanksgiving casseroles come out within two hours of the oven, and the grazing table near arrival (FSIS)', () => {
+  const out = atOf('Thanksgiving Hosting', /casseroles come out/i);
+  const cooked = atOf('Thanksgiving Hosting', /casseroles in\b/i);
+  expect(cooked - out).toBeGreaterThan(0);
+  expect(cooked - out).toBeLessThanOrEqual(120);
+  expect(atOf('Thanksgiving Hosting', /grazing table out/i)).toBeGreaterThanOrEqual(-30);
+  expect(sched('Thanksgiving Hosting').find((r) => /^Dinner:/.test(r.what)).what).toMatch(/grazing table goes back somewhere cold/i);
+});
+
+test('R1 twins: nothing plated or built hours ahead is left out, and nothing is tempered on the counter', () => {
+  const EARLY_OUT = /plate (the )?food\b|build (the |a )?(grazing )?board|plate the grazing|stage (food|platters) (on|for) the grazing|set the grazing table|set the board out|pull the board/i;
+  const early = ALL_PLAYBOOKS.flatMap((p) => [...Object.values(p.schedules || {}).flat(), ...(p.tasks || [])]
+    .filter((r) => { const t = r.what || r.label || ''; const at = mins(r.when); return at != null && at <= -45 && EARLY_OUT.test(t) && !/refrigerat|\bcold\b/i.test(t); })
+    .map((r) => `${p.type}: ${r.when} ${(r.what || r.label).slice(0, 80)}`));
+  expect(early).toEqual([]);
+  expect(hits(ALL, (s) => /to temper\b|bring proteins to room temp/i.test(s))).toEqual([]);
+});

@@ -192,7 +192,7 @@ const engagementParty = {
   schedules: {
     preparation: [
       { when: 'T0 -4h', what: 'Chill all champagne/wine/beer; finish-bake or stage anything that reheats fast' },
-      { when: 'T0 -1h', what: 'Final garnish prep; plate the grazing station; arrange passed-app trays for batch baking' },
+      { when: 'T0 -1h', what: 'Final garnish prep; plate the grazing station and keep it cold; arrange passed-app trays for batch baking' },
     ],
     setup: [
       { when: 'T0 -3:55', what: 'Start chilling bottles; set up the ice tubs (chilling vs drink ice, separate)' },

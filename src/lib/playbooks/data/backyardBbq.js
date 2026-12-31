@@ -160,7 +160,7 @@ const backyardBbq = {
     preparation: [
     ],
     setup: [
-      { when: 'T0 -5h', what: 'Pull proteins from the fridge to temper; light the coals late but check you have enough fuel' },
+      { when: 'T0 -5h', what: 'Proteins stay cold until they go on the grill; check you have enough fuel' },
       { when: 'T0 -4h', what: 'Drinks into the cooler now so they’re cold by the time people arrive' },
       { when: 'T0 -3h', what: 'Check the forecast and make the rain call while there’s still time to move things' },
       { when: 'T0 -1h', what: 'Set up coolers + ice, canopy/shade, chairs, food + drinks tables' },
