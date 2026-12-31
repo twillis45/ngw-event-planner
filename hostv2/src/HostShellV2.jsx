@@ -248,8 +248,8 @@ import { shoppingSpent, paidEdit, tickEdit, repairPaidTicks, shoppingLineCost, s
 import { restoreLinePatch } from '@app/lib/shoppingSpent';
 import { formatCurrency, formatMoney, roundCurrency } from '@app/lib/currency';
 import { publicAppUrl } from '@app/lib/publicAppUrl';
-import { budgetPaymentPatch, parseVendorCost, paymentAboveWholePlan, vendorBalance, vendorOwes, vendorPaid } from '@app/lib/vendorMoney';
-import { MONEY_HINT, typedMoney } from '@app/lib/vendorMoney';
+import { budgetPaymentPatch, parseVendorCost, paymentAboveWholePlan, vendorBalance, vendorPaid } from '@app/lib/vendorMoney';
+import { MONEY_HINT, typedMoney, vendorOwes } from '@app/lib/vendorMoney';
 import { itemKind } from '@app/lib/itemKind';
 import { packsToCover, storeSearchTerm } from '@app/lib/knowledge/storeUnitMap';
 import { budgetFor, budgetTotal } from '@app/lib/budgetFor';
