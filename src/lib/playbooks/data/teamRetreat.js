@@ -62,7 +62,7 @@ const teamRetreat = {
   ],
 
   tasks: [
-    { id: 't_purpose', target: 'none', facts: [], milestoneId: 'tr_purpose_budget', phase: 'planning', label: 'Write a one-line purpose + 2-3 success outcomes; agree budget and headcount', when: 'T-90d' },
+    { id: 't_purpose', target: 'guests', facts: [], milestoneId: 'tr_purpose_budget', phase: 'planning', label: 'Write a one-line purpose + 2-3 success outcomes; agree budget and headcount', when: 'T-90d' },
     { id: 't_dates', target: 'date-options', facts: ['dates-polled'], milestoneId: 'tr_dates_conflicts', phase: 'planning', label: 'Poll the team / check calendars for holidays, PTO, deadlines, observances', when: 'T-85d' },
     { id: 't_venue', target: 'stay', facts: [], milestoneId: 'tr_venue', phase: 'venue', label: 'Tour/shortlist retreat centers; sign contract + hold room block', when: 'T-75d' },
     { id: 't_facilitator', target: 'none', facts: [], milestoneId: 'tr_facilitator', phase: 'program', label: 'Brief facilitator on purpose; agree session goals and intensity', when: 'T-60d' },
