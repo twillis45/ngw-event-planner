@@ -1254,3 +1254,7 @@
    above 1680 two bands of a different dark framed the plan (120px a side at 1920, 880px at 3440). --neu-c-page is set on the root by
    theme.js, so the page and the body can read the stage's own surface: html and body paint it, the stage keeps its measure. */
 html:has([data-neu]), html:has([data-neu]) body{ background-color:var(--neu-c-page); }
+
+/* A ROW WITH NO FACE OF ITS OWN HOLDS ITS FOCUS RING OFF WHAT IT SAYS (12/31/2026), by the same --neu-sp-gapTight a picked row holds: these rows'
+   words stand at their plate's edge, so the ring stands outside them and nothing moves (e2e/roundCornerKit measures it, and that nothing cuts it). */
+[data-neu][data-neu][data-neu][data-neu] :is(.tt-title, .tt-row, .pulse-rw, .yp-prog, .watch-row, .tile, .link, .neu-nit-row, .neu-rail-day, .neu-rail-b, .cal-trow-nm, .neu-cal-once, .neu-calm-row, .neu-dn-line):focus-visible{ outline-offset:var(--neu-sp-gapTight); }

@@ -24,6 +24,7 @@
      (the role block at the end of this file points them here; typeParity.spec). */
   --t-title:28px;        /* screen title: #sheet-title, the event name, kit h1.lt · 800 */
   --t-display:clamp(36px,6vw,52px); /* question / display: h2.ask, h1.mega · 800 */
+  --t-q-fit:18cqi; /* a question's ceiling in its card: the longest word of one ("someone?") is about 5.2 of its own size wide */
   --t-figure:44px;       /* big figure ($400, "0 of 10") · 800; 52px from 1024 (below) */
   --t-section:20px;      /* section heading: .shelf-label, .bento-head, .ef-sect, .sect h2 · 700 */
   --t-label:15px;        /* small label: .t-label, .eyebrow, the date line, .wc-bar-t · 600 */

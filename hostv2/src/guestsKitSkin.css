@@ -58,6 +58,9 @@
    headlines for each section"; UX_12 §4): the open question is the page's
    headline, the same --t-display as the home question (36 on a phone, 52 large). */
 .gk.gk-v2 .gk-q{ font-size:var(--t-display); font-weight:800; letter-spacing:-.02em; line-height:1.08; }
+/* a narrow card holds its question whole: the size gives way before a word runs out of the card (12/31/2026, Guests at 1024x768) */
+.gk.gk-v2 .gk-card[data-question]{ container-type:inline-size; }
+.gk.gk-v2 .gk-card[data-question] .gk-q{ font-size:min(var(--t-display), var(--t-q-fit)); }
 .gk.gk-v2 .gk-sheet .gk-q{ font-size:28px; line-height:1.12; }   /* a question inside a sheet keeps T2 */
 .gk.gk-v2 .lt{ letter-spacing:-.02em; }
 
