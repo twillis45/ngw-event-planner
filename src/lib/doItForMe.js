@@ -1422,6 +1422,7 @@ export function draftVendorBriefAsk(event, vendor, profile = null) {
 // vendor/load-in/COI/payment/budget/planner content (test-banned). Editable in
 // the existing DraftSheet before the host copies/sends — never auto-sent.
 export function draftGuestUpdate(event, opts = {}, profile = null) {
+  { const past = event && passedDraft(event, profile); if (past) return past; }
   const ev = event || {};
   const type = opts.type || 'general';
   const name = String(ev.name || '').trim();

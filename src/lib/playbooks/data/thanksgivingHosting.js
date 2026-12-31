@@ -311,7 +311,7 @@ const thanksgivingHosting = {
   ],
 
   risks: [
-    { id: 'r_frozen', hazard: 'food-poisoning', target: 'timeline', trigger: 'The turkey is still frozen on the morning', severity: 'critical', mitigation: 'Thaw in the fridge about a day for every 4 to 5 pounds, so start 5 days out. If it’s still icy that morning, thaw it in cold water changed every 30 minutes.' },
+    { id: 'r_frozen', hazard: 'food-poisoning', target: 'timeline', trigger: 'The turkey is still frozen on the morning', severity: 'critical', mitigation: 'Thaw in the fridge about a day for every 4 to 5 pounds, so start 5 days out. If it’s still icy that morning, thaw it in cold water changed every 30 minutes, and cook it immediately.' },
     { id: 'r_oven_crunch', target: 'build-day', trigger: 'Every dish needs the one oven at the same hour', severity: 'high', mitigation: 'Write an oven schedule a week out, working back from serving time. While the turkey rests at least 45 minutes under foil, the sides take the oven.' },
     { id: 'r_undercooked', hazard: 'food-poisoning', target: 'food', trigger: 'The bird reads done on the clock but not on the thermometer', severity: 'critical', mitigation: 'The thermometer is the only authority: 165 degrees in the thickest part of the thigh, not touching bone. If it is short, back in it goes and the sides hold — a late dinner is a story, an undercooked bird is a hospital.' },
     { id: 'r_timing_collapse', target: 'seating', trigger: 'The serve time slips an hour and every dish drifts apart', severity: 'med', mitigation: 'Keep the oven schedule in front of you. If the turkey runs long, hold the mash in a slow cooker and tell everyone the new time once.' },
@@ -325,7 +325,7 @@ const thanksgivingHosting = {
   ],
 
   contingencies: [
-    { id: 'c_frozen', when: 'r_frozen', plan: 'Cold-water thaw immediately: sink or cooler, fully submerged, water changed every thirty minutes. Push the serve time back once by the honest amount, and let the appetizers carry the gap. A spatchcocked bird also roasts in nearly half the time if you or a confident guest can break it down.' },
+    { id: 'c_frozen', when: 'r_frozen', plan: 'Cold-water thaw immediately: sink or cooler, fully submerged, water changed every thirty minutes, and cook it immediately once thawed. Push the serve time back once by the honest amount, and let the appetizers carry the gap. A spatchcocked bird also roasts in nearly half the time if you or a confident guest can break it down.' },
     { id: 'c_oven_crunch', when: 'r_oven_crunch', plan: 'Triage by what tolerates holding: mash and gravy to slow cookers, casseroles reheated during the rest window, rolls last. If a dish must be sacrificed, cut the one nobody named as theirs — the table remembers the stuffing, not the third vegetable.' },
     { id: 'c_undercooked', when: 'r_undercooked', plan: 'Carve off what is done — breast often finishes first — return the rest to a hot oven in pieces, and serve in two waves without apology. Pieces cook fast; a whole bird returned whole does not.' },
     { id: 'c_travel', when: 'r_travel', plan: 'Serve the guests who are present at a reasonable hour and hold generous plates warm for the travelers — a foil-covered plate over a pot of barely simmering water, or the oven at its lowest. The travelers get a fresh, hot plate and a seat saved, not a cold buffet.' },
@@ -360,7 +360,7 @@ const thanksgivingHosting = {
 
   // Day-of readiness — food safety and timing are the whole game on this day.
   dayOfChecklist: [
-    { id: 'thaw', label: 'The turkey is fully thawed', detail: 'No ice in the cavity, legs move freely. If not, cold-water thaw starts now — submerged, water changed every thirty minutes — and the serve time moves once, honestly.', severity: 'high' },
+    { id: 'thaw', label: 'The turkey is fully thawed', detail: 'No ice in the cavity, legs move freely. If not, cold-water thaw starts now — submerged, water changed every thirty minutes, and cook it immediately once thawed — and the serve time moves once, honestly.', severity: 'high' },
     { id: 'ovenmap', label: 'The oven map is on the refrigerator', detail: 'Every dish has its slot and its temperature, back-planned from serve time. The day runs off the paper, not off memory under pressure.', severity: 'high' },
     { id: 'thermometer', label: 'Thermometer works and the target is known', detail: '165 degrees in the thickest part of the thigh, not touching bone. The pop-up button and the clock are both guesses; the thermometer is the answer.', severity: 'high' },
     { id: 'foodsafety', label: 'The two-hour rule has an owner', detail: 'Perishable food sits out no more than two hours. Leftovers pack when dessert goes out, and the send-home containers are already staged.', severity: 'high' },

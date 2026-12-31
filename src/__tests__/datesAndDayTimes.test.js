@@ -226,6 +226,18 @@ describe('F6 and F7 the frozen bird, two days out', () => {
   });
 });
 
+// Self-check 7 (twins): every cold-water thaw the app says carries the cited "cooked immediately".
+describe('F7 every cold-water thaw line says to cook at once', () => {
+  test.each(['Thanksgiving Hosting', 'Friendsgiving'])('%s', (type) => {
+    const p = pb.ALL_PLAYBOOKS.find((x) => x.type === type);
+    const said = [];
+    const walk = (v) => { if (typeof v === 'string') { if (/cold[- ]water/i.test(v) && /thaw/i.test(v) && v.length < 500) said.push(v); } else if (v && typeof v === 'object') Object.values(v).forEach(walk); };
+    walk({ tasks: p.tasks, risks: p.risks, contingencies: p.contingencies, checks: p.dayOfChecklist || p.checklist, all: p });
+    expect(said.length).toBeGreaterThan(1);
+    expect(said.filter((t) => !/cook it (immediately|as soon as it is thawed)/i.test(t))).toEqual([]);
+  });
+});
+
 describe('F9 one passed-date rule for every draft that asks someone to come', () => {
   const past = mk('Birthday', { date: '2026-06-12', venue: 'Hall' });
   const who = { name: 'Sam' };
@@ -235,6 +247,7 @@ describe('F9 one passed-date rule for every draft that asks someone to come', ()
     draftHelperMessage: () => drafts.draftHelperMessage(past, who, { name: 'Rose' }), draftVendorReconfirm: () => drafts.draftVendorReconfirm(past, { name: 'Jo' }, who),
     draftRideLine: () => drafts.draftRideLine(past, { name: 'Jo' }), draftLodgingNote: () => drafts.draftLodgingNote(past, who),
     draftRidesNote: () => drafts.draftRidesNote(past, who), draftGettingHereNote: () => drafts.draftGettingHereNote(past, who), draftTripDetails: () => drafts.draftTripDetails(past, who),
+    draftGuestUpdate: () => drafts.draftGuestUpdate(past, { type: 'general' }, who),
   };
   test.each(Object.keys(DRAFTS))('%s', (fn) => {
     const { body } = DRAFTS[fn]();
