@@ -8,7 +8,7 @@
 // general, not legal advice (see knowledge.note). The reader (../index.js)
 // consumes `purchases` first for the operational candidate.
 
-import { putAwayStep } from '../sharedSafety';
+import { putAwayStep, putRestAwayStep } from '../sharedSafety';
 
 const holidayParty = {
   type: 'Holiday Party',
@@ -122,6 +122,7 @@ const holidayParty = {
     { id: 't_make_toast', target: 'day', facts: [], milestoneId: 'event', phase: 'event', label: 'Lower music, make the host/leadership toast, raise a glass', when: 'T0 +1:15' },
     { id: 't_wind_down', target: 'day', facts: [], milestoneId: 'event', phase: 'event', label: 'Wind-down: coffee/dessert out, slow the music, surface rideshare/DD plan to anyone impaired', when: 'T0 +3:30' },
     putAwayStep('T0 +2:40'),
+    putRestAwayStep('T0 +4:20'),
     { id: 't_reset', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Post-party reset: bottles to recycling, rentals stacked for return, trash out', when: 'T0 +4:30' },
     { id: 't_left_car', target: 'none', facts: [], milestoneId: 'hp_morning_after', phase: 'guest', label: 'Text whoever left a car overnight before you need the driveway — tell them the car is fine, and agree on a pickup time', when: 'T0 +1d' },
     { id: 't_lost_found', target: 'updates', facts: [], milestoneId: 'hp_morning_after', phase: 'guest', label: 'Photograph the coats, scarves, and dishes left behind and post them once to the group — one message now beats six one-off texts in January', when: 'T0 +1d' },

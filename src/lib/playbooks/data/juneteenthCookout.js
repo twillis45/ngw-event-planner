@@ -13,7 +13,7 @@
 // no caricature. Quantities are common US cookout rules of thumb. Labeled
 // `synthesized`; NO fabricated sources. ESM default export.
 
-import { putAwayStep, TIME_OUT_LIMIT } from '../sharedSafety';
+import { putAwayStep, putRestAwayStep, TIME_OUT_LIMIT } from '../sharedSafety';
 
 const juneteenthCookout = {
   type: 'Juneteenth Cookout',
@@ -89,6 +89,7 @@ const juneteenthCookout = {
     { id: 't_moment', target: 'day', facts: [], milestoneId: 'event', phase: 'event', label: 'The meaning moment (before the first plates, ~5pm so it lands before the food coma): pause the music; the host or the eldest reads General Order No. 3 (Galveston, June 19, 1865) and names that freedom came two and a half years after the Emancipation Proclamation; pour a libation — a little red drink on the ground, or say the names of family no longer here; toast, then bless the food. One minute, a real voice — a named moment, not a maybe.', when: 'T0 +0:30' },
     { id: 't_togo', target: 'day', facts: [], milestoneId: 'event', phase: 'event', label: 'Set out to-go containers / foil so everyone fixes a plate to take home — and make two extra: one for a neighbor who’s alone, one for someone who couldn’t come. On Juneteenth the plate gets shared down the street.', when: 'T0 +2:45' },
     putAwayStep('T0 +2:55'),
+    putRestAwayStep('T0 +4:40'),
     { id: 't_reset', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Cool + scrape the grill/smoker, bag trash + recycling, fold chairs/canopies, take down decor', when: 'T0 +5:00' },
   ],
 

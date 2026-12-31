@@ -18,7 +18,7 @@
 
 import { ALLERGY_OPTIONS } from '../../dietOptions';
 import { CRAB_SERVING_GUIDE } from '../../crabServing.js';
-import { putAwayStep } from '../sharedSafety';
+import { putAwayStep, putRestAwayStep } from '../sharedSafety';
 
 const crabFeast = {
   type: 'Crab Feast',
@@ -159,6 +159,7 @@ const crabFeast = {
     { id: 't_setup', target: 'day', facts: [], milestoneId: 'cf_setup', phase: 'setup', label: 'Cover the tables in newspaper/brown paper, set tools and butter/vinegar, ice the drinks, stage a trash/recycle station and a shell bucket', when: 'T0 -0:30' },
     { id: 't_dump', target: 'day', facts: [], milestoneId: 'event', phase: 'food', label: 'Dump the hot crabs down the middle of the table, dust with extra Old Bay, and let everyone dig in; refill sides, drinks, and paper towels', when: 'T0' },
     putAwayStep('T0 +2:30'),
+    putRestAwayStep('T0 +4:35'),
     { id: 't_clean', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Roll the shell and paper straight off the table into trash bags; bag/double-bag the shell, wash mallets & dishes', when: 'T0 +4:00' },
   ],
 

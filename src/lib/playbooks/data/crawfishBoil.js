@@ -12,7 +12,7 @@
 // boiling-water, and live-crawfish handling are treated as real risks.
 // ESM default export.
 
-import { putAwayStep } from '../sharedSafety';
+import { putAwayStep, putRestAwayStep } from '../sharedSafety';
 
 const crawfishBoil = {
   type: 'Crawfish Boil',
@@ -74,6 +74,7 @@ const crawfishBoil = {
     { id: 't_heat', target: 'day', facts: [], milestoneId: 'cb_setup', phase: 'setup', label: 'Set burner on level ground, fill pot ~½-⅔ with water + seasoning, cover table in paper, bring to a rolling boil; never leave the pot unattended', when: 'T0 -1:00' },
     { id: 't_boil', sources: ['lsu-ag-crawfish', 'srac-crawfish'], target: 'day', facts: [], milestoneId: 'event', phase: 'food', label: 'Boil potatoes/onions/garlic first, then corn + sausage, then crawfish. Once the water is back to a boil, boil 5 to 7 minutes, then cut the heat and soak 10 to 15; dump on the table', when: 'T0' },
     putAwayStep('T0 +2:45'),
+    putRestAwayStep('T0 +4:35'),
     { id: 't_cool', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Cut the propane, let the pot/water cool before moving; roll up the paper with the shells, bag it, break down the rig', when: 'T0 +5:00' },
   ],
 

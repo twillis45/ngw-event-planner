@@ -17,7 +17,7 @@
 // 'synthesized'.
 import { SCHEDULE_WORD } from '../../scheduleWords';
 import { barSpiritsLines } from '../barSpirits';
-import { putAwayStep } from '../sharedSafety';
+import { putAwayStep, putRestAwayStep } from '../sharedSafety';
 
 const retirementParty = {
   type: 'Retirement Party',
@@ -162,6 +162,7 @@ const retirementParty = {
     { id: 't_card', target: 'none', facts: [], milestoneId: 'event', phase: 'program', label: 'Make sure everyone signs the card / leaves a note before they drift off; hand it to the honoree at the end', when: 'ongoing' },
     { id: 't_clear', target: 'list', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Bus empties/plates into the staged tub continuously; do not wash mid-party', when: 'ongoing' },
     putAwayStep('T0 +2:15'),
+    putRestAwayStep('T0 +3:55'),
     { id: 't_reset', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Post-party reset: bottles to recycling, send the honoree home with the card, photos, and gifts', when: 'T0 +3:30' },
 
     // ── AFTER THE DAY ───────────────────────────────────────────────────────

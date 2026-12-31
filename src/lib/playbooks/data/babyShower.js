@@ -5,7 +5,7 @@
 // common US host/shower rules of thumb (see `knowledge`), authored honestly as
 // established-consensus / trade-heuristic and labeled `synthesized` until a
 // foreground verification pass attaches citations. ESM default export.
-import { putAwayStep } from '../sharedSafety';
+import { putAwayStep, putRestAwayStep } from '../sharedSafety';
 import { ALLERGY_OPTIONS } from '../../dietOptions';
 import { THE_SCHEDULE } from '../../scheduleWords';
 
@@ -72,6 +72,7 @@ const babyShower = {
     { id: 't_decorate', target: 'day', facts: [], milestoneId: 'bs_setup', phase: 'setup', label: 'Decorate, set the table, food + mocktail station', when: 'T0 -3h' },
     { id: 't_reset', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Gift list for thank-yous, favors out, bag trash + recycling', when: 'T0 +3:00' },
     putAwayStep('T0 +2:00'),
+    putRestAwayStep('T0 +3:55'),
   ],
 
   purchases: [

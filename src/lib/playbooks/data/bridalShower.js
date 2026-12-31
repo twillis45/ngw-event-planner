@@ -11,7 +11,7 @@
 // established-consensus / trade-heuristic and labeled `synthesized` until a
 // foreground verification pass attaches citations. ESM default export — no
 // CJS in src/ (prod-bundle-safe). No fabricated sources.
-import { putAwayStep } from '../sharedSafety';
+import { putAwayStep, putRestAwayStep } from '../sharedSafety';
 import { ALLERGY_OPTIONS } from '../../dietOptions';
 import { THE_SCHEDULE } from '../../scheduleWords';
 
@@ -79,6 +79,7 @@ const bridalShower = {
     { id: 't_decorate', target: 'day', facts: [], milestoneId: 'br_setup', phase: 'setup', label: 'Decorate, set the table, food + coffee/mimosa bar, gift area', when: 'T0 -3h' },
     { id: 't_reset', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Finalize gift list for thank-yous, pack gifts, favors out, bag trash + recycling', when: 'T0 +3:00' },
     putAwayStep('T0 +2:00'),
+    putRestAwayStep('T0 +3:55'),
   ],
 
   purchases: [

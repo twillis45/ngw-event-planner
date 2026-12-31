@@ -16,7 +16,7 @@
 // export.
 
 import { barSpiritsLines } from '../barSpirits';
-import { putAwayStep, TIME_OUT_LIMIT } from '../sharedSafety';
+import { putAwayStep, putRestAwayStep, TIME_OUT_LIMIT } from '../sharedSafety';
 const theCookout = {
   type: 'The Cookout',
   // What the time she types means (lib/eventAnchor, cause 5): when guests arrive.
@@ -167,6 +167,7 @@ const theCookout = {
       copyByAnswer: { grill_master: { 'Host grills': 'Fire the pit and work batches all afternoon; elders served first; bless the food before the plates go', 'Hire a pitmaster / caterer': 'The pitmaster works the pit all afternoon; elders served first; bless the food before the plates go' } } },
     { id: 't_togo', target: 'day', facts: [], milestoneId: 'event', phase: 'food', label: 'Set out foil pans + to-go containers so everybody can make a plate to take home', when: 'T0 +2:35' },
     putAwayStep('T0 +2:40'),
+    putRestAwayStep('T0 +5:00'),
     { id: 't_cleanup', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Cool + scrape the grill, bag trash + recycling, fold canopies/chairs', when: 'T0 +7:00' },
   ],
 
@@ -292,7 +293,7 @@ const theCookout = {
       { when: 'T0 +2:30', what: 'The music turns over to the grown-folks set, and each to-go plate gets made now' },
       { when: 'T0 +3h', what: 'Dessert and the last round off the grill' },
       { when: 'T0 +4h', what: 'Wind down: kill the coals safely' },
-      { when: 'T0 +5h', what: 'Last call at the grill; put anything left out away within 2 hours (1 hour above 90°F)' },
+      { when: 'T0 +4:45', what: 'Last call at the grill' },
       { when: 'T0 +6h', what: 'Music down, chairs pulled in, the long goodbyes on the porch' },
     ],
     cleanup: [

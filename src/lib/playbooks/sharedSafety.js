@@ -34,9 +34,13 @@ export const putAwayStep = (when, extra) => ({
   id: 't_food_away', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', sources: ['fsis-danger-zone'], label: 'Put the food away within 2 hours (1 hour above 90°F)', when, whenChoice: PUT_AWAY_AT, ...extra,
 });
 
+// Dessert and whatever else comes out after that step gets its own (review G1).
+export const PUT_REST_AWAY = `Put away dessert and later dishes: nothing perishable stays out longer than ${TIME_OUT_LIMIT}.`;
+export const putRestAwayStep = (when) => putAwayStep(when, { id: 't_food_away_late', label: 'Put away dessert and later dishes (2 hours; 1 above 90°F)' });
+
 // The put-away row on the day sheet is built from the step, so the two cannot differ.
-export const putAwayRows = (pb) => ((pb && pb.tasks) || []).filter((t) => t.id === 't_food_away')
-  .map((t) => ({ when: t.when, whenChoice: t.whenChoice, what: PUT_FOOD_AWAY }));
+export const putAwayRows = (pb) => ((pb && pb.tasks) || []).filter((t) => /^t_food_away/.test(t.id))
+  .map((t) => ({ when: t.when, whenChoice: t.whenChoice, what: t.id === 't_food_away' ? PUT_FOOD_AWAY : PUT_REST_AWAY }));
 
 // Said on every fryer, burner and grill fire risk (CPSC, NFPA cooking page).
 export const FIRE_CALL_LINE = 'In a fire, get everyone away and call 911.';

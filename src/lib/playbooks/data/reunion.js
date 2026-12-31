@@ -19,7 +19,7 @@
 // the shirt price band are synthesized — no fetched sources, no fabricated
 // citations, per the corroboration ratchet.
 import { A_SCHEDULE, THE_SCHEDULE } from '../../scheduleWords';
-import { putAwayStep } from '../sharedSafety';
+import { putAwayStep, putRestAwayStep } from '../sharedSafety';
 
 const reunion = {
   type: 'Reunion',
@@ -476,6 +476,7 @@ const reunion = {
     { id: 't-next-date', target: 'none', facts: [], milestoneId: 'carry-the-next-one', phase: 'planning', label: 'Ask the family for the next reunion year and month now, while everyone is still saying "we should do this more often"', when: 'T0 +14d' },
     { id: 't-next-committee', target: 'none', facts: [], milestoneId: 'carry-the-next-one', phase: 'planning', label: 'Name who is carrying the next one — a host or a committee, out loud and in writing — so it is not one person\'s job by default again', when: 'T0 +14d' },
     putAwayStep('T0 +3:15', { milestoneId: 'setup-day' }),
+    putRestAwayStep('T0 +4:20'),
   ],
 
   purchases: [

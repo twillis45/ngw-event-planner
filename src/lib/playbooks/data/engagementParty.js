@@ -12,7 +12,7 @@
 // Per the authoring brief these are synthesized from trade consensus and NOT
 // individually cited: knowledge.sources stays [] and verificationStatus is
 // 'synthesized'.
-import { putAwayStep } from '../sharedSafety';
+import { putAwayStep, putRestAwayStep } from '../sharedSafety';
 import { SCHEDULE_WORD } from '../../scheduleWords';
 import { barSpiritsLines } from '../barSpirits';
 
@@ -109,6 +109,7 @@ const engagementParty = {
     { id: 't_clear', target: 'list', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Bus empties/plates into the staged tub continuously; do not wash mid-party', when: 'ongoing' },
     { id: 't_reset', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Post-party reset: bottles to recycling, glassware staged for return/wash', when: 'T0 +3:30' },
     putAwayStep('T0 +2:30'),
+    putRestAwayStep('T0 +4:05'),
   ],
 
   purchases: [

@@ -10,7 +10,7 @@
 // `synthesized` until verified. Hot-oil safety is treated as a real risk.
 // ESM default export.
 
-import { putAwayStep } from '../sharedSafety';
+import { putAwayStep, putRestAwayStep } from '../sharedSafety';
 
 const fishFry = {
   type: 'Fish Fry',
@@ -71,6 +71,7 @@ const fishFry = {
     { id: 't_heatoil', target: 'day', facts: [], milestoneId: 'ff_setup', phase: 'setup', label: 'Set fryer on level ground, fill oil to the line (never over), bring to ~350°F; never leave it unattended', when: 'T0 -1:00' },
     { id: 't_fry', sources: ['fda-seafood-serving'], target: 'day', facts: [], milestoneId: 'event', phase: 'food', label: 'Fry in small batches hot and fresh; hold on a sheet-pan rack; keep the line moving. Fish is done at 145°F, or when the flesh is clear and separates easily with a fork', when: 'T0' },
     putAwayStep('T0 +2:30'),
+    putRestAwayStep('T0 +4:20'),
     { id: 't_cooloil', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Cut the propane, let the oil cool fully before moving it, strain/store or dispose of oil, bag trash', when: 'T0 +4:00' },
   ],
 

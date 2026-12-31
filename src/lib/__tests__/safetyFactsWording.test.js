@@ -199,7 +199,7 @@ const FOOD_OUT = {
   Anniversary: /Serve the meal \/ refill/, 'Baby Shower': 0, 'Bachelor Party': /^Food, and water/, 'Bachelorette Party': 0,
   'Get-Together': /Grill starts serving/, Birthday: 0, 'Bridal Shower': 0, 'Card Party': /^Break: food out/,
   'Crab Feast': /crabs hit the table/, 'Crawfish Boil': /First boil/, 'Ethiopian Coffee Ceremony': /snacks go out/,
-  'Day Party': 0, 'Dinner Party': /Plate\/serve appetizer/, 'Engagement Party': /^Passed bites/, 'Fish Fry': /First batch out/,
+  'Day Party': /^Food out/, 'Dinner Party': /Plate\/serve appetizer/, 'Engagement Party': /^Passed bites/, 'Fish Fry': /First batch out/,
   'Game Night': 0, 'Gender Reveal': 0, Graduation: /^Food out/, 'Halloween Party': 0, 'Holiday Party': /^Food out/,
   Housewarming: /Grazing table opens/, 'Juneteenth Cookout': /^Blessing, then the meal/, 'Kwanzaa Gathering': /^The meal/,
   'Low Country Boil': /^The dump/, "New Year's Eve Party": 0, 'Pupusa Gathering': /First round/, Repast: /Blessing over the food/,
@@ -240,6 +240,24 @@ test('F2-F4: in every kind, food is put away within two hours of first going out
   expect(sched('Day Party').find((r) => r.when === 'during').what).toMatch(/waves.*within 2 hours/i);
 });
 
+// G1 (review round 2): food brought out after a put-away needs its own.
+const SERVES_LATER = /food out|first plates|starts serving|second rounds?|last call (at|on) the grill|last round|dessert|\bcake\b|snacks go out|buffet (opens|moves)|the dump|first (batch|round|boil|pour)|second batch|third round|midnight food|grazing table opens|^food\b|everything out|sides( and bread)? out/i;
+test('G1: nothing is served after the last put-away, and each serving has one within two hours', () => {
+  const bad = [];
+  for (const p of ALL_PLAYBOOKS) {
+    if (NOT_HOST_HELD.includes(p.type)) continue;
+    const own = OWN_PUT_AWAY[p.type];
+    const steps = own ? [rowAt(p, own[1])] : (p.tasks || []).filter((t) => /^t_food_away/.test(t.id)).map((t) => mins(t.when));
+    for (const r of Object.values(p.schedules || {}).flat()) {
+      const at = mins(r.when);
+      const t = r.what || r.do || '';
+      if (at == null || at < 0 || !SERVES_LATER.test(t)) continue;
+      if (!steps.some((s) => s >= at && s - at <= 120)) bad.push(`${p.type}: ${r.when} ${t.slice(0, 60)} (put away ${steps})`);
+    }
+  }
+  expect(bad).toEqual([]);
+});
+
 test('F4 twins: no row lays food out well before guests arrive', () => {
   const EARLY = /spread laid out|sides out buffet|set out warm mains|appetizers out|set the food spread|set out food/i;
   const early = ALL_PLAYBOOKS.flatMap((p) => dayRows(p).filter((r) => { const at = mins(r.when); return at != null && at <= -30 && EARLY.test(r.t); }).map((r) => `${p.type}: ${r.when} ${r.t.slice(0, 80)}`));
@@ -256,6 +274,10 @@ test('F5: the reaction line follows the allergy hazard, never smoke', () => {
     }
   }
   expect({ without, wrongly }).toEqual({ without: [], wrongly: [] });
+  // A smoke or pregnancy row filed under the hazard does not stand in for food allergies.
+  for (const type of ['Gender Reveal', 'Baby Shower']) {
+    expect((playbookRisks(ev(type)).items).map((r) => r.id)).toContain('r_shared_allergy');
+  }
 });
 
 test('F8: a saved answer that is no longer offered reads as the safe one', () => {

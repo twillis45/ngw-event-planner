@@ -107,7 +107,8 @@ describe('across every playbook', () => {
       const items = (playbookRisks(ev(pb.type, { indoorOutdoor: 'outdoor' })) || {}).items || [];
       const sharedHere = items.filter((r) => /^r_shared_/.test(r.id));
       for (const s of sharedHere) {
-        const twins = items.filter((r) => r.hazard === s.hazard);
+        // A smoke or pregnancy row filed under allergy is a different risk, not a twin.
+        const twins = items.filter((r) => r.hazard === s.hazard && !r.notFoodAllergy);
         expect([pb.type, twins.map((r) => r.id)]).toEqual([pb.type, [s.id]]);
       }
     }

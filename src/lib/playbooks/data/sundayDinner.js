@@ -7,7 +7,7 @@
 // grounded in common US home-cooking norms and synthesized from publicly reported
 // soul-food tradition — not fabricated citations (see knowledge.note).
 
-import { putAwayStep } from '../sharedSafety';
+import { putAwayStep, putRestAwayStep } from '../sharedSafety';
 const sundayDinner = {
   type: 'Sunday Dinner',
   // What the time she types means (lib/eventAnchor, cause 5; owner ruling 11/23/2026):
@@ -240,6 +240,7 @@ const sundayDinner = {
     { id: 't-grace', target: 'day', facts: [], milestoneId: 'm-meal', phase: 'execution', label: 'Gather everyone, say grace, and make plates for the elders first', when: 'T0' },
     { id: 't-wrap-plates', target: 'day', facts: [], milestoneId: 'm-plates-out', phase: 'cleanup', label: 'Fix to-go plates for whoever is leaving; box leftovers; run the dishes', when: 'T0' },
     putAwayStep('T0 +1:40'),
+    putRestAwayStep('T0 +3:30'),
   ],
 
   purchases: [

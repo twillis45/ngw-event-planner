@@ -8,7 +8,7 @@
 // ESM default export.
 
 import { barSpiritsLines } from '../barSpirits';
-import { putAwayStep, TIME_OUT_LIMIT } from '../sharedSafety';
+import { putAwayStep, putRestAwayStep, TIME_OUT_LIMIT } from '../sharedSafety';
 const backyardBbq = {
   type: 'Get-Together',
   // What the time she types means (lib/eventAnchor, cause 5): when guests arrive.
@@ -70,6 +70,7 @@ const backyardBbq = {
     { id: 't_prep', target: 'none', facts: [], milestoneId: 'bbq_setup', phase: 'food', label: 'Marinate proteins; prep cold sides', when: 'T-1d evening' },
     { id: 't_grill', target: 'day', facts: [], milestoneId: 'event', phase: 'food', label: 'Fire up the grill on the lead your fuel needs — the fire task on your checklist has the number; cook in batches', when: 'T0 -0:45' },
     putAwayStep('T0 +2:30'),
+    putRestAwayStep('T0 +4:35'),
     { id: 't_reset', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Cool + scrape the grill, bag trash + recycling, fold chairs/canopy', when: 'T0 +4:00' },
   ],
 

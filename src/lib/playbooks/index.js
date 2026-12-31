@@ -3907,7 +3907,7 @@ export function playbookRisks(event, domain) {
   // plan already shows names the same hazard.
   const shown = authoredRisks.filter((r) => r && choiceShown(event, r.whenChoice) && (!r.whenAnswered || standsDown(event, r.whenAnswered)));
   const facts = safetyFactsFor(event, pb);
-  const sharedRisks = sharedSafetyRisksFor(facts, shown.map((r) => r.hazard).filter(Boolean))
+  const sharedRisks = sharedSafetyRisksFor(facts, shown.filter((r) => !r.notFoodAllergy).map((r) => r.hazard).filter(Boolean))
     .map((r) => ({ ...r, mitigation: r.mitigation.replace(/\b911\b/g, emergencyWords(event)) }));
   // THE SHARED COMMON RISKS (owner, 12/2/2026; playbooks/sharedCommon.js): one
   // copy per recurring problem, unless a shown risk carries its `topic`; a
@@ -4132,7 +4132,7 @@ export function playbookDayOfChecklist(event) {
     try {
       // The list reads "Before guests arrive": putting the food away comes after they do.
       const steps = (playbookChecklist(event) || [])
-        .filter((r) => r && r.leadDays === 0 && r.id && r.task && !String(r.id).endsWith('-t_food_away'))
+        .filter((r) => r && r.leadDays === 0 && r.id && r.task && !/-t_food_away(_late)?$/.test(String(r.id)))
         .map((r) => ({ id: r.id, label: r.task, detail: '', severity: 'high' }));
       if (steps.length) return steps;
       return (playbookRunOfShow(event) || [])

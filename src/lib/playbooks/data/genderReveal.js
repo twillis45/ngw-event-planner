@@ -18,7 +18,7 @@
 // honestly as established-consensus / trade-heuristic and labeled `synthesized`
 // (no fabricated citations). ESM default export.
 
-import { putAwayStep } from '../sharedSafety';
+import { putAwayStep, putRestAwayStep } from '../sharedSafety';
 const genderReveal = {
   type: 'Gender Reveal',
   // The meatless main when any guest is vegan, declared free of every animal product.
@@ -183,6 +183,7 @@ const genderReveal = {
     { id: 't_decorate', target: 'day', facts: [], milestoneId: 'gr_setup', phase: 'setup', label: 'Pink/blue decor, snack + drink station, set up the guessing board, stage the reveal spot', when: 'T0 -2h' },
     { id: 't_reset', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Collect confetti/powder debris, save photos, bag trash + recycling', when: 'T0 +2:30' },
     putAwayStep('T0 +2:00'),
+    putRestAwayStep('T0 +3:50'),
   ],
 
   purchases: [
