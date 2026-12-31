@@ -7093,24 +7093,28 @@ export function playbookFoodPlan(event, opts = {}) {
   // band was a stand-in for exactly this number. Hers, so no regional factor.
   // Booked outranks quoted; a price she types on the line still wins (locked).
   const _quote = _usesCaterer ? catererPriceOf(event) : null;
-  if (_usesCaterer && (_cateringRate || _quote)) {
+  // WHAT SHE PAID FOR CATERING STAYS SPENT (review 2, 12/31/2026): a paid line
+  // stays on the list, at what she paid, after the food answer stops using a caterer.
+  const _catered = _usesCaterer && !!(_cateringRate || _quote);
+  if (_catered || _paidByHer(CATERING_LINE_ID)) {
+    const _paid = _catered ? null : Math.max(0, roundCurrency(Number(lockedMap[CATERING_LINE_ID]) || 0));
     const _planned = guestCountFor(event).count || 0;
-    const [cgLow, cgHigh] = _cateringRate || [0, 0];
+    const [cgLow, cgHigh] = (_catered && _cateringRate) || [0, 0];
     const _qName = _quote ? (vendorDisplayName(_quote.vendor) || String(_quote.vendor.name || 'Your caterer')) : '';
     list.unshift({
       id: CATERING_LINE_ID, group: 'Food', short: _quote ? `Catering (the food) · ${_qName} ${_quote.booked ? 'booked' : 'quote'}` : 'Catering (the food)',
-      item: _quote ? `Catering — ${_qName}${_quote.booked ? ', booked' : '’s quote'}` : 'Catering — the caterer provides the food', owner: '', qty: guests,
+      item: _quote ? `Catering — ${_qName}${_quote.booked ? ', booked' : '’s quote'}` : _catered ? 'Catering — the caterer provides the food' : 'Catering (the food)', owner: '', qty: guests,
       // The price buys for the turnout; where that is past the planned number, the line says both ("21 guests (20 planned, 1 extra)").
       unit: shortUnit('guest', guests) + (_planned > 0 && guests > _planned ? ` (${_planned} planned, ${guests - _planned} extra)` : ''),
       essential: true, where: ['Caterer'], qtyOverridden: false, baseQty: guests,
-      low: _quote ? _quote.cost : Math.round(guests * cgLow * pf), high: _quote ? _quote.cost : Math.round(guests * cgHigh * pf),
+      low: _quote ? _quote.cost : _paid ?? Math.round(guests * cgLow * pf), high: _quote ? _quote.cost : _paid ?? Math.round(guests * cgHigh * pf),
       ...(_quote ? { quotedBy: { id: _quote.vendor.id, name: _qName, status: String(_quote.vendor.status || '') } } : null),
       // THE VENDOR'S CITATION TRAVELS WITH ITS BAND (audit G #1). The band is
       // the catering vendor's `costRange`; where that vendor is cited
       // (Thanksgiving's prepared dinner), the line carries the same block. A
       // quote is hers, so it carries none, and takes no regional factor.
-      costProvenance: (!_quote && _cateringProv) || null,
-      geoBasis: _quote ? null : basketBasis,
+      costProvenance: (_catered && !_quote && _cateringProv) || null,
+      geoBasis: _quote || !_catered ? null : basketBasis,
       units: guests, unitBase: '',
       // Was missing skipped/locked entirely (found in the 2026-07-11 food-plan
       // audit) — the caterer line couldn't be skipped OR have a real price
