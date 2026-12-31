@@ -15,7 +15,7 @@ import { hostNameFor } from './hostNameFor';
 import { vendorBalance, vendorPaid } from './vendorMoney';
 import { vendorGreetingName } from './vendorDetailsMessage';
 import { vendorDisplayName } from './vendorDisplayName';
-import { daysUntil } from './dates';
+import { daysUntil, isPastEvent, spanEnd } from './dates';
 import { vendorChange, factsFor, changedFacts } from './vendorChange';
 
 const str = (x) => String(x == null ? '' : x).trim();
@@ -102,10 +102,10 @@ export function vendorQuestionsFor(kind, moment) {
 /** The moment to open on, from facts on the record only. */
 export function momentFor(event, vendor) {
   const v = vendor || {};
-  const date = event && event.date;
-  if (vendorChange(event, v) && !(date && daysUntil(date) < 0)) return 'changed';
+  const past = isPastEvent(spanEnd(event || {})); // once the LAST day has gone (every message draft's rule)
+  if (vendorChange(event, v) && !past) return 'changed';
   if (isVendorBooked(v)) {
-    if (date && daysUntil(date) < 0) return 'thanks';
+    if (past) return 'thanks';
     if (!str(v.arrivalTime) && vendorKind(v).time && vendorKind(v).time.question) return 'time';
     return 'weekBefore';
   }
@@ -140,11 +140,12 @@ const BEFORE_YES = ['ask', 'noAnswer', 'askPrice', 'yes', 'no'];
 function fits(moment, event, vendor) {
   const until = event && event.date ? daysUntil(event.date) : null;
   const booked = isVendorBooked(vendor);
-  if (BEFORE_YES.includes(moment)) return !booked && !(until < 0) && (moment !== 'noAnswer' || !!vendor.markedSentAt);
-  if (moment === 'thanks') return booked && until !== null && until < 0;
+  const past = isPastEvent(spanEnd(event || {}));
+  if (BEFORE_YES.includes(moment)) return !booked && !past && (moment !== 'noAnswer' || !!vendor.markedSentAt);
+  if (moment === 'thanks') return booked && past;
   if (moment === 'where') return booked && until === 0;
   if (moment === 'noShow') return booked && until !== null && until <= 0;
-  if (moment === 'cancel' || moment === 'weekBefore' || moment === 'time') return booked && !(until < 0);
+  if (moment === 'cancel' || moment === 'weekBefore' || moment === 'time') return booked && !past;
   if (moment === 'problem') return booked;
   return true;
 }
