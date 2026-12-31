@@ -53,7 +53,7 @@ export const SHARED_SAFETY_RISKS = Object.freeze([
   {
     id: 'r_shared_allergy', hazard: 'allergy', target: 'diet', severity: 'critical',
     trigger: 'Food allergies not collected before the menu is set',
-    mitigation: 'Ask every guest about food allergies when they reply, and tell whoever cooks before the menu is final. Label each dish so nobody has to guess.',
+    mitigation: 'Ask every guest about food allergies when they reply, tell whoever cooks before the menu is final, and label each dish.',
   },
   {
     id: 'r_shared_food_temp', hazard: 'food-poisoning', target: 'food', severity: 'critical',
