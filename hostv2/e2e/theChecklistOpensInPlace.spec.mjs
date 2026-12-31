@@ -112,8 +112,9 @@ test(`the checklist has one next step, groups by when and opens in place — ${w
   const text = await sheet.innerText();
   expect(text).toMatch(/\bYours\b/);
   // The two put-away steps on the day (owner 12/31/2026) are what make the count 43.
-  expect(text).toContain('Put the food away within 2 hours (1 hour above 90°F)');
-  expect(text).toContain('Put away dessert and later dishes (2 hours; 1 above 90°F)');
+  // A row prints the step's lead; the hours are in the opened step.
+  expect(text).toContain('\nPut the food away within 2 hours\n');
+  expect(text).toContain('\nPut away dessert and later dishes\n');
   expect(text).not.toMatch(/Mark Renna confirmed/);
   expect(text).not.toMatch(/Renna — not told yet/);
   await ctx.close();

@@ -23,9 +23,13 @@ const DONE = ['t_kid_length', 't_invite', 't_kid_allergy', 't_kid_count', 't_rsv
 const ID = 'e2e-hero-size';
 const EVENT = {
   id: ID, name: 'Vida’s Birthday', type: 'Birthday', createdAt: '2026-10-01', date: dateIn(3), startTime: '16:00', startTimeSource: 'host',
-  venue: 'Elm Court Hall', venueAddress: '42 Elm Ct, Springfield, VA 22150', guestMode: 'list', guestEstimate: 12, guestCountSource: 'host', totalBudget: 700, dietaryNoted: true, allergiesNoted: true,
+  venue: 'Elm Court Hall', venueAddress: '42 Elm Ct, Springfield, VA 22150', guestMode: 'count', guestEstimate: 12, guestCount: 12, guestCountLocked: true, guestCountSource: 'host', totalBudget: 700, dietaryNoted: true, allergiesNoted: true,
   guests: Array.from({ length: 12 }, (_, i) => ({ id: 'g' + i, name: 'Guest Number' + i, rsvp: i < 7 ? 'Yes' : 'Pending', email: 'g' + i + '@example.com' })), vendors: [], budget: [],
-  foodChoices: { age_band: 'A child, 2 to 12' },
+  // Every Birthday call that would lead the card, answered.
+  foodChoices: {
+    age_band: 'A child, 2 to 12', cake: 'Order a cake', theme: 'Casual / no theme', food_style: 'Order pizza/trays',
+    serve_style: 'Potluck, guests bring it', serve_signup: 'Yes, it is going out',
+  },
   timeline: DONE.map((t) => ({ id: `pbt-${ID}-${t}`, task: t, leadDays: -21, week: '3 weeks out', done: true, owner: '', category: 'planning', phase: 'planning' })),
 };
 const VIEWPORTS = [{ w: 390, h: 844 }, { w: 820, h: 1180 }, { w: 1180, h: 820 }, { w: 1280, h: 720 }, { w: 1440, h: 900 }];
