@@ -174,8 +174,8 @@ const genderReveal = {
     // clears on the pick, and the work is its own step on the same milestone
     // and due date, open until ticked.
     // Every reveal_method option is a safe one, so the pick is the safe method.
-    { id: 't_reveal_safety', target: 'call:reveal_method', facts: ['calls-answered'], answeredBy: ['reveal_method'], milestoneId: 'gr_reveal_pickup_plan', phase: 'reveal', label: 'Pick a safe reveal method: no pyro, explosives, or hot smoke', when: 'T-3d' },
-    { id: 't_reveal_fire', target: 'none', facts: [], milestoneId: 'gr_reveal_pickup_plan', phase: 'reveal', label: 'Check fire conditions if the reveal is outdoors and it has been dry', when: 'T-3d' },
+    { id: 't_reveal_safety', protects: 'fire', target: 'call:reveal_method', facts: ['calls-answered'], answeredBy: ['reveal_method'], milestoneId: 'gr_reveal_pickup_plan', phase: 'reveal', label: 'Pick a safe reveal method: no pyro, explosives, or hot smoke', when: 'T-3d' },
+    { id: 't_reveal_fire', protects: 'fire', target: 'none', facts: [], milestoneId: 'gr_reveal_pickup_plan', phase: 'reveal', label: 'Check fire conditions if the reveal is outdoors and it has been dry', when: 'T-3d' },
     { id: 't_nonperish_shop', target: 'list', facts: [], shopClock: true, milestoneId: 'gr_shop_nonperish', phase: 'shopping', label: 'Decor, favors, guessing board, mocktail mixers, game + paper goods', when: 'T-3d' },
     { id: 't_fresh_shop', target: 'none', facts: [], shopClock: true, milestoneId: 'gr_shop_fresh', phase: 'shopping', label: 'Fresh snacks; pick up cake/reveal item; keep cake refrigerated', when: 'T-1d' },
     { id: 't_prep', target: 'none', facts: [], milestoneId: 'gr_setup', phase: 'food', label: 'Prep make-ahead bites; batch the mocktail; assemble favors', when: 'T-1d evening' },

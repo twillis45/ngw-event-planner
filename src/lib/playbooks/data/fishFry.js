@@ -61,7 +61,7 @@ const fishFry = {
 
   tasks: [
     { id: 't_word', target: 'list', facts: [], milestoneId: 'ff_spread_word', phase: 'guest', label: 'Put the word out; if selling plates, set price + take pre-orders and a target count', when: 'T-10d' },
-    { id: 't_fryer', target: 'none', facts: [], milestoneId: 'ff_fryer_check', phase: 'logistics', label: 'Test-fire the burner, weigh/shake the propane tank, pick the level fry spot away from the house, locate the fire extinguisher', when: 'T-7d' },
+    { id: 't_fryer', protects: 'fire', target: 'none', facts: [], milestoneId: 'ff_fryer_check', phase: 'logistics', label: 'Test-fire the burner, weigh/shake the propane tank, pick the level fry spot away from the house, locate the fire extinguisher', when: 'T-7d' },
     { id: 't_count', target: 'guests', facts: ['or:count-locked', 'everyone-replied'], milestoneId: 'ff_headcount', phase: 'guest', label: 'Lock the plate/head count; plan ~0.5 lb fish per person', when: 'T-3d' },
     { id: 't_nonperish', target: 'list', facts: [], shopClock: true, milestoneId: 'ff_shop_nonperish', phase: 'shopping', label: 'Oil (a lot), cornmeal, seasoning, hot sauce, lemons, white bread, drinks, to-go containers, foil, cleanup', when: 'T-3d' },
     { id: 't_fish', target: 'list', facts: [], shopClock: true, milestoneId: 'ff_shop_fish', phase: 'shopping', label: 'Buy fresh whiting/catfish/porgies + slaw cabbage, potatoes, sides produce', when: 'T-1d' },

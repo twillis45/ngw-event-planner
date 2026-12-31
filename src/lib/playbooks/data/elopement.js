@@ -88,7 +88,7 @@ const elopement = {
     { id: 't_travel', target: 'airports', facts: [], milestoneId: 'elope_travel', phase: 'logistics', label: 'Book flights/drive plan + lodging near the site; build buffer days for weather', when: 'T-60d' },
     { id: 't_attire_vows', target: 'vendors-tab', facts: [], milestoneId: 'elope_attire', phase: 'planning', label: 'Choose attire + any alterations; write and practice vows', when: 'T-30d' },
     { id: 't_get_license', target: 'none', facts: [], milestoneId: 'elope_get_license', phase: 'legal', label: 'Appear in person at the clerk\'s office for the license (both parties, valid ID); confirm it covers the ceremony date', when: 'T-7d' },
-    { id: 't_confirm', target: 'vendors', facts: [], milestoneId: 'elope_confirm', phase: 'logistics', label: 'Confirm photographer/officiant arrival, check the forecast, set the day-of timeline, order/pick up the small meal + champagne', when: 'T-1d',
+    { id: 't_confirm', protects: 'food', target: 'vendors', facts: [], milestoneId: 'elope_confirm', phase: 'logistics', label: 'Confirm photographer/officiant arrival, check the forecast, set the day-of timeline, order/pick up the small meal + champagne', when: 'T-1d',
       copyByAnswer: { photography: { 'Self/timer + phone': 'Confirm the officiant’s arrival, check the forecast, set the day-of timeline, order/pick up the small meal + champagne' } } },
     { id: 't_sign', target: 'day', facts: [], milestoneId: 'event', phase: 'legal', label: 'Sign the license with officiant + witnesses; photographer captures it; mail/return to the clerk', when: 'T0',
       copyByAnswer: { photography: { 'Self/timer + phone': 'Sign the license with officiant + witnesses; set the timer to capture it; mail/return to the clerk' } } },

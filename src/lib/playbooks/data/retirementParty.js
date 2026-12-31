@@ -142,7 +142,7 @@ const retirementParty = {
     { id: 't_speakers', target: 'guests', facts: [], milestoneId: 'rp_tribute_plan', phase: 'program', label: 'Confirm 3-5 speakers, set order (MC → peer → family → surprise guest → honoree), brief each to ~2-3 min', when: 'T-14d' },
     { id: 't_surprise_guest', target: 'guests', facts: [], milestoneId: 'rp_tribute_plan', phase: 'program', label: 'Book travel and a quiet hold spot for any surprise guest, so they appear at the right beat', when: 'T-14d' },
     { id: 't_av_check', target: 'call:tribute', facts: [], milestoneId: 'rp_rentals', phase: 'logistics', label: 'Confirm a working mic + speaker and a screen/TV for the slideshow; reserve extra chairs for an older crowd', when: 'T-14d' },
-    { id: 't_rsvp_chase', target: 'chase', facts: ['replies-chased'], milestoneId: 'rp_rsvp_close', phase: 'guest', label: 'Chase non-responders; lock final headcount + the dietary/accessibility list', when: 'T-4d' },
+    { id: 't_rsvp_chase', protects: 'diet', target: 'chase', facts: ['replies-chased'], milestoneId: 'rp_rsvp_close', phase: 'guest', label: 'Chase non-responders; lock final headcount + the dietary/accessibility list', when: 'T-4d' },
     { id: 't_pantry_shop', target: 'list', facts: [], shopClock: true, milestoneId: 'rp_shop_pantry', phase: 'shopping', label: 'Alcohol + favorite drink + mixers + paper goods + decor + memory-display frames/board + the big signing card (non-perishables)', when: 'T-3d' },
     { id: 't_print_photos', target: 'call:tribute', facts: [], milestoneId: 'rp_prep', phase: 'program', label: 'Print photos for the memory wall; finalize + export the slideshow to the device that plays day-of; charge it', when: 'T-1d' },
     // A caterer or a restaurant cooks (Renna audit P1-5, 11/22/2026): the
