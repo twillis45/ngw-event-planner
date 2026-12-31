@@ -21,18 +21,28 @@ const PROTECTS = {
   'Day Party': { t_rsvp: 'ride', t_reset: 'cutoff' },
   Elopement: { t_confirm: 'food' },
   'Fish Fry': { t_fryer: 'fire' },
-  Friendsgiving: { t_allergy_route: 'food', t_thaw: 'food', t_buffet: 'food' },
+  Friendsgiving: { t_allergy_route: 'food', t_thaw: 'food', t_buffet: 'food', t_diet_route: 'diet', t_safe_first: 'diet' },
   'Fundraiser / Gala': { t_headcount: 'food' },
   'Gender Reveal': { t_reveal_safety: 'fire', t_reveal_fire: 'fire' },
-  'Halloween Party': { t_street: 'child', t_decor: 'child', t_teal: 'food', t_carve: 'fire' },
+  'Halloween Party': { t_street: 'child', t_decor: 'child', t_teal: 'food', t_carve: 'fire', t_treat_table: 'diet' },
   'Holiday Party': { t_rides_plan: 'ride', t_bar_model: 'cutoff', t_replenish: 'cutoff', t_wind_down: 'cutoff' },
-  Juneteenth: { t_weather: 'weather' },
+  Juneteenth: { t_weather: 'weather', t_elders: 'weather', t_foodsafe: 'food' },
   'Low Country Boil': { t_gear: 'fire' },
-  'PTA / Booster Fundraiser': { t_allergy: 'food', t_roles: 'child', t_pickup_plan: 'child' },
+  // Weather and diet safety (owner 12/31/2026).
+  'Get-Together': { t_weather: 'weather' },
+  'The Cookout': { t_weather: 'weather' },
+  'Surprise Proposal': { t_backup: 'weather' },
+  Anniversary: { t_rsvp_chase: 'diet' },
+  'Vow Renewal': { t_rsvp_chase: 'diet' },
+  'Retirement Party': { t_rsvp_chase: 'diet' },
+  'Team Retreat': { t_survey: 'diet', t_reconfirm: 'diet' },
+  Brunch: { t_labels: 'diet' },
+  'PTA / Booster Fundraiser': { t_allergy: 'food', t_roles: 'child', t_pickup_plan: 'child', t_brief: 'diet' },
+  Reunion: { 't-weather-check': 'weather' },
   'Sunday Dinner': { 't-headcount': 'food', 't-shop': 'food' },
   'Sweet 16': { t_chaperones: 'child', t_menu_order: 'food' },
   'Watch Party': { t_prep: 'food' },
-  'Thanksgiving Hosting': { t_dietary: 'food', t_thaw: 'food', t_fryer_safety: 'fire', t_serveware: 'food' },
+  'Thanksgiving Hosting': { t_diet_route: 'diet', t_dietary: 'food', t_thaw: 'food', t_fryer_safety: 'fire', t_serveware: 'food' },
 };
 
 test.each(Object.entries(PROTECTS))('%s: every protective step is marked and never dropped', (type, steps) => {
@@ -94,4 +104,42 @@ test('every protective step is listed in its own words, never cut', () => {
     })
     .map(([type, t]) => type + ':' + t.id);
   expect(cut).toEqual([]);
+});
+
+// Owner 12/31/2026: weather and diet safety steps stay where they apply to the plan.
+test('no playbook step about the forecast, a rain plan or a diet goes unmarked', () => {
+  const fs = require('fs'); const path = require('path'); const dir = path.join(__dirname, '../playbooks/data');
+  const ABOUT = /forecast;|the forecast|rain (plan|backup)|dietar|\bdiets?\b|allerg/i;
+  // Left off on purpose: invitations (nothing to do on the day) and these.
+  const LEFT_OUT = {
+    'Birthday:t_lists': 'keeping the guest list',
+    'Friendsgiving:t_assign': 'handing out every dish; t_diet_route is the diet step',
+    'Fundraiser / Gala:t_access_ask': 'a question added to the invite and form',
+  };
+  const loose = fs.readdirSync(dir).filter((f) => f.endsWith('.js')).flatMap((f) => Object.values(require(path.join(dir, f))))
+    .flatMap((pb) => ((pb && pb.tasks) || []).filter((t) => ABOUT.test(t.label) && !t.protects && !/^t_invite$/.test(t.id) && !SAFE_RIDE.test(t.label)).map((t) => pb.type + ':' + t.id))
+    .filter((k) => !LEFT_OUT[k]);
+  expect(loose).toEqual([]);
+});
+
+// The other direction: a weather step is not forced on a plan that is indoors.
+const weatherRows = (more) => {
+  const t = getPlaybook('Get-Together').tasks.find((x) => x.id === 't_weather');
+  const item = { kind: 'task', id: 'x', stepId: 'pbt-d-t_weather', label: t.label, date: '2026-10-01', lead: -90 };
+  return dayLate({ id: 'd', type: 'Get-Together', date: TODAY, timeline: [{ id: 'pbt-d-t_weather', phase: 'guest' }], ...more }, [item], TODAY).rows.length;
+};
+test.each([
+  ['she said indoors', { indoorOutdoor: 'indoor' }],
+  ['the place is a restaurant', { venue: 'Corner Restaurant', venueKind: 'venue' }],
+])('no weather step when %s', (_, more) => expect(weatherRows(more)).toBe(0));
+test.each([
+  ['nothing says where', {}],
+  ['she said outdoors', { indoorOutdoor: 'outdoor' }],
+  ['the place is a park', { venue: 'Riverside Park', venueKind: 'public' }],
+  ['the party is at home', { venueKind: 'home', venueCity: 'Abbeville' }],
+])('the weather step stays when %s', (_, more) => expect(weatherRows(more)).toBe(1));
+test('an invitation that asks about diets is not forced on the day', () => {
+  const t = getPlaybook('Anniversary').tasks.find((x) => x.id === 't_invite');
+  const item = { kind: 'task', id: 'x', stepId: 'pbt-d-t_invite', label: t.label, date: '2026-10-01', lead: -90 };
+  expect(dayLate({ id: 'd', type: 'Anniversary', date: TODAY, timeline: [] }, [item], TODAY).rows).toEqual([]);
 });
