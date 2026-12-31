@@ -1,7 +1,7 @@
 // A HEADLINE NEVER SPLITS A WORD (owner 12/29/2026, iPad landscape with Calls open: "Confir / m 15 / guest / s?"). The middle pane was
 // cut into the two Calls columns at widths where the design stacks them (under 1280), and the headline was told to break anywhere.
 import { test, expect, settled, dateIn, openSectionByName, sheetSettled } from './fixtures.mjs';
-import { boot, openDoor } from './oneColumnRule.mjs';
+import { boot } from './oneColumnRule.mjs';
 import { BRUNCH } from './plateSeeds.mjs';
 
 // The owner's case: a count nobody confirmed yet, so the open call is "Confirm 15 guests?".
@@ -54,7 +54,7 @@ for (const theme of ['light', 'dark']) for (const [w, h] of [[360, 780], [390, 8
     try {
       await boot(page, { ...BRUNCH, id: 'pe' });   // boot sets dark; light is asked for after it
       if (theme === 'light') { await page.addInitScript(() => localStorage.setItem('ngw-theme', 'light')); await page.goto('?elegant=1&neu=1&theme=light'); await settled(page); const go = page.locator('[data-neu-calm-go]'); if (await go.count()) await go.first().click(); await page.waitForTimeout(700); }
-      await openDoor(page, { attr: 'data-yp-section', id: 'guests' });
+      await openSectionByName(page, 'Guests & invite'); await sheetSettled(page);
       const ask = page.getByRole('heading', { name: 'Can guests bring someone?' }); await expect(ask).toBeVisible({ timeout: 15_000 });
       await page.waitForTimeout(800);
       // how far the question's words reach past the card's inner sides
