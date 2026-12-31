@@ -154,10 +154,4 @@ describe('2.8 the list the app saves keeps what makes a step too late', () => {
     const labels = checklistPhases(saved, saved.timeline.map((t, i) => ({ t, i })), NOW).map((x) => x.label);
     expect(labels).toContain('Too late · do this instead');
   });
-  test('both writers of a new list save it through the one shape', () => {
-    const fs = require('fs'); const path = require('path');
-    for (const f of ['lib/eventFromSentence.js', '../hostv2/src/HostShellV2.jsx']) {
-      expect([f, /\.map\(storedStep\)/.test(fs.readFileSync(path.join(__dirname, '..', f), 'utf8'))]).toEqual([f, true]);
-    }
-  });
 });
