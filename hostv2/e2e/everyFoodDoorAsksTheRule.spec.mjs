@@ -5,14 +5,18 @@
 // lib/foodBringing's foodSheetKind the rule (Plan while a menu question is
 // open, Shop while there is buying left, Bringing only when all is bought and a
 // brought dish is unnamed) and wired the hero, the board row and the palette.
-// The section rail, the Sections list, Your money's Food and Drinks rows, the
-// Ask answer and the day-before fallback still opened Shop whatever the menu
-// said. Each one is walked here, twice:
+// The section rail, the Sections list, the Ask answer and the day-before
+// fallback still opened Shop whatever the menu said. Each one is walked here,
+// twice:
 //   menu question open          → Plan
 //   menu settled, buying left   → Shop
 // Doors that name their tab or their line (the tab buttons, a row with a
-// dish in it, the Supplies money row that opens its shelf) stay direct and are
-// not walked here.
+// dish in it) stay direct and are not walked here.
+//
+// Your money's Food and Drinks rows stopped asking the rule (owner, 1/1/2027:
+// every money row lands on its own content, never a page top). Whatever the
+// menu says, they open the shopping list on a line of their own group; that is
+// walked here too, in both menu states.
 import { test, expect, settled, dateIn, openSectionByName, partSurface, partStep } from './fixtures.mjs';
 import { thanksgivingSettled } from './thanksgivingSettled.mjs';
 
@@ -82,11 +86,21 @@ for (const c of CASES) {
     test('Your money: the Food row and the drinks row', async ({ page }) => {
       await boot(page, seed('e2e-door-money-' + c.want, { foodChoices: c.choices }));
       // "Drinks" is the host's word for the bar row (budget audit H, 12/5/2026).
-      for (const row of ['Open Food', 'Open Drinks']) {
+      for (const [row, group] of [['Open Food', /food|dessert/i], ['Open Drinks', /drink/i]]) {
         await openSectionByName(page, 'Your money');
         await settled(page);
         await partSurface(page).getByRole('button', { name: row, exact: true }).first().click();
-        await landsOn(page, c.want);
+        await settled(page);
+        // The line is the landing (a wide screen opens it beside the list), on screen, in a group of the row's part.
+        const open = page.locator('[data-food-open]').first();
+        await expect(open, `${row} opens a line`).toBeInViewport();
+        const head = await open.evaluate((el) => {
+          const line = el.closest('.fgroup') || document.querySelector(`.fgroup [data-food-row="${el.getAttribute('data-food-open')}"]`).closest('.fgroup');
+          return line.querySelector('button').textContent;
+        });
+        expect(head, `${row} opens a line of its group`).toMatch(group);
+        await page.keyboard.press('Escape');
+        await settled(page);
         await page.keyboard.press('Escape');
         await settled(page);
       }

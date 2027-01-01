@@ -1366,7 +1366,7 @@
    },
    "reach": {
     "file": "src/HostShellV2.jsx",
-    "contains": "openCall: (id, extra) => legacy('decisions'"
+    "contains": "legacy('decisions', { focus: id, ...(extra || {}) })()"
    }
   },
   {

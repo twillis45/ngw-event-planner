@@ -30505,8 +30505,9 @@ export default function HostShellV2() {
             })()}
             {sheet.kind === 'budget' && (() => {
               const hostRows = hostRowsGo();
-              // WHAT THE FOOD PLAN SAYS ABOUT ITS PRICES: under the estimated Food row, and on its own when a booking has taken that row away,
-              // so "Not in this total" always has its sentence to land on (owner, 1/1/2027).
+              // WHAT THE FOOD PLAN SAYS ABOUT ITS PRICES: under the estimated Food row, and on its own when a booking or her own Food line has
+              // replaced that row, so "Not in this total" has its sentence to land on (owner, 1/1/2027). Never where food is left out on
+              // purpose (no kitchen): there is no plan total to speak of.
               const foodFacts = () => (foodPlan && foodPlan.itemCount > 0 ? (
                               <div className="v-meta" style={{ padding: '0 0 var(--sp-3)' }}>
                                 {/* NO MULTIPLY SIGN. This read "a head x N guests" beside
@@ -30880,7 +30881,8 @@ export default function HostShellV2() {
                         </button>
                       )}
                       {neuMode && payForm}
-                      {!hostRows.some((r) => r.kind === 'food') && foodFacts()}
+                      {spend.foodListApplies !== false && !hostRows.some((r) => r.kind === 'food')
+                        && (spend.categories || []).some((c) => c.source !== 'estimate' && normalizeCategory(c.label) === 'catering') && foodFacts()}
                       {/* ── THE FOOD ROW THAT IS MISSING ON PURPOSE ──────────────
                           With no kitchen, hostSpending withdraws the grocery food
                           and supplies estimates (they priced a shop the app has

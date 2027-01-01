@@ -99,6 +99,7 @@ const PLANS = [
   ['a wedding with a caterer', plan({ type: 'Wedding', date: dateIn(200), guestCount: 80, guestEstimate: 80, totalBudget: 20000, vendors: booked })],
   ['a bachelorette', plan({ type: 'Bachelorette Party', date: dateIn(90) })],
   ['a crab feast', plan({ type: 'Crab Feast' })],
+  ['her own Food line', plan({ budget: [{ id: 'b-food', category: 'Food', budgeted: 300 }] })],
 ];
 for (const [what, event] of PLANS) {
   test(`"Not in this total" on ${what}: every sentence row lands on a section`, async ({ page }) => {
@@ -144,4 +145,14 @@ test('How we got this: the Drinks row opens the shopping list on a drinks line',
   await sheetSettled(page);
   await page.locator('.sheet button', { hasText: /^Drinks/ }).first().click();
   await onDrinksLine(page);
+});
+
+// A hotel trip with no kitchen leaves food out on purpose, so no sentence about a food plan stands beside that.
+test('a hotel trip with no kitchen says food is not in this total, and prices no food plan', async ({ page }) => {
+  await openMoney(page, plan({ type: 'Birthday', date: dateIn(60), endDate: dateIn(62), isDestination: true, guestCount: 10, guestEstimate: 10, foodChoices: { dest_lodging: 'A room block I guarantee fills' } }));
+  await page.getByRole('button', { name: 'How we got this' }).first().click();
+  await sheetSettled(page);
+  await expect(page.locator('.sheet').getByText('Food is not in this total.')).toBeVisible();
+  await expect(page.locator('.sheet').getByText('Full food and drink plan')).toHaveCount(0);
+  for (const k of ['head', 'real', 'from']) await expect(page.locator(`[data-money-section="${k}"]`)).toHaveCount(0);
 });
