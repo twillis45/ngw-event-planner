@@ -7,6 +7,7 @@
 // checklist. Today is what's late, what's due today and the rest of this week
 // (on the event day, the day's run by time); Week is a day-by-day list (made
 // for a phone); Month is a grid whose days open their list below it.
+import { isCalledOff } from '@app/lib/offState';
 import { tripWord } from '@app/lib/tripCopy';
 import { clock12 } from '@app/lib/clock';   // the one clock reader: the local split(':') copy turned "5:30 PM" into 5:00 AM
 import { clockShort } from '@app/lib/clock';
@@ -113,8 +114,9 @@ function TodayView({ event, forecast, step, program, questionsWaiting = 0, onOpe
   const anyHelper = [...all.late, ...all.today, ...all.week].some((x) => x.who);
   const keep = (xs) => (mine ? xs.filter((x) => !x.who) : xs);
   const t = { ...all, late: keep(all.late), today: keep(all.today), week: keep(all.week) };
-  const toGo = event.date ? daysUntil(event.date, new Date(t.date + 'T00:00:00')) : null;
-  const eventDay = t.run.length > 0 || (toGo !== null && toGo <= 0 && (!event.endDate ? toGo === 0 : t.date <= event.endDate));
+  const off = isCalledOff(event);   // no days to go, no day itself, no quiet line
+  const toGo = event.date && !off ? daysUntil(event.date, new Date(t.date + 'T00:00:00')) : null;
+  const eventDay = !off && (t.run.length > 0 || (toGo !== null && toGo <= 0 && (!event.endDate ? toGo === 0 : t.date <= event.endDate)));
   const long = (iso) => dayName(iso, { weekday: 'long', month: 'long', day: 'numeric' });
   const short = (iso) => dayName(iso, { weekday: 'long', month: 'short', day: 'numeric' });
   // The line under each name says where it comes from or when (the approved render).
@@ -187,7 +189,7 @@ function TodayView({ event, forecast, step, program, questionsWaiting = 0, onOpe
       {group('today', 'Today', t.today)}
       {neuT && group('late', `Late · ${t.late.length}`, t.late)}
       {group('week', 'Rest of this week', t.week)}
-      {quiet && <p className="cal-empty" data-today-empty>Nothing due this week.</p>}
+      {quiet && !off && <p className="cal-empty" data-today-empty>Nothing due this week.</p>}
       {/* Set aside (gap 14): steps she extended wait here, folded, with the day they come back. */}
       {t.setAside.length > 0 && (
         <details className="cal-aside" data-cal-aside>
@@ -573,7 +575,7 @@ export default function CalendarSheet({ event, forecast = null, onOpenChecklist,
         </div>
       )}
       {neuOn(typeof window !== 'undefined' ? window.location.search : '') && (
-        <NeuCalendarRail items={items} today={today} eventDate={event.date || null} dayName={dayName} onLate={jumpLate}
+        <NeuCalendarRail off={isCalledOff(event)} items={items} today={today} eventDate={event.date || null} dayName={dayName} onLate={jumpLate}
           startLabel={clockShort(event.startTime) || null}
           onOpen={(d) => { setAnchor(d); setPicked(d); pick('month');
             // On a phone the day's steps sit below the fold: bring them up once the list has the day.

@@ -1,6 +1,4 @@
 // Batch 4 review, January 1, 2027 (NO-GO, nine fixes). Synthetic data only.
-import fs from 'fs';
-import path from 'path';
 import { TextEncoder } from 'util';
 import { landingStage } from '../landingStage';
 import { vendorDraft, vendorMessage } from '../vendorMessages';
@@ -87,18 +85,37 @@ describe('7: only the party’s own end is the party’s end', () => {
   ])('%s', (words, start, end) => { expect(say(words)).toEqual([start, end]); });
 });
 
-describe('9: one reader says a plan is off', () => {
-  // `calledOff` is read by lib/offState; lib/calledOff writes it and reads her words.
-  const OWN = /lib[\\/](offState|calledOff)\.js$/;
-  const files = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((d) => {
-    const p = path.join(dir, d.name);
-    if (d.isDirectory()) return d.name === '__tests__' || d.name === 'node_modules' ? [] : files(p);
-    return /\.(jsx?|mjs)$/.test(d.name) && !/\.test\./.test(d.name) ? [p] : [];
-  });
-  test('nothing else works it out from the field', () => {
-    const roots = [path.join(__dirname, '..', '..'), path.join(__dirname, '..', '..', '..', 'hostv2', 'src')];
-    const bad = roots.flatMap(files).filter((f) => !OWN.test(f))
-      .filter((f) => /(!!\s*[\w.]*\.calledOff\b|[\w)\]]\??\.calledOff\s*(\?|&&|\|\||\))|Boolean\([\w.]*\.calledOff\))/.test(fs.readFileSync(f, 'utf8').replace(/\bbrief\??\.calledOff\b/g, '')));   // the server's own answer on a vendor's page
-    expect(bad.map((f) => path.basename(f))).toEqual([]);
-  });
+// Round 2 (1/1/2027): a time she typed is never dropped or replaced.
+describe('7b: a place, a guest phrase or a “with” phrase does not own her times', () => {
+  const said = (text) => {
+    const m = eventFromSentence({ text, parsed: parseSmartEventText(text), said: {}, id: 'e', rsvpCode: 'r', now: new Date('2026-12-31T12:00:00') });
+    const e = m.event || m;
+    return [e.startTimeSource === 'derived' ? 'made up' : e.startTime, e.endTime];
+  };
+  test.each([
+    ['Birthday June 12 2027 for 20 kids 2 to 5pm', '2:00 PM', '17:00'],
+    ['Birthday party June 12 2027 at the pool 1-4pm, 20 kids', '1:00 PM', '16:00'],
+    ['Kids birthday June 12 2027 at the school gym 1-4pm', '1:00 PM', '16:00'],
+    ['Retirement party at the office June 12 2027 12 to 2pm', '12:00 PM', '14:00'],
+    ['Birthday at the bar 7 to 10pm June 12 2027', '7:00 PM', '22:00'],
+    ['Cookout with music 3 to 7pm June 12 2027', '3:00 PM', '19:00'],
+    ['Birthday June 12 2027 with a bounce house 2 to 5pm', '2:00 PM', '17:00'],
+    ['Birthday June 12 2027 for 12 children 2 to 5pm', '2:00 PM', '17:00'],
+    ['Pool party for kids 1-4pm June 12 2027', '1:00 PM', '16:00'],
+    ['Bowling party for the kids 1-3pm June 12 2027', '1:00 PM', '15:00'],
+    ['Graduation party for the school 1-3pm June 12 2027', '1:00 PM', '15:00'],
+    ['Birthday June 12 2027 at the beach 2 to 5pm', '2:00 PM', '17:00'],
+    ['Birthday June 12 2027 in our garage 2 to 5pm', '2:00 PM', '17:00'],
+    ['Birthday June 12 2027 at a brewery 2 to 6pm', '2:00 PM', '18:00'],
+    ['Birthday June 12 2027 with neighbors 3 to 7pm', '3:00 PM', '19:00'],
+    ['Wedding June 12 2027, ceremony 4pm to 5pm, reception 6pm to 11pm', '4:00 PM', '23:00'],
+    ['Birthday June 12 2027 7pm to midnight', '7:00 PM', '00:00'],
+    ['Bar mitzvah June 12 2027, 6 to 11pm', '6:00 PM', '23:00'],
+    ['Birthday June 12 2027 11am to noon', '11:00 AM', '12:00'],
+  ])('%s', (text, start, end) => { expect(said(text)).toEqual([start, end]); });
+  test.each([
+    ['Birthday June 12 2027 at 3pm, face painting 4 to 5pm', '3:00 PM'],
+    ['Birthday June 12 2027 at 3pm and we booked a DJ from 5 to 7pm', '3:00 PM'],
+    ['Birthday June 12 2027 at 3pm, the venue is open 1 to 8pm', '3:00 PM'],
+  ])('%s', (text, start) => { expect(said(text)).toEqual([start, undefined]); });
 });

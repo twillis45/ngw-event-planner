@@ -88,7 +88,7 @@ const seedOff = (page, date) => page.addInitScript((e) => {
 }, { ...EV, date, calledOff: { at: '2027-01-01T00:00:00Z', words: '' } });
 const WIDTHS = [[390, 844], [834, 1194], [1194, 834], [1440, 900]];
 // No countdown, no late work, no basics, nothing of the day itself or of the morning after.
-const STILL_LIVE = /\b\d+ days?\b|\bTomorrow\b|\bToday · starts|starts soon|Before guests arrive|\b\d+ late\b|\bResolve\b|basics set|How many came|thank[- ]you/i;
+const STILL_LIVE = /\b\d+ days?\b|\bTomorrow\b|\bToday · starts|starts soon|Before guests arrive|\b\d+ late\b|\bResolve\b|basics set|How many came|thank[- ]you|starts \d|Nothing due today|days to go|is the day/i;
 for (const [when, offset] of [['on its day', 0], ['the day before', 1], ['162 days out', 162], ['after its day', -3]]) {
   for (const [look, url] of [['default', '?elegant=1'], ['depth', '?elegant=1&neu=1']]) {
     for (const [width, height] of WIDTHS) {
@@ -115,9 +115,19 @@ for (const [when, offset] of [['on its day', 0], ['the day before', 1], ['162 da
           await page.getByRole('button', { name: 'After', exact: true }).first().click();
           await expect(page.locator('[data-after-off]')).toContainText('This party is off.');
           await expect(page.locator('[data-after-off]')).toContainText(/\$/);
+          if (width < 600) {                                      // the phone's floating keys sit above the head, never over it
+            const key = await page.getByRole('button', { name: 'Search' }).first().boundingBox();
+            await expect.poll(async () => (await page.locator('[data-after-off] [data-tt-head]').boundingBox()).y).toBeGreaterThanOrEqual(key.y + key.height);
+          }
         }
         expect(await body()).not.toMatch(STILL_LIVE);
         await expect(page.getByText('What’s counted').filter({ visible: true })).toHaveCount(0);
+        const cal = page.getByRole('button', { name: 'Open the calendar' });   // the wide depth look's calendar, opened
+        if (await cal.isVisible()) {
+          await cal.click();
+          await expect(page.locator('[data-cal-today]').first()).toBeVisible();
+          expect(await body()).not.toMatch(STILL_LIVE);
+        }
       });
     }
   }

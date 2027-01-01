@@ -528,7 +528,8 @@ function AfterPartPage(p) {
 function OffAfter(p) {
   const { isPast, money, spend, elegantMode, titleHead, setSheet, headerMenu } = p;
   return (
-    <section role="main" data-after-page data-after-off>
+    // The depth look's After class gives it that look's plate, and room under the floating keys.
+    <section role="main" data-after-page data-after-off className={neuOn(typeof window !== 'undefined' ? window.location.search : '') ? 'neu-af' : undefined}>
       {elegantMode && (!headerMenu ? titleHead(null) : titleHead(
         <button className="ev-eyebrow tt-menu" onClick={() => setSheet({ kind: 'nav' })} aria-haspopup="true" aria-label="Menu">
           <span className="eb-menu" aria-hidden="true"><span /><span /><span /></span>

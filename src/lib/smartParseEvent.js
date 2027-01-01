@@ -155,7 +155,15 @@ const NOT_WORDS = [
   /\b[\w'’]+\s+(?:turns|is turning)\b|\b\d+(?:st|nd|rd|th)?\b|\b(?:for|celebrating)\s+[A-Z][\w'’]*/g,
   new RegExp(`\\b(?:from|at|around|about|by|starts?|starting|begins?|beginning|runs?|running|goes|going|lasts?|lasting|is|are|will|would|should|be|being|we[’']?(?:ll|re)|it[’']?(?:s|ll)|we|it|the|a|an|our|my|this|next|on|of|to|and|then|so|tonight|today|tomorrow|${PARTS_OF_DAY}|probably|all|have|having|hosting|planning|everything|come|coming|join|us|over|done|out|wrap|wrapping|wraps|up|finish(?:es|ing)?|ends?|ending|thinking|like|roughly|sometime|maybe|there|there[’']?s|time|start|doors|open|ideally|hoping|want|wanted|doing|do)\\b`, 'gi'),
 ];
-const OTHERS = /\b(?:dj|band|music|bar|bartender|booth|photographer|caterer|catering|truck|rental|bounce|magician|clown|painter|entertain\w*|vendor|florist|baker|sitter|babysitter|kids|children|venue|hall|pool|lifeguard|staff|servers?|cleaners?|work\w*|shift|school|class|store|shop|office|happy hour|parking|sale)\b/i;
+// SOMEONE ELSE'S RANGE (round 2): a named person or thing that starts its own clause ("DJ from 5 to 7pm"). A place, a guest
+// phrase or a "with" phrase after the occasion owns nothing; "bar mitzvah" and "staff party" are the occasion, not an owner.
+const OWNER = /^\s*(?:(?:the|a|an|our|my|i|we(?:[’']ve)?|have|has|got|booked|plus|there[’']?s)\s+)*(?:dj|band|music|(?:open\s+)?bar|bartender|(?:photo\s*)?booth|photographer|caterer|catering|(?:food\s+)?truck|rental|bounce|magician|clown|painter|face\s+paint\w*|entertain\w*|vendor|florist|baker|sitter|babysitter|lifeguard|staff|servers?|cleaners?|work\w*|shift)\b/i;
+const ownedByAnother = (lead) => {
+  const m = OWNER.exec(lead);
+  return !!m && lead.slice(m[0].length).trim().split(/\s+/)[0].search(new RegExp(`^(?:${OCCASION.source})`, 'i')) !== 0;
+};
+// "7pm to midnight" is a range too, and "11am to noon": the word after a time with am or pm, as its clock time.
+const clockWords = (s) => s.replace(/(\d\s*[ap]\.?m\.?\s*(?:-|–|—|to|until|till)\s*)(midnight|midday|noon)\b/gi, (_, a, w) => a + (/^mid-?night$/i.test(w) ? '12am' : '12pm'));
 const CLOCK = /\b(?:\d{1,2}(?::\d{2})?\s*[ap]\.?m\b|\d{1,2}:\d{2}|noon|midnight)/i;
 const leadOf = (s, at) => s.slice(0, at).replace(/\b([ap])\.m\./gi, '$1m').split(/[.;!?,\n&]|\s(?:and|but|then)\s/i).pop();
 function tailOf(lead) {
@@ -163,13 +171,20 @@ function tailOf(lead) {
   return last ? lead.slice(last.index + last[0].length) : lead;
 }
 const partys = (s, at) => !NOT_WORDS.reduce((x, re) => x.replace(re, ' '), tailOf(leadOf(s, at))).replace(/[^\p{L}]+/gu, '');
-/** The sentence without anyone else's range: gone when someone else is named, or another time says when it starts. */
-const othersRangesOut = (s) => s.replace(new RegExp(RANGE_TIME.source, 'gi'), (...a) => {
-  const [whole] = a; const at = a[a.length - 2];
-  if (partys(s, at)) return whole;
-  const rest = s.slice(0, at) + ' ' + s.slice(at + whole.length);
-  return OTHERS.test(tailOf(leadOf(s, at))) || CLOCK.test(rest) ? ' ' : whole;
-});
+// A range is someone else's when another owns it, or when the party's own time is already said elsewhere and nothing ties
+// this one to the party. Otherwise it is hers: a time she typed is never dropped or replaced.
+function theirRange(s, at, length) {
+  if (ownedByAnother(leadOf(s, at))) return true;
+  if (partys(s, at)) return false;
+  const rest = s.slice(0, at) + ' ' + s.slice(at + length);
+  return [...rest.matchAll(new RegExp(CLOCK.source, 'gi'))].some((m) => partys(rest, m.index));
+}
+const herRanges = (s) => [...s.matchAll(new RegExp(RANGE_TIME.source, 'gi'))].filter((m) => !theirRange(s, m.index, m[0].length));
+/** The sentence without anyone else's range. */
+const othersRangesOut = (text) => {
+  const s = clockWords(text);
+  return s.replace(new RegExp(RANGE_TIME.source, 'gi'), (...a) => (theirRange(s, a[a.length - 2], a[0].length) ? ' ' : a[0]));
+};
 const noStreet = (s) => s.replace(/\b\d{1,5}\s+(?:[NSEW]\.?\s+)?(?:[A-Z][\w'’-]*\s+){1,3}(?:Rd|Road|St|Street|Ave|Avenue|Blvd|Boulevard|Dr|Drive|Ln|Lane|Ct|Court|Way|Pl|Place|Pkwy|Parkway|Ter|Terrace|Cir|Circle|Hwy|Highway|Trl|Trail|Loop|Row|Sq|Square|rd|road|st|street|ave|avenue|blvd|dr|drive|ln|lane|ct|court|way|pl|place)\b\.?/g, ' ');
 // "I am hosting" is not the morning (GAPS4 #3).
 const startWords = (s) => s.replace(END_TIME, ' ').replace(/\bI\s+am\b/gi, 'I’m');
@@ -2325,9 +2340,11 @@ export function parseSmartEventText(text, opts = {}) {
     // An end with no start of hers stays as said, listed as not used (GAPS4 #1).
     const from = parseClock(startTimeParsed && startTimeParsed.startTime);
     if (from == null) return null;
-    const s = noStreet(t);
-    const range = [...s.matchAll(new RegExp(RANGE_TIME.source, 'gi'))].find((m) => partys(s, m.index));
-    if (range) return clock24(`${range[4]}:${range[5] || '00'} ${range[6].toUpperCase()}M`) || null;
+    const s = clockWords(noStreet(t));
+    // Of her ranges, the one that ends latest after the start ("ceremony 4 to 5pm, reception 6 to 11pm").
+    const ends = herRanges(s).map((m) => clock24(`${m[4]}:${m[5] || '00'} ${m[6].toUpperCase()}M`)).filter(Boolean);
+    const after = (x) => (parseClock(x) - from + 1440) % 1440;
+    if (ends.length) return ends.reduce((a, b) => (after(b) > after(a) ? b : a));
     for (const m of s.matchAll(END_TIME)) {
       if (/^(?:st|nd|rd|th|\s*(?:days?|weeks?|months?|years?|guests?|people)\b)/i.test(s.slice(m.index + m[0].length))) continue;
       if (!partys(s, m.index)) continue;
