@@ -166,8 +166,13 @@ test.describe('the iPad review tells the truth', () => {
     await toIndex(page);
     // Changed 1/1/2027: CHECKS-batch9.md decision 4, one count per screen. The line counts the plan's parts, never the rows.
     const line = await handledLine(page);
-    expect(line).toMatch(/(All \d+ set|\d+ of \d+ basics set)/);
     expect(line).not.toMatch(/sections/);
+    // The figures are the parts the What’s counted panel lists (set keys and open rows), one by one.
+    const set = await page.locator('#whats-counted .neu-wc-k').count();
+    const open = await page.locator('#whats-counted .neu-wc-row').count();
+    // PREMISE: there are parts to count.
+    expect(set + open).toBeGreaterThan(4);
+    expect(line).toContain(open ? `${set} of ${set + open} basics set` : `All ${set} set`);
   });
 
   test('2. hiring, space and seating carry a status; tools and places carry none', async ({ page }) => {
