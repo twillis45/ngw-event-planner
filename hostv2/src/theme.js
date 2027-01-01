@@ -750,7 +750,7 @@ export function applyStudioMatte(override) {
   set('--neu-dot-said-face', 'none');
   const inner = `inset ${C.inX}px ${C.inX}px ${C.inBlur}px ${mixOf(C.inShade, C.inShadeMix)}, inset -${C.litX}px -${C.litX}px ${C.litBlur}px ${mixOf(C.litShade, C.litMix)}`;
   const lip = `${C.lip}px ${C.lip}px ${C.lipBlur}px var(--neu-c-sh-light), -${C.lip}px -${C.lip}px ${C.lipBlur}px var(--neu-c-sh-dark)`;
-  for (const st of [...Object.values(STATUS), { key: 'danger', token: '--neu-c-led-danger' }]) {   // danger is not a status word: a remove key's light, a message that failed
+  for (const st of Object.values(STATUS)) {
     const name = st.key === 'next' ? 'now' : st.key;   // the vocabulary's "next" (blue) is the token's "now"
     const at = T.dir * C.rim;
     // A hairline all round in the state's ring color (to do: the steel), so every mark keeps its edge against the plate (WCAG 1.4.11); a filled

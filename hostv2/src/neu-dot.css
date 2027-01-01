@@ -59,12 +59,11 @@
 [data-neu][data-neu][data-neu][data-neu] .sweepcard .sc-eyebrow::before,
 [data-neu][data-neu][data-neu][data-neu] .food-row[data-light="needs"] .fcheck::before,
 [data-neu][data-neu][data-neu][data-neu] .gk.gk-v2 .row.guest .tok.r-maybe::after,
+[data-neu][data-neu][data-neu][data-neu] .gk.gk-v2 .acts .a.rm::before,
 [data-neu][data-neu][data-neu][data-neu] .shell-menu-dot{ background-color:var(--neu-dot-needs) !important; background-image:var(--neu-dot-bead) !important; box-shadow:var(--neu-dot-needs-shadow) !important; }
 [data-neu][data-neu][data-neu][data-neu] .neu-iv-here,
 [data-neu][data-neu][data-neu][data-neu] .neu-mh-led,
-[data-neu][data-neu][data-neu][data-neu] .neu-handoff-dot,
 [data-neu][data-neu][data-neu][data-neu] .neu-fl-chipdot.is-done,
-[data-neu][data-neu][data-neu][data-neu] [data-message-status][data-tone="ok"]::before,
 [data-neu][data-neu][data-neu][data-neu] .neu-wq-way[aria-pressed="true"] .neu-wq-wled,
 [data-neu][data-neu][data-neu][data-neu] .neu-bd[data-lean="on"] .neu-bd-knob,
 [data-neu][data-neu][data-neu][data-neu] .neu-bd[data-lean="on"] .neu-bd-state::before,
@@ -139,12 +138,11 @@ html[data-status-ink-text~="open"] [data-neu][data-neu][data-neu][data-neu] :is(
 html[data-status-ink-icon~="next"] [data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row[data-yp-next]:not([data-before-day], :has(.yp-st.is-now), [data-yp-sel], [data-yp-open]) .srail-i{ color:var(--neu-status-next-ink) !important; }
 html[data-status-ink-text~="next"] [data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row[data-yp-next]:not([data-before-day], :has(.yp-st.is-now), [data-yp-sel], [data-yp-open]) :is(.neu-yp-key, .neu-yp-why){ color:var(--neu-status-next-ink) !important; }
 
-/* DANGER: a remove key's light and a message that failed. The same well, its floor the danger red. Sizes stay with their own rules. */
-[data-neu][data-neu][data-neu][data-neu] .gk.gk-v2 .acts .a.rm::before,
-[data-neu][data-neu][data-neu][data-neu] [data-message-status][data-tone="danger"]::before{ background-color:var(--neu-dot-danger) !important; background-image:var(--neu-dot-bead) !important; box-shadow:var(--neu-dot-danger-shadow) !important; }
-
 /* ─── THE STATUS MARKS: ONE RULE PER STATE (owner 12/29/2026). Every selector here shows a STATUS; its color, carve, face and size are all in that rule. ─── */
 /* done */
+[data-neu][data-neu][data-neu][data-neu] .neu-handoff-dot,
+[data-neu][data-neu][data-neu][data-neu] [data-message-status][data-tone="ok"]::before,
+[data-neu][data-neu][data-neu][data-neu] .neu-fl-dot.is-done,
 [data-neu][data-neu][data-neu][data-neu] .yp-legend [data-yp-legend-dot="done"],
 [data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row:has(.yp-st.is-done)::after,
 [data-neu][data-neu][data-neu][data-neu] .srail .srail-g:has(.srail-prog) > .srail-row:has(.yp-st.is-done)::after,

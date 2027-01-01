@@ -21,13 +21,14 @@ export const DELTA_E = 1;
 // THE PLAIN LIGHTS: the only done / on-now dots that may show the bare carved floor. They are not status marks (a key's LED, a radio, a handle, a
 // picked option, a counted guest or seat), so no glyph. Any other done or on-now dot without its glyph is a failure: add here only with a reason.
 export const PLAIN_LIGHTS = [
-  '.neu-led', '.neu-fl-dot', '.neu-inv-led', '.neu-lc-led', '.neu-dn-kicker', '.neu-iv-here', '.neu-iv-led', '.neu-iv-segkey', '.neu-cat', '.neu-pay-go', '.neu-cut-dot', '.neu-cut',
+  '.neu-led', '.neu-fl-dot.is-on', '.neu-inv-led', '.neu-lc-led', '.neu-dn-kicker', '.neu-iv-here', '.neu-iv-led', '.neu-iv-segkey', '.neu-cat', '.neu-pay-go', '.neu-cut-dot', '.neu-cut',
   '.neu-copy', '.optdot', '.radio', '.mini', '.toast-eye', '.srctier-name', '.nr-l', '.sl-when', '.pulse-day', '.vc-pill', '.vd-reply-apply', '.cta', '.neu-key', '.neu-hr-lit',
   '.neu-set-key', '.primary', '.neu-handoff-go', '.neu-live-done', '.store-busy-dot', '.busy-dot', '.fcheck', '.tok', '.seat', '.tq-tok', '.neu-sent-led', '.trim-gap b', '[data-qr-save]',
   '.neu-hr-light.is-ok', '.acts .a',
   // handles and counted lights converted 1/1/2027: the dial's knob and state light, a picked money way, the timelines' beads
   '.neu-bd-knob', '.neu-bd-state', '.neu-wq-wled', '.neu-bo-bead', '.neu-off-bead',
-  '.neu-mh-led', '.neu-handoff-dot', '.neu-fl-chipdot', '[data-message-status]',   // each stands beside its words
+  '.neu-mh-led',   // room left under the budget: nothing was finished
+  '.neu-fl-chipdot',   // which fare is chosen or "Lowest total": nothing was finished
 ];
 
 export const collectDots = (plain = []) => {

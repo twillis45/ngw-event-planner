@@ -126,10 +126,9 @@ for (const reduced of [true, false]) for (const theme of ['dark', 'light']) {
     if (await page.locator('[data-neu-calm]').count()) { await page.keyboard.press('Escape'); await page.waitForTimeout(400); }
     const s = await read(page);
     expect(s, 'a lit key is on screen').not.toBeNull();
-    for (const layer of [s.after, s.before]) {
-      if (reduced) { expect(layer.name, s.key).toBe('none'); expect(layer.count, 'not infinite').not.toBe('infinite'); }
-      else { expect(layer.name, s.key).not.toBe('none'); expect(layer.dur).toBe('2.4s'); expect(layer.count).toBe('infinite'); }
-    }
+    // owner 1/1/2027, "approve the inlaid lighter-blue dots": the dot on the key (::before) is still; only the glow under it (::after) pulses
+    for (const layer of reduced ? [s.after, s.before] : [s.before]) { expect(layer.name, s.key).toBe('none'); expect(layer.count, 'not infinite').not.toBe('infinite'); }
+    if (!reduced) { expect(s.after.name, s.key).not.toBe('none'); expect(s.after.dur).toBe('2.4s'); expect(s.after.count).toBe('infinite'); }
   });
 }
 

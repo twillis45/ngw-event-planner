@@ -455,6 +455,20 @@
    "sites": 1,
    "word": "the tile’s label beside the number",
    "says": "neu-gp-statl"
+  },
+  {
+   "file": "FlightsCockpit.jsx",
+   "mark": "'neu-fl-dot'",
+   "sites": 1,
+   "word": "the step's name and \"n of N\" stand beside the step dots",
+   "says": "<span className=\"neu-fl-step-t\">{word}</span>"
+  },
+  {
+   "file": "DoneCard.jsx",
+   "mark": "className=\"neu-handoff-dot\"",
+   "sites": 1,
+   "word": "the card's title is the next line",
+   "says": "{copy.title}"
   }
  ]
 }

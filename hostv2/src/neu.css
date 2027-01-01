@@ -566,7 +566,6 @@
 [data-neu] .gk.gk-v2 .acts .a{ border-radius:14px; background:var(--neu-c-page); color:var(--neu-c-ink); box-shadow:var(--neu-raise-sm); display:inline-flex; align-items:center; justify-content:center; gap:6px; }
 [data-neu] .gk.gk-v2 .acts .a:active{ box-shadow:var(--neu-press); }
 [data-neu] .gk.gk-v2 .acts .a.rm::before, [data-neu] .gk.gk-v2 .acts .a.ok::before{ content:''; flex:none; width:var(--neu-dot-mark-size); height:var(--neu-dot-mark-size); border-radius:50%; }
-[data-neu] .gk.gk-v2 .acts .a.rm::before{ background:var(--neu-c-led-danger); }
 /* ── SHEETS (owner 12/9 12:45, phone screens in order: after a part's rows come its sheets). A sheet is the plate
    itself: no glow, no hairlines. The grabber is a small carved slot; Done and the close key are raised keys in ink,
    pressed on touch; the docked foot meets the body with a shadow instead of a line. Inside a part's sheet the
@@ -902,8 +901,10 @@
 [data-neu] [data-messages-list] > li:has([data-message-status][data-tone="ok"]), [data-neu] [data-messages-list] > li:has([data-message-status][data-tone="muted"]){ box-shadow:var(--neu-press); }
 [data-neu][data-neu] [data-message-status]{ color:var(--neu-c-ink2) !important; display:inline-flex; align-items:center; gap:6px; }
 /* doubled: neu-tag.css sizes every message dot at the old small size and loads later */
-[data-neu][data-neu] [data-message-status][data-tone="ok"]::before, [data-neu][data-neu] [data-message-status][data-tone="warn"]::before, [data-neu][data-neu] [data-message-status][data-tone="danger"]::before{ content:''; width:var(--neu-dot-mark-size); height:var(--neu-dot-mark-size); border-radius:50%; flex:none; }
+[data-neu][data-neu] [data-message-status][data-tone="ok"]::before, [data-neu][data-neu] [data-message-status][data-tone="warn"]::before{ content:''; width:var(--neu-dot-mark-size); height:var(--neu-dot-mark-size); border-radius:50%; flex:none; }
 [data-neu] [data-message-status][data-tone="warn"]::before{ background:var(--neu-status-needs); }
+/* a failed message keeps the red it had: whether red stays for a true error is the owner's to say (12/26/2026) */
+[data-neu] [data-message-status][data-tone="danger"]::before{ content:''; flex:none; background:var(--neu-c-led-danger); }
 
 /* ── WHAT WENT OUT AS TOKENS (canvas SD4): each guest it went to is a pressed-in token with a green done light; the
    words stay ink. HOLD TO SEND (canvas SD2, SD0): the invite's Send key fills while held (HoldToSend.jsx); a tap shows

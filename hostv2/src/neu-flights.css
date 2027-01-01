@@ -5,7 +5,8 @@
 [data-neu] .neu-fl-steps{ display:flex; align-items:center; flex-wrap:wrap; gap:12px; }
 [data-neu][data-neu] .neu-fl-back{ min-height:44px; padding:0 16px; border:0; border-radius:22px; background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); color:var(--neu-c-ink); font:inherit; font-weight:600; cursor:pointer; }
 [data-neu] .neu-fl-dot{ display:inline-block; width:8px; height:8px; margin:8px 6px; border-radius:50%; background:var(--neu-c-well); box-shadow:var(--neu-carve); }
-[data-neu] .neu-fl-dot.is-done{ background:var(--neu-status-done); }
+/* the step dots are the one dot, all at its size; the done one is colored and checked by neu-dot.css */
+[data-neu] .neu-fl-dot{ width:var(--neu-dot-mark-size); height:var(--neu-dot-mark-size); }
 [data-neu] .neu-fl-dot.is-on{ background:var(--neu-status-now); box-shadow:0 0 8px 2px color-mix(in srgb, var(--neu-status-now) 55%, transparent); }
 [data-neu] .neu-fl-step-t{ font-size:15px; color:var(--neu-c-ink2); }
 [data-neu] .neu-fl-step-n{ margin-left:auto; font-size:14px; color:var(--neu-c-muted); font-variant-numeric:tabular-nums; }
