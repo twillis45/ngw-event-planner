@@ -67,7 +67,9 @@ const EVENT_STATE = ['id', 'createdAt', 'updatedAt', 'date', 'endDate',
   // who she said she had told.
   'invitesSentAt', 'invitesSentVia', 'invitesSentMessage', 'guestTold', 'guestsToldFacts',
   // That THIS occurrence's list had reached its count (lib/guestTally reachedPatch).
-  'listReachedCount'];
+  'listReachedCount',
+  // "Lock the menu" was said about this occasion's menu; a copy asks again (owner, 1/1/2027).
+  'menuLocked'];
 
 const isObj = (v) => v && typeof v === 'object' && !Array.isArray(v);
 

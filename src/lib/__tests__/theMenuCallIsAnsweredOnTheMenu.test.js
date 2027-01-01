@@ -4,6 +4,7 @@
 import { ALL_PLAYBOOKS, BORROWED_TYPES, getPlaybook, playbookDecisionBoard, decisionTitle } from '../playbooks';
 import { editorKindFor, landingFor, menuCallOf } from '../heroEditor';
 import { targetFor } from '../stepTarget';
+import { duplicateEvent } from '../duplicateEvent';
 
 const base = (type) => ({ id: 'ev', type, date: '2027-01-10', createdAt: '2026-10-01', guestMode: 'count', guestEstimate: 12, guests: [], vendors: [], foodChoices: {} });
 const rows = (board) => [...(board.open || []), ...(board.deferred || []), ...(board.locked || [])];
@@ -43,4 +44,9 @@ test('every menu call can be locked, reopened, and says its authored words', () 
     expect(ids({ ...base(type), menuLocked: false })).not.toContain(d.id);
     expect(decisionTitle(d.label)).toMatch(/^Lock /);
   }
+});
+
+// A copy is a new occasion: this one's menu lock does not come with it.
+test('a copied plan asks for its menu again', () => {
+  expect(duplicateEvent({ ...base('Dinner Party'), menuLocked: true }, { id: 'copy' }).menuLocked).toBeUndefined();
 });

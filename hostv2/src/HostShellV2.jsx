@@ -10273,19 +10273,6 @@ export default function HostShellV2() {
   // rows as inert, cursor:default divs). Every allocation row lands on the
   // surface that actually prices it, in EITHER place these rows render.
   const supplGroupName = ((foodPlan && foodPlan.groups) || []).find(g => /suppl|paper|setup|gear/i.test(String(g)));
-  // Food and Drinks name the spread, not a tab, so they ask the tab rule
-  // (openSpread). Supplies opens its own shelf, which only Shop has.
-  const GO_SPEND = {
-    food: () => openSpread(),
-    drinks: () => openSpread(),
-    supplies: () => { if (supplGroupName) setFoodGroupsOpen(m => ({ ...m, [supplGroupName]: true })); setSheet({ kind: 'food' }); },
-    // Money's "space" part is the rentals: it opens their list, not the shut sheet (owner 12/31/2026).
-    space: () => openWhatToBring(sheet),
-    crabs: () => setSheet({ kind: 'crabs' }),
-    vendors: () => setSheet({ kind: 'vendors' }),
-    budget: () => setSheet({ kind: 'budget' }),
-    lodging: () => goToLodgingCockpit(),
-  };
   // ── THE SHOPPING LIST'S ONE DOOR FROM THE MONEY (owner, 12/4/2026) ──────────
   // openShopping({ trim: true }) is the over-budget panel's "Trim the shopping
   // list": it opens the list (the food page's list section) with `sheet.trim`
@@ -10327,13 +10314,7 @@ export default function HostShellV2() {
   const goMoneyPart = (pt) => {
     if (!pt) return;
     if (pt.onList) { openShopping(); return; }
-    if (pt.kind === 'vendors') { setSheet({ kind: 'vendors', focus: pt.vendorIds.length === 1 ? pt.vendorIds[0] : null }); return; }
-    if (pt.kind === 'budget') {
-      setPaymentEntry({ eventId: event.id, rowId: pt.budgetRowIds[0], category: '', amount: '', error: '' });
-      setSheet({ kind: 'budget' }); return;
-    }
-    const go = GO_SPEND[pt.kind];
-    if (go) go(); else setSheet({ kind: 'budget' });
+    moneyRowGo(pt)();
   };
   // ── WHERE THE OVER-BUDGET PANEL SITS (owner-approved renders, 12/4/2026) ──
   // iPad landscape and up, where Where you stand is the column beside the hero
@@ -10396,10 +10377,34 @@ export default function HostShellV2() {
       </div>
     );
   };
-  const hostRowsGo = () => hostSpendRows().map(r => ({ ...r, go: r.kind === 'budget' ? () => {
-    setPaymentEntry({ eventId: event.id, rowId: r.budgetRowIds[0], category: '', amount: '', error: '' });
-    setSheet({ kind: 'budget' });
-  } : r.kind === 'vendors' ? () => setSheet({ kind: 'vendors', focus: r.vendorIds.length === 1 ? r.vendorIds[0] : null }) : GO_SPEND[r.kind] }));
+  // ── THE ONE LANDING MAP FOR A MONEY ROW (owner, 1/1/2027) ──
+  // A row lands on its own content: the list's parts open the shopping list, unfolded on a line of their group, never Your money again.
+  // Your money's rows, its plate, How we got this, After and the over-budget panel all read this. `door` opens a sheet; a page with its own
+  // way back passes one, and every other caller comes back to the sheet it left.
+  const moneyRowGo = (r, { from = sheet, door = null } = {}) => () => {
+    const open = door || ((kind, extra) => setSheet({ kind, legacy: !!partsNew, ...(extra || {}), from }));
+    const shop = (groups) => {
+      const lines = ((foodPlan && foodPlan.list) || []).filter((x) => x && !x.skipped && groups.includes(x.group));
+      const first = lines.find((x) => !(x.locked != null && (event.foodReal || {})[x.id])) || lines[0];
+      setShopTrim(false); setShopStore(null); setFoodTune(null);
+      setFoodGroupsOpen((m) => ({ ...m, ...Object.fromEntries(groups.map((g) => [g, true])) }));
+      open('food', first ? { focus: first.id } : null);
+      if (first && openListLine(first.id)) focusLanding([priceLinksSel(first.id), foodOpenSel(first.id) + ' button']);
+    };
+    if (r.kind === 'food') shop(['Food', 'Dessert']);
+    else if (r.kind === 'drinks') shop(['Drinks']);
+    else if (r.kind === 'supplies') shop(supplGroupName ? [supplGroupName] : []);
+    else if (r.kind === 'vendors') open('vendors', { focus: r.vendorIds.length === 1 ? r.vendorIds[0] : null });
+    // Money's "space" part is the rentals: it opens their list, not the shut sheet (owner 12/31/2026).
+    else if (r.kind === 'space') openWhatToBring(from);
+    else if (r.kind === 'crabs') open('crabs');
+    else if (r.kind === 'lodging') goToLodgingCockpit();
+    else {
+      if (r.kind === 'budget') setPaymentEntry({ eventId: event.id, rowId: r.budgetRowIds[0], category: '', amount: '', error: '' });
+      if (!(sheet && sheet.kind === 'budget' && sheet.legacy)) open('budget');
+    }
+  };
+  const hostRowsGo = (how) => hostSpendRows().map((r) => ({ ...r, go: moneyRowGo(r, how) }));
 
   // The 5 readiness signals — Basics (foundations) + the four pillars the
   // production readiness engine computes: decisions, people, checklist, paperwork.
@@ -18761,15 +18766,6 @@ export default function HostShellV2() {
           setPaymentEntry({ eventId: event.id, rowId: rowId || (manual[0] ? manual[0].id : planCat ? 'est:' + planCat.label : 'new'), category: '', amount: '', error: '' });
           legacy('budget')();
         };
-        // The shopping list, unfolded, on the group's first line with no price of hers.
-        const landShopGroup = (groups) => () => {
-          const lines = ((foodPlan && foodPlan.list) || []).filter((x) => x && !x.skipped && groups.includes(x.group));
-          const first = lines.find((x) => !(x.locked != null && (event.foodReal || {})[x.id])) || lines[0];
-          setShopTrim(false); setShopStore(null); setFoodTune(null);
-          setFoodGroupsOpen((m) => ({ ...m, ...Object.fromEntries(groups.map((g) => [g, true])) }));
-          legacy('food', first ? { focus: first.id } : null)();
-          if (first && openListLine(first.id)) focusLanding([priceLinksSel(first.id), foodOpenSel(first.id) + ' button']);
-        };
         const keepHere = () => setSheet(s => (s && s.kind === 'draft' && !s.from ? { ...s, from: here } : s));
         const stayName = String((travel.lodging && travel.lodging.hotelName) || '').trim();
         // THE ENGINE'S RECOMMENDATIONS, CARRIED (owner, 11/29/2026: "don't lose
@@ -18840,10 +18836,7 @@ export default function HostShellV2() {
             status={toastMsg && !partsUnder ? { msg: toastMsg, ok: toastTone === 'ok', action: toastAction ? (toastAction.label || 'Undo') : null, onAction: runToastAction, dismiss: toastMeta.dismiss ? dismissReplyNotice : null } : null}
             foodPlan={foodPlan} noKitchen={noKitchen} capacity={capacity} spend={spend} shop={{ plan: shopPlan, storeTotals: shopStoreTotals }}
             engine={engineFor(partPage)}
-            costRows={hostRows.map(r => ({ ...r, go: r.kind === 'budget' ? pay(r.budgetRowIds[0]) : r.kind === 'vendors' ? legacy('vendors', { focus: r.vendorIds.length === 1 ? r.vendorIds[0] : null }) : r.kind === 'space' ? () => openWhatToBring(here)
-              // A row lands on its own content (owner 1/1/2027): the list's parts open the list at their group, never Your money again.
-              : r.kind === 'food' ? landShopGroup(['Food', 'Dessert']) : r.kind === 'drinks' ? landShopGroup(['Drinks']) : r.kind === 'supplies' ? landShopGroup(supplGroupName ? [supplGroupName] : [])
-              : r.kind === 'crabs' ? legacy('crabs') : r.kind === 'lodging' ? () => goToLodgingCockpit() : legacy('budget') }))}
+            costRows={hostRowsGo({ from: here, door: (kind, extra) => legacy(kind, extra)() })}
             calls={{ board: decisionBoard, ordered: callsOrdered, ndFor: playbookDecisionND }}
             risks={{ rows: riskRows.map(x => ({ ...x, mitigation: x.r.mitigation, route: riskRouteFor(x.r) })) }}
             dinnerIds={partDinnerIds()}
@@ -26722,7 +26715,8 @@ export default function HostShellV2() {
                                       closer to the date, as on Calls to make. */}
                                   {openN > 0
                                     ? (choicesTally.openNow.length > 0
-                                      ? choicesTally.openNow.length + ' open' + (choicesTally.later > 0 ? ' · ' + choicesTally.later + ' later' : '')
+                                      // One call open is named by its own title (owner, 1/1/2027); more than one is counted.
+                                      ? (choicesTally.openNow.length === 1 ? decisionTitle(choicesTally.openNow[0].label) : choicesTally.openNow.length + ' open') + (choicesTally.later > 0 ? ' · ' + choicesTally.later + ' later' : '')
                                       : choicesTally.later + ' later')
                                     : 'all set'}
                                 </RowValue>
@@ -30511,6 +30505,56 @@ export default function HostShellV2() {
             })()}
             {sheet.kind === 'budget' && (() => {
               const hostRows = hostRowsGo();
+              // WHAT THE FOOD PLAN SAYS ABOUT ITS PRICES: under the estimated Food row, and on its own when a booking has taken that row away,
+              // so "Not in this total" always has its sentence to land on (owner, 1/1/2027).
+              const foodFacts = () => (foodPlan && foodPlan.itemCount > 0 ? (
+                              <div className="v-meta" style={{ padding: '0 0 var(--sp-3)' }}>
+                                {/* NO MULTIPLY SIGN. This read "a head x N guests" beside
+                                    a single printed figure, and the invitation was false:
+                                    at 10 guests the row prints ~$280 while $17 x 10 = $170
+                                    and $39 x 10 = $390, so a host who accepts the
+                                    instruction lands on neither number. It is the same
+                                    defect C2 fixed in the budget hero, one screen over, and
+                                    a review bench found it cited in C2's own comment as a
+                                    reason not to widen the field.
+                                    "Across" was chosen over printing the implied band
+                                    because the relationship is NOT reliable arithmetic:
+                                    foodLow/High round to the nearest 5 while perGuest
+                                    divides the unrounded sum, and once items carry real
+                                    prices the printed figure is partly actual rather than a
+                                    midpoint of anything. A rate across a headcount is true
+                                    in every one of those states; a multiplication is not. */}
+                                {(() => {
+                                  // ONE PER-HEAD LINE (live check of v2026.12.05.17): this
+                                  // divided by the plan's buy-to count ("across 16 guests")
+                                  // beside a food sheet that said 15. It names the count the
+                                  // food page and food sheet name (lib/planCosts perHeadLine).
+                                  const ph = foodPlan.foodHigh > 0 ? perHeadLine(foodPlan.foodLow, foodPlan.foodHigh, event, fmt) : '';
+                                  return ph ? <span data-money-section="head" tabIndex={-1}>Full food and drink plan: ≈ {ph}. </span> : null;
+                                })()}
+                                <span data-money-section="real" tabIndex={-1}>{foodPlan.realCount > 0
+                                  ? <>{foodPlan.realCount} of {foodPlan.itemCount} priced, the rest estimated.</>
+                                  : <>All {COUNT_LABELS.foodItems(foodPlan.itemCount)} {MONEY_LABELS.estimated} — add a real price anytime (bought or not).</>}</span>
+                                {/* SILENCE READS AS "THESE ARE YOUR PRICES" (2026-09-18).
+                                    priceContext is set only when the regional factor is
+                                    NOT 1 (~:1460), and rendered only when truthy — so a
+                                    host on national baseline prices, which is EVERY host
+                                    in an unconfigured build and every host whose state
+                                    cannot be resolved, got no pricing source line at all.
+                                    National figures presented with no qualifier.
+                                    The frozen shell had this right with an always-set
+                                    national note; this shell dropped it in the rebuild.
+                                    Both branches now say where the number came from. */}
+                                {/* ONE OWNER, 2026-09-23. This branch was right and the
+                                    shopping sheet's was not: it read the applied context
+                                    and said "Prices adjusted for the South region" while
+                                    the sheet read the STATE alone and said "not yet
+                                    adjusted for the South" — about the same numbers, on
+                                    the same event, where one host can see both.
+                                    Both now ask geoPlanNote, so they cannot drift again. */}
+                                {' '}<span data-money-section="from" tabIndex={-1}>{priceNote()}</span>
+                              </div>
+              ) : null);
               const manualRows = (event.budget || []).filter(r => hostRows.some(c => c.source === 'budget' && c.budgetRowIds.includes(r.id)));
               const payment = paymentEntry && paymentEntry.eventId === event.id ? paymentEntry : null;
               let heroCopy = null; try { heroCopy = budgetHeroCopy(event, foodPP.priceFactor, foodPP.itemFactors); } catch { heroCopy = null; }
@@ -30800,54 +30844,7 @@ export default function HostShellV2() {
                                 note — the same facts the legacy Food & Drink card
                                 (App.js HostSpendingPlan) surfaces, read from the SAME
                                 already-computed foodPlan/foodPP, no new math. */}
-                            {r.kind === 'food' && foodPlan && foodPlan.itemCount > 0 && (
-                              <div className="v-meta" style={{ padding: '0 0 10px' }}>
-                                {/* NO MULTIPLY SIGN. This read "a head x N guests" beside
-                                    a single printed figure, and the invitation was false:
-                                    at 10 guests the row prints ~$280 while $17 x 10 = $170
-                                    and $39 x 10 = $390, so a host who accepts the
-                                    instruction lands on neither number. It is the same
-                                    defect C2 fixed in the budget hero, one screen over, and
-                                    a review bench found it cited in C2's own comment as a
-                                    reason not to widen the field.
-                                    "Across" was chosen over printing the implied band
-                                    because the relationship is NOT reliable arithmetic:
-                                    foodLow/High round to the nearest 5 while perGuest
-                                    divides the unrounded sum, and once items carry real
-                                    prices the printed figure is partly actual rather than a
-                                    midpoint of anything. A rate across a headcount is true
-                                    in every one of those states; a multiplication is not. */}
-                                {(() => {
-                                  // ONE PER-HEAD LINE (live check of v2026.12.05.17): this
-                                  // divided by the plan's buy-to count ("across 16 guests")
-                                  // beside a food sheet that said 15. It names the count the
-                                  // food page and food sheet name (lib/planCosts perHeadLine).
-                                  const ph = foodPlan.foodHigh > 0 ? perHeadLine(foodPlan.foodLow, foodPlan.foodHigh, event, fmt) : '';
-                                  return ph ? <span data-money-section="head" tabIndex={-1}>Full food and drink plan: ≈ {ph}. </span> : null;
-                                })()}
-                                <span data-money-section="real" tabIndex={-1}>{foodPlan.realCount > 0
-                                  ? <>{foodPlan.realCount} of {foodPlan.itemCount} priced, the rest estimated.</>
-                                  : <>All {COUNT_LABELS.foodItems(foodPlan.itemCount)} {MONEY_LABELS.estimated} — add a real price anytime (bought or not).</>}</span>
-                                {/* SILENCE READS AS "THESE ARE YOUR PRICES" (2026-09-18).
-                                    priceContext is set only when the regional factor is
-                                    NOT 1 (~:1460), and rendered only when truthy — so a
-                                    host on national baseline prices, which is EVERY host
-                                    in an unconfigured build and every host whose state
-                                    cannot be resolved, got no pricing source line at all.
-                                    National figures presented with no qualifier.
-                                    The frozen shell had this right with an always-set
-                                    national note; this shell dropped it in the rebuild.
-                                    Both branches now say where the number came from. */}
-                                {/* ONE OWNER, 2026-09-23. This branch was right and the
-                                    shopping sheet's was not: it read the applied context
-                                    and said "Prices adjusted for the South region" while
-                                    the sheet read the STATE alone and said "not yet
-                                    adjusted for the South" — about the same numbers, on
-                                    the same event, where one host can see both.
-                                    Both now ask geoPlanNote, so they cannot drift again. */}
-                                {' '}<span data-money-section="from" tabIndex={-1}>{priceNote()}</span>
-                              </div>
-                            )}
+                            {r.kind === 'food' && foodFacts()}
                             {/* #39 POST-HOC PRICE NUDGE — only when the budget is
                                 actually tight (heroCopy 'over'/'near') AND lines the
                                 host already BOUGHT have no price she paid (lib/shoppingSpent
@@ -30883,6 +30880,7 @@ export default function HostShellV2() {
                         </button>
                       )}
                       {neuMode && payForm}
+                      {!hostRows.some((r) => r.kind === 'food') && foodFacts()}
                       {/* ── THE FOOD ROW THAT IS MISSING ON PURPOSE ──────────────
                           With no kitchen, hostSpending withdraws the grocery food
                           and supplies estimates (they priced a shop the app has
