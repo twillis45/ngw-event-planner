@@ -51,7 +51,7 @@ import { secondPlaceLine } from '@app/lib/secondPlace';
 import { inviteMessage } from '@app/lib/inviteDeck';
 import { shareGuestLines } from '@app/lib/costSharing';
 import { publicHostPhotoUrl } from '@app/lib/api/hostPhoto';
-import { geocodeVenue } from '@app/lib/weather';
+import { geocodeVenue } from '@app/lib/geocodeVenue';
 // Pulls ONLY the event pool + artwork resolver — not the 8,500-line host shell.
 // This is the code-split: a guest opening ?rsvp=CODE no longer downloads
 // HostShellV2 just to say yes.
