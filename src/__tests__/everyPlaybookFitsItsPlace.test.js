@@ -284,7 +284,7 @@ const wordsOf = (type, more) => words(eventAt(type, 'home', more));
 // ── a dry party ─────────────────────────────────────────────────────────────
 const DRY = /^(no alcohol|dry\b|zero-proof|family-friendly \/ dry|mocktails \+ soft drinks only)/i;
 const dryPick = (type) => { const d = (pb.getPlaybook(type).decisions || []).find((x) => x && x.drinksCall); const pick = d && optionsOf(d).map(String).find((o) => DRY.test(o)); return pick ? { foodChoices: { [d.id]: pick } } : null; };
-const POURED = /bartender|champagne(?! and grass)|\b(beer|wine|wines|mimosa|liquor|whites)\b(?! (vinegar|license))|signature[- ]cocktail|themed cocktail|cocktail pitcher/i;
+const POURED = /bartender|champagne(?! and grass)|(?<!non-alcoholic )\b(beer|wine|wines|mimosa|liquor|whites)\b(?! (vinegar|license))|signature[- ]cocktail|themed cocktail|cocktail pitcher/i;
 const dryRows = (type) => (dryPick(type) ? rowsOf(eventAt(type, 'home', dryPick(type))).filter((r) => ['step', 'day', 'buy', 'hire'].includes(r.on)) : []);
 
 // ── her own party ───────────────────────────────────────────────────────────

@@ -99,10 +99,10 @@ const holidayParty = {
     { id: 't_invite', target: 'invite', facts: ['invites-out'], milestoneId: 'hp_invite', phase: 'guest', label: 'Send invite: date/time/venue, dress code, plus-one + dietary ask, soft RSVP-by date', when: 'T-28d' },
     // Linked (owner, 11/21/2026): the step is the call, so the pick clears it.
     { id: 't_menu_lock', target: 'spread', facts: [], coversCaterer: true, answeredBy: ['food_format'], milestoneId: 'hp_catering', phase: 'food', label: 'Lock the menu: ~10-12 bites/guest across hot + cold + a veg + a sweet (or ~0.5 lb/guest buffet)', when: 'T-28d' },
-    { id: 't_bar_model', whenChoice: { bar: true }, protects: 'cutoff', target: 'vendors', facts: [], milestoneId: 'hp_bar', phase: 'beverage', label: 'Confirm bartender + service model; brief them to control the pour and ID/cut-off', when: 'T-21d',
+    { id: 't_bar_model', protects: 'cutoff', target: 'vendors', facts: [], milestoneId: 'hp_bar', phase: 'beverage', label: 'Confirm bartender + service model; brief them to control the pour and ID/cut-off', when: 'T-21d',
       // A dry party has no pour to control (owner, 11/21/2026). The count, the
       // shopping and the refills are still work, and drop the bar from their words.
-      whenChoice: { id: 'alcohol_service', not: ['Zero-proof / dry'] } },
+      whenChoice: [{ id: 'alcohol_service', not: ['Zero-proof / dry'] }, { bar: true }] },
     { id: 't_playlist', target: 'none', facts: [], milestoneId: 'hp_decor_music', phase: 'setup', label: 'Build a 4-hour festive playlist (arrival → peak → wind-down) or brief the DJ', when: 'T-14d' },
     { id: 't_decor_plan', target: 'list', facts: [], milestoneId: 'hp_decor_music', phase: 'decor', label: 'Plan decor: lighting/string lights, greenery, candles, table accents, a photo moment', when: 'T-14d' },
     { id: 't_rides_plan', whenChoice: { bar: true }, protects: 'ride', target: 'rides', facts: [], milestoneId: 'hp_safe_rides', phase: 'planning', label: 'Write the safe-rides plan: rideshare codes, designated-driver asks, who watches for over-serving, who can crash', when: 'T-10d' },
