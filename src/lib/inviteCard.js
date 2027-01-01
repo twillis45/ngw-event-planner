@@ -16,7 +16,7 @@
 import { inviteTone, invitePaletteFor } from './inviteTone';
 import { isSolemnEvent } from './solemn';
 import { inviteMessage } from './inviteDeck';
-import { eventTimeLine } from './eventWhen';
+import { endTimeLine, eventTimeLine } from './eventWhen';
 import { venueLineParts } from './venueFor';
 import { daysUntilEnd } from './dates';
 import { fmtLongSpan } from './doItForMe';
@@ -43,7 +43,7 @@ export function inviteCardModel(event) {
     const day = fmtLongSpan(ev);
     let time = '';
     // Arrive-by, and the meal's hour when the event is meal-centered (cause 5).
-    try { time = eventTimeLine(ev); } catch { /* no hour */ }
+    try { time = endTimeLine(ev) || eventTimeLine(ev); } catch { /* no hour */ }
     facts.push({ label: 'When', value: day, sub: time });
   }
   // The place in TWO lines, as the guest's page prints it (venueLineParts, the one

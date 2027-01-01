@@ -261,11 +261,13 @@ export function planInviteCard(ctx, model, crest, photo) {
     const full = f.sub ? `${f.value} · ${f.sub}` : f.value;
     const oneLine = !stacked && ctx.measureText(full).width <= inner;
     const lines = stacked ? [...wrap(ctx, f.value, inner), ...holdLast(wrap(ctx, f.tail, inner))]
-      : oneLine ? [full] : [...wrap(ctx, f.value, inner), ...(f.sub ? [f.sub] : [])];
+      : oneLine ? [full] : [...wrap(ctx, f.value, inner), ...(f.sub ? wrap(ctx, f.sub, inner) : [])];
+    // A time line too long for the card (with its end time) runs on in the same quiet type.
+    const subCount = !stacked && !oneLine && f.sub ? wrap(ctx, f.sub, inner).length : 0;
     const headCount = stacked ? wrap(ctx, f.value, inner).length : 0;
     const rowPhoto = hasPhoto && glance && f.label === 'Hosted by';
     if (rowPhoto) y += 6;
-    lines.forEach((l, i) => { y += 3 + 18; ops.push({ k: 'val', text: l, sub: f.sub, oneLine, ...(stacked && i >= headCount ? { quiet: true } : {}), last: i === lines.length - 1, y: y - 4, ...(rowPhoto && i === 0 ? { photo: true } : {}) }); });
+    lines.forEach((l, i) => { y += 3 + 18; ops.push({ k: 'val', text: l, sub: f.sub, oneLine, ...((stacked && i >= headCount) || i >= lines.length - subCount ? { quiet: true } : {}), last: i === lines.length - 1, y: y - 4, ...(rowPhoto && i === 0 ? { photo: true } : {}) }); });
     if (rowPhoto) y += 4;
   }
   return { ops, h: Math.ceil(y + 34) };

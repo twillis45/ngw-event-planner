@@ -26,7 +26,7 @@ import { GUEST_DATA_NOTICE } from '@app/lib/guestDataNotice';
 import { track as trackInvite, EVENTS as INVITE_EVENTS } from '@app/lib/analytics';
 import { isRsvpApiConfigured, checkRsvpCapability, submitRsvp, rsvpIdempotencyKey, existingRsvpKey, fetchMyRsvp, withdrawRsvp, flushRsvpOutbox, fetchPublicInvite, INVITE_FETCH_FAILED, isRefusedReply, refusedReplyLine } from '@app/lib/api/rsvp';
 import { rsvpDeadlineFor, daysUntil, daysUntilEnd, spanEnd } from '@app/lib/dates';
-import { eventTimeLine } from '@app/lib/eventWhen';
+import { endTimeLine, eventTimeLine } from '@app/lib/eventWhen';
 import { inviteCalendar } from './inviteCalendar.js';
 import { inviteTone, invitePalette, invitePaletteFor, inviteSheetVars, carriesMonogram } from '@app/lib/inviteTone';
 import { useFoilLight } from './useFoilLight';
@@ -266,7 +266,7 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null,
   const event = (resolved && resolved.event) || null;
   // What time to arrive — the one thing an invitation exists to say. See lib/eventWhen.
   // The one time line every outward surface prints (lib/eventWhen.eventTimeLine).
-  const timeLine = useMemo(() => { try { return eventTimeLine(event); } catch { return ''; } }, [event]);
+  const timeLine = useMemo(() => { try { return endTimeLine(event) || eventTimeLine(event); } catch { return ''; } }, [event]);
   // A crab feast's biggest cost is sized by how many people PICK, not how many come
   // (lib/playbooks — pickers size the shellfish). That count is currently the HOST's
   // guess. The guests are the only ones who know, and they are already right here

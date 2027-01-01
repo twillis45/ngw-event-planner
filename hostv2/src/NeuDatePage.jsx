@@ -149,7 +149,7 @@ export function NeuDaySheet({ event, a, title, from0, to0, isPlan, commitLabel, 
 }
 
 // ── THE TIME SHEET: the hour and the minute as keys, the arrival time's setter ─────────────────────────────────
-export function NeuTimeSheet({ title, why, start, proposal, onSet, onClose }) {
+export function NeuTimeSheet({ title, why, start, proposal, onSet, onRemove, removeWords, onClose }) {
   // The sheet opens on the stored time through the one clock reader: "5:30 PM" and "17:30" both open on 5:30 PM (the digits alone opened "5:30 PM" on AM and saved 05:30).
   const t0 = [parseClock(start), parseClock(proposal), 900].find((x) => x != null);
   const h24 = Math.floor(t0 / 60);
@@ -176,6 +176,7 @@ export function NeuTimeSheet({ title, why, start, proposal, onSet, onClose }) {
         </div>
         {why ? <p className="neu-dt-fine">{why}</p> : null}
         <button type="button" className="neu-key is-lit is-big" data-dt-commit onClick={() => { onSet(hhmm); onClose(); }}>Set it to {twelve(hhmm)}</button>
+        {onRemove ? <button type="button" className="neu-key" data-dt-remove onClick={() => { onRemove(); onClose(); }}>{removeWords}</button> : null}
       </div>
     </Sheet>
   );

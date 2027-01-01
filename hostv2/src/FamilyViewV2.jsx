@@ -16,6 +16,7 @@ import { isVendorBooked } from '@app/lib/workstreams';
 import { toneVarsFor } from './inviteShared.js';
 import { hostNameFor } from '@app/lib/hostNameFor';
 import { clock12 } from '@app/lib/clock';
+import { endTimeLine } from '@app/lib/eventWhen';
 import { formatVenueAddress } from '@app/lib/venueFor';
 
 const TONE = toneVarsFor(invitePalette('light'));
@@ -58,7 +59,7 @@ function FamilyPage({ plan }) {
   // through the same function so an older payload holding an address says "the host".
   const host = hostNameFor(plan);
   // Every day of a multi-day event (fmtLongSpan, audit 2 E P1-1).
-  const when = [fmtLongSpan(plan), fmtTime12(plan.startTime)].filter(Boolean).join(' · ');
+  const when = [fmtLongSpan(plan), endTimeLine(plan) || fmtTime12(plan.startTime)].filter(Boolean).join(' · ');
   // The one place line (formatVenueAddress): name, street, City, ST ZIP. A
   // private home arrives without its street (family_view.py): its town only.
   const where = formatVenueAddress(plan);

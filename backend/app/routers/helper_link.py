@@ -270,6 +270,8 @@ def build_helper_payload(data: dict, helper_key: str):
         # An hour the app derived is its guess, not the host's word
         # (doItForMe.timePhrase), so it never reaches a helper.
         "startTime": "" if data.get("startTimeSource") == "derived" else (data.get("startTime") or ""),
+        # The end she gave, for the page's time line (owner-approved wording 1/1/2027).
+        **({"endTime": data["endTime"]} if isinstance(data.get("endTime"), str) and data.get("endTime") else {}),
         # What her typed time means (owner ruling 11/23/2026, cause 5): for a
         # meal, when it is served, with arrivals this many minutes before. The
         # page (eventWhen.eventTimeLine) and the email (outward.time_line) read

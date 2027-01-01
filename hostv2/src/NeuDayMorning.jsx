@@ -7,7 +7,7 @@
 import { Glyph } from './glyphs';
 import { coveredByBar } from './coveredByBar.js';
 
-export default function NeuDayMorning({ eyebrow, clock, doors, chips, weather, label, rows, onRow, firstWords, firstSub, onFirst, moreOpen, onMore }) {
+export default function NeuDayMorning({ eyebrow, clock, doors, ends, chips, weather, label, rows, onRow, firstWords, firstSub, onFirst, moreOpen, onMore }) {
   const done = rows.filter((r) => r.done).length;
   return (
     <div className="neu-mo" data-neu-morning>
@@ -18,6 +18,7 @@ export default function NeuDayMorning({ eyebrow, clock, doors, chips, weather, l
         </div>
         <div className="neu-mo-aside">
           {doors ? <span className="neu-mo-doors">doors {doors}</span> : null}
+          {ends ? <span className="neu-mo-doors">ends {ends}</span> : null}
           <button type="button" className="neu-mo-more" data-neu-live-more aria-label="More for today" aria-expanded={moreOpen} onClick={onMore}>
             <Glyph name="more" size={18} />
           </button>

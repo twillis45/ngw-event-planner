@@ -775,6 +775,7 @@ export default function DayPage(props) {
                   eyebrow={dayStarted ? 'Today · next up' : 'Today · starts soon'}
                   clock={(() => { const h = Math.floor(nowMin / 60); const m = nowMin % 60; return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h >= 12 ? 'PM' : 'AM'}`; })()}
                   doors={event.startTime && parseStartMinutes(event.startTime) != null ? fmt12h(event.startTime) : ''}
+                  ends={parseStartMinutes(event.endTime) != null ? fmt12h(event.endTime) : ''}
                   chips={dayWhispers}
                   weather={dayWeatherCard()}
                   label={partsNew ? arrivalWords(event).dayList : 'Before guests arrive'}

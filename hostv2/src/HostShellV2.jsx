@@ -12741,6 +12741,8 @@ export default function HostShellV2() {
                   <label className="of" htmlFor={'end-time-' + (a.only || 'all')}>When it ends</label>
                   <input id={'end-time-' + (a.only || 'all')} className="field" type="time" style={{ width: 'auto' }}
                     value={clock24(event.endTime)} onChange={(e) => patchEvent({ endTime: e.target.value }, 'End time saved.')} />
+                  <p className="fine" style={{ width: '100%', margin: 0 }}>Your invite and the details you send vendors name it</p>
+                  {event.endTime ? <button type="button" className="mini" onClick={() => patchEvent({ endTime: '' }, 'End time removed.')}>Remove the end time</button> : null}
                 </>)}
                 {/* WHEN ONLY THE EVENT TYPE IS KNOWN the proposal is a guess about a fact only she knows (owner 12/24/2026, Q1): the lit key WAITS for her time, and "Start at 3:00 PM" is the quiet key.
                     Where the time is grounded (a real sunset, or her own word) the proposal is the lit key. */}
@@ -18927,7 +18929,7 @@ export default function HostShellV2() {
               forecast: (dayWx && forecastLine(dayWx)) || null,
               proposal: (() => { try { return proposeStartTime(event, wx); } catch { return null; } })(),
               useTime: (hhmm) => writeStartTime({ startTime: hhmm }, 'Start time set — the day now runs on a real clock.'),
-              setEnd: (hhmm) => patchEvent({ endTime: hhmm }, 'End time saved.'),
+              setEnd: (hhmm) => patchEvent({ endTime: hhmm }, hhmm ? 'End time saved.' : 'End time removed.'),
               confirmTime: () => writeStartTime({ confirm: true }, 'Start time confirmed — your invite and the details you send vendors can name it now.'),
               usePoll: (id) => { const p = dateOptionPatch(event, id); const r = datePollTally(event).rows.find(x => x.id === id); if (p) patchEvent(p, 'Dates set: ' + (r ? r.label : 'from the poll') + ' — every countdown counts back from them now.'); },
               calendar: over({ kind: 'calendar' }),
