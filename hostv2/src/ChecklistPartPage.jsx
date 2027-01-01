@@ -11,6 +11,7 @@
 // Every step's own controls (check it off, give it to someone, its route) stay
 // on the old sheet, one tap down: a phase opens its first open step there; from
 // 1024 beside the sidebar the step up next docks beside the list (the lead item).
+import { shareStepNote } from '@app/lib/costSharing';
 import { useEffect } from 'react';
 import PartPage from '@app/guestsKit/PartPage.jsx';
 import NeuChecklist from './NeuChecklist.jsx';
@@ -111,6 +112,7 @@ export default function ChecklistPartPage({ event, dinnerIds = null, a, common, 
     <div className="gk-card" data-up-next={next.t.id}>
       <p className="lbl">Up next{next.due ? ' · ' + stepDateText(next.due) : ''}</p>
       <h3 className="gk-q sec">{String(next.t.task || next.t.title || 'The next step')}</h3>
+      {shareStepNote(event, next.t) && <p className="fine" data-step-note>{shareStepNote(event, next.t)}</p>}
       {next.t.owner && <p className="fine">{next.t.owner} has it</p>}
       <button className="link" onClick={open(next.t.id)}>Open the step</button>
     </div>
@@ -120,7 +122,7 @@ export default function ChecklistPartPage({ event, dinnerIds = null, a, common, 
   const neu = neuIsOn() && phases.length > 0;
   // TWO PLATES (canvas BX-checklist): PartsKitV2 sets common.pair from 1024 with nothing docked beside; the count and the lit key move onto the plates.
   const pair = !!(neu && common && common.pair && next && prog.total);
-  const after = neu ? <>{borrowed}<NeuChecklist phases={phases} path={path} next={next} isOpen={isOpen} open={open} pair={pair} prog={prog} check={next ? () => a.checkTask(next.t.id) : null} /></>
+  const after = neu ? <>{borrowed}<NeuChecklist note={(t) => shareStepNote(event, t)} phases={phases} path={path} next={next} isOpen={isOpen} open={open} pair={pair} prog={prog} check={next ? () => a.checkTask(next.t.id) : null} /></>
     : borrowed || upNext ? <>{borrowed}{upNext}</> : null;
   return (
     <PartPage {...common} pathAside={false} pathInline={!neu} hideEmptyPath={neu} part="checklist" sub="" question={null}

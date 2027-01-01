@@ -10,6 +10,7 @@
 // Every change is built by lib/guestEdits, the same builders hostv2 saves, and
 // saved by the shell. What this step does not build yet (the invite, sending,
 // nudges, locking the count, updates) says so and opens the current app.
+import { shareListLine } from '@app/lib/costSharing';
 import { lateChange } from '@app/lib/lateChange';
 import { shareWords } from '@app/lib/shareWords';
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
@@ -1015,6 +1016,7 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
     <main className="view" data-view="guests">
     {pairShows ? null : typeof navInList === 'function' ? navInList(acts) : <>{navInList}{acts}</>}
     <section data-guests {...selectGestures}>
+      {shareListLine(ev) && <p className="fine" data-cost-share>{shareListLine(ev)}</p>}
       {/* THE STRONG HEADLINE (owner, 11/29/2026; UX_12 §4): who's coming of the
           plan, or the number she plans for; while a question is open, the
           question leads instead (lib/sectionHeadlines). */}

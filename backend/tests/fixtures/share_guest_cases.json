@@ -1,0 +1,32 @@
+{
+  "_": "Sharing the cost (4.15): one guest rule, two copies (hostv2 reads src/lib/costSharing.js, the server reads rsvp._cost_sharing). Both tests read these cases: what she typed, what the server sends a guest, and the lines a guest reads (host name Rosa). Fictional sample data only.",
+  "cases": [
+    { "name": "one group, its label and note stay home", "cs": { "mode": "pooled-dues", "cadence": "monthly", "tiers": [{ "label": "Working adults", "amount": 50, "note": "private note" }] },
+      "sent": { "mode": "pooled-dues", "cadence": "monthly", "amount": 50 },
+      "lines": ["We’re sharing the cost: $50 a person, monthly."] },
+    { "name": "groups that pay the same are one amount, no names", "cs": { "mode": "pooled-dues", "tiers": [{ "label": "Cousin Ray, behind on dues", "amount": 50 }, { "label": "Others", "amount": 50 }] },
+      "sent": { "mode": "pooled-dues", "amount": 50 },
+      "lines": ["We’re sharing the cost: $50 a person."] },
+    { "name": "an old Show them does not ship names once one amount covers everyone", "cs": { "mode": "pooled-dues", "showGroups": true, "tiers": [{ "label": "Working adults", "amount": 50 }] },
+      "sent": { "mode": "pooled-dues", "amount": 50 },
+      "lines": ["We’re sharing the cost: $50 a person."] },
+    { "name": "several, not answered", "cs": { "mode": "pooled-dues", "tiers": [{ "label": "Working adults", "amount": 50 }, { "label": "Students", "amount": 20 }] },
+      "sent": null, "lines": [] },
+    { "name": "one priced beside one unpriced, not answered", "cs": { "mode": "pooled-dues", "tiers": [{ "label": "Working adults", "amount": 50 }, { "label": "Elders", "amount": null, "note": "fixed income" }] },
+      "sent": null, "lines": [] },
+    { "name": "an answer that is not true or false does not count", "cs": { "mode": "pooled-dues", "showGroups": "true", "tiers": [{ "label": "Working adults", "amount": 50 }, { "label": "Students", "amount": 20 }] },
+      "sent": null, "lines": [] },
+    { "name": "Show them", "cs": { "mode": "pooled-dues", "cadence": "monthly", "showGroups": true, "reason": "So Grandma can come.", "tiers": [{ "label": "Working adults", "amount": 50, "note": "private note" }, { "label": "Students", "amount": 20 }, { "label": "Elders", "amount": null }] },
+      "sent": { "mode": "pooled-dues", "cadence": "monthly", "reason": "So Grandma can come.", "several": true, "showGroups": true, "tiers": [{ "label": "Working adults", "amount": 50 }, { "label": "Students", "amount": 20 }] },
+      "lines": ["We’re sharing the cost, monthly:", "Working adults: $50 a person", "Students: $20 a person", "So Grandma can come."] },
+    { "name": "Keep them off: no amount, no name, no how often", "cs": { "mode": "pooled-dues", "cadence": "monthly", "showGroups": false, "reason": "So Grandma can come.", "tiers": [{ "label": "Working adults", "amount": 50 }, { "label": "Students", "amount": 20 }] },
+      "sent": { "mode": "pooled-dues", "reason": "So Grandma can come.", "several": true, "showGroups": false },
+      "lines": ["We’re sharing the cost. Rosa will tell you your share.", "So Grandma can come."] },
+    { "name": "spelled and typed loosely, with cents", "cs": { "mode": "Pooled Dues", "cadence": "monthly.", "tiers": [{ "label": " All ", "amount": "12.50" }] },
+      "sent": { "mode": "pooled-dues", "cadence": "monthly.", "amount": 12.5 },
+      "lines": ["We’re sharing the cost: $12.50 a person, monthly."] },
+    { "name": "everyone covers their own", "cs": { "mode": "self-pay", "tiers": [{ "label": "All", "amount": 50 }] }, "sent": null, "lines": [] },
+    { "name": "no amount typed", "cs": { "mode": "pooled-dues", "tiers": [{ "label": "All", "amount": null }] }, "sent": null, "lines": [] },
+    { "name": "not a trip", "trip": false, "cs": { "mode": "pooled-dues", "tiers": [{ "label": "All", "amount": 50 }] }, "sent": null, "lines": [] }
+  ]
+}

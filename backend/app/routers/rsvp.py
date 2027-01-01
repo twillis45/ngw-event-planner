@@ -276,6 +276,53 @@ def _date_options(raw):
     return out[:MAX_DATE_OPTIONS]
 
 
+# SHARING THE COST (4.15). A guest gets only what the invite prints, by the host
+# app's rule (src/lib/costSharing costShare): one amount for everyone, or every
+# priced group once she said "Show them", or no amounts once she said keep them
+# off; nothing while she has not answered. Group notes never leave.
+def _cost_sharing(data):
+    cs = data.get("costSharing")
+    if not data.get("isDestination") or not isinstance(cs, dict):
+        return None
+    if re.sub(r"[\s_]+", "-", str(cs.get("mode") or "").strip().lower()) != "pooled-dues":
+        return None
+    groups = []
+    for t in cs.get("tiers") if isinstance(cs.get("tiers"), list) else []:
+        if not isinstance(t, dict):
+            continue
+        label = str(t.get("label") or "").strip()
+        if not label:
+            continue
+        try:
+            amount = float(t.get("amount"))
+        except (TypeError, ValueError):
+            amount = 0.0
+        amount = amount if 0 < amount < float("inf") else None
+        groups.append((label[:80], int(amount) if amount and amount.is_integer() else amount))
+    priced = [{"label": label, "amount": a} for label, a in groups if a is not None]
+    if not priced:
+        return None
+    one = len(priced) == len(groups) and len({t["amount"] for t in priced}) == 1
+    show = cs.get("showGroups")
+    if not one and show is not True and show is not False:
+        return None
+    # Only what the invite prints: how often is not printed once the amounts are kept off, and one amount is
+    # printed without a group's name.
+    out = {"mode": "pooled-dues"}
+    for k in ("reason",) if not one and not show else ("reason", "cadence"):
+        v = cs.get(k)
+        if isinstance(v, str) and v.strip():
+            out[k] = v.strip()[:200]
+    if one:
+        out["amount"] = priced[0]["amount"]
+        return out
+    out["several"] = True
+    out["showGroups"] = show
+    if show:
+        out["tiers"] = priced[:60]
+    return out
+
+
 # The dinner inside the trip (owner decision 11/21/2026). The invite shows the
 # celebration dinner on its picked night and the group meals out, by day. Each
 # is narrowed to what a guest reads: the night and the kind of place for the
@@ -467,6 +514,9 @@ async def _resolve_event(conn, rsvp_code: str):
     meals = _trip_meals(data.get("tripMeals"))
     if meals:
         public["tripMeals"] = meals
+    share = _cost_sharing(data)
+    if share:
+        public["costSharing"] = share
     # The event id is NOT display data (audit P2-9). It still ships because the
     # host app's live-invite check (checkRsvpCapability) compares it, and every
     # guest's saved reply key and outbox are named by it (InviteV2): dropping

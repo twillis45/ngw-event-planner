@@ -37,6 +37,8 @@
 // FUNDING; and with per-tier headcounts unknown, no pool total exists to add.
 // Surfaces render costSharingSummary() beside the budget, not inside it.
 
+import { formatCurrency } from './currency';
+
 const str = (v) => (v == null ? null : String(v).trim() || null);
 
 export const COST_SHARING_MODES = ['self-pay', 'pooled-dues'];
@@ -53,8 +55,6 @@ export function normalizeCostSharingMode(mode) {
   const m = String(mode || '').trim().toLowerCase().replace(/[\s_]+/g, '-');
   return COST_SHARING_MODES.includes(m) ? m : 'self-pay';
 }
-
-const fmtMoney = (n) => `$${Math.round(n).toLocaleString()}`;
 
 /**
  * costSharingSummary(event) → {
@@ -122,8 +122,8 @@ export function costSharingSummary(event) {
     headline = `Ongoing pool — ${tiers.length} contribution tier${tiers.length === 1 ? '' : 's'}, amounts not set yet.`;
   } else {
     const range = lowestDue === highestDue
-      ? fmtMoney(lowestDue)
-      : `${fmtMoney(lowestDue)}–${fmtMoney(highestDue)}`;
+      ? formatCurrency(lowestDue)
+      : `${formatCurrency(lowestDue)}–${formatCurrency(highestDue)}`;
     headline = `Ongoing pool — ${tiers.length} contribution tier${tiers.length === 1 ? '' : 's'}, ${range}${cadence ? ` ${cadence}` : ''}.`;
   }
   if (pooled && reason) headline += ` Why: ${reason}`;
@@ -141,4 +141,81 @@ export function costSharingSummary(event) {
     oneOfEachTotal,
     headline,
   };
+}
+
+// ─── SHARING THE COST (4.15, owner-approved wording 1/1/2027) ────────────────
+// The one source of the share words: the invite, the invite message, the late
+// change, the guest list, "Who pays for what" and the checklist step read these.
+// Every figure is the host's own; nothing is added up and nothing is spending.
+export const SHARE_STEP_ID = 'share-collect';
+export const SHARE_WORDS = Object.freeze({
+  step: 'Collect everyone’s share',
+  notSpending: 'It isn’t counted in your spending.',
+  typeAmount: 'Type an amount to put it on your invite.',
+  ask: 'Show every group’s amount on the invite?',
+  askWhy: 'Guests will see what other groups pay.',
+  show: 'Show them',
+  keepOff: 'Keep them off',
+});
+
+/** null unless a trip's pool has an amount. { groups: [{ label, amount }] priced only, one: '$50' when one
+ *  amount covers everyone, else null, often: her cadence or '', reason, showGroups: true | false | null }.
+ *  A guest's invite (rosterUnknown) is already cut to what it may show (backend rsvp.py _cost_sharing): one
+ *  amount arrives alone, with no group name. The cases both copies are held to: backend/tests/fixtures/share_guest_cases.json. */
+export function costShare(event) {
+  const ev = event || {};
+  if (!ev.isDestination && !ev.rosterUnknown) return null;
+  const s = costSharingSummary(ev);
+  if (!s.pooled) return null;
+  const raw = ev.costSharing;
+  const groups = s.tiers.filter((t) => t.amount != null).map((t) => ({ label: t.label, amount: formatCurrency(t.amount) }));
+  const showGroups = typeof raw.showGroups === 'boolean' ? raw.showGroups : null;
+  const sentOne = ev.rosterUnknown && Number(raw.amount) > 0 ? formatCurrency(Number(raw.amount)) : null;
+  // `several` without amounts: a guest's invite she kept the amounts off.
+  if (!sentOne && !groups.length && !(raw.several && showGroups === false)) return null;
+  const one = sentOne || (!raw.several && groups.length === s.tiers.length && groups.every((g) => g.amount === groups[0].amount) ? groups[0].amount : null);
+  return { groups, one, often: (s.cadence || '').replace(/[\s.,;:]+$/, ''), reason: s.reason, showGroups };
+}
+
+const perPerson = (amount, often) => `${amount} a person${often ? `, ${often}` : ''}`;
+
+/** What guests read, line by line; [] when nothing is to be said (several groups and she has not answered). */
+export function shareGuestLines(event, hostName) {
+  const c = costShare(event);
+  if (!c) return [];
+  let lines;
+  if (c.one) lines = [`We’re sharing the cost: ${perPerson(c.one, c.often)}.`];
+  else if (c.showGroups === true) lines = [`We’re sharing the cost${c.often ? `, ${c.often}` : ''}:`, ...c.groups.map((g) => `${g.label}: ${perPerson(g.amount)}`)];
+  else if (c.showGroups === false) lines = [`We’re sharing the cost.${hostName ? ` ${hostName} will tell you your share.` : ''}`];
+  else return [];
+  return c.reason ? [...lines, c.reason] : lines;
+}
+
+/** Top of the guest list (hers alone, so every priced group). */
+export function shareListLine(event) {
+  const c = costShare(event);
+  if (!c || !c.groups.length) return null;
+  if (c.one) return `Everyone’s share: ${perPerson(c.one, c.often)}`;
+  return `Shares: ${c.groups.map((g) => `${g.label} ${g.amount}`).join(', ')}${c.often ? `, ${c.often}` : ''}`;
+}
+
+/** "Who pays for what", under the groups, when one amount covers everyone. */
+export function shareSaysLine(event) {
+  const c = costShare(event);
+  return c && c.one ? `Your invite says this: ${perPerson(c.one, c.often)}.` : null;
+}
+
+/** The line under the checklist step; null for every other step. */
+export function shareStepNote(event, step) {
+  if (!step || !String(step.id || '').endsWith(`-${SHARE_STEP_ID}`)) return null;
+  const c = costShare(event);
+  if (!c || !c.groups.length) return null;
+  return c.one ? `${perPerson(c.one, c.often)}. ${SHARE_WORDS.notSpending}` : SHARE_WORDS.notSpending;
+}
+
+/** The share as the invite prints it to guests, for the late-change reader: '' while it prints nothing, undefined
+ *  with no pool. Her reason is left out: the flag is for amounts (WORDING-batch1b, "she changes an amount"). */
+export function shareFigures(event) {
+  if (!costSharingSummary(event).pooled) return undefined;
+  return shareGuestLines({ ...event, costSharing: { ...event.costSharing, reason: '' } }, '').join('\n');
 }

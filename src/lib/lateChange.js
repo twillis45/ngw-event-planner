@@ -18,13 +18,16 @@ import { guestToldMap } from './guestTold';
 import { inviteHeard } from './invitesOut';
 import { rsvpHasResponded, rsvpState } from './rsvp';
 import { plainText, JUST_TEXT_BACK_LINE } from './inviteMessageDraft';
+import { shareFigures, shareGuestLines } from './costSharing';
 
 const KEYS = [['day', ['date', 'endDate']], ['time', ['time']], ['place', ['place']]];
 
-/** The day, time and place as a guest is told them. */
+/** The day, time, place and share as a guest is told them. */
 export function guestFacts(event) {
   const ev = event || {};
+  const share = shareFigures(ev);
   return {
+    ...(share === undefined ? null : { share }),
     date: String(ev.date || '').slice(0, 10), endDate: String(ev.endDate || '').slice(0, 10),
     time: timePhrase(ev), place: placeLine(ev),
   };
@@ -32,8 +35,13 @@ export function guestFacts(event) {
 // A time is compared as a clock time: "3:00 PM" typed and "15:00" from the picker are one time.
 const same = (v) => String(v || '').replace(/\b\d{1,2}(:\d{2})?\s*([ap]\.?m\.?)?(?![\d:])/gi, (t) => clock12(t.trim()) || t).trim();
 const val = (f, k) => (k === 'time' ? same(f[k]) : f[k] || '');
-const differs = (a, b) => KEYS.filter(([, ks]) => ks.some((k) => val(a, k) !== val(b, k))).map(([w]) => w);
-const keyOf = (f) => [f.date, f.endDate, same(f.time), f.place].join('|');
+// The share counts only when both sides have a pool (a switch back to "everyone covers their own" removes the line)
+// and the invite prints a share now: nothing is flagged for a line that says nothing (review w3-415).
+const differs = (a, b) => [
+  ...KEYS.filter(([, ks]) => ks.some((k) => val(a, k) !== val(b, k))).map(([w]) => w),
+  ...(a.share !== undefined && b.share && a.share !== b.share ? ['share'] : []),
+];
+const keyOf = (f) => [f.date, f.endDate, same(f.time), f.place, ...(f.share ? [f.share] : [])].join('|');
 
 /** The patch about to be written, with the record a late change needs. */
 export function withToldFacts(event, patch) {
@@ -45,7 +53,11 @@ export function withToldFacts(event, patch) {
   if ((patch.invitesSentAt && !ev.invitesSentAt) || (!out && inviteHeard({ ...ev, ...patch }))) return ev.guestsToldFacts ? { ...patch, guestsToldFacts: null } : patch;
   if (!out || ev.guestsToldFacts || 'guestsToldFacts' in patch) return patch;
   const before = guestFacts(ev);
-  return differs(before, guestFacts({ ...ev, ...patch })).length ? { ...patch, guestsToldFacts: before } : patch;
+  const after = guestFacts({ ...ev, ...patch });
+  // A share that goes quiet is not flagged, but what guests were told is still kept for what is shown next.
+  // Only when guests had a share to compare with: a record without one would keep later amounts unflagged.
+  const quiet = before.share !== undefined && before.share !== after.share;
+  return differs(before, after).length || quiet ? { ...patch, guestsToldFacts: before } : patch;
 }
 
 /** null, or { words: ['day', 'time', 'place'], what: 'day and time', line, short }. */
@@ -86,7 +98,10 @@ export function lateChangeText(event, profile) {
   const time = timePhrase(ev);
   const facts = [fmtLongSpan(ev), clock12(time) || time, placeLine(ev)].filter(Boolean).join(', ');
   const host = hostNameFor(ev, profile);
-  return plainText([`there’s a change to ${String(ev.name || '').trim() || 'our plans'}. It’s now ${facts}.`, `Can you still make it? ${JUST_TEXT_BACK_LINE}`, host ? `— ${host}` : ''].filter(Boolean).join('\n'));
+  const words = (lateChange(ev) || {}).words || [];
+  const newShare = words.includes('share');
+  const now = newShare && words.length === 1 ? '' : ` It’s now ${facts}.`;
+  return plainText([`there’s a change to ${String(ev.name || '').trim() || 'our plans'}.${now}`, ...(newShare ? shareGuestLines(ev, host) : []), `Can you still make it? ${JUST_TEXT_BACK_LINE}`, host ? `— ${host}` : ''].filter(Boolean).join('\n'));
 }
 
 export function isChangeTexted(event, guest) {

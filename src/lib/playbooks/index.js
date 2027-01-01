@@ -8,6 +8,7 @@
 //
 // ESM-only (per the prod-bundle lesson — no CJS module.exports in src/).
 
+import { costShare, SHARE_STEP_ID, SHARE_WORDS } from '../costSharing';
 import { seasonShown } from '../season';
 import { rsvpState, rsvpIsSettled, notRepliedYet } from '../rsvp';
 import { guestCountFor, guestCountIsConfirmed, lockedHeadcount, listOverTyped } from '../guestCountFor';
@@ -2054,10 +2055,10 @@ export const DESTINATION_VENDOR_CATEGORIES = [
 // The engine's own derived steps declare their targets here, once: the row
 // builder below stamps them and lib/stepTarget resolves a stored row's id
 // through the same map (six root causes, cause 1 — never the row's words).
-export const DERIVED_STEP_TARGETS = Object.freeze({ 'fa-caterer': 'vendors', 'fa-bringers': 'bringing', 'tm-out': 'your-days' });
+export const DERIVED_STEP_TARGETS = Object.freeze({ 'fa-caterer': 'vendors', 'fa-bringers': 'bringing', 'tm-out': 'your-days', [SHARE_STEP_ID]: 'none' });
 // …and the facts that prove each one done (six root causes, cause 1, part 2;
 // lib/stepFacts). Derived once from the retired text rules, committed.
-export const DERIVED_STEP_FACTS = Object.freeze({ 'fa-caterer': [], 'fa-bringers': [], 'tm-out': [] });
+export const DERIVED_STEP_FACTS = Object.freeze({ 'fa-caterer': [], 'fa-bringers': [], 'tm-out': [], [SHARE_STEP_ID]: [] });
 
 // `forGroup: true` marks a destination step whose words are about a GROUP: room
 // blocks, a planning kit, welcome bags, an arrivals grid for many, "send guests".
@@ -2472,6 +2473,19 @@ export function playbookChecklist(event, asOf) {
         provenance: { source: `${playbook.type} playbook`, taskId: `tm-out-${m.key}`, derived: 'trip-meals', group: m.dayLabel },
       });
     }
+  }
+  // SHARING THE COST (4.15): a pool with an amount typed adds one step. Undated: no source says when to collect.
+  const share = costShare(event);
+  if (share && share.groups.length) {
+    rows.push({
+      id: `pbt-${event.id}-${SHARE_STEP_ID}`,
+      target: DERIVED_STEP_TARGETS[SHARE_STEP_ID],
+      task: SHARE_WORDS.step,
+      category: 'planning', phase: 'guest', week: '', owner: '',
+      leadDays: null,
+      dueInDays: null,
+      provenance: { source: `${playbook.type} playbook`, taskId: SHARE_STEP_ID, derived: 'cost-share' },
+    });
   }
   // The dinner's own steps: the night and the place, each ticked by the
   // dinner's matching part (taskEngine → tripFood.dinnerParts). Undated: no

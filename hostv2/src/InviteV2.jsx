@@ -49,6 +49,7 @@ import { secondPlaceLine } from '@app/lib/secondPlace';
 // field (experienceContext.js:48 just calls it) and has ZERO imports of its own.
 // Same function, same result, none of the freight.
 import { inviteMessage } from '@app/lib/inviteDeck';
+import { shareGuestLines } from '@app/lib/costSharing';
 import { publicHostPhotoUrl } from '@app/lib/api/hostPhoto';
 import { geocodeVenue } from '@app/lib/weather';
 // Pulls ONLY the event pool + artwork resolver — not the 8,500-line host shell.
@@ -1241,6 +1242,12 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null,
                   `rsvpBy.days`, days to the DEADLINE. `rsvpBy.days` was computed and never
                   used, so a reply-by date that had already PASSED kept rendering as live
                   urgency. Now it stops when it lapses. */}
+              {/* SHARING THE COST (4.15): the host's own figures, in her host's words (lib/costSharing). */}
+              {!isPast && shareGuestLines(event, hostNameFor(event)).length > 0 && (
+                <div className="inv2-val lp inv2-share" data-invite-share>
+                  {shareGuestLines(event, hostNameFor(event)).map((l, i) => <div key={i}>{l}</div>)}
+                </div>
+              )}
               {!isPast && social ? (
                 <div style={{ margin: '8px 0 0', textAlign: 'center' }}>
                   <p className="grounding" data-social style={{ margin: 0 }}>

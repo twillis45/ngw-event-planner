@@ -143,7 +143,7 @@ function rankReasonForV2(row) {
 import { buildTravelPlan, nextLodgingStatus, LODGING_STATUS_LABEL, rideStatusOf, nextRideStatus, rideFieldsFor, RIDE_STATUS_LABEL, arrivalClusters } from '@app/lib/travelPlan';
 import { dropAt, hotOnly } from './seatNameDrag.jsx';
 import { hasSeat, buildSeatingPlan, seatingClaim, seatsFor, assignGuestToTable, unassignGuest, autoAssignByGroup, spreadKeepingHouseholds, renameTable, clampTableCount, tableCountBasis, MEAL_SHORT } from '@app/lib/seatingPlan';
-import { costSharingSummary } from '@app/lib/costSharing';
+import { costSharingSummary, costShare, shareSaysLine, shareStepNote, SHARE_WORDS } from '@app/lib/costSharing';
 import { answerPlanQuestion } from '@app/lib/askPlan';
 import { askExchange, appendAskExchange, attachBroaderLook } from '@app/lib/askHistory';
 import { runOrchestration } from '@app/lib/orchestrator';
@@ -11483,7 +11483,7 @@ export default function HostShellV2() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [event && event.id, event && JSON.stringify(event.foodChoices || null), event && JSON.stringify(event.tripMeals || null), event && JSON.stringify(event.celebration || null),
       event && event.travelMode, event && event.isDestination, event && event.foodFocus,
-      event && event.caterer, event && event.date]);
+      event && event.caterer, event && event.date, event && JSON.stringify(event.costSharing || null)]);
 
   // ── HER CHECKLIST'S "N OF M" TRAVELS WITH THE EVENT (rule 12, audit #35) ──
   // Owner ruling 11/24/2026, option a: the family page printed "1 of 41" while
@@ -20337,6 +20337,21 @@ export default function HostShellV2() {
                         <button className="mini" onClick={() => setCsForm({ ...f, tiers: [...f.tiers, { label: '', amount: '', note: '' }] })}>Add a group</button>
                         <button className="cta" onClick={saveCostSharing}>Save how the money works</button>
                       </div>
+                      {/* SHARING THE COST (4.15): what the invite will say, from the saved groups. */}
+                      {(() => {
+                        const share = costShare(event);
+                        if (!share) return <p className="v-meta" data-cost-says>{SHARE_WORDS.typeAmount}</p>;
+                        if (share.one) return <p className="v-meta" data-cost-says>{shareSaysLine(event)}</p>;
+                        return (
+                          <div data-cost-ask>
+                            <p className="grounding"><b>{SHARE_WORDS.ask}</b> {SHARE_WORDS.askWhy}</p>
+                            <OptionList ariaLabel={SHARE_WORDS.ask}
+                              options={[{ label: SHARE_WORDS.show, value: 'show' }, { label: SHARE_WORDS.keepOff, value: 'off' }]}
+                              value={share.showGroups == null ? null : share.showGroups ? 'show' : 'off'}
+                              onPick={(v) => patchEvent({ costSharing: { ...event.costSharing, showGroups: v === 'show' } }, null)} />
+                          </div>
+                        );
+                      })()}
                     </>
                   )}
                   <p className="grounding" style={{ marginTop: 14 }}>{tripWord(event, 'costPoolNote', null) || 'This sits beside your budget, not inside it — the pool never gets totaled up, because who lands in each group is the family’s call, not the app’s.'}</p>
@@ -25800,6 +25815,7 @@ export default function HostShellV2() {
                             })()}
                           </span>
                           {rowMeta ? <span className="v-meta">{rowMeta}</span> : null}
+                          {shareStepNote(event, t) ? <span className="v-meta" data-step-note>{shareStepNote(event, t)}</span> : null}
                         </span>
                         <Glyph name="chevron" size={12} className="step-chev" />
                       </button>
@@ -25981,6 +25997,7 @@ export default function HostShellV2() {
                         <div className="sect"><h2>Up next</h2><div className="rule" />{dueBits ? <span className="when">{dueBits}</span> : null}</div>
                         <div className="card no-hover"><div className="card-head" style={{ cursor: 'default' }}>
                           <div className="f-name ck-next-name">{lead}</div>
+                          {shareStepNote(event, t) ? <p className="v-meta" data-step-note>{shareStepNote(event, t)}</p> : null}
                           {openTop}{whoLine}
                           {/* Where it goes is where a board row for this step goes:
                               taskRoute.upNextRoute reads actionRoute (cohesion F's
