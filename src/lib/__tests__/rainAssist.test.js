@@ -134,7 +134,7 @@ describe('computeRainWindow + timed guest message', () => {
     const withWx = guestRainMessage({ name: 'Cookout', venue: 'Fort Ward Park', rainPlan: 'Move to the covered pavilion' },
       { rainWindow: computeRainWindow(hourly, day, 0) });
     expect(withWx).toContain('If rain comes through (looks most likely 2 PM–6 PM):');
-    const withoutWx = guestRainMessage({ name: 'Cookout', venue: 'Fort Ward Park' });
+    const withoutWx = guestRainMessage({ name: 'Cookout', venue: 'Fort Ward Park', rainPlan: 'Move to the covered pavilion' });
     expect(withoutWx).toContain('If rain comes through:');
     expect(withoutWx).not.toMatch(/most likely/);
   });
