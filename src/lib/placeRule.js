@@ -56,6 +56,8 @@ function stepTag(t) {
   const text = String(t.label || '');
   if (VENUE_ONLY.test(text)) return 'hiring-a-room';
   if (AFTER.test(String(t.when || '')) || SAFETY.test(text)) return null;
+  // A row that also holds her thank-yous or the gift list stays: taking it off would lose those.
+  if (/thank|gift/i.test(text)) return null;
   const phase = String(t.phase || '');
   // A run that buys drinks or paper goods is the house's at a bar too.
   if (phase === 'shopping' && /drinks|paper goods/i.test(text)) return 'own-work';
@@ -85,23 +87,23 @@ function riskTag(r) {
 const AT_TABLE = Object.freeze(['restaurant', 'hotel', 'bar']);
 const FINAL_COUNT = /(final count|final number|head ?count|guarantee)[^.;]{0,60}\b(venue|restaurant|caterer|hall|hotel)|\b(venue|restaurant|hall|hotel)\b[^.;]{0,60}(final count|head ?count|the count)/i;
 export const PLACE_STEPS = Object.freeze([
-  { id: 'pl_reserve', at: AT_TABLE, when: 'T-14d', label: 'Reserve the table. Give the date, the time and your count. Ask for a private room if you want one.' },
-  { id: 'pl_menu', at: AT_TABLE, when: 'T-14d', label: 'Ask about a set menu and a minimum. Some places ask for one or both. Get the price and the cancellation terms in writing.' },
-  { id: 'pl_barfood', at: ['bar'], when: 'T-14d', label: 'Ask what food they serve. If they have none, ask if you can bring it in.' },
-  { id: 'pl_cake', at: AT_TABLE, when: 'T-7d', cake: true, label: 'Ask if you can bring a cake. Ask if there is a fee, and who cuts it.' },
-  { id: 'pl_allergy', at: AT_TABLE, when: 'T-7d', label: 'Tell them about allergies. Send the list to the restaurant, not only to the server.' },
-  { id: 'pl_count', at: ['restaurant', 'hotel', 'bar', 'hall'], when: 'T-7d', finalCount: true, label: 'Give {place} the final count. Ask which day they need it.' },
-  { id: 'pl_decor', at: AT_TABLE, when: 'T-2d', label: 'Bring your decorations. Ask first what you can put up, and when you can get in.' },
-  { id: 'pl_includes', at: ['hall'], when: 'T-21d', label: 'Ask what the hall includes. Tables, chairs, linens, kitchen, trash and cleanup.' },
-  { id: 'pl_access', at: ['hall'], when: 'T-7d', label: 'Ask when you can get in. And when everything has to be out.' },
-  { id: 'pl_bill', at: AT_TABLE, when: 'T0 +3h', label: 'Settle the bill and the tip. Ask if a service charge is already on it.' },
-  { id: 'pl_balance', at: ['hall'], when: 'T0 +3h', label: 'Settle the balance and the tip. Ask if a service charge is already on it.' },
-  { id: 'pl_permit_ask', at: ['park'], when: 'T-30d', asks: (ev) => ev.permitChecked == null, label: 'Ask if you need a permit. Call the parks office. Each city sets its own rule.' },
-  { id: 'pl_permit', at: ['park'], when: 'T-30d', asks: (ev) => ev.permitChecked === true, label: 'Apply for the permit. Ask for the deadline, and keep a copy with you that day.' },
-  { id: 'pl_restrooms', at: ['park'], when: 'T-7d', label: 'Check the restrooms. Ask if they are open that day, and how far they are from your spot.' },
-  { id: 'pl_rain', at: ['park'], when: 'T-7d', label: 'Choose a rain plan. Pick a rain date, or a place indoors.' },
+  { id: 'pl_reserve', at: AT_TABLE, when: 'T-14d', label: 'Reserve the table — Give the date, the time and your count. Ask for a private room if you want one.' },
+  { id: 'pl_menu', at: AT_TABLE, when: 'T-14d', label: 'Ask about a set menu and a minimum — Some places ask for one or both. Get the price and the cancellation terms in writing.' },
+  { id: 'pl_barfood', at: ['bar'], when: 'T-14d', label: 'Ask what food they serve — If they have none, ask if you can bring it in.' },
+  { id: 'pl_cake', at: AT_TABLE, when: 'T-7d', cake: true, label: 'Ask if you can bring a cake — Ask if there is a fee, and who cuts it.' },
+  { id: 'pl_allergy', at: AT_TABLE, when: 'T-7d', label: 'Tell them about allergies — Send the list to the restaurant, not only to the server.' },
+  { id: 'pl_count', at: ['restaurant', 'hotel', 'bar', 'hall'], when: 'T-7d', finalCount: true, label: 'Give {place} the final count — Ask which day they need it.' },
+  { id: 'pl_decor', at: AT_TABLE, when: 'T-2d', label: 'Bring your decorations — Ask first what you can put up, and when you can get in.' },
+  { id: 'pl_includes', at: ['hall'], when: 'T-21d', label: 'Ask what the hall includes — Tables, chairs, linens, kitchen, trash and cleanup.' },
+  { id: 'pl_access', at: ['hall'], when: 'T-7d', label: 'Ask when you can get in — And when everything has to be out.' },
+  { id: 'pl_bill', at: AT_TABLE, when: 'T0 +3h', label: 'Settle the bill and the tip — Ask if a service charge is already on it.' },
+  { id: 'pl_balance', at: ['hall'], when: 'T0 +3h', label: 'Settle the balance and the tip — Ask if a service charge is already on it.' },
+  { id: 'pl_permit_ask', at: ['park'], when: 'T-30d', asks: (ev) => ev.permitChecked == null, label: 'Ask if you need a permit — Call the parks office. Each city sets its own rule.' },
+  { id: 'pl_permit', at: ['park'], when: 'T-30d', asks: (ev) => ev.permitChecked === true, label: 'Apply for the permit — Ask for the deadline, and keep a copy with you that day.' },
+  { id: 'pl_restrooms', at: ['park'], when: 'T-7d', label: 'Check the restrooms — Ask if they are open that day, and how far they are from your spot.' },
+  { id: 'pl_rain', at: ['park'], when: 'T-7d', label: 'Choose a rain plan — Pick a rain date, or a place indoors.' },
   // "No, there are steps" adds this wherever there is a named place to ask (W18).
-  { id: 'pl_wayin', at: ['restaurant', 'hotel', 'bar', 'hall', 'park', null], when: 'T-21d', anyPlan: true, asks: (ev) => ev.venueStepFree === false && !!venueFor(ev).name, label: 'Plan another way in. Ask {place} about a ramp or another door. If there is none, look at a different room or place.' },
+  { id: 'pl_wayin', at: ['restaurant', 'hotel', 'bar', 'hall', 'park', null], when: 'T-21d', anyPlan: true, asks: (ev) => ev.venueStepFree === false && !!venueFor(ev).name, label: 'Plan another way in — Ask {place} about a ramp or another door. If there is none, look at a different room or place.' },
 ]);
 
 /** The place steps this plan owes today, as playbook step rows with the place named. */
@@ -115,11 +117,11 @@ export function placeStepsFor(event, playbook) {
   const name = venueFor(ev).name || 'the venue';
   const needs = guestNeedsFor(ev);
   const needsStep = needs.length
-    ? [{ id: 'pl_needs', phase: 'logistics', target: 'guests', facts: [], when: 'T-14d', label: ['Plan for what guests need.', ...needs.map((n) => n.step)].join(' ') }]
+    ? [{ id: 'pl_needs', phase: 'logistics', target: 'guests', facts: [], when: 'T-14d', placeStep: true, label: `Plan for what guests need — ${needs.map((n) => n.step).join(' ')}` }]
     : [];
   return needsStep.concat(PLACE_STEPS.filter((s) => (s.anyPlan || hosted) && s.at.includes(at) && (!s.asks || s.asks(ev))
     && (!s.cake || hasCake) && (!s.finalCount || !counts))
-    .map((s) => ({ id: s.id, phase: 'logistics', target: 'venue', facts: [], when: s.when, label: s.label.replace('{place}', name) })));
+    .map((s) => ({ id: s.id, phase: 'logistics', target: 'venue', facts: [], when: s.when, placeStep: true, label: s.label.replace('{place}', name) })));
 }
 
 /** A step that looks for a venue is off once she has one saved (SP4). The caller keeps a finished one. */
@@ -139,8 +141,8 @@ export function withPlaceRule(pb) {
   // The seated evening (words approved 12/31/2026; the times are ours).
   if (schedules) {
     const gate = { atPlace: 'house' };
-    schedules.preparation = [...(schedules.preparation || []), { when: 'T0 -30m', what: 'Arrive and check the table', whenChoice: gate }];
-    schedules.cleanup = [...(schedules.cleanup || []), { when: 'End', what: 'Settle the bill, and gather the gifts', whenChoice: gate }];
+    schedules.preparation = [...(schedules.preparation || []), { rowId: 'arrive-table', when: 'T0 -30m', what: 'Arrive and check the table', whenChoice: gate }];
+    schedules.cleanup = [...(schedules.cleanup || []), { rowId: 'settle-bill', when: 'End', what: 'Settle the bill, and gather the gifts', whenChoice: gate }];
   }
   return {
     ...pb,
