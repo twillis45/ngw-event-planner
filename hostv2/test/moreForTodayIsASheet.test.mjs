@@ -10,7 +10,8 @@ const NEU = read('neu.css');
 describe('More for today opens as a sheet on the live day', () => {
   it('the live key opens the sheet; the inline fold is reached from its last row', () => {
     expect(DAY).toContain('onClick={() => (neuMore ? setNeuMore(false) : setNeuSheet(true))}');
-    expect(DAY).toContain('{neuSheet && neuMoreSheetEl({ minsTo, ids, doneN })}');
+    // Changed 1/1/2027, approved: CHECKS-batch9.md 3.8. The sheet takes the one count (lib/partPathsDay dayMoments).
+    expect(DAY).toContain('{neuSheet && neuMoreSheetEl({ minsTo, moments })}');
     expect(DAY).toContain('data-neu-more-rest onClick={() => { close(); setNeuMore(true); }}');
   });
   it('a handle, the open moments with now / behind lights from the real cues, and a close control', () => {
