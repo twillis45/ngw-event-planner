@@ -30,6 +30,7 @@ import { formatPassPrice, PASS_PRICE_CENTS } from './passPrice';
 import { isPairEvent } from './playbooks';
 import { stayWords } from './stayWords';
 import { FOOD_LABEL } from './foodWords';
+import { guestsAsked } from './invitesOut';
 
 /**
  * sectionGroups({ event, travel, crab, outdoor }) -> [{ title, rows: [{k, label, sub}] }]
@@ -174,7 +175,8 @@ export function sectionGroups(state) {
       // class as the shortlist-without-a-door finding: a surface reachable only
       // from a transient worry row is not reachable.
       ...(travel && travel.relevant && travel.air ? [(() => {
-        const unset = (travel.air.roster || []).filter(r => r && !r.arriveDate).length;
+        const asked = new Set(guestsAsked(event).map((g) => g.id));
+        const unset = (travel.air.roster || []).filter(r => r && !r.arriveDate && asked.has(r.guestId)).length;
         const conflicts = (travel.air.conflicts || []).length;
         return { k: 'air', label: 'Getting here',
           sub: conflicts ? conflicts + (conflicts === 1 ? ' arrival clashes' : ' arrivals clash')

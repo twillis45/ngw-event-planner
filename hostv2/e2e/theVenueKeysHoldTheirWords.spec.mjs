@@ -43,7 +43,7 @@ for (const vp of [[390, 844], [1000, 570]]) {
     await boot(page, vp, ADDRESS);
     const keys = page.locator('[data-vn-where] [data-vn-key]:visible');
     await page.screenshot({ path: `${process.env.SHOTS || 'test-results'}/venue-address-${vp.join('x')}.png` });
-    expect(await keys.evaluateAll(cue)).toEqual(Array(3).fill({ now: true, breathes: true, pressed: 'false' }));
+    expect(await keys.evaluateAll(cue)).toEqual(Array(4).fill({ now: true, breathes: true, pressed: 'false' }));
     await keys.first().click(); await settled(page);
     expect((await page.locator('[data-vn-key]:visible').evaluateAll(cue)).filter((x) => x.breathes), 'still cued after a pick').toEqual([]);
   });

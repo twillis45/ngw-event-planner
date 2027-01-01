@@ -11,6 +11,7 @@ import InvitePage from '@app/guestsKit/InvitePage.jsx';
 import InviteDesignPage from '@app/guestsKit/InviteDesignPage.jsx';
 import NeuInviteDesign from './NeuInviteDesign.jsx';
 import NeuGuestsBody from './NeuGuests.jsx';
+import { AdultsOnlyWarning, AgeGroups } from './GuestAnswers.jsx';
 import NeuGuestsPair from './NeuGuestsPair.jsx';
 import PairTravelers from './PairTravelers.jsx';
 import { isPairEvent } from '@app/lib/playbooks';
@@ -129,7 +130,7 @@ export default function GuestsKitV2({ event, page, backTo, save, push, onBack, s
   const body = (
     <div className="gk-app pushed" key={page}>
       {page === 'guests' && isPairEvent(event) && <PairTravelers key={event.id} ev={event} save={save} nav={navbar('Who’s going')} />}
-      {page === 'guests' && !isPairEvent(event) && <GuestsPage key={event.id} ev={event} save={save} sample={sample} nav={(acts) => navbar(guestsTitle, acts)} status={line} onInvite={() => push('invite')} onInviteLate={() => push('invite', 'send')} onUpdates={() => push('updates')} layout={layout} openSheet={openSheet} handoff={handoff} />}
+      {page === 'guests' && !isPairEvent(event) && <GuestsPage key={event.id} ev={event} save={save} answersCheck={<><AdultsOnlyWarning event={event} apply={save} /><AgeGroups event={event} apply={save} /></>} sample={sample} nav={(acts) => navbar(guestsTitle, acts)} status={line} onInvite={() => push('invite')} onInviteLate={() => push('invite', 'send')} onUpdates={() => push('updates')} layout={layout} openSheet={openSheet} handoff={handoff} />}
       {page === 'invite' && <InvitePage key={event.id} ev={event} save={save} nav={navbar(TITLE.invite)} status={line} onDesign={() => push('invite-design')} onMessage={() => push('invite-message')} onRules={() => push('invite-rules')} openSheet={openSheet} />}
       {page === 'invite-design' && <InviteDesignPage key={event.id} ev={event} save={save} nav={navbar(TITLE['invite-design'])} status={line} backRow={backRow} onBack={onBack} backTo={backTo} />}
       {page === 'invite-message' && <InviteMessagePage key={event.id} ev={event} save={save} nav={navbar(TITLE['invite-message'])} status={line} />}

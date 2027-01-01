@@ -81,6 +81,7 @@
 //
 // PURE: no I/O, no UI, no storage.
 import { venueFor } from './venueFor';
+import { placeSetting } from './placeRule';
 import { accessNeedsFor } from './accessNeeds';
 import { placeIsOutdoors } from './placeIntelligence';
 import { attendanceBand } from './playbooks';
@@ -184,12 +185,18 @@ export function placeQuestionsFor(event) {
   const headcount = band && band.applicable && band.countFromHost ? (Number(band.planned) || Number(band.planning) || 0) : 0;
   const outdoors = (() => { try { return placeIsOutdoors(ev); } catch (_e) { return false; } })();
 
-  if (outdoors && headcount >= PERMIT_THRESHOLD
+  // A PUBLIC PARK ASKS AT ANY SIZE (W20, owner 12/31/2026): each city sets its own rule, and none is stated here.
+  // At the count where it already asked, the count is still the reason given.
+  // One condition with the permit step (lib/placeRule): any public place. Only a park is called one.
+  const publicPlace = placeSetting(ev) === 'park';
+  const big = outdoors && headcount >= PERMIT_THRESHOLD;
+  if ((publicPlace || big)
       && !answered(ev, PLACE_QUESTION_FIELDS['outdoor-permit'])) {
     out.push({
       id: 'outdoor-permit',
-      question: 'Does this need a city or park permit?',
-      because: `You're planning an outdoor event for ${headcount} — past about ${PERMIT_THRESHOLD}, a public or large outdoor gathering usually needs one.`,
+      question: big ? 'Does this need a city or park permit?' : 'Does your group need a permit here?',
+      because: big ? `You're planning an outdoor event for ${headcount} — past about ${PERMIT_THRESHOLD}, a public or large outdoor gathering usually needs one.`
+        : `${vf.isPublicPark ? `${venueName} is a public park. ` : ''}The parks office can tell you.`,
       answerField: PLACE_QUESTION_FIELDS['outdoor-permit'],
       // Named rather than guessed: permit rules are per-city and this app holds
       // none of them. Saying "check with your city" is the whole honest answer,

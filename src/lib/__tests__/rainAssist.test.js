@@ -8,6 +8,8 @@ import { suggestRainPlan, guestRainMessage, RAIN_PLAN_TARGET, rainPlanGap } from
 
 const atHome = { venueKind: 'home', venueCity: 'Alexandria, VA' };
 const venueEv = { venue: 'VFW Post 3150 — Alexandria, VA' };
+// 3.9 (owner 12/31/2026): guests hear of a room only when her own rain plan names one.
+const indoors = { rainPlan: 'Move indoors' };
 
 describe('suggestRainPlan (RAIN-2)', () => {
   test('at-home/outdoor event gets the backup-spot template', () => {
@@ -46,7 +48,7 @@ describe('guestRainMessage (GUEST-RAIN-2)', () => {
   const INTERNAL = /vendor|load-in|load in|power|catering setup|tent|sound|setup protected|COI|invoice/i;
 
   test('structured plain text: line breaks, no markdown, ONE restrained glyph', () => {
-    const m = guestRainMessage({ name: "Renna's celebration", ...venueEv });
+    const m = guestRainMessage({ name: "Renna's celebration", ...venueEv, ...indoors });
     expect(m.split('\n').length).toBeGreaterThanOrEqual(8);
     expect(m).not.toMatch(/\*\*|__|^#|^- /m);
     // GUEST-RAIN-3: sophistication = restraint. The umbrella glyph is the only
@@ -58,14 +60,14 @@ describe('guestRainMessage (GUEST-RAIN-2)', () => {
   });
 
   test('venue event copy is guest-facing and names the venue', () => {
-    const m = guestRainMessage({ name: 'Retirement Celebration', ...venueEv });
+    const m = guestRainMessage({ name: 'Retirement Celebration', ...venueEv, ...indoors });
     expect(m).toContain('☂ Weather note — Retirement Celebration');
     expect(m).toContain('→ Head indoors at VFW Post 3150 — Alexandria, VA');
     expect(m).not.toMatch(INTERNAL);
   });
 
   test('at-home copy is guest-facing (head inside)', () => {
-    const m = guestRainMessage({ name: 'Backyard 50th', ...atHome });
+    const m = guestRainMessage({ name: 'Backyard 50th', ...atHome, ...indoors });
     expect(m).toContain('→ Head inside when you arrive');
     expect(m).not.toMatch(INTERNAL);
   });
@@ -82,7 +84,7 @@ describe('guestRainMessage (GUEST-RAIN-2)', () => {
   });
 
   test('never claims confirmed or severe rain — conditional voice only', () => {
-    const m = guestRainMessage(venueEv);
+    const m = guestRainMessage({ ...venueEv, ...indoors });
     expect(m).toContain('If rain comes through:');
     expect(m).not.toMatch(/it will rain|rain is confirmed|severe|storm warning/i);
     expect(m).toContain("We're still on.");
@@ -129,10 +131,10 @@ describe('computeRainWindow + timed guest message', () => {
 
   test('guest message includes the window only when the forecast carries it', () => {
     const { guestRainMessage } = require('../weather');
-    const withWx = guestRainMessage({ name: 'Cookout', venue: 'Fort Ward Park' },
+    const withWx = guestRainMessage({ name: 'Cookout', venue: 'Fort Ward Park', rainPlan: 'Move to the covered pavilion' },
       { rainWindow: computeRainWindow(hourly, day, 0) });
     expect(withWx).toContain('If rain comes through (looks most likely 2 PM–6 PM):');
-    const withoutWx = guestRainMessage({ name: 'Cookout', venue: 'Fort Ward Park' });
+    const withoutWx = guestRainMessage({ name: 'Cookout', venue: 'Fort Ward Park', rainPlan: 'Move to the covered pavilion' });
     expect(withoutWx).toContain('If rain comes through:');
     expect(withoutWx).not.toMatch(/most likely/);
   });

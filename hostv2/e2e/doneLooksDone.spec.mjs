@@ -117,12 +117,12 @@ for (const size of [PHONE, IPAD]) {
   });
 }
 
-test('NEW at 1194 and 390: the section count names its unit', async ({ page }) => {
+test('NEW at 1194 and 390: the one count names its unit', async ({ page }) => {
   await boot(page, IPAD, { ...EV, id: 'dl-n-1' });
   const side = page.locator('[data-side-prog]');
-  await expect(side).toHaveText(/^(All \d+ sections done|\d+ of \d+ sections done)$/);
+  await expect(side).toHaveText(/^(All \d+ set|\d+ of \d+ basics set)$/);   // changed 1/1/2027: CHECKS-batch9.md decision 4, one count per screen (the plan's parts)
   await page.setViewportSize({ width: PHONE[0], height: PHONE[1] });
   await page.waitForTimeout(500);
   await page.locator('[data-shell-tabs]').getByRole('button', { name: 'Your plan', exact: true }).click();
-  await expect(page.locator('[data-yp-prog]')).toContainText(/(All \d+ sections done|\d+ of \d+ sections done)/);
+  await expect(page.locator('[data-yp-prog]')).toContainText(/(All \d+ set|\d+ of \d+ basics set)/);
 });

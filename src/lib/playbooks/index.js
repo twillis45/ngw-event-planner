@@ -10,6 +10,7 @@
 
 import { seasonShown } from '../season';
 import { fillHonoree } from '../honoreeWords';
+import { isWorkEvent, isSolemnEvent } from '../solemn';
 import { rsvpState, rsvpIsSettled, notRepliedYet } from '../rsvp';
 import { guestCountFor, guestCountIsConfirmed, lockedHeadcount, listOverTyped } from '../guestCountFor';
 import { coiHoldsStep } from '../vendorIntelligence';
@@ -20,8 +21,13 @@ import { isHostName, hostIsHonoree } from '../hostNameFor';
 import { cookDecisionFor, cookTasksFor, cookRisksFor, cookLeverOf } from './cookLever';
 import { aOccasion } from '../occasionWords';
 import { namedRows, CATERING_LINE_ID } from '../whoBrings';
-import { sharedSafetyRisksFor, inWarmMonths, TIME_OUT_LIMIT, withReactionLine, withFireLine, putAwayRows } from './sharedSafety';
+import { sharedSafetyRisksFor, inWarmMonths, TIME_OUT_LIMIT, withReactionLine, withFireLine, putAwayRows, withThunderLine } from './sharedSafety';
 import { emergencyWords } from '../knowledge/emergencyNumber';
+import { hostStepsFor, HOST_STEP_TARGETS } from './hostSteps';
+import { asStarted } from '../choiceProvenance';
+import { coldInState } from '../coldMonths';
+import { borrowedList } from '../borrowedList';
+import { vendorBalance, vendorIsCommitted } from '../vendorMoney';
 import { sharedCommonRisksFor, VENUE_RUNS_THE_ROOM } from './sharedCommon';
 import { tripKind } from '../tripCopy';
 import { cashBarDecisionsFor, cashBarKeeps, aliasedChoices } from './cashBarCover';
@@ -125,8 +131,10 @@ import { normalizeCategory } from '../vendorAccountability/playbooks.js';
 import { vendorDisplayName } from '../vendorDisplayName';
 import { destinationContextFor, isGroundedDestination } from '../knowledge/destinationContext';
 import { venueFor, isHomeVenueName } from '../venueFor';
+import { isSmallTrip } from '../cvbIntel';
+import { withPlaceRule, placeAllows, placeStepsFor, stepHunts, houseRunsRoom, eveningRows, stepStandsDownAtPlace } from '../placeRule';
 import { settledFromFacts, knownPartOf, allergyAsk, confirmAskFor, hostHeadcount, isCountCall } from '../knownFacts';
-import { placeIsOutdoors, mayBeOutdoors } from '../placeIntelligence';
+import { placeIsOutdoors, mayBeOutdoors, mayBeHeldOutside, isSaidOutside } from '../placeIntelligence';
 import { effectiveAccessibility, isGroundedAccessibility } from '../knowledge/accessibilityContext';
 import { isGroundedCost } from '../knowledge/costProvenance';
 import { priceBasisFor, pricePendingFor } from '../priceBasis';
@@ -350,7 +358,7 @@ export function decisionFactsFor(event, playbook, asOf, profile) {
 
 /** What this decision should propose on THIS event, and on what basis. */
 export function decisionProposal(event, playbook, decision, asOf) {
-  return proposedPickFor(decision, decisionFactsFor(event, playbook, asOf));
+  return proposedPickFor(asStarted(event, decision), decisionFactsFor(event, playbook, asOf));
 }
 
 /** Every engine-injected decision for this event, in registry order. */
@@ -391,7 +399,7 @@ export function withStepDates(pb) {
   if (!whenOf.size || !Array.isArray(pb.decisions)) return pb;
   return { ...pb, decisions: pb.decisions.map((d) => (d && whenOf.has(d.id) && whenOf.get(d.id) !== d.when ? { ...d, when: whenOf.get(d.id) } : d)) };
 }
-export const ALL_PLAYBOOKS = AUTHORED_PLAYBOOKS.map(withStepDates);
+export const ALL_PLAYBOOKS = AUTHORED_PLAYBOOKS.map(withStepDates).map(withPlaceRule);
 const REGISTRY = {};
 for (const pb of ALL_PLAYBOOKS) REGISTRY[norm(pb.type)] = pb;
 
@@ -984,7 +992,7 @@ export function playbookContingencyForWeather(event, wx) {
                         : /rain|canopy|cover|indoor|garage|tent|umbrella|wet|storm/i;
   const whenRe = isHeat ? /foodsafe|heat|food/i : /weather|rain|storm|cold/i;
   const hit = pb.contingencies.find((c) => c && (planRe.test(c.plan || '') || whenRe.test(c.when || '')));
-  return hit ? { id: hit.id, plan: hit.plan, kind } : null;
+  return hit ? { id: hit.id, plan: withThunderLine(hit.plan, /weather|rain|storm/i.test(hit.when || '')), kind } : null;
 }
 
 // ─── "NOBODY" COUNTS AS NOTED (owner ruling 1, 11/21/2026) ───────────────────
@@ -1468,7 +1476,7 @@ export function choicePickFor(event, id) {
     // OR the facts are unknown, so this can only ever be MORE grounded, never
     // a guess. The plan runs on whatever this returns, so that guarantee is the
     // load-bearing part.
-    const prop = proposedPickFor(dec, decisionFactsFor(event, pb));
+    const prop = proposedPickFor(asStarted(event, dec), decisionFactsFor(event, pb));
     return (prop && prop.pick) || null;
   }
   // DESTINATION-4: destination decisions live OUTSIDE the playbook (they're the
@@ -1496,6 +1504,24 @@ export function choicePickFor(event, id) {
   const prop = proposedPickFor(dd, decisionFactsFor(event, pb));
   return (prop && prop.pick) || null;
 }
+/** A playbook row is on the plan when her picks show it AND the place calls for it. */
+export const rowShown = (event, row) => placeAllows(event, row && row.atPlace) && choiceShown(event, row && row.whenChoice);
+
+// NOBODY IS POURED A DRINK (batch 6: 4.5 and 2.4), one reader for every row:
+// her drinks answer is a dry one, the call is not asked (a minor's birthday), or
+// it is a kids' Halloween and she has not said the adults will drink.
+export const ADULTS_DRINK = 'Yes, adults 21 and over only';
+const KIDS_HALLOWEEN = ['Kids party', 'Trunk-or-treat — driveway and street'];
+// The drinks answers that pour none (never "cocktails only + zero-proof").
+const NO_ALCOHOL_RE = /^(no alcohol|dry\b|zero-proof|family-friendly \/ dry|mocktails \+ soft drinks only)|\(family-friendly\)$/i;
+export function barOff(event) {
+  const pb = event && getPlaybook(event.type);
+  const call = pb && (pb.decisions || []).find((d) => d && d.drinksCall === true);
+  if (!call) return false;
+  if (pb.type === 'Halloween Party' && KIDS_HALLOWEEN.includes(choicePickFor(event, 'audience'))) return choicePickFor(event, 'adult_drinks') !== ADULTS_DRINK;
+  if (call.whenChoice && !choiceShown(event, call.whenChoice)) return true;
+  return NO_ALCOHOL_RE.test(String(choicePickFor(event, call.id) || ''));
+}
 export function choiceShown(event, whenChoice) {
   if (!whenChoice) return true;
   // AN ARRAY MEANS AND (2026-09-18). Every gate in the list must pass.
@@ -1520,8 +1546,11 @@ export function choiceShown(event, whenChoice) {
   // "friends bring drinks and dessert" on another) needs either gate to pass.
   if (whenChoice && Array.isArray(whenChoice.any)) return whenChoice.any.some((g) => choiceShown(event, g));
   if (whenChoice.season) return seasonShown(event, whenChoice.season);
+  // `{bar: true}` is a row about pouring drinks; `{bar: false}` its words for a plan with none.
+  if (typeof whenChoice.bar === 'boolean') return barOff(event) !== whenChoice.bar;
   // `{notAt:[...]}` reads the place itself, for playbooks with no venue decision (12/31/2026).
   if (whenChoice.notAt) return !whenChoice.notAt.includes(venueFor(event).placeKind);
+  if (whenChoice.atPlace) return placeAllows(event, whenChoice.atPlace);
   if (!whenChoice.id) return true;
   // `answered: true` waits for HER answer: no default, and nothing said is no (audit 2.1: Shabbat, the memorial's food steps).
   if (whenChoice.answered && ((event && event.foodChoices) || {})[whenChoice.id] == null) return false;
@@ -1664,6 +1693,15 @@ export function taskLabelFor(event, t) {
 // playbook/entry is unaffected.
 export function resolveAnsweredCopy(base, copyByAnswer, event) {
   if (!copyByAnswer) return base;
+  // `@noBar`: the row's words when nobody is poured a drink (barOff).
+  // Words, or `{ base?, <decision>: { <answer>: words } }` so her other answers still count.
+  const noBar = copyByAnswer['@noBar'];
+  if (noBar != null && barOff(event)) {
+    if (typeof noBar === 'string') return noBar;
+    const hit = resolveAnsweredCopy(null, noBar, event);
+    if (hit != null) return hit;
+    if (noBar.base != null) return noBar.base;
+  }
   const picks = (event && event.foodChoices && typeof event.foodChoices === 'object') ? event.foodChoices : {};
   // A BOOKED VENDOR ANSWERS TOO (owner, 11/22/2026: "booked caterer counts").
   // With no pick, a record that settles the call (decisionSettledByData: a
@@ -2069,10 +2107,10 @@ export const DESTINATION_VENDOR_CATEGORIES = [
 // The engine's own derived steps declare their targets here, once: the row
 // builder below stamps them and lib/stepTarget resolves a stored row's id
 // through the same map (six root causes, cause 1 — never the row's words).
-export const DERIVED_STEP_TARGETS = Object.freeze({ 'fa-caterer': 'vendors', 'fa-bringers': 'bringing', 'tm-out': 'your-days' });
+export const DERIVED_STEP_TARGETS = Object.freeze({ 'fa-caterer': 'vendors', 'fa-bringers': 'bringing', 'tm-out': 'your-days', ...HOST_STEP_TARGETS });
 // …and the facts that prove each one done (six root causes, cause 1, part 2;
 // lib/stepFacts). Derived once from the retired text rules, committed.
-export const DERIVED_STEP_FACTS = Object.freeze({ 'fa-caterer': [], 'fa-bringers': [], 'tm-out': [] });
+export const DERIVED_STEP_FACTS = Object.freeze({ 'fa-caterer': [], 'fa-bringers': [], 'tm-out': [], ...Object.fromEntries(Object.keys(HOST_STEP_TARGETS).map((id) => [id, []])) });
 
 // `forGroup: true` marks a destination step whose words are about a GROUP: room
 // blocks, a planning kit, welcome bags, an arrivals grid for many, "send guests".
@@ -2093,8 +2131,8 @@ export const DESTINATION_TASKS = [
   // unverified cities; completion = the host's own "contacted", never an
   // app-asserted outcome. A courtesy block a CVB sources is the ZERO-risk
   // lodging model — this task deliberately precedes the room-block one.
-  { id: 'dest_t_cvb', forGroup: true, target: 'cvb', facts: [], label: 'Call the destination’s visitors bureau — it’s free (hotel tax pays for it). Ask for: room-block options at 2-3 price points, their group planning kit, welcome bags, and a welcome letter for the program', when: 'T-240d' },
-  { id: 'dest_t_lodging', forGroup: true, target: 'stay', facts: [], label: 'Confirm the room block or share group hotel options with guests', rentalLabel: 'Tell everyone where you’re staying and what each person owes', when: 'T-210d', kidsLine: 'traveling with little kids? Ask about cribs and connecting rooms in the same call (one ask, not two)' },
+  { id: 'dest_t_cvb', forGroup: true, target: 'cvb', facts: [], label: 'Call the destination’s visitors bureau — it’s free (hotel tax pays for it). Ask for: room-block options at 2-3 price points, their group planning kit, welcome bags, and a welcome letter for the program', when: 'T-240d', whenChoice: { atPlace: 'group' } },
+  { id: 'dest_t_lodging', forGroup: true, target: 'stay', facts: [], label: 'Confirm the room block or share group hotel options with guests', smallLabel: 'Share group hotel options with guests', rentalLabel: 'Tell everyone where you’re staying and what each person owes', when: 'T-210d', kidsLine: 'traveling with little kids? Ask about cribs and connecting rooms in the same call (one ask, not two)' },
   // DESTINATION-4: an accessibility WALK, not a checkbox — venues answer "are you
   // accessible?" about the room; the trip fails on everything between the car
   // and the chair. Grounded in accessibility-consultant guidance.
@@ -2146,8 +2184,8 @@ export const DESTINATION_TASKS = [
   // DESTINATION-4: kids get a real role in the adult event — not the center of
   // it, not parked away from it (Priya Parker's framing). Gated on kids actually
   // coming (whenKids → eventHasKids), never on event type.
-  { id: 'dest_t_kidsjob', forGroup: true, target: 'none', facts: [], label: 'Give the kids a real job in the event — welcome-bag duty, the guestbook, a camera to roam with — so they’re part of it, not parked off to the side', when: 'T-14d', whenKids: true },
-  { id: 'dest_t_welcome', forGroup: true, target: 'none', facts: [], label: 'Drop welcome bags at the hotel for out-of-town guests', when: 'T-1d' },
+  { id: 'dest_t_kidsjob', forGroup: true, target: 'none', facts: [], smallLabel: 'Give the kids a real job in the event — the guestbook, a camera to roam with — so they’re part of it, not parked off to the side', label: 'Give the kids a real job in the event — welcome-bag duty, the guestbook, a camera to roam with — so they’re part of it, not parked off to the side', when: 'T-14d', whenKids: true },
+  { id: 'dest_t_welcome', forGroup: true, target: 'none', facts: [], label: 'Drop welcome bags at the hotel for out-of-town guests', when: 'T-1d', whenChoice: { atPlace: 'group' } },
 ];
 
 // ── DESTINATION-5 — the multi-day pacing template ─────────────────────────────
@@ -2208,6 +2246,39 @@ export function playbookPacing(event) {
     days,
     count: days.length,
     because: 'a destination event runs across days — this rhythm keeps guests rested instead of scheduled wall-to-wall',
+  };
+}
+
+// What her answers say, for the shared steps. Each read is guarded: one that cannot answer adds no step.
+function hostStepFacts(event, playbook, rows) {
+  const safe = (fn, d) => { try { return fn(); } catch (_e) { return d; } };
+  const guests = safe(() => guestCountOf(event, playbook), 0) || 0;
+  const vf = safe(() => venueFor(event), {}) || {};
+  const seats = Math.max(1, Math.round(Number(event.seatsPerTable) || 8));
+  const need = Math.ceil(guests / seats);
+  const seating = (playbook.rentalsGap || []).find((r) => /^(folding|round|dining) tables\b/i.test(String((r && r.item) || '')) && choiceShown(event, r.whenChoice));
+  const vendors = Array.isArray(event.vendors) ? event.vendors : [];
+  const named = (o) => Object.values(o && typeof o === 'object' ? o : {}).some((v) => String(v || '').trim() && !isHostName(String(v), event));
+  return {
+    shown: rows.map((r) => r.task),
+    shownAfter: rows.filter((r) => r.leadDays >= 0).map((r) => r.task),
+    trip: !!tripKind(event),
+    food: safe(() => (playbook.purchases || []).some((x) => x && x.category === 'food'), false),
+    kids: event.kidsPolicy === 'adults_only' ? 0 : safe(() => kidCount(event), 0),
+    cold: safe(() => coldInState(vf.state, event.date) && mayBeHeldOutside(event), false),
+    // "We'll be outside" is said to guests only when her answer or the place says so, never the kind's guess.
+    saidOutside: safe(() => isSaidOutside(event), false),
+    guests, seats,
+    tables: seating && typeof seating.qtyFlat === 'number' && need > seating.qtyFlat && guests > (((playbook.meta || {}).typicalGuests || {}).default || 0) ? need : 0,
+    // The owner's example size; no source gives one, so the step asks the place.
+    big: guests >= 300,
+    place: vf.placeKind === 'home' || vf.kind === 'home' ? '' : (String(vf.name || '').trim() || 'the venue'),
+    rented: safe(() => somethingIsRented(event), false),
+    borrowed: safe(() => borrowedList(event).rows.some((r) => !r.returned), false),
+    helpers: named(event.capacityHelpers) || named(safe(() => foodOwnerMap(event), {})),
+    owed: vendors.filter((v) => v && vendorIsCommitted(v) && vendorBalance(v) > 0).map((v) => ({ name: v.name || v.category || 'Vendor', amount: vendorBalance(v) })),
+    solemn: safe(() => isSolemnEvent(event), false),
+    work: isWorkEvent(event),
   };
 }
 
@@ -2289,9 +2360,10 @@ export function playbookChecklist(event, asOf) {
     .map((t) => (t.whenChoice && GROUP_DECISION_IDS.has(t.whenChoice.id) ? { ...t, whenChoice: undefined } : t));
   // A playbook step that `covers` a shared step keeps that shared step off the list when it shows
   // (couples trip abroad: one passport check, one STEP enrollment; trips audit T-008).
-  const _covered = new Set(base.filter((t) => Array.isArray(t.covers) && choiceShown(event, t.whenChoice)).flatMap((t) => t.covers));
+  const _covered = new Set(base.filter((t) => Array.isArray(t.covers) && rowShown(event, t)).flatMap((t) => t.covers));
   const _shared = (pairOnly ? pairTasks : DESTINATION_TASKS).filter((t) => !_covered.has(t.id));
-  const taskList = event.isDestination ? [...base, ..._shared] : base;
+  // The steps this place needs (wave 3 batch 5) ride the same list, so the Calendar and reminders read them too.
+  const taskList = [...(event.isDestination ? [...base, ..._shared] : base), ...placeStepsFor(event, playbook)];
   // THE DINNER'S STEPS ARE ONE GROUP (queued from #222). On a trip with a
   // celebration dinner, the playbook's food-phase steps are the dinner's food
   // (the Spread is sized for the dinner), so they carry the dinner's group.
@@ -2307,7 +2379,9 @@ export function playbookChecklist(event, asOf) {
   for (let t of taskList) {
     if (!t || !t.id || !t.label) continue;
     // Choice gate — a task tagged whenChoice appears only for the matching pick.
-    if (!choiceShown(event, t.whenChoice)) continue;
+    if (!rowShown(event, t) || stepStandsDownAtPlace(event, t)) continue;
+    if (t.smallLabel && isSmallTrip(event)) t = { ...t, label: t.smallLabel };
+    if (stepHunts(event, t, playbook.tasks) && !stepFinished(event, `pbt-${event.id}-${t.id}`)) continue;
     // Stand-down gate — a task tagged standsDownWhen retires once the host has
     // ANSWERED one of those ways (never on a default; see standsDown). The same
     // vocabulary decisions use. First use: the wedding's license steps after a
@@ -2342,7 +2416,7 @@ export function playbookChecklist(event, asOf) {
       // Its answered copy is written for the caterer version, so it stays off.
       // A step that lists its roles lists them without the caterer too
       // (`booksWithoutCaterer`, owner ruling 1, 11/23/2026).
-      t = { ...t, label: t.labelWithoutCaterer, copyByAnswer: undefined, ...(t.booksWithoutCaterer ? { books: t.booksWithoutCaterer } : null) };
+      t = { ...t, label: t.labelWithoutCaterer, copyByAnswer: t.noBarWithoutCaterer ? { '@noBar': t.noBarWithoutCaterer } : undefined, ...(t.booksWithoutCaterer ? { books: t.booksWithoutCaterer } : null) };
     }
     // ── THE AIR-TRAVEL FLOOR REACHES THE CHECKLIST (2026-09-23) ─────────────
     // The floor was built into `playbookMilestones` and stopped there. Measured:
@@ -2375,6 +2449,9 @@ export function playbookChecklist(event, asOf) {
     // Only a step still open: a finished step keeps its words, however the plan got there.
     const tooLate = !!t.tooLate && offset != null && dte >= 0 && dte < Math.min(SHORT_NOTICE_DAYS, -offset)
       && !stepFinished(event, `pbt-${event.id}-${t.id}`);
+    // A STATE'S RULE SHOWS ONLY IN THAT STATE (owner, W14, 12/31/2026).
+    const _inState = t.copyByState && t.copyByState[String(venueFor(event).state || '').toUpperCase()];
+    if (_inState) t = { ...t, label: _inState };
     rows.push({
       id: `pbt-${event.id}-${t.id}`,
       // The step's declared target (lib/stepTarget): where its work is done.
@@ -2399,6 +2476,8 @@ export function playbookChecklist(event, asOf) {
       leadDays: offset,
       owner: '', // a solo host owns everything — no owner chip clutter
       dueInDays,
+      // A place step's sentence sits under its title (words approved 12/31/2026).
+      ...(t.placeStep ? { detail: t.label.split(' — ').slice(1).join(' — '), facts: t.facts } : null),
       provenance: { source: `${playbook.type} playbook`, taskId: t.id, ...(t.neverLate ? { neverLate: true } : null), ...(t.from ? { fromFirstDay: true } : null), ...(tooLate ? { tooLate: true } : null), ...(celebration && t.phase === 'food' ? { group: DINNER_GROUP } : null) },
       // ── AND THE REASON TRAVELS WITH THE DATE (2026-10-06) ────────────────
       // The hop this sweep missed. The milestone has carried `airFloorBecause`
@@ -2455,7 +2534,7 @@ export function playbookChecklist(event, asOf) {
   {
     const owners = foodOwnerMap(event);
     const unnamed = (playbook.purchases || []).filter((p) => p && p.category === 'food' && p.friendsBringWhen
-      && choiceShown(event, p.friendsBringWhen) && choiceShown(event, p.whenChoice) && !isNamedBringer(owners[p.id]));
+      && choiceShown(event, p.friendsBringWhen) && rowShown(event, p) && !isNamedBringer(owners[p.id]));
     if (unnamed.length && !_assignsDishes) {
       const off = -14;
       rows.push({
@@ -2505,6 +2584,19 @@ export function playbookChecklist(event, asOf) {
         provenance: { source: `${playbook.type} playbook`, taskId: `cel-${s.key}`, derived: 'celebration', group: DINNER_GROUP },
       });
     }
+  }
+  // STEPS HER ANSWERS ADD (playbooks/hostSteps.js): allergies, kids, cold, the size of the party, and after the day.
+  for (const s of hostStepsFor(hostStepFacts(event, playbook, rows))) {
+    rows.push({
+      id: `pbt-${event.id}-hs-${s.key}`,
+      target: s.target,
+      task: s.under ? `${s.title}: ${s.under}` : s.title,
+      ...(s.under ? { detail: s.under } : null),
+      category: 'planning', phase: s.phase, week: taskPhaseLabel(s.lead), owner: '',
+      leadDays: s.lead,
+      dueInDays: dte + s.lead,
+      provenance: { source: `${playbook.type} playbook`, taskId: `hs-${s.key}`, derived: 'host-answers', ...(s.sources ? { sources: s.sources } : null) },
+    });
   }
   // Soonest-due first; undated tasks sink to the bottom in authored order.
   rows.sort((a, b) => {
@@ -2691,7 +2783,7 @@ export function playbookTasks(event, asOf) {
     // whenChoice (Reunion's p_shirts) must not become a buy-task for a host whose
     // pick keeps it off the plan. Untagged purchases are untouched (choiceShown
     // is true for an absent gate).
-    if (!choiceShown(event, p.whenChoice)) continue;
+    if (!rowShown(event, p)) continue;
     if (_tFoodOffPlate && p.category === 'food') continue; // the community/caterer carries it
     const offset = buyOffsetDays(p.buyAt);
     if (offset === null) continue;
@@ -3146,7 +3238,7 @@ export function playbookDuringCues(event) {
     const list = Array.isArray(playbook.schedules[kind.key]) ? playbook.schedules[kind.key] : [];
     for (const entry of list) {
       if (!/^(during|ongoing)\b/i.test(String((entry && entry.when) || '').trim())) continue;
-      if (!choiceShown(event, entry.whenChoice)) continue;
+      if (!rowShown(event, entry)) continue;
       if (dropCatererCue && /cater(er|ing)/i.test(cueText(entry))) continue;
       const segment = resolveAnsweredCopy(cueText(entry), entry.copyByAnswer, event);
       if (!String(segment || '').trim()) continue;
@@ -3275,7 +3367,7 @@ export function playbookRunOfShow(event) {
     const list = Array.isArray(playbook.schedules.program) ? playbook.schedules.program : [];
     let max = null;
     for (const entry of list) {
-      if (!choiceShown(event, entry.whenChoice)) continue;
+      if (!rowShown(event, entry)) continue;
       const o = rosWhenOffset(entry.when);
       if (o === null) continue;
       if (max === null || o > max) max = o;
@@ -3288,7 +3380,7 @@ export function playbookRunOfShow(event) {
     const list = Array.isArray(playbook.schedules.program) ? playbook.schedules.program : [];
     const out = [];
     for (const entry of list) {
-      if (!choiceShown(event, entry.whenChoice)) continue;
+      if (!rowShown(event, entry)) continue;
       const o = rosWhenOffset(entry.when);
       if (o === null) continue;
       out.push({ o, text: String((entry.what != null ? entry.what : entry.do) || '').toLowerCase() });
@@ -3301,7 +3393,8 @@ export function playbookRunOfShow(event) {
   })();
   for (const kind of ROS_SCHEDULE_KINDS) {
     const authored = Array.isArray(playbook.schedules[kind.key]) ? playbook.schedules[kind.key] : [];
-    const list = kind.key === 'cleanup' ? [...authored, ...putAwayRows(playbook, venueFor(event).placeKind)] : authored;
+    const own = kind.key === 'cleanup' ? [...authored, ...putAwayRows(playbook, venueFor(event).placeKind)] : authored;
+    const list = [...own, ...eveningRows(event, playbook, kind.key)];
     for (const entry of list) {
       // An End-anchored row resolves only when this playbook HAS a program to
       // end. Without one there is nothing to measure from, and it stays dropped
@@ -3334,12 +3427,13 @@ export function playbookRunOfShow(event) {
       // Same whenChoice vocabulary tasks/purchases/agenda already use (choiceShown
       // returns true for an absent gate, so every existing playbook — none of
       // which author this field on a timed row today — is byte-identical).
-      if (!choiceShown(event, entry.whenChoice)) continue;
+      // A row the PLACE takes off keeps its number, so the rows after it keep their ids (and their done marks).
+      if (!rowShown(event, entry)) { if (!entry.rowId && choiceShown(event, entry.whenChoice)) seq++; continue; }
       if (dropCatererCue && /cater(er|ing)/i.test(cueText(entry))) continue;
       const total = baseMin + off;
       const shift = exact ? Math.floor(total / 1440) : 0;
       rows.push({
-        id: `pb-ros-${event.id}-${kind.key}-${seq++}`,
+        id: `pb-ros-${event.id}-${entry.rowId || `${kind.key}-${seq++}`}`,
         // A clock only when the host gave us one. Otherwise null — and `rel` carries the
         // knowledge we actually have.
         time: exact ? `${rosPad2(Math.floor(total / 60))}:${String(((total % 60) + 60) % 60).padStart(2, '0')}` : null,
@@ -3379,7 +3473,7 @@ export function playbookRunOfShow(event) {
     // whenChoice vocabulary tasks and purchases already use. Always-multi-day
     // types (Team Retreat) author no gate and are untouched — choiceShown
     // returns true for an absent gate.
-    if (!choiceShown(event, entry.whenChoice)) continue;
+    if (!rowShown(event, entry)) continue;
     const dt = rosDayToken(entry.when);
     if (!dt || (dt.day === 1 && day1Timed)) continue;
     const hour = dt.bucket && ROS_DAY_BUCKET_HOUR[dt.bucket] != null ? ROS_DAY_BUCKET_HOUR[dt.bucket] : ROS_DAY_BUCKET_HOUR.afternoon;
@@ -3788,7 +3882,7 @@ export function playbookCapacity(event) {
   for (const r of playbook.rentalsGap) {
     // The same choice gate the spread and the checklist read: a caterer brings
     // the warmers a host who cooks rents (Renna audit P1-5, 11/22/2026).
-    if (r && r.whenChoice && !choiceShown(event, r.whenChoice)) continue;
+    if (r && !rowShown(event, r)) continue;
     let factor = null, factorType = null;
     // Quantity comes from the ONE canonical source (resolveQuantity) so the
     // explainer/capacity number always matches the food-plan number. The
@@ -3807,7 +3901,9 @@ export function playbookCapacity(event) {
     // rentals, and 0.7 canopies / 7.2 folding chairs / 1.4 tables are not things
     // you can get. Coverage rounds UP: you need at least the computed amount, so
     // 1.4 tables means 2 tables. The food plan is untouched.
-    const qty = (short in qtyOv) ? Math.max(0, Math.round(Number(qtyOv[short]) || 0)) : Math.ceil(baseQty);
+    // Seating tables grow with the count (J1): 180 guests are not 2 tables.
+    const seatQty = /^(folding|round|dining) tables\b(?! \()/i.test(r.item) ? Math.ceil(guests / Math.max(1, Math.round(Number(event.seatsPerTable) || 8))) : 0;
+    const qty = (short in qtyOv) ? Math.max(0, Math.round(Number(qtyOv[short]) || 0)) : Math.max(Math.ceil(baseQty), seatQty);
     const isOwned = !!owned[short];
     const c = costOf(r.item, qty, isOwned);
     const swaps = capacitySwaps(c.label, c.kind, capacityGroupFor(short, c.label));
@@ -3901,7 +3997,7 @@ export function playbookInfraPrompts(event) {
   // the host was grilling. Same gate, same reason, as the one risks/tasks/
   // purchases already read — this reader was simply missed.
   const gated = (rows) => (Array.isArray(rows) ? rows : [])
-    .filter((r) => !r || !r.whenChoice || choiceShown(event, r.whenChoice));
+    .filter((r) => !r || rowShown(event, r));
   const hay = JSON.stringify([
     gated([...(playbook.risks || []), ...cookRisksFor(playbook)]), gated(playbook.contingencies),
     gated(playbook.decisions), gated(playbook.purchases),
@@ -3976,7 +4072,7 @@ export function playbookRisks(event, domain) {
   // THE SHARED SAFETY RISKS (owner, 12/2/2026; playbooks/sharedSafety.js): one
   // copy per hazard, attached from what the plan involves, unless a risk the
   // plan already shows names the same hazard.
-  const shown = authoredRisks.filter((r) => r && choiceShown(event, r.whenChoice) && (!r.whenAnswered || standsDown(event, r.whenAnswered)));
+  const shown = authoredRisks.filter((r) => r && rowShown(event, r) && (!r.whenAnswered || standsDown(event, r.whenAnswered)));
   const facts = safetyFactsFor(event, pb);
   const sharedRisks = sharedSafetyRisksFor(facts, shown.filter((r) => !r.notFoodAllergy).map((r) => r.hazard).filter(Boolean));
   // THE SHARED COMMON RISKS (owner, 12/2/2026; playbooks/sharedCommon.js): one
@@ -3998,7 +4094,7 @@ export function playbookRisks(event, domain) {
     // purchases/tasks/schedule rows/agenda, which all already read
     // choiceShown(). No existing playbook authored whenChoice on a risk
     // before this, so it is a no-op everywhere else.
-    .filter((r) => choiceShown(event, r.whenChoice))
+    .filter((r) => rowShown(event, r))
     // `whenAnswered` — ANSWERED picks only, never the authored default (owner's
     // demo, 11/15/2026): "have a lookout text …" printed while "Surprise or
     // announced?" was still open. A risk that only exists for one answer waits
@@ -4036,7 +4132,7 @@ export function playbookRisks(event, domain) {
       return {
         id: r.id,
         trigger: resolveAnsweredCopy(String(kidWording || r.trigger).trim(), r.copyByAnswer && r.copyByAnswer.trigger, event),
-        mitigation: resolveAnsweredCopy(String(byGuestMode(event, { list: r.mitigation, count: r.mitigationByMode && r.mitigationByMode.count })).trim(), r.copyByAnswer && r.copyByAnswer.mitigation, event),
+        mitigation: withThunderLine(resolveAnsweredCopy(String(byGuestMode(event, { list: r.mitigation, count: r.mitigationByMode && r.mitigationByMode.count })).trim(), r.copyByAnswer && r.copyByAnswer.mitigation, event)),
         severity: sev, rank: (sev in RISK_RANK) ? RISK_RANK[sev] : 2,
         hazard: r.hazard || null,
         ...(r.notFoodAllergy ? { notFoodAllergy: true } : {}),
@@ -4063,7 +4159,9 @@ function safetyFactsFor(event, pb) {
     grill: safe(() => L && (L.kind === 'grill'
       ? choiceShown(event, { id: L.decision, in: L.hostCooks })
       : choiceShown(event, [{ id: L.decision, in: L.hostCooks }, { id: 'cook_method', in: ['Grill or smoker outside'] }]))),
-    heat: safe(() => inWarmMonths(event.date) && placeIsOutdoors(event)),
+    cold: safe(() => coldInState(venueFor(event).state, event.date) && mayBeHeldOutside(event)),
+    heat: safe(() => inWarmMonths(event.date) && placeIsOutdoors(event) && !coldInState(venueFor(event).state, event.date)),
+    outdoors: safe(() => mayBeHeldOutside(event)),
   };
 }
 // …and for the shared common risks: a booked hire can cancel; an outdoor part
@@ -4078,10 +4176,11 @@ function commonFactsFor(event, safety) {
   // Or the host ANSWERED the plan's venue call that way with no place named
   // (answered only, never the authored default: a retirement plan defaults to a
   // restaurant room and must not lose its cleanup risk for it).
-  const venueRunsTheRoom = safe(() => ['restaurant', 'hotel'].includes(venueFor(event).placeKind)
+  const venueRunsTheRoom = safe(() => houseRunsRoom(event)
     || standsDown(event, { id: 'venue', in: VENUE_RUNS_THE_ROOM }));
   return {
     venueRunsTheRoom,
+    solemn: safe(() => isSolemnEvent(event)),
     food: !!(safety && safety.food),
     vendorBooked: safe(() => (Array.isArray(event.vendors) ? event.vendors : []).some((v) => isReconfirmable(v))),
     outdoorsNoPlan: safe(() => mayBeOutdoors(event) && !String(event.rainPlan || '').trim()),
@@ -4106,8 +4205,8 @@ const DAYOF_RANK = { critical: 0, high: 1, med: 2, medium: 2, low: 3 };
 // floor; type playbooks add the specific items their event actually carries.
 const DAYOF_RAIN_ROW = { id: 'weather', label: 'Rain / heat plan', detail: 'Where does everyone go if the weather turns? Cover or an indoor fallback ready before guests arrive.', severity: 'high' };
 const DEFAULT_DAYOF_CHECKLIST = [
-  { id: 'food', label: 'Food safety', detail: `Keep cold food cold and hot food hot; nothing perishable sitting out longer than ${TIME_OUT_LIMIT}. Cook anything to safe internal temps.`, severity: 'high' },
-  { id: 'cleanup', label: 'Trash + cleanup ready', detail: 'Trash and recycling bags staged, paper towels out, and a spot to swap a full bag before it overflows.', severity: 'med' },
+  { id: 'food', label: 'Food safety', detail: `Keep cold food cold and hot food hot; nothing perishable sitting out longer than ${TIME_OUT_LIMIT}. Cook anything to safe internal temps.`, severity: 'high', whenChoice: { atPlace: 'own-work' } },
+  { id: 'cleanup', label: 'Trash + cleanup ready', detail: 'Trash and recycling bags staged, paper towels out, and a spot to swap a full bag before it overflows.', severity: 'med', whenChoice: { atPlace: 'own-work' } },
   { id: 'emergency', label: 'Emergency basics', detail: 'First-aid kit on hand; know the nearest ER; phones charged.', severity: 'low' },
 ];
 // ── THE COOK STEP FOR A HOST WITH NO STOVE (2026-09-22) ─────────────────────
@@ -4127,7 +4226,7 @@ const DEFAULT_DAYOF_CHECKLIST = [
 // question on this screen is "can they cook", not "does the shopping list
 // apply", and a single-day hotel event has no span but still has no stove.
 const DAYOF_NO_KITCHEN_FOOD = {
-  id: 'food', label: 'Food safety',
+  id: 'food', label: 'Food safety', whenChoice: { atPlace: 'own-work' },
   detail: `Nothing perishable sitting out longer than ${TIME_OUT_LIMIT} — the same rule whether a caterer brought it, a restaurant sent it, or you carried it in.`,
   severity: 'high',
 };
@@ -4141,6 +4240,8 @@ function normalizeDayOfItems(list) {
         label: String(it.label).trim(), short: String(it.label).trim(),
         detail: String(it.detail || '').trim(), severity: sev,
         rank: (sev in DAYOF_RANK) ? DAYOF_RANK[sev] : 2,
+        // Only the later ones carry it; no slot means before the start.
+        ...(it.slot && it.slot !== 'before' ? { slot: it.slot } : {}),
       };
     })
     .sort((a, b) => (a.rank - b.rank));
@@ -4161,7 +4262,8 @@ export function servesAlcohol(event) {
     // read: an answer left from an earlier band ("BYOB") is not this party's.
     const pick = call && choiceShown(event, call.whenChoice) ? String(choicePickFor(event, call.id) || '') : '';
     if (pick && call.guestsBring && pick === call.guestsBring.option) return true;
-    const fp = playbookFoodPlan(event);
+    // A restaurant's bar is off her list and her guests still drink: safe rides read the list as if the place were unsaid.
+    const fp = playbookFoodPlan(houseRunsRoom(event) ? { ...event, venue: '', venueAddress: '', venueStreet: '', venueKind: null, venueType: '' } : event);
     return !!(fp && Array.isArray(fp.list) && fp.list.some((l) => l && isAlcoholLine(l)));
   } catch (_e) { return false; }
 }
@@ -4176,6 +4278,26 @@ const DAYOF_RIDES_ROW = {
 // Real rides wording only: Thanksgiving's fire row says "a sober owner" for the
 // fryer, which is not a way home.
 const COVERS_RIDES_RE = /(sober (driver|ride|way home)|designated driver|rides? home|rideshare|take (their|the) keys|way home)/i;
+
+// WHEN A DAY-OF JOB FALLS (3.7, audit batch 9): "Before guests arrive" holds only jobs due before the start. The step's
+// time is read first: one timed before the start ("T0 -2h", the pre-clean) is before, whatever its phase. Then clean-up is
+// after; a step timed past the start ("T0 +1:30") is during, and so is one timed at it ("T0") that is the event itself (a
+// ceremony, the programme) or says so (`daySlot`). A run-of-show row (a trip) carries its kind in its id,
+// `pb-ros-<event id>-<kind>`, so the event's own id is what is matched, never a fixed one.
+const THE_EVENT_ITSELF = new Set(['ceremony', 'documents', 'event', 'legal', 'memory', 'program']);
+export function dayOfSlot(event, id, task) {
+  const rosHead = `pb-ros-${event && event.id}-`;
+  if (String(id).startsWith(rosHead)) {
+    const kind = String(id).slice(rosHead.length).split('-')[0];
+    return kind === 'cleanup' ? 'after' : (kind === 'program' || kind === 'arrival') ? 'during' : 'before';
+  }
+  if (!task) return 'before';
+  const when = String(task.when || '');
+  if (/T0\s*-/.test(when)) return 'before';
+  if (task.phase === 'cleanup') return 'after';
+  if (/T0\s*\+/.test(when)) return 'during';
+  return task.daySlot || (when.trim() === 'T0' && THE_EVENT_ITSELF.has(task.phase) ? 'during' : 'before');
+}
 
 export function playbookDayOfChecklist(event) {
   if (!event) return null;
@@ -4202,11 +4324,11 @@ export function playbookDayOfChecklist(event) {
       // The list reads "Before guests arrive": putting the food away comes after they do.
       const steps = (playbookChecklist(event) || [])
         .filter((r) => r && r.leadDays === 0 && r.id && r.task && !/-t_food_away(_late)?$/.test(String(r.id)))
-        .map((r) => ({ id: r.id, label: r.task, detail: '', severity: 'high' }));
+        .map((r) => ({ id: r.id, label: r.task, detail: '', severity: 'high', slot: dayOfSlot(event, r.id, ((pb && pb.tasks) || []).find((t) => `pbt-${event.id}-${t.id}` === String(r.id))) }));
       if (steps.length) return steps;
       return (playbookRunOfShow(event) || [])
         .filter((r) => r && r.id && r.segment && (r.day || 1) === 1)
-        .map((r) => ({ id: r.id, label: r.segment, detail: '', severity: 'high' }));
+        .map((r) => ({ id: r.id, label: r.segment, detail: '', severity: 'high', slot: dayOfSlot(event, r.id) }));
     } catch (_e) { return []; }
   })();
   // Two people on a trip serve no food and stage no trash station (trips audit T-005): the pair
@@ -4216,8 +4338,9 @@ export function playbookDayOfChecklist(event) {
     // The same whenChoice gate tasks and purchases use (11/15/2026): "the turkey
     // is fully thawed" has no business on the morning of a Friendsgiving where a
     // friend is bringing the ham. Ungated items are unaffected.
-    .filter((it) => !it || choiceShown(event, it.whenChoice))
-    .map((it) => (noKitchen && it && it.id === 'food' ? DAYOF_NO_KITCHEN_FOOD : it));
+    .filter((it) => !it || rowShown(event, it))
+    .map((it) => (noKitchen && it && it.id === 'food' ? DAYOF_NO_KITCHEN_FOOD : it))
+    .map((it) => it && ({ ...it, label: withThunderLine(resolveAnsweredCopy(it.label, it.copyByAnswer && it.copyByAnswer.label, event)), detail: withThunderLine(resolveAnsweredCopy(it.detail, it.copyByAnswer && it.copyByAnswer.detail, event)) }));
   // THE CEREMONY'S OWN DAY-OF CHECKS (owner's demo, 11/15/2026). A military
   // retirement whose branch protocol is authored already knows what must be in
   // hand on the day — the folded flag, the Retirement Order, the uniform — with
@@ -4532,6 +4655,7 @@ const AGING_CAP = 6;        // …bounded so age never overpowers a full status 
 
 const WEIGHT_SCORE = { high: 3, med: 2, low: 1 };
 const EMO_SCORE = { high: 2, med: 1, low: 0 };
+export const PLENTY_BUT_HARD = 'Plenty of time. Hard to change once it’s set.';
 const REV_SCORE = { locked: 2, costly: 1, reversible: 0 };
 
 // ── Wave-2b · DERIVED importance (kill the flat tie for the 37 un-authored playbooks) ──
@@ -4680,7 +4804,7 @@ function decisionRankReason(row) {
   if (row.deliversHeartMoment) return 'The moment your guests will remember.';
   if (od > 0 && row.weight === 'high') return `High-stakes — and ${od} ${od === 1 ? 'day' : 'days'} late.`;
   if (od > 0) return `${od} ${od === 1 ? 'day' : 'days'} late.`;
-  if (row.reversibility === 'locked') return 'Hard to change once it’s set — worth settling early.';
+  if (row.reversibility === 'locked' && row.because !== PLENTY_BUT_HARD) return 'Hard to change once it’s set — worth settling early.';
   if (row.weight === 'high') return 'High-stakes — it shapes everything after it.';
   // Wave-2b DERIVED reasons — machine-derived from the decision's own structure. Phrased so
   // they read as derived, never as an authored human rationale (Honesty guardrail: a
@@ -5189,7 +5313,7 @@ export function playbookDecisionBoard(event, asOf, profile) {
         // No number, so the eyebrow stays the one clock on the screen.
         // NULL when there is no default to have been running on (a genuine either/or,
         // ask-mode) -- the hero then prints nothing rather than a generic reassurance.
-        assurance = d.default
+        assurance = asStarted(event, d).default
           ? (d.reversibility === 'costly'
             ? 'The plan uses our pick. Changing it now costs more than it did.'
             // BOARD, 2026-09-03, bereaved-host seat decisive: "Nothing's stalled"
@@ -5231,7 +5355,8 @@ export function playbookDecisionBoard(event, asOf, profile) {
       // only reads as sensible inside a real planning window; beyond it, say there's plenty of time.
       because = daysOut === null ? 'Ready when you are.'
         : daysOut <= 0 ? 'Good to lock today.'
-          : daysOut > 45 ? 'Ready when you are — plenty of time.'
+          // ONE LINE ON TIME AND COST TO CHANGE (W16, approved words): the two never read as disagreeing.
+          : daysOut > 45 ? (d.reversibility === 'costly' || d.reversibility === 'locked' ? PLENTY_BUT_HARD : 'Ready when you are — plenty of time.')
             : `Good to lock — about ${daysOut} ${daysOut === 1 ? 'day' : 'days'} out.`;
     }
     // `ask` carries the AUTHORED question, derived from d.label — the full
@@ -5744,7 +5869,7 @@ export function playbookDecisionOptions(event, id) {
     // + a real "why this pick" — never invented at render time. Absent ⇒ names only.
     optionNotes: (d.optionNotes && typeof d.optionNotes === 'object') ? d.optionNotes : null,
     // A default tied to a dated occasion is offered only on its date (defaultIsOffered).
-    default: defaultIsOffered(d, event.date) ? d.default || null : null,
+    default: defaultIsOffered(d, event.date) ? asStarted(event, d).default || null : null,
     // NO FALLBACK TO `why` (2026-09-18). The comment four lines up already says
     // what this should do — "never invented at render time. Absent ⇒ names only"
     // — and the `|| d.why` contradicted it. `why` answers "why does this DECISION
@@ -5841,7 +5966,7 @@ export function sourcedBudget(event, asOf = new Date()) {
     // only with "Dry / family-friendly"). Counting it for every event put a
     // line the host never sees into the essentials. choiceShown is the one
     // reader the food plan and the buy-tasks already gate through.
-    if (!choiceShown(ev, raw.whenChoice)) continue;
+    if (!rowShown(ev, raw)) continue;
     const p = governedPurchase(playbook, raw);
     const range = Array.isArray(p.unitCostRange) ? p.unitCostRange : null;
     if (!range || !(Number(range[1]) > 0)) continue;           // priced with another line, or unpriced
@@ -6260,7 +6385,7 @@ export function playbookFoodPlan(event, opts = {}) {
     .filter(isMenuDecision)
     .filter((d) => !DESTINATION_DECISION_IDS.has(d.id))
     .filter((d) => choiceShown(event, d.whenChoice))
-    .map((d) => ({ id: d.id, label: d.label, options: gatedOptionsFor(event, d), default: d.default, why: d.why || '', chosen: picks[d.id] || d.default, ...(d.fromSourcing ? { fromSourcing: d.fromSourcing } : null) }));
+    .map((d) => ({ id: d.id, label: d.label, options: gatedOptionsFor(event, d), default: asStarted(event, d).default, why: d.why || '', chosen: picks[d.id] || asStarted(event, d).default, ...(d.fromSourcing ? { fromSourcing: d.fromSourcing } : null) }));
 
   // Sprint 60F — make the spread REACT to the menu/sourcing choices. A purchase
   // tagged whenChoice:{id,in:[...]} appears only when the effective pick for that
@@ -6271,7 +6396,7 @@ export function playbookFoodPlan(event, opts = {}) {
   // shared choicePickFor/choiceShown so a sourcing choice reshapes purchases + tasks
   // identically (no parallel logic that can drift).
   const pickFor = (id) => choicePickFor(event, id);
-  const purchaseShown = (p) => choiceShown(event, p.whenChoice);
+  const purchaseShown = (p) => rowShown(event, p);
 
   // GUESTS BRING THE DRINKS (owner, 12/30/2026) is not a drop: the rows that
   // become theirs say so (`friendsBringWhen`) and stay listed at $0, below.
@@ -6297,10 +6422,10 @@ export function playbookFoodPlan(event, opts = {}) {
   // Dinner's "A bottle brought for the table" is p_wine). Water, coffee, soda,
   // ice and the zero-proof lines stay. A pick that authors its own cost factor
   // is priced by it alone, so the word-tier never reads it.
-  const BAR_LINE_RE = /\b(beer|wine|spirits?|liquor|whiskey|bourbon|vodka|rum|tequila|gin|champagne|prosecco|bubbly|cocktails?|mixers?|bar|seltzer|alcohol)\b/i;
+  const BAR_LINE_RE = /\b(beer|wine|spirits?|liquor|whiskey|bourbon|juleps?|vodka|rum|tequila|gin|champagne|prosecco|bubbly|cocktails?|mixers?|bar|seltzer|alcohol)\b/i;
   const _pickHasFactor = !!(_bevDecision && _bevDecision.costFactors && _bevDecision.costFactors[_bevPickRaw] != null);
   const _dryTier = (_bevPick && !_pickHasFactor) ? beverageTierFor(_bevPick) : null;
-  const _dry = !!(_dryTier && _dryTier.dry);
+  const _dry = !!(_dryTier && _dryTier.dry) || barOff(event);
   // A CASH OR LIMITED BAR BUYS ONLY WHAT THE HOST STILL COVERS (owner,
   // 11/21/2026). ONE rule for every cash pick on the drinks call — "Cash bar",
   // "Cash/limited bar", "Limited / cash bar", "Drink tickets / cash bar": the
@@ -6311,14 +6436,16 @@ export function playbookFoodPlan(event, opts = {}) {
   const _cashKeeps = (() => { try { return cashBarKeeps(playbook, pickFor); } catch (_e) { return null; } })();
   // A line that says it is alcohol-free is never bar stock, whatever else it
   // names (Gender Reveal's "Mocktail / pink-or-blue punch mixers").
-  const ZERO_PROOF_LINE_RE = /\b(mocktails?|zero-proof|non-alcoholic|alcohol-free)\b/i;
+  const ZERO_PROOF_LINE_RE = /\b(mocktails?|zero-proof|non-alcoholic|alcohol-free)\b|\bn\/a\b/i;
   const isBarLine = (p) => !ZERO_PROOF_LINE_RE.test(p.item || '') && BAR_LINE_RE.test(`${shortItem(p.item)} ${String(p.id || '').replace(/^p_/, '').replace(/_/g, ' ')}`);
   const _drinkLeaves = (p) => {
     if (_dry) return isBarLine(p);
     return false;
   };
+  // A drink she already ticked off stays listed, whatever she answers after.
+  const _boughtDrink = (p) => _dry && !!(event.foodGot && event.foodGot[p.id]);
   const hostBuysIt = (p) => !(p.category === 'beverage'
-    && (_cashKeeps ? !_cashKeeps.ids.has(p.id) : (!/\bice\b/i.test(p.item || '') && _drinkLeaves(p))));
+    && (_cashKeeps ? !_cashKeeps.ids.has(p.id) : (!/\bice\b/i.test(shortItem(p.item)) && _drinkLeaves(p))));
   // The count a cash pick states (two drink tickets → 2 a guest), at the line's
   // own rate; null for every other line (cashBarCover, owner 11/22/2026).
   const _statedPerGuest = (p) => (_cashKeeps && _cashKeeps.perGuest[p.id] != null ? _cashKeeps.perGuest[p.id] : null);
@@ -6419,7 +6546,7 @@ export function playbookFoodPlan(event, opts = {}) {
     let note = '';
     for (const d of _decisions) {
       if (!d || !d.costFactors || !Array.isArray(d.affects) || !d.affects.includes(p.id)) continue;
-      const picked = _choices[d.id] != null ? _choices[d.id] : d.default;
+      const picked = _choices[d.id] != null ? _choices[d.id] : asStarted(event, d).default;
       const mult = Number(d.costFactors[picked]);
       if (!Number.isFinite(mult) || mult <= 0) continue;
       f *= mult;
@@ -6715,7 +6842,7 @@ export function playbookFoodPlan(event, opts = {}) {
     ? Math.max(total, Math.round(Number(p.minimumSpend[end]) * ppf)) : total);
   // The grounded shopping list, scaled by guest count, grouped + costed.
   const list = playbook.purchases
-    .filter((p) => (p.category === 'food' || p.category === 'beverage') && (_paidByHer(p.id) || (purchaseShown(p) && regionShown(p) && hostBuysIt(p) && hostCooksIt(p))))
+    .filter((p) => (p.category === 'food' || p.category === 'beverage') && (_paidByHer(p.id) || _boughtDrink(p) || (purchaseShown(p) && regionShown(p) && hostBuysIt(p) && hostCooksIt(p))))
     .map((p0) => {
       // PHASE 5C.10 — governance enters here, once, for every host-visible line.
       // Everything below (sizing, pricing, copy) reads the GOVERNED purchase, so a
@@ -6808,7 +6935,7 @@ export function playbookFoodPlan(event, opts = {}) {
       // explicit choice and must not be silently discarded).
       if (p.id === 'p_crabs' && _crabDelegated && !(p.id in lockedMap)) {
         return {
-          id: p.id, group: foodGroupFor(p), item: swappedName || p.item, short: swappedName || shortItem(p.item),
+          id: p.id, group: foodGroupFor(p), item: swappedName || resolveAnsweredCopy(p.item, p.copyByAnswer && p.copyByAnswer.item, event), short: swappedName || shortItem(resolveAnsweredCopy(p.item, p.copyByAnswer && p.copyByAnswer.item, event)),
           swappedFrom: swappedName ? shortItem(p.item) : null,
           badge: p.badge || null,
           qty: _crabOrder.totalEstimatedCrabs, unit: 'crabs', essential: !!p.essential, where: srcStoreFirst(p),
@@ -6830,7 +6957,7 @@ export function playbookFoodPlan(event, opts = {}) {
         };
       }
       return {
-        id: p.id, group: foodGroupFor(p), item: swappedName || p.item, short: swappedName || shortItem(p.item),
+        id: p.id, group: foodGroupFor(p), item: swappedName || resolveAnsweredCopy(p.item, p.copyByAnswer && p.copyByAnswer.item, event), short: swappedName || shortItem(resolveAnsweredCopy(p.item, p.copyByAnswer && p.copyByAnswer.item, event)),
         // In-place swap: the line wears the alternative's name but keeps its BLS-derived cost;
         // swappedFrom lets the UI offer a one-tap revert.
         swappedFrom: swappedName ? shortItem(p.item) : null,
@@ -7252,7 +7379,7 @@ export function playbookFoodPlan(event, opts = {}) {
 
   for (const p0 of playbook.purchases) {
     if (p0.category === 'food' || p0.category === 'beverage') continue;
-    if (!p0.buyAt || !(_paidByHer(p0.id) || (purchaseShown(p0) && regionShown(p0)))) continue;
+    if (!p0.buyAt || !(_paidByHer(p0.id) || _boughtDrink(p0) || (purchaseShown(p0) && regionShown(p0)))) continue;
     if (!p0.essential) {
       const c = supplyCost(p0);
       const lo = Math.round(c.units * c.uLow * pf);
@@ -7274,7 +7401,7 @@ export function playbookFoodPlan(event, opts = {}) {
     // from the authored file instead of the governed one.
     const { p, baseQty, qOver, qty, uLow, uHigh, units } = supplyCost(p0);
     list.push({
-      id: p.id, group: 'Supplies', item: p.item, short: shortItem(p.item),
+      id: p.id, group: 'Supplies', item: resolveAnsweredCopy(p.item, p.copyByAnswer && p.copyByAnswer.item, event), short: shortItem(resolveAnsweredCopy(p.item, p.copyByAnswer && p.copyByAnswer.item, event)),
       qty, unit: shortUnit(p.unit, qty), essential: !!p.essential, where: [...new Set([...(p.where || []), ...extraSupplyStores(p.item)])],
       cat: p.category || 'other', buyAt: p.buyAt || null, perGuest: null, basis: '',
       // ADDITIVE, read by lib/itemHostVoice only (owner, 12/2/2026, host speak):
@@ -7337,7 +7464,7 @@ export function playbookFoodPlan(event, opts = {}) {
     // BYOB drops the drinks) leaves with it: soda is part of "the drinks".
     for (let i = list.length - 1; i >= 0; i -= 1) {
       const p = list[i] && _purchaseById.get(list[i].id);
-      if (p && p.partOf && !_lineById.has(p.partOf)) list.splice(i, 1);
+      if (p && p.partOf && !_lineById.has(p.partOf) && !_boughtDrink(p)) list.splice(i, 1);
     }
     for (const it of list) {
       // An engine-built part (the vegetarian main's side) declares partOf on

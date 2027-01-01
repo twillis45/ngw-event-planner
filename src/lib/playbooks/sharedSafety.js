@@ -44,7 +44,7 @@ export const putRestAwayStep = (when) => putAwayStep(when, { id: 't_food_away_la
 const NO_FRIDGE_AT = ['hall', 'park'];
 export const putAwayLine = (placeKind) => (NO_FRIDGE_AT.includes(placeKind) ? PUT_FOOD_AWAY.replace('in the fridge or ', '') : PUT_FOOD_AWAY);
 export const putAwayRows = (pb, placeKind) => ((pb && pb.tasks) || []).filter((t) => /^t_food_away/.test(t.id))
-  .map((t) => ({ when: t.when, whenChoice: t.whenChoice, what: t.id === 't_food_away' ? putAwayLine(placeKind) : PUT_REST_AWAY }));
+  .map((t) => ({ when: t.when, whenChoice: t.whenChoice, atPlace: t.atPlace, what: t.id === 't_food_away' ? putAwayLine(placeKind) : PUT_REST_AWAY }));
 
 // Said on every fryer, burner and grill fire risk (CPSC, NFPA cooking page).
 export const FIRE_CALL_LINE = 'If it catches fire, get everyone away and call 911 now.';
@@ -67,6 +67,16 @@ export const ALLERGY_SEALED = 'Not sure? Offer sealed food with a label they can
 // Crawfish and Low Country boils: one line for both (ALLERGY-TIPS, 12/31/2026).
 export const BOIL_ALLERGY_TIP = 'Ask ahead about shellfish, cook their food in a separate clean pot, seat them away from the steam, and keep any epinephrine pen close.';
 export const withReactionLine = (r) => (r.hazard === 'allergy' && !r.notFoodAllergy ? { ...r, mitigation: `${r.mitigation} ${ALLERGY_REACTION_LINE}`, sources: [...(r.sources || []), 'fare-reaction'] } : r);
+
+// A TENT IS NOT SHELTER FROM LIGHTNING (NWS; r_shared_lightning cites it). A weather line that sends people under cover says so.
+export const THUNDER_NOT_TENT = 'If you hear thunder, go into a solid building or a closed car, never a tent.';
+const COVER = /\b(tents?|canopy|canopies|garage|carport|pavilion|under cover)\b/i;
+const WEATHER = /\b(rain\w*|weather|storms?|thunder|wet|washout)\b/i;
+export function withThunderLine(text, weathery = false) {
+  const t = String(text || '');
+  if (!COVER.test(t) || !(weathery || WEATHER.test(t)) || /solid building/i.test(t)) return t;
+  return `${t.replace(/([^.!?])$/, '$1.')} ${THUNDER_NOT_TENT}`;
+}
 
 export const SHARED_SAFETY_RISKS = Object.freeze([
   {
@@ -94,6 +104,18 @@ export const SHARED_SAFETY_RISKS = Object.freeze([
     trigger: 'A hot afternoon outside makes a guest sick',
     mitigation: 'Plan shade, cold water and a cool place to sit, and check the forecast the week of. Confusion, hot red skin or passing out is heat stroke: call 911.', // said through emergencyNumber (playbooks/index.js)
   },
+  // Every outdoor plan (owner's words, 12/31/2026; NWS lightning safety pages).
+  {
+    id: 'r_shared_lightning', hazard: 'lightning', target: 'day', severity: 'critical',
+    trigger: 'If you hear thunder, get everyone inside.',
+    mitigation: 'Go into a solid building or a closed car; a tent, canopy or picnic shelter is not safe. Wait 30 minutes after the last thunder.', sources: ['nws-lightning-tips', 'nws-lightning-outdoors'],
+  },
+  // Outdoors in a cold month (owner's words, 12/31/2026; Ready.gov).
+  {
+    id: 'r_shared_cold', hazard: 'cold', target: 'day', severity: 'critical',
+    trigger: 'Shivering, confusion or slurred speech can mean someone is too cold.',
+    mitigation: 'Get them to a warm room. If their temperature is below 95°F, call 911.', sources: ['ready-winter'],
+  },
 ]);
 
 const BY_HAZARD = Object.freeze(Object.fromEntries(SHARED_SAFETY_RISKS.map((r) => [r.hazard, r])));
@@ -108,7 +130,7 @@ export function inWarmMonths(dateIso) {
 /**
  * The shared copies this event takes, from its facts, leaving out any hazard a
  * risk already on the plan covers.
- *   facts: { alcohol, food, foodHeld, grill, heat } — booleans read off the plan
+ *   facts: { alcohol, food, foodHeld, grill, heat, outdoors } — booleans read off the plan
  *   covered: the hazards the plan's own risks already carry
  */
 export function sharedSafetyRisksFor(facts, covered) {
@@ -120,6 +142,8 @@ export function sharedSafetyRisksFor(facts, covered) {
     f.food && !f.foodHeld && 'food-poisoning',
     f.grill && 'fire',
     f.heat && 'heat',
+    f.outdoors && 'lightning',
+    f.cold && 'cold',
   ].filter(Boolean);
   return want.filter((h) => !have.has(h)).map((h) => BY_HAZARD[h]);
 }

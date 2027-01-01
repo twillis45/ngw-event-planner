@@ -94,7 +94,7 @@ for (const vp of VPS) for (const theme of ['dark', 'light']) for (const state of
       expect(await panel.getByRole('button', { name: /Close/ }).count(), 'one Close').toBe(1);
       await expect(panel.locator('[data-wc-close]')).toHaveCount(0);
       // The one footer sentence.
-      await expect(panel.locator('[data-wc-foot]')).toHaveText('Parts are what your plan has to settle. Sections, on Your plan, are the pages you work in, so the two counts differ.');
+      await expect(panel.locator('[data-wc-foot]')).toHaveText('Parts are what your plan has to settle.');   // changed 1/1/2027: CHECKS-batch9.md decision 4, one count
       // Open parts first (rows, with a spelled-out word and the ledger's reason), then the set keys; the green word is not repeated per row.
       const rows = panel.locator('.neu-wc-row'); const keys = panel.locator('.neu-wc-k');
       const nOpen = state === 'some' ? 2 : state === 'one' ? 1 : 0;

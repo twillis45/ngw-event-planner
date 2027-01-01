@@ -62,7 +62,7 @@ describe('the census the spec should have carried', () => {
     expect(counts).toEqual({
       // whenChoice 4 -> 6 on 12/10/2026: Birthday's alcohol and surprise decisions are
       // asked only when the guest of honor is a grown-up (age_band).
-      whenChoice: 6, standsDownWhen: 9, optionGates: 10, recommendedWhen: 8, // recommendedWhen 8 on 12/12/2026: Brunch's format
+      whenChoice: 8, standsDownWhen: 10, optionGates: 10, recommendedWhen: 8, // recommendedWhen 8 on 12/12/2026: Brunch's format
      
     });
     // 25 declarations on 19 decisions. The overlap GREW with the four new rules
@@ -75,7 +75,7 @@ describe('the census the spec should have carried', () => {
     // Six decisions carrying two dialects, up from three, is the argument for
     // one name getting stronger on its own, stated as a number rather than as
     // an opinion.
-    expect(conditional.size).toBe(27); // 27 on 12/30/2026: five more gate "Guests bring their own" on another answer. // 22 on 12/12/2026: Brunch's format // 19 -> 21 on 12/10/2026: Birthday's alcohol and surprise
+    expect(conditional.size).toBe(29); // 29 on 1/1/2027: Halloween's adult-drinks pair (batch 6). // 27 on 12/30/2026: five more gate "Guests bring their own" on another answer. // 22 on 12/12/2026: Brunch's format // 19 -> 21 on 12/10/2026: Birthday's alcohol and surprise
   });
 });
 

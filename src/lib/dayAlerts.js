@@ -150,7 +150,7 @@ export function computeDayAlerts(event, opts = {}) {
     ? (event.timeline || []).filter(t => t && !effectiveDone(event, t) && overdue(t)).length
     : openStepCounts(event).past;
   if (overdueCount)
-    push({ id: 'overdue-tasks', tier: 'warning', headline: pastWindowLabel(overdueCount), move: `Knock them out or let them go — the day's already here.`, navTo: 'Planning Tasks' });
+    push({ id: 'overdue-tasks', tier: 'warning', headline: pastWindowLabel(overdueCount), plain: 'Plan steps past their window', move: `Knock them out or let them go — the day's already here.`, navTo: 'Planning Tasks' });
 
   // Guests with allergies + catering confirmed — on event day, confirm with caterer
   if (isToday(event.date)) {

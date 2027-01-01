@@ -97,9 +97,17 @@ export function dayOfList(event) {
     const ix = stepIndex(event, p.key);
     const via = p.key === 'weather' ? 'rain' : ix >= 0 ? 'step' : 'tick';
     const checked = (via === 'rain' && rainHas) || !!ticked[p.key] || (ix >= 0 && !!event.timeline[ix].done);
-    return { key: p.key, label: p.label, detail: p.detail || '', severity: p.severity, via, stepIndex: ix, checked };
+    return { key: p.key, label: p.label, detail: p.detail || '', severity: p.severity, slot: p.slot, via, stepIndex: ix, checked };
   });
   return { items, done: items.filter((i) => i.checked).length, because: rc.because, isDefault: !!rc.isDefault };
+}
+
+/** The list as she reads it: the jobs due before the start (`label` null: the list's own name heads them), then During,
+ *  then After (3.7). Every job once; an empty group is not shown. */
+export function dayOfGroups(items) {
+  return [['before', null], ['during', 'During'], ['after', 'After']]
+    .map(([slot, label]) => ({ slot, label, rows: (items || []).filter((i) => (i.slot || 'before') === slot) }))
+    .filter((g) => g.rows.length);
 }
 
 /** Check or reopen one plain check (safetyChecked). `label` names a check that

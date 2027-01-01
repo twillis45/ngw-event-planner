@@ -351,7 +351,7 @@ const thanksgivingHosting = {
       { when: 'T0 +1h', what: `Dinner: everything on the table at once. Carve, sauce boats out, grazing food back somewhere cold, then sit down yourself.` },
       { when: 'T0 +1:45', what: 'Seconds round; kids table check; the thankful-for moment if your table does one' },
       { when: 'T0 +2:30', what: 'Dessert and coffee: pies out with the whipped cream, the table cleared to make room' },
-      { when: 'T0 +2:45', what: 'Leftovers packed into send-home containers — inside the two-hour safety window, dressed as hospitality' },
+      { when: 'T0 +2:45', what: 'Leftovers packed into send-home containers — inside the two-hour safety window (1 hour above 90°F), dressed as hospitality' },
       { when: 'T0 +4:30', what: 'The long afternoon: games, the walk, the couch — and the long-drive guests nudged toward the road with their container' },
     ],
     cleanup: [

@@ -25,7 +25,9 @@ export const isWeatherConfigured = () => Boolean(API_KEY || PROXY);
 
 /** Does the venue name or notes read outdoor? The words and the matching rule live in venueFor.js (OUTDOOR_WORDS, matchesOutdoorWord). */
 export function isLikelyOutdoor(venue = '', notes = '') {
-  return matchesOutdoorWord(venue) || matchesOutdoorWord(notes);
+  // A chain named for a garden or a yard is a dining room (W6).
+  const dining = /\b(olive garden|yard house)\b/gi;
+  return matchesOutdoorWord(String(venue || '').replace(dining, '')) || matchesOutdoorWord(String(notes || '').replace(dining, ''));
 }
 
 /**
@@ -505,6 +507,16 @@ export function suggestRainPlan(event) {
   return 'If weather turns, move guests and the key activities under cover. Confirm your indoor or covered backup, keep vendor setup protected, and send guests the final arrival instructions before the event.';
 }
 
+// A PLACE IS NAMED ONLY FOR A BACKUP SHE PICKED OR SAID OUTRIGHT: an option she tapped, or a whole plan that is nothing
+// but the move. The app's suggestion, a plan offering two places and any other sentence name none.
+const PICKED_BACKUP = { 'move it indoors': 'inside', 'tent on standby': 'cover', 'carport / garage': 'cover' };
+function rainBackupNamed(plan) {
+  const said = String(plan || '').trim().toLowerCase().replace(/\.$/, '');
+  if (PICKED_BACKUP[said]) return PICKED_BACKUP[said];
+  if (/^move (it )?(indoors|inside)$/.test(said)) return 'inside';
+  return /^move (to|under) (the )?(covered )?(pavilion|tent|canopy|shelter|porch)$/.test(said) ? 'cover' : null;
+}
+
 // ─── GUEST-RAIN-2: guest-facing rain message (plain text, SMS-safe) ───────────
 // The guest message is NOT the host's rain plan. The host plan carries internal
 // logistics (vendors, load-in, power); guests get a calm, structured plain-text
@@ -521,11 +533,12 @@ export function guestRainMessage(event, wx) {
   // hold the app's own bracketed template.
   const parkingNote = guestSafeText(ev.parkingNotes || ev.parking);
 
-  const where = atHome
-    ? 'Head inside when you arrive'
-    : venue && !v.isPublic
-      ? `Head indoors at ${venue}`
-      : 'Head to the covered area when you arrive';
+  // GUESTS HEAR OF A ROOM OR A COVER ONLY WHEN HER PLAN SAYS ONE (3.9): until then, that a plan is coming.
+  const plan = String(ev.rainPlan || '').trim();
+  const backup = rainBackupNamed(plan);
+  const where = backup === 'inside'
+    ? (venue && !atHome && !v.isPublic ? `Head indoors at ${venue}` : 'Head inside when you arrive')
+    : backup === 'cover' ? 'Head to the covered area when you arrive' : null;
   const parking = parkingNote
     ? `Parking: ${parkingNote}`
     : 'Parking stays the same unless we send a change';
@@ -542,12 +555,14 @@ export function guestRainMessage(event, wx) {
     '',
     "We're still on.",
     '',
-    windowLabel
-      ? `If rain comes through (looks most likely ${windowLabel}):`
-      : 'If rain comes through:',
-    `→ ${where}`,
-    `→ ${parking}`,
-    '→ Follow signs or staff direction',
+    ...(where ? [
+      windowLabel
+        ? `If rain comes through (looks most likely ${windowLabel}):`
+        : 'If rain comes through:',
+      `→ ${where}`,
+      `→ ${parking}`,
+      '→ Follow signs or staff direction',
+    ] : ['If rain comes through, I\u2019ll send the plan before you leave.', `→ ${parking}`]),
     '',
     'Another update will follow if anything changes.',
   ].join('\n');

@@ -33,6 +33,8 @@ const STREET_LINE = /^\d{1,6}[a-z]?\s+(?:[a-z0-9.'-]+\s+){0,4}(st|street|rd|road
 export const VENUE_KINDS = Object.freeze([
   Object.freeze({ value: 'home', label: 'A private home', sub: 'Nothing to book', tripLabel: 'Staying with people', sheetLabel: 'It’s a private home', msg: 'Confirmed: the party is at a private home.', tripMsg: 'Confirmed: you are staying with people.', sheetMsg: 'Confirmed — the party is at a private home.' }),
   Object.freeze({ value: 'venue', label: 'A venue', sub: 'You may book it and pay a deposit', tripLabel: 'A hotel or rental', sheetLabel: 'It’s a venue', msg: 'Confirmed: the party is at a venue.', tripMsg: 'Confirmed: you are staying at a hotel or rental.', sheetMsg: 'Confirmed — the party is at a venue.' }),
+  // She says it is a restaurant (owner 12/29/2026): stored as a venue with `venueType`, which outranks the name.
+  Object.freeze({ value: 'restaurant', stores: 'venue', venueType: 'restaurant', label: 'A restaurant', sub: 'They cook, serve and clean up.', sheetLabel: 'A restaurant', msg: 'Confirmed: the party is at a venue.', sheetMsg: 'Confirmed — the party is at a venue.' }),
   Object.freeze({ value: 'public', stores: 'venue', placeKinds: Object.freeze(['park', 'beach']), label: 'A public place', sub: 'A park or a beach. There may be no one to book; check whether a permit is needed.', sheetLabel: 'It’s a public place', msg: 'Confirmed: the party is at a public place.', sheetMsg: 'Confirmed — the party is at a public place.' }),
 ]);
 // The STORED kinds (venueKind on the record): every answer that is not a type of venue.
@@ -95,7 +97,7 @@ const KIND_WORDS = [
   // "café" ends in a letter that \b does not count as a word letter, so it is
   // matched on its own: with a trailing \b, "La Plazuela Café" was no kind.
   // "olive garden" is named: "Garden" ends parks and botanic gardens as often as restaurants, so no suffix rule.
-  ['restaurant', /\b(olive garden|restaurant|bistro|grill|kitchen|cafe|trattoria|steakhouse|tavern|brasserie|osteria|diner|eatery|cantina|taqueria|pizzeria|chophouse|supper club|ale\s?house)\b|\bcafé(?![\p{L}\p{N}_])/iu],
+  ['restaurant', /\b(olive garden|yard house|restaurant|bistro|grill|kitchen|cafe|trattoria|steakhouse|tavern|brasserie|osteria|diner|eatery|cantina|taqueria|pizzeria|chophouse|supper club|ale\s?house)\b|\bcafé(?![\p{L}\p{N}_])/iu],
   ['bar', /\b(bar|pub|brewery|brewing|taproom|winery|lounge|beer garden)\b/i],
   ['hotel', /\b(hotel|resort|marriott|hilton|hyatt|westin|sheraton)\b/i],
   // Not a VFW or Legion post: whether one is a hall, a bar or a restaurant room
@@ -180,6 +182,24 @@ export const OUTDOOR_WORDS = Object.freeze([
 
   // riverside: no ruling recorded
   'riverside',
+
+  // review w3-b6 round 4 (1/1/2027): a gazebo is open air
+  'gazebo',
+
+  // review w3-b6 round 4: a courtyard is open to the sky
+  'courtyard',
+
+  // review w3-b6 round 4: a yard is outside (see NOT_A_PLACE for "yard sign")
+  'yard',
+
+  // review w3-b6 round 4: beside a pool is outside
+  'poolside',
+
+  // review w3-b6 round 4: a pool deck is outside
+  'pool deck',
+
+  // review w3-b6 round 4: a roof deck is outside
+  'roof deck',
 ]);
 
 // ── HOW A WORD MATCHES (decided 12/17/2026, owner-approved) ────────────────
@@ -216,9 +236,36 @@ const OUTDOOR_WORD_RE = new RegExp(
   `\\b(?:${OUTDOOR_WORDS.flatMap(formsOf).map((f) => f.replace(/ /g, '\\s+')).join('|')})\\b`,
   'i',
 );
+// WORDS THAT NAME NO PLACE SHE WILL BE (review w3-b6 rounds 3 and 4), taken out before any outdoor word is read.
+const NOT_A_PLACE = [
+  /\bcourtyard by marriott\b/gi,
+  /\byard (signs?|games?|sales?)\b/gi,
+  // Fabric is measured in yards: "3 yards of tulle".
+  /(\b\d+(\.\d+)?|\b(a|one|two|three|four|five|six|few)) ?yards\b|\byards of\b/gi,
+  /\bsmok\w*( is| are)?( only)? (outside|outdoors)( only)?\b/gi,
+  /\boutside (food|drinks?|alcohol|catering|caterers?|vendors?|cake|decor)\b/gi,
+  /\bno (dogs|pets|smoking|parking|food|drinks|shoes|heels|alcohol|glass)( allowed)? (on|in) the (lawn|grass|patio|terrace|yard|courtyard|rooftop|garden)\b/gi,
+  /\b(no|not|without)( an?| the| any)? (outdoors?|outside|patio|terrace|rooftop|lawn|yard|courtyard)\b/gi,
+];
+const placeWords = (text) => NOT_A_PLACE.reduce((t, re) => t.replace(re, ' '), String(text || ''));
 export function matchesOutdoorWord(text) {
-  return OUTDOOR_WORD_RE.test(String(text || ''));
+  return OUTDOOR_WORD_RE.test(placeWords(text));
 }
+
+// A ROOM (a restaurant, a hotel, a hall...) IS INDOORS UNLESS ITS NAME OR HER NOTES NAME A SPACE OUTSIDE. The same list,
+// read three ways: most words count anywhere; a site word counts where a part of the name ends in it ("Town Hall Park",
+// never "Park Hyatt"); and "garden", "barn" and "winery" name businesses as often as spaces ("Olive Garden").
+const SITE_WORDS = ['park', 'beach', 'lake', 'riverside', 'pavilion', 'farm', 'vineyard', 'field', 'amphitheater'];
+const NAME_WORDS_ONLY = ['garden', 'barn', 'winery'];
+const anyOf = (words) => words.flatMap(formsOf).map((f) => f.replace(/ /g, '\\s+')).join('|');
+const SPACE_RE = new RegExp(`\\b(?:${anyOf(OUTDOOR_WORDS.filter((w) => !SITE_WORDS.includes(w) && !NAME_WORDS_ONLY.includes(w)))}|beer garden)\\b`, 'i');
+const SITE_ENDS_RE = new RegExp(`\\b(?:${anyOf(SITE_WORDS)}|pool|courthouse steps)\\s*$`, 'i');
+// In her notes a garden or a site counts where she says something is there: "in the hotel gardens", "garden ceremony".
+const NOTED_RE = /\bon the deck\b(?! of)|\b(in|at|on|by|under) (the|our|their|a) (?!olive )(\w+ )?(gardens?|park|beach|lake|pool|vineyard|field|farm|pavilion)\b(?! (room|view))|\bgarden (ceremony|wedding|reception|party|dinner|vows)\b/i;
+export const namesASpaceOutside = (name) => SPACE_RE.test(placeWords(name));
+export const noteSaysOutside = (notes) => { const t = placeWords(notes); return SPACE_RE.test(t) || NOTED_RE.test(t); };
+// A name ending in a site word: enough to warn, never to tell a guest anything, because a town ends that way too.
+export const nameEndsAtASite = (name) => String(name || '').split(',').some((part) => SITE_ENDS_RE.test(part.trim()));
 
 // The kind a place's name or description says ("Coyote Grill" → restaurant,
 // "community hall" → hall), or null when the words say none.
@@ -375,9 +422,11 @@ export function venueFor(event) {
   const isSet = isHome ? !!(city || name || address) : !!(name || address);
   // The kind of place, from the one vocabulary above. null until a place is
   // set, and when its name says none ("The Vault"); a "TBD" says nothing.
-  const placeKind = !isSet || /^(tbd|tba)$/i.test(name) ? null
+  // Her own answer of the kind of place stands until a different place un-confirms it, and outranks the name.
+  const saidType = !isHome && ev.venueConfirmed && VENUE_KINDS.some((x) => x.venueType && x.venueType === ev.venueType) ? ev.venueType : null;
+  const placeKind = saidType || (!isSet || /^(tbd|tba)$/i.test(name) ? null
     : (isHome || isHomeVenueName(name)) ? (BACKYARD_WORDS.test(name) ? 'backyard' : 'home')
-      : placeKindOfName(name);
+      : placeKindOfName(name));
   // THE PLACE TYPE the pickers and every ask read (owner 12/20/2026): the host's own third answer, or a name that says a
   // park or a beach while she has not answered. Her answer of a venue or a home outranks the name, and so does a venue she
   // has BOOKED (a "Lakeside Pavilion" with a deposit paid is a venue; the booking answers it, as it answers the kind).
@@ -385,7 +434,7 @@ export function venueFor(event) {
   const placeType = isHome ? 'home'
     : !isTripEvent(ev) && ((ev.venuePublic === true && !!ev.venueConfirmed)
       || (kindState !== 'answered' && PUBLIC_PLACE_KINDS.includes(placeKind) && PUBLIC_NAME_END.test(name) && !bookedVendorIn(ev, 'venue'))) ? 'public'
-      : kind ? 'venue' : null;
+      : saidType || (kind ? 'venue' : null);
   const isPublic = placeType === 'public';
   // The SECOND venue question, distinct from isSet: an at-home event can be
   // "set" (name or city) yet still need a CITY for weather geocoding and maps.
@@ -494,7 +543,7 @@ export function venueFor(event) {
   // `confirmed`: the host said so, as opposed to the plan having been told.
   const display = name || address;
   const confirmed = !!ev.venueConfirmed;
-  return { name, kind, kindState, placeType, isPublic, namePending, placeKind, isDescription: nameIsDescription, isHome, city, state, zip, address, fullAddress, townLine, isSet, addressSettled, findable, needsCityForWeather, displayLine, mapsQuery, display, confirmed, country, countryName: countryNameOf, usSaid: countryCodeOf(ev.venueCountry) === 'US', region, postcode, phone: String(ev.venuePhone || '').trim(), email: String(ev.venueEmail || '').trim(), contactFrom: String(ev.venueContactFrom || '').trim() };
+  return { name, kind, kindState, placeType, isPublic, isPublicPark: isPublic && placeKind === 'park', namePending, placeKind, isDescription: nameIsDescription, isHome, city, state, zip, address, fullAddress, townLine, isSet, addressSettled, findable, needsCityForWeather, displayLine, mapsQuery, display, confirmed, country, countryName: countryNameOf, usSaid: countryCodeOf(ev.venueCountry) === 'US', region, postcode, phone: String(ev.venuePhone || '').trim(), email: String(ev.venueEmail || '').trim(), contactFrom: String(ev.venueContactFrom || '').trim() };
 }
 
 // ─── venueGeoQuery — what the geocoder is asked for this place ───────────────
@@ -783,5 +832,6 @@ export function confirmVenue(current, { kind } = {}) {
   if (!x) throw new Error(`confirmVenue: kind must be one of ${VENUE_KINDS.map((k) => `"${k.value}"`).join(', ')}`);
   // A public place is a venue she confirmed, marked public; any other answer clears the mark.
   const marked = x.value === 'public' ? { venuePublic: true } : current && current.venuePublic ? { venuePublic: false } : {};
-  return { venueKind: x.stores || x.value, venueConfirmed: true, ...marked };
+  const typed = x.venueType ? { venueType: x.venueType } : current && current.venueType ? { venueType: '' } : {};
+  return { venueKind: x.stores || x.value, venueConfirmed: true, ...marked, ...typed };
 }

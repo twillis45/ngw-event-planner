@@ -70,7 +70,7 @@ const lowCountryBoil = {
     { id: 't_shrimp', target: 'list', facts: [], shopClock: true, milestoneId: 'lcb_shop_shrimp', phase: 'shopping', label: 'Buy fresh head-on or shell-on shrimp (and crab/crawfish/clams if doing add-ins) the day before', when: 'T-1d' },
     { id: 't_prep', target: 'day', facts: [], milestoneId: 'lcb_prep', phase: 'food', label: 'Scrub potatoes, shuck and halve corn, slice sausage into rounds, mix cocktail sauce, melt butter, set out hot sauce + lemon; ice down the drinks', when: 'T0 -3:00' },
     { id: 't_heat', target: 'day', facts: [], milestoneId: 'lcb_setup', phase: 'setup', label: 'Set burner on level ground away from the house, fill the pot no more than ~2/3, add Old Bay/crab boil, bring to a rolling boil; cover the table with newspaper/kraft paper', when: 'T0 -1:00' },
-    { id: 't_boil', target: 'day', facts: [], milestoneId: 'event', phase: 'food', label: 'Staged drop: potatoes ~15 min, add sausage ~5 min, add corn ~3 min, then shrimp last ~3 min until just pink; lift the basket to drain, dump down the middle of the table', when: 'T0' },
+    { id: 't_boil', daySlot: 'during', target: 'day', facts: [], milestoneId: 'event', phase: 'food', label: 'Staged drop: potatoes ~15 min, add sausage ~5 min, add corn ~3 min, then shrimp last ~3 min until just pink; lift the basket to drain, dump down the middle of the table', when: 'T0' },
     putAwayStep('T0 +2:45'),
     putRestAwayStep('T0 +4:35'),
     { id: 't_cool', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Cut the propane, let the pot and water cool fully before moving, roll up the paper with the shells inside, bag trash', when: 'T0 +4:00' },
@@ -137,7 +137,7 @@ const lowCountryBoil = {
     { id: 'r_overcook', target: 'none', trigger: 'Shrimp overcook and go rubbery (wrong drop order/timing)', severity: 'med', mitigation: 'Drop in order: potatoes, then sausage, then corn, then shrimp for just 2 to 3 minutes. Pull the basket the moment the shrimp turn pink.' },
     { id: 'r_shrimpqty', target: 'list', trigger: 'Run out of shrimp (or buy way too much)', severity: 'med', mitigation: 'Lock the count at 3 days out; plan ~0.5 lb shrimp/adult; buy fresh the day before so it isn\'t sitting, and call ahead so the market doesn\'t sell out.' },
     { id: 'r_bland', target: 'crab', trigger: 'Bland boil — under-seasoned water', severity: 'low', mitigation: 'Season the water aggressively with Old Bay + crab boil so it tastes strong on its own; the potatoes and shrimp soak it up. Let everything steep a couple of minutes after the heat is off, and serve hot sauce/lemon on the side to adjust.' },
-    { id: 'r_weather', sources: ['kingkooker-boil-burner', 'cpsc-turkey-fryer-2003'], topic: 'weather', target: 'rain', trigger: 'Rain or wind on an outdoor backyard/beach boil', severity: 'low', mitigation: `The burner never goes ${NO_ROOF}. Have a rain date and an indoor table spot.` },
+    { id: 'r_weather', sources: ['kingkooker-boil-burner', 'cpsc-turkey-fryer-2003'], topic: 'weather', target: 'rain', trigger: 'Rain or wind on an outdoor backyard/beach boil', severity: 'low', mitigation: `The burner never goes ${NO_ROOF}. Have a rain date and an indoor table spot; for thunder, go into a solid building or a closed car, never a tent.` },
   ],
 
   contingencies: [
@@ -168,7 +168,7 @@ const lowCountryBoil = {
     // ship. The five minutes is a sequencing choice, not a claim about the day.
     preparation: [
       { when: 'T0 -3:05', what: 'Scrub potatoes, shuck and snap/halve corn, slice sausage into rounds; mix cocktail sauce, melt butter, cut lemon wedges, set out hot sauce' },
-      { when: 'T0 -1:05', what: 'Ice down the beer/tea/water; pat shrimp dry and stage everything by cook order at the burner' },
+      { copyByAnswer: { '@noBar': 'Ice down the tea/water; pat shrimp dry and stage everything by cook order at the burner' }, when: 'T0 -1:05', what: 'Ice down the beer/tea/water; pat shrimp dry and stage everything by cook order at the burner' },
     ],
     setup: [
       { when: 'T0 -5h', what: 'Collect the seafood; keep it cold and damp until it goes in' },

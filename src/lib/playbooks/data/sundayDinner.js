@@ -156,7 +156,7 @@ const sundayDinner = {
       priorityBasis: { rationale: 'Grace is an emotional anchor of the meal, with no cost or logistics, so it\'s yours to settle the same day.', tier: 'reasoned' },
       why: 'Every head bowing at the same moment is the meal actually starting. Give it a beat of thought so it doesn\'t get skipped in the rush of passing plates.',
     },
-    { id: 'drinks', drinksCall: true, guestsBring: { option: 'Family brings the drinks' }, costViaLines: true, ask: 'Who brings the drinks, you or the family?', label: 'Drinks', options: ['You provide the drinks', 'Family brings the drinks'], default: 'You provide the drinks', defaultWhy: 'The list already plans your drinks, so that is where it starts. Change it if the family is bringing them.', why: 'If the family brings the drinks, the wine leaves your money. Tea and water stay yours.', when: 'T-7d', blocks: ['beverage_purchases'], weight: 'low', reversibility: 'reversible', emotionalWeight: 'low', difmCapable: 'can-derive', priorityBasis: { rationale: 'A cheap call that is easy to change before the shopping.', tier: 'reasoned' } },
+    { id: 'drinks', drinksCall: true, guestsBring: { option: 'Family brings the drinks' }, costViaLines: true, ask: 'Who brings the drinks, you or the family?', label: 'Drinks', options: ['You provide the drinks', 'Family brings the drinks', 'No alcohol'], default: 'You provide the drinks', defaultWhy: 'The list already plans your drinks, so that is where it starts. Change it if the family is bringing them.', why: 'If the family brings the drinks, the wine leaves your money. Tea and water stay yours.', when: 'T-7d', blocks: ['beverage_purchases'], weight: 'low', reversibility: 'reversible', emotionalWeight: 'low', difmCapable: 'can-derive', priorityBasis: { rationale: 'A cheap call that is easy to change before the shopping.', tier: 'reasoned' } },
   ],
 
   milestones: [
@@ -238,7 +238,7 @@ const sundayDinner = {
     { id: 't-brine', target: 'none', facts: [], milestoneId: 'm-make-ahead', phase: 'preparation', label: 'Brine or season the chicken overnight if frying', when: 'T-1d' },
     { id: 't-set-table', target: 'space', facts: [], milestoneId: 'm-table-set', phase: 'setup', label: 'Count chairs against headcount, add a leaf or kids table, set place settings', when: 'T-1d' },
     { id: 't-cook-day', target: 'day', facts: [], milestoneId: 'm-meal', phase: 'execution', label: 'Cook the main and finish hot sides (mac, yams, cornbread) timed to land together', when: 'T0' },
-    { id: 't-grace', target: 'day', facts: [], milestoneId: 'm-meal', phase: 'execution', label: 'Gather everyone, say grace, and make plates for the elders first', when: 'T0' },
+    { id: 't-grace', daySlot: 'during', target: 'day', facts: [], milestoneId: 'm-meal', phase: 'execution', label: 'Gather everyone, say grace, and make plates for the elders first', when: 'T0' },
     { id: 't-wrap-plates', target: 'day', facts: [], milestoneId: 'm-plates-out', phase: 'cleanup', label: 'Fix to-go plates for whoever is leaving; box leftovers; run the dishes', when: 'T0' },
     putAwayStep('T0 +1:40'),
     putRestAwayStep('T0 +3:30'),

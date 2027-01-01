@@ -135,7 +135,7 @@ const friendsgiving = {
       id: 'drinks', drinksCall: true, guestsBring: { option: 'Friends bring a bottle; host covers ice, water, and something alcohol-free' },
       costViaLines: true,
       label: 'How are drinks handled?',
-      options: ['Friends bring a bottle; host covers ice, water, and something alcohol-free', 'Host covers all the drinks', 'One or two friends own the drinks'],
+      options: ['Friends bring a bottle; host covers ice, water, and something alcohol-free', 'Host covers all the drinks', 'One or two friends own the drinks', 'No alcohol'],
       default: 'Friends bring a bottle; host covers ice, water, and something alcohol-free',
       defaultWhy: 'Bring-a-bottle is the default: the potluck already splits the food, so drinks split the same way while you cover ice, water, and a real alcohol-free option. Change it if you\'d rather stock the bar or a friend loves running drinks.',
       when: 'T-7d',
@@ -268,7 +268,7 @@ const friendsgiving = {
 
     { id: 't_safe_first', protects: 'diet', target: 'day', facts: [], milestoneId: 'event', phase: 'food', label: 'Let the friend with the allergy fill a plate first, from the labeled dishes', when: 'T0 +1h', whenChoice: { id: 'dietary_table', in: ['One or two needs — label dishes and plan a safe plate', 'Several — plan dishes everyone can eat'] } },
     { id: 't_serve', target: 'day', facts: [], milestoneId: 'event', phase: 'food', label: 'Dinner: everything to the buffet at once, and sit down yourself', when: 'T0 +1h' },
-    { id: 't_two_hours', target: 'day', facts: [], milestoneId: 'event', phase: 'food', label: 'Within two hours of dinner, pack leftovers into containers for friends to take home, each cook first on their own dish, and put the rest in the refrigerator', when: 'T0 +3h' },
+    { id: 't_two_hours', target: 'day', facts: [], milestoneId: 'event', phase: 'food', label: 'Within two hours of dinner (1 hour above 90°F), pack leftovers into containers for friends to take home, each cook first on their own dish, and put the rest in the refrigerator', when: 'T0 +3h' },
     { id: 't_leftover_send', target: 'none', facts: [], milestoneId: 'fg_leftovers', phase: 'food', label: 'Eat or freeze what is left in the next few days, and reheat it to 165 degrees', when: 'T0 +1d' },
     { id: 't_settle', target: 'money', facts: [], milestoneId: 'fg_settle', phase: 'planning', label: 'Add up the shared receipts and send one request to each friend, with the receipts attached', when: 'T0 +2d', whenChoice: { id: 'cost_split', in: ['Split shared costs evenly afterward'] } },
     { id: 't_thanks', target: 'spread', facts: [], milestoneId: 'fg_settle', phase: 'guest', label: 'Thank each cook by name, and tell them which dish disappeared first', when: 'T0 +2d' },
@@ -368,9 +368,9 @@ const friendsgiving = {
     { id: 'r_oven_traffic', target: 'build-day', trigger: 'Five friends need the oven at the same time', severity: 'med', mitigation: 'Ask in the confirmation who needs the oven, write the slots the day before, and use the turkey\'s rest to reheat. Stovetop dishes and slow cookers on warm take pressure off the oven.' },
     { id: 'r_allergen', hazard: 'allergy', target: 'allergy', trigger: 'An unlabeled dish has an allergen a guest cannot eat', severity: 'critical', mitigation: 'Ask on the invite, tell cooks what to skip, label dishes as they land, and serve that guest first, from their own container and spoon.' },
     { id: 'r_frozen', hazard: 'food-poisoning', target: 'timeline', trigger: 'The turkey is still frozen on the morning', severity: 'critical', mitigation: 'Thaw in the fridge about a day for every 4 to 5 pounds, so start 5 days out, or 6 for a turkey over 20 pounds. If it’s still icy, thaw it in cold water changed every 30 minutes, and cook it immediately.' },
-    { id: 'r_sitting_out', target: 'food', trigger: 'The buffet stays out all evening', severity: 'med', mitigation: 'Perishable food stays out no longer than ' + TIME_OUT_LIMIT + '. Pack leftovers within two hours of dinner.' },
+    { id: 'r_sitting_out', target: 'food', trigger: 'The buffet stays out all evening', severity: 'med', mitigation: 'Perishable food stays out no longer than ' + TIME_OUT_LIMIT + '. Pack leftovers within two hours of dinner (1 hour above 90°F).' },
     { id: 'r_money', target: 'budget-tab', trigger: 'The host spent $200 and nobody mentions it', severity: 'low', mitigation: 'Decide the money plan before the invitation and say it there. If you split afterward, send one request with the receipts within two days.' },
-    { id: 'r_driving', target: 'seating', trigger: 'A long evening of drinking and friends driving home', severity: 'med', mitigation: 'Put a good non-alcoholic drink on the table, slow the bar after dessert, and know who is driving. A couch, a ride share, or a ride with someone sober is the host\'s problem to solve before anyone leaves.' },
+    { id: 'r_driving', target: 'seating', trigger: 'A long evening of drinking and friends driving home', severity: 'med', mitigation: 'Put a good non-alcoholic drink on the table, slow the bar after dessert, and know who is driving. A couch, a ride share, or a ride with someone sober is the host\'s problem to solve before anyone leaves.', whenChoice: { bar: true } },
   ],
 
   contingencies: [
@@ -399,7 +399,7 @@ const friendsgiving = {
       { when: 'T0 +1h', what: 'Dinner: everything to the buffet at once; the friend with the allergy fills a plate first' },
       { when: 'T0 +1:30', what: 'A toast or the thankful-for round, if this table does one' },
       { when: 'T0 +2h', what: 'Dessert and coffee' },
-      { when: 'T0 +3h', what: 'Leftovers packed within two hours of dinner and sent home in containers' },
+      { when: 'T0 +3h', what: 'Leftovers packed within two hours of dinner (1 hour above 90°F) and sent home in containers' },
       { when: 'T0 +4h', what: 'Games and music, and a check on who is driving home' },
     ],
     cleanup: [
@@ -414,7 +414,7 @@ const friendsgiving = {
     { id: 'every_dish', label: 'Every dish has a cook, and every cook has said yes this week', detail: 'The list matches the table: a main, a starch, a vegetable, a vegan dish, dessert.', severity: 'high', whenChoice: { id: 'hosting_model', in: DISHES_ARRIVE } },
     { id: 'labels', label: 'Labels and a marker are at the buffet', detail: 'Each dish gets a name and its big allergens as it lands, so nobody has to ask.', severity: 'high' },
     { id: 'hot_cold', label: 'Hot stays hot, cold stays cold', detail: 'Refrigerator space for cold dishes, the oven or a slow cooker for hot ones. Food between 40 and 140 degrees is in the danger zone.', severity: 'high' },
-    { id: 'two_hours', label: 'The two-hour rule has an owner', detail: 'Leftovers are packed within two hours of dinner, and the containers are already out.', severity: 'med' },
+    { id: 'two_hours', label: 'The two-hour rule has an owner', detail: 'Leftovers are packed within two hours of dinner (1 hour above 90°F), and the containers are already out.', severity: 'med' },
     { id: 'zero_proof', label: 'A good alcohol-free drink is on the table', detail: 'Not in the back of the fridge. Drivers and non-drinkers notice.', severity: 'low' },
     { id: 'seats', label: 'A seat, or a lap and a tray, for everyone', detail: 'Chairs counted against the final headcount before people arrive with hot dishes.', severity: 'low' },
   ],

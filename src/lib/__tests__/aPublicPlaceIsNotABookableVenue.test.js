@@ -29,8 +29,8 @@ describe('the one fact: a public place', () => {
     const v = venueFor(CHOSEN);
     expect([v.kind, v.kindState, v.isPublic, v.isHome, v.placeType]).toEqual(['venue', 'answered', true, false, 'public']);
   });
-  test('the three tiles are home, venue, public — in that order', () => {
-    expect(VENUE_KINDS.map((k) => k.value)).toEqual(['home', 'venue', 'public']);
+  test('the four tiles are home, venue, restaurant, public — in that order', () => {
+    expect(VENUE_KINDS.map((k) => k.value)).toEqual(['home', 'venue', 'restaurant', 'public']);
   });
   test('her own answer of venue or home on a named park outranks the name', () => {
     expect(venueFor({ ...PARK, ...confirmVenue({}, { kind: 'venue' }) }).isPublic).toBe(false);

@@ -512,7 +512,7 @@ export default function NeuAfterPage(p) {
         <BxPair>
           <BxPane label="Your steps" data-after-steps>
             {bx && idLine ? <p className="neu-am-id" data-am-id>{idLine}</p> : null}
-            <h1 className="neu-af-title">{isPast ? 'How it landed.' : 'How it’ll land.'}</h1>
+            <h1 className="neu-af-title">{isSolemnEvent(event) ? 'Afterward.' : isPast ? 'How it landed.' : 'How it’ll land.'}</h1>
             {marks.length > 0 ? <NeuVenueKick steps={marks} label={label} /> : null}
             {!open ? <DonePlate s={s} /> : null}
             <StepRows s={s} steps={steps} open={open} here={shown} setView={setView} />
@@ -539,7 +539,7 @@ export default function NeuAfterPage(p) {
       ))}
       {/* the page's name, in the row above the plate off the sidebar (neu-panel-top.css; owner 12/25/2026); the sidebar names it on a rail */}
       <h2 className="day-title neu-page-name">After</h2>
-      <h1 className="neu-af-title">{isPast ? 'How it landed.' : 'How it’ll land.'}</h1>
+      <h1 className="neu-af-title">{isSolemnEvent(event) ? 'Afterward.' : isPast ? 'How it landed.' : 'How it’ll land.'}</h1>
       {marks.length > 0 ? <NeuVenueKick steps={marks} label={label} /> : null}
       <div className="neu-af-body" ref={bodyRef}>
       {stepEl(cur)}

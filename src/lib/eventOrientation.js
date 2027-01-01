@@ -288,6 +288,11 @@ export function heroPartId(action, items) {
     const id = DOMAIN_PART[String(k || '').toLowerCase()];
     if (open(id)) return id;
   }
+  // THE VENUE ASK (H5, audit batch 9) declares no domain: it names its blocker or its ask, and it is the place's part.
+  if (action.blockerType === 'venue-selection' || ['location', 'town', 'venue-kind'].includes(action.askKind)) {
+    const place = ['location', 'venueaddress'].find(open);
+    if (place) return place;
+  }
   // A BUY IS SHOPPING (owner screenshot 12/9/2026, 4:08 AM): "Bug spray … 1 kit
   // today" led the board while "Shopping needs you", yet no part was lit — the
   // buy task declares no domain. A step that points at a line to buy (its route

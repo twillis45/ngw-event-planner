@@ -49,8 +49,8 @@ describe('venueFor kindState', () => {
     expect(venueFor({ recordKind: 'host_event', venue: 'Backyard' }).isHome).toBe(false);
   });
 
-  test('VENUE_KINDS is the one vocabulary: two stored kinds and the public place, a type stored as a venue', () => {
-    expect(VENUE_KINDS.map((k) => k.value)).toEqual(['home', 'venue', 'public']);
+  test('VENUE_KINDS is the one vocabulary: two stored kinds, and the restaurant and public place, types stored as a venue', () => {
+    expect(VENUE_KINDS.map((k) => k.value)).toEqual(['home', 'venue', 'restaurant', 'public']);
     expect(VENUE_KINDS.filter((k) => !k.stores).map((k) => k.value)).toEqual(['home', 'venue']);
   });
 });

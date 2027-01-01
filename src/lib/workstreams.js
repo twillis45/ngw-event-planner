@@ -344,3 +344,6 @@ export function buildVendorReadinessRollup(event, ctx = null, vendors = null, pl
     reason: `${counts.needsAttention} of ${counts.total} vendors are still deciding.`, counts,
   };
 }
+
+// The one test for a vendor row that is the place itself.
+export const isVenueVendor = (x) => !!x && !x.isInformal && /venue/i.test(String(x.category || ''));

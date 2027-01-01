@@ -402,7 +402,7 @@ const couplesTrip = {
       // aaa-via-romantic-2026: leave unscheduled time.
       { when: 'T0 +150m', what: 'Leave some of this evening unscheduled' },
       // Via: reservations ahead for the must-do restaurants.
-      { when: 'T0 +3h', what: 'The dinner you reserved ahead' },
+      { when: 'T0 +3h', what: 'Dinner' },
       // avantstay-anniversary-2026: "Plan one anchor activity per day max"; activities every other day with relaxation in between.
       { when: 'during', what: 'Every day, one anchor activity at most, with rest in between' },
       // aaa-via-romantic-2026: leave unscheduled time; do not start days too early and end them really late. vacasa-couples: wiggle room for moments you cannot plan.

@@ -61,7 +61,7 @@ export const SHARED_COMMON_RISKS = Object.freeze([
     id: 'r_common_weather', topic: 'weather', target: 'rain', severity: 'high',
     replaces: ['r_weather', 'r-rain'],
     trigger: 'Bad weather with no plan for the outdoor part',
-    mitigation: 'Decide now where everyone goes if it rains or gets too hot: a tent, shade or a room indoors. Check the forecast three days out and make the call the day before.',
+    mitigation: 'Decide now where everyone goes if it rains or gets too hot: a tent, shade or indoors; for thunder, a solid building or car, never a tent. Check the forecast three days out and make the call the day before.',
   },
   {
     id: 'r_common_ice', topic: 'ice', target: 'list', severity: 'med',
@@ -120,6 +120,8 @@ export function sharedCommonRisksFor(facts, covered, lockDays, dismissed = () =>
     .filter((t) => !have.has(t))
     .map((t) => BY_TOPIC[t])
     .filter((r) => !r.replaces.some((id) => dismissed(id)))
+    // A mourning day is not a party (owner, 2.17, 12/31/2026).
+    .map((r) => (f.solemn ? { ...r, mitigation: typeof r.mitigation === 'string' ? r.mitigation.replace('before the party', 'ahead of time') : r.mitigation } : r))
     .map((r0) => {
       // On a trip the row reads its `onTrip` words (same id, topic, tier and page); a party's count-only caterer note is dropped, and a trip's own count words (if its onTrip has them) are kept.
       const r = trip && r0.onTrip ? { ...r0, ...r0.onTrip, mitigationByMode: r0.onTrip.mitigationByMode || null } : r0;

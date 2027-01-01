@@ -651,7 +651,7 @@ const watchParty = {
     // authored, pass one).
     { id: 'r_kickoff', target: 'food', trigger: 'Food not ready when the game starts', severity: 'high', mitigation: 'Back-time the cook so everything is out ~30 min before kickoff; use the slow cooker for hot dishes; pre-order pizza for delivery at kickoff.' },
     { id: 'r_stream', target: 'none', trigger: 'Game not on / stream or channel fails', severity: 'high', mitigation: 'Test the exact channel/stream at 3 days out; know the backup (antenna, alternate app, or a nearby bar) before guests arrive.' },
-    { id: 'r_drinks', topic: 'ice', target: 'list', trigger: 'Run out of drinks or ice mid-game', severity: 'med', mitigation: 'Buy a buffer (~4 drinks + ~1.5 lb ice/guest); top up ice at halftime; ask a guest to do a beer run.', copyByAnswer: { mitigation: { major_event: Object.fromEntries(FORMAT_NO_HALFTIME.map((k) => [k, 'Buy a buffer (~4 drinks + ~1.5 lb ice/guest); top up ice partway through; ask a guest to do a beer run.'])) } } },
+    { id: 'r_drinks', topic: 'ice', target: 'list', trigger: 'Run out of drinks or ice mid-game', severity: 'med', mitigation: 'Buy a buffer (~4 drinks + ~1.5 lb ice/guest); top up ice at halftime; ask a guest to do a beer run.', copyByAnswer: { mitigation: { '@noBar': 'Buy a buffer (~4 drinks + ~1.5 lb ice/guest); top up ice partway through; ask a guest to do a drinks run.', major_event: Object.fromEntries(FORMAT_NO_HALFTIME.map((k) => [k, 'Buy a buffer (~4 drinks + ~1.5 lb ice/guest); top up ice partway through; ask a guest to do a beer run.'])) } } },
     // r_grill_cold is Watch-Party's OWN: missing the game is a cost no other
     // playbook has. The generic carbon-monoxide risk that sat beside it moved to
     // playbooks/cookLever.js, where every indoor playbook gets it from one copy.
@@ -696,7 +696,7 @@ const watchParty = {
           'Kentucky Derby': 'Doors: TV on the pre-race coverage, mint juleps poured, seats claimed',
           'Awards Show': 'Doors: TV on the red carpet coverage, ballots handed out, seats claimed',
           'NFL Draft': 'Doors: TV on the draft-order coverage, draft board up, seats claimed',
-        } } },
+        }, '@noBar': { major_event: { 'Kentucky Derby': 'Doors: TV on the pre-race coverage, seats claimed' } } } },
       // 2026-09-13 (third pass): a real EXTRA beat for combat sports and
       // Daytona 500 — the undercard and the pre-race ceremonies are genuine,
       // corroborated structural beats these two formats have that a single
@@ -736,7 +736,7 @@ const watchParty = {
           // middle beats got reworded, Daytona's did not — same format, same gap.
           'Daytona 500': 'Pit-stop strategy chatter and a food refresh — still a long way to the checkered flag',
           'World Series': 'The 7th-inning stretch — hot food refresh, refill drinks, bathroom rotation',
-        } } },
+        }, '@noBar': { major_event: { 'Kentucky Derby': 'Food refresh — still well before post time' } } } },
       { when: 'T0 +2:15', what: 'Second half',
         copyByAnswer: { major_event: {
           'UFC / Boxing': 'Main card continues toward the main event',
@@ -757,7 +757,7 @@ const watchParty = {
           'Awards Show': 'The night\'s biggest award — ballots get scored on the spot',
           'World Series': 'The final outs — let the room have it',
         } } },
-      { when: 'T0 +4:05', what: 'Wind down: rides checked for anyone who’s been drinking' },
+      { whenChoice: { bar: true }, when: 'T0 +4:05', what: 'Wind down: rides checked for anyone who’s been drinking' },
     ],
     cleanup: [
       { when: 'during', what: 'Keep cold drinks on ice; watch anyone who’s drinking through a long game' },

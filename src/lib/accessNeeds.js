@@ -78,7 +78,7 @@ export const ACCESS_NEEDS = Object.freeze([
     // Word-bounded deliberately: `\bwalker\b` so "walking tacos" is not an
     // access need, and `\bcanes?\b` so "hurricane" is not either. A vocabulary
     // that grows until it matches everything is worse than no vocabulary.
-    match: /wheel|accessib|\bada\b|step-?free|mobility|\bwalkers?\b|\bcanes?\b|stairs|elder/i,
+    match: /wheel|accessib|\bada\b|step-?free|mobility|\bwalkers?\b|\bcanes?\b|\buses? a scooter\b|stairs|elder/i,
     // `elder` is the one term here that is an INFERENCE FROM AGE rather than a
     // stated need, and it is kept only because lodgingIntel already acted on
     // it and dropping it would silently remove a working behaviour. Terms
@@ -89,6 +89,25 @@ export const ACCESS_NEEDS = Object.freeze([
 ]);
 
 const str = (v) => String(v == null ? '' : v);
+
+// WHAT A GUEST NEEDS, ONE LIST (4.12, owner 12/31/2026). Each kind gives the host's step its line and the venue and
+// vendor note theirs (words approved, WORDING.md part 2). The notes name the need, never a guest, and for autism never why.
+export const GUEST_NEEDS = Object.freeze([
+  Object.freeze({ kind: 'step-free', match: ACCESS_NEEDS[0].match, step: 'A step-free way in, a clear path, and a seat they can reach.', note: 'We need a step-free way in and a clear path to the table.' }),
+  Object.freeze({ kind: 'hearing', match: /\bdeaf\b|hard[ -]of[ -]hearing|hearing (loss|impaired)/i, step: 'Ask what works best: writing notes, captions, or an interpreter if they sign.', note: 'One guest is deaf or hard of hearing. Please face them when you speak, and have a pen and paper ready.' }),
+  Object.freeze({ kind: 'vision', match: /\bblind\b(?![ -]?(tasting|taste|date|fold))|low[ -]vision/i, step: 'Ask what works best. Offer to read the menu aloud.', note: 'One guest is blind or has low vision. Please offer to read the menu aloud.' }),
+  Object.freeze({ kind: 'quiet', match: /\bautis(m|tic)\b/i, step: 'Ask what helps. A quiet place to step away may be one thing.', note: 'Is there a quiet spot where a guest can take a break?' }),
+]);
+
+/** The needs anyone stated, as rows of GUEST_NEEDS. An age alone ("elders") states nothing here. */
+export function guestNeedsFor(event) {
+  const ev = event || {};
+  const said = [
+    ...(Array.isArray(ev.accessNeeds) ? ev.accessNeeds : []).map((n) => (n && n.phrase) || ''),
+    ...(Array.isArray(ev.guests) ? ev.guests : []).map(guestAccessText),
+  ].map((t) => String(t || '').replace(/elder\w*/gi, ''));
+  return GUEST_NEEDS.filter((k) => said.some((t) => k.match.test(t)));
+}
 
 /** Does this text state a step-free access need? */
 export function needsStepFreeAccess(text) {
@@ -137,6 +156,9 @@ export function guestNeedsStepFree(guest) {
 export function heardAccessNeeds(text) {
   const t = str(text).trim();
   if (!t) return [];
+  // Hearing, sight and a quiet spot are kept the same way, each under its own kind (4.12).
+  const more = GUEST_NEEDS.slice(1).flatMap((k) => t.split(/[,;.\n]|—| - | and /).map((c) => c.trim())
+    .filter((c) => c && k.match.test(c)).slice(0, 1).map((c) => ({ kind: k.kind, phrase: c, source: 'host-said' })));
   const kind = ACCESS_NEEDS[0];
   // Clause-level, not sentence-level: a host types one long line and only the
   // fragment that carries the need should be kept. Splitting on the separators
@@ -171,7 +193,7 @@ export function heardAccessNeeds(text) {
     if (hits.some((h) => h.phrase.toLowerCase() === part.toLowerCase())) continue;
     hits.push({ kind: kind.kind, phrase: part, source: 'host-said' });
   }
-  return hits;
+  return [...hits, ...more];
 }
 
 /** Every domain Sprint 0 asked this model to be evaluated against, in order. */

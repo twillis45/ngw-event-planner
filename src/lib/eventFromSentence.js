@@ -157,6 +157,7 @@ export function eventFromSentence({ text, parsed, said = {}, profile = null, cus
     inviteStyle: 'auto',
     ...(arrivedFrom ? { acquisitionSource: { from: arrivedFrom.from, ...(arrivedFrom.kind ? { kind: arrivedFrom.kind } : {}), at: arrivedFrom.at } } : {}),
     createdAt: now.toISOString(), // overdue-on-creation fix: the board needs to know the runway existed
+    drinksStartDry: true, // choiceProvenance.asStarted: a plan saved before this keeps the drinks default it had
     // A HOST WHO NAMED HERSELF GETS HER NAME ON IT (owner acceptance run,
     // 11/5/2026): "Vida is hosting a girls' game night" saved as "My Game
     // Night". The honoree still wins when there is one; the host is kept on

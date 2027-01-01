@@ -102,23 +102,23 @@ const holidayParty = {
     { id: 't_bar_model', protects: 'cutoff', target: 'vendors', facts: [], milestoneId: 'hp_bar', phase: 'beverage', label: 'Confirm bartender + service model; brief them to control the pour and ID/cut-off', when: 'T-21d',
       // A dry party has no pour to control (owner, 11/21/2026). The count, the
       // shopping and the refills are still work, and drop the bar from their words.
-      whenChoice: { id: 'alcohol_service', not: ['Zero-proof / dry'] } },
+      whenChoice: [{ id: 'alcohol_service', not: ['Zero-proof / dry'] }, { bar: true }] },
     { id: 't_playlist', target: 'none', facts: [], milestoneId: 'hp_decor_music', phase: 'setup', label: 'Build a 4-hour festive playlist (arrival → peak → wind-down) or brief the DJ', when: 'T-14d' },
     { id: 't_decor_plan', target: 'list', facts: [], milestoneId: 'hp_decor_music', phase: 'decor', label: 'Plan decor: lighting/string lights, greenery, candles, table accents, a photo moment', when: 'T-14d' },
-    { id: 't_rides_plan', protects: 'ride', target: 'rides', facts: [], milestoneId: 'hp_safe_rides', phase: 'planning', label: 'Write the safe-rides plan: rideshare codes, designated-driver asks, who watches for over-serving, who can crash', when: 'T-10d' },
+    { id: 't_rides_plan', whenChoice: { bar: true }, protects: 'ride', target: 'rides', facts: [], milestoneId: 'hp_safe_rides', phase: 'planning', label: 'Write the safe-rides plan: rideshare codes, designated-driver asks, who watches for over-serving, who can crash', when: 'T-10d' },
     { id: 't_toast', target: 'none', facts: [], milestoneId: 'hp_safe_rides', phase: 'planning', label: 'Draft a 2-3 minute host/leadership toast; pick the moment (~60-75 min in, before food fades)', when: 'T-7d' },
     { id: 't_rsvp_chase', target: 'chase', facts: [], factsWithoutCaterer: ['replies-chased'], catererOut: ['host-cooks', 'none-hired'], coversCaterer: true, otherVendors: ['bartender'], milestoneId: 'hp_rsvp_close', phase: 'guest', label: 'Chase non-responders; give caterer + bartender the final guaranteed count', labelWithoutCaterer: 'Chase non-responders and lock the final guaranteed count', when: 'T-5d',
-      copyByAnswer: { alcohol_service: { 'Zero-proof / dry': 'Chase non-responders; give the caterer the final guaranteed count' } } },
+      copyByAnswer: { '@noBar': 'Chase non-responders; give the caterer the final guaranteed count', alcohol_service: { 'Zero-proof / dry': 'Chase non-responders; give the caterer the final guaranteed count' } } },
     { id: 't_nametags', target: 'guest-list', facts: [], milestoneId: 'hp_setup', phase: 'setup', label: 'Pre-print/stage name tags + markers at the entry table (corporate)', when: 'T-1d' },
     { id: 't_shop_alc', target: 'list', facts: [], shopClock: true, milestoneId: 'hp_shop_nonperish', phase: 'shopping', label: 'Alcohol + mixers + ice plan + non-alc + paper goods + cleanup kit (non-perishable)', when: 'T-3d',
       copyByAnswer: { alcohol_service: { 'Zero-proof / dry': 'Zero-proof drinks + mixers + ice plan + paper goods + cleanup kit (non-perishable)' } } },
     { id: 't_shop_fresh', target: 'list', facts: [], shopClock: true, milestoneId: 'hp_shop_fresh', phase: 'shopping', label: 'Fresh food/garnish/flowers; pick up rentals; buy ice last (~1.5 lb/guest)', when: 'T-1d' },
-    { id: 't_setup_stations', target: 'day', facts: [], milestoneId: 'hp_setup', phase: 'setup', label: 'Set food stations + bar; stage glassware, garnish caddy, water station, trash/recycling', when: 'T0 -3h' },
+    { id: 't_setup_stations', copyByAnswer: { '@noBar': 'Set food stations + drinks; stage glassware, water station, trash/recycling' }, target: 'day', facts: [], milestoneId: 'hp_setup', phase: 'setup', label: 'Set food stations + bar; stage glassware, garnish caddy, water station, trash/recycling', when: 'T0 -3h' },
     { id: 't_setup_decor', target: 'day', facts: [], milestoneId: 'hp_setup', phase: 'setup', label: 'Hang decor + lighting, set candles, stage the photo moment, start the playlist low', when: 'T0 -2h' },
     { id: 't_coat_entry', target: 'day', facts: [], milestoneId: 'hp_setup', phase: 'setup', label: 'Set the entry: coat rack/check, name-tag table, welcome drink staged', when: 'T0 -1h' },
     { id: 't_welcome', target: 'day', facts: [], milestoneId: 'event', phase: 'event', label: 'Greet at the door, hand a welcome drink, point to coats + name tags', when: 'T0 +0:00' },
     { id: 't_replenish', protects: 'cutoff', target: 'list', facts: [], milestoneId: 'event', phase: 'food', label: 'Keep apps + bar + water replenished; assign a helper to watch food + over-serving', when: 'ongoing',
-      copyByAnswer: { alcohol_service: { 'Zero-proof / dry': 'Keep apps + drinks + water replenished; assign a helper to watch the food' } } },
+      copyByAnswer: { '@noBar': 'Keep apps + drinks + water replenished; assign a helper to watch the food', alcohol_service: { 'Zero-proof / dry': 'Keep apps + drinks + water replenished; assign a helper to watch the food' } } },
     { id: 't_make_toast', target: 'day', facts: [], milestoneId: 'event', phase: 'event', label: 'Lower music, make the host/leadership toast, raise a glass', when: 'T0 +1:15' },
     { id: 't_wind_down', protects: 'cutoff', target: 'day', facts: [], milestoneId: 'event', phase: 'event', label: 'Wind-down: coffee/dessert out, slow the music, surface rideshare/DD plan to anyone impaired', when: 'T0 +3:30' },
     putAwayStep('T0 +2:40'),
@@ -128,14 +128,14 @@ const holidayParty = {
     { id: 't_lost_found', target: 'updates', facts: [], milestoneId: 'hp_morning_after', phase: 'guest', label: 'Photograph the coats, scarves, and dishes left behind and post them once to the group — one message now beats six one-off texts in January', when: 'T0 +1d' },
     { id: 't_rentals_back', target: 'space', facts: [], milestoneId: 'hp_rental_return', phase: 'cleanup', label: 'Return the glassware, linens, and cocktail tables by the hour on the contract — read the return time before you sleep in, because December windows are short and the late fee is per day', when: 'T0 +1d' },
     { id: 't_rental_count', target: 'vendors', facts: [], whenRented: true, milestoneId: 'hp_rental_return', phase: 'cleanup', label: 'Count the rentals back against the packing slip and note anything broken yourself — a chipped glass you report costs less than one they find', when: 'T0 +1d' },
-    { id: 't_final_invoices', target: 'vendors', facts: [], catererOut: ['host-cooks', 'none-hired'], coversCaterer: true, otherVendors: ['bartender'], milestoneId: 'hp_settle', phase: 'payment', label: 'Pay the caterer and bartender their final balance and settle the gratuity you promised — staff worked a December night for you', labelWithoutCaterer: 'Pay any staff you hired their final balance and settle the gratuity you promised — staff worked a December night for you', when: 'T0 +3d' },
-    { id: 't_thanks_bar', target: 'guest-list', facts: [], milestoneId: 'hp_settle', phase: 'guest', label: 'Thank the bartender and anyone who stayed to help by name — the same people are who you want back next December', when: 'T0 +3d' },
+    { id: 't_final_invoices', copyByAnswer: { '@noBar': 'Pay the caterer their final balance and settle the gratuity you promised — staff worked a December night for you' }, target: 'vendors', facts: [], catererOut: ['host-cooks', 'none-hired'], coversCaterer: true, otherVendors: ['bartender'], milestoneId: 'hp_settle', phase: 'payment', label: 'Pay the caterer and bartender their final balance and settle the gratuity you promised — staff worked a December night for you', labelWithoutCaterer: 'Pay any staff you hired their final balance and settle the gratuity you promised — staff worked a December night for you', when: 'T0 +3d' },
+    { id: 't_thanks_bar', copyByAnswer: { '@noBar': 'Thank anyone who stayed to help by name — the same people are who you want back next December' }, target: 'guest-list', facts: [], milestoneId: 'hp_settle', phase: 'guest', label: 'Thank the bartender and anyone who stayed to help by name — the same people are who you want back next December', when: 'T0 +3d' },
     // MOVED OFF A DEAD SURFACE, 2026-09-23. Was a `schedules.preparation` row at
     // `T-1d evening`. The BATCHED cocktail is this playbook's whole drinks
     // strategy — `p_signature`'s own note says "Batch ahead so no one mixes to
     // order" — and the only thing that ever performed the batching was a row no
     // host could see. Buying the base is not making the punch.
-    { id: 't_batch_drink', target: 'none', facts: [], milestoneId: 'hp_setup', phase: 'beverage', label: 'Batch the signature cocktail and prep the garnish caddy the night before, so nobody is mixing to order', when: 'T-1d' },
+    { id: 't_batch_drink', whenChoice: { bar: true }, target: 'none', facts: [], milestoneId: 'hp_setup', phase: 'beverage', label: 'Batch the signature cocktail and prep the garnish caddy the night before, so nobody is mixing to order', when: 'T-1d' },
     { id: 't_expense', target: 'list', facts: [], catererOut: ['host-cooks'], factsWithoutCaterer: [], coversCaterer: true, otherVendors: ['venue', 'bar', 'rentals', 'decor'], labelWithoutCaterer: 'File the expense report while the receipts are still in one pile: venue, bar, rentals, decor — company reimbursement windows close hard at year end', milestoneId: 'hp_settle', phase: 'payment', label: 'File the expense report while the receipts are still in one pile: venue, catering, bar, rentals, decor — company reimbursement windows close hard at year end', when: 'T0 +3d', whenChoice: { id: 'corporate_layer', in: ['Yes — corporate / mixed teams'] } },
     { id: 't_decor_down', target: 'none', facts: [], milestoneId: 'hp_decor_down', phase: 'decor', label: 'Take the lights, greenery, and table accents down and box them by room, labeled — the hour you spend now is the hour you save next December', when: 'T0 +7d' },
     { id: 't_decor_notes', target: 'none', facts: [], milestoneId: 'hp_decor_down', phase: 'planning', label: 'Write down what ran out, what nobody touched, and what you would move — three lines now is next year\'s plan', when: 'T0 +7d' },
@@ -179,17 +179,19 @@ const holidayParty = {
   ],
 
   rentalsGap: [
-    { item: 'Wine + rocks + highball glasses', qtyPerGuest: 2.5, note: 'Grazing/full-bar crowds set glasses down and grab fresh ones; plan ~2.5/guest. Rent or use quality disposables.' },
+    { item: 'Wine + rocks + highball glasses', whenChoice: { bar: true }, qtyPerGuest: 2.5, note: 'Grazing/full-bar crowds set glasses down and grab fresh ones; plan ~2.5/guest. Rent or use quality disposables.' },
+    { item: 'Drinking glasses', whenChoice: { bar: false }, qtyPerGuest: 2.5, note: 'Grazing crowds set glasses down and grab fresh ones; plan ~2.5/guest. Rent or use quality disposables.' },
     { item: 'Small/appetizer plates', qtyPerGuest: 2, note: 'Self-serve stations churn plates; 2/guest minimum.' },
     { item: 'Cocktail (high-top) tables', qtyFlat: 1, qtyPer: 8, note: 'A standing party needs perching surfaces — ~1 high-top per 8 guests.' },
-    { item: 'Bar / station tables + linens', qtyFlat: 4, note: 'Bar, 2 food stations, dessert/coffee — plus skirted linens.' },
+    { item: 'Bar / station tables + linens', whenChoice: { bar: true }, qtyFlat: 4, note: 'Bar, 2 food stations, dessert/coffee — plus skirted linens.' },
+    { item: 'Station tables + linens', whenChoice: { bar: false }, qtyFlat: 4, note: 'Drinks, 2 food stations, dessert/coffee — plus skirted linens.' },
     { item: 'Coat rack + hangers', qtyPerGuest: 1, note: 'Winter party = everyone has a coat; 1 hanger/guest + a labeled rack near the entry.' },
     { item: 'Chafing dishes / warmers + sterno', qtyFlat: 3, note: 'Commonly forgotten: hot apps go cold fast without warmers — ~3 for a 35-guest spread.' },
   ],
 
   vendors: [
     { category: 'Catering', required: false, altToDIY: 'Drop-off catering (you set up + replenish) is the 80/20 vs. full host-cooked for 20-50 guests; full-service adds passed service + staff', when: 'T-28d', costRange: [18, 45], costUnit: 'per guest', costProvenance: { tier: 'researched', confidence: 'medium', verificationStatus: 'cited', sources: ['catering-chefry-2026', 'catering-perperson-2026'], lastVerified: '2026-11-22', claim: '2026 US catering per person: drop-off $15-30, buffet $25-55 and plated or full service $50-120 (Chefry); drop-off $15-35, drop-off buffet $28-50, buffet with servers $45-85 and full-service $75-150 (The Catering Finder). This $18-45 a guest band sits in drop-off ($15-30 / $15-35) into buffet ($25-55 at Chefry, drop-off buffet $28-50 at The Catering Finder). Both exclude the 18-22% service charge and gratuity a caterer adds on top.', sufficientWhen: 'A local caterer quote for this menu at this headcount; staffed service prices above this band.' } },
-    { category: 'Bartender / Bar service', required: false, altToDIY: 'A trained bartender ($150-400) is the single strongest over-serving + liability safeguard — they control the pour, ID-check, and cut off. Self-serve removes that.', when: 'T-21d', costRange: [150, 400], costUnit: 'flat' },
+    { category: 'Bartender / Bar service', whenChoice: { bar: true }, required: false, altToDIY: 'A trained bartender ($150-400) is the single strongest over-serving + liability safeguard — they control the pour, ID-check, and cut off. Self-serve removes that.', when: 'T-21d', costRange: [150, 400], costUnit: 'flat' },
     { category: 'DJ / Music', required: false, altToDIY: 'A curated 4-hour playlist on a good speaker covers most parties; a DJ ($400-800) adds energy + an MC for the toast at larger/corporate events', when: 'T-21d', costRange: [400, 800], costUnit: 'flat' },
     { category: 'Rentals', required: false, altToDIY: 'Borrow/buy for small home parties; rent glassware, high-tops, linens, warmers, and a coat rack once you cross ~25 guests', when: 'T-14d', costRange: [150, 600], costUnit: 'flat' },
     { category: 'Cleaning', required: false, altToDIY: 'A post-party cleaner ($120-250) saves you the cleanup after a 35-guest party', when: 'T-7d', costRange: [120, 250], costUnit: 'flat' },
@@ -200,7 +202,7 @@ const holidayParty = {
   headcountLockDays: 5,
 
   risks: [
-    { id: 'r_overserve', sources: ['wa-lcb-party-tips', 'pa-responsible-hosting'], hazard: 'impaired-driving', target: 'food', trigger: 'Self-serve full bar + no one watching → guests over-served', severity: 'critical', mitigation: 'Have a bartender pour, and close the bar at least an hour before the end. Keep food and water out all night, and have one sober helper watch the room.' },
+    { id: 'r_overserve', sources: ['wa-lcb-party-tips', 'pa-responsible-hosting'], hazard: 'impaired-driving', target: 'food', trigger: 'Self-serve full bar + no one watching → guests over-served', severity: 'critical', mitigation: 'Have a bartender pour, and close the bar at least an hour before the end. Keep food and water out all night, and have one sober helper watch the room.', whenChoice: { bar: true } },
     { id: 'r_saferides', hazard: 'impaired-driving', target: 'rides', trigger: 'An impaired guest is about to drive home', severity: 'critical', mitigation: 'Set up rides before the party: a designated driver, a rideshare code or the couch. Never let an impaired guest drive; quietly take the keys if you have to.' },
     // SOURCED 11/20/2026 (seasonal leftovers). The old copy, "~20 home candle
     // fires a day, 60% from something burnable left too close", had no source
@@ -208,7 +210,7 @@ const holidayParty = {
     // it. NFPA's own page now reports 2020-2024: about 5,894 a year, over half
     // started by décor too close. "A foot" is NFPA's own 12-inch tip.
     { id: 'r_candles', hazard: 'fire', target: 'none', trigger: 'Candles or holiday decor too close to something that burns', severity: 'critical', sources: ['nfpa-candles-2026'], mitigation: 'Keep candles 12 inches from anything that burns, and put every one out before you leave the room. Battery candles are safer near garland and gift wrap.' },
-    { id: 'r_underbar', topic: 'ice', target: 'list', trigger: 'Bar runs dry mid-party', severity: 'high', mitigation: 'Stock to ~1 drink/guest/hour with a buffer; buy returnable where allowed; keep a backup case of wine + the batched signature to stretch; never let it run fully dry.' },
+    { id: 'r_underbar', topic: 'ice', target: 'list', trigger: 'Bar runs dry mid-party', severity: 'high', mitigation: 'Stock to ~1 drink/guest/hour with a buffer; buy returnable where allowed; keep a backup case of wine + the batched signature to stretch; never let it run fully dry.', whenChoice: { bar: true } },
     { id: 'r_coldfood', target: 'food', trigger: 'Hot apps go cold / stations run empty', severity: 'med', mitigation: 'Use chafers/warmers + sterno; stagger replenishment from the kitchen instead of putting everything out at once; assign a food-watch helper.' },
     { id: 'r_venue_late', target: 'vendors-tab', trigger: 'Venue or caterer booked too late for December', severity: 'high', mitigation: 'Lock venue + caterer at 5 weeks to 4 weeks out; December is peak — confirm in writing with deposits and a final-count date.' },
     { id: 'r_coats', target: 'space', trigger: 'No coat plan → pile of coats on a bed, lost/mixed up', severity: 'low', mitigation: 'Set a labeled coat rack with hangers near the entry; for corporate, a coat-check helper for the first hour.' },
@@ -228,13 +230,13 @@ const holidayParty = {
 
   schedules: {
     preparation: [
-      { when: 'T0 -4h', what: 'Set up chafers; portion/plate cold stations; chill beer/wine/sparkling' },
-      { when: 'T0 -1h', what: 'Warm hot apps; fill water + coffee stations; final bar mise en place' },
+      { copyByAnswer: { '@noBar': 'Set up chafers; portion/plate cold stations' }, when: 'T0 -4h', what: 'Set up chafers; portion/plate cold stations; chill beer/wine/sparkling' },
+      { copyByAnswer: { '@noBar': 'Warm hot apps; fill water + coffee stations; final mise en place' }, when: 'T0 -1h', what: 'Warm hot apps; fill water + coffee stations; final bar mise en place' },
     ],
     setup: [
-      { when: 'T0 -3h', what: 'Set food stations + bar tables; stage glassware, ice tubs, garnish, trash/recycling bins' },
+      { copyByAnswer: { '@noBar': 'Set food stations + drink tables; stage glassware, ice tubs, trash/recycling bins' }, when: 'T0 -3h', what: 'Set food stations + bar tables; stage glassware, ice tubs, garnish, trash/recycling bins' },
       { when: 'T0 -2h', what: 'Hang lights + decor, set candles, stage the photo moment, start the playlist low' },
-      { when: 'T0 -55m', what: 'Set the entry: coat rack + hangers, name-tag table, welcome-drink tray; brief the bartender on pour control + cut-off' },
+      { copyByAnswer: { '@noBar': 'Set the entry: coat rack + hangers, name-tag table, welcome-drink tray' }, when: 'T0 -55m', what: 'Set the entry: coat rack + hangers, name-tag table, welcome-drink tray; brief the bartender on pour control + cut-off' },
     ],
     program: [
       { when: 'T0', what: 'Doors: coats, first drink, music on' },
@@ -247,7 +249,7 @@ const holidayParty = {
     ],
     cleanup: [
       { when: 'during', what: 'Bus empties into trash/recycling; keep stations consolidated and tidy; do not deep-clean mid-party' },
-      { when: 'T0 +3:30', what: 'Close the bar at least an hour before the end; coffee/dessert out; surface rideshare/DD plan to anyone impaired' },
+      { copyByAnswer: { '@noBar': 'Coffee/dessert out' }, when: 'T0 +3:30', what: 'Close the bar at least an hour before the end; coffee/dessert out; surface rideshare/DD plan to anyone impaired' },
       { when: 'T0 +4:30', what: 'Bottles/cans to recycling, rentals scraped + stacked for return, trash out, linens to laundry' },
     ],
   },
@@ -258,8 +260,8 @@ const holidayParty = {
   // the host does that day; the bar and rides rows stand down at a dry party.
   // No numbers: none of these rows carries a source.
   dayOfChecklist: [
-    { id: 'bar', label: 'Someone is watching the pour', detail: 'The bartender briefed to control the pour, check IDs, and cut people off — or, at a self-serve bar, one sober helper named to watch it. Water and the zero-proof drinks out beside the bar, not in the kitchen.', severity: 'high', whenChoice: { id: 'alcohol_service', not: ['Zero-proof / dry'] } },
-    { id: 'rides', sources: ['niaaa-holiday-spirits', 'madd-safe-party', 'wa-lcb-party-tips'], label: 'Every guest has a way home', detail: 'Rideshare codes sent, designated drivers confirmed, the couch made up for anyone who stays — and a set time to close the bar at least an hour before the party ends.', severity: 'high', whenChoice: { id: 'alcohol_service', not: ['Zero-proof / dry'] } },
+    { id: 'bar', label: 'Someone is watching the pour', detail: 'The bartender briefed to control the pour, check IDs, and cut people off — or, at a self-serve bar, one sober helper named to watch it. Water and the zero-proof drinks out beside the bar, not in the kitchen.', severity: 'high', whenChoice: [{ id: 'alcohol_service', not: ['Zero-proof / dry'] }, { bar: true }] },
+    { id: 'rides', sources: ['niaaa-holiday-spirits', 'madd-safe-party', 'wa-lcb-party-tips'], label: 'Every guest has a way home', detail: 'Rideshare codes sent, designated drivers confirmed, the couch made up for anyone who stays — and a set time to close the bar at least an hour before the party ends.', severity: 'high', whenChoice: [{ id: 'alcohol_service', not: ['Zero-proof / dry'] }, { bar: true }] },
     { id: 'food', label: 'Hot food hot, cold food cold', detail: 'Warmers lit under the hot apps, and the boards refilled from the kitchen in rounds instead of set out all at once — nothing perishable left sitting out all night.', severity: 'high' },
     { id: 'candles', label: 'Every flame has clear space', detail: 'Candles away from garland, gift wrap, coats, and curtains, on surfaces nobody brushes past — and every one out before the room empties.', severity: 'med' },
   ],

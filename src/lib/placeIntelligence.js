@@ -17,7 +17,7 @@
 import { vendorKind } from './vendorKinds';
 import { rainPlanStatus, RAIN_PLAN_TARGET, isLikelyOutdoor } from './weather';
 import { guestSafeText } from './guestFacing';
-import { venueFor, formatVenueAddress, OUTDOOR_PLACE_KINDS } from './venueFor';
+import { venueFor, formatVenueAddress, OUTDOOR_PLACE_KINDS, namesASpaceOutside, noteSaysOutside, nameEndsAtASite } from './venueFor';
 import { bookedVendorIn } from './workstreams';
 import { ASK_KINDS } from './heroAsk';
 
@@ -96,6 +96,33 @@ export function placeIsOutdoors(event = {}) {
 // host's answer wins: an event marked indoor never asks.
 export function mayBeOutdoors(event = {}) {
   return placeIsOutdoors(event) || !!outdoorsGuess(event);
+}
+
+// HELD OUTSIDE, FOR THUNDER AND COLD (review w3-b6 rounds 2 to 4). Her answer wins. A restaurant, hotel, hall, office,
+// courthouse or bar is indoors unless its name or her notes name a space outside (venueFor.js reads the words). Other
+// places: mayBeOutdoors. Lean to warning; lean to saying nothing to guests.
+const INDOOR_ROOMS = Object.freeze(['restaurant', 'hotel', 'hall', 'office', 'courthouse', 'bar']);
+// A name like these ending in "Park" is usually a building in a town of that name.
+const BUILDING_NAME = /\b(inn|suites|lodge|center|centre|church|school|library|museum|vfw|legion)\b/i;
+
+// Said by her answer or the place, never guessed: what lets a guest line say "we'll be outside".
+export function isSaidOutside(event = {}) {
+  if (event.indoorOutdoor) return placeIsOutdoors(event);
+  const vf = venueFor(event);
+  const notes = String(event.notes || '');
+  if (INDOOR_ROOMS.includes(vf.placeKind)) {
+    // A winery is a "bar" kind whose own name says outdoors.
+    return namesASpaceOutside(vf.name) || noteSaysOutside(notes) || (vf.placeKind === 'bar' && /\b(winer(y|ies)|vineyards?)\b/i.test(vf.name));
+  }
+  if (BUILDING_NAME.test(vf.name)) return namesASpaceOutside(vf.name) || noteSaysOutside(notes);
+  return placeIsOutdoors(event);
+}
+
+export function mayBeHeldOutside(event = {}) {
+  if (event.indoorOutdoor) return placeIsOutdoors(event);
+  const vf = venueFor(event);
+  if (INDOOR_ROOMS.includes(vf.placeKind)) return isSaidOutside(event) || nameEndsAtASite(vf.name);
+  return mayBeOutdoors(event) || isSaidOutside(event);
 }
 
 export function derivePlaceIntelligence(event = {}) {

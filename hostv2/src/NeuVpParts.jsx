@@ -55,7 +55,7 @@ export function NeuStartToFinish({ steps, tap, heading, title }) {
   const done = list.filter((x) => x.state === 'done').length;
   return (
     <section className="neu-vp-path" aria-label={heading} data-vp-path>
-      <h2 className="neu-vp-psh">{title || 'Start to finish · ' + done + ' of ' + list.length + ' done'}</h2>
+      <h2 className="neu-vp-psh">{title || (list.find((x) => x.heading) || {}).heading || 'Start to finish · ' + done + ' of ' + list.length + ' done'}</h2>
       <div className="neu-vp-well" data-path>
         {list.map((st) => {
           const sub = stepReading(st);

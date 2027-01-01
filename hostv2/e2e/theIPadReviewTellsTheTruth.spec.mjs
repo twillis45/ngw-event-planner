@@ -161,16 +161,18 @@ test.describe('the iPad review tells the truth', () => {
     expect(await statusOf(page, 'venue')).not.toBe('done');
   });
 
-  test('1. "Your plan · N of M handled" counts the rows that show a status', async ({ page }) => {
+  test('1. Your plan’s count is the plan’s parts, said once', async ({ page }) => {
     if (!(await hasStatusIndex(page))) return noStatusOnTheJumpList(page);
     await toIndex(page);
-    const states = (await allStatuses(page)).filter(Boolean);
-    const done = states.filter((s) => s === 'done').length;
-    // PREMISE: there are statuses to count.
-    expect(states.length).toBeGreaterThan(4);
-    // The unit is named (owner notes 12/5/2026): sections, not the ledger's plan parts.
-    const want = done === states.length ? `All ${states.length} sections done` : `${done} of ${states.length} sections done`;
-    expect(await handledLine(page)).toContain(want);
+    // Changed 1/1/2027: CHECKS-batch9.md decision 4, one count per screen. The line counts the plan's parts, never the rows.
+    const line = await handledLine(page);
+    expect(line).not.toMatch(/sections/);
+    // The figures are the parts the What’s counted panel lists (set keys and open rows), one by one.
+    const set = await page.locator('#whats-counted .neu-wc-k').count();
+    const open = await page.locator('#whats-counted .neu-wc-row').count();
+    // PREMISE: there are parts to count.
+    expect(set + open).toBeGreaterThan(4);
+    expect(line).toContain(open ? `${set} of ${set + open} basics set` : `All ${set} set`);
   });
 
   test('2. hiring, space and seating carry a status; tools and places carry none', async ({ page }) => {
