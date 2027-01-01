@@ -1,6 +1,7 @@
 // Wave 3 batch 6, review round 1 (REVIEW-w3-b6.md, must-fix 2 to 11 and the step buttons). Each block sweeps every playbook kind.
 import * as pb from '../playbooks';
 import { splitStep } from '../calmerOrder';
+import { stepHead } from '../playbooks/hostSteps';
 import { stepTargetKey } from '../stepTarget';
 import { eventFromSentence } from '../eventFromSentence';
 import { parseSmartEventText } from '../smartParseEvent';
@@ -155,4 +156,10 @@ test('buttons: security and restrooms open the place rules; the cold plan opens 
 test('the watch party’s trash risk says trash, with no alcohol too', () => {
   const r = risks(ev('Watch Party', { foodChoices: { alcohol: 'Dry / family-friendly' } })).find((x) => x.id === 'r_trash');
   expect(r.mitigation).toMatch(/recycling bag/);
+});
+
+test('5: a big Up next line shows the title, with the words underneath', () => {
+  const allergy = steps(ev('Dinner Party')).find((r) => /^Ask about food allergies/.test(r.task));
+  expect(stepHead(allergy)).toEqual({ head: 'Ask about food allergies', under: allergy.detail });
+  expect(stepHead({ id: 'x', task: 'Settle: how full' })).toEqual({ head: 'Settle: how full', under: '' });
 });

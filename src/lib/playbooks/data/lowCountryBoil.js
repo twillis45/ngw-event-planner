@@ -137,7 +137,7 @@ const lowCountryBoil = {
     { id: 'r_overcook', target: 'none', trigger: 'Shrimp overcook and go rubbery (wrong drop order/timing)', severity: 'med', mitigation: 'Drop in order: potatoes, then sausage, then corn, then shrimp for just 2 to 3 minutes. Pull the basket the moment the shrimp turn pink.' },
     { id: 'r_shrimpqty', target: 'list', trigger: 'Run out of shrimp (or buy way too much)', severity: 'med', mitigation: 'Lock the count at 3 days out; plan ~0.5 lb shrimp/adult; buy fresh the day before so it isn\'t sitting, and call ahead so the market doesn\'t sell out.' },
     { id: 'r_bland', target: 'crab', trigger: 'Bland boil — under-seasoned water', severity: 'low', mitigation: 'Season the water aggressively with Old Bay + crab boil so it tastes strong on its own; the potatoes and shrimp soak it up. Let everything steep a couple of minutes after the heat is off, and serve hot sauce/lemon on the side to adjust.' },
-    { id: 'r_weather', sources: ['kingkooker-boil-burner', 'cpsc-turkey-fryer-2003'], topic: 'weather', target: 'rain', trigger: 'Rain or wind on an outdoor backyard/beach boil', severity: 'low', mitigation: `The burner never goes ${NO_ROOF}. Have a rain date and an indoor table spot.` },
+    { id: 'r_weather', sources: ['kingkooker-boil-burner', 'cpsc-turkey-fryer-2003'], topic: 'weather', target: 'rain', trigger: 'Rain or wind on an outdoor backyard/beach boil', severity: 'low', mitigation: `The burner never goes ${NO_ROOF}. Have a rain date and an indoor table spot; for thunder, go into a solid building or a closed car, never a tent.` },
   ],
 
   contingencies: [

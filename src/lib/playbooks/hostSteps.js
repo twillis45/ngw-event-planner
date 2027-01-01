@@ -61,3 +61,10 @@ export function hostStepsFor(f) {
   }
   return out;
 }
+
+// A big "Up next" line shows a shared step's title, with its words underneath (review w3-b6 item 5).
+export function stepHead(t) {
+  const s = String((t && (t.task || t.title)) || '');
+  const i = /-hs-/.test(String((t && t.id) || '')) ? s.indexOf(': ') : -1;
+  return i < 0 ? { head: s, under: '' } : { head: s.slice(0, i), under: s.slice(i + 2) };
+}

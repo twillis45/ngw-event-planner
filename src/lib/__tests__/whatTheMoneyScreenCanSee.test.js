@@ -144,8 +144,9 @@ describe('what the money screen can and cannot see', () => {
     // shared lines (barSpirits.js: liquor, mixers, garnish; a cooler bar has no
     // garnish) on thirteen playbooks, bought only on the full, open or cooler bar.
     // 99 on 12/12/2026: Brunch's sweet bake (sweet_savory) and bar lines (drinks).
-    // 102 on 1/1/2027: the dry-only crawfish soda and water, and the sparkling wine's dry words (batch 6).
-    expect(gated.length).toBe(102);
+    // 101 on 1/1/2027: the dry-only crawfish soda and water (batch 6). A graduation made before batch 6 still buys its beer and wine.
+    expect(gated).not.toContain('Graduation · p_alcohol');
+    expect(gated.length).toBe(101);
   });
 
   test('THE RED-PROOF, IN THE TEST: perturbing decor moves nothing, food moves a lot', () => {

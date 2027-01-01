@@ -21,6 +21,7 @@ import { checklistProgress, timelineStepResolved } from '@app/lib/taskEngine';
 import { planningStepAfterTheDay, taskWasReachable } from '@app/lib/taskLead';
 import { tasksEmptyHeadline } from '@app/lib/sectionHeadlines';
 import { getPlaybook } from '@app/lib/playbooks';
+import { stepHead } from '@app/lib/playbooks/hostSteps';
 
 export const CHECKLIST_TITLE = 'Your checklist';
 
@@ -110,7 +111,8 @@ export default function ChecklistPartPage({ event, dinnerIds = null, a, common, 
   const upNext = next && !split ? (
     <div className="gk-card" data-up-next={next.t.id}>
       <p className="lbl">Up next{next.due ? ' · ' + stepDateText(next.due) : ''}</p>
-      <h3 className="gk-q sec">{String(next.t.task || next.t.title || 'The next step')}</h3>
+      <h3 className="gk-q sec">{stepHead(next.t).head || 'The next step'}</h3>
+      {stepHead(next.t).under && <p className="fine">{stepHead(next.t).under}</p>}
       {next.t.owner && <p className="fine">{next.t.owner} has it</p>}
       <button className="link" onClick={open(next.t.id)}>Open the step</button>
     </div>

@@ -61,7 +61,7 @@ export const SHARED_COMMON_RISKS = Object.freeze([
     id: 'r_common_weather', topic: 'weather', target: 'rain', severity: 'high',
     replaces: ['r_weather', 'r-rain'],
     trigger: 'Bad weather with no plan for the outdoor part',
-    mitigation: 'Decide now where everyone goes if it rains or gets too hot: a tent, shade or a room indoors. Check the forecast three days out and make the call the day before.',
+    mitigation: 'Decide now where everyone goes if it rains or gets too hot: a tent, shade or indoors; for thunder, a solid building or car, never a tent. Check the forecast three days out and make the call the day before.',
   },
   {
     id: 'r_common_ice', topic: 'ice', target: 'list', severity: 'med',
