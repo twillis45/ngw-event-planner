@@ -67,7 +67,7 @@ for (const [look, q] of LOOKS) for (const size of SIZES) {
   if (w >= 1024) test(`the sidebar's list has no heading that says "Your plan" again — ${tag}`, async ({ page }) => {
     await boot(page, size, q);
     await go(page, 'plan');
-    if (look === 'flat') { await expect(page.locator('[data-side-prog]')).toHaveText(/^(All \d+|\d+ of \d+) sections done$/); return; }
+    if (look === 'flat') { await expect(page.locator('[data-side-prog]')).toHaveText(/^(All \d+ set|\d+ of \d+ basics set)$/); return; }   // changed 1/1/2027: CHECKS-batch9.md decision 4, one count per screen (the plan's parts)
     // the depth look: no heading over the tiles at all (owner 12/29/2026); the group keeps a name for a screen reader
     const group = page.locator('.srail .srail-g:has(.srail-prog)');
     const none = async () => {

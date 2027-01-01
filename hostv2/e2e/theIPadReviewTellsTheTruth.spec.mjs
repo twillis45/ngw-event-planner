@@ -161,16 +161,13 @@ test.describe('the iPad review tells the truth', () => {
     expect(await statusOf(page, 'venue')).not.toBe('done');
   });
 
-  test('1. "Your plan · N of M handled" counts the rows that show a status', async ({ page }) => {
+  test('1. Your plan's count is the plan's parts, said once', async ({ page }) => {
     if (!(await hasStatusIndex(page))) return noStatusOnTheJumpList(page);
     await toIndex(page);
-    const states = (await allStatuses(page)).filter(Boolean);
-    const done = states.filter((s) => s === 'done').length;
-    // PREMISE: there are statuses to count.
-    expect(states.length).toBeGreaterThan(4);
-    // The unit is named (owner notes 12/5/2026): sections, not the ledger's plan parts.
-    const want = done === states.length ? `All ${states.length} sections done` : `${done} of ${states.length} sections done`;
-    expect(await handledLine(page)).toContain(want);
+    // Changed 1/1/2027: CHECKS-batch9.md decision 4, one count per screen. The line counts the plan's parts, never the rows.
+    const line = await handledLine(page);
+    expect(line).toMatch(/(All \d+ set|\d+ of \d+ basics set)/);
+    expect(line).not.toMatch(/sections/);
   });
 
   test('2. hiring, space and seating carry a status; tools and places carry none', async ({ page }) => {

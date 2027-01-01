@@ -72,7 +72,7 @@ describe('state words and cues', () => {
     expect(partCue(null)).toBe('');
   });
   test('the footer and the labels are said once and carry no developer words', () => {
-    expect(PLAN_PANEL_COPY.foot).toBe('Parts are what your plan has to settle. Sections, on Your plan, are the pages you work in, so the two counts differ.');
+    expect(PLAN_PANEL_COPY.foot).toBe('Parts are what your plan has to settle.')   // changed 1/1/2027: CHECKS-batch9.md decision 4, one count;
     const all = JSON.stringify(PLAN_PANEL_COPY);
     expect(all).not.toMatch(/unblock|part by part|\.[A-Z]/);
   });
