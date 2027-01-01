@@ -13,6 +13,6 @@ for (const [w, h] of [[390, 844], [1440, 900]]) {
     await page.getByRole('button', { name: /^Open your plan$/ }).click({ timeout: 20000 });
     await settled(page);
     await expect(page.locator('h2.ask:visible')).toHaveText('Add your address.');
-    await expect(page.locator('p.verdict:visible').filter({ hasText: /over your budget/i })).toHaveCount(0);
+    await expect(page.locator('p.verdict').filter({ hasText: /over your budget|on track/i })).toHaveCount(0);
   });
 }

@@ -5,11 +5,16 @@ import { sectionDirectory } from '../../src/lib/sectionDirectory';
 import { foodPathState } from '../../src/lib/partPaths';
 
 const guests = [{ id: 'g1', name: 'A', email: 'a@example.com' }, { id: 'g2', name: 'B', email: 'b@example.com' }, { id: 'g3', name: 'C', rsvp: 'No' }];
+const noReplies = guests.filter((g) => !g.rsvp);
 const plan = (more) => ({ id: 'x', type: 'Wedding', date: '2027-06-03', guests, timeline: [], ...more });
 
 describe('who was asked', () => {
   it('nobody before the invite goes out', () => {
-    expect(guestsAsked(plan())).toEqual([]);
+    expect(guestsAsked(plan({ guests: noReplies }))).toEqual([]);
+  });
+  // lib/invitesOut, the app's one reader (owner OK 12/3/2026): an answer proves an invite reached them.
+  it('one early reply, and no marked send, counts as the invite being out', () => {
+    expect(guestsAsked(plan()).map((g) => g.id)).toEqual(['g1', 'g2']);
   });
   it('after a marked send, everyone who may still come; a No is not waited on', () => {
     expect(guestsAsked(plan({ invitesSentAt: '2027-01-01' })).map((g) => g.id)).toEqual(['g1', 'g2']);
@@ -22,7 +27,7 @@ describe('who was asked', () => {
 
 describe('the food page’s diet line', () => {
   it('says no one is silent until they were asked', () => {
-    expect(foodPathState(plan(), null).dietSilent).toBe(0);
+    expect(foodPathState(plan({ guests: noReplies }), null).dietSilent).toBe(0);
     expect(foodPathState(plan({ invitesSentAt: '2027-01-01' }), null).dietSilent).toBe(2);
   });
 });

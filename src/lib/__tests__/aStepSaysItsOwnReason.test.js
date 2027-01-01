@@ -5,7 +5,8 @@ import { heroStatusLine } from '../heroStatusLine';
 const fmt = (n) => `$${n}`;
 
 test('under a step that is not about the budget, the overspend is not given as its reason', () => {
-  expect(heroStatusLine({ heroHasStep: true, overBy: 1504, fmt })).toBe(null);
+  // Nothing, and not the calm "On track" line either.
+  expect(heroStatusLine({ heroHasStep: true, overBy: 1504, fmt })).toEqual({ text: null });
   expect(heroStatusLine({ heroHasStep: true, overBy: 1504, compressed: true, fmt }).text).toBe('The date is close.');
 });
 

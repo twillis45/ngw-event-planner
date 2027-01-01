@@ -34,7 +34,8 @@ const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
  * @param overBy                dollars the expected cost is over the budget
  * @param heroIsBudget          the hero is the budget itself: it already says so
  * @param heroHasStep           a step is on the card: the line under it is that step's own, so the overspend is not said there
- *                              (3.s3, audit batch 9, approved under the checklist 12/31/2026)
+ *                              (3.s3, audit batch 9, taken under the standing approval; it changes the owner's 12/3/2026 "one plain
+ *                              fact" ruling for the overspend, and the owner's yes is still to come)
  * @param solemn                a solemn event: no count of late decisions
  * @param fmt                   money formatter
  */
@@ -56,6 +57,7 @@ export function heroStatusLine({ heroIsLateStep, heroSpeaksThisOverdue, heroIsBu
   // The assurance takes the line's place only where there was a line: with
   // nothing else to say, the card speaks it in its own slot, as before.
   if (heroSpeaksThisOverdue && assurance) return slips.length ? { text: String(assurance), joinedAssurance: true } : null;
-  if (!slips.length) return null;
+  // Withheld, not empty, when the overspend was all there was to say: "On track" would be false over budget.
+  if (!slips.length) return heroHasStep && over > 0 && !heroIsBudget ? { text: null } : null;
   return { text: `${cap(slips.slice(0, 2).join(', and '))}.`, joinedAssurance: false };
 }

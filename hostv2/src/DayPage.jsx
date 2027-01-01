@@ -352,7 +352,8 @@ export default function DayPage(props) {
                       tone={done === rc.items.length ? 'ok' : undefined}
                       sub={done === rc.items.length
                         ? 'All confirmed.'
-                        : `${early.length - earlyDone} still to confirm — ${rc.because}.`}
+                        // The figure counts the early jobs; with those all done, "0 still to confirm" would sit beside it.
+                        : earlyDone < early.length ? `${early.length - earlyDone} still to confirm — ${rc.because}.` : null}
                     />
                     {rc.isDefault && (
                       <p className="v-meta borrowed-note">
