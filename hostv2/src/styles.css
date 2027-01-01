@@ -1690,6 +1690,11 @@ button.later-row .chev{ position:static; color:var(--faint); flex-shrink:0; marg
   min-width:var(--tap-min); display:inline-flex; align-items:center; justify-content:center;
 }
 
+/* A KEY SHOWS ITS WHOLE LABEL (3.11, audit batch 9): in a row of actions a key wider than the row wraps its words
+   instead of running past both sides ("Find venues near Santa Fe, New Mexico · Google Maps"). The row wraps whole
+   keys first, so a short label keeps its one line. */
+.actions-row > .mini{ white-space:normal; max-width:100%; text-align:center; }
+
 /* ── A FOLDED CONFLICT KID (host click-through, 2026-07-28) ──────────────────
    The kid pairs a full sentence ("Heritage Table Catering setup runs into guest
    arrival") with a CTA that NAMES its destination ("Open vendors → Heritage
