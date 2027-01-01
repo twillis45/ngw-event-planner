@@ -11221,7 +11221,8 @@ export default function HostShellV2() {
     prevBundleClear.current = now;
     const pk = bundlePeak.current;
     ['conflicts', 'decisions', 'coi'].forEach(k => { if (now[k] > 0) pk[k] = Math.max(pk[k], now[k]); });
-    if (!prev || prev.eventId !== eventId) { setJustCleared(null); bundlePeak.current = { conflicts: 0, decisions: 0, coi: 0 }; return; } // first read / event switch — never a payoff
+    // Calling it off empties these lists; that clears nothing, so no payoff.
+    if (!prev || prev.eventId !== eventId || isCalledOff(event)) { setJustCleared(null); bundlePeak.current = { conflicts: 0, decisions: 0, coi: 0 }; return; } // first read / event switch — never a payoff
     const clearedConflicts = prev.conflicts > 0 && now.conflicts === 0;
     const clearedDecisions = prev.decisions > 0 && now.decisions === 0;
     const clearedCoi = prev.coi > 0 && now.coi === 0;
@@ -11987,7 +11988,8 @@ export default function HostShellV2() {
   // They were the same expression written twice, which is how a card ends up
   // folded away while still showing an amber chip nobody can see.
   const vendorSettled = useCallback((v) => {
-    if (!v) return false;
+    // Called off: never folded under "nothing owed, nothing outstanding", which its hidden flags cannot vouch for.
+    if (!v || isCalledOff(event)) return false;
     let acct = null;
     try { acct = quickAccountabilityForVendor(v, event); } catch { acct = null; }
     const worry = acct && acct.tier && acct.tier !== 'on_track' && (acct.reasons || []).length ? acct.reasons[0] : null;
@@ -29116,7 +29118,7 @@ export default function HostShellV2() {
                         // sitting directly above that same vendor's (correctly) non-green
                         // status pill — two contradictory readings 40px apart.
                         const done = w.readiness && w.readiness.total > 0 && w.readiness.confirmed >= w.readiness.total;
-                        const attn = w.blocked || (w.readiness && (w.readiness.needsAttention > 0 || w.readiness.toConfirm > 0));
+                        const attn = !w.quiet && (w.blocked || (w.readiness && (w.readiness.needsAttention > 0 || w.readiness.toConfirm > 0)));
                         // COLOUR WAS THE ONLY SIGNAL (2026-07-14). The chip rendered just a label
                         // and "3 of 3", so a BLOCKED workstream was distinguished from a healthy
                         // one purely by an amber tint — and a colour-blind host saw an ordinary
@@ -29124,7 +29126,8 @@ export default function HostShellV2() {
                         // finished, so the tint was carrying a message the number contradicted.
                         // Say what is wrong, in words.
                         const r = w.readiness || {};
-                        const why = w.blocked ? 'blocked'
+                        const why = w.quiet ? null
+                          : w.blocked ? 'blocked'
                           : r.needsAttention > 0 ? `${r.needsAttention} need${r.needsAttention === 1 ? 's' : ''} you`
                           : r.toConfirm > 0 ? `${r.toConfirm} to confirm`
                           : null;
@@ -29382,7 +29385,7 @@ export default function HostShellV2() {
                             us, then silence, then paperwork. A confirmed vendor with
                             nothing open shows none at all (clause 5's fold). */}
                         {(() => {
-                          const cs2 = (() => { try { return contactState(v); } catch { return null; } })();
+                          const cs2 = (() => { try { return contactState(v, new Date(), event); } catch { return null; } })();
                           const settled = vendorSettled(v);   // the SAME predicate the fold uses
                           if (settled) return null;
                           let chip = null;
@@ -29582,7 +29585,7 @@ export default function HostShellV2() {
                             we cannot. This is the write half of a field derive.js has scored
                             staleness against since it was built with nothing writing it. */}
                         {String(v.name || '').trim() && show('outreach') && (() => {
-                          const cs = contactState(v);
+                          const cs = contactState(v, new Date(), event);
                           // The ops question, on the wall (Weiss/Venue-Ops
                           // seats): "did the ask go out, when, and did they
                           // answer". The contact line answers when+answer; the
@@ -29972,7 +29975,7 @@ export default function HostShellV2() {
                           {(() => {
                             let coi = null, next = null;
                             try { coi = getVendorCOIState(v, event); } catch (_e) { coi = null; }
-                            if (!coi || coi.status === 'not_required') return null;
+                            if (!coi || coi.status === 'not_required' || coi.quiet) return null;
                             try { next = coiNextAction(v, event, v.name || 'this vendor'); } catch (_e) { next = null; }
                             const tone = coi.level === 'critical' ? 'var(--danger-text)' : coi.level === 'attention' ? 'var(--warn)' : 'var(--muted)';
                             return (

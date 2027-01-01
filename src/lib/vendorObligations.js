@@ -99,7 +99,7 @@ export function vendorObligations(event) {
     // So the checklist row is only for a certificate NOT IN HAND, plus the
     // genuinely urgent case of one that lapses before the event. "Received but
     // not verified" is a vendor-cockpit nuance and stays there.
-    const coiStatus = coi && coi.required && (coi.status === 'expired' || coiHoldsStep(v, event)) ? coi.status : null;
+    const coiStatus = coi && coi.required && !coi.quiet && (coi.status === 'expired' || coiHoldsStep(v, event)) ? coi.status : null;
     if (coiStatus === 'required' || coiStatus === 'requested') {
       out.push({
         ...base,

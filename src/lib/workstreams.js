@@ -15,6 +15,7 @@
 // (currently: never, until that graph is authored), never invented here.
 
 import { vendorKind } from './vendorKinds';
+import { isCalledOff } from './offState';
 import { getVendorCOIState } from './vendorIntelligence';
 import { BOOKED_STATUSES, isVendorBooked, isHiredVendor, bookedVendorIn } from './bookedVendor';
 // Defined in the leaf bookedVendor.js (venueFor reads them and may not import this file's engine graph); re-exported so every importer is unchanged.
@@ -230,6 +231,7 @@ export function workstreamsFor(event, ctx = null, vendors = null, playbook = nul
       label: WORKSTREAM_LABELS[key] || key,
       status: statusFor(booked, confirmed, total),
       blocked,
+      quiet: isCalledOff(event),   // called off: the counts stay facts, and no tile says one needs her
       nextDecision: nextDecisionFor(key, ctx),
       dependencies: [], // none authored/known yet — see file header
       deepLink: firstNeedsAttention ? { tab: 'Vendors', vendorId: firstNeedsAttention.id } : { tab: 'Vendors' },

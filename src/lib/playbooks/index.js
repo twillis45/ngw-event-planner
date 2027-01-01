@@ -5270,7 +5270,7 @@ export function playbookDecisionBoard(event, asOf, profile) {
     // Wave-2b SHORT-runway escalation: a READY decision whose window is open/imminent on a
     // compressed/rush event is time-critical — mark it and bump it (bounded; never crosses a
     // status tier). Overdue/waiting rows are excluded (they already lead / stay blocked).
-    if (shortRunway && r.status === 'ready' && typeof r.daysOut === 'number' && r.daysOut <= TIME_CRITICAL_DAYS) {
+    if (shortRunway && !isCalledOff(event) && r.status === 'ready' && typeof r.daysOut === 'number' && r.daysOut <= TIME_CRITICAL_DAYS) {
       r.timeCritical = true;
       r.priorityScore += TIME_CRITICAL_BUMP;
     }

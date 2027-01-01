@@ -1013,7 +1013,7 @@ export default function DayPage(props) {
                       }}>{String(h.name).trim().charAt(0).toUpperCase()}</span>
                       <span style={{ flex: 1, minWidth: 0 }}>
                         <span style={{ display: 'block', fontWeight: 700 }}>{h.name}
-                          {h.coi && h.coi.label ? <span className="tag plan" style={{ marginLeft: 'var(--sp-2)', color: h.coi.level === 'safe' ? 'var(--muted)' : 'var(--warn)', background: h.coi.level === 'safe' ? 'var(--bg-band)' : 'var(--warn-tint)' }}>{h.coi.label}</span> : null}
+                          {h.coi && h.coi.label && !h.coi.quiet ? <span className="tag plan" style={{ marginLeft: 'var(--sp-2)', color: h.coi.level === 'safe' ? 'var(--muted)' : 'var(--warn)', background: h.coi.level === 'safe' ? 'var(--bg-band)' : 'var(--warn-tint)' }}>{h.coi.label}</span> : null}
                         </span>
                         <span style={{ display: 'block', fontSize: 'var(--t-row-sub)', color: 'var(--carbon-muted)' }}>{h.role}</span>
                       </span>

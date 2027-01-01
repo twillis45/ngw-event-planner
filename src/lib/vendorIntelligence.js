@@ -202,6 +202,14 @@ export function vendorCoiRequirement(vendor, event) {
 }
 
 export function getVendorCOIState(vendor, event) {
+  const s = coiStateOnFile(vendor, event);
+  // Called off (owner 1/1/2027, "hide them"): what is on file stays, and an open state is `quiet`: no warning, no ask,
+  // and never 'safe', which reads as verified.
+  if (!s || !isCalledOff(event) || (s.level === 'safe' && !s.check)) return s;
+  return { ...s, level: 'not_tracked', quiet: true };
+}
+
+function coiStateOnFile(vendor, event) {
   if (!vendor) return null;
   // WAIVED (host 2026-07-18): the host decided this vendor doesn't need a COI (or
   // genuinely can't provide one). Honor it — stop surfacing the ask/verify steps.
@@ -260,7 +268,7 @@ export function getVendorCOIState(vendor, event) {
     level = (overdue || soon) ? 'critical' : 'attention';
     label = overdue ? 'Required — not requested' : 'Request it';
   }
-  return { required: true, status, label, level: isCalledOff(event) ? 'safe' : level, dueInDays, verified: false, expiry, need: req.level, hostCopy: req.hostCopy, needReason: req.reason };
+  return { required: true, status, label, level, dueInDays, verified: false, expiry, need: req.level, hostCopy: req.hostCopy, needReason: req.reason };
 }
 
 /**
@@ -271,7 +279,7 @@ export function getVendorCOIState(vendor, event) {
  */
 export function coiHoldsStep(vendor, event) {
   const coi = getVendorCOIState(vendor, event);
-  if (!coi || !coi.required || coi.level === 'safe') return false;
+  if (!coi || !coi.required || coi.quiet || coi.level === 'safe') return false;
   return !(coi.need === 'recommended' && !coiStatusOf(vendor));
 }
 
@@ -288,6 +296,7 @@ export function coiNothingToCollect(vendor, event) {
  * "not needed" or a bare recommendation is in none of the three.
  */
 export function coiBundle(vendors, event) {
+  if (isCalledOff(event)) return { first: null, open: 0, total: 0 };   // 0 of 0, never "all on file"
   const owed = (Array.isArray(vendors) ? vendors : []).filter((v) => {
     if (!v || !String(v.name || '').trim() || v.isInformal) return false;
     const st = getVendorCOIState(v, event);
@@ -301,7 +310,7 @@ export function coiBundle(vendors, event) {
 // agree. Returns {title, consequence, ctaCopy, sourceCategory:'coi'} or null.
 export function coiNextAction(vendor, event, vname) {
   const coi = getVendorCOIState(vendor, event);
-  if (!coi || !coi.required || coi.level === 'safe') return null;
+  if (!coi || !coi.required || coi.quiet || coi.level === 'safe') return null;
   const home = isPrivateHome(event) && !/venue notes/.test(coi.needReason || '');
   if (home && coi.status !== 'received') {
     const asked = coi.status === 'requested';
@@ -543,7 +552,7 @@ export function getVendorChallengeSummary(vendor, event) {
         ? 'Insurance certificate requested — awaiting the document.'
         : 'Insurance certificate still needs to be requested.' };
   } else if (contractSigned) {
-    documents = { level: 'safe', note: coi && coi.required ? 'Contract signed; COI verified valid.' : 'Contract signed.' };
+    documents = { level: coi && coi.quiet ? 'not_tracked' : 'safe', note: coi && coi.required && coi.status === 'verified' ? 'Contract signed; COI verified valid.' : 'Contract signed.' };
   } else {
     documents = { level: 'not_tracked', note: contractFile ? 'Contract attached, not marked signed.'
       : isCommitted || depositPaid ? 'No contract on file.' : 'Contract not yet expected.' };
@@ -672,6 +681,9 @@ export function getVendorReadiness(vendor, event, axes = null) {
   if (status === 'Considering' || !status) {
     return { level: 'not_started', label: 'Not started', summary: 'Not booked yet.', counts };
   }
+
+  // Called off: the flags are hidden, so there is no verdict to give. Never 'Safe' over what is not shown.
+  if (isCalledOff(event)) return { level: 'not_tracked', label: '', summary: '', counts };
 
   // Attention state — Sprint 56 tone calm-down: "Needs attention" reads
   // SaaS-y; "Needs follow-up" is what planners actually say.
