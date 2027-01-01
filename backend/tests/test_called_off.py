@@ -1,0 +1,53 @@
+"""A called-off plan says so on every old link, and its reminders stop except
+vendor money (owner-approved 1/1/2027, audit batch 4)."""
+import sys
+import types
+
+if "asyncpg" not in sys.modules:
+    _stub = types.ModuleType("asyncpg")
+    _stub.Pool = object
+    sys.modules["asyncpg"] = _stub
+
+from app.host_reminders import still_reminds
+from app.outward import off_reply_line, off_words
+from app.routers.calendar_feed import feed_ics
+from app.routers.family_view import family_projection
+from app.routers.helper_link import build_helper_payload
+from app.routers.vendor_brief import build_vendor_brief_payload
+from tests.test_helper_link import EVENT
+
+OFF = {"calledOff": {"at": "2027-01-01T10:00:00Z", "words": "Another day."}}
+FEED = [{"id": "t1", "date": "2027-06-01", "kind": "task", "label": "Buy ice"},
+        {"id": "balance-v1", "date": "2027-06-02", "kind": "money", "label": "Balance due · Bay"}]
+
+
+def test_the_words_kept_are_hers_only():
+    assert off_words({}) is None
+    assert off_words(OFF) == {"words": "Another day."}
+    assert off_words({"calledOff": "yes"}) is None
+
+
+def test_a_reply_is_told_why():
+    assert off_reply_line({"type": "Birthday"}) == "This party is off, so there's no need to reply."
+    assert off_reply_line({"type": "Repast"}) == "This gathering is off, so there's no need to reply."
+    assert off_reply_line({"type": "Couples Trip"}) == "This trip is off, so there's no need to reply."
+    assert off_reply_line({"type": "Wedding"}) == "This event is off, so there's no need to reply."
+
+
+def test_helper_vendor_and_family_are_told():
+    assert build_helper_payload({**EVENT, **OFF}, "g1")["calledOff"] == {"words": "Another day."}
+    assert "calledOff" not in build_helper_payload(dict(EVENT), "g1")
+    assert build_vendor_brief_payload({"id": "v1"}, "e1", {**EVENT, **OFF})["calledOff"] is True
+    assert build_vendor_brief_payload({"id": "v1"}, "e1", dict(EVENT))["calledOff"] is False
+    assert family_projection({**EVENT, **OFF})["calledOff"] == {"words": "Another day."}
+
+
+def test_the_calendar_says_canceled_and_keeps_money():
+    text = feed_ics({"id": "e1", "name": "Maya", "date": "2027-06-12", "calendarFeed": FEED, **OFF})
+    assert "SUMMARY:Canceled: Maya" in text and "Balance due" in text and "Buy ice" not in text
+    assert "Canceled" not in feed_ics({"id": "e1", "name": "Maya", "date": "2027-06-12", "calendarFeed": FEED})
+
+
+def test_reminders_stop_except_money():
+    assert still_reminds({}, FEED) == FEED
+    assert still_reminds(OFF, FEED) == [FEED[1]]

@@ -37,7 +37,7 @@ import re
 from fastapi import APIRouter, HTTPException, Request
 
 from ..db import get_pool
-from ..outward import host_name_for, without_home_street
+from ..outward import off_words, host_name_for, without_home_street
 from .rsvp import _enforce, MAX_CODE
 
 router = APIRouter(tags=["family"])
@@ -199,6 +199,9 @@ def family_projection(data: dict) -> dict:
             key = "yes" if r.startswith("y") else "no" if r.startswith("n") else "maybe" if r.startswith("m") else "waiting"
             counts[key] += 1
         out["replies"] = counts
+    off = off_words(data)
+    if off:
+        out["calledOff"] = off
     return out
 
 

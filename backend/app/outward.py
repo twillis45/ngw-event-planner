@@ -22,6 +22,7 @@ tests/test_outward_lines.py both read it. PURE; no I/O.
 import re
 import unicodedata
 from datetime import date as _date
+from .email_frame import is_solemn
 
 # ── who hosts (hostNameFor) ──────────────────────────────────────────────────
 
@@ -137,6 +138,30 @@ def clock_label12(minutes: int) -> str:
     h, m = divmod(int(minutes), 60)
     h %= 24
     return f"{(h % 12) or 12}:{m:02d} {'PM' if h >= 12 else 'AM'}"
+
+
+# ── called off (src/lib/calledOff.js, owner-approved words 1/1/2027) ─────────
+_TRIP = re.compile(r"trip", re.I)
+_WEDDING_OR_WORK = re.compile(r"wedding|elopement|vow renewal|board meeting|conference|client dinner|team retreat", re.I)
+
+
+def off_words(data: dict):
+    """{"words": hers} when the plan is called off; None while it is on."""
+    off = (data or {}).get("calledOff")
+    return {"words": str(off.get("words") or "").strip()[:500]} if isinstance(off, dict) else None
+
+
+def occasion_word(data: dict) -> str:
+    kind = str((data or {}).get("type") or "")
+    if is_solemn(kind, (data or {}).get("name")):
+        return "gathering"
+    if _TRIP.search(kind):
+        return "trip"
+    return "event" if _WEDDING_OR_WORK.search(kind) else "party"
+
+
+def off_reply_line(data: dict) -> str:
+    return f"This {occasion_word(data)} is off, so there's no need to reply."
 
 
 def time_line(ev: dict) -> str:

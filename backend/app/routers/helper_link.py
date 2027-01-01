@@ -56,7 +56,7 @@ from ..auth import require_planner
 from ..config import APP_BASE_URL
 from ..email_frame import clock12, frame, hue_for, paragraphs_html, when_fact, where_fact
 from ..outward import (BRIEF_ASK, _CELIAC_KEY, _other_allergies, _person_tags, allergy_choices_of, brief_allergy_extras, event_days, host_food_notes, host_name_for, is_celiac_word, outward_refusal,
-                       place_parts, real_host_name, time_line)
+                       place_parts, real_host_name, time_line, off_words)
 from ..email_pictures import with_picture
 from ..emailer import send_thread_email
 from .rsvp import _assert_event_studio_read, _client_ip
@@ -293,6 +293,7 @@ def build_helper_payload(data: dict, helper_key: str):
         # style key and an event type; no PII.
         **{k: data.get(k) for k in ("inviteStyle", "type")
            if isinstance(data.get(k), str) and data.get(k)},
+        **({"calledOff": off_words(data)} if off_words(data) else {}),
         "jobs": slot["jobs"],
     }
 

@@ -23,6 +23,7 @@ from datetime import date, datetime, timedelta, timezone
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import Response
 
+from ..outward import off_words
 from ..db import get_pool
 from .rsvp import _enforce, MAX_CODE
 
@@ -117,6 +118,12 @@ def feed_ics(data: dict, now: datetime | None = None) -> str:
              "X-WR-CALNAME:" + " ".join(name.replace(",", " ").replace(";", " ").replace("\\", " ").split()) + " — plan",
              "REFRESH-INTERVAL;VALUE=DURATION:PT6H", "X-PUBLISHED-TTL:PT6H"]
     items = data.get("calendarFeed") if isinstance(data.get("calendarFeed"), list) else []
+    off = off_words(data) is not None
+    if off:   # reminders stop, except money owed or due back; the day says it is canceled
+        items = [it for it in items if isinstance(it, dict) and it.get("kind") == "money"]
+        day_off = str(data.get("date") or "")[:10]
+        if day_off:
+            items = [{"id": "called-off", "date": day_off, "kind": "event", "label": "Canceled: " + name}] + items
     for it in items[:MAX_ITEMS]:
         if not isinstance(it, dict):
             continue
@@ -140,7 +147,7 @@ def feed_ics(data: dict, now: datetime | None = None) -> str:
                   "DESCRIPTION:" + _esc(f"From your plan for {name}."),
                   "TRANSP:TRANSPARENT"] + _alarm(it) + [
                   "END:VEVENT"]
-    day = data.get("calendarDay") if isinstance(data.get("calendarDay"), list) else []
+    day = data.get("calendarDay") if isinstance(data.get("calendarDay"), list) and not off else []
     for it in day[:MAX_ITEMS]:
         if isinstance(it, dict):
             lines += _day_row(data, it, name, stamp)
