@@ -16,5 +16,11 @@ for (const [w, h] of [[390, 844], [1440, 900]]) {
     const fold = page.locator('[data-path-fold]:visible').first();
     await expect(fold).toContainText(/\d+ of \d+ settled\./);
     await expect(fold).not.toContainText(/\d+ of \d+ done/);
+    // The rows above the line show the same figures: the plan's facts (date, venue, headcount) are not calls in either.
+    const [, done, total, now, later] = /(\d+) of (\d+) settled\. (\d+) to settle now, (\d+) later\./.exec(await fold.innerText().then((t) => t.replace(/\s+/g, ' ')));
+    const row = async (key) => { const v = page.locator(`[data-row="${key}"]:visible .val`); return (await v.count()) ? Number(await v.first().innerText()) : 0; };
+    expect(await row('settled'), 'the Settled row').toBe(Number(done));
+    expect(await row('soon'), 'the Comes up closer row').toBe(Number(later));
+    expect(Number(total)).toBe(Number(done) + Number(now) + Number(later));
   });
 }
