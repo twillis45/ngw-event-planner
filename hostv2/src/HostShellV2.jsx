@@ -15430,7 +15430,7 @@ export default function HostShellV2() {
                     const heroIsLateStep = !!(q0 && q0.taskId && q0.category === 'decision');
                     const room = (() => { try { return expectedHeadroom(money); } catch { return null; } })();
                     const line = heroStatusLine({
-                      heroIsLateStep, heroSpeaksThisOverdue,
+                      heroIsLateStep, heroSpeaksThisOverdue, heroHasStep: !!q0,
                       heroIsBudget: !!(q0 && (q0.askKind === 'budget-over' || q0.askKind === 'budget')),
                       assurance: heroSpeaksThisOverdue && heroDecisionRow ? heroDecisionRow.assurance : null,
                       overdueDecisions: od, heroLate: heroLateSubject(q0, event), compressed: dateIsClose(compression),
