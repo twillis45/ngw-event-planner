@@ -14,10 +14,13 @@ const EV = (off) => ({
     promises: [{ key: 'p1', promiseKey: 'p1', promiseText: 'send the menu', dueDate: dateIn(-6), status: 'promised' }] },
   { id: 'v2', name: 'Sam’s Photos', category: 'Photography', status: 'Quoted', phone: '303-555-0103', lastContactedAt: dateIn(-25), lastContactSource: 'host-logged' },
   { id: 'v3', name: 'Lapsed Cakes', category: 'Catering', status: 'Booked', contractSigned: true, coiStatus: 'received', coiExpiryDate: dateIn(2) },
-  { id: 'v4', name: 'Unchecked Ices', category: 'Catering', status: 'Booked', contractSigned: true, coiStatus: 'received' }],
+  { id: 'v4', name: 'Unchecked Ices', category: 'Catering', status: 'Booked', contractSigned: true, coiStatus: 'received' },
+  // The head count moved since this one was told. With the sixth, the list is long enough for its filter.
+  { id: 'v5', name: 'Toasty Trays', category: 'Catering', status: 'Booked', toldWas: { guests: 40 } },
+  { id: 'v6', name: 'Chair Barn', category: 'Rentals', status: 'Booked' }],
   ...(off ? { calledOff: { at: '2027-01-01T00:00:00Z', words: '' } } : {}),
 });
-const LATE = /\b\d+ late\b|days? late\b|\blate \(|\bLate\b|overdue|past due|was due|Worth having a plan|What could go wrong|\bRisks\b|\bIf (guest|a guest|food|final|a vendor|bad)|Needs you|(?<!Less than 30 )days? out\b|Insurance still needed|\bSilent \d|\bblocked\b|needs? a look|\d+ needs? you\b|time-sensitive|COI verified|insurance proof|Lapses |not verified|Insurance checked|Insurance\s+All set|Where it stands\s+Safe|All set\b/;
+const LATE = /\b\d+ late\b|days? late\b|\blate \(|\bLate\b|overdue|past due|was due|Worth having a plan|What could go wrong|\bRisks\b|\bIf (guest|a guest|food|final|a vendor|bad)|Needs you|(?<!Less than 30 )days? out\b|Insurance still needed|Check with them|Settled\s+\d|\bSilent \d|\bblocked\b|needs? a look|\d+ needs? you\b|time-sensitive|COI verified|insurance proof|Lapses |not verified|Insurance checked|Insurance\s+All set|Where it stands\s+Safe|All set\b/;
 // The control: what the live plan must show, by page, or the check above proves nothing. The vendor marks sit on the
 // opened vendor's card, so they are read from the card test below.
 const LIVE = {
@@ -27,9 +30,10 @@ const LIVE = {
 const CARDS = {
   'Bay Catering': [/Where it stands\s+Critical/],
   'Sam’s Photos': [/Silent \d+ days/],
+  'Toasty Trays': [/Check with them/],
 };
-// The group tiles and the between-vendors bar: at 1440 the open card takes their place.
-const BESIDE = [/\bblocked\b/, /\d+ needs? you\b/, /needs? a look/];
+// The filter, the group tiles and the between-vendors bar: at 1440 the open card takes their place.
+const BESIDE = [/Needs you\s+\d/, /Settled\s+\d/, /\bblocked\b/, /\d+ needs? you\b/, /needs? a look/];
 const PAGES = ['Your plan', 'Calls to make', 'People you’re hiring', 'Your checklist', 'Your money', 'Calendar'];
 
 async function read(page, url, width, name) {

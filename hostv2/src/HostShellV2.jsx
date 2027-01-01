@@ -11983,7 +11983,9 @@ export default function HostShellV2() {
     return !!host && !!n && (n === host || n === host.split(/\s+/)[0]);
   };
   const [vendorQ, setVendorQ] = useState('');
-  const [vendorLens, setVendorLens] = useState('all');
+  const [lensPick, setVendorLens] = useState('all');
+  // Called off: no card folds as settled, so "Needs you" and "Settled" have nothing true to count. Both are left out.
+  const vendorLens = isCalledOff(event) && (lensPick === 'open' || lensPick === 'settled') ? 'all' : lensPick;
   // ONE definition of "settled", read by both the fold and the chip selector.
   // They were the same expression written twice, which is how a card ends up
   // folded away while still showing an amber chip nobody can see.
@@ -29191,8 +29193,7 @@ export default function HostShellV2() {
                     // so the number was never load-bearing — only wrong.
                     const LENS = [
                       ['all', 'Everyone', null],
-                      ['open', 'Needs you', all.length - nSettled],
-                      ['settled', 'Settled', nSettled],
+                      ...(isCalledOff(event) ? [] : [['open', 'Needs you', all.length - nSettled], ['settled', 'Settled', nSettled]]),
                       ...(nInformal ? [['informal', 'Helping, not hired', nInformal]] : []),
                     ];
                     return (

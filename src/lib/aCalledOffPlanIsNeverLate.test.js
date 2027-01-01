@@ -17,6 +17,7 @@ import { deriveVendorPromiseConflicts } from './vendorAccountability/conflicts';
 import { urgencyOf } from './urgency';
 import { vendorObligations } from './vendorObligations';
 import { vendorsPathState } from './partPaths';
+import { guestsMoved } from './vendorChange';
 
 const iso = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const vendor = { id: 'v1', name: 'Bay Catering', category: 'Catering', status: 'Booked', cost: 400, depositAmt: 100, depositDueDate: iso(-9), payDueDate: iso(-3),
@@ -120,5 +121,15 @@ describe.each([['on', on, true], ['called off', off, false], ['back on', backOn,
     const s = vendorsPathState({ ...base, vendors: [certs.received] });
     expect(s.coiDone).toBe(shows);
     expect(s.coi.length > 0).toBe(shows);
+  });
+});
+
+// Round 6: the head count moved after the vendor was told. A called-off plan asks nobody to check a number.
+describe.each([['on', on, true], ['called off', off, false], ['back on', backOn, true]])('%s, the guest count moved', (_n, base, shows) => {
+  test('check with them', () => {
+    const told = { ...vendor, toldWas: { guests: 40 } };
+    const e = { ...base, guestMode: 'list', guests: [{ id: 'g1', name: 'Ana' }], vendors: [told] };
+    expect(guestsMoved(e, told, null)).toBe(shows);
+    expect(told.toldWas.guests).toBe(40);   // the record stays
   });
 });

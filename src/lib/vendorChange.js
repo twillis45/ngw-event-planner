@@ -52,7 +52,8 @@ function heardBack(v, answers) {
 /** The guest count is no longer the one they were told, and they have not confirmed since it moved. */
 export function guestsMoved(event, vendor, answer) {
   const was = vendorChange(event, vendor);
-  return !!was && changedFacts(was, factsFor(event, vendor)).includes('guests') && !confirmedSince(answer, vendor.guestsChangedAt);
+  // Called off (owner 1/1/2027, "hide them"): nobody is asked to check a number.
+  return !isCalledOff(event) && !!was && changedFacts(was, factsFor(event, vendor)).includes('guests') && !confirmedSince(answer, vendor.guestsChangedAt);
 }
 
 /** The patch about to be written, with each told vendor's record of the change. */
