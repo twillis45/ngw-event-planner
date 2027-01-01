@@ -97,13 +97,10 @@ const OWN = Object.freeze({
   permitFiled: (label) => /^(submit|apply|file)\b/i.test(label) && spotPermit(label),
   restrooms: (label) => /^(confirm|check)( the)? restrooms\b/i.test(label),
 });
-// The other way round, where the place's step says more or her answer settles it. A reunion's "confirm the rain backup" asks
-// for no rain date, so the park's rain step stands in for it; "no permit needed" takes a permit filing off.
+// The other way round, where her answer settles it: "no permit needed" takes a permit filing off.
 export function stepStandsDownAtPlace(event, task) {
   if (placeSetting(event) !== 'park') return false;
-  const label = String((task && task.label) || '');
-  if (/\bconfirm the rain backup\b/i.test(label)) return true;
-  return event.permitChecked === false && OWN.permitFiled(label);
+  return event.permitChecked === false && OWN.permitFiled(String((task && task.label) || ''));
 }
 
 // ── THE STEPS A PLACE NEEDS (W7, W18, W20; words approved 12/31/2026, WORDING.md part 2). The days are ours. ──

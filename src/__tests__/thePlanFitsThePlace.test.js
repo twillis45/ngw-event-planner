@@ -274,7 +274,7 @@ describe('round 2 B: each park step is asked once, on every plan', () => {
     'ask about a permit': (t) => /\bpermit\b/i.test(t) && /need a permit|reservation permit|permit for the park/i.test(t),
     restrooms: (t) => /^(confirm|check)( the)? restrooms\b/i.test(t),
     // Choosing one; a later "confirm the rain plan" checks what she chose.
-    'rain plan': (t) => /choose a rain plan|confirm the rain backup/i.test(t),
+    'rain plan': (t) => /choose a rain plan/i.test(t),
   };
   test.each([['permit not checked', {}], ['she needs one', { permitChecked: true }]])('%s', (_w, more) => {
     const twice = [];
@@ -302,5 +302,21 @@ describe('round 2 B: each park step is asked once, on every plan', () => {
   });
   test('a plan that only asks still gets the apply step once she needs one', () => {
     expect(plIds(ev('Cheesman Park', { ...park, type: 'Surprise Proposal', permitChecked: true }))).toContain('pl_permit');
+  });
+});
+
+// Review round 3: a step that protects someone (owner 12/31/2026: weather safety steps stay where they apply) is never lost at a park.
+describe('round 3: a park takes no protective step off', () => {
+  test.each([['permit not checked', {}], ['no permit needed', { permitChecked: false }]])('%s', (_w, more) => {
+    const lost = [];
+    ALL_PLAYBOOKS.forEach((pb) => {
+      const guarded = (pb.tasks || []).filter((t) => t.protects).map((t) => `pbt-e-${t.id}`);
+      const listed = (e) => playbookChecklist(e, NOW).map((r) => r.id).filter((id) => guarded.includes(id));
+      const at = ev('Cheesman Park', { ...park, ...more, type: pb.type });
+      if (placeSetting(at) !== 'park') return;
+      const there = listed(at);
+      listed(ev('', { ...more, type: pb.type, venueConfirmed: false })).forEach((id) => { if (!there.includes(id)) lost.push(`${pb.type}: ${id}`); });
+    });
+    expect(lost).toEqual([]);
   });
 });
