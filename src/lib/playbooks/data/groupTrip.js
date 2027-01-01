@@ -242,7 +242,7 @@ const groupTrip = {
       // Kayak: a meet-up plan and location sharing for anyone who wanders off.
       { when: 'T0 +2h', what: 'Turn on location sharing, and agree where to meet if anyone splits off' },
       // Kayak: reserve dinner for a big group; phones away at the table.
-      { when: 'T0 +3h', what: 'The group dinner you reserved: the whole table, phones away' },
+      { when: 'T0 +3h', what: 'Dinner together, phones away' },
     ],
     cleanup: [
       // SmarterTravel: settle up daily or at the end, as agreed. GolfN: a final bill for the extras.
