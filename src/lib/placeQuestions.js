@@ -185,14 +185,16 @@ export function placeQuestionsFor(event) {
   const outdoors = (() => { try { return placeIsOutdoors(ev); } catch (_e) { return false; } })();
 
   // A PUBLIC PARK ASKS AT ANY SIZE (W20, owner 12/31/2026): each city sets its own rule, and none is stated here.
-  const publicPark = !!(vf && vf.isPublic && vf.placeKind === 'park');
-  if ((publicPark || (outdoors && headcount >= PERMIT_THRESHOLD))
+  // At the count where it already asked, the count is still the reason given.
+  const publicPark = !!(vf && vf.isPublicPark);
+  const big = outdoors && headcount >= PERMIT_THRESHOLD;
+  if ((publicPark || big)
       && !answered(ev, PLACE_QUESTION_FIELDS['outdoor-permit'])) {
     out.push({
       id: 'outdoor-permit',
-      question: publicPark ? 'Does your group need a permit here?' : 'Does this need a city or park permit?',
-      because: publicPark ? `${venueName} is a public park. The parks office can tell you.`
-        : `You're planning an outdoor event for ${headcount} — past about ${PERMIT_THRESHOLD}, a public or large outdoor gathering usually needs one.`,
+      question: big ? 'Does this need a city or park permit?' : 'Does your group need a permit here?',
+      because: big ? `You're planning an outdoor event for ${headcount} — past about ${PERMIT_THRESHOLD}, a public or large outdoor gathering usually needs one.`
+        : `${venueName} is a public park. The parks office can tell you.`,
       answerField: PLACE_QUESTION_FIELDS['outdoor-permit'],
       // Named rather than guessed: permit rules are per-city and this app holds
       // none of them. Saying "check with your city" is the whole honest answer,

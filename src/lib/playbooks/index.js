@@ -1495,6 +1495,9 @@ export function choicePickFor(event, id) {
   const prop = proposedPickFor(dd, decisionFactsFor(event, pb));
   return (prop && prop.pick) || null;
 }
+/** A playbook row is on the plan when her picks show it AND the place calls for it. */
+export const rowShown = (event, row) => placeAllows(event, row && row.atPlace) && choiceShown(event, row && row.whenChoice);
+
 export function choiceShown(event, whenChoice) {
   if (!whenChoice) return true;
   // AN ARRAY MEANS AND (2026-09-18). Every gate in the list must pass.
@@ -2277,7 +2280,7 @@ export function playbookChecklist(event, asOf) {
     .map((t) => (t.whenChoice && GROUP_DECISION_IDS.has(t.whenChoice.id) ? { ...t, whenChoice: undefined } : t));
   // A playbook step that `covers` a shared step keeps that shared step off the list when it shows
   // (couples trip abroad: one passport check, one STEP enrollment; trips audit T-008).
-  const _covered = new Set(base.filter((t) => Array.isArray(t.covers) && choiceShown(event, t.whenChoice)).flatMap((t) => t.covers));
+  const _covered = new Set(base.filter((t) => Array.isArray(t.covers) && rowShown(event, t)).flatMap((t) => t.covers));
   const _shared = (pairOnly ? pairTasks : DESTINATION_TASKS).filter((t) => !_covered.has(t.id));
   // The steps this place needs (wave 3 batch 5) ride the same list, so the Calendar and reminders read them too.
   const taskList = [...(event.isDestination ? [...base, ..._shared] : base), ...placeStepsFor(event, playbook)];
@@ -2296,7 +2299,7 @@ export function playbookChecklist(event, asOf) {
   for (let t of taskList) {
     if (!t || !t.id || !t.label) continue;
     // Choice gate — a task tagged whenChoice appears only for the matching pick.
-    if (!choiceShown(event, t.whenChoice)) continue;
+    if (!rowShown(event, t)) continue;
     if (t.smallLabel && isSmallTrip(event)) t = { ...t, label: t.smallLabel };
     if (stepHunts(event, t, playbook.tasks) && !stepFinished(event, `pbt-${event.id}-${t.id}`)) continue;
     // Stand-down gate — a task tagged standsDownWhen retires once the host has
@@ -2447,7 +2450,7 @@ export function playbookChecklist(event, asOf) {
   {
     const owners = foodOwnerMap(event);
     const unnamed = (playbook.purchases || []).filter((p) => p && p.category === 'food' && p.friendsBringWhen
-      && choiceShown(event, p.friendsBringWhen) && choiceShown(event, p.whenChoice) && !isNamedBringer(owners[p.id]));
+      && choiceShown(event, p.friendsBringWhen) && rowShown(event, p) && !isNamedBringer(owners[p.id]));
     if (unnamed.length && !_assignsDishes) {
       const off = -14;
       rows.push({
@@ -2683,7 +2686,7 @@ export function playbookTasks(event, asOf) {
     // whenChoice (Reunion's p_shirts) must not become a buy-task for a host whose
     // pick keeps it off the plan. Untagged purchases are untouched (choiceShown
     // is true for an absent gate).
-    if (!choiceShown(event, p.whenChoice)) continue;
+    if (!rowShown(event, p)) continue;
     if (_tFoodOffPlate && p.category === 'food') continue; // the community/caterer carries it
     const offset = buyOffsetDays(p.buyAt);
     if (offset === null) continue;
@@ -3138,7 +3141,7 @@ export function playbookDuringCues(event) {
     const list = Array.isArray(playbook.schedules[kind.key]) ? playbook.schedules[kind.key] : [];
     for (const entry of list) {
       if (!/^(during|ongoing)\b/i.test(String((entry && entry.when) || '').trim())) continue;
-      if (!choiceShown(event, entry.whenChoice)) continue;
+      if (!rowShown(event, entry)) continue;
       if (dropCatererCue && /cater(er|ing)/i.test(cueText(entry))) continue;
       const segment = resolveAnsweredCopy(cueText(entry), entry.copyByAnswer, event);
       if (!String(segment || '').trim()) continue;
@@ -3267,7 +3270,7 @@ export function playbookRunOfShow(event) {
     const list = Array.isArray(playbook.schedules.program) ? playbook.schedules.program : [];
     let max = null;
     for (const entry of list) {
-      if (!choiceShown(event, entry.whenChoice)) continue;
+      if (!rowShown(event, entry)) continue;
       const o = rosWhenOffset(entry.when);
       if (o === null) continue;
       if (max === null || o > max) max = o;
@@ -3280,7 +3283,7 @@ export function playbookRunOfShow(event) {
     const list = Array.isArray(playbook.schedules.program) ? playbook.schedules.program : [];
     const out = [];
     for (const entry of list) {
-      if (!choiceShown(event, entry.whenChoice)) continue;
+      if (!rowShown(event, entry)) continue;
       const o = rosWhenOffset(entry.when);
       if (o === null) continue;
       out.push({ o, text: String((entry.what != null ? entry.what : entry.do) || '').toLowerCase() });
@@ -3327,7 +3330,7 @@ export function playbookRunOfShow(event) {
       // returns true for an absent gate, so every existing playbook — none of
       // which author this field on a timed row today — is byte-identical).
       // A row the PLACE takes off keeps its number, so the rows after it keep their ids (and their done marks).
-      if (!choiceShown(event, entry.whenChoice)) { if (!entry.rowId && choiceShown(event, [entry.whenChoice].flat().filter((g) => g && !g.atPlace))) seq++; continue; }
+      if (!rowShown(event, entry)) { if (!entry.rowId && choiceShown(event, entry.whenChoice)) seq++; continue; }
       if (dropCatererCue && /cater(er|ing)/i.test(cueText(entry))) continue;
       const total = baseMin + off;
       const shift = exact ? Math.floor(total / 1440) : 0;
@@ -3372,7 +3375,7 @@ export function playbookRunOfShow(event) {
     // whenChoice vocabulary tasks and purchases already use. Always-multi-day
     // types (Team Retreat) author no gate and are untouched — choiceShown
     // returns true for an absent gate.
-    if (!choiceShown(event, entry.whenChoice)) continue;
+    if (!rowShown(event, entry)) continue;
     const dt = rosDayToken(entry.when);
     if (!dt || (dt.day === 1 && day1Timed)) continue;
     const hour = dt.bucket && ROS_DAY_BUCKET_HOUR[dt.bucket] != null ? ROS_DAY_BUCKET_HOUR[dt.bucket] : ROS_DAY_BUCKET_HOUR.afternoon;
@@ -3781,7 +3784,7 @@ export function playbookCapacity(event) {
   for (const r of playbook.rentalsGap) {
     // The same choice gate the spread and the checklist read: a caterer brings
     // the warmers a host who cooks rents (Renna audit P1-5, 11/22/2026).
-    if (r && r.whenChoice && !choiceShown(event, r.whenChoice)) continue;
+    if (r && !rowShown(event, r)) continue;
     let factor = null, factorType = null;
     // Quantity comes from the ONE canonical source (resolveQuantity) so the
     // explainer/capacity number always matches the food-plan number. The
@@ -3894,7 +3897,7 @@ export function playbookInfraPrompts(event) {
   // the host was grilling. Same gate, same reason, as the one risks/tasks/
   // purchases already read — this reader was simply missed.
   const gated = (rows) => (Array.isArray(rows) ? rows : [])
-    .filter((r) => !r || !r.whenChoice || choiceShown(event, r.whenChoice));
+    .filter((r) => !r || rowShown(event, r));
   const hay = JSON.stringify([
     gated([...(playbook.risks || []), ...cookRisksFor(playbook)]), gated(playbook.contingencies),
     gated(playbook.decisions), gated(playbook.purchases),
@@ -3969,7 +3972,7 @@ export function playbookRisks(event, domain) {
   // THE SHARED SAFETY RISKS (owner, 12/2/2026; playbooks/sharedSafety.js): one
   // copy per hazard, attached from what the plan involves, unless a risk the
   // plan already shows names the same hazard.
-  const shown = authoredRisks.filter((r) => r && choiceShown(event, r.whenChoice) && (!r.whenAnswered || standsDown(event, r.whenAnswered)));
+  const shown = authoredRisks.filter((r) => r && rowShown(event, r) && (!r.whenAnswered || standsDown(event, r.whenAnswered)));
   const facts = safetyFactsFor(event, pb);
   const sharedRisks = sharedSafetyRisksFor(facts, shown.filter((r) => !r.notFoodAllergy).map((r) => r.hazard).filter(Boolean));
   // THE SHARED COMMON RISKS (owner, 12/2/2026; playbooks/sharedCommon.js): one
@@ -3991,7 +3994,7 @@ export function playbookRisks(event, domain) {
     // purchases/tasks/schedule rows/agenda, which all already read
     // choiceShown(). No existing playbook authored whenChoice on a risk
     // before this, so it is a no-op everywhere else.
-    .filter((r) => choiceShown(event, r.whenChoice))
+    .filter((r) => rowShown(event, r))
     // `whenAnswered` — ANSWERED picks only, never the authored default (owner's
     // demo, 11/15/2026): "have a lookout text …" printed while "Surprise or
     // announced?" was still open. A risk that only exists for one answer waits
@@ -4210,7 +4213,7 @@ export function playbookDayOfChecklist(event) {
     // The same whenChoice gate tasks and purchases use (11/15/2026): "the turkey
     // is fully thawed" has no business on the morning of a Friendsgiving where a
     // friend is bringing the ham. Ungated items are unaffected.
-    .filter((it) => !it || choiceShown(event, it.whenChoice))
+    .filter((it) => !it || rowShown(event, it))
     .map((it) => (noKitchen && it && it.id === 'food' ? DAYOF_NO_KITCHEN_FOOD : it));
   // THE CEREMONY'S OWN DAY-OF CHECKS (owner's demo, 11/15/2026). A military
   // retirement whose branch protocol is authored already knows what must be in
@@ -5833,7 +5836,7 @@ export function sourcedBudget(event, asOf = new Date()) {
     // only with "Dry / family-friendly"). Counting it for every event put a
     // line the host never sees into the essentials. choiceShown is the one
     // reader the food plan and the buy-tasks already gate through.
-    if (!choiceShown(ev, raw.whenChoice)) continue;
+    if (!rowShown(ev, raw)) continue;
     const p = governedPurchase(playbook, raw);
     const range = Array.isArray(p.unitCostRange) ? p.unitCostRange : null;
     if (!range || !(Number(range[1]) > 0)) continue;           // priced with another line, or unpriced
@@ -6263,7 +6266,7 @@ export function playbookFoodPlan(event, opts = {}) {
   // shared choicePickFor/choiceShown so a sourcing choice reshapes purchases + tasks
   // identically (no parallel logic that can drift).
   const pickFor = (id) => choicePickFor(event, id);
-  const purchaseShown = (p) => choiceShown(event, p.whenChoice);
+  const purchaseShown = (p) => rowShown(event, p);
 
   // GUESTS BRING THE DRINKS (owner, 12/30/2026) is not a drop: the rows that
   // become theirs say so (`friendsBringWhen`) and stay listed at $0, below.

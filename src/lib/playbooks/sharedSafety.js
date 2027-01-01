@@ -44,7 +44,7 @@ export const putRestAwayStep = (when) => putAwayStep(when, { id: 't_food_away_la
 const NO_FRIDGE_AT = ['hall', 'park'];
 export const putAwayLine = (placeKind) => (NO_FRIDGE_AT.includes(placeKind) ? PUT_FOOD_AWAY.replace('in the fridge or ', '') : PUT_FOOD_AWAY);
 export const putAwayRows = (pb, placeKind) => ((pb && pb.tasks) || []).filter((t) => /^t_food_away/.test(t.id))
-  .map((t) => ({ when: t.when, whenChoice: t.whenChoice, what: t.id === 't_food_away' ? putAwayLine(placeKind) : PUT_REST_AWAY }));
+  .map((t) => ({ when: t.when, whenChoice: t.whenChoice, atPlace: t.atPlace, what: t.id === 't_food_away' ? putAwayLine(placeKind) : PUT_REST_AWAY }));
 
 // Said on every fryer, burner and grill fire risk (CPSC, NFPA cooking page).
 export const FIRE_CALL_LINE = 'If it catches fire, get everyone away and call 911 now.';

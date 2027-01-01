@@ -61,9 +61,8 @@ describe.each([['a restaurant room', ROOM], ['a hotel event room', HOTEL], ['the
     HOUSE_RISKS.forEach((t) => expect(ids).not.toContain(t));
     ['r_impaired_driving', 'r_countdown_fail', 'r_scattered'].forEach((t) => expect(ids).toContain(t));
   });
-  test('no cleanup kit on the shopping list: the room clears itself', () => {
-    expect(planIds(ev)).not.toContain('p_cleanup');
-    expect(planIds(ev)).toContain('p_bubbles');
+  test('no cleanup kit, food or drinks on the shopping list: the room feeds and clears', () => {
+    ['p_cleanup', 'p_bubbles', 'p_zero_sparkler'].forEach((id) => expect(planIds(ev)).not.toContain(id));
   });
   test('no house-party beats in the run of the night', () => {
     const t = rosText(ev);
@@ -85,8 +84,8 @@ describe.each([['a home', HOME], ['a rented hall (the host still hosts the space
 });
 
 describe('where it is is not who makes the food', () => {
-  test('naming the room does not turn the grocery lines into a caterer band (the food source is WP-4)', () => {
+  test('naming the room does not turn the food into a caterer band; a hall keeps her grocery lines', () => {
     [ROOM, HOTEL, ANSWERED].forEach((ev) => expect(foodApproach(ev).usesCaterer).not.toBe(true));
-    expect(planIds(ROOM)).toEqual(planIds(HOME).filter((id) => id !== 'p_cleanup'));
+    expect(planIds(HALL)).toEqual(planIds(HOME));
   });
 });

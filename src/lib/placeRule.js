@@ -1,6 +1,6 @@
 // THE PLACE RULE (wave 3 batch 5, W6/W7/SP4): what a plan holds depends on where it is. ONE reader of the place
-// (`placeSetting`, over venueFor) and ONE stamp on the playbook rows (`withPlaceRule`). The stamp is a `whenChoice`
-// ({ atPlace }) so the existing gate, playbooks choiceShown, decides it for every list. A place whose kind is not
+// (`placeSetting`, over venueFor) and ONE stamp on the playbook rows (`withPlaceRule`). The stamp is `atPlace` on the row, kept beside the authored whenChoice;
+// every list reads both through playbooks `rowShown`. A place whose kind is not
 // known changes nothing: it is asked on the venue page, never guessed.
 import { venueFor, isTripEvent } from './venueFor';
 import { isSmallTrip } from './cvbIntel';
@@ -21,6 +21,8 @@ const HOUSE_RUNS = Object.freeze([...HOUSE_FEEDS, 'bar']);
 export const houseRunsRoom = (event) => HOUSE_RUNS.includes(placeSetting(event));
 
 export function placeAllows(event, atPlace) {
+  if (!atPlace) return true;
+  if (Array.isArray(atPlace)) return atPlace.every((a) => placeAllows(event, a));
   const at = placeSetting(event);
   if (atPlace === 'own-work') return !HOUSE_RUNS.includes(at);
   if (atPlace === 'own-food') return !HOUSE_FEEDS.includes(at);
@@ -48,8 +50,7 @@ const ROOM_HIRE = /^(venue|restaurant)\b/i;
 
 function tag(row, atPlace) {
   if (!atPlace) return row;
-  const gate = [atPlace].flat().map((a) => ({ atPlace: a }));
-  return { ...row, whenChoice: row.whenChoice ? [row.whenChoice, ...gate].flat() : gate };
+  return { ...row, atPlace };
 }
 
 function stepTag(t) {
@@ -103,7 +104,7 @@ export const PLACE_STEPS = Object.freeze([
   { id: 'pl_restrooms', at: ['park'], when: 'T-7d', label: 'Check the restrooms — Ask if they are open that day, and how far they are from your spot.' },
   { id: 'pl_rain', at: ['park'], when: 'T-7d', label: 'Choose a rain plan — Pick a rain date, or a place indoors.' },
   // "No, there are steps" adds this wherever there is a named place to ask (W18).
-  { id: 'pl_wayin', at: ['restaurant', 'hotel', 'bar', 'hall', 'park', null], when: 'T-21d', anyPlan: true, asks: (ev) => ev.venueStepFree === false && !!venueFor(ev).name, label: 'Plan another way in — Ask {place} about a ramp or another door. If there is none, look at a different room or place.' },
+  { id: 'pl_wayin', at: ['restaurant', 'hotel', 'bar', 'hall', 'park', null], when: 'T-21d', anyPlan: true, asks: (ev) => ev.venueStepFree === false && venueFor(ev).isSet, label: 'Plan another way in — Ask {place} about a ramp or another door. If there is none, look at a different room or place.' },
 ]);
 
 /** The place steps this plan owes today, as playbook step rows with the place named. */
@@ -132,7 +133,7 @@ export function stepHunts(event, task, tasks = []) {
   const ENDS = /\bcurfew\b|hard.?out/i;
   if (ENDS.test(text) && !tasks.some((o) => o !== task && !HUNTS.test(String(o.label || '')) && ENDS.test(String(o.label || '')))) return false;
   const v = venueFor(event);
-  return !isTripEvent(event) && !v.isHome && !!(v.name || v.address);
+  return !isTripEvent(event) && !v.isHome && v.isSet;
 }
 
 /** The playbook with each row stamped by where it belongs. Home and unknown places read as authored. */
@@ -144,9 +145,8 @@ export function withPlaceRule(pb) {
     : pb.schedules;
   // The seated evening (words approved 12/31/2026; the times are ours).
   if (schedules) {
-    const gate = { atPlace: 'house' };
-    schedules.preparation = [...(schedules.preparation || []), { rowId: 'arrive-table', when: 'T0 -30m', what: 'Arrive and check the table', whenChoice: gate }];
-    schedules.cleanup = [...(schedules.cleanup || []), { rowId: 'settle-bill', when: 'End', what: 'Settle the bill, and gather the gifts', whenChoice: gate }];
+    schedules.preparation = [...(schedules.preparation || []), { rowId: 'arrive-table', when: 'T0 -30m', what: 'Arrive and check the table', atPlace: 'house' }];
+    schedules.cleanup = [...(schedules.cleanup || []), { rowId: 'settle-bill', when: 'End', what: 'Settle the bill, and gather the gifts', atPlace: 'house' }];
   }
   return {
     ...pb,
