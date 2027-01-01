@@ -18590,7 +18590,8 @@ export default function HostShellV2() {
           ask={heroAskText || null} onOpen={closeCalm} photo={neuPhoto}
           // Where the plan stands (canvas QE boards): a bead per plan part and the count in words, from the ribbon's own reader.
           parts={shellRibbon && shellRibbon.parts && shellRibbon.parts.length ? shellRibbon.parts.map((p) => (p.handled ? 'done' : p.now ? 'now' : 'open')) : null}
-          partsLine={(() => { try { if (!shellRibbon || !shellRibbon.total) return null; const nx = (shellRibbon.parts || []).find((p) => p.now) || (shellRibbon.parts || []).find((p) => !p.handled);
+          partsLine={(() => { try { if (!shellRibbon || !shellRibbon.total) return null; // The plan's own next step decides (H5): when it belongs to no part, no part is named over it.
+            const nx = (shellRibbon.parts || []).find((p) => p.now) || (heroAskText ? null : (shellRibbon.parts || []).find((p) => !p.handled));
             return [planPartsCount(shellRibbon), nx ? partTitle(event, nx.id) + ' is next' : ''].filter(Boolean).join(' · '); } catch { return null; } })()}
           // Big screens (QE-IL): the engine's lead and the next three, the plan's own order and words.
           lead={queue[0] ? { go: calmGo(queue[0], 0), title: String(queue[0].title || '').replace(/\s+—\s.*$/, '').replace(/\.+$/, ''), sub: (() => { try { const r = getActionReason(queue[0], { event }); return r && r.text ? r.text : ''; } catch { return ''; } })(), late: actionIsLate(queue[0], event) } : null}
