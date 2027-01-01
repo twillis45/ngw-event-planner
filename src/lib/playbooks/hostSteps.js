@@ -2,26 +2,35 @@
 // One copy each, added to any plan's checklist when her answers call for it. The words are the owner's (approved 12/31/2026,
 // owner/wave3/WORDING.md Part 3). A step the plan already has its own row for is not said twice (`has`). PURE: facts in, rows out.
 
+// Where each step's work is done (lib/stepTarget vocabulary). A saved row keeps only its id, so the table is what finds it again.
+export const HOST_STEP_TARGETS = Object.freeze({
+  'hs-allergy': 'allergy', 'hs-kids-food': 'spread', 'hs-kids-activity': 'day', 'hs-kids-watch': 'assign',
+  'hs-cold-plan': 'weather', 'hs-cold-guests': 'updates', 'hs-size-tables': 'space', 'hs-size-security': 'place-notes',
+  'hs-size-restrooms': 'place-notes', 'hs-after-followup': 'updates', 'hs-after-expenses': 'money', 'hs-after-pay': 'vendors',
+  'hs-after-borrowed': 'borrowed', 'hs-after-helpers': 'assign', 'hs-after-thanks': 'updates', 'hs-after-rentals': 'vendors-tab',
+  'hs-after-photos': 'album',
+});
+
 const money = (n) => '$' + Math.round(n).toLocaleString('en-US');
 
 export function hostStepsFor(f) {
   const out = [];
   const add = (key, lead, title, under = '', o = {}) => {
     if (o.has && (f.shown || []).some((t) => o.has.test(t))) return;
-    out.push({ key, lead, title, under, target: o.target || null, phase: o.phase || 'planning', sources: o.sources || null });
+    out.push({ key, lead, title, under, target: HOST_STEP_TARGETS[`hs-${key}`], phase: o.phase || 'planning', sources: o.sources || null });
   };
   // J5: ask about allergies, before shopping.
-  if (f.food) add('allergy', -14, 'Ask about food allergies', 'Ask before you shop, and tell whoever is cooking. The most common are milk, eggs, fish, shellfish, tree nuts, peanuts, wheat, soy and sesame.', { has: /allerg/i, target: 'allergy', phase: 'food', sources: ['usda-big-9'] });
+  if (f.food) add('allergy', -14, 'Ask about food allergies', 'Ask before you shop, and tell whoever is cooking. The most common are milk, eggs, fish, shellfish, tree nuts, peanuts, wheat, soy and sesame.', { has: /allerg/i, phase: 'food', sources: ['usda-big-9'] });
   // 4.11: kids on the count.
   if (f.kids > 0) {
     add('kids-food', -14, 'Plan food the kids will eat', `${f.kids} ${f.kids === 1 ? 'kid is' : 'kids are'} on your count.`, { has: /\b(kid|child)[^.]{0,30}\b(food|menu|plate|meal|snack)|\b(food|menu|meal|snack)[^.]{0,30}\b(kids?|children)\b/i, phase: 'food' });
     add('kids-activity', -7, 'Set up something for the kids to do', 'One easy thing they can come and go from.', { has: /\b(kids?|children)\b[^.]{0,30}\b(activit|game|craft|station|corner)|\b(activit|game|craft)[^.]{0,30}\b(kids?|children)\b/i });
-    add('kids-watch', -1, 'Name an adult to watch the kids', 'Take turns, so no one misses the party. If there is water, whoever is watching stays off the phone and does not drink.', { has: /water watcher|adult[^.]{0,30}watch/i, target: 'day', sources: ['cdc-drowning'] });
+    add('kids-watch', -1, 'Name an adult to watch the kids', 'Take turns, so no one misses the party. If there is water, whoever is watching stays off the phone and does not drink.', { has: /water watcher|adult[^.]{0,30}watch/i, sources: ['cdc-drowning'] });
   }
   // 4.13: cold, outdoors.
   if (f.cold) {
     add('cold-plan', -7, 'Plan for the cold', 'Have a warm place to go inside, and something hot to drink.', { has: /warm place/i, sources: ['ready-winter'] });
-    add('cold-guests', -3, 'Tell guests to dress warmly', 'It will be cold, and we’ll be outside. Wear layers.', { target: 'messages', sources: ['ready-winter'] });
+    add('cold-guests', -3, 'Tell guests to dress warmly', 'It will be cold, and we’ll be outside. Wear layers.', { sources: ['ready-winter'] });
   }
   // J1: the size of the party.
   if (f.tables) add('size-tables', -14, 'Count the tables and chairs', `${f.guests} guests at ${f.seats} to a table is ${f.tables} tables.`);
@@ -36,17 +45,17 @@ export function hostStepsFor(f) {
   if (f.work) {
     add('after-followup', 1, 'Send the follow-up', '', { has: /follow[- ]?up|minutes|recap|action.item/i });
     add('after-expenses', 3, 'File the expenses', '', { has: /expense|receipt|reimburse/i });
-    if (owed) add('after-pay', 3, 'Pay what is still owed', owed, { has: PAY, target: 'vendors' });
+    if (owed) add('after-pay', 3, 'Pay what is still owed', owed, { has: PAY });
   } else if (f.solemn) {
     if (f.borrowed) add('after-borrowed', 1, 'Return what was borrowed', '', { has: /return[^.]{0,40}borrow|wash and return/i });
-    if (owed) add('after-pay', 3, 'Pay what is still owed', owed, { has: PAY, target: 'vendors' });
+    if (owed) add('after-pay', 3, 'Pay what is still owed', owed, { has: PAY });
     if (f.helpers) add('after-helpers', 7, 'Thank those who helped, if you wish', 'Someone else can do this for you.', { has: THANKS });
   } else {
-    if (f.guests > 1) add('after-thanks', 2, 'Thank the people who came', 'A short note is enough.', { has: /thank[- ]?(you|each|the guests|everyone)/i, target: 'messages' });
+    if (f.guests > 1) add('after-thanks', 2, 'Thank the people who came', 'A short note is enough.', { has: /thank[- ]?(you|each|the guests|everyone)/i });
     if (f.helpers) add('after-helpers', 2, 'Thank the people who helped', 'By name.', { has: /thank[^.]{0,40}(help|did the work|cook|volunteer)/i });
     if (f.rented) add('after-rentals', 1, 'Return the rentals', 'Check the time on the contract.', { has: /\brentals?\b/i });
     if (f.borrowed) add('after-borrowed', 1, 'Return what you borrowed', '', { has: /return[^.]{0,40}borrow|wash and return/i });
-    if (owed) add('after-pay', 3, 'Pay what is still owed', owed, { has: PAY, target: 'vendors' });
+    if (owed) add('after-pay', 3, 'Pay what is still owed', owed, { has: PAY });
     if (f.guests > 1) add('after-photos', 3, 'Share the photos', 'One link for everyone.', { has: /photo|album/i });
   }
   return out;

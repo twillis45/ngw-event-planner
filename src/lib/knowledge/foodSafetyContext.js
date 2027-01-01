@@ -26,13 +26,6 @@ export const FOOD_SAFETY_SOURCES = {
     sourceClass: 'independent',
     claim: 'The nine major food allergens.',
   },
-  'cdc-drowning': {
-    org: 'CDC — Preventing Drowning',
-    url: 'https://www.cdc.gov/drowning/prevention/index.html',
-    fetched: '2027-01-01',
-    sourceClass: 'independent',
-    claim: 'Do not use a phone or drink alcohol while watching children near water.',
-  },
   'ready-winter': {
     org: 'Ready.gov — Winter Weather',
     url: 'https://www.ready.gov/winter-weather',
@@ -41,7 +34,7 @@ export const FOOD_SAFETY_SOURCES = {
     claim: 'Wear layers; shivering, confusion and slurred speech are signs of hypothermia; below 95°F is an emergency; get to a warm room.',
   },
   'noaa-ncei-statewide': {
-    org: 'NOAA NCEI — Climate at a Glance, statewide average temperature',
+    org: 'NOAA National Centers for Environmental Information — Climate at a Glance, statewide average temperature',
     url: 'https://www.ncei.noaa.gov/access/monitoring/climate-at-a-glance/statewide/mapping',
     fetched: '2027-01-01',
     sourceClass: 'independent',

@@ -22,7 +22,7 @@ import { aOccasion } from '../occasionWords';
 import { namedRows, CATERING_LINE_ID } from '../whoBrings';
 import { sharedSafetyRisksFor, inWarmMonths, TIME_OUT_LIMIT, withReactionLine, withFireLine, putAwayRows } from './sharedSafety';
 import { emergencyWords } from '../knowledge/emergencyNumber';
-import { hostStepsFor } from './hostSteps';
+import { hostStepsFor, HOST_STEP_TARGETS } from './hostSteps';
 import { coldInState } from '../coldMonths';
 import { borrowedList } from '../borrowedList';
 import { vendorBalance, vendorIsCommitted } from '../vendorMoney';
@@ -2078,10 +2078,10 @@ export const DESTINATION_VENDOR_CATEGORIES = [
 // The engine's own derived steps declare their targets here, once: the row
 // builder below stamps them and lib/stepTarget resolves a stored row's id
 // through the same map (six root causes, cause 1 — never the row's words).
-export const DERIVED_STEP_TARGETS = Object.freeze({ 'fa-caterer': 'vendors', 'fa-bringers': 'bringing', 'tm-out': 'your-days' });
+export const DERIVED_STEP_TARGETS = Object.freeze({ 'fa-caterer': 'vendors', 'fa-bringers': 'bringing', 'tm-out': 'your-days', ...HOST_STEP_TARGETS });
 // …and the facts that prove each one done (six root causes, cause 1, part 2;
 // lib/stepFacts). Derived once from the retired text rules, committed.
-export const DERIVED_STEP_FACTS = Object.freeze({ 'fa-caterer': [], 'fa-bringers': [], 'tm-out': [] });
+export const DERIVED_STEP_FACTS = Object.freeze({ 'fa-caterer': [], 'fa-bringers': [], 'tm-out': [], ...Object.fromEntries(Object.keys(HOST_STEP_TARGETS).map((id) => [id, []])) });
 
 // `forGroup: true` marks a destination step whose words are about a GROUP: room
 // blocks, a planning kit, welcome bags, an arrivals grid for many, "send guests".
@@ -2220,6 +2220,35 @@ export function playbookPacing(event) {
   };
 }
 
+// What her answers say, for the shared steps. Each read is guarded: one that cannot answer adds no step.
+function hostStepFacts(event, playbook, rows) {
+  const safe = (fn, d) => { try { return fn(); } catch (_e) { return d; } };
+  const guests = safe(() => guestCountOf(event, playbook), 0) || 0;
+  const vf = safe(() => venueFor(event), {}) || {};
+  const seats = Math.max(1, Math.round(Number(event.seatsPerTable) || 8));
+  const need = Math.ceil(guests / seats);
+  const seating = (playbook.rentalsGap || []).find((r) => /^(folding|round|dining) tables\b/i.test(String((r && r.item) || '')) && choiceShown(event, r.whenChoice));
+  const vendors = Array.isArray(event.vendors) ? event.vendors : [];
+  const named = (o) => Object.values(o && typeof o === 'object' ? o : {}).some((v) => String(v || '').trim() && !isHostName(String(v), event));
+  return {
+    shown: rows.map((r) => r.task),
+    food: safe(() => (playbook.purchases || []).some((x) => x && x.category === 'food'), false),
+    kids: event.kidsPolicy === 'adults_only' ? 0 : safe(() => kidCount(event), 0),
+    cold: safe(() => coldInState(vf.state, event.date) && placeIsOutdoors(event), false),
+    guests, seats,
+    tables: seating && typeof seating.qtyFlat === 'number' && need > seating.qtyFlat && guests > (((playbook.meta || {}).typicalGuests || {}).default || 0) ? need : 0,
+    // The owner's example size; no source gives one, so the step asks the place.
+    big: guests >= 300,
+    place: vf.placeKind === 'home' || vf.kind === 'home' ? '' : (String(vf.name || '').trim() || 'the venue'),
+    rented: safe(() => somethingIsRented(event), false),
+    borrowed: safe(() => borrowedList(event).rows.some((r) => !r.returned), false),
+    helpers: named(event.capacityHelpers) || named(safe(() => foodOwnerMap(event), {})),
+    owed: vendors.filter((v) => v && vendorIsCommitted(v) && vendorBalance(v) > 0).map((v) => ({ name: v.name || v.category || 'Vendor', amount: vendorBalance(v) })),
+    solemn: safe(() => isSolemnEvent(event), false),
+    work: isWorkEvent(event),
+  };
+}
+
 // ── Host checklist projection (food sourcing → the task list) ─────────────────
 // playbookChecklist(event, asOf) → ChecklistGenerator-shaped rows[] projecting the
 // playbook's authored operational `tasks` into the host "what's left to do" list,
@@ -2250,35 +2279,6 @@ const stepFinished = (event, id) => {
   const row = (Array.isArray(event.timeline) ? event.timeline : []).find((r) => r && r.id === id);
   return !!row && (stepIsDone(event, row) || timelineStepResolved(event, row));
 };
-
-// What her answers say, for the shared steps. Each read is guarded: one that cannot answer adds no step.
-function hostStepFacts(event, playbook, rows) {
-  const safe = (fn, d) => { try { return fn(); } catch (_e) { return d; } };
-  const guests = safe(() => guestCountOf(event, playbook), 0) || 0;
-  const vf = safe(() => venueFor(event), {}) || {};
-  const seats = Math.max(1, Math.round(Number(event.seatsPerTable) || 8));
-  const need = Math.ceil(guests / seats);
-  const seating = (playbook.rentalsGap || []).find((r) => /^(folding|round|dining) tables\b/i.test(String((r && r.item) || '')) && choiceShown(event, r.whenChoice));
-  const vendors = Array.isArray(event.vendors) ? event.vendors : [];
-  const named = (o) => Object.values(o && typeof o === 'object' ? o : {}).some((v) => String(v || '').trim() && !isHostName(String(v), event));
-  return {
-    shown: rows.map((r) => r.task),
-    food: safe(() => (playbook.purchases || []).some((x) => x && x.category === 'food'), false),
-    kids: event.kidsPolicy === 'adults_only' ? 0 : safe(() => kidCount(event), 0),
-    cold: safe(() => coldInState(vf.state, event.date) && placeIsOutdoors(event), false),
-    guests, seats,
-    tables: seating && typeof seating.qtyFlat === 'number' && need > seating.qtyFlat ? need : 0,
-    // The owner's example size; no source gives one, so the step asks the place.
-    big: guests >= 300,
-    place: vf.placeKind === 'home' || vf.kind === 'home' ? '' : (String(vf.name || '').trim() || 'the venue'),
-    rented: safe(() => somethingIsRented(event), false),
-    borrowed: safe(() => borrowedList(event).rows.some((r) => !r.returned), false),
-    helpers: named(event.capacityHelpers) || named(safe(() => foodOwnerMap(event), {})),
-    owed: vendors.filter((v) => v && vendorIsCommitted(v) && vendorBalance(v) > 0).map((v) => ({ name: v.name || v.category || 'Vendor', amount: vendorBalance(v) })),
-    solemn: safe(() => isSolemnEvent(event), false),
-    work: isWorkEvent(event),
-  };
-}
 
 export function playbookChecklist(event, asOf) {
   if (!event) return [];
@@ -2556,7 +2556,7 @@ export function playbookChecklist(event, asOf) {
       category: 'planning', phase: s.phase, week: taskPhaseLabel(s.lead), owner: '',
       leadDays: s.lead,
       dueInDays: dte + s.lead,
-      provenance: { source: 'shared step', taskId: `hs-${s.key}`, derived: 'host-answers', ...(s.sources ? { sources: s.sources } : null) },
+      provenance: { source: `${playbook.type} playbook`, taskId: `hs-${s.key}`, derived: 'host-answers', ...(s.sources ? { sources: s.sources } : null) },
     });
   }
   // Soonest-due first; undated tasks sink to the bottom in authored order.

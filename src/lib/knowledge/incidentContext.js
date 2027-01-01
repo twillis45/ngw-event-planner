@@ -142,9 +142,9 @@ export const INCIDENT_SOURCES = {
   'cdc-drowning': {
     org: 'CDC — Preventing Drowning',
     url: 'https://www.cdc.gov/drowning/prevention/index.html',
-    fetched: '2026-12-31',
+    fetched: '2027-01-01',
     sourceClass: 'government',
-    claim: 'Avoid alcohol before or during swimming or boating; wearing life jackets reduces the risk of drowning while boating.',
+    claim: 'Avoid alcohol before or during swimming or boating; wearing life jackets reduces the risk of drowning while boating. While watching children near water, do not use a phone or drink alcohol.',
   },
   'madd-safe-party': {
     org: 'MADD — Safe Party Guide',

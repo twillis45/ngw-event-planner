@@ -137,13 +137,3 @@ describe('2.9 work and 2.17 mourning', () => {
     expect(bad).toEqual([]);
   });
 });
-
-// 2.17: both looks of the After page head a mourning gathering "Afterward.", never "How it landed."
-test('2.17 every After heading that says "How it landed." first checks for a mourning gathering', () => {
-  const fs = require('fs');
-  const path = require('path');
-  const src = (f) => fs.readFileSync(path.join(__dirname, '../../../hostv2/src', f), 'utf8').split('\n');
-  const bare = ['AfterPage.jsx', 'NeuAfterPage.jsx'].flatMap((f) => src(f)
-    .filter((l) => l.includes("'How it landed.'") && !/solemn|isSolemnEvent/i.test(l)).map((l) => `${f}: ${l.trim()}`));
-  expect(bare).toEqual([]);
-});

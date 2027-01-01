@@ -411,7 +411,7 @@ const CEILING = {
   'creation: her start and end time': 53,
   'plan: rows fit the place': 3269,
   'plan: the place changes the plan': 187,
-  'plan: the steps this place needs': 1188,
+  'plan: the steps this place needs': 814,
   'plan: no hunting for a venue she has': 24,
   'plan: step titles of 60 or fewer, or a detail': 961,
   'plan: no one region speaks for all': 7,
@@ -433,8 +433,8 @@ const CEILING = {
   'creation: a guest flying in does not make a home party a trip': 0,
   'creation: what she said is kept': 20,
   'creation: the count in her words': 0,
-  'plan: a fact she gave reaches a word she reads': 191,
-  'plan: outside in January, someone says cold': 49,
+  'plan: a fact she gave reaches a word she reads': 80,
+  'plan: outside in January, someone says cold': 0,
   'plan: a dry party has no bar': 32,
   'plan: an 8 AM party does not start its day before 5': 61,
   'words: the cook is told the diets she recorded': 0,
@@ -511,6 +511,7 @@ describe('each check catches a planted fault', () => {
     'creation: what she said is kept': () => [heard(), plans(), () => 'dropped, not listed'],
     'creation: the count in her words': () => [heard(), plans(), () => ({ event: { guestEstimate: 7 } })],
     'plan: a fact she gave reaches a word she reads': () => [heard(), plans(), () => ['the same words']],
+    'plan: outside in January, someone says cold': () => [heard(), plans(), () => ['the same words']],
     'plan: a dry party has no bar': () => [heard(), plans(), () => [{ on: 'step', id: 'planted', text: 'Open the wine' }]],
     'plan: an 8 AM party does not start its day before 5': () => [heard(), plans(), () => [{ id: 'planted', time: '03:00' }]],
     'words: the cook is told the diets she recorded': () => [heard(), plans(), () => 'No special dietary needs to flag so far'],
@@ -519,7 +520,6 @@ describe('each check catches a planted fault', () => {
   // Every type already misses these, so nothing worse can be planted: only "stale" can go red.
   const ALL_MISS_ALREADY = {
     'plan: a no at the door changes something': TYPES.length * 2,
-    'plan: outside in January, someone says cold': TYPES.length,
   };
   test('every check has a fault', () => {
     expect([...Object.keys(FAULTS), ...Object.keys(ALL_MISS_ALREADY)].sort()).toEqual(Object.keys(CHECKS).sort());
