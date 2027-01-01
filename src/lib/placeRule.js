@@ -12,6 +12,10 @@ export function placeSetting(event) {
   const v = venueFor(event);
   if (v.isHome) return 'home';
   if (v.isPublic) return 'park';
+  // Her answer to a playbook's own "home or a restaurant?" question, before any place is named.
+  const said = String((event.foodChoices || {}).venue || '');
+  if (!v.placeKind && said === 'Restaurant private room') return 'restaurant';
+  if (!v.placeKind && said === 'Hotel event room') return 'hotel';
   return ['restaurant', 'bar', 'hotel', 'hall'].includes(v.placeKind) ? v.placeKind : null;
 }
 
@@ -27,8 +31,8 @@ export function placeAllows(event, atPlace) {
   if (atPlace === 'own-work') return !HOUSE_RUNS.includes(at);
   if (atPlace === 'own-food') return !HOUSE_FEEDS.includes(at);
   if (atPlace === 'not-home') return at !== 'home';
-  // "If you are renting a room" and the like: not at home, not where the place is already a restaurant, a hotel, a bar or a park.
-  if (atPlace === 'hiring-a-room') return at === null || at === 'hall';
+  // "If you are renting a room" and the like: off where the place is already a restaurant, a hotel, a bar or a park.
+  if (atPlace === 'hiring-a-room') return at === null || at === 'home' || at === 'hall';
   if (atPlace === 'group') return !isSmallTrip(event);
   if (atPlace === 'house') return HOUSE_RUNS.includes(at);
   return true;
@@ -107,6 +111,14 @@ export const PLACE_STEPS = Object.freeze([
   { id: 'pl_wayin', at: ['restaurant', 'hotel', 'bar', 'hall', 'park', null], when: 'T-21d', anyPlan: true, asks: (ev) => ev.venueStepFree === false && venueFor(ev).isSet, label: 'Plan another way in — Ask {place} about a ramp or another door. If there is none, look at a different room or place.' },
 ]);
 
+// The seated evening's two run-of-show rows (words approved 12/31/2026; the times are ours). Added when read,
+// not written into the playbooks, so authored row ids and counts stay as they are.
+const EVENING = Object.freeze({
+  preparation: [{ rowId: 'arrive-table', when: 'T0 -30m', what: 'Arrive and check the table' }],
+  cleanup: [{ rowId: 'settle-bill', when: 'End', what: 'Settle the bill, and gather the gifts' }],
+});
+export const eveningRows = (event, playbook, kind) => (placeAllows(event, 'house') && HOSTED.test(String((playbook && playbook.family) || '')) ? EVENING[kind] || [] : []);
+
 /** The place steps this plan owes today, as playbook step rows with the place named. */
 export function placeStepsFor(event, playbook) {
   const at = placeSetting(event);
@@ -143,11 +155,6 @@ export function withPlaceRule(pb) {
   const schedules = pb.schedules
     ? Object.fromEntries(Object.entries(pb.schedules).map(([k, v]) => [k, map(v, cueTag)]))
     : pb.schedules;
-  // The seated evening (words approved 12/31/2026; the times are ours).
-  if (schedules) {
-    schedules.preparation = [...(schedules.preparation || []), { rowId: 'arrive-table', when: 'T0 -30m', what: 'Arrive and check the table', atPlace: 'house' }];
-    schedules.cleanup = [...(schedules.cleanup || []), { rowId: 'settle-bill', when: 'End', what: 'Settle the bill, and gather the gifts', atPlace: 'house' }];
-  }
   return {
     ...pb,
     tasks: map(pb.tasks, stepTag),

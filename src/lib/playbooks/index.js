@@ -123,7 +123,7 @@ import { vendorDisplayName } from '../vendorDisplayName';
 import { destinationContextFor, isGroundedDestination } from '../knowledge/destinationContext';
 import { venueFor, isHomeVenueName } from '../venueFor';
 import { isSmallTrip } from '../cvbIntel';
-import { withPlaceRule, placeAllows, placeStepsFor, stepHunts, houseRunsRoom } from '../placeRule';
+import { withPlaceRule, placeAllows, placeStepsFor, stepHunts, houseRunsRoom, eveningRows } from '../placeRule';
 import { settledFromFacts, knownPartOf, allergyAsk, confirmAskFor, hostHeadcount, isCountCall } from '../knownFacts';
 import { placeIsOutdoors, mayBeOutdoors } from '../placeIntelligence';
 import { effectiveAccessibility, isGroundedAccessibility } from '../knowledge/accessibilityContext';
@@ -3296,7 +3296,8 @@ export function playbookRunOfShow(event) {
   })();
   for (const kind of ROS_SCHEDULE_KINDS) {
     const authored = Array.isArray(playbook.schedules[kind.key]) ? playbook.schedules[kind.key] : [];
-    const list = kind.key === 'cleanup' ? [...authored, ...putAwayRows(playbook, venueFor(event).placeKind)] : authored;
+    const own = kind.key === 'cleanup' ? [...authored, ...putAwayRows(playbook, venueFor(event).placeKind)] : authored;
+    const list = [...own, ...eveningRows(event, playbook, kind.key)];
     for (const entry of list) {
       // An End-anchored row resolves only when this playbook HAS a program to
       // end. Without one there is nothing to measure from, and it stays dropped

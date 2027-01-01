@@ -131,7 +131,7 @@ describe('computeRainWindow + timed guest message', () => {
 
   test('guest message includes the window only when the forecast carries it', () => {
     const { guestRainMessage } = require('../weather');
-    const withWx = guestRainMessage({ name: 'Cookout', venue: 'Fort Ward Park' },
+    const withWx = guestRainMessage({ name: 'Cookout', venue: 'Fort Ward Park', rainPlan: 'Move to the covered pavilion' },
       { rainWindow: computeRainWindow(hourly, day, 0) });
     expect(withWx).toContain('If rain comes through (looks most likely 2 PM–6 PM):');
     const withoutWx = guestRainMessage({ name: 'Cookout', venue: 'Fort Ward Park' });
