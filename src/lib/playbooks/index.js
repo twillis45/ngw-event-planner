@@ -4125,7 +4125,8 @@ function normalizeDayOfItems(list) {
         label: String(it.label).trim(), short: String(it.label).trim(),
         detail: String(it.detail || '').trim(), severity: sev,
         rank: (sev in DAYOF_RANK) ? DAYOF_RANK[sev] : 2,
-        slot: it.slot || 'before',
+        // Only the later ones carry it; no slot means before the start.
+        ...(it.slot && it.slot !== 'before' ? { slot: it.slot } : {}),
       };
     })
     .sort((a, b) => (a.rank - b.rank));

@@ -38,6 +38,6 @@ describe('the day-of list', () => {
     expect(wedding.items.find((i) => i.key === 'pbt-x-t_dayof').slot).toBe('during');
     const feast = dayOfList(plan(ALL_PLAYBOOKS.find((p) => p.type === 'Sunday Dinner')));
     const slot = (key) => feast.items.find((i) => i.key === key).slot;
-    expect([slot('pbt-x-t-cook-day'), slot('pbt-x-t-grace'), slot('pbt-x-t-wrap-plates')]).toEqual(['before', 'during', 'after']);
+    expect([slot('pbt-x-t-cook-day'), slot('pbt-x-t-grace'), slot('pbt-x-t-wrap-plates')]).toEqual([undefined, 'during', 'after']);   // no slot: before
   });
 });
