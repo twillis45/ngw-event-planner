@@ -45,6 +45,7 @@
 // the clock. The tiers above still trace to the forecast, the playbook's duration, or the
 // host's own words; tier 3 traces to "most events of this kind" and says so.
 
+import { mourningPlan } from './mourningPlans';
 import { aOccasion, occasionNoun } from './occasionWords';
 import { DAY_WORDS } from './eventName';
 import { getPlaybook } from './playbooks';
@@ -253,7 +254,7 @@ export function proposeStartTime(event, weather) {
     };
   }
   // "Thanksgiving hosting" and "pta / booster fundraiser" have no plain plural: the hour, with no claim.
-  if (/hosting$|\//i.test(typeWord)) {
+  if (/hosting$|\//i.test(typeWord) || mourningPlan(ev)) {
     return {
       hhmm: hhmm(rotMin), minutes: rotMin, label: pretty(rotMin),
       basis: 'rule-of-thumb', grounded: false, drivers: [],

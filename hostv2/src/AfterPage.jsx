@@ -8,6 +8,7 @@ import { tippable, tipAfterLabel, tipAfterWords } from '@app/lib/tips';
 import { NATIONAL_SHORT } from '@app/lib/nationalNote';
 import { useLayoutEffect, useRef } from 'react';
 import { isSolemnEvent } from '@app/lib/solemn';
+import { mourningPlan } from '@app/lib/mourningPlans';
 import { isCalledOff, offHeadline } from '@app/lib/offState';
 import { whyOff, WhyOff } from './whyOff.jsx';
 import AfterGuestLines from './AfterGuestLines.jsx';
@@ -94,6 +95,8 @@ function blocks(p, ui) {
     guestPhotoList, guestQuestionsWaiting,
   } = p;
   const { recordTurnout, saveLesson } = writers(p);
+  // A day of mourning owes no thank-you, so none is offered (review of audit 2.1). Gifts are still logged.
+  const noThankYous = !!(mourningPlan(event) || {}).noThankYous;
   return {
     money: (<>
       {/* HOST MODEL (Rule 4): the money reads as ONE number plus where
@@ -236,7 +239,7 @@ function blocks(p, ui) {
               {/* THE ONE DOOR TO THE THANK-YOUS (audit #11, #29; owner E1): the
                   run, one note at a time, each naming the gift. The stage's
                   one lit action. */}
-              {ui.door && <button className={ui.door} style={{ width: '100%' }} onClick={() => setSheet({ kind: 'thanks' })}>Write the thank-yous</button>}
+              {ui.door && !noThankYous && <button className={ui.door} style={{ width: '100%' }} onClick={() => setSheet({ kind: 'thanks' })}>Write the thank-yous</button>}
               <p className="grounding" style={{ margin: 'var(--sp-2) 0 var(--sp-3)', textAlign: 'center' }}>One at a time. Each note names what they gave. You send it from your phone.</p>
               {yesIdx.map(row)}
               {absent.length > 0 && <div className="shelf-label" style={{ margin: 'var(--sp-3) 0 var(--sp-1)' }}>Couldn’t come, sent a gift</div>}
@@ -262,7 +265,7 @@ function blocks(p, ui) {
       })()}
       {/* No named guests (a headcount plan): the thank-yous keep their one
           door, the run, which writes one note for everyone (owner E1). */}
-      {isPast && ui.door && !(event.guests || []).some(g => g && String(g.name || '').trim()) && (
+      {isPast && ui.door && !noThankYous && !(event.guests || []).some(g => g && String(g.name || '').trim()) && (
         <>
           <ui.Head t="Thank-yous" />
           <ui.Card>

@@ -26023,10 +26023,15 @@ export default function HostShellV2() {
                         <button type="button" className="mini rowlink" data-step-checkoff onClick={() => toggleTask(i)}>{inferred ? 'Confirm it’s done' : 'Check it off'}</button>
                       </div>
                     );
+                    // The step's own words, under its title (a row that says them already is not repeated).
+                    const stepWords = t.detail && !String(t.task || '').includes(t.detail) ? t.detail : '';
                     const whoLine = (
-                      <p className="v-meta step-who">
-                        {ownerName && !hostHolds ? `Who has it: ${ownerName} · ${rStatus}` : 'Who has it: you'}
-                      </p>
+                      <>
+                        {stepWords && <p className="v-meta" data-step-detail>{stepWords}</p>}
+                        <p className="v-meta step-who">
+                          {ownerName && !hostHolds ? `Who has it: ${ownerName} · ${rStatus}` : 'Who has it: you'}
+                        </p>
+                      </>
                     );
                     const stepWrap = (inner) => (
                       <div key={(t.id || i) + '-step'} className="step-row" data-step-row={t.id || i}

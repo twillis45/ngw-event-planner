@@ -9,6 +9,7 @@
 // Both are one declaration on the playbook (`meta.audience: 'pair'`,
 // `meta.noCostEstimate: true`), read by shared code that names no type. This file
 // holds the two effects, and that no other type changed.
+import { isSolemnEvent } from '../solemn';
 import { ALL_PLAYBOOKS, DESTINATION_TASKS, playbookChecklist } from '../playbooks';
 import { estimateTotalRange } from '../budgetEstimator/totalEstimate';
 import { budgetChoices } from '../budgetChoices';
@@ -29,11 +30,11 @@ describe('the group destination steps', () => {
     for (const s of GROUP_STEPS) expect(has(list, s)).toBe(false);
     expect(list.join(' ')).not.toMatch(/room-block|planning kit|welcome bags/i);
   });
-  test('Group Trip, and every type that does not declare, still gets every one of them', () => {
+  test('Group Trip, and every type that does not declare, gets every one of them, unless the day is one of mourning', () => {
     for (const pb of ALL_PLAYBOOKS) {
       if (pb.meta && pb.meta.audience === 'pair') continue;
       const list = ids(pb.type);
-      for (const s of GROUP_STEPS.filter((x) => x === 'dest_t_cvb' || x === 'dest_t_welcome')) expect([pb.type, has(list, s)]).toEqual([pb.type, true]);
+      for (const s of GROUP_STEPS.filter((x) => x === 'dest_t_cvb' || x === 'dest_t_welcome')) expect([pb.type, has(list, s)]).toEqual([pb.type, !isSolemnEvent({ type: pb.type })]);
     }
   });
   test('the declaration is Couples Trip\'s alone', () => {

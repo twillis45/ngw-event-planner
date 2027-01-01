@@ -65,6 +65,9 @@ export function hostStepsFor(f) {
 // A big "Up next" line shows a shared step's title, with its words underneath (review w3-b6 item 5).
 export function stepHead(t) {
   const s = String((t && (t.task || t.title)) || '');
+  // A row whose title does not already say its words carries them in `detail` (the mourning plans, audit 2.1).
+  const d = String((t && t.detail) || '');
+  if (d && !s.includes(d)) return { head: s, under: d };
   const i = /-hs-/.test(String((t && t.id) || '')) ? s.indexOf(': ') : -1;
   return i < 0 ? { head: s, under: '' } : { head: s.slice(0, i), under: s.slice(i + 2) };
 }

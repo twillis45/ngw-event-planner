@@ -20,6 +20,7 @@
 // Thin composition over existing single sources (guestCountResolved, weather
 // readers, dayBefore-style vendor gaps, playbook plans) — not a new engine.
 
+import { mourningPlan } from './mourningPlans';
 import { rowMin } from './dayAlerts';
 import { playbookFoodPlan, playbookCapacity, guestCountResolved, effectiveRos, openFoodChoices, menuChoicesTally, getPlaybook, isPairEvent, isAllergyDecision, menuCallsIn, whoCooksCallId } from './playbooks';
 import { stayWords } from './stayWords';
@@ -745,6 +746,8 @@ function postProgress(ev) {
     const thanked = confirmed.filter(g => g.thankYouSent === true).length;
     items.push({ id: 'thankyous', handled: thanked >= confirmed.length, cueLabel: `Send thank-yous · ${confirmed.length - thanked} left`, route: { tab: 'Guests', focusField: `guests-invites-${ev.id}` }, priority: 3 });
   }
+  // A day of mourning owes no thank-you.
+  if ((mourningPlan(ev) || {}).noThankYous) items.splice(0, items.length, ...items.filter((i) => i.id !== 'thankyous'));
   let cap = null; try { cap = playbookCapacity(ev); } catch { cap = null; }
   const rented = cap && Array.isArray(cap.groups)
     ? cap.groups.flatMap(g => g.items || []).filter(i => i && !i.skipped && i.kind === 'rent' && (ev.capacityChecked || {})[i.key])

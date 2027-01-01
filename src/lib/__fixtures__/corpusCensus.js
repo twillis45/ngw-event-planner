@@ -43,7 +43,7 @@ export const CENSUS_ADDITIONS = [
   ['Surprise Proposal', 'drinks'],
   ['Halloween Party', 'adult_drinks'],
   ['Shiva', 'kosher'], ['Shiva', 'shabbat'], ['Shiva', 'prayers'],
-  ['Memorial dinner', 'prayer'], ['Memorial dinner', 'where'], ['Memorial dinner', 'cook'],
+  ['Memorial dinner', 'prayer'], ['Memorial dinner', 'place'], ['Memorial dinner', 'cook'],
 ];
 
 // Blast-radius distribution: decisions by how many other decisions they open up.

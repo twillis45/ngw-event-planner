@@ -2,12 +2,21 @@
 // The words are handoff/2026-12-28/MEMORIAL-plan-wording.md in the workspace repo.
 // Draft: a reader who keeps each day has not read them (skill 12, gate 9).
 import { useFrozenClock } from '../../testUtils/frozenClock';
-import { parseSmartEventText, HOST_TYPES } from '../smartParseEvent';
+import { parseSmartEventText, unusedClauses, HOST_TYPES } from '../smartParseEvent';
 import { eventFromSentence, storedStep } from '../eventFromSentence';
 import { playbookChecklist, getPlaybook, choiceShown, playbookRisks, playbookFoodPlan, playbookDecisionBoard, playbookRunOfShow } from '../playbooks';
 import { taskDueInDays, taskDueLabel, taskIsOverdue } from '../taskLead';
 import { checklistPhases } from '../checklistPhases';
 import { calendarItems } from '../planCalendar';
+import { MOURNING_PLANS } from '../__fixtures__/mourningPlans';
+import { stepHead } from '../playbooks/hostSteps';
+import { playbookDuringCues, playbookTypicalGuests, playbookGuestBand } from '../playbooks';
+import { typicalDurationHours, proposeStartTime } from '../startTime';
+import { draftDietaryNote } from '../doItForMe';
+import { showsReplyTracking } from '../guestMode';
+import { afterPathState, AFTER_PART } from '../afterPart';
+import { momentsForType } from '../momentLibrary';
+import { deriveEventPhaseProgress } from '../phaseProgress';
 import { searchOccasions } from '../occasionSearch';
 import { isSolemnEvent } from '../solemn';
 
@@ -17,7 +26,7 @@ const said = (text) => eventFromSentence({ text, parsed: parseSmartEventText(tex
 const plan = (type, more) => ({ id: 'p', type, date: '2027-01-04', createdAt: '2027-01-01T12:00:00', ...more });
 const rows = (ev) => playbookChecklist(ev, NOW);
 const step = (ev, id) => rows(ev).find((r) => r.id === `pbt-${ev.id}-${id}`);
-const words = (ev) => rows(ev).map((r) => r.task).join('\n');
+const words = (ev) => rows(ev).map((r) => [r.task, r.detail].filter(Boolean).join(' — ')).join('\n');
 
 describe('which plan her sentence gets', () => {
   test.each([
@@ -111,12 +120,12 @@ describe('shiva timing', () => {
     expect(phases.find((p) => p.rows.some((r) => r.t.id.endsWith('t_sh_last'))).label).toBe('On the day · Sun, Jan 10');
   });
   test('Shabbat shows only after she says yes, on the Friday inside the days', () => {
-    expect(step(plan('Shiva'), 't_sh_shabbat')).toBeUndefined();
-    expect(step(plan('Shiva', { foodChoices: { shabbat: 'Not sure' } }), 't_sh_shabbat')).toBeUndefined();
+    expect(step(plan('Shiva'), 't_sh_pause')).toBeUndefined();
+    expect(step(plan('Shiva', { foodChoices: { shabbat: 'Not sure' } }), 't_sh_pause')).toBeUndefined();
     const yes = { foodChoices: { shabbat: 'Yes' } };
     const ev = plan('Shiva', yes);
-    expect(taskDueInDays(storedStep(step(ev, 't_sh_shabbat')), ev, NOW)).toBe(4);
-    expect(step(plan('Shiva', { ...yes, endDate: '2027-01-07' }), 't_sh_shabbat')).toBeUndefined();
+    expect(taskDueInDays(storedStep(step(ev, 't_sh_pause')), ev, NOW)).toBe(4);
+    expect(step(plan('Shiva', { ...yes, endDate: '2027-01-07' }), 't_sh_pause')).toBeUndefined();
   });
 });
 
@@ -136,13 +145,13 @@ describe('memorial dinner food steps', () => {
   test('wait until she says where and who cooks', () => {
     expect(at({})).not.toEqual(expect.arrayContaining(['t_md_food']));
     expect(at({})).not.toContain('t_md_shop');
-    expect(at({ where: 'At home' })).toContain('t_md_food');
-    expect(at({ where: 'At home' })).not.toContain('t_md_shop');
-    expect(at({ where: 'At home', cook: 'I am' })).toContain('t_md_shop');
+    expect(at({ place: 'At home' })).toContain('t_md_food');
+    expect(at({ place: 'At home' })).not.toContain('t_md_shop');
+    expect(at({ place: 'At home', cook: 'I am' })).toContain('t_md_shop');
   });
   test('shopping is hidden when a restaurant or others provide it', () => {
-    expect(at({ where: 'A restaurant', cook: 'I am' })).not.toContain('t_md_shop');
-    expect(at({ where: 'At home', cook: 'Others are bringing dishes' })).not.toContain('t_md_shop');
+    expect(at({ place: 'A restaurant', cook: 'I am' })).not.toContain('t_md_shop');
+    expect(at({ place: 'At home', cook: 'Others are bringing dishes' })).not.toContain('t_md_shop');
   });
   test('the last step is never late', () => {
     const ev = plan('Memorial dinner', { date: '2026-12-20' });
@@ -152,4 +161,159 @@ describe('memorial dinner food steps', () => {
 
 test('an answered-only gate is not satisfied by a default', () => {
   expect(choiceShown(plan('Shiva'), { id: 'shabbat', in: ['Yes'], answered: true })).toBe(false);
+});
+
+// ─── THE REVIEW'S FIX LIST (REVIEW-w3-21.md, 1/1/2027) ───────────────────────
+const NOON = new Date('2027-01-05T12:00:00');
+const answered = (type, foodChoices, more) => plan(type, { date: '2027-03-01', foodChoices, ...more });
+
+test('the exemption list holds only the two mourning plans, each with a reason', () => {
+  expect(Object.keys(MOURNING_PLANS).sort()).toEqual(['Memorial dinner', 'Shiva']);
+  Object.values(MOURNING_PLANS).forEach((why) => expect(why.length).toBeGreaterThan(20));
+});
+
+test('Shiva holds the food duty all day, with both time limits and the source', () => {
+  const cue = playbookDuringCues(plan('Shiva')).map((c) => c.segment).join('\n');
+  expect(cue).toMatch(/within 2 hours, or 1 hour above 90°F/);
+  expect(getPlaybook('Shiva').schedules.program.find((r) => r.when === 'during').sources).toContain('fsis-danger-zone');
+  expect(words(plan('Shiva'))).toMatch(/put food back in the refrigerator within 2 hours, or 1 hour above 90°F/);
+});
+
+test('the memorial leftovers step is the shared put-away step', () => {
+  expect(words(answered('Memorial dinner', {}))).toMatch(/Put the food away within 2 hours \(1 hour above 90°F\)/);
+});
+
+test.each(['Shiva', 'Memorial dinner'])('%s shows the food temperature and allergy risks', (type) => {
+  const said = ((playbookRisks(plan(type, { date: '2027-03-01' })) || { items: [] }).items).map((r) => `${r.trigger} ${r.mitigation}`).join('\n');
+  expect(said).toMatch(/1 hour above 90°F/);
+  expect(said).toMatch(/allerg/i);
+  expect(said).toMatch(/epinephrine/);
+});
+
+test('Shiva’s allergy line talks of the meal list, not replies or a menu', () => {
+  const said = playbookRisks(plan('Shiva', { date: '2027-03-01' })).items.filter((r) => /allerg/i.test(r.trigger));
+  expect(said).toHaveLength(1);
+  expect(said[0].mitigation).toMatch(/^Ask about food allergies, and tell the person keeping the meal list\./);
+  expect(`${said[0].trigger} ${said[0].mitigation}`).not.toMatch(/reply|menu/i);
+});
+
+test.each(['Shiva', 'Memorial dinner'])('%s shows no count, length or "Most" claim she did not give', (type) => {
+  const ev = plan(type, { date: '2027-03-01' });
+  expect(playbookTypicalGuests(type)).toBeNull();
+  expect(playbookGuestBand(type)).toBeNull();
+  expect(typicalDurationHours(ev)).toBeNull();
+  expect(getPlaybook(type).meta).toEqual({ leadTimeDays: type === 'Shiva' ? 1 : 28 });
+  expect(JSON.stringify(proposeStartTime(ev) || {})).not.toMatch(/\bmost\b/i);
+});
+
+test.each(['Group Trip', 'Couples Trip'])('%s still gets its vegetarian main', (type) => {
+  const list = playbookFoodPlan({ id: 't', type, date: '2027-06-12', guestCount: 8, dietCounts: { Vegan: 2 } }).list;
+  expect(list.map((i) => i.id)).toContain('diet-veg');
+});
+
+describe('each question changes what she reads', () => {
+  const sh = (a) => words(answered('Shiva', a, { endDate: '2027-03-07' }));
+  test('kosher: No drops the kosher words', () => {
+    expect(sh({})).toMatch(/kosher/);
+    expect(sh({ kosher: 'Yes' })).toMatch(/kosher/);
+    expect(sh({ kosher: 'No' })).not.toMatch(/kosher/i);
+  });
+  test('kosher: the note for the food says it', () => {
+    expect(draftDietaryNote(answered('Shiva', { kosher: 'Yes' })).body).toMatch(/Kosher/);
+    expect(draftDietaryNote(answered('Shiva', { kosher: 'Yes' })).body).not.toMatch(/No special dietary needs/);
+    expect(draftDietaryNote(answered('Shiva', { kosher: 'Some guests do' })).body).toMatch(/Kosher for some guests/);
+  });
+  test('prayers: No drops the prayer words', () => {
+    expect(sh({})).toMatch(/prayer books/);
+    expect(sh({ prayers: 'No' })).not.toMatch(/prayer/i);
+  });
+  test('prayer: No hides the memorial’s prayer step; skipped keeps it', () => {
+    expect(step(answered('Memorial dinner', {}), 't_md_service').detail).toMatch(/faith community/);
+    expect(step(answered('Memorial dinner', { prayer: 'No' }), 't_md_service')).toBeUndefined();
+  });
+  test('cook: "I am" is enough for the shopping step, unless a restaurant', () => {
+    expect(step(answered('Memorial dinner', { cook: 'I am' }), 't_md_shop')).toBeDefined();
+    expect(step(answered('Memorial dinner', { cook: 'I am', place: 'A restaurant' }), 't_md_shop')).toBeUndefined();
+  });
+  test('a named restaurant answers where she will eat', () => {
+    const ev = answered('Memorial dinner', {}, { venue: 'Coyote Grill', venueKind: 'venue' });
+    const board = playbookDecisionBoard(ev, NOW);
+    expect([...board.open, ...(board.deferred || [])].map((d) => d.id)).not.toContain('place');
+    // The restaurant's own rows take over (the place rule): no shopping of hers, and the table is theirs.
+    expect(choiceShown(ev, { id: 'place', in: ['A restaurant'], answered: true })).toBe(true);
+    expect(step(ev, 'pl_menu') || rows(ev).find((r) => /pl_menu$/.test(r.id))).toBeDefined();
+    expect(step(ev, 't_md_shop')).toBeUndefined();
+  });
+});
+
+test('the candle words speak of a candle only', () => {
+  expect(words(plan('Shiva'))).toMatch(/If a candle burns day and night, keep it in a glass holder/);
+  expect(words(plan('Memorial dinner', { date: '2027-03-01' }))).toMatch(/If you light a candle, keep it 12 inches/);
+});
+
+test('"Say it is one year" is for the first year only', () => {
+  expect(words(plan('Memorial dinner', { date: '2027-03-01' }))).toMatch(/Say it is one year, and what/);
+  const later = words(plan('Memorial dinner', { date: '2027-03-01', name: 'Mom’s Yahrzeit' }));
+  expect(later).not.toMatch(/it is one year/);
+  expect(later).toMatch(/Say what the evening will be/);
+});
+
+test('the house is ready before people come, and each evening of shiva looks at tomorrow', () => {
+  const ev = plan('Shiva', { startTime: '15:00', endDate: '2027-01-10' });
+  expect(getPlaybook('Shiva').tasks.find((t) => t.id === 't_sh_ready').when).toBe('T0 -0:30');
+  const evenings = rows(ev).filter((r) => /^Look over tomorrow/.test(r.task));
+  expect(evenings.map((r) => r.leadDays)).toEqual([0, 1, 2, 3, 4, 5]);
+  expect(new Set(evenings.map((r) => r.id)).size).toBe(6);
+});
+
+test('each step is a short title with its words under it, and a saved one keeps them', () => {
+  for (const type of ['Shiva', 'Memorial dinner']) {
+    for (const r of rows(plan(type, { date: '2027-03-01' })).filter((x) => /^pbt-p-t_(sh|md)_/.test(x.id))) {
+      expect([r.id, r.task.length <= 60, !!r.detail, storedStep(r).detail === r.detail]).toEqual([r.id, true, true, true]);
+    }
+  }
+});
+
+test('Shiva offers no reply chase and neither plan offers thank-yous', () => {
+  const guests = [{ id: 'g', name: 'A', rsvp: 'Yes' }, { id: 'h', name: 'B', rsvp: '' }];
+  expect(showsReplyTracking({ type: 'Shiva', guestMode: 'list', guests })).toBe(false);
+  expect(showsReplyTracking({ type: 'Memorial dinner', guestMode: 'list', guests })).toBe(true);
+  for (const type of ['Shiva', 'Memorial dinner']) {
+    const ev = plan(type, { date: '2027-01-01', guestMode: 'list', guests });
+    const s = afterPathState(ev, { isPast: true });
+    expect(AFTER_PART.steps.filter((st) => !st.when || st.when(s)).map((st) => st.k)).not.toContain('thanks');
+    expect((deriveEventPhaseProgress(ev).items || []).map((i) => i.id)).not.toContain('thankyous');
+    const cal = calendarItems(ev, NOON).items || calendarItems(ev, NOON);
+    expect(cal.map((i) => i.id)).not.toContain('send-thanks');
+  }
+});
+
+test('no group photo is suggested; the memorial keeps the memories', () => {
+  expect(momentsForType('Shiva')).toEqual([]);
+  expect(momentsForType('Memorial dinner').map((m) => m.id)).toEqual(['memories']);
+});
+
+test('the trip’s visitors bureau and welcome bags stay off a day of mourning', () => {
+  const ev = plan('Memorial dinner', { date: '2027-06-12', isDestination: true, endDate: '2027-06-14', venue: 'Rental house', venueCity: 'Santa Fe', venueState: 'NM' });
+  expect(rows(ev).map((r) => r.id).filter((id) => /dest_t_(cvb|welcome)/.test(id))).toEqual([]);
+});
+
+test.each(['at a hotel in Denver, CO', 'at a restaurant in Denver, CO'])('a place she said and we did not keep is listed: %s', (where) => {
+  for (const what of ['Memorial dinner', 'Dinner party']) {
+    const out = parseSmartEventText(`${what} ${where} on June 12 2027, 12 people`);
+    expect([what, !!out.venue || unusedClauses(`${what} ${where} on June 12 2027, 12 people`, { now: NOW }).join(' ').toLowerCase().includes(where.split(' in ')[0].replace(/^at /, ''))]).toEqual([what, true]);
+  }
+});
+
+test('the one-letter-short "Memoial dinner" is still the memorial', () => {
+  expect(parseSmartEventText('Memoial dinner party in Austin Texas on June 14 2027, 30 people').type).toBe('Memorial dinner');
+});
+
+test('the words under a title reach the opened step and the up-next card', () => {
+  const ready = step(plan('Shiva'), 't_sh_ready');
+  expect(stepHead(ready)).toEqual({ head: ready.task, under: ready.detail });
+  // A place step already says its sentence in the row, so it is not said twice.
+  expect(stepHead({ id: 'pbt-p-pl_access', task: 'Ask when you can get in — And when.', detail: 'And when.' }).under).toBe('');
+  const shell = require('fs').readFileSync(require('path').join(__dirname, '../../../hostv2/src/HostShellV2.jsx'), 'utf8');
+  expect(shell).toMatch(/data-step-detail/);
 });

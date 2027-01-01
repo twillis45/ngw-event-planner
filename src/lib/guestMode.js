@@ -15,6 +15,8 @@
 //   unknown       · nothing chosen yet — default to count-first, never assume
 //                   RSVP mode from empty data.
 
+import { mourningPlan } from './mourningPlans';
+
 export function guestPlanningMode(event) {
   const ev = event || {};
   if (ev.guestMode === 'count' || ev.guestCountLocked === true || ev.headcountLocked === true) return 'count_only';
@@ -25,7 +27,7 @@ export function guestPlanningMode(event) {
 
 // Should this event show reply-chasing UI (nudges, "haven't RSVP'd" alerts,
 // awaiting-reply pressure)? Only when the host actually manages replies.
-export const showsReplyTracking = (event) => guestPlanningMode(event) === 'rsvp_tracking';
+export const showsReplyTracking = (event) => guestPlanningMode(event) === 'rsvp_tracking' && !(mourningPlan(event) || {}).noReplies;
 
 // ─── THE FINAL-COUNT LINE FOLLOWS HER MODE (owner ruling 4b, 11/23/2026) ─────
 // A host who chose "By headcount" was told nobody gets chased, then "chase

@@ -7,6 +7,7 @@
 // every dimension that can silently rot, across all 39 playbooks at once.
 //
 // Each expectation below was AT ZERO when written. They are ratchets.
+const { isMourningPlan } = require('../__fixtures__/mourningPlans');
 const { ALL_PLAYBOOKS, playbookRunOfShow, playbookDuringCues, rosWhenOffset } = require('../playbooks');
 const { rosOverlapCount } = require('../rosOverlap');
 
@@ -28,19 +29,22 @@ const offsetsFor = (pb) => {
 describe('every playbook covers a whole day', () => {
   test('a program of at least six beats', () => {
     const bad = ALL_PLAYBOOKS
-      .filter((pb) => (((pb.schedules && pb.schedules.program) || []).length < 6))
+      // A mourner’s day is not a party program: one beat is the floor for the two named plans.
+      .filter((pb) => (((pb.schedules && pb.schedules.program) || []).length < (isMourningPlan(pb.type) ? 1 : 6)))
       .map((pb) => `${pb.label || pb.id}: ${((pb.schedules && pb.schedules.program) || []).length}`);
     expect(bad).toEqual([]);
   });
 
   test('a continuous duty that runs all day', () => {
-    const bad = typesOf().filter((t) => !playbookDuringCues(ev(t)).length);
+    // The memorial dinner is one meal with no duty that runs all day; shiva has its food duty.
+    const bad = typesOf().filter((t) => t !== 'Memorial dinner' && !playbookDuringCues(ev(t)).length);
     expect(bad).toEqual([]);
   });
 
   test('a morning — same-day work starts at least three hours before doors', () => {
     const bad = [];
     for (const pb of ALL_PLAYBOOKS) {
+      if (isMourningPlan(pb.type)) continue; // no three-hour party morning
       const offs = offsetsFor(pb);
       if (!offs.length) { bad.push(`${pb.label || pb.id}: no same-day work at all`); continue; }
       if (offs[0] > -180) bad.push(`${pb.label || pb.id}: starts ${(offs[0] / 60).toFixed(1)}h out`);
@@ -105,7 +109,7 @@ describe('the built day is coherent', () => {
   });
 
   test('the day is substantial — the board is not three rows and a shrug', () => {
-    const thin = typesOf().filter((t) => (playbookRunOfShow(ev(t)) || []).length < 8);
+    const thin = typesOf().filter((t) => !isMourningPlan(t) && (playbookRunOfShow(ev(t)) || []).length < 8); // a short day is right for mourning
     expect(thin).toEqual([]);
   });
 });

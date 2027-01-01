@@ -25,6 +25,7 @@ describe('continuous responsibilities reach the host', () => {
     let withCues = 0;
     for (const pb of ALL_PLAYBOOKS) {
       const type = pb.label || pb.type || pb.id;
+      if (type === 'Memorial dinner') continue; // one meal of mourning: no duty runs all day
       const cues = playbookDuringCues(ev(type));
       expect(Array.isArray(cues)).toBe(true);
       for (const c of cues) {
@@ -36,7 +37,7 @@ describe('continuous responsibilities reach the host', () => {
     // RATCHET (host ruling 2026-07-28, "six plus"): every playbook authors one.
     // This number only ever goes UP — a new event type ships with its continuous
     // duty or this fails.
-    expect(withCues).toBe(ALL_PLAYBOOKS.length);
+    expect(withCues).toBe(ALL_PLAYBOOKS.length - 1); // all but the memorial dinner, named above
   });
 
   test('they carry NO clock — a continuous duty is not a point in time', () => {

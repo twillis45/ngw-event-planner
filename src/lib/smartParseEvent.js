@@ -10,6 +10,7 @@
 // the host to pick a real day from (see HostShellV2.jsx's date editor) rather
 // than guessing a specific day and silently committing it.
 
+import { mourningPlan } from './mourningPlans';
 import { clock24, parseClock } from './clock';
 import { SAID_KIND_OF_PLACE } from './venueFor';
 import { DATE_WORDS, DAY_WORDS, MONTH_WORDS, MONTHS, PARTS_OF_DAY } from './eventName';
@@ -2765,7 +2766,8 @@ export function unusedClauses(text, opts = {}) {
   // Atlanta" kept Atlanta and lost the restaurant without a word. With a town,
   // the phrase is reported only when nothing creation derives read it.
   if (at && !p.venue && !p.venueAddress && !p.venueKind && !said('at ' + at[1])
-    && (!p.venueCity || unusedAt(at.index, at[0].length))) out.push('at ' + at[1]);
+    // A hotel or restaurant with no name is listed for a day of mourning even when a town read with it (review of audit 2.1).
+    && (!p.venueCity || unusedAt(at.index, at[0].length) || (/^an? (?:hotel|restaurant)$/i.test(at[1]) && !!mourningPlan(p)))) out.push('at ' + at[1]);
   // A WEEKDAY, "THIS/NEXT WEEKEND" OR A MONTH THE PLAN COULD NOT APPLY: a bare
   // weekday is the next one since the owner ruling of 11/22/2026, so what is
   // left is "a Saturday next September" or "reunion in June" — no date set, and

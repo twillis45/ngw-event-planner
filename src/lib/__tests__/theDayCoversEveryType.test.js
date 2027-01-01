@@ -20,7 +20,7 @@ const ridesRow = (e) => ((playbookDayOfChecklist(e) || {}).items || []).filter((
 const added = (e) => ((playbookDayOfChecklist(e) || {}).items || []).filter((i) => /NHTSA’s host rule/.test(i.detail));
 
 describe('moments: every type has its own, not only the group photo', () => {
-  it.each(TYPES)('%s', (t) => {
+  it.each(TYPES.filter((t) => t !== 'Shiva'))('%s', (t) => { // no photo or party moment in shiva (approved wording)
     expect(momentsForType(t).filter((m) => m.id !== 'groupPhoto').length).toBeGreaterThan(0);
   });
   it('Thanksgiving names its thankful-for moment; New Year’s its countdown', () => {

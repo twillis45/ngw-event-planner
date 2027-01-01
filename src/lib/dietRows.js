@@ -387,7 +387,9 @@ export const hostDietNames = (event) => {
   const host = (event && event.dietCounts && typeof event.dietCounts === 'object') ? event.dietCounts : {};
   const allergies = hostAllergyNames(event);
   const names = [...new Set([...Object.keys(host).filter((k) => Number(host[k]) > 0), ...dietChoicesOf(event)])].filter((k) => !allergies.includes(k));
-  return names.map((k) => (Number(host[k]) > 0 ? `${k} (${Number(host[k])})` : k));
+  // The house's own rule, where a plan asks it (shiva): the cook is told.
+  const kosher = { Yes: ['Kosher'], 'Some guests do': ['Kosher for some guests'] }[_fc(event).kosher] || [];
+  return [...names.map((k) => (Number(host[k]) > 0 ? `${k} (${Number(host[k])})` : k)), ...kosher];
 };
 export const dietChoicesOf = (event) => answerList(_fc(event).dietary).filter((o) => !isAllergyChoice(o));
 /**

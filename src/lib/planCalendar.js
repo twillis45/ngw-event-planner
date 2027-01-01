@@ -282,7 +282,7 @@ const cameYes = (g) => /^y/i.test(String(g.rsvp || '').trim());
 
 function hostWork(ev, start, today, now) {
   const out = [];
-  const listHost = ev.guestMode !== 'count';
+  const listHost = ev.guestMode !== 'count' && !(getPlaybook(ev.type) || {}).noReplies;
   const guests = guestList(ev);
   const waiting = guests.filter((g) => !answered(g));
   // The reply-by Next step chases (rsvpDeadlineFor): the host's own date, else the day 7 before. No firm date, none placed.

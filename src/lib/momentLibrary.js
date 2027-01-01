@@ -124,6 +124,9 @@ const BY_TYPE = {
   'pupusa':            [M.groupPhoto, M.sharedMeal],
   'coffee ceremony':   [M.coffeeRounds, M.groupPhoto],
   'repast':            [M.memories, M.groupPhoto, M.sharedMeal],
+  // No photo is ever suggested on these two days (approved plan wording; review of audit 2.1).
+  'shiva':             [],
+  'memorial dinner':   [M.memories],
   'kwanzaa':           [M.kinara, M.groupPhoto, M.sharedMeal, M.giftOpening],
   'board meeting':     [M.keynote, M.recognition, M.groupPhoto],
   'team retreat':      [M.keynote, M.games, M.recognition, M.groupPhoto],
@@ -139,6 +142,8 @@ const BY_TYPE = {
 
 const norm = (s) => String(s || '').trim().toLowerCase();
 
+const NO_COMMON = ['shiva', 'memorial dinner'];
+
 // momentsForType(type) → the authored moment menu for an event type (type-specific
 // first, then any COMMON not already included). Deterministic; deduped by id.
 export function momentsForType(type) {
@@ -150,7 +155,7 @@ export function momentsForType(type) {
   }
   const seen = new Set(specific.map((m) => m.id));
   const out = [...specific];
-  COMMON.forEach((m) => { if (!seen.has(m.id)) { out.push(m); seen.add(m.id); } });
+  (NO_COMMON.includes(t) ? [] : COMMON).forEach((m) => { if (!seen.has(m.id)) { out.push(m); seen.add(m.id); } });
   return out;
 }
 

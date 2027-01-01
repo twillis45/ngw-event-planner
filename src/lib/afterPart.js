@@ -12,6 +12,7 @@
 // Engine: the after-gifts route lights the thank-yous, after-album the recap
 // (routeResolver: kind 'stage:after', focus 'gifts' | 'album'). No decision
 // pick applies.
+import { mourningPlan } from './mourningPlans';
 import { isReconciled } from './hostIntel';
 import { getLesson } from './eventMemory';
 
@@ -31,7 +32,7 @@ export const AFTER_PART = {
   // in place, so they never jump ahead of the thank-yous (Q4).
   questions: [],
   steps: [
-    { k: 'thanks', label: 'Thank-yous & gifts', when: (s) => s.isPast || s.giftsAsked,
+    { k: 'thanks', label: 'Thank-yous & gifts', when: (s) => !s.noThankYous && (s.isPast || s.giftsAsked),
       // Every yes thanked or skipped: a skip is her answer. The value still counts only the thanked (audit DL11).
       done: (s) => s.yes > 0 && s.allSettled,
       // Past, with no named yes, there is nobody to mark: the step stays on the page, unlit, and does not hold the rest.
@@ -81,6 +82,7 @@ export function afterPathState(ev, { isPast = false, profile = null, planned = 0
   const recapLive = !!(e.recapNote || e.albumUrl);
   const s = {
     isPast: !!isPast,
+    noThankYous: !!(mourningPlan(e) || {}).noThankYous,
     giftsAsked: !!giftsAsked,
     albumAsked: !!albumAsked,
     yes: yesGuests.length,

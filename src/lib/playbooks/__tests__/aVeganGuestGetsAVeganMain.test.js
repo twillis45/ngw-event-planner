@@ -14,13 +14,15 @@
 // is vegan, the planned main is that one, sized to vegetarians + vegans
 // together. The word check below is a SECONDARY guard on the authored names,
 // never the rule.
+import { isMourningPlan } from '../../__fixtures__/mourningPlans';
 import { ALL_PLAYBOOKS, playbookFoodPlan, plannedVegMain, itemDietaryFlags } from '../index';
 import { HOST_TYPES } from '../../smartParseEvent';
 import { useFrozenClock } from '../../../testUtils/frozenClock';
 
 useFrozenClock();
 
-const HOST = ALL_PLAYBOOKS.filter((p) => p && HOST_TYPES.includes(p.type));
+// The two mourning plans name no dish (others bring the food, or she says who cooks).
+const HOST = ALL_PLAYBOOKS.filter((p) => p && HOST_TYPES.includes(p.type) && !isMourningPlan(p.type));
 
 // The non-vegan words the owner named, plus the meat and fish words. The
 // engine's own 'Vegan' and 'Vegetarian' keyword flags run beside it.
@@ -41,7 +43,7 @@ const vegLine = (ev) => (playbookFoodPlan(ev).list || []).find((l) => l.id === '
 
 describe('every host-shell playbook declares a vegan main', () => {
   test('premise: the host shell offers 44 playbooks', () => {
-    expect(HOST.length).toBe(48); // 48 on 1/1/2027: Shiva and Memorial dinner (audit 2.1)
+    expect(HOST.length).toBe(46);
   });
 
   test('each declares `vegMainVegan`, a named dish', () => {

@@ -179,7 +179,7 @@ describe('the prep row reads the host’s own food answer', () => {
     expect(authored).toBeGreaterThan(600);
     // 700 -> 707 on 12/10/2026 (measured 706 after both merges): Couples Trip's three preparation beats
     // and Birthday age bands' added schedule rows join the corpus.
-    expect(authored).toBeLessThan(724); // 724 on 12/12/2026: Brunch joined the corpus
+    expect(authored).toBeLessThan(725); // 724 on 12/12/2026: Brunch joined the corpus. 725 on 1/1/2027: Shiva’s all-day food row (audit 2.1).
     //
     // 5 -> 10 on 12/10/2026. Couples Trip (+1): its battery-wheelchair arrival beat is gated
     // to the `access` answer, which a bare event has not given. Birthday age bands (+4): four

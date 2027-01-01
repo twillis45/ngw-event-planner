@@ -1555,7 +1555,7 @@ export function choiceShown(event, whenChoice) {
   if (whenChoice.atPlace) return placeAllows(event, whenChoice.atPlace);
   if (!whenChoice.id) return true;
   // `answered: true` waits for HER answer: no default, and nothing said is no (audit 2.1: Shabbat, the memorial's food steps).
-  if (whenChoice.answered && ((event && event.foodChoices) || {})[whenChoice.id] == null) return false;
+  if (whenChoice.answered && choicePickFor(event, whenChoice.id) == null) return false;
   const v = choicePickFor(event, whenChoice.id);
   if (v == null) return true;
   // `{not:[...]}` drops a row for those answers (e.g. Watch Party's "halftime"
@@ -2133,7 +2133,7 @@ export const DESTINATION_TASKS = [
   // unverified cities; completion = the host's own "contacted", never an
   // app-asserted outcome. A courtesy block a CVB sources is the ZERO-risk
   // lodging model — this task deliberately precedes the room-block one.
-  { id: 'dest_t_cvb', forGroup: true, target: 'cvb', facts: [], label: 'Call the destination’s visitors bureau — it’s free (hotel tax pays for it). Ask for: room-block options at 2-3 price points, their group planning kit, welcome bags, and a welcome letter for the program', when: 'T-240d', whenChoice: { atPlace: 'group' } },
+  { id: 'dest_t_cvb', notSolemn: true, forGroup: true, target: 'cvb', facts: [], label: 'Call the destination’s visitors bureau — it’s free (hotel tax pays for it). Ask for: room-block options at 2-3 price points, their group planning kit, welcome bags, and a welcome letter for the program', when: 'T-240d', whenChoice: { atPlace: 'group' } },
   { id: 'dest_t_lodging', forGroup: true, target: 'stay', facts: [], label: 'Confirm the room block or share group hotel options with guests', smallLabel: 'Share group hotel options with guests', rentalLabel: 'Tell everyone where you’re staying and what each person owes', when: 'T-210d', kidsLine: 'traveling with little kids? Ask about cribs and connecting rooms in the same call (one ask, not two)' },
   // DESTINATION-4: an accessibility WALK, not a checkbox — venues answer "are you
   // accessible?" about the room; the trip fails on everything between the car
@@ -2187,7 +2187,7 @@ export const DESTINATION_TASKS = [
   // it, not parked away from it (Priya Parker's framing). Gated on kids actually
   // coming (whenKids → eventHasKids), never on event type.
   { id: 'dest_t_kidsjob', forGroup: true, target: 'none', facts: [], smallLabel: 'Give the kids a real job in the event — the guestbook, a camera to roam with — so they’re part of it, not parked off to the side', label: 'Give the kids a real job in the event — welcome-bag duty, the guestbook, a camera to roam with — so they’re part of it, not parked off to the side', when: 'T-14d', whenKids: true },
-  { id: 'dest_t_welcome', forGroup: true, target: 'none', facts: [], label: 'Drop welcome bags at the hotel for out-of-town guests', when: 'T-1d', whenChoice: { atPlace: 'group' } },
+  { id: 'dest_t_welcome', notSolemn: true, forGroup: true, target: 'none', facts: [], label: 'Drop welcome bags at the hotel for out-of-town guests', when: 'T-1d', whenChoice: { atPlace: 'group' } },
 ];
 
 // ── DESTINATION-5 — the multi-day pacing template ─────────────────────────────
@@ -2262,10 +2262,11 @@ function hostStepFacts(event, playbook, rows) {
   const vendors = Array.isArray(event.vendors) ? event.vendors : [];
   const named = (o) => Object.values(o && typeof o === 'object' ? o : {}).some((v) => String(v || '').trim() && !isHostName(String(v), event));
   return {
-    shown: rows.map((r) => r.task),
-    shownAfter: rows.filter((r) => r.leadDays >= 0).map((r) => r.task),
+    // The mourning plans keep their words under the title (`detail`), so a step is covered by either (audit 2.1).
+    shown: rows.map((r) => (playbook.foodServed ? `${r.task} ${r.detail || ''}` : r.task)),
+    shownAfter: rows.filter((r) => r.leadDays >= 0).map((r) => (playbook.foodServed ? `${r.task} ${r.detail || ''}` : r.task)),
     trip: !!tripKind(event),
-    food: safe(() => (playbook.purchases || []).some((x) => x && x.category === 'food'), false),
+    food: !!playbook.foodServed || safe(() => (playbook.purchases || []).some((x) => x && x.category === 'food'), false),
     kids: event.kidsPolicy === 'adults_only' ? 0 : safe(() => kidCount(event), 0),
     cold: safe(() => coldInState(vf.state, event.date) && mayBeHeldOutside(event), false),
     // "We'll be outside" is said to guests only when her answer or the place says so, never the kind's guess.
@@ -2401,6 +2402,8 @@ export function playbookChecklist(event, asOf) {
     // Rental gate — a task tagged whenRented (returning the rentals) appears only
     // once something is rented (batch 11; audit 2 lane C P1-9).
     if (t.whenRented && !somethingIsRented(event)) continue;
+    // No visitors bureau and no welcome bags for a gathering in mourning (review of audit 2.1).
+    if (t.notSolemn && isSolemnEvent(event)) continue;
     // Caterer-action gate — drop booking/headcount-to-caterer tasks when the host cooks.
     // Keep decision-framing tasks ("…or confirm the host-cooks plan", "vs a caterer"),
     // and a step that also offers the do-it-yourself path ("…or plan the passed
@@ -2480,6 +2483,7 @@ export function playbookChecklist(event, asOf) {
       dueInDays,
       // A place step's sentence sits under its title (words approved 12/31/2026).
       ...(t.placeStep ? { detail: t.label.split(' — ').slice(1).join(' — '), facts: t.facts } : null),
+      ...(t.detail ? { detail: fillHonoree(resolveAnsweredCopy(t.detail, t.detailByAnswer, event), event) } : null),
       provenance: { source: `${playbook.type} playbook`, taskId: t.id, ...(t.neverLate ? { neverLate: true } : null), ...(t.from ? { fromFirstDay: true } : null), ...(tooLate ? { tooLate: true } : null), ...(celebration && t.phase === 'food' ? { group: DINNER_GROUP } : null) },
       // ── AND THE REASON TRAVELS WITH THE DATE (2026-10-06) ────────────────
       // The hop this sweep missed. The milestone has carried `airFloorBecause`
@@ -2505,6 +2509,13 @@ export function playbookChecklist(event, asOf) {
         },
       } : null),
     });
+    // A step done every evening of the days she gave: one row a night after the first (audit 2.1, shiva).
+    if (t.each === 'night' && offset != null) {
+      const first = rows[rows.length - 1];
+      for (let night = 1; night < spanNights(event); night += 1) {
+        rows.push({ ...first, id: `${first.id}-n${night}`, leadDays: offset + night, dueInDays: dte + offset + night, category: 'planning', week: taskPhaseLabel(offset + night), provenance: { ...first.provenance, fromFirstDay: true } });
+      }
+    }
   }
   // Food-approach: when the host is using a caterer, surface the one task that choice creates —
   // so the food CHOICE visibly reshapes "what's left" (it was previously inert in the task list;
@@ -4163,7 +4174,7 @@ function safetyFactsFor(event, pb) {
   const L = cookLeverOf(pb);
   return {
     alcohol: safe(() => servesAlcohol(event)),
-    food: safe(() => { const fp = playbookFoodPlan(event); return fp && Array.isArray(fp.list) && fp.list.some((l) => l && !isAlcoholLine(l)); }),
+    food: !!(pb && pb.foodServed) || safe(() => { const fp = playbookFoodPlan(event); return fp && Array.isArray(fp.list) && fp.list.some((l) => l && !isAlcoholLine(l)); }),
     foodHeld: safe(() => venueFor(event).placeKind === 'restaurant'),
     grill: safe(() => L && (L.kind === 'grill'
       ? choiceShown(event, { id: L.decision, in: L.hostCooks })
@@ -7116,8 +7127,8 @@ export function playbookFoodPlan(event, opts = {}) {
   const _mains = list.filter((it) => it && it.group === 'Food' && !it.skipped && !it.dietDerived && isAppetiteFood(it.item)).map((it) => it.item);
   const _joiners = meatlessMainGuests(_mains, _dietCounts);
   const mainN = _joiners.n;
-  // A plan that authors no food (shiva, the memorial dinner) gets no dish and no price of ours (audit 2.1).
-  if (mainN > 0 && !_foodOffPlate && (playbook.purchases || []).length) {
+  // A day of mourning (shiva, the memorial dinner) gets no dish and no price of ours (audit 2.1).
+  if (mainN > 0 && !_foodOffPlate && !playbook.noDishes) {
     const { name: vegDish, vegan: veganMain, check: veganCheck } = plannedVegMain(playbook, event);
     // A PLATE OF TWO DISHES IS TWO LINES (owner, 11/24/2026): "Stuffed peppers +
     // grilled veg platter" searched the store for one thing. The plate splits at

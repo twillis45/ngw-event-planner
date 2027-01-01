@@ -16,6 +16,7 @@
 // This is the same class as the 'T0 +5d' defect fixed earlier in the day: a
 // token vocabulary that the parser only half understood. The gate below pins
 // every form the playbooks actually author.
+const { isMourningPlan } = require('../__fixtures__/mourningPlans');
 const { rosWhenOffset } = require('../playbooks');
 
 describe('rosWhenOffset honours the unit the author wrote', () => {
@@ -135,7 +136,7 @@ describe('every playbook covers the event itself', () => {
       const type = pb.label || pb.type || pb.id;
       if (NOT_YET_AUTHORED.includes(type)) continue;
       const rows = (pb.schedules && pb.schedules.program) || [];
-      if (rows.length < 6) thin.push(`${type} :: ${rows.length} beats`);
+      if (rows.length < (isMourningPlan(type) ? 1 : 6)) thin.push(`${type} :: ${rows.length} beats`);
     }
     expect(thin).toEqual([]);
   });

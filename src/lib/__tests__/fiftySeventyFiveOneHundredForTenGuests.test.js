@@ -15,6 +15,7 @@
 // A SEPARATE ACCESSOR, not a widened return. `playbookTypicalGuests` has live
 // callers expecting a number; changing its shape to serve a new reader is how
 // the "one metro market written under two field names" defect happened.
+import { isMourningPlan } from '../__fixtures__/mourningPlans';
 import { playbookGuestBand, playbookTypicalGuests, ALL_PLAYBOOKS, getPlaybook } from '../playbooks';
 
 describe('the quick-picks are sized to the event, not to a wedding', () => {
@@ -40,7 +41,7 @@ describe('the quick-picks are sized to the event, not to a wedding', () => {
 
   test('every playbook can answer, so no surface has to invent a triple', () => {
     const missing = ALL_PLAYBOOKS
-      .filter((pb) => pb && pb.type && !playbookGuestBand(pb.type))
+      .filter((pb) => pb && pb.type && !isMourningPlan(pb.type) && !playbookGuestBand(pb.type)) // mourning: no guest count is researched
       .map((pb) => pb.type);
     expect(missing).toEqual([]);
   });
