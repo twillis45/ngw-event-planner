@@ -21,12 +21,16 @@ describe.each(PLAYBOOK_TYPES)('%s as a trip', (type) => {
   });
 });
 
-test('priced on the trip panel, both come off and "left" returns', () => {
+test('a priced stay comes off; flights do not price the ride; "left" returns once nothing is listed', () => {
   let ev = trip('Group Trip');
   expect(hostSpending(ev).leftOut).toEqual(['Lodging / Concierge', 'Transport']);
   ev = { ...ev, ...withTripRow(ev, 'stay', 4000) };
   expect(hostSpending(ev).leftOut).toEqual(['Transport']);
+  // The flight fare is not the ride once there: that row stays listed until the host says it is not theirs.
   ev = { ...ev, ...withTripRow(ev, 'flights', 3000) };
+  expect(hostSpending(ev).leftOut).toEqual(['Transport']);
+  expect(expectedHeadroom(money(hostSpending(ev)))).toBeNull();
+  ev = { ...ev, vendorDiy: { Transport: true } };
   expect(hostSpending(ev).leftOut).toEqual([]);
   expect(expectedHeadroom(money(hostSpending(ev)))).toBeGreaterThan(0);
 });

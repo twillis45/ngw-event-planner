@@ -13210,7 +13210,7 @@ export default function HostShellV2() {
                 // added "covers" row is NAMED that already, so it carries none.
                 label: c.note && !quiet ? <>{c.label}<small className={c.under ? 'optnote is-under' : 'optnote'}>{c.under && underDot}{c.note}</small></> : c.label,
                 // Owner, 11/26/2026: "Per head for each". The shared answer's own per-head.
-                sub: <>{fmt(c.amount)}{c.perHead ? <small className="optper">{c.perHead}</small> : null}</>,
+                sub: !neuMode && c.key === 'covers' && c.amount === picked ? null : <>{fmt(c.amount)}{c.perHead ? <small className="optper">{c.perHead}</small> : null}</>,
               })),
               { value: 'other', label: 'A different amount' },
             ]} />

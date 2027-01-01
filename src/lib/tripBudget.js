@@ -20,7 +20,7 @@ export const TRIP_ROWS = {
 // The Hiring row each trip line prices. Flights are the fare, not a party bus.
 const PRICES_ROLE = {
   [TRIP_ROWS.stay.id]: (role) => STAY_ROLE.test(role),
-  [TRIP_ROWS.flights.id]: (role) => /^transport$|flights/i.test(role),
+  [TRIP_ROWS.flights.id]: (role) => /flights/i.test(role),
 };
 export const tripRowPrices = (line, role) => !!(line && PRICES_ROLE[line.id] && PRICES_ROLE[line.id](String(role || '')));
 

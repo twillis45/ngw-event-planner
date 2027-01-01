@@ -1358,23 +1358,21 @@ export const smsOpened = (page) => page.evaluate(() => window.__smsOpened || [])
 // figure. A spec reads X here, on another surface, so the note is checked
 // exactly by state rather than allowed to be there or not. Whole dollars, as
 // the note prints it; null when nothing is priced. Leaves the sheet closed.
-export const planExpectedFromSheet = async (page) => {
+export const planExpectedFromSheet = async (page, label = 'expected in total') => {
   await openMoneySheet(page);
   const t = (await page.locator('.sheet').last().innerText()).replace(/\s+/g, ' ');
-  // While bookings are out the sheet names what the figure holds instead of "expected in total" (owner 12/29/2026).
-  const m = t.match(/\$([\d,]+(?:\.\d\d)?) (?:expected in total|priced so far|for food, drinks, rentals and supplies)/);
+  // While bookings are out the sheet says something else (owner 12/29/2026): the caller names the words it expects.
+  const m = t.match(new RegExp('\\$([\\d,]+(?:\\.\\d\\d)?) ' + label));
   await page.keyboard.press('Escape');
   return m ? Math.round(Number(m[1].replace(/,/g, ''))) : null;
 };
 // The note a budget choice of `amount` carries when the plan is expected to
-// cost `planX` (null: none), `lit` when it is the choice the button offers,
-// `soFar` when bookings are still not priced (a trip's stay and travel too, H3).
-export const budgetChoiceNote = (amount, planX, lit, soFar) => {
+// cost `planX` (null: none), `lit` when it is the choice the button offers.
+export const budgetChoiceNote = (amount, planX, lit) => {
   if (!(planX > 0)) return '';
   const x = '$' + planX.toLocaleString('en-US');
-  const what = soFar ? `the ${x} priced so far` : `your plan’s ${x}`;
-  if (amount < planX) return `Less than ${what}`;
-  return lit ? `Covers ${what}` : '';
+  if (amount < planX) return `Less than your plan’s ${x}`;
+  return lit ? `Covers your plan’s ${x}` : '';
 };
 
 // ─── WHERE A TRIP'S DATES AND DAYS LIVE NOW (owner, 12/18/2026, Space Option 2) ──
