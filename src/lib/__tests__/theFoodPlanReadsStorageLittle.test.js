@@ -24,8 +24,8 @@ test('one food plan reads browser storage fewer times than the ceiling', () => {
 });
 
 // A helper named on a Gear item made every menu question rebuild the whole food plan to count helpers (DIAG supply-skip
-// group 11, 1/1/2027: picking a name froze the page for seconds). 8,946 reads before the fix, 994 after.
-const GEAR_CEILING = 1500;
+// group 11, 1/1/2027: picking a name froze the page for seconds). Counting the name costs one more plan at most: 497 reads with
+// nobody named, 994 with the helper (8,946 before the fix).
 
 // theHelpersScreen.spec.mjs's plan, with a helper on the canopies in Gear.
 const GEAR_PLAN = {
@@ -36,11 +36,14 @@ const GEAR_PLAN = {
   capacityHelpers: { canopies: 'Jordan Ellis' },
 };
 
-test('a food plan with a helper named on a Gear item stays under its ceiling', () => {
+test('a helper named on a Gear item costs at most one more food plan', () => {
   const read = jest.spyOn(Object.getPrototypeOf(window.localStorage), 'getItem');
   try {
+    playbookFoodPlan({ ...GEAR_PLAN, capacityHelpers: {} });
+    const without = read.mock.calls.length;
+    read.mockClear();
     expect(playbookFoodPlan(GEAR_PLAN).list.length).toBeGreaterThan(0);
-    expect(read.mock.calls.length).toBeLessThan(GEAR_CEILING);
+    expect(read.mock.calls.length).toBeLessThanOrEqual(2 * without);
   } finally { read.mockRestore(); }
 });
 
