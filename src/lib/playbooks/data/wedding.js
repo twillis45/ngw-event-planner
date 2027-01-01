@@ -173,7 +173,7 @@ const wedding = {
     { id: 'r_gift_theft', target: 'vendors-tab', trigger: 'Gift table or card box walks off at a big reception', severity: 'medium', mitigation: 'The insurance-industry pattern (Markel/III): name one trusted gift attendant, use a locked card box, keep the table in a populated corner away from exits, and ship registry gifts home. Gifts are also an insurable rider on event policies.' },
     { id: 'r_timeline', target: 'schedule', trigger: `No ${SCHEDULE_WORD} / hair + makeup runs long`, severity: 'med', mitigation: 'Build an hour-by-hour timeline at 2 months out, pad hair/makeup (start early, ~45 min/face + bride buffer), and have the coordinator hold the schedule on the day.' },
     { id: 'r_seating', target: 'seating', trigger: 'Seating chart unresolved as RSVPs trickle in', severity: 'med', mitigation: 'Draft seating at 2 months out, finalize after the headcount lock, and proofread escort cards + signage against the final list.' },
-    { id: 'r_permits', whenChoice: { bar: true }, target: 'vendors-tab', trigger: 'Missing alcohol license, permits, or venue COI for an off-site bar', severity: 'med', mitigation: 'Confirm who holds the liquor license and any insurance/permits at booking; a self-supplied bar may need licensed bartenders + a permit.' },
+    { id: 'r_permits', target: 'vendors-tab', trigger: 'Missing alcohol license, permits, or venue COI for an off-site bar', severity: 'med', mitigation: 'Confirm who holds the liquor license and any insurance/permits at booking; a self-supplied bar may need licensed bartenders + a permit.', whenChoice: { bar: true } },
   ],
 
   contingencies: [

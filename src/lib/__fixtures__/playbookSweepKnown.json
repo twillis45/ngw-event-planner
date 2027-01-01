@@ -142,8 +142,8 @@
   "Get-Together @ park": ["dayof:grill"],
   "Get-Together @ trip": ["step:dest_t_cvb","step:dest_t_welcome"],
   "Graduation @ home": ["hire:Venue / hall"],
-  "Graduation @ restaurant": ["buy:p_alcohol","buy:p_cleanup","buy:p_cleanup_towels","buy:p_cleanup_wipes","buy:p_cups","buy:p_drinks","buy:p_drinks_lemonade","buy:p_drinks_water","buy:p_food","buy:p_ice","buy:p_paper","buy:p_sides","buy:p_sides_dips","buy:p_sides_fruit","buy:p_sides_salads","buy:p_tableware","buy:p_tableware_covers","buy:p_tableware_cups","buy:p_tableware_cutlery","buy:p_tableware_napkins","day:cleanup-10","day:preparation-0","day:setup-1","day:setup-2","dayof:cleanup","dayof:food","place:rain","rent:canopy","rent:chafers","rent:chairs","rent:tables","step:t_cm_oven","step:t_nonperish_shop","step:t_reset","step:t_setup"],
-  "Graduation @ hotel": ["buy:p_alcohol","buy:p_cleanup","buy:p_cleanup_towels","buy:p_cleanup_wipes","buy:p_cups","buy:p_drinks","buy:p_drinks_lemonade","buy:p_drinks_water","buy:p_food","buy:p_ice","buy:p_paper","buy:p_sides","buy:p_sides_dips","buy:p_sides_fruit","buy:p_sides_salads","buy:p_tableware","buy:p_tableware_covers","buy:p_tableware_cups","buy:p_tableware_cutlery","buy:p_tableware_napkins","day:cleanup-10","day:preparation-0","day:setup-1","day:setup-2","dayof:cleanup","dayof:food","rent:canopy","rent:chafers","rent:chairs","rent:tables","step:t_nonperish_shop","step:t_reset","step:t_setup"],
+  "Graduation @ restaurant": ["buy:p_cleanup","buy:p_cleanup_towels","buy:p_cleanup_wipes","buy:p_cups","buy:p_drinks","buy:p_drinks_lemonade","buy:p_drinks_water","buy:p_food","buy:p_ice","buy:p_paper","buy:p_sides","buy:p_sides_dips","buy:p_sides_fruit","buy:p_sides_salads","buy:p_tableware","buy:p_tableware_covers","buy:p_tableware_cups","buy:p_tableware_cutlery","buy:p_tableware_napkins","day:cleanup-10","day:preparation-0","day:setup-1","day:setup-2","dayof:cleanup","dayof:food","place:rain","rent:canopy","rent:chafers","rent:chairs","rent:tables","step:t_cm_oven","step:t_nonperish_shop","step:t_reset","step:t_setup"],
+  "Graduation @ hotel": ["buy:p_cleanup","buy:p_cleanup_towels","buy:p_cleanup_wipes","buy:p_cups","buy:p_drinks","buy:p_drinks_lemonade","buy:p_drinks_water","buy:p_food","buy:p_ice","buy:p_paper","buy:p_sides","buy:p_sides_dips","buy:p_sides_fruit","buy:p_sides_salads","buy:p_tableware","buy:p_tableware_covers","buy:p_tableware_cups","buy:p_tableware_cutlery","buy:p_tableware_napkins","day:cleanup-10","day:preparation-0","day:setup-1","day:setup-2","dayof:cleanup","dayof:food","rent:canopy","rent:chafers","rent:chairs","rent:tables","step:t_nonperish_shop","step:t_reset","step:t_setup"],
   "Graduation @ trip": ["step:dest_t_cvb","step:dest_t_welcome"],
   "Watch Party @ restaurant": ["buy:p_chips","buy:p_chips_dips","buy:p_cleanup","buy:p_cleanup_towels","buy:p_dessert_cookies","buy:p_dessert_mix","buy:p_drinks","buy:p_drinks_soda","buy:p_drinks_water","buy:p_ice","buy:p_tableware","buy:p_tableware_cups","buy:p_tableware_cutlery","buy:p_tableware_napkins","buy:p_wings","day:cleanup-11","day:cleanup-12","day:preparation-0","day:program-5","day:setup-2","day:setup-3","day:setup-4","dayof:cleanup","dayof:food","place:rain","rent:coolers","rent:folding","rent:folding table","step:t_cm_oven","step:t_cook","step:t_halftime","step:t_prep","step:t_reset"],
   "Watch Party @ hall": ["day:cleanup-12","step:t_reset"],
@@ -712,7 +712,6 @@
   "Couples Trip": ["dest_t_transport","t_book_stay","t_budget","t_cancel_policy","t_check_listing","t_confirm","t_flights_home","t_flights_id","t_flights_refund","t_insure_card","t_insure_cfar","t_insure_windows","t_itinerary","t_reserve"]
  },
  "plan: no one region speaks for all": {
-  "Birthday": ["step:t_host_rules"],
   "The Cookout": ["buy:p_burgers_dogs","buy:p_condiments"],
   "Fish Fry": ["buy:p_hotsauce"],
   "Juneteenth Cookout": ["buy:p_links"],
@@ -728,9 +727,7 @@
   "Vow Renewal": ["buy:fa-catering"],
   "Wedding": ["buy:fa-catering"],
   "Elopement": ["day:program-11"],
-  "Surprise Proposal": ["day:program-9"],
-  "Group Trip": ["day:program-9"],
-  "Couples Trip": ["day:program-7"]
+  "Surprise Proposal": ["day:program-9"]
  },
  "plan: day times make sense": {
   "Team Retreat": ["agenda-12","agenda-13","agenda-14","agenda-15","agenda-16","agenda-17"]
@@ -771,7 +768,7 @@
   "Crab Feast": ["seasoning"],
   "Crawfish Boil": ["heat","potsize","sacks"],
   "Low Country Boil": ["headcount","seasoning"],
-  "Pupusa Gathering": ["curtido_ahead","drinks"],
+  "Pupusa Gathering": ["curtido_ahead"],
   "Ethiopian Coffee Ceremony": ["injera_source","roast_location"],
   "Wedding": ["budget","guestcount","music","vendor_team","vision"],
   "Elopement": ["license_jurisdiction","location","officiant","tell_family","witnesses"],
@@ -853,11 +850,6 @@
 
  },
  "plan: no bar for a child or a teen": {
-  "Birthday @ a first birthday": ["step:t_after_invoices"],
-  "Birthday @ a child": ["step:t_after_invoices"],
-  "Birthday @ a teen": ["step:t_after_invoices"],
-  "Halloween Party @ kids": ["buy:p_beer_wine","buy:p_beer_wine_wine","step:t_shop_food"],
-  "Halloween Party @ trunk-or-treat": ["buy:p_beer_wine","buy:p_beer_wine_wine","step:t_shop_food"]
  },
  "plan: midnight is at midnight": {
 
@@ -869,10 +861,6 @@
 
  },
  "words: a work event is thanked like one": {
-  "Board Meeting": ["celebrating","with love"],
-  "Conference": ["celebrating","with love"],
-  "Client Dinner": ["celebrating","with love"],
-  "Team Retreat": ["celebrating","with love"]
  },
  "creation: an end time is not the start time": {
 
@@ -1011,17 +999,6 @@
   "Couples Trip": ["no word on the cold"]
  },
  "plan: a dry party has no bar": {
-  "Dinner Party": ["day:program-8","day:setup-4","step:t_chill"],
-  "Birthday": ["step:t_after_invoices"],
-  "Housewarming": ["day:setup-4","hire:Bartender","step:t_station"],
-  "Anniversary": ["day:setup-2","hire:Bar / Bartender","step:t_chill","step:t_pantry_shop","step:t_toast"],
-  "Holiday Party": ["day:preparation-0","day:setup-4","hire:Bartender / Bar service","step:t_batch_drink","step:t_thanks_bar"],
-  "Vow Renewal": ["day:setup-2","hire:Bar / Bartender","step:t_chill","step:t_pantry_shop","step:t_rehearse","step:t_toast"],
-  "Crab Feast": ["step:t_shop"],
-  "Low Country Boil": ["day:preparation-1"],
-  "Fundraiser / Gala": ["day:setup-3","hire:Event and liquor-liability insurance","step:t_insurance"],
-  "Brunch": ["day:program-11","day:program-9","step:t_chill"],
-  "Halloween Party": ["step:t_shop_food"]
  },
  "plan: an 8 AM party does not start its day before 5": {
   "Dinner Party": ["cooking-0"],

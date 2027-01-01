@@ -202,7 +202,7 @@ const holidayParty = {
   headcountLockDays: 5,
 
   risks: [
-    { id: 'r_overserve', whenChoice: { bar: true }, sources: ['wa-lcb-party-tips', 'pa-responsible-hosting'], hazard: 'impaired-driving', target: 'food', trigger: 'Self-serve full bar + no one watching → guests over-served', severity: 'critical', mitigation: 'Have a bartender pour, and close the bar at least an hour before the end. Keep food and water out all night, and have one sober helper watch the room.' },
+    { id: 'r_overserve', sources: ['wa-lcb-party-tips', 'pa-responsible-hosting'], hazard: 'impaired-driving', target: 'food', trigger: 'Self-serve full bar + no one watching → guests over-served', severity: 'critical', mitigation: 'Have a bartender pour, and close the bar at least an hour before the end. Keep food and water out all night, and have one sober helper watch the room.', whenChoice: { bar: true } },
     { id: 'r_saferides', hazard: 'impaired-driving', target: 'rides', trigger: 'An impaired guest is about to drive home', severity: 'critical', mitigation: 'Set up rides before the party: a designated driver, a rideshare code or the couch. Never let an impaired guest drive; quietly take the keys if you have to.' },
     // SOURCED 11/20/2026 (seasonal leftovers). The old copy, "~20 home candle
     // fires a day, 60% from something burnable left too close", had no source
@@ -210,7 +210,7 @@ const holidayParty = {
     // it. NFPA's own page now reports 2020-2024: about 5,894 a year, over half
     // started by décor too close. "A foot" is NFPA's own 12-inch tip.
     { id: 'r_candles', hazard: 'fire', target: 'none', trigger: 'Candles or holiday decor too close to something that burns', severity: 'critical', sources: ['nfpa-candles-2026'], mitigation: 'Keep candles 12 inches from anything that burns, and put every one out before you leave the room. Battery candles are safer near garland and gift wrap.' },
-    { id: 'r_underbar', whenChoice: { bar: true }, topic: 'ice', target: 'list', trigger: 'Bar runs dry mid-party', severity: 'high', mitigation: 'Stock to ~1 drink/guest/hour with a buffer; buy returnable where allowed; keep a backup case of wine + the batched signature to stretch; never let it run fully dry.' },
+    { id: 'r_underbar', topic: 'ice', target: 'list', trigger: 'Bar runs dry mid-party', severity: 'high', mitigation: 'Stock to ~1 drink/guest/hour with a buffer; buy returnable where allowed; keep a backup case of wine + the batched signature to stretch; never let it run fully dry.', whenChoice: { bar: true } },
     { id: 'r_coldfood', target: 'food', trigger: 'Hot apps go cold / stations run empty', severity: 'med', mitigation: 'Use chafers/warmers + sterno; stagger replenishment from the kitchen instead of putting everything out at once; assign a food-watch helper.' },
     { id: 'r_venue_late', target: 'vendors-tab', trigger: 'Venue or caterer booked too late for December', severity: 'high', mitigation: 'Lock venue + caterer at 5 weeks to 4 weeks out; December is peak — confirm in writing with deposits and a final-count date.' },
     { id: 'r_coats', target: 'space', trigger: 'No coat plan → pile of coats on a bed, lost/mixed up', severity: 'low', mitigation: 'Set a labeled coat rack with hangers near the entry; for corporate, a coat-check helper for the first hour.' },

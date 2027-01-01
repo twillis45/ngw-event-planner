@@ -144,7 +144,8 @@ describe('what the money screen can and cannot see', () => {
     // shared lines (barSpirits.js: liquor, mixers, garnish; a cooler bar has no
     // garnish) on thirteen playbooks, bought only on the full, open or cooler bar.
     // 99 on 12/12/2026: Brunch's sweet bake (sweet_savory) and bar lines (drinks).
-    expect(gated.length).toBe(99);
+    // 102 on 1/1/2027: the dry-only crawfish soda and water, and the sparkling wine's dry words (batch 6).
+    expect(gated.length).toBe(102);
   });
 
   test('THE RED-PROOF, IN THE TEST: perturbing decor moves nothing, food moves a lot', () => {

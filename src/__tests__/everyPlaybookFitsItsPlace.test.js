@@ -204,7 +204,7 @@ function outcome(event, callId) {
   return JSON.stringify([plan, list, rent, hires, calls, money, DRAFTS.map((d) => attempt(() => drafts[d](event, { name: 'Sam' })))]);
 }
 const optionsOf = (d) => (d.options || []).map((o) => (typeof o === 'string' ? o : (o.value || o.label)));
-const moves = (type, d, place, decide = outcome) => new Set(optionsOf(d).map((o) => decide(eventAt(type, place, { foodChoices: { [d.id]: o } }), d.id))).size > 1;
+const moves = (type, d, place, decide = outcome) => new Set(optionsOf(d).map((o) => decide(eventAt(type, place, { foodChoices: { ...(d.whenChoice && d.whenChoice.id && d.whenChoice.in ? { [d.whenChoice.id]: d.whenChoice.in[0] } : {}), [d.id]: o } }), d.id))).size > 1;
 const deadChoices = (decide) => perType((type) => (pb.getPlaybook(type).decisions || [])
   .filter((d) => optionsOf(d).length > 1 && !['home', 'hall', 'park'].some((place) => moves(type, d, place, decide)))
   .map((d) => d.id));
