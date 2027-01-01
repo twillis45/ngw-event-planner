@@ -25,6 +25,9 @@ export const PLAIN_LIGHTS = [
   '.neu-copy', '.optdot', '.radio', '.mini', '.toast-eye', '.srctier-name', '.nr-l', '.sl-when', '.pulse-day', '.vc-pill', '.vd-reply-apply', '.cta', '.neu-key', '.neu-hr-lit',
   '.neu-set-key', '.primary', '.neu-handoff-go', '.neu-live-done', '.store-busy-dot', '.busy-dot', '.fcheck', '.tok', '.seat', '.tq-tok', '.neu-sent-led', '.trim-gap b', '[data-qr-save]',
   '.neu-hr-light.is-ok', '.acts .a',
+  // handles and counted lights converted 1/1/2027: the dial's knob and state light, a picked money way, the timelines' beads
+  '.neu-bd-knob', '.neu-bd-state', '.neu-wq-wled', '.neu-bo-bead', '.neu-off-bead',
+  '.neu-mh-led', '.neu-handoff-dot', '.neu-fl-chipdot', '[data-message-status]',   // each stands beside its words
 ];
 
 export const collectDots = (plain = []) => {
@@ -37,8 +40,6 @@ export const collectDots = (plain = []) => {
   // a state's mark is its carve over the plain floor (a key's LED, a radio) or its glyph face; late is amber, so it is one of needs' two faces
   const recipe = {}; for (const k of ['done', 'needs', 'now']) { const faces = []; let shadow; for (const face of ['bead', k + '-face', ...(k === 'needs' ? ['late-face'] : [])]) { const p = document.createElement('i'); p.style.cssText = `position:fixed;background-image:var(--neu-dot-${face});box-shadow:var(--neu-dot-${k}-shadow)`; document.body.appendChild(p); const c = getComputedStyle(p); faces.push(c.backgroundImage); shadow = c.boxShadow; p.remove(); } recipe[k] = { faces, shadow }; }
   const STRIP = (s) => s.replace(/color\([^)]*\)|rgba?\([^)]*\)|oklab\([^)]*\)|oklch\([^)]*\)|hsla?\([^)]*\)|#[0-9a-fA-F]{3,8}\b/g, 'C').replace(/\s+/g, ' ').trim();
-  // The lit key's LED wears the bead but not the dot's shadow: its shadow is the halo that pulses (owner 12/15/2026, 92a16f5e5; e2e/litKeyPulses reads it).
-  const breathes = (cs) => cs.animationName === 'neu-led-breath';
   const out = [];
   const name = (e, ps) => e.tagName.toLowerCase() + (e.classList.length ? '.' + [...e.classList].slice(0, 3).join('.') : '') + (e.closest('[data-shell-view],[data-part],[data-neu-vp-day],.vcard') ? '' : '') + (ps || '');
   for (const e of document.querySelectorAll('body *')) for (const ps of [null, '::before', '::after']) {
@@ -55,7 +56,7 @@ export const collectDots = (plain = []) => {
     const hc = hue(c); if (hc.c < 0.05) continue;
     let best = null; for (const k of Object.keys(tok)) { const hk = hue(tok[k]); const dh = Math.abs(((hc.h - hk.h) + 540) % 360 - 180); if (dh <= 25 && (best === null || dh < best.dh)) best = { k, dh, d: dE(c, tok[k]) }; }
     if (!best) continue;
-    out.push({ sel: name(e, ps || ''), cls: [...e.classList].join(' '), state: best.k, dE: best.d, structural: recipe[best.k].faces.some((f) => STRIP(f) === STRIP(cs.backgroundImage)) && (breathes(cs) || STRIP(cs.boxShadow) === STRIP(recipe[best.k].shadow)), fill: cs.backgroundColor, size: w, bare: cs.backgroundImage === 'none', plainLight: plain.some((q) => e.matches(q)) || (e.matches('.neu-light.is-now') && !!e.parentElement && e.parentElement.matches('.neu-af-cta, .neu-key.is-lit')), tile: (e.closest('[class]') || {}).className || '' });
+    out.push({ sel: name(e, ps || ''), cls: [...e.classList].join(' '), state: best.k, dE: best.d, structural: recipe[best.k].faces.some((f) => STRIP(f) === STRIP(cs.backgroundImage)) && STRIP(cs.boxShadow) === STRIP(recipe[best.k].shadow), fill: cs.backgroundColor, size: w, bare: cs.backgroundImage === 'none', plainLight: plain.some((q) => e.matches(q)) || (e.matches('.neu-light.is-now') && !!e.parentElement && e.parentElement.matches('.neu-af-cta, .neu-key.is-lit')), tile: (e.closest('[class]') || {}).className || '' });
   }
   return out;
 };

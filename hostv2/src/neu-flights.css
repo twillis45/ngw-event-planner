@@ -296,9 +296,7 @@
   [data-neu] .neu-fl-wire::before, [data-neu] .neu-fl-wire::after{ content:''; flex:1 1 0; min-width:6px; height:2px; border-radius:1px; background:var(--neu-c-edge); }
   [data-neu] .neu-fl-plane{ display:block; flex:none; color:var(--neu-c-ink); }
   [data-neu] .neu-fl-chip{ gap:7px; }
-  [data-neu] .neu-fl-chipdot{ width:8px; height:8px; border-radius:50%; flex:none; }
-  [data-neu] .neu-fl-chipdot.is-done{ background:var(--neu-status-done); }
-  [data-neu] .neu-fl-chipdot.is-now{ background:var(--neu-status-now); }
+  [data-neu] .neu-fl-chipdot{ width:var(--neu-dot-mark-size); height:var(--neu-dot-mark-size); border-radius:50%; flex:none; }
 }
 /* Drafts, a wide column (over 900px): the middle column takes the room a route line and its stops need on one line */
 @container (min-width: 901px){

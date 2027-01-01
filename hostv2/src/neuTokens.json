@@ -668,7 +668,9 @@
       "$ringMix": "The rim all round: mix % of the state color (to do: the steel) with the ink, so the mark's edge clears 3:1 on the plate and on a selected key.",
       "ringMix": { "light": 44, "dark": 72 },
       "$ringOwn": "A rim that is this color, unmixed: needs you and late wear the amber ring token (a mix with ink is brown in light), to do the plain steel.",
-      "ringOwn": { "needs": "warnRing", "open": "muted" },
+      "ringOwn": { "needs": "warnRing", "open": "muted", "next": "accentInk" },
+      "$ringOwnLightOnly": "These take that rim in light only (owner 1/1/2027: the lighter blue, rimmed accentInk; dark keeps its mixed rim).",
+      "ringOwnLightOnly": ["next"],
       "inX": 1.5,
       "inBlur": 2.5,
       "inShade": "#000000",
@@ -679,6 +681,7 @@
       "litMix": 24,
       "lip": 1,
       "lipBlur": 1.5,
+      "$lateInk": "The ink of a glyph on an amber or blue floor: the late \"!\" and the on-now ring and dot (owner 1/1/2027).",
       "$rim": "The floor's lit edge: mix % of the state color with the named neu color; dir is the offset's sign (-1 = the bottom-right edge, 1 = the top-left).",
       "dark": {
         "mix": 70,
@@ -748,10 +751,7 @@
   "lit": {
     "$comment": "THE ONE LIT KEY (owner 12/9 7:51–7:59 PM: \"not bright enough · no pulse\"; \"needs tokenized changes\"). Read by theme.js into --neu-lit-*/--neu-led-* and by neu.css; the canvas reads the same values.",
     "led": {
-      "size": 8,
-      "glowMin": 4,
-      "glowMax": 22,
-      "opacityMin": 0.3
+      "size": 8
     },
     "glow": {
       "$why": "inset 25% (owner 12/9 9:28 PM: 15 too wide, from 10%). Height 8, drop 14, blur 6 (9:33 PM: spread too much under the key and bleeds onto it): the glow now sits wholly below the key's edge, a thin line of light, not a cloud. Inset 6% (9:35 PM: the pulse spans the length of the key). Drop 6, height 5, blur 4 (12/10 5:37 AM: \"spread too long\"), and it breathes in brightness, barely in width.",

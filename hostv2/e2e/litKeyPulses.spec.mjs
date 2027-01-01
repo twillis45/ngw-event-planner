@@ -1,7 +1,8 @@
 // ─── THE LIT KEY PULSES, AND ITS LIP STAYS READABLE (owner 12/15/2026: "the cta lip is no longer pulsing") ─────────────────────────
-// The lit key's breath is two layers on one 2400ms beat (motion.dur.litBreath): the glow under the key (::after) and the LED before its words (::before).
+// The lit key's breath is the glow under the key (::after), on the 2400ms beat (motion.dur.litBreath). The dot before its words (::before) is the
+// inlaid dot and is STILL (owner 1/1/2027, "approve the inlaid lighter-blue dots"; replaces the 12/15 pulsing LED and its halo).
 // This spec measures, in a real browser, in light and dark at 1440x900 and 390x844:
-//   1. the computed opacity of both layers, sampled across 2.6 s, swings by at least MIN_SWING (the animation runs and is not clipped to a still);
+//   1. the computed opacity of the glow, sampled across 2.6 s, swings by at least MIN_SWING (the animation runs and is not clipped to a still); the dot's does not swing at all;
 //   2. the RENDERED pixels under the key differ between the trough and the peak of the beat by at least MIN_PIXEL_DELTA (a layer that animates but is
 //      painted over, clipped or the same color as the plate would pass 1 and fail here);
 //   3. the lip (the accent line along the key's bottom edge) clears MIN_LIP:1 against the key face at its dimmest moment in light, so a pulse can never dim it back to "desaturated".
@@ -82,12 +83,6 @@ const lip = (A) => { const px = (x, y) => { const i = (Math.round(y * A.k) * A.p
   for (const o of [0.5, 1, 1.5]) { const p = px(cx, bottom - o); const r = ratio(p, face); if (r > best) { best = r; row = p; } }
   return { face, row, contrast: +best.toFixed(2) }; };
 
-// THE HALO ROUND THE LED (owner 12/15/2026: "pulse on ctas has lost intensity", 92a16f5e5, lit.led.glowMin/Max): the blur the LED wears now, and the
-// two tokens it swells between. Fade alone and the glow under the key both passed while a later !important shadow had taken the halo away.
-const halo = (page) => page.evaluate(() => { const e = document.querySelector('[data-pulse-key]'); const px = (k) => parseFloat(getComputedStyle(e).getPropertyValue(k));
-  const m = /0px 0px ([\d.]+)px/.exec(getComputedStyle(e, '::before').boxShadow);
-  return { blur: m ? Number(m[1]) : null, min: px('--neu-led-glow-min'), max: px('--neu-led-glow-max') }; });
-
 const VPS = { desktop: { width: 1440, height: 900 }, phone: { width: 390, height: 844 } };
 const rows = [];
 for (const theme of ['light', 'dark']) for (const [vname, vp] of Object.entries(VPS)) {
@@ -98,15 +93,13 @@ for (const theme of ['light', 'dark']) for (const [vname, vp] of Object.entries(
     const s = await sample(page, 2600);
     const row = { theme, vname, key: name, reduced: s.reduced, afterName: s.after[0].an, afterState: s.after[0].ps, afterZ: s.after[0].z, beforeName: s.before[0].an,
       lipVar: await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--neu-c-accent-lip').trim()), lipAlphasSeen: s.lipSeen, afterSwing: swing(s.after), beforeSwing: swing(s.before), afterRange: [Math.min(...s.after.map((r) => r.o)), Math.max(...s.after.map((r) => r.o))] };
-    await at(page, 0); const haloLo = await halo(page); const lo = await crop(page, `${PHASE}_${theme}_${vname}_trough`);
-    await at(page, 0.5); const haloHi = await halo(page); const hi = await crop(page, `${PHASE}_${theme}_${vname}_peak`);
+    await at(page, 0); const lo = await crop(page, `${PHASE}_${theme}_${vname}_trough`);
+    await at(page, 0.5); const hi = await crop(page, `${PHASE}_${theme}_${vname}_peak`);
     row.pixelDelta = delta(lo, hi); row.lipTrough = lip(lo); row.lipPeak = lip(hi);
     rows.push(row); fs.writeFileSync(DATA + `${PHASE}.json`, JSON.stringify(rows, null, 1));
     expect(s.reduced, 'the measure is made with motion allowed').toBe(false);
     expect(row.afterSwing, `the glow layer's opacity swings (${JSON.stringify(row.afterRange)})`).toBeGreaterThanOrEqual(MIN_SWING);
-    expect(row.beforeSwing, 'the LED layer swings').toBeGreaterThanOrEqual(MIN_SWING);
-    expect([haloLo.blur, haloHi.blur], 'the halo round the LED swells from the low token to the high one').toEqual([haloLo.min, haloHi.max]);
-    expect(haloHi.max, 'the two halo tokens differ').toBeGreaterThan(haloLo.min);
+    expect([row.beforeSwing, row.beforeName], 'the dot is still').toEqual([0, 'none']);
     expect(row.pixelDelta.max, `the pixels under the key change between trough and peak (${JSON.stringify(row.pixelDelta)})`).toBeGreaterThanOrEqual(MIN_PIXEL_DELTA);
     if (theme === 'light') expect(row.lipTrough.contrast, `the lip at its dimmest, ${JSON.stringify(row.lipTrough)}`).toBeGreaterThanOrEqual(MIN_LIP);
   });
