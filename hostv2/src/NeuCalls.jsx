@@ -4,6 +4,7 @@ import { questionFrom } from '@app/lib/askVoice';
 import { isCall } from '@app/lib/partPaths';
 import { lateWords } from '@app/lib/taskLead';
 import { litPickFor, NOT_ANSWERED_YET } from '@app/lib/litPick';
+import { PLENTY_BUT_HARD } from '@app/lib/playbooks';
 
 // CALLS TO MAKE IN THE DEPTH LOOK (?neu=1; owner 12/17/2026, "Build option C"). The call in front of you is a card: its question large, its
 // answers as keys with our pick already chosen, and the page's ONE lit key under them. Under it, every open call as a row with its whole
@@ -18,13 +19,13 @@ export function callDueLine(r) {
   if (r.status === 'overdue' && typeof r.daysOut === 'number' && r.daysOut < 0) {
     parts.push(lateWords(-r.daysOut));
   }
-  if (r.reversibility === 'costly' || r.reversibility === 'locked') parts.push('costly to change');
+  if ((r.reversibility === 'costly' || r.reversibility === 'locked') && r.because !== PLENTY_BUT_HARD) parts.push('costly to change');
   const line = parts.join(' · ');
   return line.charAt(0).toUpperCase() + line.slice(1);
 }
 
 // A row's one status line, said once, in its row (the card says none): when it was due and how costly to change, else what it waits on.
-export const callStatusLine = (r) => callDueLine(r) || String(r && r.because ? r.because : '').replace(/\.$/, '');
+export const callStatusLine = (r) => callDueLine(r) || (r && r.because === PLENTY_BUT_HARD ? PLENTY_BUT_HARD : String(r && r.because ? r.because : '').replace(/\.$/, ''));
 
 // The open list's order: the call the page leads with (CallsPartPage's leadRow, the one value that picks the card at load) first, then the rest in the
 // board's own order. Matched by id. It is built from the lead, not from the tapped row, so tapping swaps the card and never reorders.

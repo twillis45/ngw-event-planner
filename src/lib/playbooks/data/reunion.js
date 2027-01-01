@@ -418,7 +418,7 @@ const reunion = {
     { id: 't-set-tables', target: 'day', facts: [], milestoneId: 'setup-day', phase: 'setup', label: 'Set tables, shade canopies, seating; stage the food/serving table', when: 'T0' },
     { id: 't-reg-table', target: 'day', facts: [], milestoneId: 'setup-day', phase: 'setup', label: 'Set up the registration table: name tags, sign-in sheet, marker', when: 'T0' },
     { id: 't-trash-stations', target: 'day', facts: [], milestoneId: 'setup-day', phase: 'setup', label: 'Place trash + recycling bins at multiple points with spare bags', when: 'T0' },
-    { id: 't-call-photo', target: 'day', facts: [], milestoneId: 'setup-day', phase: 'execution', label: 'At the set time, call everyone in for the group photo before anyone leaves', when: 'T0', whenChoice: { id: 'group-photo', not: ['Skip / candids only'] } },
+    { id: 't-call-photo', daySlot: 'during', target: 'day', facts: [], milestoneId: 'setup-day', phase: 'execution', label: 'At the set time, call everyone in for the group photo before anyone leaves', when: 'T0', whenChoice: { id: 'group-photo', not: ['Skip / candids only'] } },
     { id: 't-cleanup-sweep', target: 'day', facts: [], milestoneId: 'setup-day', phase: 'cleanup', label: 'Bag trash, collect rentals/coolers, walk the site for left items and litter', when: 'T0+5h' },
 
     // ── W1.3 enrichment — every row below is whenChoice-gated so the bare

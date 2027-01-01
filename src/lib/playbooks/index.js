@@ -4138,6 +4138,8 @@ function normalizeDayOfItems(list) {
         label: String(it.label).trim(), short: String(it.label).trim(),
         detail: String(it.detail || '').trim(), severity: sev,
         rank: (sev in DAYOF_RANK) ? DAYOF_RANK[sev] : 2,
+        // Only the later ones carry it; no slot means before the start.
+        ...(it.slot && it.slot !== 'before' ? { slot: it.slot } : {}),
       };
     })
     .sort((a, b) => (a.rank - b.rank));
@@ -4175,6 +4177,26 @@ const DAYOF_RIDES_ROW = {
 // fryer, which is not a way home.
 const COVERS_RIDES_RE = /(sober (driver|ride|way home)|designated driver|rides? home|rideshare|take (their|the) keys|way home)/i;
 
+// WHEN A DAY-OF JOB FALLS (3.7, audit batch 9): "Before guests arrive" holds only jobs due before the start. The step's
+// time is read first: one timed before the start ("T0 -2h", the pre-clean) is before, whatever its phase. Then clean-up is
+// after; a step timed past the start ("T0 +1:30") is during, and so is one timed at it ("T0") that is the event itself (a
+// ceremony, the programme) or says so (`daySlot`). A run-of-show row (a trip) carries its kind in its id,
+// `pb-ros-<event id>-<kind>`, so the event's own id is what is matched, never a fixed one.
+const THE_EVENT_ITSELF = new Set(['ceremony', 'documents', 'event', 'legal', 'memory', 'program']);
+export function dayOfSlot(event, id, task) {
+  const rosHead = `pb-ros-${event && event.id}-`;
+  if (String(id).startsWith(rosHead)) {
+    const kind = String(id).slice(rosHead.length).split('-')[0];
+    return kind === 'cleanup' ? 'after' : (kind === 'program' || kind === 'arrival') ? 'during' : 'before';
+  }
+  if (!task) return 'before';
+  const when = String(task.when || '');
+  if (/T0\s*-/.test(when)) return 'before';
+  if (task.phase === 'cleanup') return 'after';
+  if (/T0\s*\+/.test(when)) return 'during';
+  return task.daySlot || (when.trim() === 'T0' && THE_EVENT_ITSELF.has(task.phase) ? 'during' : 'before');
+}
+
 export function playbookDayOfChecklist(event) {
   if (!event) return null;
   const pb = getPlaybook(event.type);
@@ -4200,11 +4222,11 @@ export function playbookDayOfChecklist(event) {
       // The list reads "Before guests arrive": putting the food away comes after they do.
       const steps = (playbookChecklist(event) || [])
         .filter((r) => r && r.leadDays === 0 && r.id && r.task && !/-t_food_away(_late)?$/.test(String(r.id)))
-        .map((r) => ({ id: r.id, label: r.task, detail: '', severity: 'high' }));
+        .map((r) => ({ id: r.id, label: r.task, detail: '', severity: 'high', slot: dayOfSlot(event, r.id, ((pb && pb.tasks) || []).find((t) => `pbt-${event.id}-${t.id}` === String(r.id))) }));
       if (steps.length) return steps;
       return (playbookRunOfShow(event) || [])
         .filter((r) => r && r.id && r.segment && (r.day || 1) === 1)
-        .map((r) => ({ id: r.id, label: r.segment, detail: '', severity: 'high' }));
+        .map((r) => ({ id: r.id, label: r.segment, detail: '', severity: 'high', slot: dayOfSlot(event, r.id) }));
     } catch (_e) { return []; }
   })();
   // Two people on a trip serve no food and stage no trash station (trips audit T-005): the pair
@@ -4530,6 +4552,7 @@ const AGING_CAP = 6;        // …bounded so age never overpowers a full status 
 
 const WEIGHT_SCORE = { high: 3, med: 2, low: 1 };
 const EMO_SCORE = { high: 2, med: 1, low: 0 };
+export const PLENTY_BUT_HARD = 'Plenty of time. Hard to change once it’s set.';
 const REV_SCORE = { locked: 2, costly: 1, reversible: 0 };
 
 // ── Wave-2b · DERIVED importance (kill the flat tie for the 37 un-authored playbooks) ──
@@ -4678,7 +4701,7 @@ function decisionRankReason(row) {
   if (row.deliversHeartMoment) return 'The moment your guests will remember.';
   if (od > 0 && row.weight === 'high') return `High-stakes — and ${od} ${od === 1 ? 'day' : 'days'} late.`;
   if (od > 0) return `${od} ${od === 1 ? 'day' : 'days'} late.`;
-  if (row.reversibility === 'locked') return 'Hard to change once it’s set — worth settling early.';
+  if (row.reversibility === 'locked' && row.because !== PLENTY_BUT_HARD) return 'Hard to change once it’s set — worth settling early.';
   if (row.weight === 'high') return 'High-stakes — it shapes everything after it.';
   // Wave-2b DERIVED reasons — machine-derived from the decision's own structure. Phrased so
   // they read as derived, never as an authored human rationale (Honesty guardrail: a
@@ -5227,7 +5250,8 @@ export function playbookDecisionBoard(event, asOf, profile) {
       // only reads as sensible inside a real planning window; beyond it, say there's plenty of time.
       because = daysOut === null ? 'Ready when you are.'
         : daysOut <= 0 ? 'Good to lock today.'
-          : daysOut > 45 ? 'Ready when you are — plenty of time.'
+          // ONE LINE ON TIME AND COST TO CHANGE (W16, approved words): the two never read as disagreeing.
+          : daysOut > 45 ? (d.reversibility === 'costly' || d.reversibility === 'locked' ? PLENTY_BUT_HARD : 'Ready when you are — plenty of time.')
             : `Good to lock — about ${daysOut} ${daysOut === 1 ? 'day' : 'days'} out.`;
     }
     // `ask` carries the AUTHORED question, derived from d.label — the full

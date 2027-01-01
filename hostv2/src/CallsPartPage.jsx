@@ -10,7 +10,7 @@
 // the old sheet, one tap down (`legacy`); its Back returns here.
 import { useEffect, useState } from 'react';
 import PartPage, { PartRows, ChoiceQuestion, EngineBlock } from '@app/guestsKit/PartPage.jsx';
-import { CALLS_PART } from '@app/lib/partPaths';
+import { CALLS_PART, isCall } from '@app/lib/partPaths';
 import { questionFrom } from '@app/lib/askVoice';
 import { engineGo } from './partsEngine.js';
 import NeuCalls from './NeuCalls.jsx';
@@ -54,8 +54,9 @@ export default function CallsPartPage({ event, board, ordered, ndFor, engine, a,
   useEffect(() => {
     if (auto && nextId) a.openCall(nextId, { lead: true });
   }, [auto, nextId]); // eslint-disable-line react-hooks/exhaustive-deps
-  const deferred = (board && board.deferred) || [];
-  const locked = (board && board.locked) || [];
+  // Only calls (isCall): the board also carries the date, venue and headcount facts, which the line below does not count.
+  const deferred = ((board && board.deferred) || []).filter(isCall);
+  const locked = ((board && board.locked) || []).filter(isCall);
   // The engine block carries its order and risks; its lead is the card above
   // when it is a call on this board, so it is not said twice.
   const engineRest = engine && leadRow && engineCall ? { ...engine, lead: null } : engine;

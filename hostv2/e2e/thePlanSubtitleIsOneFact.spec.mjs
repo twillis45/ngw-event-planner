@@ -15,7 +15,7 @@ for (const [name, ev] of Object.entries(EVENTS)) for (const vp of VPS) {
     if (process.env.REDPROOF_R2_SUB) await page.evaluate(() => { const p = document.querySelector('[data-yp-prog]'), l = document.querySelector('[data-yp-legend]'); if (p && l) p.insertBefore(document.createTextNode(' · ' + l.textContent), p.querySelector('.pp-dot')); });
     const prog = (await page.locator('[data-yp-prog]').textContent()).replace(/\s+/g, ' ');
     const lines = await linesOf(page, '[data-yp-prog]');
-    expect(prog, 'the subtitle states the handled count').toMatch(/(All \d+ sections done|\d+ of \d+ sections done)/);
+    expect(prog, 'the subtitle states the handled count').toMatch(/(All \d+ set|\d+ of \d+ basics set)/);   // changed 1/1/2027: CHECKS-batch9.md decision 4, one count per screen (the plan's parts)
     expect(prog, 'the subtitle is one fact: the key is not in it').not.toMatch(/ = |blue bar|green|amber|grey/);
     expect(lines, `the subtitle runs ${lines} lines: ${prog}`).toBeLessThanOrEqual(vp.w >= 820 ? 1 : 2);
     // nothing is lost: the key is still on the page, in its own element, with every word the tiles use

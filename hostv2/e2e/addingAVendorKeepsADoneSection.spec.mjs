@@ -24,10 +24,10 @@ const planCount = async (page, ev) => {
   await settled(page);
   await page.waitForTimeout(600);
   await page.locator('[data-shell-tabs]').getByRole('button', { name: 'Your plan', exact: true }).click();
-  const t = await page.locator('[data-yp-prog]').innerText();
-  const m = t.match(/(\d+) of (\d+) sections done/);
+  // Your plan counts parts now (CHECKS-batch9.md decision 4), so the sections that read Done are counted off their rows.
+  const done = await page.locator('[data-your-plan] [data-yp-state="done"]').count();
   const row = await page.getByRole('button', { name: /^People you’re hiring/ }).first().innerText();
-  return { n: m ? Number(m[1]) : null, hiring: /\bDone\b/.test(row) ? 'done' : 'open' };
+  return { n: done, hiring: /\bDone\b/.test(row) ? 'done' : 'open' };
 };
 
 test('an Add with no name yet leaves Your plan where it was', async ({ browser }) => {

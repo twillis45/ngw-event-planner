@@ -15,6 +15,7 @@ import { actionRoute } from './taskRoute';
 import { resolveRoute } from './routeResolver';
 import { bringingTally } from './foodBringing';
 import { dietCountsFor, guestsSilentOnDiet, mealTally, mealsOpenLine, unnotedGuestNeeds, needLabelLower, declaredAllergens } from './dietRows';
+import { guestsAsked } from './invitesOut';
 import { venueFor } from './venueFor';
 import { venueParked } from './venuePark';
 import { derivePlaceIntelligence } from './placeIntelligence';
@@ -55,7 +56,7 @@ export const menuCallsLabel = (n, stayCalls = false) => (stayCalls
   : n === 1 ? 'Make the menu call' : 'Make the ' + n + ' menu calls');
 // "Dietary needs" is the host noting what guests cannot eat for a menu or a list. When the stay cooks, the stay is told by its own call ("Has the stay been
 // told about food needs?"), so the row is kept only when something is on it: a recorded restriction, a reported need, a guest who has not answered.
-const dietStillUseful = (s) => !s.stayServes || s.dietNoted || !!s.dietPicked || !!s.dietLine || (s.dietNew || []).length > 0 || s.dietSilent > 0;
+const dietStillUseful = (s) => !s.stayServes || s.dietNoted || !!s.dietPicked || !!s.dietLine || (s.dietNew || []).length > 0 || (s.dietUnknown ?? s.dietSilent) > 0;
 
 export const FOOD_PART = {
   key: 'food',
@@ -137,7 +138,9 @@ export function foodPathState(ev, plan, { noKitchen = false } = {}) {
     dietPicked: Object.keys(picks).filter((id) => safe(() => isDietaryChoice({ id }), false) && Array.isArray(picks[id]))
       .flatMap((id) => picks[id])
       .map((x) => String(x || '').trim()).filter((x) => x && !/^\s*(nobody|no one|none)\b/i.test(x)).join(', '),
-    dietSilent: safe(() => guestsSilentOnDiet(ev), 0),
+    // "Haven't said" is only ever counted over the people asked (H6); whether the row is still useful looks at everyone.
+    dietSilent: safe(() => guestsSilentOnDiet({ guests: guestsAsked(ev) }), 0),
+    dietUnknown: safe(() => guestsSilentOnDiet(ev), 0),
     mealsOpen: safe(() => mealTally(ev).unanswered, 0),
     bring: safe(() => bringingTally(plan), { named: 0, total: 0 }),
     lines: Number(plan && plan.shoppingCount) || 0,
@@ -416,6 +419,12 @@ export function vendorsPathState(ev) {
 // playbookDecisionBoard: `open`, `deferred`, `locked`. The calls are the
 // questions, so the part asks none of its own. `lead.pick` is our pick for the
 // call the page leads with (the board's boardDecisionND), "Go with <it>".
+/** Every call counted once, in one line (W15, audit batch 9): settled of all, then what is open now and what comes later. */
+export function callsCountLine({ locked = 0, open = 0, deferred = 0, total = 0 } = {}) {
+  const rest = [open ? `${open} to settle now` : '', deferred ? `${deferred} later` : ''].filter(Boolean).join(', ');
+  return `${locked} of ${total} settled.` + (rest ? ` ${rest}.` : '');
+}
+
 export const CALLS_PART = {
   key: 'calls',
   questions: [],

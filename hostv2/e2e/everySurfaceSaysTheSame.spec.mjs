@@ -3,8 +3,8 @@
 // seat seed (8 confirmed guests, none seated, everything else answered):
 //   S1 DOORS: a door's one-word key on Next step's rail grid is the same word as its key on the Your plan page (rail "Space" vs plan "Space & helpers";
 //      cause: neuMode.js keyWord() maps the label, then HostShellV2 re-splits the result on " & " at the rail and the plan page, two derivations of one label).
-//   S2 COUNT: the "Plan parts · N of M basics set" strip on Next step and the "N of M sections done" line on Your plan are two counts of two things
-//   (basics set vs sections done); each states its own unit noun and they are not forced to agree (owner 12/17/2026).
+//   S2 COUNT: the "Plan parts · N of M basics set" strip on Next step and the count on Your plan are one count of the plan's
+//   parts (CHECKS-batch9.md decision 4, 1/1/2027; before that Your plan counted sections).
 //   S3 NEXT: the Next-up pointer on Your plan is the surface the hero's ask routes to (hero "Seat your guests." vs pointer "Venue").
 // Expected values come from the seed (the ask is Seat your guests, its door is Seats), never from the screen. Local e2e build only; made-up plan.
 // RED-PROOF: all three fail on origin/neu-preview (the faults are real; another branch, neu-one-plan-list, is fixing S1 and S3); S1 also has a
@@ -28,10 +28,10 @@ const read = (page) => page.evaluate(() => {
   const T = (e) => (e.innerText || e.textContent || '').replace(/\s+/g, ' ').trim();
   const keys = [...document.querySelectorAll('.neu-yp-key')].filter(vis).map((e) => e.textContent.trim());
   const strip = (/Plan parts\s*(?:·\s*)?(?:(\d+) of (\d+) basics set|All (\d+) set)/.exec(T(document.body)) || [])[0] || '';
-  const sections = (/(\d+) of (\d+) sections done/.exec(T(document.body)) || [])[0] || '';
+  const planCount = (/(\d+ of \d+ basics set|All \d+ set)/.exec(((document.querySelector('[data-yp-prog]') || {}).textContent) || '') || [])[0] || '';
   const ask = ((document.querySelector('h2.ask') || {}).textContent || '').trim();
   const side = [...document.querySelectorAll('.srail [data-settings-key]')].filter(vis).map(T);
-  return { keys, side, strip, sections, ask, view: ((document.querySelector('.board') || {}).dataset || {}).shellView || '' };
+  return { keys, side, strip, planCount, ask, view: ((document.querySelector('.board') || {}).dataset || {}).shellView || '' };
 });
 
 for (const vp of VPS) test(`${vp.n}: one source for the doors, the count and the next step`, async ({ browser }) => {
@@ -57,10 +57,9 @@ for (const vp of VPS) test(`${vp.n}: one source for the doors, the count and the
     // is accounted for only where the sidebar really shows it on Your plan; without a sidebar every rail key, Settings included, must be on the page.
     for (const k of next.keys) if (!plan.keys.includes(k) && !plan.side.includes(k)) problems.push(`S1 door key "${k}" on Next step is not "${k}" on Your plan (plan page keys: ${plan.keys.join(', ')})`);
     // S2: two counts of two different things, each saying its own unit (owner 12/17/2026: do not force them to agree).
-    // The strip counts the plan's BASICS that are set (presence of a stored value); Your plan counts SECTIONS whose page steps are all done.
-    // Neither may borrow the other's noun, and neither may say "handled" for a presence test.
+    // One count (decision 4): what Next step's strip says, Your plan says.
     if (!next.strip) problems.push('S2 unit: Next step shows no "Plan parts · N of M basics set" line');
-    if (!plan.sections) problems.push('S2 unit: Your plan shows no "N of M sections done" line');
+    if (!plan.planCount || !next.strip.includes(plan.planCount)) problems.push(`S2 unit: Next step says "${next.strip}", Your plan "${plan.planCount}"`);
     if (next.strip && /handled/i.test(next.strip)) problems.push(`S2 unit: Next step says "${next.strip}" (a presence test is "set", not "handled")`);
     // S3: the Next-up pointer names where the hero's ask goes (Seats), not another door
     const nextUp = await page.evaluate(() => [...document.querySelectorAll('[data-yp-next],[data-next-up],.yp-next,.neu-yp-next,[data-yp-section].is-next,[data-yp-section][aria-current]')].map((e) => (e.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 60)));

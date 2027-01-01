@@ -111,8 +111,13 @@ test('Stand it up, running behind (BG2): the lanes that slipped say how far, and
   const ros = ROS.map((r) => (r.id === 'r11' ? { ...r, time: '16:30' } : r));
   const behind = { ...LIVE, ros, rosDone: Object.fromEntries(ROS.slice(0, 7).map((r) => [r.id, true])) };
   await openDay(page, D, { at: '2026-12-12T16:52:00', event: behind });
+  // ONE COUNT (CHECKS-batch9.md 3.8, 1/1/2027): behind the dial the laptop's list says done of total and no second count;
+  // the board says it is behind without a number. Each row and lane still says its own lateness.
+  await expect(page.locator('[data-neu-vp-day-h]')).toHaveText('The whole day · 7 of 17 done');
   await page.locator('[data-neu-stand-up]').click();
-  await expect(page.locator('[data-neu-board-pill]')).toContainText('behind');
+  await expect(page.locator('[data-neu-board-pill]')).toContainText('Behind');
+  await expect(page.locator('[data-neu-board-pill]')).not.toContainText(/\d+ behind/);
+  await expect(page.locator('.neu-bo-foot-h')).toHaveText('The whole day · 7 of 17 done');
   const late = page.locator('.neu-bo-lane.is-behind');
   expect(await late.count(), 'at least one lane is behind').toBeGreaterThan(0);
   await expect(late.first().locator('.neu-bo-lane-st')).toContainText('Behind');

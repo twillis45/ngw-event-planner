@@ -219,7 +219,7 @@ export default function PartPage({ part, nav, sub, status, question, questionEl,
             }}>
               {foldDone && <span className="mark s-done" aria-hidden="true">✓</span>}
               <span className="nm">Start to finish</span>
-              <span className="val">{doneN} of {path.steps.length} done</span>{chev}
+              <span className="val">{(path.steps.find((x) => x.heading) || {}).heading || `${doneN} of ${path.steps.length} done`}</span>{chev}
             </button>
           </div>
           {pathOpen && <div className="grp path" data-path aria-label={heading}>{path.steps.map(stepRow)}</div>}

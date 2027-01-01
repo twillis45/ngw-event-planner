@@ -180,7 +180,7 @@ const ROWS = {
     "{ guests: all.map(g => (g && updates[g.id] ? { ...g, table: updates[g.id] } : g)), placed: open.length, heads: load }",
   ]],
   "src/lib/sectionDirectory.js": ["flight roster rows", [
-    "unset = (travel.air.roster || []).filter(r => r && !r.arriveDate).length",
+    "unset = (travel.air.roster || []).filter(r => r && !r.arriveDate && asked.has(r.guestId)).length",
   ]],
   "src/lib/surfaceRegistry.js": ["rows: invitations answered", [
     "const n = silent.length;",

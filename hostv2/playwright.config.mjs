@@ -26,6 +26,14 @@ const PASSSIGNIN_PORT = Number(process.env.PW_PASSSIGNIN_PORT || 5288);
 // Specs whose every test calls setViewportSize (or a boot() helper that does).
 // See the note above `projects` for why this is per-test, not per-file.
 const SELF_PINNED = [
+  // Its own viewports, 390x844 and 1440x900 (the calls page counts calls in one line; audit batch 9, W15).
+  '**/theCallsCountIsOneLine.spec.mjs',
+  // Its own viewports, 390x844 and 1440x900 (the day-of list splits on a plan with an ordinary id; audit batch 9, 3.7).
+  '**/theDayListSplitsOnARealPlan.spec.mjs',
+  // Its own viewports, 390x844 and 1440x900 (no overspend line under a step that is not about money; audit batch 9, 3.s3).
+  '**/aStepSaysItsOwnReason.spec.mjs',
+  // Its own viewports, 320x700 to 1440x900 (a long town wraps inside its venue key; audit batch 9, 3.11).
+  '**/aLongKeyShowsItsWholeLabel.spec.mjs',
   // Its own viewports, 390x844 to 1440x900 ("Open rentals" opens the list; the picked money line's labels are whole; owner 12/31/2026).
   '**/openRentalsLandsOnTheRentals.spec.mjs',
   // Its own viewports, 844x390 to 1440x900 (an opened moment's dial, its name and Done fit the screen; owner's iPad 12/30/2026).

@@ -176,7 +176,6 @@ html[data-status-ink-text~="next"] [data-neu][data-neu][data-neu][data-neu] .boa
 [data-neu][data-neu][data-neu][data-neu] .neu-light.is-late,
 [data-neu][data-neu][data-neu][data-neu] .row.step[data-late] .mark,
 [data-neu][data-neu][data-neu][data-neu] .neu-calls-due[data-late]::before,
-[data-neu][data-neu][data-neu][data-neu] .neu-live-behind::before,
 [data-neu][data-neu][data-neu][data-neu] .neu-live-sub.is-late::before,
 [data-neu][data-neu][data-neu][data-neu] .neu-more-row.is-late .neu-more-led,
 [data-neu][data-neu][data-neu][data-neu] .neu-calm-row.is-late .neu-calm-rt small::before,

@@ -68,7 +68,7 @@ const pupusaGathering = {
     { id: 't_curtido', target: 'none', facts: [], milestoneId: 'pup_curtido', phase: 'food', label: 'Make curtido (cabbage, carrot, onion, oregano, vinegar) — jar it and let it sour in the fridge', when: 'T-4d' },
     { id: 't_salsa_beans', target: 'spread', facts: [], milestoneId: 'pup_prep', phase: 'food', label: 'Make salsa roja + refried beans; mix revueltas filling; grate/portion quesillo; check the comal and have oil ready', when: 'T-1d' },
     { id: 't_setup', target: 'day', facts: [], milestoneId: 'pup_setup', phase: 'setup', label: 'Heat the comal, set the shaping table (masa bowl, water dish, fillings), lay the toppings line (curtido + salsa)', when: 'T0 -0:45' },
-    { id: 't_griddle', target: 'day', facts: [], milestoneId: 'event', phase: 'food', label: 'Shape + griddle in batches — keep a steady rotation; pass the first ones hot off the comal', when: 'T0' },
+    { id: 't_griddle', daySlot: 'during', target: 'day', facts: [], milestoneId: 'event', phase: 'food', label: 'Shape + griddle in batches — keep a steady rotation; pass the first ones hot off the comal', when: 'T0' },
     putAwayStep('T0 +2:30'),
     { id: 't_reset', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Cool + scrape the comal, wash the griddle, bag trash', when: 'T0 +4:00' },
   ],

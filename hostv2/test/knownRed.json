@@ -1825,23 +1825,6 @@
    "evidence": "12/16 vitest run on origin/neu-preview 07f3c7adc, red in two of two runs"
   },
   {
-   "id": "vitest:hostv2/test/theLiveDayIsTheDial.test.mjs > the live day, behind ?neu=1, is TD5 behind (TD6): the count says how many, a late row says by how much, from the clock and the run of show",
-   "owner": "Todd",
-   "expires": "2027-01-15",
-   "kind": "vitest",
-   "file": "test/theLiveDayIsTheDial.test.mjs",
-   "title": "the live day, behind ?neu=1, is TD5 behind (TD6): the count says how many, a late row says by how much, from the clock and the run of show",
-   "project": null,
-   "area": "Source-text pins",
-   "causeId": "V01",
-   "track": "a",
-   "firstSeen": "2026-12-12",
-   "firstSeenSource": "earliest scratchpad report where this id failed: base-vitest.json",
-   "cause": "The test greps source for an exact string (a JSX line, a vibrate call, a CSS selector) that the rebuilt file no longer contains; the behavior may be fine. Uninvestigated per test.",
-   "status": "reproduced",
-   "evidence": "12/16 vitest run on origin/neu-preview 07f3c7adc, red in two of two runs"
-  },
-  {
    "id": "vitest:hostv2/test/theLiveDayIsTheDial.test.mjs > the live day, behind ?neu=1, is TD5 the Done key is the lit key; styles behind the flag, tokens only",
    "owner": "Todd",
    "expires": "2027-01-15",

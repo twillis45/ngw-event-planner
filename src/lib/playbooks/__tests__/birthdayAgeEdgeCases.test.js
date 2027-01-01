@@ -115,6 +115,9 @@ describe('the plan an untouched Birthday had before the bands', () => {
     ['nothing perishable sitting out more than ~2 hours.', 'nothing perishable sitting out longer than 2 hours, 1 hour above 90°F.'],
     ['Pack leftovers, hand out favors', 'Hand out favors'],
   ];
+  // Changed 1/1/2027, approved: CHECKS-batch9.md 3.7. The day-of list is split by when each job falls: the cake (T0 +1:30) is
+  // during, the reset (T0 +3:00, clean-up) is after. Every other row is before the start and carries no slot.
+  const SLOT_BY_STEP = { t_cake: 'during', t_reset: 'after' };
   const SCENES = { def: {}, dry: { alcohol: 'No alcohol' }, bar: { alcohol: 'Full bar / signature drink', food_style: 'Cook/grill yourself' } };
 
   test.each(Object.keys(SCENES))('%s: everything origin/main planned is still planned, word for word', (k) => {
@@ -134,7 +137,13 @@ describe('the plan an untouched Birthday had before the bands', () => {
     dayOf.items = dayOf.items.filter((i) => !ADDED_BY_THE_FOOD_SAFETY_PASS.some((id) => i.id.endsWith(id)));
     dayOf.count = dayOf.items.length;
     const wasDayOf = was.dof.replace(REWORDED_DAYOF[0][0], REWORDED_DAYOF[0][1]).split(REWORDED_DAYOF[1][0]).join(REWORDED_DAYOF[1][1]);
-    expect(dayOf).toEqual(JSON.parse(wasDayOf));
+    const expected = JSON.parse(wasDayOf);
+    expected.items = expected.items.map((i) => {
+      const slot = SLOT_BY_STEP[i.id.replace(/^pbt-e1-/, '')];
+      return slot ? { ...i, slot } : i;
+    });
+    expect(expected.items.filter((i) => i.slot).map((i) => i.slot)).toEqual(['during', 'after']);
+    expect(dayOf).toEqual(expected);
     expect(now.serves).toBe(was.serves);
   });
 

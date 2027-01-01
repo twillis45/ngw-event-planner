@@ -116,7 +116,8 @@ test('7 AM on the day: the day-of list is the lit step, and its button is the on
 test('7:10 PM: the phase holding the cue the clock is on is lit; its button is the cue’s', async ({ page }) => {
   await boot(page, { at: '19:10:00' });
   await expect(page.locator('[data-day-path-fold]')).toContainText('Now: The event');
-  await expect(page.locator('[data-day-path-fold]')).toContainText('2 to go');
+  // Expectation changed 1/1/2027, approved: CHECKS-batch9.md 3.8. The folded key says where she is, not a second count.
+  await expect(page.locator('[data-day-path-fold]')).not.toContainText('to go');
   await openPath(page);
   await expect(step(page, 'program')).toHaveAttribute('data-state', 'now');
   await expect(step(page, 'program')).toHaveAttribute('aria-current', 'step');
@@ -131,7 +132,9 @@ test('a cue marked done moves the count, from the record', async ({ page }) => {
   await boot(page, { at: '19:10:00' });
   await page.getByRole('button', { name: 'Done — what’s next' }).click();
   await settled(page);
-  await expect(page.locator('[data-day-path-fold]')).toContainText('1 to go');
+  // 3.8: the count is on the phase's own row, under the folded key.
+  await openPath(page);
+  await expect(step(page, 'program')).toContainText('1 to go');
 });
 
 test('preview: the same path, nothing lit as now', async ({ page }) => {

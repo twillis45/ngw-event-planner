@@ -343,7 +343,6 @@
   "neu-day.css | [data-neu] .neu-day-wx-row | padding | 16px",
   "neu-day.css | [data-neu] .neu-day-wx-sk | height | 20px",
   "neu-day.css | [data-neu] .neu-day-wx-sk | width | 20px",
-  "neu-day.css | [data-neu] .neu-live-behind | margin-left | 8px",
   "neu-day.css | [data-neu] .neu-ran-block | border-radius | 18px",
   "neu-day.css | [data-neu] .neu-ran-block | gap | 8px",
   "neu-day.css | [data-neu] .neu-ran-block | padding | 14px",

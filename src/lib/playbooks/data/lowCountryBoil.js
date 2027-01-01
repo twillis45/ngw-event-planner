@@ -70,7 +70,7 @@ const lowCountryBoil = {
     { id: 't_shrimp', target: 'list', facts: [], shopClock: true, milestoneId: 'lcb_shop_shrimp', phase: 'shopping', label: 'Buy fresh head-on or shell-on shrimp (and crab/crawfish/clams if doing add-ins) the day before', when: 'T-1d' },
     { id: 't_prep', target: 'day', facts: [], milestoneId: 'lcb_prep', phase: 'food', label: 'Scrub potatoes, shuck and halve corn, slice sausage into rounds, mix cocktail sauce, melt butter, set out hot sauce + lemon; ice down the drinks', when: 'T0 -3:00' },
     { id: 't_heat', target: 'day', facts: [], milestoneId: 'lcb_setup', phase: 'setup', label: 'Set burner on level ground away from the house, fill the pot no more than ~2/3, add Old Bay/crab boil, bring to a rolling boil; cover the table with newspaper/kraft paper', when: 'T0 -1:00' },
-    { id: 't_boil', target: 'day', facts: [], milestoneId: 'event', phase: 'food', label: 'Staged drop: potatoes ~15 min, add sausage ~5 min, add corn ~3 min, then shrimp last ~3 min until just pink; lift the basket to drain, dump down the middle of the table', when: 'T0' },
+    { id: 't_boil', daySlot: 'during', target: 'day', facts: [], milestoneId: 'event', phase: 'food', label: 'Staged drop: potatoes ~15 min, add sausage ~5 min, add corn ~3 min, then shrimp last ~3 min until just pink; lift the basket to drain, dump down the middle of the table', when: 'T0' },
     putAwayStep('T0 +2:45'),
     putRestAwayStep('T0 +4:35'),
     { id: 't_cool', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Cut the propane, let the pot and water cool fully before moving, roll up the paper with the shells inside, bag trash', when: 'T0 +4:00' },

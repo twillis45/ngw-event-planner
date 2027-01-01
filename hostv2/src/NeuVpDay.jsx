@@ -70,7 +70,7 @@ export function NeuDayList({ ros, done, shown, nowIdx, nowMin, minsOf, fmt12h, o
   const span = doneRows.length ? [doneRows[0], doneRows[doneRows.length - 1]].map((r) => (r.time ? fmt12h(r.time) : '')) : [];
   return (
     <aside className="neu-vp-day" data-neu-vp-day aria-label="The whole day">
-      <p className="neu-vp-day-h" data-neu-vp-day-h>The whole day · {m.doneN} of {m.total} done{m.behindN > 0 ? ' · ' + m.behindN + ' behind' : ''}</p>
+      <p className="neu-vp-day-h" data-neu-vp-day-h>The whole day · {m.doneN} of {m.total} done</p>
       <div className="neu-vp-day-scroll" ref={box}>
         <ul className="neu-vp-day-list">
           {doneRows.length > 0 && (
@@ -184,7 +184,7 @@ export function NeuBoard({ ros, done, nowMin, minsOf, fmt12h, eventName, dateLab
         <div className="neu-bo-tools">
           <span className="neu-bo-pill" data-neu-board-pill>
             <i className={'neu-light ' + (m.behindN > 0 ? 'is-late' : 'is-done')} aria-hidden="true" />
-            {m.behindN > 0 ? m.behindN + ' behind' : 'Nothing behind'} · {crew} on the crew
+            {m.behindN > 0 ? 'Behind' : 'Nothing behind'} · {crew} on the crew
           </span>
           {onScreenOff && <button type="button" className="neu-key neu-bo-off" data-neu-board-off onClick={onScreenOff}>Screen off</button>}
           <button type="button" className="neu-key neu-bo-leave" data-neu-board-leave ref={leave} onClick={onLeave}>Leave the board</button>
@@ -215,7 +215,7 @@ export function NeuBoard({ ros, done, nowMin, minsOf, fmt12h, eventName, dateLab
         </div>
       )}
       <footer className="neu-bo-foot">
-        <p className="neu-bo-foot-h">The whole day · {m.doneN} of {m.total} done{m.behindN > 0 ? ' · ' + m.behindN + ' behind' : ''}</p>
+        <p className="neu-bo-foot-h">The whole day · {m.doneN} of {m.total} done</p>
         <DayLine model={m} nowMin={nowMin} fmt12h={fmt12h} />
       </footer>
     </div>

@@ -28,7 +28,7 @@ import { contactOf, vendorPhone } from '@app/lib/contactOf';
 import { ASK_COMPACT, CtaRow, Eyebrow, Grounding } from './parity/askKit';
 import { DAY_COMPLETE_COPY } from '@app/lib/dayOfCopy';
 import { SCHEDULE_WORD, THE_SCHEDULE } from '@app/lib/scheduleWords';
-import { addMomentEdit, dayOfList, dayOfTickEdit, editWithinRun, vendorArrivalEdit } from '@app/lib/dayOfEdits';
+import { addMomentEdit, dayOfGroups, dayOfList, dayOfTickEdit, editWithinRun, vendorArrivalEdit } from '@app/lib/dayOfEdits';
 import { coversWithWord } from '@app/lib/confirmedCovers';
 import { dayOfHero } from '@app/lib/dayOfHero';
 import { draftHelperBrief, draftParkingInstructions } from '@app/lib/doItForMe';
@@ -45,7 +45,7 @@ import { suggestableMoments } from '@app/lib/momentLibrary';
 import { partPath } from '@app/lib/partPath';
 import { runOfShowSource } from '@app/lib/runOfShowSource';
 import NeuIncidentPlan from './NeuIncidentPlan.jsx';
-import { DAY_PART, DAY_OF_LIST_LABEL, dayPathState, cueDoneLabel, dayStartQuestion, daySpine } from '@app/lib/partPathsDay';
+import { DAY_PART, DAY_OF_LIST_LABEL, dayPathState, dayMoments, cueDoneLabel, dayStartQuestion, daySpine } from '@app/lib/partPathsDay';
 import { savedTimeOf, timeWordOf } from '@app/lib/vendorKinds';
 
 export default function DayPage(props) {
@@ -289,6 +289,11 @@ export default function DayPage(props) {
                 // own day-of step IS that step, so it reads and writes the step.
                 const isChecked = (p) => p.checked;
                 const done = rc.done;
+                // 3.7: the heading's count is the jobs due before the start; During and After follow under their own words.
+                const groups = dayOfGroups(rc.items);
+                const early = rc.items.filter((p) => (p.slot || 'before') === 'before');
+                const earlyDone = early.filter(isChecked).length;
+                const openFirst = (rows) => [...rows.filter((p) => !isChecked(p)), ...rows.filter(isChecked)];
                 if (partsNew && done === rc.items.length && !dayofSettledOpen) return (
                   <div className="card dayof-card">
                     <button type="button" className="frow got" data-dayof-collapsed onClick={() => setDayofSettledOpen(true)}>
@@ -306,7 +311,7 @@ export default function DayPage(props) {
                     <div data-neu-day-list>
                       <div className="neu-day-lh">
                         <h3 className="neu-day-lt">{partsNew ? arrivalWords(event).dayList : eyebrow}</h3>
-                        <span className="neu-day-lc">{done} of {rc.items.length}</span>
+                        <span className="neu-day-lc">{earlyDone} of {early.length}</span>
                         {/* Opened from its one-line "All 9 confirmed", a finished list folds back the same way (owner
                             12/11 04:38, "Can this minimize?"). */}
                         {partsNew && done === rc.items.length && dayofSettledOpen && (
@@ -317,13 +322,18 @@ export default function DayPage(props) {
                       </div>
                       {rc.isDefault && <p className="neu-day-note">The safety basics every event shares; we have none written for {String(event.type || 'this type').toLowerCase()} yet.</p>}
                       <div className="neu-day-well">
-                        {(neuListAll ? rc.items : [...rc.items.filter((p) => !isChecked(p)), ...rc.items.filter(isChecked)].slice(0, 4)).map((p) => (
-                          <button key={p.key} type="button" className={'neu-day-row' + (isChecked(p) ? ' is-got' : '')} data-dayof-item={p.key} title={p.detail || undefined}
-                            aria-pressed={isChecked(p)}
-                            onClick={() => pressDayOfRow(p)}>
-                            <i className={'neu-light ' + (isChecked(p) ? 'is-done' : 'is-open')} aria-hidden="true" />
-                            <span className="neu-day-row-t">{p.label}{p.detail ? <small className="neu-day-row-d">{p.detail}</small> : null}</span>
-                          </button>
+                        {(neuListAll ? groups : [{ slot: 'before', label: null, rows: openFirst(early.length ? early : rc.items).slice(0, 4) }]).map((g) => (
+                          <Fragment key={g.slot}>
+                            {g.label && <h4 className="neu-day-lt" data-dayof-slot={g.slot}>{g.label}</h4>}
+                            {g.rows.map((p) => (
+                              <button key={p.key} type="button" className={'neu-day-row' + (isChecked(p) ? ' is-got' : '')} data-dayof-item={p.key} title={p.detail || undefined}
+                                aria-pressed={isChecked(p)}
+                                onClick={() => pressDayOfRow(p)}>
+                                <i className={'neu-light ' + (isChecked(p) ? 'is-done' : 'is-open')} aria-hidden="true" />
+                                <span className="neu-day-row-t">{p.label}{p.detail ? <small className="neu-day-row-d">{p.detail}</small> : null}</span>
+                              </button>
+                            ))}
+                          </Fragment>
                         ))}
                         {rc.items.length > 4 && (
                           <button type="button" className="neu-day-row neu-day-more" data-neu-day-list-all aria-expanded={neuListAll} onClick={() => setNeuListAll((v) => !v)}>
@@ -338,11 +348,12 @@ export default function DayPage(props) {
                   <div className="card dayof-card">
                     <SheetHero
                       eyebrow={partsNew ? arrivalWords(event).dayList : eyebrow}
-                      star={`${done} of ${rc.items.length}`}
+                      star={`${earlyDone} of ${early.length}`}
                       tone={done === rc.items.length ? 'ok' : undefined}
                       sub={done === rc.items.length
                         ? 'All confirmed.'
-                        : `${rc.items.length - done} still to confirm — ${rc.because}.`}
+                        // The figure counts the early jobs; with those all done, "0 still to confirm" would sit beside it.
+                        : earlyDone < early.length ? `${early.length - earlyDone} still to confirm — ${rc.because}.` : null}
                     />
                     {rc.isDefault && (
                       <p className="v-meta borrowed-note">
@@ -370,7 +381,12 @@ export default function DayPage(props) {
                       const open = rc.items.filter((p) => !isChecked(p));
                       const fin = rc.items.filter(isChecked);
                       return (<>
-                        {open.map(row)}
+                        {dayOfGroups(open).map((g) => (
+                          <Fragment key={g.slot}>
+                            {g.label && <h4 className="v-meta" data-dayof-slot={g.slot}>{g.label}</h4>}
+                            {g.rows.map(row)}
+                          </Fragment>
+                        ))}
                         {fin.length > 0 && (
                           <button className="vd-link dayof-done" data-dayof-done aria-expanded={dayofDoneOpen}
                             onClick={() => setDayofDoneOpen(!dayofDoneOpen)}>
@@ -437,7 +453,7 @@ export default function DayPage(props) {
       {foldDay ? (
         <button type="button" className="frow" data-day-path-fold aria-expanded={pathOpen} onClick={() => setPathOpen((o) => !o)}>
           <span className="f-main"><span className="f-name">Start to finish</span>{nowStep ? <span className="f-sub">{nowWord(nowStep)}: {nowStep.label}</span> : null}</span>
-          <span className="amt">{nowStep ? nowStep.val : dayPath.steps.filter((st) => st.state === 'done').length + ' of ' + dayPath.steps.length + ' done'}</span>
+          <span className="amt">{nowStep ? (nowStep.k === 'before' ? nowStep.val : '') : dayPath.steps.filter((st) => st.state === 'done').length + ' of ' + dayPath.steps.length + ' done'}</span>
           <span aria-hidden="true">{pathOpen ? '⌄' : '›'}</span>
         </button>
       ) : <p className="eyebrow">Start to finish</p>}
@@ -566,15 +582,13 @@ export default function DayPage(props) {
     // BEHIND (canvas TD6): open moments whose time has passed, the moment that is on aside; each row says by how much,
     // and a moment coming within the hour says when. From the clock and the run of show, nothing else.
     const minsTo = (c) => { const m = c && c.time ? cueMins(c.time, c) : null; return m == null || Number.isNaN(m) ? null : m - nowMin; };
-    const behindN = (openCues || []).filter((c) => c !== nowCue && (minsTo(c) ?? 0) < 0).length;
     const rowSub = (c) => { const d = minsTo(c); if (d == null) return null; if (d < 0) return { late: true, t: 'Behind · ' + (-d >= 60 ? Math.floor(-d / 60) + ' hr ' + (-d % 60) + ' min' : -d + ' min') }; if (d <= 60) return { late: false, t: 'Next · in ' + d + ' min' }; return null; };
-    const ids = ros.filter(Boolean).map((r) => r.id).filter(Boolean);
-    const doneN = ids.filter((id) => (event.rosDone || {})[id]).length;
+    // ONE COUNT (3.8): how many moments are done, over every moment. Each row says for itself how far behind it is.
+    const moments = dayMoments(event, ros);
     const ini = (w) => String(w || '').trim().split(/\s+/).filter(Boolean).slice(0, 2).map((x) => x[0]).join('').toUpperCase();
     return (
       <div className="neu-live" data-neu-live-day>
-        <p className="neu-live-count" data-neu-live-count>{doneN} of {ids.length} done
-          {behindN > 0 && <span className="neu-live-behind" data-neu-live-behind>{behindN} behind</span>}</p>
+        <p className="neu-live-count" data-neu-live-count>{moments.done} of {moments.total} done</p>
         <NeuDayDial trip={/trip|couple/i.test(String(event.type || ''))} ros={ros} dayIdx={shown} setDayIdx={setLiveIdx} done={event.rosDone || {}}
           nowMin={nowMin} minsOf={cueMins} startMin={parseStartMinutes(event.startTime)} live fmt12h={fmt12h} still={stageWide} />
         {/* on a phone on its side the dial is too small for the name, so it stands beside it; everywhere else the face says it (neu-vp-day.css) */}
@@ -595,16 +609,16 @@ export default function DayPage(props) {
         <button type="button" className="neu-key neu-live-more" aria-expanded={neuMore || neuSheet} aria-haspopup={neuMore ? undefined : 'dialog'} data-neu-live-more onClick={() => (neuMore ? setNeuMore(false) : setNeuSheet(true))}>
           {neuMore ? 'Less' : 'More for today'}
         </button>
-        {neuSheet && neuMoreSheetEl({ minsTo, ids, doneN })}
+        {neuSheet && neuMoreSheetEl({ minsTo, moments })}
       </div>
     );
   };
   // TA1: the day's open moments as rows, each with its light from the real cue data (blue = on now, amber = behind,
   // none = still to come); done ones are only counted. A row turns the dial to that moment. Reminders opens its own
   // sheet; "The rest of today" opens the fold under the dial.
-  const neuMoreSheetEl = ({ minsTo, ids, doneN }) => {
+  const neuMoreSheetEl = ({ minsTo, moments }) => {
     const close = () => setNeuSheet(false);
-    const rows = ros.filter(Boolean).map((r, i) => ({ r, i })).filter(({ r }) => !(r.id && (event.rosDone || {})[r.id]));
+    const rows = ros.filter(Boolean).map((r, i) => ({ r, i })).filter(({ r }) => !(r.done || (r.id && (event.rosDone || {})[r.id])));
     return (
       <>
         <div className="neu-more-scrim" data-neu-more-scrim onClick={close} />
@@ -614,7 +628,7 @@ export default function DayPage(props) {
             <h2 className="neu-more-title">More for today</h2>
             <button type="button" className="neu-more-close" data-neu-more-close onClick={close}>Done</button>
           </div>
-          <p className="neu-more-count">{doneN} of {ids.length} done · {rows.length} to go</p>
+          <p className="neu-more-count">{moments.done} of {moments.total} done</p>
           <div className="neu-more-list">
             {rows.map(({ r, i }) => {
               const isNow = r === nowCue || (!!nowCue.id && r.id === nowCue.id);
@@ -778,7 +792,7 @@ export default function DayPage(props) {
                   chips={dayWhispers}
                   weather={dayWeatherCard()}
                   label={partsNew ? arrivalWords(event).dayList : 'Before guests arrive'}
-                  rows={dayOfRc && dayOfRc.items ? dayOfRc.items.map((p) => ({ key: p.key, label: p.label, title: p.detail, done: p.checked })) : []}
+                  rows={dayOfRc && dayOfRc.items ? dayOfRc.items.map((p) => ({ key: p.key, label: p.label, title: p.detail, done: p.checked, slot: p.slot })) : []}
                   onRow={(r) => pressDayOfRow(r)}
                   firstWords={nowCue ? (nowActive ? 'On now' : dayStarted ? 'Next up' : 'Up first') + (nowCue.time ? ' · ' + fmt12h(nowCue.time) : '') : ''}
                   firstSub={nowCue ? nowCue.segment : ''}
@@ -860,7 +874,7 @@ export default function DayPage(props) {
                         {a.tier === 'critical' ? 'Can’t wait' : 'Watch'}
                       </span>
                     )}
-                    <span style={{ minWidth: 0, fontSize: 'var(--t-body-s)', fontWeight: 750, color: a.tier === 'critical' ? 'var(--danger-text)' : a.tier === 'warning' ? 'var(--warn)' : 'var(--steel-soft)' }}>{a.headline}</span>
+                    <span style={{ minWidth: 0, fontSize: 'var(--t-body-s)', fontWeight: 750, color: a.tier === 'critical' ? 'var(--danger-text)' : a.tier === 'warning' ? 'var(--warn)' : 'var(--steel-soft)' }}>{liveDay && a.plain ? a.plain : a.headline}</span>
                   </span>
                   {a.move && <span style={{ display: 'block', fontSize: 'var(--t-row-sub)', marginTop: 2, color: 'var(--carbon-muted)' }}>{a.move}</span>}
                 </button>

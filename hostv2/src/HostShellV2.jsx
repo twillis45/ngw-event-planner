@@ -178,7 +178,7 @@ import { useNeuPhoto, PhotoSwitch, NeuAtmosphere } from './NeuHostPhoto.jsx';
 import { announce, ensureLiveRegion } from './neuAnnounce.js';
 import NeuRoundTwo, { NeuRoundTwoNote } from './NeuRoundTwo.jsx'; // round 2: the first view of a Run it again copy (canvas WM4)
 import { roundTwoFacts, comesWithYou, roundTwoLine, roundTwoTitle, roundTwoOf, roundTwoWelcomeOpen, roundTwoNoteOpen } from '@app/lib/roundTwo';
-import { partPathFor, litKeyFor, pathStatus, statusTally, pageAsks, SECTION_PARTS, SECTION_PAGE, sectionOfPart, sectionRowStatus, outdoorsForDoors } from './partPathFor.js';
+import { partPathFor, litKeyFor, pathStatus, pageAsks, SECTION_PARTS, SECTION_PAGE, sectionOfPart, sectionRowStatus, outdoorsForDoors } from './partPathFor.js';
 import { engineStepFor, ENGINE_STEP_PARTS, goWithLabel, foodDoorKind, NOTHING_PRICED } from '@app/lib/partPaths';
 import { isContainerLabel, workWords } from '@app/lib/partPath';
 import { DAY_COMPLETE_COPY } from '@app/lib/dayOfCopy';
@@ -7223,15 +7223,6 @@ export default function HostShellV2() {
     return { nc, ready, foundations, moveTitle };
   };
   const heroTileK = (ids) => (neuMode ? heroDoorId((() => { try { if (!askMode || !queue[0]) return null; if (elegantMode && days === null) return { kind: 'date' }; return resolveRoute(queue[0].route); } catch { return null; } })(), ids) : null);
-  const shellHandled = () => {
-    const rows = shellDoors().flatMap((g) => g.rows);
-    return statusTally([...shellLooseParts().map(shellLooseState), ...rows.map((r) => shellRowState(r.k))]);
-  };
-  // THE UNIT, SAID (owner notes 12/5/2026: the sidebar read "1 of 11 handled"
-  // while the ribbon read "6 of 7 handled"). This line counts SECTIONS, each by
-  // its own page's Start to finish (the row's Done tag); the ribbon counts the
-  // ledger's PLAN PARTS (planPartsProgress). Two units, so two names.
-  const shellHandledLine = () => { const t = shellHandled(); return t.total && t.done === t.total ? `All ${t.total} sections done` : `${t.done} of ${t.total} sections done`; };
   // LABEL IN NAME (WCAG 2.5.3; #417 flip, 12/3/2026): a sidebar row is named by
   // what it shows, its label and then its state ("Venue, Done"), through
   // aria-labelledby, so a collapsed rail (label display:none) still names it.
@@ -14552,7 +14543,7 @@ export default function HostShellV2() {
               ) : shellOn && gi === 0 && shellRibbon && !dayHero && !isPast ? (
                 <button type="button" className="srail-t srail-prog" data-side-prog
                   onClick={() => goShellTab('plan')}>
-                  {quietPane ? <><span>Plan parts</span>{partsStands && <span className="srail-n">{planPartsCount(shellRibbon)}</span>}<Glyph name="chevron" size={12} /></> : shellHandledLine()}
+                  {quietPane ? <><span>Plan parts</span>{partsStands && <span className="srail-n">{planPartsCount(shellRibbon)}</span>}<Glyph name="chevron" size={12} /></> : planPartsCount(shellRibbon)}
                 </button>
               ) : <div className="shelf-label srail-t">{g.title}</div>}
               {/* The sidebar's foot carries SIDEBAR_DOORS, so no row here says them again (owner 12/28/2026, "remove the repeats"). */}
@@ -15076,7 +15067,7 @@ export default function HostShellV2() {
                       {showProg && (
                         <button type="button" className="yp-prog" data-yp-prog aria-expanded={handledOpen} aria-controls="whats-counted"
                           onClick={() => setHandledOpen((o) => !o)}>
-                          {shellHandledLine()}
+                          {planPartsCount(shellRibbon)}
                           <span className="pp-dot" aria-hidden="true"> · </span>
                           <span className="pp-wc">{handledOpen ? 'What’s counted ▴' : 'What’s counted ▾'}</span>
                         </button>
@@ -15439,7 +15430,7 @@ export default function HostShellV2() {
                     const heroIsLateStep = !!(q0 && q0.taskId && q0.category === 'decision');
                     const room = (() => { try { return expectedHeadroom(money); } catch { return null; } })();
                     const line = heroStatusLine({
-                      heroIsLateStep, heroSpeaksThisOverdue,
+                      heroIsLateStep, heroSpeaksThisOverdue, heroHasStep: !!q0,
                       heroIsBudget: !!(q0 && (q0.askKind === 'budget-over' || q0.askKind === 'budget')),
                       assurance: heroSpeaksThisOverdue && heroDecisionRow ? heroDecisionRow.assurance : null,
                       overdueDecisions: od, heroLate: heroLateSubject(q0, event), compressed: dateIsClose(compression),
@@ -18599,7 +18590,8 @@ export default function HostShellV2() {
           ask={heroAskText || null} onOpen={closeCalm} photo={neuPhoto}
           // Where the plan stands (canvas QE boards): a bead per plan part and the count in words, from the ribbon's own reader.
           parts={shellRibbon && shellRibbon.parts && shellRibbon.parts.length ? shellRibbon.parts.map((p) => (p.handled ? 'done' : p.now ? 'now' : 'open')) : null}
-          partsLine={(() => { try { if (!shellRibbon || !shellRibbon.total) return null; const nx = (shellRibbon.parts || []).find((p) => p.now) || (shellRibbon.parts || []).find((p) => !p.handled);
+          partsLine={(() => { try { if (!shellRibbon || !shellRibbon.total) return null; // The plan's own next step decides (H5): when it belongs to no part, no part is named over it.
+            const nx = (shellRibbon.parts || []).find((p) => p.now) || (heroAskText ? null : (shellRibbon.parts || []).find((p) => !p.handled));
             return [planPartsCount(shellRibbon), nx ? partTitle(event, nx.id) + ' is next' : ''].filter(Boolean).join(' · '); } catch { return null; } })()}
           // Big screens (QE-IL): the engine's lead and the next three, the plan's own order and words.
           lead={queue[0] ? { go: calmGo(queue[0], 0), title: String(queue[0].title || '').replace(/\s+—\s.*$/, '').replace(/\.+$/, ''), sub: (() => { try { const r = getActionReason(queue[0], { event }); return r && r.text ? r.text : ''; } catch { return ''; } })(), late: actionIsLate(queue[0], event) } : null}
