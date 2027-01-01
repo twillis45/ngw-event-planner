@@ -7,7 +7,6 @@ const SIZES = [[320, 700, 1], [360, 800, 1], [390, 844, 1], [820, 1180, 1], [144
 
 for (const [w, h, text] of SIZES) {
   test(`the venue keys hold their words at ${w}px${text > 1 ? ' with 200% text' : ''}`, async ({ page }) => {
-    test.setTimeout(90000);
     await page.addInitScript(() => { if (!sessionStorage.getItem('fresh')) { try { localStorage.clear(); } catch { /* private */ } sessionStorage.setItem('fresh', '1'); } });
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('./?elegant=1');
@@ -27,8 +26,6 @@ for (const [w, h, text] of SIZES) {
       return [...row.querySelectorAll('.mini')].map((el) => { const r = el.getBoundingClientRect(); return { t: el.textContent.trim(), over: el.scrollWidth - el.clientWidth, out: Math.max(R.left - r.left, r.right - R.right, -r.left, r.right - innerWidth) }; })
         .filter((k) => k.over > 1 || k.out > 1);
     });
-    if (bad.length) console.log('LONGKEY ' + JSON.stringify(bad) + JSON.stringify(await help.evaluate((row) => [row, ...row.querySelectorAll('.mini')].map((el) => { const c = getComputedStyle(el); return [el.tagName, el.className, c.display, c.flexDirection, c.whiteSpace, c.maxWidth, c.width, c.flexShrink]; }))));
-    await help.screenshot({ path: `test-results/longkey-${w}-${text}.png` });
     expect(bad).toEqual([]);
   });
 }
