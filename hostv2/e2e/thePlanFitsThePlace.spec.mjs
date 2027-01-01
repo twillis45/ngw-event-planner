@@ -1,5 +1,5 @@
 // Wave 3 batch 5, on screen: the checklist and the venue page of a plan at a restaurant, a park and home
-// (owner 12/29/2026: "it's mixing home and venue"). PLACE_SHOTS=<dir> also saves pictures at 390 and 1440, both looks.
+// (owner 12/29/2026: "it's mixing home and venue").
 import { test, expect, settled, dateIn, openSectionByName } from './fixtures.mjs';
 
 const plan = (venue, more = {}) => ({
@@ -20,7 +20,6 @@ const boot = async (page, ev, theme = 'dark') => {
   await page.goto('?elegant=1');
   await settled(page);
 };
-const shot = async (page, name) => { if (process.env.PLACE_SHOTS) await page.screenshot({ path: `${process.env.PLACE_SHOTS}/${name}.png`, fullPage: true }); };
 const text = (page) => page.evaluate(() => (document.body.innerText || '').replace(/\s+/g, ' '));
 
 test('a restaurant checklist asks the restaurant and drops the house work', async ({ page }) => {
@@ -35,24 +34,3 @@ test('a home checklist is not given the restaurant rows', async ({ page }) => {
   await openSectionByName(page, 'Checklist');
   expect(await text(page)).not.toMatch(/Reserve the table/);
 });
-
-for (const theme of ['dark', 'light']) {
-  for (const [w, h] of [[390, 844], [1440, 900]]) {
-    test(`pictures ${theme} ${w}`, async ({ page }) => {
-      test.skip(!process.env.PLACE_SHOTS, 'pictures only');
-      await page.setViewportSize({ width: w, height: h });
-      await boot(page, plan('Coyote Grill'), theme);
-      await openSectionByName(page, 'Checklist');
-      await shot(page, `restaurant-checklist-${theme}-${w}`);
-      await openSectionByName(page, 'Venue');
-      await shot(page, `restaurant-venue-${theme}-${w}`);
-    });
-    test(`picker pictures ${theme} ${w}`, async ({ page }) => {
-      test.skip(!process.env.PLACE_SHOTS, 'pictures only');
-      await page.setViewportSize({ width: w, height: h });
-      await boot(page, plan('Nobu', { venueConfirmed: false }), theme);
-      await openSectionByName(page, 'Venue');
-      await shot(page, `picker-${theme}-${w}`);
-    });
-  }
-}
