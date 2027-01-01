@@ -69,7 +69,7 @@ const bachelorParty = {
     { id: 't_rides', protects: 'ride', target: 'rides', facts: [], milestoneId: 'bp_transport', phase: 'logistics', label: 'Lock the safe-rides plan: DD or pre-booked rideshare/van + the cash for it', when: 'T-14d' },
     { id: 't_buddy', protects: 'ride', target: 'assign', facts: [], milestoneId: 'bp_transport', phase: 'planning', label: 'Name a buddy for the groom + a sober point-person; share the plan in the group chat', when: 'T-14d' },
     { id: 't_collect', target: 'guests', facts: [], milestoneId: 'bp_rsvp', phase: 'guest', label: 'Lock headcount; collect each person\'s share (cover the groom)', when: 'T-5d' },
-    { id: 't_nonperish_shop', target: 'list', facts: [], shopClock: true, milestoneId: 'bp_shop_nonperish', phase: 'shopping', label: 'Beer, whiskey, mixers, water, disposables, snacks', when: 'T-3d' },
+    { copyByAnswer: { '@noBar': 'Mixers, water, disposables, snacks' }, id: 't_nonperish_shop', target: 'list', facts: [], shopClock: true, milestoneId: 'bp_shop_nonperish', phase: 'shopping', label: 'Beer, whiskey, mixers, water, disposables, snacks', when: 'T-3d' },
     { id: 't_fresh_shop', target: 'list', facts: [], shopClock: true, milestoneId: 'bp_shop_fresh', phase: 'shopping', label: 'Proteins / wings / pizza order, fresh food', when: 'T-1d' },
     // MOVED OFF A DEAD SURFACE, 2026-09-23. Was a `schedules.preparation` row at
     // T-1d. `t_fresh_shop` buys the proteins and `bp_shop_fresh` is the milestone
@@ -77,7 +77,7 @@ const bachelorParty = {
     // rides, which shared that dead row, are NOT repeated here — both already
     // have live carriers (`T0 -3h` in the setup block, and `t_rides`).
     { id: 't_prep_protein', target: 'none', facts: [], milestoneId: 'bp_shop_fresh', phase: 'food', label: 'Prep or marinate the proteins the night before, or place the pizza order so it only needs a phone call on the day', when: 'T-1d' },
-    { id: 't_setup', target: 'day', facts: [], milestoneId: 'bp_setup', phase: 'setup', label: 'Stock the base, build the bar + a visible water station, confirm rides', when: 'T0 -2h' },
+    { copyByAnswer: { '@noBar': 'Stock the base, set a visible water station, confirm rides' }, id: 't_setup', target: 'day', facts: [], milestoneId: 'bp_setup', phase: 'setup', label: 'Stock the base, build the bar + a visible water station, confirm rides', when: 'T0 -2h' },
     putAwayStep('T0 +4:00'),
     { id: 't_reset', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Get the groom home/to bed safe, headcount the crew, bag bottles/cans, settle the split', when: 'T0 +8:00' },
   ],
@@ -122,8 +122,8 @@ const bachelorParty = {
   ],
 
   risks: [
-    { id: 'r_overserve', target: 'food', trigger: 'Over-serving — the groom or a guest drinks past safe limits', severity: 'high', mitigation: 'Pace it at about one drink an hour, with water between rounds and food out the whole time. A sober point person can slow things down.' },
-    { id: 'r_saferides', hazard: 'impaired-driving', target: 'rides', trigger: 'No safe way home for a drinking crew — nobody sober, no rides booked', severity: 'critical', mitigation: 'Lock the ride home two weeks out: a sober designated driver or a booked van or rideshare. Nobody who has been drinking drives.' },
+    { whenChoice: { bar: true }, id: 'r_overserve', target: 'food', trigger: 'Over-serving — the groom or a guest drinks past safe limits', severity: 'high', mitigation: 'Pace it at about one drink an hour, with water between rounds and food out the whole time. A sober point person can slow things down.' },
+    { whenChoice: { bar: true }, id: 'r_saferides', hazard: 'impaired-driving', target: 'rides', trigger: 'No safe way home for a drinking crew — nobody sober, no rides booked', severity: 'critical', mitigation: 'Lock the ride home two weeks out: a sober designated driver or a booked van or rideshare. Nobody who has been drinking drives.' },
     { id: 'r_groomhome', hazard: 'impaired-driving', target: 'rides', trigger: 'The groom is too drunk / gets separated — doesn\'t make it home safe', severity: 'critical', mitigation: 'Give the groom one buddy who stays with him all night, with phones charged and locations shared. The sober point person gets him back to bed.' },
     { id: 'r_booking', target: 'seating', trigger: 'Activity / table / suite sold out or unconfirmed', severity: 'high', mitigation: 'Book at 3 weeks out and get every confirmation in writing; hold a backup (poker night at the base) that needs no reservation.' },
     { id: 'r_money', target: 'budget-tab', trigger: 'Cost blow-up — hidden costs, no split agreed, best man eats it', severity: 'med', mitigation: 'Agree a per-head cap and the split method up front; collect shares before the day (cover the groom); track spend so the end-of-night Venmo is clean.' },
@@ -139,13 +139,13 @@ const bachelorParty = {
 
   schedules: {
     preparation: [
-      { when: 'T0 -2h', what: 'Chill the beer, set up coolers + ice, lay out the water station (food stays cold until it is time to eat), confirm the DD/rides one more time' },
+      { copyByAnswer: { '@noBar': 'Set up coolers + ice, lay out the water station (food stays cold until it is time to eat), confirm rides one more time' }, when: 'T0 -2h', what: 'Chill the beer, set up coolers + ice, lay out the water station (food stays cold until it is time to eat), confirm the DD/rides one more time' },
     ],
     setup: [
       { when: 'T0 -5h', what: 'Confirm every booking for tonight — table, tickets, transport — and re-send the meeting point' },
       { when: 'T0 -4h', what: 'Name the sober point-person out loud and give them the list of who’s coming' },
       { when: 'T0 -3h', what: 'Charge phones and a power bank; put cash in a pocket for the cab nobody planned' },
-      { when: 'T0 -1:55', what: 'Stock the base, build the bar, set a visible water station next to the bar, stage trash/recycling' },
+      { copyByAnswer: { '@noBar': 'Stock the base, set a visible water station, stage trash/recycling' }, when: 'T0 -1:55', what: 'Stock the base, build the bar, set a visible water station next to the bar, stage trash/recycling' },
       { when: 'T0 -0:30', what: 'Brief the crew on the plan + the buddy/point-person + the ride-home plan; start the playlist' },
     ],
     program: [

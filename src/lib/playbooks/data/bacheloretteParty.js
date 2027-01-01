@@ -74,8 +74,8 @@ const bacheloretteParty = {
     { id: 't_invite', target: 'invite', facts: [], milestoneId: 'bp_invite', phase: 'guest', label: 'Send itinerary + cost-split + RSVP-by + dietary/no-alcohol ask; collect deposits via app', when: 'T-18d' },
     { id: 't_safety', protects: 'ride', target: 'assign', facts: [], milestoneId: 'bp_safety', phase: 'safety', label: 'Name a sober point person, set a buddy system + meetup spot, pre-load rideshare, share live location, save the Airbnb/hotel address in everyone\'s phone', when: 'T-7d' },
     { id: 't_rsvp', target: 'chase', facts: ['replies-chased'], milestoneId: 'bp_rsvp_close', phase: 'guest', label: 'Chase non-responders; confirm reservation party size + transport seat count', when: 'T-4d' },
-    { id: 't_nonperish_shop', target: 'list', facts: [], shopClock: true, milestoneId: 'bp_shop_nonperish', phase: 'shopping', label: 'Sash/banner/decor, favors + matching items, games, liquor, mixers, paper goods', when: 'T-3d' },
-    { id: 't_fresh_shop', target: 'list', facts: [], shopClock: true, milestoneId: 'bp_shop_fresh', phase: 'shopping', label: 'Apps/grazing, garnishes, bubbly, juice, electrolytes, and lots of water', when: 'T-1d' },
+    { copyByAnswer: { '@noBar': 'Sash/banner/decor, favors + matching items, games, mixers, paper goods' }, id: 't_nonperish_shop', target: 'list', facts: [], shopClock: true, milestoneId: 'bp_shop_nonperish', phase: 'shopping', label: 'Sash/banner/decor, favors + matching items, games, liquor, mixers, paper goods', when: 'T-3d' },
+    { copyByAnswer: { '@noBar': 'Apps/grazing, garnishes, juice, electrolytes, and lots of water' }, id: 't_fresh_shop', target: 'list', facts: [], shopClock: true, milestoneId: 'bp_shop_fresh', phase: 'shopping', label: 'Apps/grazing, garnishes, bubbly, juice, electrolytes, and lots of water', when: 'T-1d' },
     { id: 't_setup', target: 'day', facts: [], milestoneId: 'bp_setup', phase: 'setup', label: `Build grazing board and ${KEEP_COLD}, batch the cocktail, hang sash/decor, set games + a visible water station`, when: 'T0 -3h' },
     putAwayStep('T0 +2:00'),
     { id: 't_close', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Account for every guest, ride the bride home first/safe, pack favors + gifts, water + trash sweep, settle the tab/split', when: 'T0 +6:00' },
@@ -124,14 +124,14 @@ const bacheloretteParty = {
     { category: 'Lodging (Airbnb / hotel suite)', required: false, altToDIY: 'Host the pre-game at someone\'s home', when: 'T-21d', costRange: [40, 150], costUnit: 'per guest' },
     { category: 'Restaurant (large-group dinner reservation)', required: false, altToDIY: 'Private chef at the Airbnb or DIY dinner', when: 'T-21d', costRange: [35, 90], costUnit: 'per guest' },
     { category: 'Transport (party bus / pre-booked rideshare)', required: true, altToDIY: 'Pre-stage rideshare with a named ride captain (still not optional — someone sober must own getting everyone home)', when: 'T-14d', costRange: [150, 700], costUnit: 'flat' },
-    { category: 'Bartender / mixologist (optional, for the suite)', required: false, altToDIY: 'MoH batches the cocktail in advance', when: 'T-14d', costRange: [200, 450], costUnit: 'flat' },
+    { whenChoice: { bar: true }, category: 'Bartender / mixologist (optional, for the suite)', required: false, altToDIY: 'MoH batches the cocktail in advance', when: 'T-14d', costRange: [200, 450], costUnit: 'flat' },
     { category: 'Private chef / catering (if no dinner out)', required: false, altToDIY: 'DIY grazing + delivery', when: 'T-14d', costRange: [40, 110], costUnit: 'per guest' },
   ],
 
   risks: [
-    { id: 'r_overserve', target: 'food', trigger: 'The bride (or a guest) is over-served and the night becomes unsafe', severity: 'high', mitigation: `Pace it at about one drink an hour, with water and food out all night. A sober point person watches the bride and calls last call an hour before the end.` },
+    { whenChoice: { bar: true }, id: 'r_overserve', target: 'food', trigger: 'The bride (or a guest) is over-served and the night becomes unsafe', severity: 'high', mitigation: `Pace it at about one drink an hour, with water and food out all night. A sober point person watches the bride and calls last call an hour before the end.` },
     { id: 'r_water', sources: ['cdc-drowning'], target: 'day', whenChoice: { id: 'vibe', in: ['Boat/pool day + night out'] }, trigger: 'Swimming or boating after drinks', severity: 'critical', mitigation: 'Swim and boat before any drinks, not during or after. Wear life jackets on the boat.' },
-    { id: 'r_riders', hazard: 'impaired-driving', target: 'rides', trigger: 'No safe, sober way to get the bride + group home after drinking', severity: 'critical', mitigation: 'Book the party bus or rideshare for every leg, and name one sober ride captain. Nobody leaves alone, and nobody who has been drinking drives.' },
+    { whenChoice: { bar: true }, id: 'r_riders', hazard: 'impaired-driving', target: 'rides', trigger: 'No safe, sober way to get the bride + group home after drinking', severity: 'critical', mitigation: 'Book the party bus or rideshare for every leg, and name one sober ride captain. Nobody leaves alone, and nobody who has been drinking drives.' },
     { id: 'r_separated', target: 'none', trigger: 'Someone gets separated from the group at a crowded bar/club', severity: 'high', mitigation: 'Buddy pairs assigned at the start, an agreed meetup spot + time, a group thread, and a head-count by name before each move and before leaving — account for every guest, every transition.' },
     { id: 'r_money', target: 'vendors-tab', trigger: 'Cost-split unclear / deposits not collected → host eats the cost or guests feel blindsided', severity: 'high', mitigation: 'Publish the per-person number and the "cover the bride" rule before anyone books; collect deposits via a payment app at invite; track who has paid. Travel is typically the one cost guests cover for themselves.' },
     { id: 'r_reservation', target: 'vendors-tab', trigger: 'Dinner reservation or transport falls through / party size wrong', severity: 'med', mitigation: 'Book early with a card on file, reconfirm 48h out with the final count, and hold a backup restaurant + a rideshare fallback.' },
@@ -148,10 +148,10 @@ const bacheloretteParty = {
 
   schedules: {
     preparation: [
-      { when: 'T0 -3h', what: `Build the board and ${KEEP_COLD}; finish the batch cocktail, chill bubbly + water, set games` },
+      { copyByAnswer: { '@noBar': 'Build the board and keep it cold until guests arrive; chill juice + water, set games' }, when: 'T0 -3h', what: `Build the board and ${KEEP_COLD}; finish the batch cocktail, chill bubbly + water, set games` },
     ],
     setup: [
-      { when: 'T0 -2:55', what: `Sash/banner/photo-wall up; grazing table + bar set, cocktail dispenser out. Food: ${KEEP_COLD}` },
+      { copyByAnswer: { '@noBar': 'Sash/banner/photo-wall up; grazing table set, drink dispenser out. Food: keep it cold until guests arrive' }, when: 'T0 -2:55', what: `Sash/banner/photo-wall up; grazing table + bar set, cocktail dispenser out. Food: ${KEEP_COLD}` },
       { when: 'T0 -2h', what: 'Set the visible water/zero-proof station (full + iced), stage the safety kit, confirm the transport pickup time, post the itinerary + meetup spot for the group' },
     ],
     program: [
