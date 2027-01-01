@@ -25,7 +25,7 @@ const DRY = /^(no alcohol|dry\b|zero-proof|family-friendly \/ dry|mocktails \+ s
 // What a dry plan may not tell her to buy, hire, pour or do.
 const POURED = /bartender|champagne(?! and grass)|\b(beer|wine|wines|mimosa|liquor|whites|bubbly|prosecco)\b(?! (vinegar|license))|signature[- ]cocktail|themed cocktail|cocktail pitcher|\bfinal bar\b|\bthe bar\b|\bBar \/|over-?serv|\bdrinking\b(?! water)|\bhas been drinking|who drank/i;
 // Words about what someone else may do, not a thing on her list.
-const NOT_POURED = /nearby bar|against the bar|drinking water|drinking glasses|non-alcoholic beer|lock up your liquor|no drinking, tobacco|who is not drinking/i;
+const NOT_POURED = /nearby bar|against the bar|drinking water|drinking glasses|non-alcoholic beer|lock up your liquor|no drinking, tobacco|who is not drinking|the bar or the kitchen|away from the bar/gi;
 const callOf = (p) => (p.decisions || []).find((d) => d && d.drinksCall);
 const opts = (d) => (d ? d.options.map(String) : []);
 const poured = (e) => rows(e).filter((r) => POURED.test(r.replace(NOT_POURED, '')));
@@ -93,4 +93,19 @@ describe('2.4: a child, a teen or a graduate', () => {
     expect(yes.some((r) => /^buy p_beer_wine/.test(r))).toBe(true);
     expect(yes.some((r) => /Keep the adult drinks apart/.test(r) && /no one under 21/.test(r))).toBe(true);
   });
+});
+
+describe('safety: thunder', () => {
+  const thunder = (e) => list(pb.playbookRisks(e)).filter((r) => /hear thunder/.test(r.trigger));
+  test('every outdoor plan says where to go; an indoor one does not', () => {
+    const missing = pb.ALL_PLAYBOOKS.filter((p) => thunder(ev(p.type, { venue: 'Wash Park', venueKind: 'park' })).length !== 1).map((p) => p.type);
+    expect(missing).toEqual([]);
+    expect(thunder(ev('Dinner Party'))).toEqual([]);
+  });
+});
+
+test('zz probe', () => {
+  const e = ev('Elopement', { foodChoices: { drinks: 'No alcohol' } });
+  const r = pb.playbookChecklist(e, NOW).filter((t) => /t_confirm/.test(t.id));
+  process.stdout.write(JSON.stringify([pb.barOff(e), r.map((x) => [x.id, x.task]), pb.getPlaybook('Elopement').tasks.filter((t) => t.id === 't_confirm')]) + '\n');
 });

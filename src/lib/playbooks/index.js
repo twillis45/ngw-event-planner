@@ -4066,6 +4066,7 @@ function safetyFactsFor(event, pb) {
       ? choiceShown(event, { id: L.decision, in: L.hostCooks })
       : choiceShown(event, [{ id: L.decision, in: L.hostCooks }, { id: 'cook_method', in: ['Grill or smoker outside'] }]))),
     heat: safe(() => inWarmMonths(event.date) && placeIsOutdoors(event)),
+    outdoors: safe(() => placeIsOutdoors(event)),
   };
 }
 // …and for the shared common risks: a booked hire can cancel; an outdoor part
@@ -7273,7 +7274,7 @@ export function playbookFoodPlan(event, opts = {}) {
     // from the authored file instead of the governed one.
     const { p, baseQty, qOver, qty, uLow, uHigh, units } = supplyCost(p0);
     list.push({
-      id: p.id, group: 'Supplies', item: p.item, short: shortItem(p.item),
+      id: p.id, group: 'Supplies', item: resolveAnsweredCopy(p.item, p.copyByAnswer && p.copyByAnswer.item, event), short: shortItem(resolveAnsweredCopy(p.item, p.copyByAnswer && p.copyByAnswer.item, event)),
       qty, unit: shortUnit(p.unit, qty), essential: !!p.essential, where: [...new Set([...(p.where || []), ...extraSupplyStores(p.item)])],
       cat: p.category || 'other', buyAt: p.buyAt || null, perGuest: null, basis: '',
       // ADDITIVE, read by lib/itemHostVoice only (owner, 12/2/2026, host speak):

@@ -94,6 +94,13 @@ export const SHARED_SAFETY_RISKS = Object.freeze([
     trigger: 'A hot afternoon outside makes a guest sick',
     mitigation: 'Plan shade, cold water and a cool place to sit, and check the forecast the week of. Confusion, hot red skin or passing out is heat stroke: call 911.', // said through emergencyNumber (playbooks/index.js)
   },
+  // Every outdoor plan (owner's words, 12/31/2026; NWS lightning safety pages).
+  {
+    id: 'r_shared_lightning', hazard: 'lightning', target: 'day', severity: 'critical',
+    trigger: 'If you hear thunder, get everyone inside.',
+    mitigation: 'Go into a solid building or a closed car. A tent, canopy or picnic shelter is not safe. Wait 30 minutes after the last thunder.',
+    sources: ['nws-lightning-tips', 'nws-lightning-outdoors'],
+  },
 ]);
 
 const BY_HAZARD = Object.freeze(Object.fromEntries(SHARED_SAFETY_RISKS.map((r) => [r.hazard, r])));
@@ -108,7 +115,7 @@ export function inWarmMonths(dateIso) {
 /**
  * The shared copies this event takes, from its facts, leaving out any hazard a
  * risk already on the plan covers.
- *   facts: { alcohol, food, foodHeld, grill, heat } — booleans read off the plan
+ *   facts: { alcohol, food, foodHeld, grill, heat, outdoors } — booleans read off the plan
  *   covered: the hazards the plan's own risks already carry
  */
 export function sharedSafetyRisksFor(facts, covered) {
@@ -120,6 +127,7 @@ export function sharedSafetyRisksFor(facts, covered) {
     f.food && !f.foodHeld && 'food-poisoning',
     f.grill && 'fire',
     f.heat && 'heat',
+    f.outdoors && 'lightning',
   ].filter(Boolean);
   return want.filter((h) => !have.has(h)).map((h) => BY_HAZARD[h]);
 }
