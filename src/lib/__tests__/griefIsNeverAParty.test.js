@@ -154,8 +154,12 @@ describe('what creation saves', () => {
   });
   // The Repast plan names a church hall, a ham and the burial, so it is not
   // assumed for another faith's mourning or for a day long after.
-  test.each(['Shiva for my father', 'Yahrzeit for my mother', 'Headstone unveiling for Dad', 'One year memorial dinner for my son', 'Death anniversary dinner for Mom'])('%s is not given the Repast plan', (text) => {
+  test.each(['Headstone unveiling for Dad', 'Death anniversary dinner for Mom'])('%s is not given the Repast plan', (text) => {
     expect([null, 'Dinner Party']).toContain(said(text).type);
+  });
+  // Shiva and the year-on dinner have their own plans (owner scheduled audit 2.1, 1/1/2027).
+  test.each([['Shiva for my father', 'Shiva'], ['Yahrzeit for my mother', 'Memorial dinner'], ['One year memorial dinner for my son', 'Memorial dinner']])('%s has its own plan', (text, type) => {
+    expect(said(text).type).toBe(type);
   });
   test('another occasion named first keeps its own plan', () => {
     expect(said('Wedding with a memorial table for Dad').type).toBe('Wedding');
@@ -169,7 +173,7 @@ describe('the occasion search box', () => {
     expect(box(q)[0]).toBe('Repast');
   });
   // Creation gives these no plan, so the box offers none, and no bbq either.
-  test.each(['shiva', 'yahrzeit', 'nine night'])('"%s" is offered no plan that is not theirs', (q) => {
+  test.each(['nine night'])('"%s" is offered no plan that is not theirs', (q) => {
     expect(box(q)).toEqual([]); expect(noMatchLine(q)).toBe('Nothing matches.');
   });
   test.each([['bbq', 'The Cookout'], ['boil', 'Crawfish Boil'], ['birthday', 'Birthday'], ['wedding', 'Wedding']])('"%s" still finds %s', (q, type) => {

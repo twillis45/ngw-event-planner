@@ -86,6 +86,7 @@ const TYPE_ESSENCE = {
   bbq: 'a cookout with food and people you love',
   boil: 'a seafood boil and a gathering',
   repast: 'a gathering to remember and honor someone',
+  shiva: 'a remembrance',
   reunion: 'a reunion',
   housewarming: 'a welcome to a new home',
   fundraiser: 'a fundraising event',

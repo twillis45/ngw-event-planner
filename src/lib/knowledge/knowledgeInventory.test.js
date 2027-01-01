@@ -145,7 +145,7 @@ describe('against the REAL corpus', () => {
     // could buy had a source — so it has no inventory row. Every playbook that
     // HAS lines still gets one.
     expect(inv.byPlaybook.length).toBe(ALL_PLAYBOOKS.filter((pb) => (pb.purchases || []).length).length);
-    expect(ALL_PLAYBOOKS.length - inv.byPlaybook.length).toBe(2); // 12/10/2026: Couples Trip authors no purchase lines either (no priced item had a source)
+    expect(ALL_PLAYBOOKS.length - inv.byPlaybook.length).toBe(4); // 12/10/2026: Couples Trip authors no purchase lines either (no priced item had a source). 4 on 1/1/2027: Shiva and Memorial dinner, none researched (audit 2.1)
   });
 
   test('the grounded share is reported honestly against the FULL denominator', () => {

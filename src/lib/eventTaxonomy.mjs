@@ -31,7 +31,7 @@
 // import it via interop.
 
 // type → { parent, solveFamily, family, shareFamily, travel, multiDay, cultural }
-import { mourningIn, isRepastText } from './griefWords.mjs';
+import { mourningIn, isRepastText, laterMourningType } from './griefWords.mjs';
 
 const EVENT_TAXONOMY = {
   // ── Weddings & Celebrations ───────────────────────────────────────────────
@@ -130,6 +130,9 @@ const EVENT_TAXONOMY = {
   'Pupusa Gathering':         { parent: 'At-Home Gatherings', solveFamily: 'home_gathering', family: 'home_hosted', shareFamily: 'fallback' },
   'Ethiopian Coffee Ceremony':{ parent: 'At-Home Gatherings', solveFamily: 'home_gathering', family: 'home_hosted', shareFamily: 'fallback' },
   'Repast':             { parent: 'At-Home Gatherings', solveFamily: 'home_gathering', family: 'home_hosted', shareFamily: 'fallback' },
+  // Shiva lasts days, so its last day is asked for (audit 2.1).
+  'Shiva':              { parent: 'At-Home Gatherings', solveFamily: 'home_gathering', family: 'home_hosted', shareFamily: 'fallback', multiDay: true },
+  'Memorial dinner':    { parent: 'At-Home Gatherings', solveFamily: 'home_gathering', family: 'home_hosted', shareFamily: 'fallback' },
   'Juneteenth Cookout': { parent: 'Holidays & Heritage', solveFamily: 'home_gathering', family: 'home_hosted', shareFamily: 'fallback' },
   'Kwanzaa Gathering':  { parent: 'Holidays & Heritage', solveFamily: 'home_gathering', family: 'home_hosted', shareFamily: 'fallback' },
   // Seasonal hosted holidays (authored 2026-08-21 off the seasonal-demand study:
@@ -445,8 +448,8 @@ const NO_PLAN_OCCASIONS = [
 // A MOURNING GATHERING IS NEVER GUESSED INTO A PARTY (owner, 12/30/2026: "Fix
 // funerals first"). "Funeral for my dad" resolved to nothing, "life celebration"
 // to Birthday. The words are lib/griefWords.mjs; the Repast plan is given only
-// where it is that meal. Shiva, a yahrzeit or a memorial a year on gets no
-// borrowed plan: a dinner if she said dinner, else her own pick. An occasion she
+// where it is that meal. Shiva, and a yahrzeit or memorial a year on, have their
+// own (audit 2.1). Anything else gets no borrowed plan: a dinner if she said dinner, else her own pick. An occasion she
 // named first ("Wedding with a memorial table") keeps its plan. null: not grief.
 // These name the meal or the date, not another occasion.
 const MEALS = new Set(['Dinner Party', 'Brunch', 'Get-Together', 'The Cookout', 'Fish Fry', 'Day Party', 'Anniversary']);
@@ -457,7 +460,7 @@ function griefGatheringFor(raw, said) {
   // "Birthday for my mom, my dad passed away last year": the loss is not the occasion, wherever it is said.
   const before = (hit.onlyLoss ? t : t.slice(0, hit.index)).replace(new RegExp(GENERIC_GATHERING_WORDS.source, 'g'), ' ');
   if (KEYWORDS.some(([re, type]) => !MEALS.has(type) && re.test(before))) return null;
-  return { type: isRepastText(raw, said) ? 'Repast' : /\b(?:dinner|supper)\b/.test(t) ? 'Dinner Party' : null };
+  return { type: laterMourningType(raw) || (isRepastText(raw, said) ? 'Repast' : /\b(?:dinner|supper)\b/.test(t) ? 'Dinner Party' : null) };
 }
 
 function resolveCanonicalType(raw, said) {

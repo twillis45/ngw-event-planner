@@ -65,7 +65,7 @@ const mins = (when) => {
   const v = m[2] != null ? Number(m[2]) * 60 + Number(m[3]) : m[4] != null ? Number(m[4]) * 60 : Number(m[5] || 0);
   return m[1] === '-' ? -v : v;
 };
-const SERVES = /food out|first plates|first batch out|first boil|^the dump|^dinner|the meal|blessing, then serve|^seated: first|^serve:|^plates: elders|grill starts serving|crabs hit the table|buffet (opens|moves)|grazing table opens|^break: (hot )?food|snacks go out|first round off|set out food|food already out|food and the guessing|^food,|spread open/i;
+const SERVES = /food out|first plates|first batch out|first boil|^the dump|^dinner|the meal|blessing, then serve|^seated: first|^serve:|^plates: elders|grill starts serving|crabs hit the table|buffet (opens|moves)|grazing table opens|^break: (hot )?food|snacks go out|first round off|set out food|food already out|food and the guessing|^have dinner together|^food,|spread open/i;
 const PACKS = /leftover|to-go (plate|pan|box)|take (a )?plates? (of|home)|fix a plate to take|pressing plates|send every(body|one) home with a plate|food away|ice down/i;
 // The morning after, or a step that only buys or stages containers, packs nothing.
 const NOT_PACKING = /containers (stacked|you already bought)|shop for|leftover (midnight|candy)|party leftover|ready the to-go|leftover cake|midnight food away/i;
@@ -207,6 +207,7 @@ const FOOD_OUT = {
   'Retirement Party': /Open the buffet/, Reunion: /then the meal/, 'Sunday Dinner': /make plates for the elders/,
   'Sweet 16': /^Food out/, 'The Cookout': /First plates off/, 'Vow Renewal': /Move to the reception/,
   'Watch Party': -30,
+  'Memorial dinner': /^Have dinner together/,
 };
 // These write their own put-away row in their own words.
 const OWN_PUT_AWAY = {
@@ -215,7 +216,9 @@ const OWN_PUT_AWAY = {
   Brunch: [/buffet opens/, /Leftovers into containers/],
 };
 // A venue, caterer or vendor holds the food, or the plan serves none.
-const NOT_HOST_HELD = ['Wedding', 'Elopement', 'Quinceañera', 'Surprise Proposal', 'Board Meeting', 'Conference', 'Team Retreat', 'Client Dinner', 'Fundraiser / Gala', 'PTA / Booster Fundraiser', 'Group Trip', 'Couples Trip'];
+const NOT_HOST_HELD = ['Wedding', 'Elopement', 'Quinceañera', 'Surprise Proposal', 'Board Meeting', 'Conference', 'Team Retreat', 'Client Dinner', 'Fundraiser / Gala', 'PTA / Booster Fundraiser', 'Group Trip', 'Couples Trip',
+  // 1/1/2027: the Shiva plan serves no food of its own; others bring it and no row times a serving (audit 2.1).
+  'Shiva'];
 const dayRows = (p) => [...Object.values(p.schedules || {}).flat(), ...(p.tasks || [])].map((r) => ({ ...r, t: r.what || r.label || '' }));
 const rowAt = (p, re) => mins((dayRows(p).find((r) => re.test(r.t) && mins(r.when) != null) || {}).when);
 

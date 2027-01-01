@@ -9,6 +9,7 @@
 // ESM-only (per the prod-bundle lesson — no CJS module.exports in src/).
 
 import { seasonShown } from '../season';
+import { fillHonoree } from '../honoreeWords';
 import { rsvpState, rsvpIsSettled, notRepliedYet } from '../rsvp';
 import { guestCountFor, guestCountIsConfirmed, lockedHeadcount, listOverTyped } from '../guestCountFor';
 import { coiHoldsStep } from '../vendorIntelligence';
@@ -83,6 +84,8 @@ import elopement from './data/elopement';
 import quinceanera from './data/quinceanera';
 import surpriseProposal from './data/surpriseProposal';
 import repast from './data/repast';
+import shiva from './data/shiva';
+import memorialDinner from './data/memorialDinner';
 import kwanzaaGathering from './data/kwanzaaGathering';
 import boardMeeting from './data/boardMeeting';
 import conference from './data/conference';
@@ -366,7 +369,7 @@ export function injectedDecisionsFor(event, pb) {
 // playbooks. backyardBbq is registered under the canonical 'Get-Together' type
 // (BBQ / cookout / backyard all resolve there via the taxonomy).
 const norm = (s) => String(s || '').trim().toLowerCase();
-const AUTHORED_PLAYBOOKS = [dinnerParty, birthday, babyShower, backyardBbq, graduation, watchParty, gameNight, housewarming, bridalShower, genderReveal, engagementParty, anniversary, holidayParty, sweet16, retirementParty, reunion, bacheloretteParty, bachelorParty, vowRenewal, theCookout, fishFry, cardParty, sundayDinner, dayParty, juneteenthCookout, crabFeast, crawfishBoil, lowCountryBoil, pupusaGathering, ethiopianCoffeeCeremony, wedding, elopement, quinceanera, surpriseProposal, repast, kwanzaaGathering, boardMeeting, conference, teamRetreat, clientDinner, fundraiserGala, thanksgivingHosting, friendsgiving, brunch, halloweenParty, newYearsEveParty, ptaBoosterFundraiser, groupTrip, couplesTrip];
+const AUTHORED_PLAYBOOKS = [dinnerParty, birthday, babyShower, backyardBbq, graduation, watchParty, gameNight, housewarming, bridalShower, genderReveal, engagementParty, anniversary, holidayParty, sweet16, retirementParty, reunion, bacheloretteParty, bachelorParty, vowRenewal, theCookout, fishFry, cardParty, sundayDinner, dayParty, juneteenthCookout, crabFeast, crawfishBoil, lowCountryBoil, pupusaGathering, ethiopianCoffeeCeremony, wedding, elopement, quinceanera, surpriseProposal, repast, shiva, memorialDinner, kwanzaaGathering, boardMeeting, conference, teamRetreat, clientDinner, fundraiserGala, thanksgivingHosting, friendsgiving, brunch, halloweenParty, newYearsEveParty, ptaBoosterFundraiser, groupTrip, couplesTrip];
 // ── ONE `when` PER CALL AND STEP (owner, 12/18/2026) ─────────────────────────
 // A checklist step that names a call in `answeredBy` IS that call, so it has one
 // date: the step's. Calls and steps used to carry their own offsets and 14 of 31
@@ -1520,6 +1523,8 @@ export function choiceShown(event, whenChoice) {
   // `{notAt:[...]}` reads the place itself, for playbooks with no venue decision (12/31/2026).
   if (whenChoice.notAt) return !whenChoice.notAt.includes(venueFor(event).placeKind);
   if (!whenChoice.id) return true;
+  // `answered: true` waits for HER answer: no default, and nothing said is no (audit 2.1: Shabbat, the memorial's food steps).
+  if (whenChoice.answered && ((event && event.foodChoices) || {})[whenChoice.id] == null) return false;
   const v = choicePickFor(event, whenChoice.id);
   if (v == null) return true;
   // `{not:[...]}` drops a row for those answers (e.g. Watch Party's "halftime"
@@ -1861,6 +1866,16 @@ function taskOffsetDays(when) {
   const m = /^T(-?\d+)/.exec(raw);
   return m ? parseInt(m[1], 10) : null;
 }
+// A step timed off her LAST day, or off the Friday inside the days (audit 2.1, shiva). The result counts
+// from the FIRST day. null when it cannot be said: no last day given, or no Friday before it.
+function offsetFrom(event, from, raw) {
+  const nights = spanNights(event);
+  if (from === 'last') return spanEnd(event) && nights > 0 && raw != null ? nights + raw : null;
+  const day = new Date(`${String(event.date).slice(0, 10)}T12:00:00`).getDay();
+  const ahead = (5 - day + 7) % 7;
+  return nights > 0 && ahead > nights ? null : ahead;
+}
+
 // A calm, honest phase label for a task's relative date — no fake calendar dates.
 // (2026-07-15: the old note here claimed these labels were "intentionally NOT in
 // ChecklistGenerator's PHASE_OFFSET map" to spare the host a behind-verdict — but
@@ -2348,7 +2363,8 @@ export function playbookChecklist(event, asOf) {
     // Pulled earlier only, never pushed later — same rule the milestone follows.
     const offset = (_flooredMs && _rawOffset != null && _rawOffset > -_flooredMs.offsetDays)
       ? -_flooredMs.offsetDays
-      : _rawOffset;
+      : t.from ? offsetFrom(event, t.from, _rawOffset) : _rawOffset;
+    if (t.from && offset == null) continue; // her last day is not said: it is never worked out
     const dueInDays = offset == null ? null : dte + offset;
     // Day-of is offset ZERO exactly. A post-event task bucketed here would sit
     // under THE DAY tab, which is the same lie in a different place.
@@ -2370,9 +2386,9 @@ export function playbookChecklist(event, asOf) {
       // THE WHO-COOKS STEP SPEAKS ITS CALL (owner ruling 4a, 11/23/2026): a step
       // answered by the playbook's food-approach call alone is that call, so its
       // row (and the hero built from it) asks the call's own question.
-      task: tooLate ? t.tooLate : (_whoCooksQ && Array.isArray(t.answeredBy) && t.answeredBy.length === 1 && t.answeredBy[0] === _whoCooksId ? _whoCooksQ
+      task: fillHonoree(tooLate ? t.tooLate : (_whoCooksQ && Array.isArray(t.answeredBy) && t.answeredBy.length === 1 && t.answeredBy[0] === _whoCooksId ? _whoCooksQ
         : (stepLeftAsk(event, t) || booksLeftLabel(event, t, resolveAnsweredCopy(taskLabelFor(event, t), t.copyByAnswer, event))))
-        + (t.kidsLine && kidsComing ? ` — ${t.kidsLine}` : ''),
+        + (t.kidsLine && kidsComing ? ` — ${t.kidsLine}` : ''), event),
       // 'event-day' buckets a T0 task under THE DAY tab; everything else is planning.
       category: eventDay ? 'event-day' : 'planning',
       phase: t.phase || 'planning',
@@ -2383,7 +2399,7 @@ export function playbookChecklist(event, asOf) {
       leadDays: offset,
       owner: '', // a solo host owns everything — no owner chip clutter
       dueInDays,
-      provenance: { source: `${playbook.type} playbook`, taskId: t.id, ...(tooLate ? { tooLate: true } : null), ...(celebration && t.phase === 'food' ? { group: DINNER_GROUP } : null) },
+      provenance: { source: `${playbook.type} playbook`, taskId: t.id, ...(t.neverLate ? { neverLate: true } : null), ...(t.from ? { fromFirstDay: true } : null), ...(tooLate ? { tooLate: true } : null), ...(celebration && t.phase === 'food' ? { group: DINNER_GROUP } : null) },
       // ── AND THE REASON TRAVELS WITH THE DATE (2026-10-06) ────────────────
       // The hop this sweep missed. The milestone has carried `airFloorBecause`
       // and `airFloorSources` since 2026-09-23; grepped on 2026-10-06, the only
@@ -3969,7 +3985,7 @@ export function playbookRisks(event, domain) {
   const status = (event.riskStatus && typeof event.riskStatus === 'object') ? event.riskStatus : {};
   // A plan for two has a count of two: nothing to lock, so the shared headcount
   // risk is treated as already covered (isPairPlan; the same declaration as above).
-  const coveredTopics = [...shown.map((r) => r.topic).filter(Boolean), ...(isPairPlan(pb) ? ['headcount'] : [])];
+  const coveredTopics = [...shown.map((r) => r.topic).filter(Boolean), ...(pb.noTopics || []), ...(isPairPlan(pb) ? ['headcount'] : [])];
   const commonRisks = sharedCommonRisksFor(commonFactsFor(event, facts), coveredTopics,
     pb.headcountLockDays, (id) => !!status[id], !!tripKind(event));
   const dre = domain ? RISK_DOMAIN_RE[domain] : null;
@@ -4942,7 +4958,9 @@ export function playbookDecisionBoard(event, asOf, profile) {
     // Before this gate, settling "caterer" left potluck-coordination, menus,
     // and pot-sizing decisions live on the board (findings F1–F6).
     if (!decisionRelevant(event, d)) continue;
-    const offset = buyOffsetDays(d.when); // 'T-21d' → -21 ; null when no `when`
+    // A plan that is never late (shiva) dates a passed call today (audit 2.1).
+    const authored = buyOffsetDays(d.when); // 'T-21d' → -21 ; null when no `when`
+    const offset = pb.neverLate && dte !== null && authored !== null ? Math.max(authored, -dte) : authored;
     const daysOut = (dte !== null && offset !== null) ? dte + offset : null;
     const dueDate = decisionDueDate(dateSet ? event.date : null, offset);
     // Only a menu/sourcing choice has a real Plan-tab destination (the FoodPlan "Your
@@ -6961,7 +6979,8 @@ export function playbookFoodPlan(event, opts = {}) {
   const _mains = list.filter((it) => it && it.group === 'Food' && !it.skipped && !it.dietDerived && isAppetiteFood(it.item)).map((it) => it.item);
   const _joiners = meatlessMainGuests(_mains, _dietCounts);
   const mainN = _joiners.n;
-  if (mainN > 0 && !_foodOffPlate) {
+  // A plan that authors no food (shiva, the memorial dinner) gets no dish and no price of ours (audit 2.1).
+  if (mainN > 0 && !_foodOffPlate && (playbook.purchases || []).length) {
     const { name: vegDish, vegan: veganMain, check: veganCheck } = plannedVegMain(playbook, event);
     // A PLATE OF TWO DISHES IS TWO LINES (owner, 11/24/2026): "Stuffed peppers +
     // grilled veg platter" searched the store for one thing. The plate splits at

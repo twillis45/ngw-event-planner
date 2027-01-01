@@ -355,7 +355,9 @@ const CHECKS = {
   }),
   'occasion: grief never gets a party invite': (h, p, say = hear) => over(GRIEF, (what) => {
     const { event, invite } = say(what);
-    return [event.type !== 'Repast' && `saved as ${event.type || 'nothing'}`, /You’re invited!|celebrating|party/i.test(invite) && 'a party invite'];
+    // Shiva and the one-year dinner have their own plans (owner scheduled audit 2.1, 1/1/2027).
+    const own = /^Shiva/.test(what) ? 'Shiva' : /^One year memorial dinner/.test(what) ? 'Memorial dinner' : 'Repast';
+    return [event.type !== own && `saved as ${event.type || 'nothing'}`, /You’re invited!|celebrating|party/i.test(invite) && 'a party invite'];
   }),
   'occasion: a holiday weekend is not a mourning day': (h, p, say = hear) => over(NOT_GRIEF, (what) => [isSolemnEvent(say(what).event) && 'read as a mourning day']),
   'occasion: a faith or family day is not another party': (h, p, say = hear) => over(OWN_DAY, (what) => {
@@ -420,7 +422,7 @@ const CEILING = {
   'plan: US spelling': 6,
   'plan: a choice changes something': 140,
   'plan: a no at the door changes something': 98,
-  'occasion: grief never gets a party invite': 2,
+  'occasion: grief never gets a party invite': 0,
   'occasion: a holiday weekend is not a mourning day': 0,
   'occasion: a faith or family day is not another party': 0,
   'plan: no bar for a child or a teen': 9,

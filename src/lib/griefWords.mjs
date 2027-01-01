@@ -100,6 +100,10 @@ export const startsAGriefWord = (q) => (q.length > 3 && ['funeral', 'memorial', 
 // The Repast plan is the meal after a funeral or memorial: a hall, a ham, the
 // burial, a check-in three weeks later. It is given only where that is true.
 const NOT_THE_MEAL_AFTER = /\b(?:shiva|yahrzeit|unveiling|ashes|ash|angelversary|nine[\s-]night|remembrance|in\s+(?:loving\s+)?memory|in\s+(?:his|her|their)\s+memory|in\s+memoriam|mourning|pet|dog|cat|anniversary|annual|(?:\d+|\w+)(?:st|nd|rd|th)?[\s-]years?)\b/i;
+// Shiva, and the day a year on (a yahrzeit too, or her own words "memorial dinner"), each have their own plan (audit 2.1, owner 1/1/2027).
+const YEAR_ON = /\byahrzeit\b|\b(?:one|1|first|1st)[\s-]*year\b|\b(?:first|1st)\s+(?:\w+\s+)?anniversary\b/i;
+export const laterMourningType = (text) => (/\brepast/i.test(text) ? null : /\bshiva\b/i.test(text) ? 'Shiva' : YEAR_ON.test(text) || /\bmemorial\s+dinner\b/i.test(text) ? 'Memorial dinner' : null);
+
 export const isRepastText = (text, said) => !!mourningIn(text, said) && (/\brepast/i.test(text) || !NOT_THE_MEAL_AFTER.test(text));
 
 // Her own word for the day, for its name: "Dad’s Funeral", "Son’s One Year

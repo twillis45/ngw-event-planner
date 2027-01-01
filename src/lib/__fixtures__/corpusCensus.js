@@ -14,7 +14,7 @@
 const c = (value, setOn, why) => ({ value, setOn, why });
 
 export const CENSUS = {
-  decisions: c(303, '12/30/2026', '12/30/2026: the four drinks questions added for New Year\'s Eve, Bachelorette, Reunion and Sunday Dinner (owner 12/30/2026, "Add both for drinks"). Before: +3 over 296 (12/13/2026): diets_table on Thanksgiving Hosting (c2407271b, 12/13/2026) and Friendsgiving (fb7316eaf, 12/13/2026); venue on New Year\'s Eve Party (623496a33, 12/17/2026).'),
+  decisions: c(309, '1/1/2027', '1/1/2027: +6, the asked-first questions of Shiva (kosher, shabbat, prayers) and Memorial dinner (prayer, where, cook), audit 2.1. Before, 303: 12/30/2026: the four drinks questions added for New Year\'s Eve, Bachelorette, Reunion and Sunday Dinner (owner 12/30/2026, "Add both for drinks"). Before: +3 over 296 (12/13/2026): diets_table on Thanksgiving Hosting (c2407271b, 12/13/2026) and Friendsgiving (fb7316eaf, 12/13/2026); venue on New Year\'s Eve Party (623496a33, 12/17/2026).'),
   blockUses: c(512, '12/30/2026', '12/30/2026: the four drinks questions added for New Year\'s Eve, Bachelorette, Reunion and Sunday Dinner (owner 12/30/2026, "Add both for drinks"). Before: +5 over 503: diets_table menu x2 (c2407271b, fb7316eaf); NYE venue logistics, vendors, run_of_show (623496a33).'),
   costTargets: c(182, '12/30/2026', '12/30/2026: the four drinks questions added for New Year\'s Eve, Bachelorette, Reunion and Sunday Dinner (owner 12/30/2026, "Add both for drinks"). Before: +3 over 175: the same three decisions, all cost-affecting (c2407271b, fb7316eaf, 623496a33).'),
   withoutCostFactors: c(177, '12/30/2026', '+4: the four drinks questions added 12/30/2026 carry no cost factors (line rules). Before: +3 over 170: the three added decisions carry no cost factors (c2407271b, fb7316eaf, 623496a33).'),
@@ -38,6 +38,8 @@ export const CENSUS_ADDITIONS = [
   ['Bachelorette Party', 'drinks'],
   ['Reunion', 'drinks'],
   ['Sunday Dinner', 'drinks'],
+  ['Shiva', 'kosher'], ['Shiva', 'shabbat'], ['Shiva', 'prayers'],
+  ['Memorial dinner', 'prayer'], ['Memorial dinner', 'where'], ['Memorial dinner', 'cook'],
 ];
 
 // Blast-radius distribution: decisions by how many other decisions they open up.

@@ -65,7 +65,7 @@ test('no playbook keeps the old words', () => {
 
 test('a cooking-fire risk names the call once', () => {
   const twice = [];
-  ALL_PLAYBOOKS.forEach((p) => playbookRisks({ type: p.type, guestCount: 20, foodChoices: {} }).items.forEach((r) => {
+  ALL_PLAYBOOKS.forEach((p) => (playbookRisks({ type: p.type, guestCount: 20, foodChoices: {} }) || { items: [] }).items.forEach((r) => {
     if ((String(r.mitigation).match(/call 911/g) || []).length > 1) twice.push(`${p.type} ${r.id}: ${r.mitigation}`);
   }));
   expect(twice).toEqual([]);

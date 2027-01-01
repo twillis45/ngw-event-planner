@@ -842,10 +842,7 @@
   "Group Trip": ["park permit","step-free way in"],
   "Couples Trip": ["park permit","step-free way in"]
  },
- "occasion: grief never gets a party invite": {
-  "Shiva for my father": ["saved as nothing"],
-  "One year memorial dinner for my son": ["saved as Dinner Party"]
- },
+ "occasion: grief never gets a party invite": {},
  "occasion: a holiday weekend is not a mourning day": {
 
  },

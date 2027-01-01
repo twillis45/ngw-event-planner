@@ -11,9 +11,8 @@ export function searchOccasions(query, types) {
   if (startsAGriefWord(q) && q.startsWith('celebration') && types.includes('Repast')) return ['Repast'];
   const list = types.filter((t) => t.toLowerCase().includes(q));
   if (canon && types.includes(canon) && !list.includes(canon)) list.unshift(canon);
-  // A mourning word half typed. Shiva and yahrzeit have no plan of ours, so none is
-  // offered, the same answer creation gives.
-  if (!list.length && startsAGriefWord(q) && types.includes('Repast')) list.push('Repast');
+  // A mourning word half typed is answered with the Repast first.
+  if (!canon && startsAGriefWord(q) && types.includes('Repast')) return ['Repast', ...list.filter((t) => t !== 'Repast')];
   return list;
 }
 

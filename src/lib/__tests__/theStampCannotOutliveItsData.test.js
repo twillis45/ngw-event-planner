@@ -123,7 +123,8 @@ describe('THE DEFECT ITSELF, re-proved against the live corpus', () => {
     // 11/22/2026 (audit G #1): the Gala gained a cited zero-proof row and stamps it.
     // 11/23/2026 (batch 10): Client Dinner gained its first cited price row.
     // 12/10/2026: Couples Trip is the same case as Group Trip: no purchases, so no stamp.
-    expect(noStamp.sort()).toEqual(['Couples Trip', 'Group Trip']);
+    // 1/1/2027: Shiva and Memorial dinner author no purchase rows (none researched, audit 2.1).
+    expect(noStamp.sort()).toEqual(['Couples Trip', 'Group Trip', 'Memorial dinner', 'Shiva']);
   });
 
 });

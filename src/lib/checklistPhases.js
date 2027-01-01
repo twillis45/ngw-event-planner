@@ -18,7 +18,7 @@
 import { taskDueInDays, taskLeadDays, taskWasReachable, planningStepAfterTheDay } from './taskLead';
 import { isSolemnEvent } from './solemn';
 import { stepIsDone, timelineStepResolved } from './taskEngine';
-import { getToday, daysUntil, SHORT_NOTICE_DAYS } from './dates';
+import { getToday, daysUntil, SHORT_NOTICE_DAYS, spanEnd } from './dates';
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -44,7 +44,8 @@ export function stepWhen(task, event, now) {
   // DUE NOW IS DATED TODAY: a step whose day passed before the plan was made (the calendar's same rule).
   const dueNow = dueIn < 0 && !stepIsDone(event, task) && !taskWasReachable(task, event) && !planningStepAfterTheDay(task, event, now);
   const due = addDays(getToday(now), dueNow ? 0 : dueIn);
-  if (lead > 0) return { due, dueIn, key: 'after' };
+  // A step inside a plan of several days sits on its own day, not "Afterward" (audit 2.1, shiva).
+  if (lead > 0) return { due, dueIn, key: task.provenance && task.provenance.fromFirstDay && iso(due) <= String(spanEnd(event) || '') ? `d-${iso(due)}` : 'after' };
   if (lead === 0) return { due, dueIn, key: 'day' };
   if (lead >= -6) return { due, dueIn, key: 'week' };
   return { due, dueIn, key: `m-${due.getFullYear()}-${String(due.getMonth() + 1).padStart(2, '0')}` };
@@ -78,6 +79,7 @@ export function checklistPhases(event, rows, now = new Date()) {
     else if (key === 'too-late') { label = 'Too late · do this instead'; start = iso(getToday(now)); }
     else if (key === 'nodate') { label = 'No date set'; start = ''; }
     else if (key === 'after') { label = isSolemnEvent(event) ? 'Afterward' : 'After the party'; start = iso(addDays(E, 1)); }
+    else if (key.startsWith('d-')) { start = key.slice(2); label = `On the day · ${new Date(`${start}T00:00:00`).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}`; }
     else if (key === 'day') { label = `On the day · ${E.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}`; start = iso(E); }
     else if (key === 'week') { label = `The last week · ${range(addDays(E, -6), addDays(E, -1))}`; start = iso(addDays(E, -6)); }
     else {

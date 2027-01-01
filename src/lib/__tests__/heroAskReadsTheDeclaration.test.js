@@ -138,7 +138,7 @@ function items() {
 
 describe('the hero ask reads what its producer declares', () => {
   test('PREMISE: the sweep reaches the corpus', () => {
-    expect(ALL_PLAYBOOKS.length).toBe(49); // 49 on 12/12/2026: Brunch
+    expect(ALL_PLAYBOOKS.length).toBe(51); // 51 on 1/1/2027: Shiva and Memorial dinner (audit 2.1)
     expect(items().length).toBeGreaterThan(20000);
   });
 

@@ -488,5 +488,25 @@
       0,
       0
     ]
+  },
+  "Shiva": {
+    "butcher": [
+      0,
+      0
+    ],
+    "costco": [
+      0,
+      0
+    ]
+  },
+  "Memorial dinner": {
+    "butcher": [
+      0,
+      0
+    ],
+    "costco": [
+      0,
+      0
+    ]
   }
 }

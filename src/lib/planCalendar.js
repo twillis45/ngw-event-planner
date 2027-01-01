@@ -19,7 +19,7 @@ import { taskLeadDays, taskIsOpenPastWindow } from './taskLead';
 import { stepIsLate } from './openSteps';
 import { inferPromisesFromVendor, promiseNeedsHost } from './vendorAccountability/derive';
 import { typicalDurationHours } from './startTime';
-import { effectiveRos, playbookDecisionBoard, stepCalls } from './playbooks';
+import { getPlaybook, effectiveRos, playbookDecisionBoard, stepCalls } from './playbooks';
 import { parseMin } from './dayAlerts';
 import { inviteSentLabel } from './guestPath';
 import { isVendorBooked } from './workstreams';
@@ -313,13 +313,14 @@ function hostWork(ev, start, today, now) {
     out.push({ id: 'send-nudge', date: at < today ? today : at, kind: 'send', route: { tab: 'Guests', focusField: 'rsvp-nudge' },
       label: `Send: nudge the ${waiting.length} who haven’t replied`, done: false, overdue: false });
   }
+  const plan = getPlaybook(ev.type) || {};
   const ledger = ev.sendLedger && typeof ev.sendLedger === 'object' ? ev.sendLedger : {};
   if (!wentOut(sendStateFor(ledger, GUEST_BRIEF))) {
     const at = localISO(plus(start, -2));
     out.push({ id: DETAILS_SEND_ID, date: at, kind: 'send', route: { tab: 'Guests', focusField: 'draft-guest-brief' },
-      label: 'Send: the day’s details', done: false, overdue: at < today });
+      label: 'Send: the day’s details', done: false, overdue: at < today && !plan.neverLate });
   }
-  const came = guests.filter(cameYes);
+  const came = plan.noThankYous ? [] : guests.filter(cameYes);
   if (came.length && came.some((g) => !g.thankYouSent && !g.thankYouSkipped)) {
     const at = localISO(plus(start, 1));
     out.push({ id: 'send-thanks', date: at, kind: 'send', route: { focusField: 'after-gifts' },

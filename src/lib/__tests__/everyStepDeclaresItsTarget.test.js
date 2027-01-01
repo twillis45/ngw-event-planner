@@ -56,7 +56,7 @@ describe('every step declares where its work is done', () => {
       }
     }
     expect(bad).toEqual([]);
-    expect(pbm.ALL_PLAYBOOKS.length).toBe(49); // 49 on 12/12/2026: Brunch
+    expect(pbm.ALL_PLAYBOOKS.length).toBe(51); // 51 on 1/1/2027: Shiva and Memorial dinner (audit 2.1)
     expect(n).toBeGreaterThan(1500);
   });
 
@@ -89,7 +89,7 @@ describe('every step declares where its work is done', () => {
       }
     }
     expect(wrong.slice(0, 40)).toEqual([]);
-    expect(playbooks.size).toBe(49); // 49 on 12/12/2026: Brunch
+    expect(playbooks.size).toBe(51); // 51 on 1/1/2027: Shiva and Memorial dinner (audit 2.1)
     expect(rows).toBeGreaterThan(5000);
   });
 
@@ -583,7 +583,7 @@ describe('when she cooks, only a step that is purely catering drops', () => {
 
   test('every step whose caterer comes out when she cooks is classified', () => {
     const bad = [];
-    expect(HOST.length).toBe(46); // 46 on 12/12/2026: Brunch
+    expect(HOST.length).toBe(48); // 48 on 1/1/2027: Shiva and Memorial dinner (audit 2.1)
     expect(HOST.some((pb) => pb.type === 'Board Meeting')).toBe(false);
     for (const pb of HOST) {
       for (const s of stepsOf(pb)) {
@@ -763,10 +763,11 @@ describe('each host-shell playbook’s shop clock is its real grocery run', () =
     'Pupusa Gathering': ['t_source'], 'Ethiopian Coffee Ceremony': ['t_pantry', 't_freshpickup'], Repast: ['t_supplies'],
     'Kwanzaa Gathering': ['t_nonperish_shop', 't_fresh_shop'], 'Thanksgiving Hosting': ['t_shop'],
     Friendsgiving: ['t_shop', 't_shop_basics'], 'Halloween Party': ['t_shop_food'], "New Year's Eve Party": ['t_shop'],
-    'PTA / Booster Fundraiser': ['t_shop'], Brunch: ['t_shop'],
+    'PTA / Booster Fundraiser': ['t_shop'], Brunch: ['t_shop'], 'Memorial dinner': ['t_md_shop'],
   };
   // The host-shell playbooks with no grocery run of their own, and why.
   const NO_RUN = {
+    Shiva: 'others bring the food; no step is a grocery run',
     Wedding: 'the caterer and the venue feed the guests; no step is a grocery run',
     Elopement: 'a restaurant or package meal; no step buys food',
     'Quinceañera': 'catered; the steps book the caterer and baker, none shops',

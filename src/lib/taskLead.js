@@ -119,10 +119,13 @@ export function taskDueInDays(task, event, now) {
   if (lead == null) return null;
   // A step owed AFTER the day counts from the LAST day of a multi-day event
   // (audit 2 lane C P1-4): a trip's thank-yous were due a week after day 1.
-  const anchor = lead > 0 ? (spanEnd(event) || (event && event.date)) : (event && event.date);
+  // A step timed inside a plan of several days counts from its first day (audit 2.1, shiva).
+  const fromFirst = !!(task.provenance && task.provenance.fromFirstDay);
+  const anchor = lead > 0 && !fromFirst ? (spanEnd(event) || (event && event.date)) : (event && event.date);
   const toEvent = daysUntil(anchor, now);
   if (toEvent == null) return null;
-  return toEvent + lead;
+  // A mourner is never told a step is late: it reads "today" (audit 2.1).
+  return task.provenance && task.provenance.neverLate ? Math.max(0, toEvent + lead) : toEvent + lead;
 }
 
 // Owed after the day itself (thank-yous, returns): nothing about it is waiting on anyone before the day.
