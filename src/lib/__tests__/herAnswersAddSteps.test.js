@@ -39,9 +39,9 @@ test('J1: tables grow with the count, a big party asks the place, two people are
   expect(has(big, /^Ask Lake Park about security/)).toHaveLength(1);
   expect(has(big, /^Ask Lake Park if there are enough restrooms/)).toHaveLength(1);
   expect(has(ev('The Cookout'), /security|restrooms/i)).toEqual([]);
-  const t = pb.playbookCapacity(ev('The Cookout', { guestCount: 180 })).items.find((i) => /^folding tables$/i.test(i.item));
+  const t = pb.playbookCapacity(ev('Get-Together', { guestCount: 180 })).items.find((i) => /^folding tables$/i.test(i.item));
   expect(t.qty).toBe(23);
-  expect(has(ev('The Cookout', { guestCount: 180 }), /180 guests at 8 to a table is 23 tables/)).toHaveLength(1);
+  expect(has(ev('Get-Together', { guestCount: 180 }), /180 guests at 8 to a table is 23 tables/)).toHaveLength(1);
   const two = buildVendorPlan(ev('Wedding', { guestCount: 2 }));
   expect(two.pairNote).toMatch(/^For two/);
   expect(two.categories.filter((c) => c.required)).toEqual([]);
@@ -53,7 +53,7 @@ test('W23: every kind has something after; no returns without rentals; mourning 
   expect(has(ev('Dinner Party'), /^Return the rentals/)).toEqual([]);
   expect(has(ev('Board Meeting'), /^Thank the people who came|^Share the photos/)).toEqual([]);
   expect(has(ev('Repast'), /^Thank the people who came|^Share the photos/)).toEqual([]);
-  expect(has(ev('Dinner Party', { vendors: [{ id: 'v', name: 'Rosa', category: 'Catering', status: 'booked', cost: 500, paid: 300 }] }), /^Pay what is still owed\. Rosa: \$200\./)).toHaveLength(1);
+  expect(has(ev('Dinner Party', { vendors: [{ id: 'v', name: 'Rosa', category: 'Catering', status: 'booked', cost: 500, depositPaid: true, depositAmt: 300 }] }), /^Pay what is still owed\. Rosa: \$200\./)).toHaveLength(1);
 });
 
 test('3.s4: adults only with kids counted, or a child’s party, shows one warning; nothing changes by itself', () => {
