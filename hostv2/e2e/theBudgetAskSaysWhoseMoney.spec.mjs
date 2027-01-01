@@ -164,7 +164,7 @@ test('EVERY TIER IS CHECKABLE, not just the middle one', async ({ page }) => {
   expect(Number.isFinite(guests) && guests > 0).toBe(true);
   // A choice row: label, its note when it has one, then amount. The note is
   // captured and checked exactly by state below (budget audit K, 12/5/2026).
-  const NOTE = '(?:((?:Less than|Covers) your plan’s \\$[\\d,]+)\\s+)?';
+  const NOTE = '(?:((?:Less than|Covers) (?:your plan’s \\$[\\d,]+|the \\$[\\d,]+ priced so far))\\s+)?';
   const tier = (label, extra = '') => {
     const m = txt.match(new RegExp(label + '\\s+' + NOTE + extra + '\\$([\\d,]+)'));
     return m ? { note: m[1] || '', amount: Number(m[2].replace(/,/g, '')) } : { note: null, amount: NaN };
@@ -189,7 +189,7 @@ test('EVERY TIER IS CHECKABLE, not just the middle one', async ({ page }) => {
   expect(litFig, 'premise: the lit button names its figure').toBeGreaterThan(0);
   const planX = await planExpectedFromSheet(page);
   for (const [name, t] of [['Lean', L], ['Mid-range', M], ['All-out', A]]) {
-    expect(t.note, `${name}'s note (plan $${planX}, row $${t.amount})`).toBe(budgetChoiceNote(t.amount, planX, t.amount === litFig));
+    expect(t.note, `${name}'s note (plan $${planX}, row $${t.amount})`).toBe(budgetChoiceNote(t.amount, planX, t.amount === litFig, true));   // a trip to Santa Fe: stay and travel are not priced (H3)
   }
 });
 

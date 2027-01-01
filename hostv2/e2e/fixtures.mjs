@@ -1361,17 +1361,20 @@ export const smsOpened = (page) => page.evaluate(() => window.__smsOpened || [])
 export const planExpectedFromSheet = async (page) => {
   await openMoneySheet(page);
   const t = (await page.locator('.sheet').last().innerText()).replace(/\s+/g, ' ');
-  const m = t.match(/\$([\d,]+(?:\.\d\d)?) expected in total/);
+  // While bookings are out the sheet names what the figure holds instead of "expected in total" (owner 12/29/2026).
+  const m = t.match(/\$([\d,]+(?:\.\d\d)?) (?:expected in total|priced so far|for food, drinks, rentals and supplies)/);
   await page.keyboard.press('Escape');
   return m ? Math.round(Number(m[1].replace(/,/g, ''))) : null;
 };
 // The note a budget choice of `amount` carries when the plan is expected to
-// cost `planX` (null: none), `lit` when it is the choice the button offers.
-export const budgetChoiceNote = (amount, planX, lit) => {
+// cost `planX` (null: none), `lit` when it is the choice the button offers,
+// `soFar` when bookings are still not priced (a trip's stay and travel too, H3).
+export const budgetChoiceNote = (amount, planX, lit, soFar) => {
   if (!(planX > 0)) return '';
   const x = '$' + planX.toLocaleString('en-US');
-  if (amount < planX) return `Less than your plan’s ${x}`;
-  return lit ? `Covers your plan’s ${x}` : '';
+  const what = soFar ? `the ${x} priced so far` : `your plan’s ${x}`;
+  if (amount < planX) return `Less than ${what}`;
+  return lit ? `Covers ${what}` : '';
 };
 
 // ─── WHERE A TRIP'S DATES AND DAYS LIVE NOW (owner, 12/18/2026, Space Option 2) ──
