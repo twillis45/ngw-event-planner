@@ -123,7 +123,7 @@ import { vendorDisplayName } from '../vendorDisplayName';
 import { destinationContextFor, isGroundedDestination } from '../knowledge/destinationContext';
 import { venueFor, isHomeVenueName } from '../venueFor';
 import { isSmallTrip } from '../cvbIntel';
-import { withPlaceRule, placeAllows, placeStepsFor, stepHunts, houseRunsRoom, eveningRows } from '../placeRule';
+import { withPlaceRule, placeAllows, placeStepsFor, stepHunts, houseRunsRoom, eveningRows, stepStandsDownAtPlace } from '../placeRule';
 import { settledFromFacts, knownPartOf, allergyAsk, confirmAskFor, hostHeadcount, isCountCall } from '../knownFacts';
 import { placeIsOutdoors, mayBeOutdoors } from '../placeIntelligence';
 import { effectiveAccessibility, isGroundedAccessibility } from '../knowledge/accessibilityContext';
@@ -2299,7 +2299,7 @@ export function playbookChecklist(event, asOf) {
   for (let t of taskList) {
     if (!t || !t.id || !t.label) continue;
     // Choice gate — a task tagged whenChoice appears only for the matching pick.
-    if (!rowShown(event, t)) continue;
+    if (!rowShown(event, t) || stepStandsDownAtPlace(event, t)) continue;
     if (t.smallLabel && isSmallTrip(event)) t = { ...t, label: t.smallLabel };
     if (stepHunts(event, t, playbook.tasks) && !stepFinished(event, `pbt-${event.id}-${t.id}`)) continue;
     // Stand-down gate — a task tagged standsDownWhen retires once the host has

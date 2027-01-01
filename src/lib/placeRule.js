@@ -89,6 +89,23 @@ function riskTag(r) {
   return /\bice\b|drinks? run|food|cleanup|trash|leftover|run(s)? out|grill|thaw|cook|setup|set-up/i.test(text) ? 'own-work' : null;
 }
 
+// A park step is left out where the plan already has its own (W7: each once), read from the step's words.
+// (A raffle's, a liquor or a noise permit is another thing.)
+const spotPermit = (label) => /\b(reservation|special-use) permit\b|\bvenue office\b.*\bpermit\b/i.test(label);
+const OWN = Object.freeze({
+  permitAsked: spotPermit,
+  permitFiled: (label) => /^(submit|apply|file)\b/i.test(label) && spotPermit(label),
+  restrooms: (label) => /^(confirm|check)( the)? restrooms\b/i.test(label),
+});
+// The other way round, where the place's step says more or her answer settles it. A reunion's "confirm the rain backup" asks
+// for no rain date, so the park's rain step stands in for it; "no permit needed" takes a permit filing off.
+export function stepStandsDownAtPlace(event, task) {
+  if (placeSetting(event) !== 'park') return false;
+  const label = String((task && task.label) || '');
+  if (/\bconfirm the rain backup\b/i.test(label)) return true;
+  return event.permitChecked === false && OWN.permitFiled(label);
+}
+
 // ── THE STEPS A PLACE NEEDS (W7, W18, W20; words approved 12/31/2026, WORDING.md part 2). The days are ours. ──
 const AT_TABLE = Object.freeze(['restaurant', 'hotel', 'bar']);
 const FINAL_COUNT = /(final count|final number|head ?count|guarantee)[^.;]{0,60}\b(venue|restaurant|caterer|hall|hotel)|\b(venue|restaurant|hall|hotel)\b[^.;]{0,60}(final count|head ?count|the count)/i;
@@ -105,9 +122,9 @@ export const PLACE_STEPS = Object.freeze([
   { id: 'pl_access', at: ['hall', ...AT_TABLE], when: 'T-7d', asks: (ev) => placeSetting(ev) === 'hall' || isSolemnEvent(ev), label: 'Ask when you can get in — And when everything has to be out.' },
   { id: 'pl_bill', at: AT_TABLE, when: 'T0 +3h', label: 'Settle the bill and the tip — Ask if a service charge is already on it.' },
   { id: 'pl_balance', at: ['hall'], when: 'T0 +3h', label: 'Settle the balance and the tip — Ask if a service charge is already on it.' },
-  { id: 'pl_permit_ask', at: ['park'], when: 'T-30d', anyPlan: true, asks: (ev) => ev.permitChecked == null, label: 'Ask if you need a permit — Call the parks office. Each city sets its own rule.' },
-  { id: 'pl_permit', at: ['park'], when: 'T-30d', anyPlan: true, asks: (ev) => ev.permitChecked === true, label: 'Apply for the permit — Ask for the deadline, and keep a copy with you that day.' },
-  { id: 'pl_restrooms', at: ['park'], when: 'T-7d', anyPlan: true, label: 'Check the restrooms — Ask if they are open that day, and how far they are from your spot.' },
+  { id: 'pl_permit_ask', at: ['park'], when: 'T-30d', own: OWN.permitAsked, anyPlan: true, asks: (ev) => ev.permitChecked == null, label: 'Ask if you need a permit — Call the parks office. Each city sets its own rule.' },
+  { id: 'pl_permit', at: ['park'], when: 'T-30d', own: OWN.permitFiled, anyPlan: true, asks: (ev) => ev.permitChecked === true, label: 'Apply for the permit — Ask for the deadline, and keep a copy with you that day.' },
+  { id: 'pl_restrooms', at: ['park'], when: 'T-7d', own: OWN.restrooms, anyPlan: true, label: 'Check the restrooms — Ask if they are open that day, and how far they are from your spot.' },
   { id: 'pl_rain', at: ['park'], when: 'T-7d', anyPlan: true, facts: ['rain-planned'], label: 'Choose a rain plan — Pick a rain date, or a place indoors.' },
   // "No, there are steps" adds this wherever there is a named place to ask (W18).
   { id: 'pl_wayin', at: ['restaurant', 'hotel', 'bar', 'hall', 'park', null], when: 'T-21d', anyPlan: true, asks: (ev) => ev.venueStepFree === false && venueFor(ev).isSet, label: 'Plan another way in — Ask {place} about a ramp or another door. If there is none, look at a different room or place.' },
@@ -126,7 +143,8 @@ export const eveningRows = (event, playbook, kind) => (placeAllows(event, 'house
 export const PLACE_STEP_TARGETS = Object.freeze(Object.fromEntries([...PLACE_STEPS.map((s) => [s.id, 'venue']),
   ['pl_rain', 'rain'], ['pl_needs', 'guests'], ['pl_bill', 'money'], ['pl_balance', 'money']]));
 
-const INVITATION = /^(send|mail|text)\b.*\binvit|^invit/i;
+// A step that sends the RSVP date is the invitation too (a bachelorette's says itinerary).
+const INVITATION = /^(send|mail|text)\b.*\b(invit|RSVP[- ]by)|^invit/i;
 // A table is asked for before anyone is invited to it: where the plan's invitations go out that early, the day before them.
 function whenFor(step, tasks) {
   if (!step.beforeInvites) return step.when;
@@ -160,7 +178,7 @@ export function placeStepsFor(event, playbook) {
   const solemn = isSolemnEvent(ev);
   const said = (label) => (at === 'restaurant' ? label : label.replace('the restaurant', name)).replace('{place}', name);
   return needsStep.concat(PLACE_STEPS.filter((s) => (s.anyPlan || hosted) && s.at.includes(at) && (!s.asks || s.asks(ev))
-    && (!s.cake || hasCake) && (!s.finalCount || !counts) && !(s.party && solemn))
+    && (!s.cake || hasCake) && (!s.finalCount || !counts) && !(s.party && solemn) && !(s.own && tasks.some((t) => s.own(String(t.label || '')))))
     .map((s) => ({ id: s.id, phase: 'logistics', target: PLACE_STEP_TARGETS[s.id], facts: s.facts || [], when: whenFor(s, tasks), placeStep: true, label: said(s.label) })));
 }
 

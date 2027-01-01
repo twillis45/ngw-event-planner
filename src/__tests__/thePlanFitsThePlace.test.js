@@ -174,7 +174,7 @@ describe('review 3: the table is reserved before the invitations go out', () => 
     HOSTED_TYPES.forEach((type) => {
       const rows = playbookChecklist(ev('Coyote Grill', { type, date: '2028-06-10' }), NOW);
       const tasks = byType(type).tasks;
-      const invites = rows.filter((r) => { const t = tasks.find((x) => r.id === `pbt-e-${x.id}`); return t && t.target === 'invite' && /^(send|mail|text)\b.*\binvit|^invit/i.test(t.label); });
+      const invites = rows.filter((r) => { const t = tasks.find((x) => r.id === `pbt-e-${x.id}`); return t && t.target === 'invite' && /^(send|mail|text)\b.*\b(invit|RSVP[- ]by)|^invit/i.test(t.label); });
       if (!invites.length) return;
       const first = Math.min(...invites.map((r) => r.dueInDays));
       ['pl_reserve', 'pl_menu'].forEach((id) => {
@@ -224,7 +224,8 @@ describe('review 7: every park raises restrooms', () => {
   test('every plan type that is not a trip', () => {
     const missing = ALL_PLAYBOOKS.map((p) => p.type).filter((type) => {
       const e = ev('Cheesman Park', { ...park, type });
-      return placeSetting(e) === 'park' && !plIds(e).includes('pl_restrooms');
+      // The park's step, or the plan's own (a reunion's), never neither.
+      return placeSetting(e) === 'park' && !plIds(e).includes('pl_restrooms') && !steps(e).some((t) => /^confirm restrooms\b/i.test(t));
     });
     expect(missing).toEqual([]);
   });
@@ -255,5 +256,51 @@ describe('review 10: a hotel or a bar is not called the restaurant', () => {
   });
   test('a restaurant keeps the approved words', () => {
     expect(steps(ev('Coyote Grill')).join('\n')).toContain('Send the list to the restaurant, not only to the server.');
+  });
+});
+
+// ── Review round 2 ──
+describe('round 2 A: the message for a meal of mourning asks about no cake', () => {
+  test('a Repast at a restaurant, and a birthday still asks', () => {
+    const body = draftVenueInquiry(ev('Coyote Grill', { type: 'Repast', name: 'Repast' }), {}).body;
+    expect(body).not.toMatch(/cake/i);
+    expect(body).toContain('Could you tell me about a set menu and any minimum?');
+    expect(draftVenueInquiry(ev('Coyote Grill'), {}).body).toContain('any minimum, and whether we can bring a cake?');
+  });
+});
+
+describe('round 2 B: each park step is asked once, on every plan', () => {
+  const TOPICS = {
+    'ask about a permit': (t) => /\bpermit\b/i.test(t) && /need a permit|reservation permit|permit for the park/i.test(t),
+    restrooms: (t) => /^(confirm|check)( the)? restrooms\b/i.test(t),
+    // Choosing one; a later "confirm the rain plan" checks what she chose.
+    'rain plan': (t) => /choose a rain plan|confirm the rain backup/i.test(t),
+  };
+  test.each([['permit not checked', {}], ['she needs one', { permitChecked: true }]])('%s', (_w, more) => {
+    const twice = [];
+    ALL_PLAYBOOKS.forEach(({ type }) => {
+      const e = ev('Cheesman Park', { ...park, type, ...more });
+      if (placeSetting(e) !== 'park') return;
+      const list = steps(e);
+      Object.entries(TOPICS).forEach(([topic, is]) => {
+        const hit = list.filter(is);
+        if (hit.length > 1) twice.push(`${type}, ${topic}: ${hit.map((t) => t.slice(0, 40)).join(' / ')}`);
+      });
+    });
+    expect(twice).toEqual([]);
+  });
+  test('a plan that submits its own permit is not told to apply or ask again', () => {
+    const e = ev('Cheesman Park', { ...park, type: 'Elopement', permitChecked: true });
+    expect(plIds(e)).not.toContain('pl_permit');
+    expect(plIds(ev('Cheesman Park', { ...park, type: 'Elopement' }))).not.toContain('pl_permit_ask');
+  });
+  test('her no takes the permit filing off, and the park keeps the rain date', () => {
+    const list = (more, type) => steps(ev('Cheesman Park', { ...park, type, ...more })).join('\n');
+    expect(list({}, 'Elopement')).toMatch(/Submit special-use permit/);
+    expect(list({ permitChecked: false }, 'Elopement')).not.toMatch(/Submit special-use permit/);
+    expect(list({}, 'Reunion')).toMatch(/Pick a rain date/);
+  });
+  test('a plan that only asks still gets the apply step once she needs one', () => {
+    expect(plIds(ev('Cheesman Park', { ...park, type: 'Surprise Proposal', permitChecked: true }))).toContain('pl_permit');
   });
 });
