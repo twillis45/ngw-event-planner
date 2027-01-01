@@ -150,9 +150,9 @@ describe('review 1: guests hear of a place only for a backup she picked (3.9)', 
     expect(told('Home', 'Move it indoors')).toMatch(/Head inside when you arrive/);
     expect(told('Home', 'Tent on standby')).toMatch(/Head to the covered area/);
     expect(told('Home', 'Carport / garage')).toMatch(/Head to the covered area/);
-    const either = told('Home', 'Rain or shine');
-    expect(either).not.toMatch(/Head |send the plan before you leave/);
-    expect(either).toMatch(/We're still on\./);
+    // No backup place: the approved no-backup line.
+    expect(told('Home', 'Rain or shine')).not.toMatch(/Head /);
+    expect(told('Home', 'Rain or shine')).toMatch(/send the plan before you leave/);
   });
 });
 
@@ -173,10 +173,10 @@ describe('review 3: the table is reserved before the invitations go out', () => 
       const tasks = byType(type).tasks;
       const invites = rows.filter((r) => { const t = tasks.find((x) => r.id === `pbt-e-${x.id}`); return t && t.target === 'invite' && /^(send|mail|text)\b.*\binvit|^invit/i.test(t.label); });
       if (!invites.length) return;
-      const first = invites.map((r) => r.due).sort()[0];
+      const first = Math.min(...invites.map((r) => r.dueInDays));
       ['pl_reserve', 'pl_menu'].forEach((id) => {
         const row = rows.find((r) => r.id === `pbt-e-${id}`);
-        if (row && !(row.due < first)) late.push(`${type}: ${id} ${row.due}, invitations ${first}`);
+        if (row && !(row.dueInDays < first)) late.push(`${type}: ${id} ${row.dueInDays}, invitations ${first}`);
       });
     });
     expect(late).toEqual([]);

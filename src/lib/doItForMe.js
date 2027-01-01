@@ -648,9 +648,10 @@ export function draftVenueInquiry(given, profile) {
   // A restaurant, a bar or a hotel is asked for a table, not for a hall (W6; words approved 12/31/2026).
   const at = placeSetting(event);
   const table = ['restaurant', 'bar', 'hotel'].includes(at) && date && count;
-  const time = table ? timePhrase(event) : '';
+  // "at 7:00 PM", never "at 19:00".
+  const time = table ? inviteTime(event) : '';
   const ask = table
-    ? `I’m planning ${aOccasion(type)} on ${date}${time ? ` ${/^at /i.test(time) ? time : `at ${time}`}` : ''} for about ${count} guests. Do you have a table or a private room open? Could you tell me about a set menu, any minimum, and whether we can bring a cake?`
+    ? `I’m planning ${aOccasion(type)} on ${date}${time ? ` ${/^(at|in) /i.test(time) ? time : `at ${time}`}` : ''} for about ${count} guests. Do you have a table or a private room open? Could you tell me about a set menu, any minimum, and whether we can bring a cake?`
     : `${bits.join(' ')}. I’m looking for a venue. Is that date open, and could you share your pricing, how many people the space holds, and what’s included?`;
   const needs = [...guestNeedsFor(event).map((n) => n.note), ...(event.venueStepFree === false ? ['Is there a ramp or another step-free door we can use?'] : [])];
   const lines = ['Hi there,', '', ask, '', ...(needs.length ? [...needs, ''] : []), thanksLine(event)];

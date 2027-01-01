@@ -18,7 +18,7 @@ import { dietCountsFor, guestsSilentOnDiet, mealTally, mealsOpenLine, unnotedGue
 import { venueFor } from './venueFor';
 import { venueParked } from './venuePark';
 import { derivePlaceIntelligence } from './placeIntelligence';
-import { isVendorBooked, isVendorConfirmed, hiredVendors, vendorCounts, vendorDepositOwed, isVendorNamed } from './workstreams';
+import { isVendorBooked, isVendorConfirmed, hiredVendors, vendorCounts, vendorDepositOwed, isVendorNamed, isVenueVendor } from './workstreams';
 import { coiNextAction, coiHoldsStep } from './vendorIntelligence';
 import { SURFACES } from './surfaceRegistry';
 import { buildVendorPlan, vendorFitsRole } from './vendorPlan';
@@ -171,7 +171,7 @@ export function foodDoorKind(ev, plan, opts) {
 // ── VENUE ────────────────────────────────────────────────────────────────────
 // Where → the address → the space and access → booked. At home there is
 // nothing to book: the last step is "Your home, confirmed".
-export const isVenueVendor = (x) => !!x && !x.isInformal && /venue/i.test(String(x.category || ''));
+export { isVenueVendor };
 const venueBooked = (ev) => ((ev && ev.vendors) || []).some((x) => isVenueVendor(x) && isVendorBooked(x));
 
 export const VENUE_PART = {

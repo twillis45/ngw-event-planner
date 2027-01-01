@@ -4,7 +4,8 @@
 // known changes nothing: it is asked on the venue page, never guessed.
 import { venueFor, isTripEvent } from './venueFor';
 import { isSmallTrip } from './cvbIntel';
-import { guestNeedsFor } from './accessNeeds';
+import { guestNeedsFor, guestAccessText } from './accessNeeds';
+import { isSolemnEvent } from './solemn';
 
 /** 'home' | 'restaurant' | 'bar' | 'hotel' | 'hall' | 'park' (a public one) | null when not known, or on a trip. */
 export function placeSetting(event) {
@@ -92,21 +93,21 @@ function riskTag(r) {
 const AT_TABLE = Object.freeze(['restaurant', 'hotel', 'bar']);
 const FINAL_COUNT = /(final count|final number|head ?count|guarantee)[^.;]{0,60}\b(venue|restaurant|caterer|hall|hotel)|\b(venue|restaurant|hall|hotel)\b[^.;]{0,60}(final count|head ?count|the count)/i;
 export const PLACE_STEPS = Object.freeze([
-  { id: 'pl_reserve', at: AT_TABLE, when: 'T-14d', label: 'Reserve the table — Give the date, the time and your count. Ask for a private room if you want one.' },
-  { id: 'pl_menu', at: AT_TABLE, when: 'T-14d', label: 'Ask about a set menu and a minimum — Some places ask for one or both. Get the price and the cancellation terms in writing.' },
+  { id: 'pl_reserve', at: AT_TABLE, when: 'T-14d', beforeInvites: true, facts: ['venue-booked'], label: 'Reserve the table — Give the date, the time and your count. Ask for a private room if you want one.' },
+  { id: 'pl_menu', at: AT_TABLE, when: 'T-14d', beforeInvites: true, label: 'Ask about a set menu and a minimum — Some places ask for one or both. Get the price and the cancellation terms in writing.' },
   { id: 'pl_barfood', at: ['bar'], when: 'T-14d', label: 'Ask what food they serve — If they have none, ask if you can bring it in.' },
-  { id: 'pl_cake', at: AT_TABLE, when: 'T-7d', cake: true, label: 'Ask if you can bring a cake — Ask if there is a fee, and who cuts it.' },
+  { id: 'pl_cake', at: AT_TABLE, when: 'T-7d', cake: true, party: true, label: 'Ask if you can bring a cake — Ask if there is a fee, and who cuts it.' },
   { id: 'pl_allergy', at: AT_TABLE, when: 'T-7d', label: 'Tell them about allergies — Send the list to the restaurant, not only to the server.' },
   { id: 'pl_count', at: ['restaurant', 'hotel', 'bar', 'hall'], when: 'T-7d', finalCount: true, label: 'Give {place} the final count — Ask which day they need it.' },
-  { id: 'pl_decor', at: AT_TABLE, when: 'T-2d', label: 'Bring your decorations — Ask first what you can put up, and when you can get in.' },
+  { id: 'pl_decor', at: AT_TABLE, when: 'T-2d', party: true, label: 'Bring your decorations — Ask first what you can put up, and when you can get in.' },
   { id: 'pl_includes', at: ['hall'], when: 'T-21d', label: 'Ask what the hall includes — Tables, chairs, linens, kitchen, trash and cleanup.' },
   { id: 'pl_access', at: ['hall'], when: 'T-7d', label: 'Ask when you can get in — And when everything has to be out.' },
   { id: 'pl_bill', at: AT_TABLE, when: 'T0 +3h', label: 'Settle the bill and the tip — Ask if a service charge is already on it.' },
   { id: 'pl_balance', at: ['hall'], when: 'T0 +3h', label: 'Settle the balance and the tip — Ask if a service charge is already on it.' },
-  { id: 'pl_permit_ask', at: ['park'], when: 'T-30d', asks: (ev) => ev.permitChecked == null, label: 'Ask if you need a permit — Call the parks office. Each city sets its own rule.' },
+  { id: 'pl_permit_ask', at: ['park'], when: 'T-30d', anyPlan: true, asks: (ev) => ev.permitChecked == null, label: 'Ask if you need a permit — Call the parks office. Each city sets its own rule.' },
   { id: 'pl_permit', at: ['park'], when: 'T-30d', anyPlan: true, asks: (ev) => ev.permitChecked === true, label: 'Apply for the permit — Ask for the deadline, and keep a copy with you that day.' },
-  { id: 'pl_restrooms', at: ['park'], when: 'T-7d', label: 'Check the restrooms — Ask if they are open that day, and how far they are from your spot.' },
-  { id: 'pl_rain', at: ['park'], when: 'T-7d', label: 'Choose a rain plan — Pick a rain date, or a place indoors.' },
+  { id: 'pl_restrooms', at: ['park'], when: 'T-7d', anyPlan: true, label: 'Check the restrooms — Ask if they are open that day, and how far they are from your spot.' },
+  { id: 'pl_rain', at: ['park'], when: 'T-7d', anyPlan: true, facts: ['rain-planned'], label: 'Choose a rain plan — Pick a rain date, or a place indoors.' },
   // "No, there are steps" adds this wherever there is a named place to ask (W18).
   { id: 'pl_wayin', at: ['restaurant', 'hotel', 'bar', 'hall', 'park', null], when: 'T-21d', anyPlan: true, asks: (ev) => ev.venueStepFree === false && venueFor(ev).isSet, label: 'Plan another way in — Ask {place} about a ramp or another door. If there is none, look at a different room or place.' },
 ]);
@@ -115,13 +116,30 @@ export const PLACE_STEPS = Object.freeze([
 // not written into the playbooks, so authored row ids and counts stay as they are.
 const EVENING = Object.freeze({
   preparation: [{ rowId: 'arrive-table', when: 'T0 -30m', what: 'Arrive and check the table' }],
-  cleanup: [{ rowId: 'settle-bill', when: 'End', what: 'Settle the bill, and gather the gifts' }],
+  cleanup: [{ rowId: 'settle-bill', when: 'End', what: 'Settle the bill, and gather the gifts', party: true }],
 });
-export const eveningRows = (event, playbook, kind) => (placeAllows(event, 'house') && HOSTED.test(String((playbook && playbook.family) || '')) ? EVENING[kind] || [] : []);
+export const eveningRows = (event, playbook, kind) => (placeAllows(event, 'house') && HOSTED.test(String((playbook && playbook.family) || ''))
+  ? (EVENING[kind] || []).filter((r) => !(r.party && isSolemnEvent(event))) : []);
 
 /** Where each place step's work is done (stepTarget reads this, by id). */
 export const PLACE_STEP_TARGETS = Object.freeze(Object.fromEntries([...PLACE_STEPS.map((s) => [s.id, 'venue']),
   ['pl_rain', 'rain'], ['pl_needs', 'guests'], ['pl_bill', 'money'], ['pl_balance', 'money']]));
+
+// A table is asked for before anyone is invited to it: where the plan's invitations go out that early, the day before them.
+function whenFor(step, tasks) {
+  if (!step.beforeInvites) return step.when;
+  const day = (w) => Number((/^T-(\d+)d$/.exec(String(w || '')) || [])[1] || 0);
+  const invite = tasks.find((t) => t && /^t_invites?$/.test(t.id));
+  const invited = day(invite && invite.when);
+  return invited >= day(step.when) ? `T-${invited + 1}d` : step.when;
+}
+
+// A home's space card and row (W19): elders only when she said elders, and a way in she never answered is said as not checked.
+const saidElders = (ev) => [...(Array.isArray(ev.accessNeeds) ? ev.accessNeeds : []).map((n) => (n && n.phrase) || ''),
+  ...(Array.isArray(ev.guests) ? ev.guests : []).map(guestAccessText)].some((t) => /elder/i.test(t));
+export const homeSpaceWhy = (event) => `Parking, the path to the yard, the step-free way in${saidElders(event || {}) ? ' for the elders' : ''}.`;
+export const homeSpaceSaid = (event) => [String((event && (event.parkingNotes || event.parking)) || '').trim() ? 'Parking' : null,
+  event && (event.venueStepFree === true || event.venueStepFree === false) ? 'Step-free way in' : 'Step-free way in: not checked.'].filter(Boolean).join(', ');
 
 /** The place steps this plan owes today, as playbook step rows with the place named. */
 export function placeStepsFor(event, playbook) {
@@ -136,9 +154,12 @@ export function placeStepsFor(event, playbook) {
   const needsStep = needs.length
     ? [{ id: 'pl_needs', phase: 'logistics', target: 'guests', facts: [], when: 'T-14d', placeStep: true, label: `Plan for what guests need — ${needs.map((n) => n.step).join(' ')}` }]
     : [];
+  // A meal of mourning gets no party rows; a bar or a hotel is called by its name, not "the restaurant".
+  const solemn = isSolemnEvent(ev);
+  const said = (label) => (at === 'restaurant' ? label : label.replace('the restaurant', name)).replace('{place}', name);
   return needsStep.concat(PLACE_STEPS.filter((s) => (s.anyPlan || hosted) && s.at.includes(at) && (!s.asks || s.asks(ev))
-    && (!s.cake || hasCake) && (!s.finalCount || !counts))
-    .map((s) => ({ id: s.id, phase: 'logistics', target: 'venue', facts: [], when: s.when, placeStep: true, label: s.label.replace('{place}', name) })));
+    && (!s.cake || hasCake) && (!s.finalCount || !counts) && !(s.party && solemn))
+    .map((s) => ({ id: s.id, phase: 'logistics', target: PLACE_STEP_TARGETS[s.id], facts: s.facts || [], when: whenFor(s, tasks), placeStep: true, label: said(s.label) })));
 }
 
 /** A step that looks for a venue is off once she has one saved (SP4). The caller keeps a finished one. */
