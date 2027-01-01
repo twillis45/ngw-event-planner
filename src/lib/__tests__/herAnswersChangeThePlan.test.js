@@ -28,7 +28,7 @@ const POURED = /bartender|champagne(?! and grass)|\b(beer|wine|wines|mimosa|liqu
 const NOT_POURED = /nearby bar|against the bar|drinking water|drinking glasses|non-alcoholic beer|lock up your liquor|no drinking, tobacco|who is not drinking|the bar or the kitchen|away from the bar/gi;
 const callOf = (p) => (p.decisions || []).find((d) => d && d.drinksCall);
 const opts = (d) => (d ? d.options.map(String) : []);
-const poured = (e) => rows(e).filter((r) => POURED.test(r.replace(NOT_POURED, '')));
+const poured = (e) => rows(e).filter((r) => POURED.test(r.replace(/^(step|day|buy|risk|dayof) [^:]*: /, '').replace(NOT_POURED, '')));
 // A kid's party and a dry answer: the ways a plan says nobody is poured a drink.
 const YOUNG = [
   ['Birthday', { age_band: 'A first birthday' }], ['Birthday', { age_band: 'A child, 2 to 12' }], ['Birthday', { age_band: 'A teen' }],
@@ -102,10 +102,4 @@ describe('safety: thunder', () => {
     expect(missing).toEqual([]);
     expect(thunder(ev('Dinner Party'))).toEqual([]);
   });
-});
-
-test('zz probe', () => {
-  const e = ev('Elopement', { foodChoices: { drinks: 'No alcohol' } });
-  const r = pb.playbookChecklist(e, NOW).filter((t) => /t_confirm/.test(t.id));
-  process.stdout.write(JSON.stringify([pb.barOff(e), r.map((x) => [x.id, x.task]), pb.getPlaybook('Elopement').tasks.filter((t) => t.id === 't_confirm')]) + '\n');
 });

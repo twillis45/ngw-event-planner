@@ -19,6 +19,20 @@ export const FOOD_SAFETY_SOURCES = {
     sourceClass: 'independent',
     claim: 'Use epinephrine at the first sign of a severe allergic reaction, then call 911.',
   },
+  'nws-lightning-tips': {
+    org: 'National Weather Service — Lightning Safety Tips',
+    url: 'https://www.weather.gov/safety/lightning-tips',
+    fetched: '2027-01-01',
+    sourceClass: 'independent',
+    claim: 'Get into a substantial building or a hard-topped vehicle; stay there 30 minutes after the last thunder.',
+  },
+  'nws-lightning-outdoors': {
+    org: 'National Weather Service — Lightning Safety Outdoors',
+    url: 'https://www.weather.gov/safety/lightning-outdoors',
+    fetched: '2027-01-01',
+    sourceClass: 'independent',
+    claim: 'Tents and open picnic shelters are not safe from lightning.',
+  },
   'fare-shellfish': {
     org: 'FARE — Shellfish Allergy',
     url: 'https://www.foodallergy.org/living-food-allergies/food-allergy-essentials/common-allergens/shellfish',
