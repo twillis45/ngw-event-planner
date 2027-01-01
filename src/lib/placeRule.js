@@ -125,12 +125,13 @@ export const eveningRows = (event, playbook, kind) => (placeAllows(event, 'house
 export const PLACE_STEP_TARGETS = Object.freeze(Object.fromEntries([...PLACE_STEPS.map((s) => [s.id, 'venue']),
   ['pl_rain', 'rain'], ['pl_needs', 'guests'], ['pl_bill', 'money'], ['pl_balance', 'money']]));
 
+const INVITATION = /^(send|mail|text)\b.*\binvit|^invit/i;
 // A table is asked for before anyone is invited to it: where the plan's invitations go out that early, the day before them.
 function whenFor(step, tasks) {
   if (!step.beforeInvites) return step.when;
   const day = (w) => Number((/^T-(\d+)d$/.exec(String(w || '')) || [])[1] || 0);
-  const invite = tasks.find((t) => t && /^t_invites?$/.test(t.id));
-  const invited = day(invite && invite.when);
+  // The playbooks' invitation steps, whatever their ids (a reunion's is t-send-invite); a dietary or arrival line is not one.
+  const invited = Math.max(0, ...tasks.filter((t) => t && t.target === 'invite' && INVITATION.test(String(t.label || ''))).map((t) => day(t.when)));
   return invited >= day(step.when) ? `T-${invited + 1}d` : step.when;
 }
 
