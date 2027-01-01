@@ -53,6 +53,9 @@ const RULES = [
 // [type, option, class, why the words alone misread it]
 const READS_AS = [
   // Owner 12/30/2026: the four "who brings the drinks" questions.
+  ['Bridal Shower', 'You provide the drinks', 'beerWine', 'The default: the mimosa bar is sparkling wine and juice.'],
+  ['Elopement', 'You provide the drinks', 'beerWine', 'The default: one bottle of sparkling wine for the toast.'],
+  ['Surprise Proposal', 'You provide the drinks', 'beerWine', 'The default: sparkling wine for the toast.'],
   ['Reunion', 'You provide the drinks', 'beerWine', 'The default: the one line is beer and wine.'],
   ['Reunion', 'Family brings the drinks', 'byob', 'The family brings the beer and wine; the host buys none.'],
   ['Sunday Dinner', 'You provide the drinks', 'beerWine', 'The default: the one line is wine.'],

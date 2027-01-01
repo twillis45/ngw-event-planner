@@ -48,6 +48,7 @@ const SAME_TIER = [
   ['Holiday Party', ['Hosted full bar, bartender controls pour', 'Hosted full bar, self-serve'],
     'Who pours is not what is bought. The one-cocktail pick now leaves the full bar\'s spirits and mixers (12/1/2026).'],
   ['Bachelor Party', ['Beer only / BYOB', 'Light / pace-it'], 'Both buy the beer without the spirits; no source sizes a lighter-drinking crowd.'],
+  ['Card Party', ['Guests bring their own', 'No alcohol'], 'She buys no drinks either way.'],
   ['Fish Fry', ['Sweet tea + red drink + soda + water', 'Family-friendly / dry', 'Guests bring their own'], 'The default pours no alcohol, so dry buys the same.'],
   ['Day Party', ['Signature cocktail + batched punch + beer/wine + water', 'Self-serve punch + beer/wine', 'Hired bartender'],
     'The bartender is a vendor booking, and the punch pours from the same spirits line as the cocktail.'],

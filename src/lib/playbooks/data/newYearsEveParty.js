@@ -127,7 +127,7 @@ const newYearsEveParty = {
       why: 'A live broadcast is the safe default: it can\'t buffer into the new year. A stream works only if tested that evening on the actual TV and wifi, with a backup; your own clock suits a small room or family countdown, synced to a real time source and held by one person.',
     },
     {
-      id: 'toast_pour', whenChoice: { bar: true },
+      id: 'toast_pour', standsDownWhen: { id: 'drinks', in: ['No alcohol'] },
       label: 'What is in the glasses at midnight?',
       options: ['Champagne or sparkling wine for all', 'Sparkling wine plus a real zero-proof sparkler', 'Zero-proof toast for everyone'],
       default: 'Sparkling wine plus a real zero-proof sparkler',

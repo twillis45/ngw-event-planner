@@ -109,7 +109,7 @@ const halloweenParty = {
       priorityBasis: { rationale: 'A party for children pours nothing unless the host says the adults will drink.', tier: 'reasoned' },
     },
     {
-      id: 'drinks', drinksCall: true, whenChoice: { id: 'audience', not: ['Kids party', 'Trunk-or-treat — driveway and street'] }, guestsBring: { option: 'Guests bring their own', ownDrinks: true }, optionGates: { 'Guests bring their own': { whenChoice: { id: 'audience', in: ['Adults-only costume party'] } } },
+      id: 'drinks', drinksCall: true, whenChoice: { id: 'audience', in: ['Family party — all ages', 'Adults-only costume party'] }, guestsBring: { option: 'Guests bring their own', ownDrinks: true }, optionGates: { 'Guests bring their own': { whenChoice: { id: 'audience', in: ['Adults-only costume party'] } } },
       costViaLines: true,
       label: 'Is there a bar for the grown-ups?',
       options: ['Themed batch cocktail plus beer and wine', 'Beer and wine only', 'Zero-proof only', 'Guests bring their own'],
