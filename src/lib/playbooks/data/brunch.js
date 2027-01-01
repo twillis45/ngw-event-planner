@@ -159,12 +159,12 @@ const brunch = {
     { id: 't_french_toast', target: 'none', facts: [], milestoneId: 'br_prep_ahead', phase: 'food', whenChoice: { id: 'sweet_savory', not: [ALL_SAVORY] }, label: 'Assemble the French toast bake and refrigerate it overnight', when: 'T-1d evening' },
     { id: 't_station_helper', target: 'none', facts: [], milestoneId: 'br_prep_ahead', phase: 'food', whenChoice: { id: 'eggs', in: [STATION, BOTH_EGGS] }, label: 'Ask one person to run the egg station so you are not at the stove when guests arrive', when: 'T-3d' },
     { id: 't_fruit', target: 'none', facts: [], milestoneId: 'br_prep_ahead', phase: 'food', label: 'Cut melon, pineapple and grapes (berries wait for the morning)', when: 'T-1d evening' },
-    { copyByAnswer: { '@noBar': 'Chill the juice' }, id: 't_chill', target: 'none', facts: [], milestoneId: 'br_prep_ahead', phase: 'beverage', label: 'Chill the sparkling wine and the juice', when: 'T-1d evening' },
+    { id: 't_chill', copyByAnswer: { '@noBar': 'Chill the juice' }, target: 'none', facts: [], milestoneId: 'br_prep_ahead', phase: 'beverage', label: 'Chill the sparkling wine and the juice', when: 'T-1d evening' },
     { id: 't_bloody_base', target: 'none', facts: [], milestoneId: 'br_prep_ahead', phase: 'beverage', whenChoice: { id: 'drinks', in: [BLOODY] }, label: 'Mix the Bloody Mary base without the vodka and refrigerate it', when: 'T-1d evening' },
     { id: 't_table', target: 'none', facts: [], milestoneId: 'br_prep_ahead', phase: 'setup', label: 'Set the buffet in order: plates, the egg dish, the meat, the sweet dish, fruit, napkins and cutlery; drinks on their own table', when: 'T-1d evening' },
     { id: 't_labels', protects: 'diet', target: 'day', facts: [], milestoneId: 'event', phase: 'food', label: 'Put a card on every dish that names its eggs, dairy, wheat and nuts', when: 'T0 -1h' },
     { id: 't_hot', target: 'day', facts: [], milestoneId: 'event', phase: 'food', label: 'Hot dishes to the buffet; keep them hot and refill with small platters', when: 'T0 -0:10' },
-    { id: 't_putaway', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Leftovers into the fridge within two hours of going out (1 hour above 90°F)', when: 'T0 +2:00' },
+    { id: 't_putaway', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Leftovers in the fridge within 2 hours (1 if over 90°F)', when: 'T0 +2:00' },
   ],
 
   purchases: [
@@ -240,7 +240,7 @@ const brunch = {
   rentalsGap: [
     { item: 'Plates', qtyPerGuest: 1.5, note: 'a second plate for going back to the buffet' },
     { item: 'Coffee mugs', qtyPerGuest: 1, note: 'the real constraint at a brunch; borrow if short' },
-    { whenChoice: { bar: true }, item: 'Champagne flutes', qtyPerGuest: 1, note: 'for the mimosa bar' },
+    { item: 'Champagne flutes', whenChoice: { bar: true }, qtyPerGuest: 1, note: 'for the mimosa bar' },
     { item: 'Chafing dishes or warming trays', qtyFlat: 2, note: 'to hold the egg dish and the ham at 140°F or above' },
     { item: 'Serving platters + utensils', qtyFlat: 5, note: 'egg dish, meat, sweet bake, potatoes, fruit' },
   ],

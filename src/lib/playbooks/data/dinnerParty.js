@@ -94,7 +94,7 @@ const dinnerParty = {
     { id: 't_dessert', target: 'spread', facts: [], milestoneId: 'dp_prep_ahead', phase: 'food', label: 'Make dessert ahead (tart/cake/set custard chill overnight)', when: 'T-1d evening' },
     { id: 't_mise', target: 'none', facts: [], milestoneId: 'dp_prep_ahead', phase: 'food', label: 'Mise en place: chop, marinate, portion, label containers', when: 'T-1d evening' },
     { id: 't_table', target: 'day', facts: [], milestoneId: 'dp_setup', phase: 'setup', label: 'Set the table: linens, plates, glasses, flatware, napkins, place cards, centerpiece, candles', when: 'T0 afternoon' },
-    { copyByAnswer: { '@noBar': 'Set up the drinks station + ice' }, id: 't_chill', target: 'day', facts: [], milestoneId: 'dp_setup', phase: 'beverage', label: 'Chill white wine + sparkling 2-3h before; set up the bar/drinks station + ice', when: 'T0 -3h' },
+    { id: 't_chill', copyByAnswer: { '@noBar': 'Set up the drinks station + ice' }, target: 'day', facts: [], milestoneId: 'dp_setup', phase: 'beverage', label: 'Chill white wine + sparkling 2-3h before; set up the bar/drinks station + ice', when: 'T0 -3h' },
     { id: 't_clean_pre', target: 'day', facts: [], milestoneId: 'dp_setup', phase: 'cleanup', label: 'Pre-clean: empty dishwasher, clear sink, set up a bus tub / trash + recycling station', when: 'T0 -2h' },
     { id: 't_appetizer', target: 'day', facts: [], milestoneId: 'event', phase: 'food', label: 'Plate/serve appetizer as guests arrive (room-temp friendly)', when: 'T0 +0:15' },
     { id: 't_main', target: 'day', facts: [], milestoneId: 'event', phase: 'food', label: 'Reheat + plate mains; rest proteins; dress salad last-minute', when: 'T0 +1:00' },
@@ -143,8 +143,8 @@ const dinnerParty = {
   // scaled by guest count; never a deficit.
   rentalsGap: [
     { item: 'Dinner plates', qtyPerGuest: 2, note: '1 dinner + 1 dessert/app, matching', altToBuy: 'borrow or rent if short' },
-    { whenChoice: { bar: true }, item: 'Wine + water glasses', qtyPerGuest: 2.5, note: 'wine + water + a few spares for breakage' },
-    { whenChoice: { bar: false }, item: 'Water glasses', qtyPerGuest: 2.5, note: 'water + a few spares for breakage' },
+    { item: 'Wine + water glasses', whenChoice: { bar: true }, qtyPerGuest: 2.5, note: 'wine + water + a few spares for breakage' },
+    { item: 'Water glasses', whenChoice: { bar: false }, qtyPerGuest: 2.5, note: 'water + a few spares for breakage' },
     { item: 'Flatware sets', qtyPerGuest: 1, note: '+1 spare set per 4' },
     { item: 'Dining chairs', qtyPerGuest: 1, note: 'the real capacity constraint — borrow folding chairs if short' },
     { item: 'Serving platters + utensils', qtyFlat: 6, note: 'Commonly forgotten: a dish each for protein/starch/veg/salad/app/bread + serving spoons/tongs (board: 4 was thin for a multi-course dinner).' },
@@ -183,7 +183,7 @@ const dinnerParty = {
   // the host-run DIY path is the default.
   vendors: [
     { category: 'Catering', required: false, altToDIY: 'Drop-off catering for one course (e.g. the main or dessert) removes the riskiest cook step', when: 'T-10d', proofRequired: ['headcount confirmed', 'delivery window'], costRange: [15, 40], costUnit: 'per guest', costProvenance: { tier: 'researched', confidence: 'medium', verificationStatus: 'cited', sources: ['catering-chefry-2026', 'catering-perperson-2026'], lastVerified: '2026-11-22', claim: '2026 US catering per person: drop-off $15-30, buffet $25-55 and plated or full service $50-120 (Chefry); drop-off $15-35, drop-off buffet $28-50, buffet with servers $45-85 and full-service $75-150 (The Catering Finder). This $15-40 a guest band sits in drop-off ($15-30 / $15-35) into buffet ($25-55 at Chefry, drop-off buffet $28-50 at The Catering Finder). Both exclude the 18-22% service charge and gratuity a caterer adds on top.', sufficientWhen: 'A local caterer quote for this menu at this headcount; staffed service prices above this band.' } },
-    { whenChoice: { bar: true }, category: 'Bar / Beverage', required: false, altToDIY: 'A bartender for 8-12 guests (~$150-250) lets the host stay out of the kitchen-bar shuffle', when: 'T-10d', proofRequired: ['insurance if serving alcohol'], costRange: [150, 300], costUnit: 'flat' },
+    { category: 'Bar / Beverage', whenChoice: { bar: true }, required: false, altToDIY: 'A bartender for 8-12 guests (~$150-250) lets the host stay out of the kitchen-bar shuffle', when: 'T-10d', proofRequired: ['insurance if serving alcohol'], costRange: [150, 300], costUnit: 'flat' },
     { category: 'Cleaning', required: false, altToDIY: 'Post-party cleaner (~$100-180) is the highest-ROI spend for host sanity', when: 'T-7d', costRange: [100, 180], costUnit: 'flat' },
     { category: 'Florals', required: false, altToDIY: 'DIY grocery-store flowers vs a $40-60 florist arrangement', when: 'T-3d', costRange: [40, 80], costUnit: 'flat' },
   ],

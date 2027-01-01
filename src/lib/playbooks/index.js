@@ -1499,14 +1499,15 @@ export function choicePickFor(event, id) {
 // it is a kids' Halloween and she has not said the adults will drink.
 export const ADULTS_DRINK = 'Yes, adults 21 and over only';
 const KIDS_HALLOWEEN = ['Kids party', 'Trunk-or-treat — driveway and street'];
+// The drinks answers that pour none (never "cocktails only + zero-proof").
+const NO_ALCOHOL_RE = /^(no alcohol|dry\b|zero-proof|family-friendly \/ dry|mocktails \+ soft drinks only)|\(family-friendly\)$/i;
 export function barOff(event) {
   const pb = event && getPlaybook(event.type);
   const call = pb && (pb.decisions || []).find((d) => d && d.drinksCall === true);
   if (!call) return false;
   if (pb.type === 'Halloween Party' && KIDS_HALLOWEEN.includes(choicePickFor(event, 'audience'))) return choicePickFor(event, 'adult_drinks') !== ADULTS_DRINK;
   if (call.whenChoice && !choiceShown(event, call.whenChoice)) return true;
-  const tier = beverageTierFor(String(choicePickFor(event, call.id) || ''));
-  return !!(tier && tier.dry);
+  return NO_ALCOHOL_RE.test(String(choicePickFor(event, call.id) || ''));
 }
 export function choiceShown(event, whenChoice) {
   if (!whenChoice) return true;

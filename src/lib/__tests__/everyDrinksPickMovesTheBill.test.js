@@ -50,6 +50,7 @@ const SAME_TIER = [
   ['Bachelor Party', ['Beer only / BYOB', 'Light / pace-it'], 'Both buy the beer without the spirits; no source sizes a lighter-drinking crowd.'],
   ['Engagement Party', ['Cash/limited bar', 'No alcohol'], 'Guests pay for their own at a cash bar, so she buys no alcohol either way.'],
   ['Friendsgiving', ['Friends bring a bottle; host covers ice, water, and something alcohol-free', 'No alcohol'], 'Her own share is alcohol-free either way.'],
+  ['Game Night', ['Guests bring their own', 'No alcohol'], 'She buys no drinks either way.'],
   ['Card Party', ['Guests bring their own', 'No alcohol'], 'She buys no drinks either way.'],
   ['Fish Fry', ['Sweet tea + red drink + soda + water', 'Family-friendly / dry', 'Guests bring their own'], 'The default pours no alcohol, so dry buys the same.'],
   ['Day Party', ['Signature cocktail + batched punch + beer/wine + water', 'Self-serve punch + beer/wine', 'Hired bartender'],

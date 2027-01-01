@@ -370,7 +370,7 @@ const friendsgiving = {
     { id: 'r_frozen', hazard: 'food-poisoning', target: 'timeline', trigger: 'The turkey is still frozen on the morning', severity: 'critical', mitigation: 'Thaw in the fridge about a day for every 4 to 5 pounds, so start 5 days out, or 6 for a turkey over 20 pounds. If it’s still icy, thaw it in cold water changed every 30 minutes, and cook it immediately.' },
     { id: 'r_sitting_out', target: 'food', trigger: 'The buffet stays out all evening', severity: 'med', mitigation: 'Perishable food stays out no longer than ' + TIME_OUT_LIMIT + '. Pack leftovers within two hours of dinner (1 hour above 90°F).' },
     { id: 'r_money', target: 'budget-tab', trigger: 'The host spent $200 and nobody mentions it', severity: 'low', mitigation: 'Decide the money plan before the invitation and say it there. If you split afterward, send one request with the receipts within two days.' },
-    { whenChoice: { bar: true }, id: 'r_driving', target: 'seating', trigger: 'A long evening of drinking and friends driving home', severity: 'med', mitigation: 'Put a good non-alcoholic drink on the table, slow the bar after dessert, and know who is driving. A couch, a ride share, or a ride with someone sober is the host\'s problem to solve before anyone leaves.' },
+    { id: 'r_driving', whenChoice: { bar: true }, target: 'seating', trigger: 'A long evening of drinking and friends driving home', severity: 'med', mitigation: 'Put a good non-alcoholic drink on the table, slow the bar after dessert, and know who is driving. A couch, a ride share, or a ride with someone sober is the host\'s problem to solve before anyone leaves.' },
   ],
 
   contingencies: [

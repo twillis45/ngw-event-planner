@@ -103,12 +103,6 @@ const halloweenParty = {
       why: 'Decide from the clock: a party crossing dinner hours needs real savory food, or the room runs on sugar. Themed bites cost the same as plain (mummy dogs, a charcuterie skull); treats-only suits a short evening, an assigned potluck a family party.',
     },
     {
-      id: 'adult_drinks', whenChoice: { id: 'audience', in: ['Kids party', 'Trunk-or-treat — driveway and street'] }, ask: 'Will the adults be drinking?', label: 'Will the adults be drinking?',
-      options: ['No alcohol', 'Yes, adults 21 and over only'], default: 'No alcohol', when: 'T-14d', blocks: ['beverage'], costViaLines: true,
-      weight: 'med', reversibility: 'reversible', emotionalWeight: 'low', difmCapable: 'needs-host',
-      priorityBasis: { rationale: 'A party for children pours nothing unless the host says the adults will drink.', tier: 'reasoned' },
-    },
-    {
       id: 'drinks', drinksCall: true, whenChoice: { id: 'audience', in: ['Family party — all ages', 'Adults-only costume party'] }, guestsBring: { option: 'Guests bring their own', ownDrinks: true }, optionGates: { 'Guests bring their own': { whenChoice: { id: 'audience', in: ['Adults-only costume party'] } } },
       costViaLines: true,
       label: 'Is there a bar for the grown-ups?',
@@ -121,6 +115,12 @@ const halloweenParty = {
       weight: 'med', reversibility: 'reversible', emotionalWeight: 'low', difmCapable: 'can-derive',
       priorityBasis: { rationale: 'Kids parties and trunk-or-treats barely need this, and the adult version defaults safely to beer and wine, set from the audience answer.', tier: 'reasoned' },
       why: 'One batched black-or-orange cocktail reads as effort far beyond its cost, and nobody bartends in costume sleeves. At family parties keep adult drinks apart from the kids\' table; guests drive home past trick-or-treaters, so the zero-proof option and rides plan matter more than at any other party.',
+    },
+    {
+      id: 'adult_drinks', whenChoice: { id: 'audience', in: ['Kids party', 'Trunk-or-treat — driveway and street'] }, ask: 'Will the adults be drinking?', label: 'Will the adults be drinking?',
+      options: ['No alcohol', 'Yes, adults 21 and over only'], default: 'No alcohol', when: 'T-14d', blocks: ['beverage'],
+      weight: 'med', reversibility: 'reversible', emotionalWeight: 'low', difmCapable: 'needs-host',
+      priorityBasis: { rationale: 'A party for children pours nothing unless the host says the adults will drink.', tier: 'reasoned' },
     },
   ],
 
@@ -168,7 +168,7 @@ const halloweenParty = {
     { id: 't_costume', target: 'none', facts: [], milestoneId: 'hw_shop_decor', phase: 'planning', label: 'Sort your own costume now — the host in a great costume sets the room\'s permission level, and it must leave both hands free to run a party', when: 'T-10d' },
     { id: 't_headcount', target: 'list', facts: [], milestoneId: 'hw_headcount', phase: 'guest', label: 'Confirm the headcount and the kid count separately — candy, prizes, and activity supplies all scale off the kid number', when: 'T-4d' },
     { id: 't_adult_drinks', protects: 'child', target: 'none', facts: [], milestoneId: 'event', phase: 'event', sources: ['wa-lcb-hosting-parties'], label: 'Keep the adult drinks apart. Name one adult to serve them, and no one under 21.', when: 'T0', whenChoice: [{ id: 'audience', in: ['Kids party', 'Trunk-or-treat — driveway and street'] }, { id: 'adult_drinks', in: ['Yes, adults 21 and over only'] }] },
-    { copyByAnswer: { '@noBar': 'Buy the candy, food, and drinks' }, id: 't_shop_food', target: 'list', facts: [], shopClock: true, milestoneId: 'hw_shop_food', phase: 'shopping', label: 'Buy the candy, food, and drinks — and batch the themed cocktail today so party day is assembly, not mixing', when: 'T-3d' },
+    { id: 't_shop_food', copyByAnswer: { '@noBar': 'Buy the candy, food, and drinks' }, target: 'list', facts: [], shopClock: true, milestoneId: 'hw_shop_food', phase: 'shopping', label: 'Buy the candy, food, and drinks — and batch the themed cocktail today so party day is assembly, not mixing', when: 'T-3d' },
     { id: 't_lights', target: 'none', facts: [], milestoneId: 'hw_build', phase: 'setup', label: 'Light the path: every walkway, step, and door your guests will use in the dark — spooky inside, visible outside', when: 'T-1d' },
     { id: 't_decor', protects: 'child', target: 'none', facts: [], milestoneId: 'hw_build', phase: 'setup', label: 'Decorate with the walking paths kept clear: cobwebs and props off the floor routes, cords taped down, nothing swinging at face height', when: 'T-1d' },
     { id: 't_access', target: 'none', facts: [], milestoneId: 'hw_build', phase: 'setup', label: 'Walk the route a guest with a stroller, cane, or wheelchair would take — decor moved off it, one step-free way in confirmed', when: 'T-1d' },
@@ -236,7 +236,7 @@ const halloweenParty = {
     { id: 'r_cars', hazard: 'children-traffic', target: 'none', trigger: 'Kids on foot in the dark near moving cars', severity: 'critical', mitigation: 'Block or watch the driveway, give every kid a glow bracelet and keep one adult at the street edge the whole time. Cars never enter the walking area.' },
     { id: 'r_allergy', hazard: 'allergy', target: 'allergy', trigger: 'A candy or treat reaches a kid with a food allergy', severity: 'critical', mitigation: 'Ask kids’ allergies at RSVP, set non-food treats on a teal-pumpkin table by the candy, label homemade food, and skip unwrapped candy.' },
     { id: 'r_scare', target: 'none', trigger: 'The scare level lands wrong — little kids in tears, or adults bored at a tame party', severity: 'med', mitigation: 'Publish the scare level in the invitation, make the spooky zone opt-in with a clear threshold, and keep the main rooms friendly. One startled toddler resets a family party\'s whole mood.' },
-    { whenChoice: { bar: true }, id: 'r_drunk_driving', hazard: 'impaired-driving', target: 'rides', trigger: 'A guest who drank drives home through streets full of trick-or-treaters', severity: 'critical', mitigation: 'The rides check happens before wind-down, not at the door: rideshare, a sober driver, or the couch. The one-drink-per-guest buying plan and a real zero-proof option keep this manageable by design.' },
+    { id: 'r_drunk_driving', whenChoice: { bar: true }, hazard: 'impaired-driving', target: 'rides', trigger: 'A guest who drank drives home through streets full of trick-or-treaters', severity: 'critical', mitigation: 'The rides check happens before wind-down, not at the door: rideshare, a sober driver, or the couch. The one-drink-per-guest buying plan and a real zero-proof option keep this manageable by design.' },
     { id: 'r_candy_out', target: 'seating', trigger: 'The candy or treat table runs empty mid-party', severity: 'low', mitigation: 'Hold a reserve bag back from the initial table fill, and let the take-home moment at the end distribute whatever survived.' },
   ],
 
@@ -279,7 +279,7 @@ const halloweenParty = {
     { id: 'flame', label: 'No open flames anywhere', detail: 'Every pumpkin and luminaria runs on an LED. Costumes, wigs, and crepe decor near a real candle is the classic Halloween injury — spare LEDs in your pocket for the candle someone lights anyway.', severity: 'high' },
     { id: 'cars', label: 'The car plan is running (kids outside)', detail: 'Driveway blocked or watched, the walking lane coned, glow bracelets on the kids, and one named adult on the street edge — tonight is the highest-risk pedestrian night of the year for children.', severity: 'high' },
     { id: 'allergy', label: 'The allergy-aware table is set', detail: 'Non-food treats beside the candy at the teal pumpkin, labels on anything homemade, nothing unwrapped — visible enough that a parent manages the rest without asking.', severity: 'high' },
-    { whenChoice: { bar: true }, id: 'rides', label: 'Rides plan for anyone drinking', detail: 'Rideshare, a sober driver, or the couch — settled before wind-down, because guests leave through streets full of trick-or-treaters.', severity: 'med' },
+    { id: 'rides', whenChoice: { bar: true }, label: 'Rides plan for anyone drinking', detail: 'Rideshare, a sober driver, or the couch — settled before wind-down, because guests leave through streets full of trick-or-treaters.', severity: 'med' },
     { id: 'firstaid', label: 'First aid where you can name it', detail: 'Stocked kit, ice pack in the freezer, and the host knows the spot without searching — kids in vision-limiting costumes near steps make this the realistic scenario, not the paranoid one.', severity: 'med' },
     { id: 'scare', label: 'The scare level matches the crowd', detail: 'The spooky zone is opt-in with a clear threshold, the main rooms stay friendly, and the advertised level is the delivered one.', severity: 'med' },
     { id: 'access', label: 'One step-free route checked', detail: 'A guest with a stroller, cane, or wheelchair has a clear way in and a place at the party — checked by the host, not discovered by the guest.', severity: 'low' },
