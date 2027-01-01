@@ -240,7 +240,8 @@
 [data-neu][data-neu] .neu-wq-card .neu-wq-line, [data-neu][data-neu] .neu-wq-card .neu-wq-spent{ left:0; right:0; }
 [data-neu] .neu-wq-stats{ display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; margin-top:12px; }
 [data-neu] .neu-wq-cell{ display:flex; flex-direction:column; gap:2px; padding:10px 12px; border-radius:16px; background:var(--neu-c-page); box-shadow:var(--neu-carve); min-width:0; }
-[data-neu] .neu-wq-cell small{ font-size:12px; color:var(--neu-c-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+[data-neu] .neu-wq-cell small{ font-size:var(--t-tag); color:var(--neu-c-muted); overflow-wrap:break-word; }   /* whole words: a long name or basis takes a second line */
+[data-neu] .neu-wq-cell{ justify-content:space-between; }   /* the figures stay level */
 [data-neu] .neu-wq-cell b{ font-size:17px; font-variant-numeric:tabular-nums; color:var(--neu-c-ink); }
 [data-neu] .neu-wq-k-line, [data-neu] .neu-wq-k-spent{ display:inline-block; width:12px; margin-right:5px; vertical-align:middle; }
 [data-neu] .neu-wq-k-line{ height:3px; border-radius:2px; background:var(--neu-c-ink); }

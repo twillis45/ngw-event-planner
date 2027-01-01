@@ -55,6 +55,7 @@ import { FOOD_LABEL } from './foodWords';
 // Derived from BRAND rather than retyped, so the next rename does not have to
 // find this line again. `short` is the running-prose form, which is what a
 // button label is.
+export const RAIN_LABEL = 'If it rains';
 export const ASK_LABEL = `Ask ${BRAND.short}`;
 
 // ONE NAME FOR THE LODGING DOOR AND ITS SHEET (cohesion G3, owner 11/24/2026):
@@ -80,7 +81,7 @@ const VOICE = {
     vendors: { label: 'Bookings', sub: 'Stay, tables and tours: booked, and what is owed' },
     calendar:{ sub: 'Your steps and booking dates, by week or month' },
     seating: { hide: true }, // a trip has no floor plan
-    space:   { label: 'Helpers & gear', sub: 'What to bring, and who’s helping' },
+    space:   { sub: 'What to bring, and what’s borrowed' },
   }),
 };
 export function workflowOf(ev) { return isTripType(ev) ? 'trip' : null; }
@@ -114,11 +115,13 @@ export function sectionGroups(state) {
       // and the menu now says so. Same door, same sheet.
       // A trip for two has travelers, not guests (owner 12/13/2026): no invite, and the page holds what each of the two needs.
       pair ? { k: 'guests', label: 'Who’s going', sub: 'The two of you, and what each needs' } : { k: 'guests', label: 'Guests & invite', sub: 'Who’s coming, and what they need' },
+      // HELPERS, ITS OWN DOOR (owner 12/19/2026): who is helping and what each has leave Space. Right after Guests; a plan for two has none, as it has no Space.
+      ...(pair ? [] : [{ k: 'helpers', label: 'Helpers', sub: 'Who’s helping, and what they’ve got' }]),
       // Named for what is inside (owner, 11/29/2026: "spread" confused a host; shortened 12/26/2026, lib/foodWords).
       { k: 'food', label: FOOD_LABEL, sub: FOOD_SUB },
       { k: 'budget', label: 'Your money', sub: 'Budget, expected, and spent' },
       { k: 'vendors', label: 'People you’re hiring', sub: 'Bookings, deposits, day-of arrival' },
-      ...(pair ? [] : [{ k: 'space', label: 'Space, seats & helpers', sub: 'Tables, chairs, rentals, who’s helping' }]),
+      ...(pair ? [] : [{ k: 'space', label: 'Gear', sub: 'Tables, chairs, rentals, what to borrow' }]),
       // THE FURNITURE-LABEL DEFECT (2026-08-08 drive, fixed 2026-08-21): a
       // five-day trip's day-by-day program rendered inside "Space, seats &
       // helpers / Tables, chairs, rentals" — a full drive missed it entirely.
@@ -135,7 +138,7 @@ export function sectionGroups(state) {
     ] },
     { title: 'Keep it on track', rows: [
       { k: 'risks', label: 'What could go wrong', sub: 'The risks the plan is watching' },
-      ...(outdoor ? [{ k: 'rain', label: 'If it rains', sub: 'Your weather backup' }] : []),
+      ...(outdoor ? [{ k: 'rain', label: RAIN_LABEL, sub: 'Your weather backup' }] : []),
       // MESSAGES (owner, 11/20/2026): read-only — what went out, to whom, how,
       // and its real status. Always a door: "did that go out?" is asked of a
       // calm event as much as a busy one, and the empty sheet says so honestly.
@@ -192,9 +195,9 @@ export function sectionGroups(state) {
       // it was already on, and the only other way in is missing from the
       // default layout, so no trip host could reach it.
       ...(ev.costSharing || (travel && travel.relevant) ? [{ k: 'costshare', label: 'Who pays for what', sub: 'Splitting the cost' }] : []),
-      // SPLIT THE COSTS (owner, 11/16/2026: "free, just the math"): every
-      // event that isn't a trip gets the friends' split; a trip keeps its own.
-      ...(!(ev.costSharing || (travel && travel.relevant)) ? [{ k: 'split', label: 'Split the costs', sub: 'Who paid for what, and who owes whom' }] : []),
+      // SPLIT THE COSTS (owner, 11/16/2026: "free, just the math"). A trip
+      // keeps "Who pays for what" too and has both: friends still settle up (W22).
+      { k: 'split', label: 'Split the costs', sub: 'Who paid for what, and who owes whom' },
     ] },
     { title: 'More', rows: [
       { k: 'meaning', label: 'Make it yours', sub: 'The moments that make it personal' },

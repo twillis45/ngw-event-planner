@@ -7,14 +7,10 @@
 // row is the page's own (risksModel, buildSeatingPlan, helperData, borrowedList) and every write is the shell's own (a.* actions
 // and save). Every mark is a <Glyph>; every component is module-level (a component made in a render remounts and drops focus).
 // Hiring has its own two-pane in the shell's docked card (neu-vp-bxb.css), because its detail is the vendor card itself.
-import { rowVoice } from '@app/lib/sectionDirectory';
 import { useEffect, useRef, useState } from 'react';
 import { Glyph } from './glyphs.jsx';
 import { neuIsOn } from './DoneCard.jsx';
 import NeuSeats from './NeuSeats.jsx';
-import { markReturned } from '@app/lib/borrowedList';
-import { helperCountWord, helperItemCount, helperCountWords, helperRowWords, helperItemsLine, confirmHelpersKey } from '@app/lib/helperResponsibility';
-import { initials } from './NeuGuests.jsx';
 
 /** A wide screen: the sidebar and two panes fit (iPad landscape 1180 and up). Below it every page keeps its own layout. */
 export const BX_QUERY = '(min-width: 1100px)';
@@ -31,8 +27,6 @@ export function useBxWide() {
   return on;
 }
 
-const plural = (n, one, many) => (n === 1 ? one : many);
-
 // ── the frame and its parts ──
 function BxFrame({ kind, nested = false, children }) {
   const Tag = nested ? 'div' : 'main';
@@ -41,7 +35,7 @@ function BxFrame({ kind, nested = false, children }) {
 function BxPane({ id, label, children }) {
   return <section className="neu-bx-pane" data-bx-pane={id} aria-label={label}>{children}</section>;
 }
-function BxHead({ kick, figure, children }) {
+export function BxHead({ kick, figure, children }) {
   return (
     <div className="neu-bx-head">
       <div className="neu-bx-headt"><p className="neu-bx-kick">{kick}</p>{figure ? <p className="neu-bx-fig" role="heading" aria-level={2}>{figure}</p> : null}</div>
@@ -53,7 +47,7 @@ function BxMore({ label, onClick }) {
   return <button type="button" className="neu-bx-round" aria-label={label} onClick={onClick}><Glyph name="more" size={16} /></button>;
 }
 /** A raised row that goes somewhere (or acts): a light, its name and a line, a value and a chevron. */
-function BxRow({ light, title, sub, val, onClick, go = true, data }) {
+export function BxRow({ light, title, sub, val, onClick, go = true, data }) {
   return (
     <button type="button" className="neu-bx-row" onClick={onClick} {...data}>
       {light ? <i className={'neu-light is-' + light} aria-hidden="true" /> : null}
@@ -63,7 +57,7 @@ function BxRow({ light, title, sub, val, onClick, go = true, data }) {
     </button>
   );
 }
-function BxLit({ label, onClick, data }) {
+export function BxLit({ label, onClick, data }) {
   return <button type="button" className="neu-af-cta" onClick={onClick} {...data}><i className="neu-light is-now" aria-hidden="true" />{label}</button>;
 }
 
@@ -206,7 +200,7 @@ function Floor({ sp, event, save, pick, a, sel, setSel, clearPick }) {
   );
 }
 
-export function NeuBxSeats({ event, sp, s, n, a, countWhy, basis, save, empty, done = null }) {
+export function NeuBxSeats({ event, sp, s, n, a, countWhy, result = null, basis, save, empty, done = null }) {
   const [view, setView] = useState('floor');
   const [pickId, setPickId] = useState(null);
   const [sel, setSel] = useState(null);
@@ -221,9 +215,9 @@ export function NeuBxSeats({ event, sp, s, n, a, countWhy, basis, save, empty, d
       <BxPane id="list" label="Who sits where">
         <BxHead kick={confirmed ? 'Who sits where · seated so far' : empty.label} figure={confirmed ? s.seated + ' of ' + confirmed : empty.figure} />
         {done}
-        {confirmed
-          ? <NeuSeats sp={sp} n={n} a={a} countWhy={countWhy} basis={basis} confirmed={confirmed} pickId={pickId} setPickId={setPickId} />
-          : <p className="neu-af-fine" data-seat-empty>{empty.sub}</p>}
+        {/* the count and its keys are the host's before anyone confirms (NeuSeats draws the tables themselves only once someone has) */}
+        <NeuSeats sp={sp} n={n} a={a} countWhy={countWhy} result={result} basis={basis} confirmed={confirmed} pickId={pickId} setPickId={setPickId} />
+        {!confirmed && <p className="neu-af-fine" data-seat-empty>{empty.sub}</p>}
         {spread ? <BxLit label="Spread everyone across tables" onClick={a.spread} data={{ 'data-bx-spread': '' }} /> : null}
       </BxPane>
       <BxPane id="floor" label="The floor plan">
@@ -251,75 +245,8 @@ export function NeuBxSeats({ event, sp, s, n, a, countWhy, basis, save, empty, d
   );
 }
 
-// ═════════════════════════════ SPACE, SEATS & HELPERS (BX-space; SS1, SS2) ═════════════════════════════
-function Face({ name, ok, size }) {
-  return <span className={'neu-bx-face' + (size === 'sm' ? ' is-sm' : '')} aria-hidden="true">{initials(name) || '?'}{ok ? <i className="neu-light is-done neu-bx-face-l" /> : null}</span>;
-}
-
-export function NeuBxSpace({ event, s, a, hero, buffetFor, save, spDone }) {
-  const spaceName = (rowVoice(event, 'space') || {}).label || 'Space, seats & helpers';
-  const people = s.helpers.people;
-  const key = confirmHelpersKey(people);
-  const itemsN = s.helpers.total;
-  const words = helperRowWords(people);
-  const borrowed = s.borrowed;
-  const okP = (p) => p.status === 'handled' || p.status === 'confirmed';
-  return (
-    <BxFrame kind="space">
-      <BxPane id="space" label={spaceName.replace(/&/g, 'and')}>
-        <BxHead kick={spaceName} figure={buffetFor ? buffetFor + ' ' + plural(buffetFor, 'seat', 'seats') : hero ? hero.figure : 'Space'} />
-        {buffetFor ? <p className="neu-af-fine" data-seat-check>A buffet needs a seat for each guest, not a place at a table.</p> : null}
-        {s.bring.total > 0 ? <BxRow light={s.bring.left ? 'needs' : 'done'} title="What to bring" val={s.bring.left ? s.bring.left + ' still needed' : 'All covered'} onClick={a.space} data={{ 'data-bx-bring': '' }} /> : null}
-        <p className="neu-af-label">Who’s helping{people.length ? ' · ' + helperCountWords(people) : ''}</p>
-        <div className="neu-bx-faces" data-bx-faces>
-          {people.map((p) => (
-            <button key={p.id} type="button" className="neu-bx-facebtn" aria-label={p.name + ' · ' + helperItemCount(p.items.length)} onClick={a.helpersSheet}>
-              <Face name={p.name} ok={okP(p) && !!words.row(p)} /><span className="neu-bx-facel">{p.name}</span>
-              {words.row(p) ? <span className="neu-bx-facew">{words.row(p)}</span> : null}
-            </button>
-          ))}
-          <button type="button" className="neu-bx-facebtn" aria-label="Add a helper" data-bx-add onClick={a.helpersSheet}>
-            <span className="neu-bx-face is-add" aria-hidden="true"><Glyph name="plus" size={16} /></span><span className="neu-bx-facel">Add</span>
-          </button>
-        </div>
-        {borrowed.total > 0 ? (<>
-          <p className="neu-af-label">Borrowed · {borrowed.back} of {borrowed.total} back</p>
-          <div className="neu-bx-list" data-bx-borrowed>
-            {borrowed.rows.map((r) => (
-              <div key={r.id} className="neu-bx-line is-static">
-                <i className={'neu-light ' + (r.returned ? 'is-done' : 'is-open')} aria-hidden="true" />
-                <span className="neu-bx-linet">{r.what}{r.from ? <small>from {r.from}</small> : null}</span>
-                <button type="button" className="neu-af-key neu-bx-small" data-bx-returned aria-pressed={!!r.returned} onClick={() => save({ patch: { borrowed: markReturned(event, r, !r.returned) }, msg: r.returned ? null : r.what + ' marked returned.' })}>{r.returned ? 'Back' : 'Mark returned'}</button>
-              </div>
-            ))}
-          </div>
-        </>) : null}
-        {spDone}
-      </BxPane>
-      <BxPane id="helpers" label="Who’s helping">
-        <BxHead kick="Who’s helping" figure={helperCountWord(people)} />
-        {people.length ? (<>
-          <p className="neu-af-fine" data-bx-itemcount>{helperItemCount(itemsN)}{words.list ? ' · ' + words.list : ''}</p>
-          <div className="neu-bx-plate" data-bx-helpers>
-            {people.map((p) => (
-              <div key={p.id} className="neu-bx-person" data-bx-person={p.id}>
-                <Face name={p.name} ok={okP(p)} size="sm" />
-                <span className="neu-bx-rowt"><span>{p.name}</span><small>{helperItemsLine(p)}</small></span>
-                {words.row(p) ? <span className={'neu-bx-state' + (okP(p) ? ' is-ok' : '')}>{words.row(p)}</span> : null}
-              </div>
-            ))}
-          </div>
-        </>) : <p className="neu-af-fine" data-bx-nohelpers>Nobody is helping yet. Add a name and the job; it lands on your checklist with their name.</p>}
-        {key ? <BxLit label={key.label} onClick={() => a.confirmHelpers(key.ids, key.name)} data={{ 'data-bx-confirm': '' }} /> : null}
-        <div className="neu-bx-plate">
-          <BxRow title={people.length ? 'Add a helper' : 'Add who’s helping'} sub="A name and the job; it lands on your checklist with their name" onClick={a.helpersSheet} />
-          {a.hasHelpers ? <BxRow title="Draft helper messages" sub="Each one their part, in your words" onClick={a.helperMessages} /> : null}
-        </div>
-      </BxPane>
-    </BxFrame>
-  );
-}
-
+// ═════════════════════════════ SPACE & SEATS (BX-space; SS1, SS2) ═════════════════════════════
+// Helpers left this screen for their own (owner 12/19/2026, HelpersPartPage): the left plate keeps what to bring and ONE row that opens Helpers;
 // ═════════════════════════════ VENUE (BX-venue; VN4 beside RK4) ═════════════════════════════
 const RAINY = /rain|forecast|weather|storm|\bwet\b/i;
 /** The risks that are about the place and the sky over it: the rain plan's own route, or the risk's own words. */

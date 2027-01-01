@@ -7,6 +7,10 @@
 //   suggest  HR11  People this kind of event usually needs, for this type.
 // Nothing here is new data. Roles are the shell's own buildVendorPlan (`a.vendorPlan`); steps are VENDORS_PART via
 // partPathFor; money is the vendor's own fields. The DIY choice is `event.vendorDiy`, written by the shell (`a.setDiy`).
+import NeuTip from './NeuTip.jsx';
+import { tipKind } from '@app/lib/tips';
+import { vendorIsCommitted } from '@app/lib/vendorMoney';
+import { NATIONAL_NOTE } from '@app/lib/nationalNote';
 import { vendorPhone } from '@app/lib/contactOf';
 import { useState } from 'react';
 import { clock12 } from '@app/lib/clock';
@@ -166,6 +170,7 @@ export function HiringFocus({ v, step, row, a, said, onBack, strip, owed, onPast
         <span className="neu-hr-lbl">Deposit owed</span>
         <span className="neu-hr-fig">{money(dep)}</span>
         {line && <span className="neu-hr-fine">{line}</span>}
+        {range && a.vendorPlan && a.vendorPlan.national && <span className="neu-hr-fine" data-national>{NATIONAL_NOTE}</span>}
         <HoldToConfirm label="Hold to mark the deposit paid" hint="Let go to cancel" onConfirm={() => a.markDepositPaid(v.id)} />
       </div>
     );
@@ -235,6 +240,7 @@ export function HiringFocus({ v, step, row, a, said, onBack, strip, owed, onPast
     {head}
     <Reach v={v} event={event} />
     {card}
+    {event && tipKind(v) === 'hire' && vendorIsCommitted(v) && <NeuTip key={v.id} v={v} event={event} write={a.writeVendor} />}
     {step === 'done'
       ? (v.arrivalTime ? <button type="button" className="neu-hr-link" data-hr-day onClick={a.openDay}>On the day: they show up on your dial</button> : null)
       : <button type="button" className="neu-hr-link" data-hr-paste onClick={() => (onPaste ? onPaste(v.id) : a.pasteReply(v.id))}>Paste their email or text</button>}
@@ -254,6 +260,7 @@ export function HiringSuggest({ rows, type, a, onBack }) {
         </div>
       ))}
     </div>
+    {a.vendorPlan && a.vendorPlan.national && rows.some((r) => /about \$/.test(r.line)) && <p className="neu-hr-foot" data-national>{NATIONAL_NOTE}</p>}
     <p className="neu-hr-foot">From the {type} playbook. Prices follow your market — ⋯ Which market you’re in.</p>
   </>);
 }

@@ -12,19 +12,20 @@ const who = { id: 'v', name: 'Fired Up BBQ', category: 'Caterer', cost: 1800, de
 const bare = { id: 'v', name: 'Fired Up BBQ', category: 'Caterer' };
 const say = (moment, event = full, vendor = who, more = {}) => vendorMessage({ moment, event, vendor, profile, ...more });
 
+// The tip question joined it (owner approved WORDING-batch1b, 1/1/2027).
 test('the approved first message to a caterer, word for word', () => {
   expect(say('ask', full, bare)).toMatchObject({ subject: 'Saturday, June 12: are you free?', body: [
     'Hi Fired Up BBQ,', '',
     'I’m planning Dana’s 50th birthday on Saturday, June 12 for about 60 people at Oak Hall in Denver. I’m looking for a caterer.',
     'Are you free that day?', '', 'Could you tell me:',
     '• What would you serve, and what would it cost for our number?', '• What is included: servers, plates, setup, cleanup?',
-    '• How do you handle food allergies?', '• What deposit do you ask for, and what if I have to cancel?', '', 'Thank you,', 'Robin'].join('\n') });
+    '• How do you handle food allergies?', '• What deposit do you ask for, and what if I have to cancel?', '• Is the tip included in your price, or extra?', '', 'Thank you,', 'Robin'].join('\n') });
 });
 test('a plan that knows nothing leaves the lines out', () => {
   expect(vendorMessage({ moment: 'ask', event: empty, vendor: bare }).body).toBe(['Hi Fired Up BBQ,', '',
     'I’m planning an event. I’m looking for a caterer.', 'Which days are you free?', '', 'Could you tell me:',
     '• What would you serve, and what would it cost?', '• What is included: servers, plates, setup, cleanup?',
-    '• How do you handle food allergies?', '• What deposit do you ask for, and what if I have to cancel?', '', 'Thank you!'].join('\n'));
+    '• How do you handle food allergies?', '• What deposit do you ask for, and what if I have to cancel?', '• Is the tip included in your price, or extra?', '', 'Thank you!'].join('\n'));
 });
 test('every kind and moment: no bracket, blank value or claim', () => {
   const silent = ['rides', 'order', 'shop', 'paper'];

@@ -69,7 +69,17 @@ const twoPanes = async (page, frame, vp, { allow = [] } = {}) => {
   expect(a.bottom, 'the panes fit the screen').toBeLessThanOrEqual(vp.height);
   const css = await panes.nth(0).evaluate((el) => { const c = getComputedStyle(el); return { r: c.borderTopLeftRadius, p: c.paddingTop, bg: c.backgroundColor, sh: c.boxShadow }; });
   expect(css.r).toBe(px(TOK.radius.hero));
-  expect(css.p).toBe(px(TOK.space.pad));
+  // UPDATED 12/30/2026: the pane that carries the screen's name (owner 12/18/2026, option B; neu-panel-top.css) starts one name line lower.
+  for (const i of [0, 1]) {
+    const s = await panes.nth(i).evaluate((el) => {
+      const c = getComputedStyle(el); const probe = document.createElement('div'); probe.style.cssText = 'position:absolute;height:var(--neu-sn-h)';
+      el.appendChild(probe); const snH = probe.getBoundingClientRect().height; probe.remove();
+      return { pt: parseFloat(c.paddingTop), sides: [c.paddingRight, c.paddingBottom, c.paddingLeft], host: el.hasAttribute('data-sn-host'), snPt: parseFloat(c.getPropertyValue('--sn-pt')), snH };
+    });
+    expect(s.sides, 'side and bottom padding, pane ' + (i + 1)).toEqual(Array(3).fill(px(TOK.space.pad)));
+    if (s.host) expect(s.snPt, 'the pane\u2019s own padding under the name').toBe(TOK.space.pad);
+    expect(s.pt, 'top padding, pane ' + (i + 1)).toBe(TOK.space.pad + (s.host ? s.snH : 0));
+  }
   expect(css.sh, 'raised, not flat').not.toBe('none');
   await noSideScroll(page);
   const small = await page.locator(frame).evaluate((root) => [...root.querySelectorAll('button, a[href], input, textarea, select')]
@@ -149,23 +159,37 @@ for (const vp of VIEWPORTS) {
       await shot(page, vp, 'seats-list');
     });
 
-    test('Space, seats & helpers: the space beside who is helping; confirming a helper and marking a loan returned are one tap each', async ({ page }) => {
+    // UPDATED 12/28/2026 (owner approved, HELPERS.md): Space & seats is two screens, Helpers and Gear, each with its list beside the one picked.
+    // Confirming is one tap on the picked person and "It's back" one tap on the picked thing.
+    // Removed: doing either from the list without picking first; HELPERS.md puts both on the person or the thing (owner approved 12/29 EST).
+    test('Helpers: the list beside the person; confirming is one tap on the person', async ({ page }) => {
       await boot(page, vp);
-      await open(page, /Space, seats/);
-      const f = '[data-neu-bx="space"]';
+      await open(page, /^Helpers/);
+      const f = '[data-neu-helpers-pair] > .neu-bx';
       await expect(page.locator(f)).toBeVisible();
       await twoPanes(page, f, vp);
-      await expect(page.locator(f + ' [data-bx-faces] .neu-bx-facebtn')).toHaveCount(3);            // two helpers and Add
-      await expect(page.locator(f + ' [data-bx-helpers] .neu-bx-person')).toHaveCount(2);
-      await expect(page.locator(f + ' [data-bx-confirm]')).toHaveText(/Confirm Rae/);
-      await expect(page.locator(f + ' [data-bx-borrowed] .neu-bx-line')).toHaveCount(2);
-      await shot(page, vp, 'space');
-      await page.locator(f + ' [data-bx-confirm]').click();
+      await expect(page.locator(f + ' button[data-hp-person]')).toHaveCount(2);                     // two helpers
+      await expect(page.locator('[data-view="helpers"] [data-hp-add]')).toBeVisible();              // and Add
+      await shot(page, vp, 'helpers');
+      await page.locator(f + ' button[data-hp-person]', { hasText: 'Rae' }).click();
+      await page.locator(f + ' [data-hp-set="yes"]').click();
       await expect.poll(async () => ((await event(page)).helperConfirmed || {}).t2).toBe(true);
-      await expect(page.locator(f + ' [data-bx-confirm]')).toHaveCount(0);                          // nobody left to confirm
-      await page.locator(f + ' [data-bx-returned]').first().click();
+      await expect(page.locator(f + ' [data-hp-list="waiting"]')).toHaveCount(0);                   // nobody left to confirm
+      await shot(page, vp, 'helpers-done');
+    });
+
+    test('Gear: the list beside the thing; marking a loan returned is one tap on it', async ({ page }) => {
+      await boot(page, vp);
+      await open(page, /^Gear/);
+      const f = '[data-neu-gear-pair] > .neu-bx';
+      await expect(page.locator(f)).toBeVisible();
+      await twoPanes(page, f, vp);
+      await expect(page.locator(f + ' [data-gear-list="borrowed"] button.hp-row')).toHaveCount(2);
+      await shot(page, vp, 'gear');
+      await page.locator(f + ' [data-gear-list="borrowed"] button.hp-row').first().click();
+      await page.locator(f + ' [data-gear-key="back"]').click();
       await expect.poll(async () => ((await event(page)).borrowed || []).filter((b) => b.returned).length).toBe(1);
-      await shot(page, vp, 'space-done');
+      await shot(page, vp, 'gear-done');
     });
 
     test('Venue: the venue page beside the risks about the place', async ({ page }) => {

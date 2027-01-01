@@ -7,25 +7,26 @@ import { bootSpace } from './spaceSheetFixture.mjs';
 import { PLAN as LONG_LABEL_PLAN } from './helperSheetFixture.mjs';
 
 for (const vp of [{ width: 1024, height: 1366 }, { width: 1024, height: 768 }, { width: 860, height: 430 }]) {
-  test(`Space: the bar pill covers neither the name, the ⋯ nor the words under it, ${vp.width}x${vp.height}`, async ({ page }) => {
+  test(`Gear: its one key covers neither the name, the + nor the words under it, ${vp.width}x${vp.height}`, async ({ page }) => {
     // that plan's Space page asks for its chairs in a whole sentence: the long label the pane has to make room for
     await bootSpace(page, { vp, plan: { ...LONG_LABEL_PLAN, date: dateIn(20) } });
-    await openSectionByName(page, 'Space, seats');
-    const kit = page.locator('[data-parts-kit="space"]');
-    await expect(kit.locator('.action button').first(), 'premise: the page has its bar pill').toBeVisible();
-    await expect.poll(() => kit.evaluate((root) => {
-      const pill = root.querySelector('.action button'); const p = pill.getBoundingClientRect();
+    await openSectionByName(page, 'Gear');
+    // UPDATED 12/28/2026 (owner approved: Gear): the key is "Get the <item>", in the bar below 1024 and in the list pane from 1024; the top
+    // bar's control is + (Gear has a ⋯ only when there is decor).
+    await expect(page.locator('[data-gear-next]'), 'premise: the page has its one key').toBeVisible();
+    await expect.poll(() => page.evaluate(() => {
+      const pill = document.querySelector('[data-gear-next]'); const p = pill.getBoundingClientRect();
       const hits = (r) => r.width > 1 && r.right > p.left && r.left < p.right && r.bottom > p.top && r.top < p.bottom;
       const covered = [];
-      const view = root.querySelector('.view'); const range = document.createRange();
+      const view = document.querySelector('[data-view="space"]'); const range = document.createRange();
       const walk = document.createTreeWalker(view, NodeFilter.SHOW_TEXT);
       for (let n = walk.nextNode(); n; n = walk.nextNode()) {
         const el = n.parentElement;
-        if (!n.nodeValue.trim() || el.closest('.ltrow h1') || getComputedStyle(el).visibility === 'hidden') continue;
+        if (!n.nodeValue.trim() || el.closest('.ltrow h1') || pill.contains(el) || el.closest('.sr-only') || getComputedStyle(el).visibility === 'hidden') continue;
         range.selectNodeContents(n);
         if ([...range.getClientRects()].some(hits)) covered.push(n.nodeValue.trim());
       }
-      const more = view.querySelector('.ltrow button.ic'); const m = more.getBoundingClientRect();
+      const more = view.querySelector('[data-borrowed-add]'); const m = more.getBoundingClientRect();
       const own = more.contains(document.elementFromPoint(m.left + m.width / 2, m.top + m.height / 2));
       return { covered, moreTakesItsTap: own };
     }), { message: 'the pill is drawn over the page' }).toEqual({ covered: [], moreTakesItsTap: true });

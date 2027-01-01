@@ -16,6 +16,9 @@ const paneTitle = (view) => (SHELL_TABS.find(([id]) => id === view) || [null, ''
 // the production engines: eventPlan() (CommandCenter.jsx), identityStatement()
 // (lib/eventIdentity), real sample events, real budget + run-of-show data.
 // Nothing invented — where data is missing, the UI says so.
+import NeuTip from './NeuTip.jsx';
+import { tipKind, tippable } from '@app/lib/tips';
+import { vendorIsCommitted } from '@app/lib/vendorMoney';
 import { PICK_ALL } from './pickAll.js';
 import { shareWords } from '@app/lib/shareWords';
 import { searchOccasions } from '@app/lib/occasionSearch';
@@ -45,7 +48,9 @@ import { buildCrabProcurement } from '@app/lib/procurement';
 import { buildAssembleRevealStages, unresolvedBlockerStages } from '@app/lib/assembleRevealEngines';
 import { buildExperienceContext } from '@app/lib/experienceContext';
 import { STATUS, tileState, tileShowsWord } from './statusLegend';
-import { deriveHelperResponsibilities, helperStatusLine, guestHelperRoles, helperPeople as helpersByPerson, helperCountWord, helperNoun } from '@app/lib/helperResponsibility';
+import { openJobs, giveJobPatch } from '@app/lib/openJobs';
+import { whoFrom } from './WhoPicker.jsx';
+import { deriveHelperResponsibilities, helperStatusLine, guestHelperRoles, staleConfirmations, helperNoun, helperPeople as helpersByPerson, helperCountWord } from '@app/lib/helperResponsibility';
 import { buildCrabPlan, crabSex, defaultCountPerUnit, lineCrabCount, recommendCrabOrder } from '@app/lib/crabPlan';
 import { buildVendorPlan, vendorFitsRole } from '@app/lib/vendorPlan';
 // A VISIBLE freshness tag on the food estimates (per-screen audit: "add a
@@ -160,7 +165,7 @@ import { escapeBelongsToField } from '@app/guestsKit/escapeOwner.js';
 import PartsKitV2, { PART_TITLE, NeuMoneyPlateBody } from './PartsKitV2.jsx';
 import { NeuVenueKeys } from './NeuVenuePage.jsx';
 import NeuDeskPlate from './NeuDeskPlan.jsx';
-import NeuSpaceSheet from './NeuSpaceSheet.jsx';
+import AboutPlace from './AboutPlace.jsx';
 import DoneCard from './DoneCard.jsx';
 import { guestsDoneCopy } from './partDone.js';
 import { guestPathState, inviteSentLabel } from '@app/lib/guestPath';
@@ -195,7 +200,7 @@ import { proposeReplyBy } from '@app/lib/replyBy';
 import { taskLeadDays, taskDueLabel, taskIsOverdue, taskWindowClosed, planningStepAfterTheDay } from '@app/lib/taskLead';
 // playbookDayOfChecklist was a finished engine with ZERO hostv2 imports — the
 // frozen CRA rendered it and the shipping shell never did (audit 2026-08-21).
-import { playbookDayOfChecklist, foodOwnerMap, isNamedBringer, openFoodChoices, dietaryNotedReceipt, isAllergyDecision, allergiesNoted, menuChoicesTally, menuBoardRowSub, ALL_PLAYBOOKS, getPlaybook, withheldPlaybookBeats, rosSuggestions, hostRosRows, playbookDuringCues, playbookFoodPlan, effectiveRos, classifyRos, hostIsCooking, foodApproach, guestCountResolved, attendanceBand, sizingRange, playbookDecisionBoard, playbookDecisionOptions, playbookCapacity, playbookRisks, supplyRetailLinks, playbookHeartMoments, playbookChecklist, playbookContingencyForWeather, crabPriceLadder, playbookOpenDecisionAffects, playbookGuestBand, allergyKeyFor, normalizeAlternative, computeMomentum, dietaryNoted, playbookPacing, injectedDecisionsFor, isPairEvent, dietaryCountsToAsk } from '@app/lib/playbooks';
+import { playbookDayOfChecklist, foodOwnerMap, isNamedBringer, openFoodChoices, dietaryNotedReceipt, isAllergyDecision, allergiesNoted, menuChoicesTally, menuBoardRowSub, ALL_PLAYBOOKS, getPlaybook, withheldPlaybookBeats, rosSuggestions, hostRosRows, playbookDuringCues, playbookFoodPlan, effectiveRos, classifyRos, hostIsCooking, foodApproach, guestCountResolved, attendanceBand, sizingRange, playbookDecisionBoard, playbookDecisionOptions, playbookCapacity, playbookRisks, playbookHeartMoments, playbookChecklist, playbookContingencyForWeather, crabPriceLadder, playbookOpenDecisionAffects, playbookGuestBand, allergyKeyFor, normalizeAlternative, computeMomentum, dietaryNoted, playbookPacing, injectedDecisionsFor, isPairEvent, dietaryCountsToAsk } from '@app/lib/playbooks';
 import { settleChoicePatch, choiceStateFor, choiceAttribution } from '@app/lib/choiceProvenance';
 import { reconcileChecklist, reconcileSummary } from '@app/lib/checklistReconcile';
 import { measureRows, playReorder } from '@app/lib/flipReorder';
@@ -218,7 +223,6 @@ import { heardNotUsedFor, acknowledgeClausePatch, heardVendorIntents } from '@ap
 import { kidsCountAfterRoster } from '@app/lib/kidsCountAfterRoster';
 import { hostNameFor } from '@app/lib/hostNameFor';
 import { similarPlanLine } from '@app/lib/heardFoods';
-import { addGame, removeGame, isGameLibrary, GAME_NAME_MAX } from '@app/lib/gameLineup';
 import { placeQuestionsFor, answerPlaceQuestionPatch } from '@app/lib/placeQuestions';
 
 import { foodSpanNote } from '@app/lib/foodSpan';
@@ -264,8 +268,7 @@ import { packsToCover, storeSearchTerm } from '@app/lib/knowledge/storeUnitMap';
 import { budgetFor, budgetTotal } from '@app/lib/budgetFor';
 import { guestCountNotice, guestCountFor, lockedHeadcount, listOverTyped } from '@app/lib/guestCountFor';
 import { guestTally, rosterPeople, reachedPatch } from '@app/lib/guestTally';
-import { bringRowFor } from '@app/lib/bringRows';
-import { canBeNamed, handOffRows, nameFoodPatch, nameFoodsPatch, takeMyselfPatch, handBackPatch, notServingPatch, nameGearPatch } from '@app/lib/whoBrings';
+import { canBeNamed, handOffRows, nameFoodPatch, nameFoodsPatch, takeMyselfPatch, handBackPatch, notServingPatch } from '@app/lib/whoBrings';
 import { plusOneCount, plusOneLabel } from '@app/lib/plusOneCount';
 import { serviceStyle } from '@app/lib/serviceStyle';
 import { marketFor } from '@app/lib/marketFor';
@@ -415,7 +418,7 @@ import { buildBudgetRecoveryPlan, withPickedWays } from '@app/lib/budgetRecovery
 import { pickDroppableBudgetRow, cheaperBarOption } from '@app/lib/budgetSwap';
 import { eventContextNudge } from '@app/lib/eventContextNudges';
 import { derivePlaceIntelligence, placeIsOutdoors, outdoorsGuess } from '@app/lib/placeIntelligence';
-import { budgetHeroCopy, estimateShortfallNote, stayOnTopOfTheRangeNote, expectedHeadroom, expectedOverClause, afterSpendVerdict, budgetAskCopy, notIncludedLine } from '@app/lib/budgetCopy';
+import { budgetHeroCopy, estimateShortfallNote, stayOnTopOfTheRangeNote, expectedHeadroom, expectedOverClause, afterSpendVerdict, notIncludedLine } from '@app/lib/budgetCopy';
 import { budgetOverPanel, openStepsNeedYou, moneyPartLabel } from '@app/lib/budgetOverPanel';
 import { lateAndDueNowWords } from '@app/lib/openSteps';
 import { CRAB_REFERENCE_MARKET } from '@app/lib/crabServing';
@@ -468,7 +471,6 @@ import { mergeGuestReplies, replyFromServerRow, confirmSameGuest, keepSeparateGu
 import { importPreview, importApplyEdit, importUndoEdit, importPlatformLabel } from '@app/lib/guestImport';
 import { MAX_DATE_OPTIONS, dateOptionsOf, datePollTally, dateOptionPatch, nextDateOptionId } from '@app/lib/datePoll';
 
-import { borrowedList, markReturned, addBorrowed } from '@app/lib/borrowedList';
 import { BAR_COVER_ID, aliasedChoices } from '@app/lib/playbooks/cashBarCover';
 import { CATERED_COURSE_ID } from '@app/lib/playbooks/cateredCourse';
 import { SPONSOR_TYPES, sponsorsOf, sponsorTotals, addSponsor, markSponsor, draftSponsorAsk, draftSponsorReport } from '@app/lib/sponsors';
@@ -511,6 +513,7 @@ import { shopRunFor, restoreTicks } from '@app/lib/shopTaskItems';
 import { linesLeftToBuy } from '@app/lib/itemCounts';
 import { isVenueVendor } from '@app/lib/partPaths';
 import { moneyFigures, moneyText, headroomLabel, moneyBar, moneyPartsLine, MONEY_BAR_NOTE, MONEY_LABELS, estNote, expectedLabel, notPricedText, expectedPhrase, costsSubline, overBasis } from '@app/lib/moneyFigures';
+import { NATIONAL_NOTE, NATIONAL_AREA_ROW, usesAreaPrices } from '@app/lib/nationalNote';
 import { outwardGaps, outwardPrompt, isPlaceholderName } from '@app/lib/outwardReady';
 import EventNameField from './EventNameField.jsx';
 import { effectiveAnswers, eventFromSentence, storedStep } from '@app/lib/eventFromSentence';
@@ -4072,6 +4075,7 @@ export default function HostShellV2() {
               + (partial ? ` · ${d.itemsUsed} of ${d.basketSize} staples` : ''))
             : null,
           itemFactors: d.itemFactors || {},
+          foodRegional: d.basis === 'regional',   // a region priced at exactly 1.00 is still her area (4.14)
         });
       } catch { if (!dead) setFoodPP({ priceFactor: 1, priceContext: null, itemFactors: {} }); }
     })();
@@ -5870,8 +5874,8 @@ export default function HostShellV2() {
     });
   };
   const spend = useMemo(() => {                          // lib/hostSpending — budget single-source
-    try { return hostSpending(event, foodPP.priceFactor, foodPP.itemFactors); } catch { return { total: 0, spent: 0, committed: 0 }; }
-  }, [event, foodPP.priceFactor, foodPP.itemFactors]); // was missing priceFactor — the budget recovery panel below re-derives
+    try { return hostSpending(event, foodPP.priceFactor, foodPP.itemFactors, { foodRegional: foodPP.foodRegional }); } catch { return { total: 0, spent: 0, committed: 0 }; }
+  }, [event, foodPP.priceFactor, foodPP.itemFactors, foodPP.foodRegional]); // was missing priceFactor — the budget recovery panel below re-derives
     // the same total unmemoized (always fresh), so once regional pricing
     // resolved async after mount, this stale figure and the recovery panel's
     // fresh one could show two different "how far over" dollar amounts on
@@ -7387,11 +7391,11 @@ export default function HostShellV2() {
     try { localStorage.setItem(LS_RAIL_MIN, next ? '1' : '0'); } catch { /* private mode: collapse still works, just for this session */ }
     return next;
   });
-  // Row-level landing (audit 2026-07-22): a route resolved to {kind:'space',
+  // Row-level landing (audit 2026-07-22): a route resolved to {kind:'about-place',
   // focus:'parking'|…} opens THAT row's inline note editor — the last leg of the
   // parking/load-in deep links (resolver branch in lib/routeResolver.js).
   useEffect(() => {
-    if (sheet && sheet.kind === 'space' && sheet.focus && PLACE_NOTE_FIELD[sheet.focus]) {
+    if (sheet && sheet.kind === 'about-place' && sheet.focus && PLACE_NOTE_FIELD[sheet.focus]) {
       setPlaceNoteOpen(sheet.focus);
       setPlaceNoteDraft(String(event[PLACE_NOTE_FIELD[sheet.focus]] || ''));
       // …and the field itself is brought into view and focused (its focus ring is the rim).
@@ -7765,13 +7769,17 @@ export default function HostShellV2() {
   // Wave 2 group A (spec frozen 11/30/2026): People you're hiring and Calls to
   // make join them. A vendor route with a section (payment, insurance) is a
   // focused door too, so it keeps the old sheet's card.
-  // Wave 2 group B (spec §4): Date & time, Space, seats & helpers and Who sits
+  // Wave 2 group B (spec §4): Date & time, Space & gear and Who sits
   // where. A focused door (the poll, Borrowed, a place note, one guest's seat)
   // keeps the old sheet, the same rule.
-  const PART_OF_KIND = { food: 'food', foodplan: 'food', bringing: 'food', venue: 'venue', budget: 'money', vendors: 'vendors', decisions: 'calls', tasks: 'checklist', date: 'date', space: 'space', seating: 'seating', risks: 'risks', meaning: 'meaning' };
+  const PART_OF_KIND = { food: 'food', foodplan: 'food', bringing: 'food', venue: 'venue', budget: 'money', vendors: 'vendors', decisions: 'calls', tasks: 'checklist', date: 'date', space: 'space', helpers: 'helpers', seating: 'seating', risks: 'risks', meaning: 'meaning' };
+  // Gear and Helpers carry a focus (the item, or the person a route names) and are still the page: the page opens it.
+  const OWN_PAGE = ['space', 'helpers'];
   const partOf = (s) => (!s ? null : s.kind === 'parts-kit' ? s.page
+    : OWN_PAGE.includes(s.kind) ? s.kind
     : (!s.legacy && !s.focus && !s.vendorSection && PART_OF_KIND[s.kind]) || null);
-  const partsKitPage = !partsNew || !sheet || guestsKitPage ? null : partOf(sheet);
+  // Gear and Helpers have no old sheet behind them: they are their own page on the old path too.
+  const partsKitPage = !sheet || guestsKitPage || (!partsNew && !OWN_PAGE.includes(sheet.kind)) ? null : partOf(sheet);
   // THE FORM'S EDITS LIVE EXACTLY AS LONG AS THE FORM IS OPEN (#347 P0-1, the jump-menu door).
   // `meaningEdits` is only what she typed, so it must start empty each time the form opens and
   // be dropped when it closes (Save, Back, or another door). Doing it here, from the sheet
@@ -7815,6 +7823,9 @@ export default function HostShellV2() {
   // (Any sheet the page opened: `legacy` one tap down, or `over` it, like Food's diet.)
   const partsUnder = partsNew && !partsBeside && !partsKitPage && sheet && !guestsKitPage && partOf(sheet.from) ? partOf(sheet.from) : null;
   const kitLayer = !!(guestsKitPage || partsKitPage);
+  // Opening a page moves a message to another line, so the "pointer left" that restarts its timer never came and it stayed
+  // for good (a Save key under the pointer on a short landscape screen). A move restarts it.
+  useEffect(() => { resumeToast(); }, [kitLayer, partsBeside]); // eslint-disable-line react-hooks/exhaustive-deps
   // A TURNED iPAD LEAVES NO STALE LAYER (dead-ends audit round 2, F9, 12/15/2026): from 1194 beside the sidebar a part page opens its lead
   // card on its own (`auto`, below). Turn to portrait and the card was left open as a layer the host never asked for. It closes to its page
   // when the room beside the list goes. Only a lead card: a card the host opened stays.
@@ -7868,8 +7879,8 @@ export default function HostShellV2() {
       toast('✓ ' + (fin ? fin.label : 'That section') + ' is done.', { label: 'Undo', fn: undo }, 'ok');
     };
     // FINISHED ON ANOTHER SECTION'S SHEET, MOVED ON WHEN IT CLOSES (owner,
-    // 12/7/2026, "Option A"). Venue's last step is answered on Space, seats &
-    // helpers. The record keeps that sheet open with its result (the rule
+    // 12/7/2026, "Option A"). Venue's last step is answered on another sheet
+    // (About the place). The record keeps that sheet open with its result (the rule
     // below); closing it, back onto the finished page, moves her on. A sheet of
     // the page's own section (Your money's) still closes back to its page.
     const under = underSheetRef.current;
@@ -7880,7 +7891,8 @@ export default function HostShellV2() {
       if (!under.kind) underSheetRef.current = { ...under, kind: sheet.kind || null, at: Date.now() };
     } else {
       underSheetRef.current = { k: onSection, status: onSectionStatus, kind: null, at: 0 };
-      const crossSection = under.kind && under.kind !== under.k && Object.prototype.hasOwnProperty.call(SECTION_PAGE, under.kind);
+      // About the place (Venue's own sheet since 12/28/2026) is where that last step is answered now, so it moves her on too.
+      const crossSection = under.kind && under.kind !== under.k && (under.kind === 'about-place' || Object.prototype.hasOwnProperty.call(SECTION_PAGE, under.kind));
       // Only her own edit on that sheet finished it: a synced change never moves her.
       const mine = lastUndoRef.current && lastUndoRef.current.eventId === eventId && lastUndoRef.current.at >= under.at;
       if (crossSection && mine && onSection && under.k === onSection && under.status !== 'done' && onSectionStatus === 'done') {
@@ -7897,6 +7909,8 @@ export default function HostShellV2() {
     // a synced change from another device never moves her.
     const last = lastUndoRef.current;
     if (!last || last.eventId !== eventId || Date.now() - last.at > 4000) return;
+    // A stepper's tap (the table count's − and +) never moves her: she is still counting.
+    if (last.stays) return;
     // ONLY HER FINISHING ACTION MOVES HER (CI on #502, 12/6/2026): a payment
     // recorded on Your money's sheet finished the section, and the sheet was
     // replaced by the next section before she saw "$12.50 actually spent"
@@ -8195,7 +8209,7 @@ export default function HostShellV2() {
       // Opened from the upright iPad's side view, which closed behind it: its rows are inert, so focus goes to the menu button that opens it.
       if (opener && opener.closest && opener.closest('[data-shell-side][inert]') && shellMenuBtnRef.current) focusKeepScroll(shellMenuBtnRef.current);
       else if (opener && opener !== document.body && typeof opener.focus === 'function' && document.contains(opener)) focusKeepScroll(opener);
-      // Space, seats & helpers is opened from its part page's More menu, which has closed by now: its opener is gone, so focus
+      // Space & gear is opened from its part page's More menu, which has closed by now: its opener is gone, so focus
       // goes to the More key it came from rather than to the body (owner 12/15/2026, rebuilt sheet).
       else if (sheetKindForFocus === 'space') {
         const more = partMoreKey('space');
@@ -8361,7 +8375,9 @@ export default function HostShellV2() {
     bumped.forEach(g => { gs = unassignGuest(gs, g.id); });
     patchEvent({ tables: next, ...(bumped.length ? { guests: gs } : {}) },
       next + (next === 1 ? ' table' : ' tables') + ' now'
-      + (chairs ? ' — ' + chairs + (chairs === 1 ? ' person needs' : ' people need') + ' a seat again' : '') + '.');
+      + (chairs ? ' — ' + chairs + (chairs === 1 ? ' person needs' : ' people need') + ' a seat again' : '') + '.',
+      // one tap on − or + sets the count, it is not her finishing the page: she stays on it to tap again
+      { stays: true });
   };
   // KEEP OUR ESTIMATE AS HERS (owner notes, 12/5/2026, D4): "3 tables · our
   // estimate" had only − and +, so the Tables step could not finish without
@@ -8527,21 +8543,29 @@ export default function HostShellV2() {
   // Add-a-helper form (host report 2026-07-28: the helpers block had no action).
   // Writes a real timeline row with an owner — the shape deriveHelperResponsibilities
   // already reads (source: 'timeline.owner'), so one write reaches every surface.
-  const [helperForm, setHelperForm] = useState({ name: '', job: '', guestId: null });
+  const [helperForm, setHelperForm] = useState({ name: '', job: '', guestId: null, jobKey: '' });
   // The borrowed list's Add it (owner pick B, 11/21/2026).
-  const [borrowForm, setBorrowForm] = useState({ what: '', from: '' });
   // Money coming in · sponsors: the add form (owner pick B, 11/21/2026).
   const [sponsorForm, setSponsorForm] = useState({ business: '', amount: '', recognition: '' });
   const [unfurling, setUnfurling] = useState(false);
-  const addHelper = () => {
-    const name = String(helperForm.name || '').trim();
-    const job = String(helperForm.job || '').trim();
+  // `over.chosen` is a job picked from the drop down (a real dish, item or step): it is written where that job already lives (lib/openJobs).
+  const addHelper = (over) => {
+    const name = String((over && over.name) || helperForm.name || '').trim();
+    const chosen = (over && over.chosen) || null;
+    const job = chosen ? chosen.label : String(helperForm.job || '').trim();
     if (!name) { toast('Give them a name first.'); return; }
-    if (!job) { toast('Say what they’ve got — that’s what lands on the day plan.'); return; }
+    if (!job) { toast('Say what they’ve got. It goes on your checklist and in their message.'); return; }
     // A guest picked in the Who drop down carries their id (the row's optional `guestId`; helperResponsibility reads it first), so two
     // guests with one name stay two people. A typed "Someone new" has none. A stale id (guest gone, or a name edited after the pick) is dropped.
-    const picked = helperForm.guestId && (event.guests || []).find((g) => g && g.id === helperForm.guestId);
+    const gid = (over && 'guestId' in over) ? over.guestId : helperForm.guestId;
+    const picked = gid && (event.guests || []).find((g) => g && g.id === gid);
     const pickedId = picked && String(picked.name || '').trim() === name ? picked.id : null;
+    const done = () => { setHelperForm({ name: '', job: '', guestId: null, jobKey: '' }); return true; };
+    if (chosen) {
+      patchEvent(giveJobPatch(event, chosen, name, pickedId),
+        chosen.kind === 'step' ? `Noted — ${name} has "${job}". They haven't been told yet; you still owe them the ask.` : `${name} is bringing ${job}.`);
+      return done();
+    }
     const row = {
       id: 'help-' + Date.now().toString(36) + '-' + randomId(4),
       task: job, owner: name, ...(pickedId ? { guestId: pickedId } : {}), done: false,
@@ -8549,8 +8573,8 @@ export default function HostShellV2() {
       week: 'Day of', leadDays: 0, category: 'event-day',
     };
     patchEvent({ timeline: [...(Array.isArray(event.timeline) ? event.timeline : []), row] },
-      `${name} has it — ${job.charAt(0).toLowerCase() + job.slice(1)}. It’s on the day plan and their message now.`);
-    setHelperForm({ name: '', job: '', guestId: null });
+      `${name} has it — ${job.charAt(0).toLowerCase() + job.slice(1)}. It’s on your checklist and their message now.`);
+    return done();
   };
   // ── A RISK THE HOST CAN ACT ON, NOT JUST ERASE (board, 2026-08-08) ─────────
   // Four seats scored this surface 3/3/4/5 and all four landed on the same
@@ -9035,6 +9059,7 @@ export default function HostShellV2() {
     // The spread with no row named lands on the tab the work is on (Plan while
     // the menu is open; see openSpread). A row or a section keeps its landing.
     if (r.kind === 'food' && r.focus == null) { openSpread(); return true; }
+    if (r.kind === 'space' && r.focus === 'bring') { openWhatToBring(sheet); return true; }   // a supplies or rentals route opens the list
     // Sheet landings: open the named sheet on its row/section. vendorSection is
     // carried through only for vendor routes (money/insurance sub-sections).
     const s = { kind: r.kind, focus: r.focus != null ? r.focus : null, ...(over || {}) };
@@ -10082,6 +10107,13 @@ export default function HostShellV2() {
     const m = { ...(event.foodSkip || {}) }; delete m[it.id];
     patchEvent({ foodSkip: m }, (it.short || it.item) + ' is back in the total.');
   };
+  // SUPPLIES AND RENTALS, the same way (owner approved 12/31/2026): one writer each for the row, the swipe, the part page and
+  // the item view. patchEvent offers Undo. The name is the engine row's.
+  const supplySkips = {
+    skip: (key, name) => patchEvent({ capacitySkip: { ...(event.capacitySkip || {}), [key]: true } }, name + ' skipped and out of the total.'),
+    restore: (key, name) => { const m = { ...(event.capacitySkip || {}) }; delete m[key]; patchEvent({ capacitySkip: m }, name + ' is back in the total.'); },
+    remove: (key, name) => patchEvent({ capacityAdd: (event.capacityAdd || []).filter((a) => a.id !== key) }, name + ' removed.'),
+  };
   // ── MONEY'S WAYS BACK UNDER (owner 12/29 "skip it with undo") ──
   // A way that is a list line (skipId) skips or restores that line; any other opens its own place.
   const myWayPicks = wayPicks.eventId === event.id ? wayPicks.list : [];
@@ -10094,7 +10126,7 @@ export default function HostShellV2() {
     return skipFoodLine(it);
   };
   // "Also to borrow or rent" opens What to bring, from the sheet and from the Food page.
-  const openWhatToBring = (from) => { setSheet({ kind: 'space', legacy: true, focus: 'bring', from }); focusLanding(['[data-space-bring]']); };
+  const openWhatToBring = (from) => { setSheet({ kind: 'space', focus: 'bring', from }); focusLanding(['[data-space-bring] button']); };
   // ── THE DINNER INSIDE THE TRIP (owner decision 11/21/2026, "B with A's money") ──
   // One read of the trip's food for every surface: the board card, the dinner
   // sheet, Your days, the Spread and Your money. The money is ONE calculation
@@ -10229,7 +10261,8 @@ export default function HostShellV2() {
     food: () => openSpread(),
     drinks: () => openSpread(),
     supplies: () => { if (supplGroupName) setFoodGroupsOpen(m => ({ ...m, [supplGroupName]: true })); setSheet({ kind: 'food' }); },
-    space: () => setSheet({ kind: 'space' }),
+    // Money's "space" part is the rentals: it opens their list, not the shut sheet (owner 12/31/2026).
+    space: () => openWhatToBring(sheet),
     crabs: () => setSheet({ kind: 'crabs' }),
     vendors: () => setSheet({ kind: 'vendors' }),
     budget: () => setSheet({ kind: 'budget' }),
@@ -11524,6 +11557,12 @@ export default function HostShellV2() {
     myCohostRoles(event.id).then((r) => { if (live && r && r.ok) setCohostRoles(r.roles || null); }).catch(() => {});
     return () => { live = false; };
   }, [eventId, event && event._cohostOf]); // eslint-disable-line react-hooks/exhaustive-deps
+  // The patch behind the one `helperConfirmed` writer: setHelpersConfirmed, and patchEvent when a job changes hands.
+  function confirmedPatch(ev, ids, on) {
+    const next = { ...((ev.helperConfirmed && typeof ev.helperConfirmed === 'object') ? ev.helperConfirmed : {}) };
+    for (const id of ids || []) { if (on) next[id] = true; else delete next[id]; }
+    return { helperConfirmed: next };
+  }
   const patchEvent = (obj, msg, opts) => {
     // A new day, time or place with the invites out keeps what guests were told (lib/lateChange).
     obj = withToldFacts(event, obj);
@@ -11542,7 +11581,10 @@ export default function HostShellV2() {
     // snapshot below, so the answer's Undo restores the ask with the answer.
     const carried = carrySettled(obj, event, pendingSatisfiedRef.current);
     // Any price entered on an item settles its two-price ask (lib/mergePlan).
-    obj = markNewPrices(event, settlePaidConflicts(event, carried.obj));
+    obj = settlePaidConflicts(event, carried.obj);
+    // A new person always starts at Not confirmed, whichever screen handed the job over (WHO-GOT-IT.md §3).
+    { const stale = staleConfirmations(event, obj); if (stale.length) obj = { ...obj, ...confirmedPatch(event, stale, false) }; }
+    obj = markNewPrices(event, obj);
     // A co-host is told BEFORE an edit the host keeps for themselves; the database
     // refuses it anyway (041), and a refused write would only queue and retry.
     if (event && event._cohostOf && cohostRoles) {
@@ -11662,8 +11704,8 @@ export default function HostShellV2() {
         const toHero = folds ? !!last.toHero : (askModeRef.current && stage === 'plan' && !sheet);
         // Where and how she made it, for the finished-section move: a write that
         // folds into her last edit keeps that edit's tap and kind.
-        const how = folds ? { inSheet: !!last.inSheet, settles: !!last.settles }
-          : { inSheet: tapInSheetRef.current, settles: decidingRef.current || checkingRef.current };
+        const how = folds ? { inSheet: !!last.inSheet, settles: !!last.settles, stays: !!last.stays }
+          : { inSheet: tapInSheetRef.current, settles: decidingRef.current || checkingRef.current, stays: !!(opts && opts.stays) };
         lastUndoRef.current = { eventId, prev: undoPrev, msg, at: Date.now(), toHero, ...how };
         const undoFn = () => { lastUndoRef.current = null; return patchEvent(undoPrev, 'Undone.', { noUndo: true }); };
         // ONE UNDO, THE LAST EDIT'S (audit 2 P0-1, 11/22/2026). "Budget set to
@@ -12019,9 +12061,7 @@ export default function HostShellV2() {
 
   // ONE writer for `helperConfirmed` (the status ratchet counts direct writes): confirm or reopen any number of jobs in a single patch.
   const setHelpersConfirmed = (ids, on, name) => {
-    const next = { ...((event.helperConfirmed && typeof event.helperConfirmed === 'object') ? event.helperConfirmed : {}) };
-    for (const id of ids || []) { if (on) next[id] = true; else delete next[id]; }
-    patchEvent({ helperConfirmed: next },
+    patchEvent(confirmedPatch(event, ids, on),
       on ? `${name || 'They'} confirmed — ${(ids || []).length === 1 ? 'that one is' : 'those are'} spoken for.` : `Reopened — ${name || 'they'} have not confirmed.`);
   };
   const confirmHelper = (itemId, name) => setHelpersConfirmed([itemId], !((event.helperConfirmed || {})[itemId]), name);
@@ -13202,7 +13242,7 @@ export default function HostShellV2() {
       // disclosure says it must be (UX_08). "A different amount" opens the
       // Change drawer. Why these figures and what they leave out are one tap
       // down ("How we got these"); the rooms and shortfall notes stay in view.
-      const ask = budgetAskCopy({ expected: spend && spend.expected, typical, guests: _bc.guests, named: _bc.guestsLabel, type: event.type, mustMark: !!(estDisclosure && estDisclosure.mustMark) });
+      const ask = _bc.ask;
       const choices = _bc ? _bc.choices : [];
       const lit = _bc ? _bc.cta.lit : ask.headline;
       const picked = (budgetPick != null && choices.some((c) => c.amount === budgetPick)) ? budgetPick : lit;
@@ -13231,7 +13271,8 @@ export default function HostShellV2() {
         </>
       );
       // canvas MN1: one line that says why the last key exists, from the plan's own lines (budgetChoices.expected).
-      const coversLine = neuMode && choices.some((c) => c.key === 'covers') && Number(_bc.expected) > 0
+      // Only when every size is under the plan: the covering figure can sit below them all.
+      const coversLine = neuMode && choices.some((c) => c.key === 'covers') && Number(_bc.expected) > 0 && _bc.tiers.every((t) => t.under)
         ? <p className="grounding" data-budget-covers>Your plan’s lines come to about {fmt(Math.round(Number(_bc.expected)))}, so {_bc.tiers.length === 3 ? 'the first three' : 'the sizes above'} won’t cover it.</p>
         : null;
       return (
@@ -13251,7 +13292,7 @@ export default function HostShellV2() {
                 // added "covers" row is NAMED that already, so it carries none.
                 label: c.note && !quiet ? <>{c.label}<small className={c.under ? 'optnote is-under' : 'optnote'}>{c.under && underDot}{c.note}</small></> : c.label,
                 // Owner, 11/26/2026: "Per head for each". The shared answer's own per-head.
-                sub: <>{fmt(c.amount)}{c.perHead ? <small className="optper">{c.perHead}</small> : null}</>,
+                sub: !neuMode && c.key === 'covers' && c.amount === picked ? null : <>{fmt(c.amount)}{c.perHead ? <small className="optper">{c.perHead}</small> : null}</>,
               })),
               { value: 'other', label: 'A different amount' },
             ]} />
@@ -13265,6 +13306,7 @@ export default function HostShellV2() {
               {choices.map((c) => (c.note || c.perHead ? <p className="grounding" key={c.key} data-budget-line={c.key}>{[c.label + ' ' + fmt(c.amount), c.perHead, c.note].filter(Boolean).join(' · ')}</p> : null))}
             </>}
             <p className="grounding">{ask.grounding}</p>
+            {!usesAreaPrices(foodPP) && <p className="grounding" data-national>{NATIONAL_NOTE}</p>}
             {excl.length > 0 && <p className="grounding">Not included: {excl.join(' · ')}</p>}
           </details>
           {/* The button is the last thing in `.editor-slot`, which clips vertically
@@ -13354,7 +13396,7 @@ export default function HostShellV2() {
   // THE DAY-BEFORE NEEDS, BY SECTION (owner 12/10 9:10, "should be indicated in plan above with status colors"): inside the 0–2 day
   // window a section with something left wears amber on Your plan's key and on Next step's parts bar (item 46), from this one map.
   const beforeDayNeeds = (() => {
-    const m = { tasks: 'tasks', count: 'guests', shopping: 'food', vendors: 'vendors', rain: 'rain', helpers: 'space' };
+    const m = { tasks: 'tasks', count: 'guests', shopping: 'food', vendors: 'vendors', rain: 'rain', helpers: 'helpers' };
     try {
       if (!(dayBefore && dayBefore.applicable)) return new Map();
       // WHAT IT NEEDS, IN WORDS (owner 12/10, "make sure all is systematic"): a light
@@ -13820,7 +13862,7 @@ export default function HostShellV2() {
     try {
       const gcr = guestCountResolved(event);
       const grp = whoIsConfirmedGroups(event, confirmationByVendor, helperAnswerByKey) || {};
-      const parts = [['replies', gcr && gcr.reason === 'pending-rsvps' ? Number(gcr.pending) || 0 : 0, 'guests'], ['helpers', grp.helpers ? grp.helpers.count : 0, 'space'], [tripWord(event, 'waitingBookings', 'vendors'), grp.vendors ? grp.vendors.count : 0, 'vendors']].filter(([, n]) => n > 0);
+      const parts = [['replies', gcr && gcr.reason === 'pending-rsvps' ? Number(gcr.pending) || 0 : 0, 'guests'], ['helpers', grp.helpers ? grp.helpers.count : 0, 'helpers'], [tripWord(event, 'waitingBookings', 'vendors'), grp.vendors ? grp.vendors.count : 0, 'vendors']].filter(([, n]) => n > 0);
       return { n: parts.reduce((a, [, n]) => a + n, 0), words: parts.map(([w]) => w).join(', '), pieces: parts.map(([word, count, to]) => ({ word, to, count })) };
     } catch { return null; }
   };
@@ -14368,7 +14410,7 @@ export default function HostShellV2() {
                   const pk = (wxImpact.affectedPhases || []).find(ph => ph && ph.route && ph.route.focusField === 'parking-notes');
                   if (!pk) return null;
                   return (
-                    <button className="mini" onClick={() => { setWxOpen(false); if (!routeSheet(pk.route)) setSheet({ kind: 'space', focus: 'parking' }); }}>
+                    <button className="mini" onClick={() => { setWxOpen(false); if (!routeSheet(pk.route)) setSheet({ kind: 'about-place', focus: 'parking' }); }}>
                       {String(event.parkingNotes || '').trim() ? 'Parking note' : 'Add a parking note'}
                     </button>
                   );
@@ -17792,7 +17834,7 @@ export default function HostShellV2() {
                 const qLine = questionsWaitingLine(guestQuestionsWaiting);
                 if ((!l || !l.parts.length) && !qLine) return null;
                 if (!l) l = { parts: [] };
-                const go = { vendors: () => setSheet({ kind: 'vendors' }), helpers: () => setSheet({ kind: 'space' }), guests: () => setSheet({ kind: 'guests' }) };
+                const go = { vendors: () => setSheet({ kind: 'vendors' }), helpers: () => setSheet({ kind: 'helpers' }), guests: () => setSheet({ kind: 'guests' }) };
                 return (
                   <section data-who-confirmed className="who-confirmed" aria-label="Who’s confirmed">
                     <h2 className="shelf-label" style={{ margin: '0 0 var(--sp-1)' }}>Who’s confirmed</h2>
@@ -18380,8 +18422,10 @@ export default function HostShellV2() {
                     })(), go: openSpread } : null,
                   crab.relevant
                     ? { key: 'crab', label: 'The crab order', sub: crab.lines && crab.lines.length ? (crab.mixedSummary || ('about ' + crab.totalEstimatedCrabs + ' crabs')) : 'not started', go: () => setSheet({ kind: 'crabs' }) } : null,
-                  ((capacity && (capacity.items || []).length > 0) || helpers.length > 0)
-                    ? { key: 'space', label: 'Space, seats & helpers', sub: helpers.length ? helperCountWord(helpersByPerson(helpers)) : 'sized to your count', go: () => setSheet({ kind: 'space' }) } : null,
+                  (capacity && (capacity.items || []).length > 0)
+                    ? { key: 'space', label: 'Gear', sub: 'sized to your count', go: () => setSheet({ kind: 'space' }) } : null,
+                  helpers.length > 0
+                    ? { key: 'helpers', label: 'Helpers', sub: helperCountWord(helpersByPerson(helpers)), go: () => setSheet({ kind: 'helpers' }) } : null,
                   // Sprint 1 seating: only once a real roster has confirmed
                   // guests — headcount events never get invented names to seat.
                   seating.hasRoster && seating.totals.confirmed > 0
@@ -18499,10 +18543,10 @@ export default function HostShellV2() {
                           go: () => setSheet({ kind: 'costshare' }),
                         };
                       })()
-                    // SPLIT THE COSTS (owner 11/16/2026, free, math only): a
-                    // local event splits what friends paid; a destination
-                    // event keeps its pass-unlocked "Who pays for what".
-                    : { key: 'split', label: 'Split the costs', sub: splitRowSub(event, foodPlan), go: () => setSheet({ kind: 'split' }) },
+                    : null,
+                  // SPLIT THE COSTS (owner 11/16/2026, free, math only). A trip
+                  // keeps "Who pays for what" above and has this too (W22).
+                  { key: 'split', label: 'Split the costs', sub: splitRowSub(event, foodPlan), go: () => setSheet({ kind: 'split' }) },
                   riskCount > 0
                     // WAVE-5: the row tints only when the registry actually raises a
                     // high risk — "N to know about" alone is information, not an ask.
@@ -18786,7 +18830,7 @@ export default function HostShellV2() {
             status={toastMsg && !partsUnder ? { msg: toastMsg, ok: toastTone === 'ok', action: toastAction ? (toastAction.label || 'Undo') : null, onAction: runToastAction, dismiss: toastMeta.dismiss ? dismissReplyNotice : null } : null}
             foodPlan={foodPlan} noKitchen={noKitchen} capacity={capacity} spend={spend} shop={{ plan: shopPlan, storeTotals: shopStoreTotals }}
             engine={engineFor(partPage)}
-            costRows={hostRows.map(r => ({ ...r, go: r.kind === 'budget' ? pay(r.budgetRowIds[0]) : r.kind === 'vendors' ? legacy('vendors', { focus: r.vendorIds.length === 1 ? r.vendorIds[0] : null }) : r.kind === 'space' ? over({ kind: 'space' }) : legacy('budget') }))}
+            costRows={hostRows.map(r => ({ ...r, go: r.kind === 'budget' ? pay(r.budgetRowIds[0]) : r.kind === 'vendors' ? legacy('vendors', { focus: r.vendorIds.length === 1 ? r.vendorIds[0] : null }) : r.kind === 'space' ? () => openWhatToBring(here) : legacy('budget') }))}
             calls={{ board: decisionBoard, ordered: callsOrdered, ndFor: playbookDecisionND }}
             risks={{ rows: riskRows.map(x => ({ ...x, mitigation: x.r.mitigation, route: riskRouteFor(x.r) })) }}
             dinnerIds={partDinnerIds()}
@@ -18833,7 +18877,7 @@ export default function HostShellV2() {
               choices: () => { setFoodSect(m => ({ ...m, choices: true })); legacy('food')(); [150, 450, 900, 1400].forEach((ms) => setTimeout(() => { try { const el = [...document.querySelectorAll('.sheet-body .sect-h')].find((h) => /^Your choices/.test(h.textContent || '')); if (el) el.scrollIntoView({ block: 'start' }); } catch { /* the sheet is still the right landing */ } }, ms)); },
               diet: over({ kind: 'food', focus: 'diet' }),
               bring: legacy('bringing'),
-              gear: () => openWhatToBring(here),
+              toBring: () => openWhatToBring(here),
               bringDish: (id) => legacy('bringing', { focus: id })(),
               add: () => { setFoodAddOpen(true); legacy('food')(); },
               sourcing: () => { setFoodSect(m => ({ ...m, sourced: true })); legacy('food')(); },
@@ -18851,13 +18895,13 @@ export default function HostShellV2() {
               capture: renderVenueCapture(),
               // VN2 (?neu=1): the town asked as the board draws it, a Town, state field and one key, "Add the town".
               captureTown: renderVenueCapture({ town: true }),
-              // Venue owns the place checks (spec §7), and they are edited on
-              // the Space sheet's place rows: one tap down, not Space's page.
+              // Venue owns the place checks (spec §7), and they are edited in
+              // About the place, one tap down.
               // A row of "The space" lands on its own editor (owner 12/10: "should scroll to and
               // rim the input"): Parking & access opens with its note field open and focused;
               // Rain backup opens the rain sheet. A bare tap (no key) opens the sheet as before.
               space: (f) => (typeof f === 'string' && f === 'rain' ? (setSheet({ kind: 'rain', from: here }), focusLanding(landingSelectors({ kind: 'rain' })))
-                : setSheet({ kind: 'space', legacy: true, ...(typeof f === 'string' && f ? { focus: f } : {}), from: here })),
+                : setSheet({ kind: 'about-place', ...(typeof f === 'string' && f && PLACE_NOTE_FIELD[f] ? { focus: f } : {}), from: here })),
               // The old vendor sheet, one tap down (Venue's "Book the venue",
               // Money's "Review vendor payments", and People you're hiring's
               // own rows), never the vendors page over itself.
@@ -18997,20 +19041,38 @@ export default function HostShellV2() {
               datePage: over({ kind: 'date' }),
               // The no-day hero's key opens the Date & time page with its day sheet already up (DatePartPage).
               dayFirst: !!(here0 && here0.kind === 'date' && here0.day),
-              // Space, seats & helpers: links to the owners, the sheet one tap down.
+              // Gear: links to the owners.
               helpers,
               hasHelpers: (helperData.helpers || []).length > 0,
               seatingPlan: seating,
               guestCount: (() => { try { return guestCountFor(event).count; } catch { return null; } })(),
               serviceStyle: (() => { try { return serviceStyle(event); } catch { return null; } })(),
               occasion: aOccasion(event.type || 'event'),
-              openBring: (key) => { if (key != null) setSettledOpen(m => ({ ...m, ['cap_' + key]: true })); legacy('space')(); },
-              borrowed: legacy('space', { focus: 'borrowed' }),
-              helpersSheet: legacy('space'),
+              supplySkips,
+              openBring: (key) => setSheet({ kind: 'space', ...(key != null ? { focus: 'item:' + key } : {}), from: here }),
+              borrowed: () => setSheet({ kind: 'space', focus: 'borrowed', from: here }),
+              gearFocus: sheet && sheet.kind === 'space' && typeof sheet.focus === 'string' ? sheet.focus : null,
+              hasTables: !/trip/i.test(String(event.type || '')),
+              helpersSheet: over({ kind: 'helpers' }),
+              // The Helpers screen's own hands (Slice 1): its answers, the person a route named, the composer door (opens, sends nothing), the job's own row, the add form.
+              helperAnswers: helperAnswerByKey,
+              helperAnswerList: helperAnswers,
+              helperFocus: sheet && sheet.kind === 'helpers' && typeof sheet.focus === 'string' ? sheet.focus.replace(/^helper-/, '') : null,
+              helperOpening: helperOpening ? helperOpening.helperId : null,
+              helperSend: (id) => { openHelperDraft(id); keepHere(); },
+              helperGo: (route) => routeSheet(route, { legacy: true, from: here }),
+              // Who's got it: the one people drop down's list, and the jobs nobody has (lib/openJobs).
+              who: whoFrom(event, helpers, bringerNamesExtra),
+              openJobs: () => openJobs(event, { foodPlan, capacity }),
+              helperForm: { name: helperForm.name, job: helperForm.job, jobKey: helperForm.jobKey, guestId: helperForm.guestId, setGuestId: (v) => setHelperForm(f => ({ ...f, guestId: v })), setName: (v) => setHelperForm(f => ({ ...f, name: v })), setJob: (v) => setHelperForm(f => ({ ...f, job: v })), setJobKey: (v) => setHelperForm(f => ({ ...f, jobKey: v })) },
+              helperSendMany: (ids) => { if (ids.length) { openHelperDraft(ids[0], ids.slice(1)); keepHere(); } },
+              addHelper,
+              reopenHelpers: (ids, name) => setHelpersConfirmed(ids, false, name),
               helperMessages: () => { startHelperMessages(); keepHere(); },
               confirmHelper: (itemId, name) => confirmHelper(itemId, name),
               confirmHelpers,
               venuePage: over({ kind: 'venue' }),
+              gear: over({ kind: 'space' }),
               seatingPage: over({ kind: 'seating' }),
               rain: (() => { try { return placeIsOutdoors(event) || !!event.rainPlan; } catch { return !!event.rainPlan; } })() ? legacy('rain') : null,
               decor: supplGroupName && !noKitchen ? () => { setFoodGroupsOpen(m => ({ ...m, [supplGroupName]: true })); legacy('food')(); } : null,
@@ -19106,7 +19168,7 @@ export default function HostShellV2() {
                     ‹ Sections
                   </button>
                 )}
-              <strong id="sheet-title" role="heading" aria-level={2} data-title-step={besideTask || besideRisk ? '' : undefined}>{sheet.kind === 'nav' ? 'Menu' : sheet.kind === 'shop-share' ? 'Share the list' : sheet.kind === 'shop-prices' ? 'Prices' : sheet.kind === 'invite-check' ? 'Before you invite' : sheet.kind === 'invite-design' ? 'Invite page' : sheet.kind === 'invite-sent' ? 'What went out' : sheet.kind === 'date' ? 'Date & time' : sheet.kind === 'venue' ? voiced('venue', 'Venue') : sheet.kind === 'sections' ? 'All sections' : sheet.kind === 'pass' ? 'The One-Event Pass' : sheet.kind === 'help' ? 'Feeling stuck?' : sheet.kind === 'ask' ? ASK_LABEL : sheet.kind === 'vendors' ? (besideVendor ? String(besideVendor.name || besideVendor.category || 'Vendor').trim() : voiced('vendors', 'People you’re hiring')) : sheet.kind === 'budget' ? 'Your money' : sheet.kind === 'food' ? voiced('food', FOOD_LABEL) : sheet.kind === 'bringing' ? voiced('food', FOOD_LABEL) : sheet.kind === 'foodplan' ? voiced('food', FOOD_LABEL) : sheet.kind === 'tasks' ? (besideTask ? (splitTask(besideTask.task || besideTask.title || 'This step').lead || 'This step') : 'Your checklist') : sheet.kind === 'draft' ? (sheet.heading || sheet.title || 'Written for you') : sheet.kind === 'decisions' ? ((besideOne && ([...(decisionBoard.open || []), ...(decisionBoard.locked || []), ...(decisionBoard.deferred || [])].find(r => r && String(r.id) === besideOne) || {}).label) || 'Calls to make') : sheet.kind === 'space' ? 'Space, seats & helpers' : sheet.kind === 'seating' ? 'Who sits where' : sheet.kind === 'lodging' ? LODGING_LABEL : sheet.kind === 'air' ? 'Getting here' : sheet.kind === 'ground' ? 'Getting around' : sheet.kind === 'costshare' ? 'Who pays for what' : sheet.kind === 'celebration' ? ((trip && trip.title) || 'The dinner') : sheet.kind === 'days' ? 'Your days' : sheet.kind === 'split' ? 'Split the costs' : sheet.kind === 'family' ? 'Share with family' : sheet.kind === 'calendar' ? 'Calendar' : sheet.kind === 'remind' ? REMINDERS_LABEL : sheet.kind === 'cohosts' ? 'Co-hosts' : sheet.kind === 'messages' ? 'Messages' : sheet.kind === 'risks' ? (besideRisk ? String(besideRisk.title || 'This risk').trim() : 'What could go wrong') : sheet.kind === 'rain' ? 'If it rains' : sheet.kind === 'calmer' ? 'A calmer order' : sheet.kind === 'shop-run' ? 'Send a run to a helper' : sheet.kind === 'crabs' ? 'The crab order' : sheet.kind === 'events' ? 'Your plans' : sheet.kind === 'calloff' ? offQuestion(event) : sheet.kind === 'raindate' ? 'What’s the rain date?' : sheet.kind === 'moverain' ? moveQuestion(event) : sheet.kind === 'backon' ? backOnQuestion(event) : sheet.kind === 'meaning' ? 'Make it yours' : sheet.kind === 'qr' ? (sheet.vendorQr ? 'Scan for the details' : 'Scan to RSVP') : sheet.kind === 'sweep' ? (sheet.focus === 'bookings' ? 'Confirm every booking' : 'Reconfirm your vendors') : sheet.kind === 'thanks' ? 'The thank-you run' : sheet.kind === 'settings' ? ((neuMode && NEU_SET_TITLE[sheet.section || (sheet.account || sheet.keep ? 'account' : '')]) || 'You & settings') : voiced('guests', peopleMode ? 'People' : 'Guest list')}</strong>
+              <strong id="sheet-title" role="heading" aria-level={2} data-title-step={besideTask || besideRisk ? '' : undefined}>{sheet.kind === 'nav' ? 'Menu' : sheet.kind === 'shop-share' ? 'Share the list' : sheet.kind === 'shop-prices' ? 'Prices' : sheet.kind === 'invite-check' ? 'Before you invite' : sheet.kind === 'invite-design' ? 'Invite page' : sheet.kind === 'invite-sent' ? 'What went out' : sheet.kind === 'date' ? 'Date & time' : sheet.kind === 'venue' ? voiced('venue', 'Venue') : sheet.kind === 'sections' ? 'All sections' : sheet.kind === 'pass' ? 'The One-Event Pass' : sheet.kind === 'help' ? 'Feeling stuck?' : sheet.kind === 'ask' ? ASK_LABEL : sheet.kind === 'vendors' ? (besideVendor ? String(besideVendor.name || besideVendor.category || 'Vendor').trim() : voiced('vendors', 'People you’re hiring')) : sheet.kind === 'budget' ? 'Your money' : sheet.kind === 'food' ? voiced('food', FOOD_LABEL) : sheet.kind === 'bringing' ? voiced('food', FOOD_LABEL) : sheet.kind === 'foodplan' ? voiced('food', FOOD_LABEL) : sheet.kind === 'tasks' ? (besideTask ? (splitTask(besideTask.task || besideTask.title || 'This step').lead || 'This step') : 'Your checklist') : sheet.kind === 'draft' ? (sheet.heading || sheet.title || 'Written for you') : sheet.kind === 'decisions' ? ((besideOne && ([...(decisionBoard.open || []), ...(decisionBoard.locked || []), ...(decisionBoard.deferred || [])].find(r => r && String(r.id) === besideOne) || {}).label) || 'Calls to make') : sheet.kind === 'space' ? 'Gear' : sheet.kind === 'about-place' ? 'About the place' : sheet.kind === 'helpers' ? 'Helpers' : sheet.kind === 'seating' ? 'Who sits where' : sheet.kind === 'lodging' ? LODGING_LABEL : sheet.kind === 'air' ? 'Getting here' : sheet.kind === 'ground' ? 'Getting around' : sheet.kind === 'costshare' ? 'Who pays for what' : sheet.kind === 'celebration' ? ((trip && trip.title) || 'The dinner') : sheet.kind === 'days' ? 'Your days' : sheet.kind === 'split' ? 'Split the costs' : sheet.kind === 'family' ? 'Share with family' : sheet.kind === 'calendar' ? 'Calendar' : sheet.kind === 'remind' ? REMINDERS_LABEL : sheet.kind === 'cohosts' ? 'Co-hosts' : sheet.kind === 'messages' ? 'Messages' : sheet.kind === 'risks' ? (besideRisk ? String(besideRisk.title || 'This risk').trim() : 'What could go wrong') : sheet.kind === 'rain' ? 'If it rains' : sheet.kind === 'calmer' ? 'A calmer order' : sheet.kind === 'shop-run' ? 'Send a run to a helper' : sheet.kind === 'crabs' ? 'The crab order' : sheet.kind === 'events' ? 'Your plans' : sheet.kind === 'calloff' ? offQuestion(event) : sheet.kind === 'raindate' ? 'What’s the rain date?' : sheet.kind === 'moverain' ? moveQuestion(event) : sheet.kind === 'backon' ? backOnQuestion(event) : sheet.kind === 'meaning' ? 'Make it yours' : sheet.kind === 'qr' ? (sheet.vendorQr ? 'Scan for the details' : 'Scan to RSVP') : sheet.kind === 'sweep' ? (sheet.focus === 'bookings' ? 'Confirm every booking' : 'Reconfirm your vendors') : sheet.kind === 'thanks' ? 'The thank-you run' : sheet.kind === 'settings' ? ((neuMode && NEU_SET_TITLE[sheet.section || (sheet.account || sheet.keep ? 'account' : '')]) || 'You & settings') : voiced('guests', peopleMode ? 'People' : 'Guest list')}</strong>
               </div>
               {(() => {
                 // ── CLOSE EARNS ITS WEIGHT AS THE WORK LANDS (2026-09-17) ────────
@@ -19269,6 +19331,7 @@ export default function HostShellV2() {
                 )}
                 <ContactActions who={contactOf(event, { kind: 'venue' })} data-venue-contact />
                 {renderVenueCapture({ wrapStyle: { display: 'flex', gap: 'var(--sp-2)', alignItems: 'flex-end' } })}
+                <button type="button" className="mini" data-venue-about onClick={() => setSheet({ kind: 'about-place', from: sheet })}>About the place</button>
                 {vf.name && needsCity() && (
                   <div style={{ marginTop: 'var(--sp-3)' }}>
                     <p className="grounding" style={{ marginBottom: 'var(--sp-2)' }}>Add the town and state (or ZIP) so weather and maps find the right place.</p>
@@ -19850,13 +19913,14 @@ export default function HostShellV2() {
                 )}
               </>
             )}
-            {/* SPACE, SEATS & HELPERS, REBUILT (owner 12/15/2026, "i believe this is a reskin"): NeuSpaceSheet owns the layout
-                (canvas SS1 / BX-space-D; docs/audits/2026-12-15_SPACE_REBUILD.md). Every write below is this shell's own and is
-                handed down: the place editors, patchEvent, the helper add and confirm, the What to bring and Borrowed editors. */}
-            {sheet.kind === 'space' && (() => {
+            {/* ABOUT THE PLACE (GEAR.md, owner approved 12/28/2026): Venue's one row opens it; the editors moved here from Space. Every write
+                below is this shell's own and is handed down. */}
+            {sheet.kind === 'about-place' && (() => {
               let place = null; try { place = derivePlaceIntelligence(event); } catch { place = null; }
-              const placeRows = ((place && place.sections) || []).filter(r => r && r.state !== 'na')
-                .map(r => ({ ...r, door: r.key === 'rain' || !!PLACE_NOTE_FIELD[r.key] }));
+              // The notes with no other editor. One not asked (a home's rules or contact, a trip) still shows when something is already written.
+              const placeRows = ((place && place.sections) || []).filter(r => r && ['parking', 'loadIn', 'contact', 'rules'].includes(r.key)
+                && (r.state !== 'na' || String(event[PLACE_NOTE_FIELD[r.key]] || '').trim()))
+                .map(r => (r.state === 'na' ? { ...r, state: 'handled', detail: String(event[PLACE_NOTE_FIELD[r.key]]).trim() } : r));
               // INDOORS OR OUTSIDE (owner, 11/18/2026): event.indoorOutdoor is the field every reader honors; a second tap clears it.
               const setIO = (v) => patchEvent({ indoorOutdoor: event.indoorOutdoor === v ? null : v },
                 event.indoorOutdoor === v ? 'Cleared — the plan will go by the venue again.'
@@ -19897,155 +19961,10 @@ export default function HostShellV2() {
                   </div>
                 );
               };
-              // SEATING (owner approved 11/18/2026; one door to the tables, cohesion audit #18, 11/24/2026): the count with its
-              // table math as a result; once Who sits where is open it owns the count and this routes there.
-              const seat = (() => {
-                const gc = (() => { try { return guestCountFor(event).count; } catch { return null; } })();
-                if (!gc || !seating) return null;
-                const n = seating.tableCount;
-                const basis = (() => { try { return tableCountBasis(event); } catch { return 'default'; } })();
-                const style = (() => { try { return serviceStyle(event); } catch { return null; } })();
-                if (style === 'buffet') {
-                  return { buffet: true, guests: gc, note: 'A buffet needs a seat for each guest, not a place at a table: chairs, the couch, a folding table.' };
-                }
-                // No per-table capacity is stored: the standard table of 8 is the stated size until the host sets a count of their own.
-                const perTable = (basis === 'headcount' || basis === 'default') ? 'tables of 8' : 'about ' + Math.ceil(gc / n) + ' a table';
-                const result = gc + (gc === 1 ? ' guest' : ' guests') + ' · ' + perTable + ' · ' + n + (n === 1 ? ' table' : ' tables');
-                const note = basis === 'host' ? 'Your number.'
-                  : basis === 'playbook' ? 'What ' + aOccasion(event.type || 'event') + ' this size usually needs.'
-                    : basis === 'headcount' ? 'A standard round or banquet table seats 8.'
-                      : 'A starting point, not a read of your room.';
-                const seatingOpen = !!(seating.hasRoster && seating.totals.confirmed > 0);
-                return {
-                  guests: gc, tables: n, result, note,
-                  door: seatingOpen ? () => setSheet({ kind: 'seating' }) : null,
-                  onMinus: () => { if (n <= 1) { toast('One table is the fewest.'); return; } stepTableCount(-1); },
-                  onPlus: () => stepTableCount(+1),
-                };
-              })();
-                const bringNode = capacity && (capacity.items || []).filter(it => it && !it.skipped).length > 0 && (
-                  <div aria-label="What to bring" data-space-bring>
-                    <div className="fstat-list">
-                {(capacity.items || []).filter(it => it && !it.skipped).map((it, i) => {
-                  const links = it.owned ? null : (() => { try { return supplyRetailLinks(it.short || it.item, vf.name); } catch { return null; } })();
-                  // Whole units only — nobody rents 3.2 canopies. The engine's
-                  // scaled qty rounds UP for the host (short beats stranded).
-                  // One formula with the Space part page (lib/bringRows): the true
-                  // need is rebuilt from what she has when we've overridden it.
-                  const { need: baseNeed, have, remaining, helper: helperName } = bringRowFor(event, it);
-                  const capKey = 'cap_' + (it.key || i);
-                  const open = !!settledOpen[capKey];
-                  // Writes go through the ENGINE's own knobs: capacityQty holds
-                  // the REMAINING count (so cost prices only what's left) and
-                  // capacityOwned flips when the host is fully covered.
-                  const setHave = (n) => {
-                    const h = Math.max(0, Math.min(baseNeed, n));
-                    patchEvent({
-                      capacityHave: { ...(event.capacityHave || {}), [it.key]: h },
-                      capacityQty: { ...(event.capacityQty || {}), [it.key]: Math.max(0, baseNeed - h) },
-                      capacityOwned: { ...(event.capacityOwned || {}), [it.key]: h >= baseNeed },
-                    }, h >= baseNeed ? ((it.short || it.item) + ' fully covered — the plan stops pricing it.') : h > 0 ? ('Counting your ' + h + ' — the plan now prices the remaining ' + (baseNeed - h) + '.') : 'Back to the full count.');
-                  };
-                  return (
-                    <div key={it.key || i}>
-                      <button className="fstat" onClick={() => setSettledOpen(m => ({ ...m, [capKey]: !open }))} aria-expanded={open}
-                        aria-label={(it.short || it.item) + ' — ' + (remaining === 0 ? 'covered' : 'still need ' + remaining) + '. Tap to set what you have.'}>
-                        <span className="fstat-l">{it.verb ? it.verb + ' ' : ''}{it.short || it.item} <span className="of">need {baseNeed}</span></span>
-                        <RowValue status={rowStatus({ settled: remaining === 0 })} chev>
-                          {/* Audit #37 (rules 4, 16): a rental range is the playbook's estimate, and says so. */}
-                          {remaining === 0 ? (helperName ? helperName + ' brings ' + baseNeed : 'covered') : (it.costLow || it.costHigh) ? fmt(it.costLow) + '–' + fmt(it.costHigh) + ' est.' : 'still need ' + remaining}
-                        </RowValue>
-                      </button>
-                      {open && (
-                        <div style={{ padding: '2px 2px 12px' }}>
-                          <div className="actions-row" style={{ marginTop: 'var(--sp-1)', alignItems: 'center' }}>
-                            <span className="of">you have</span>
-                            <input className="field" style={{ maxWidth: 66, fontSize: 'var(--t-input)', padding: 'var(--field-compact)' }} type="number" min="0" max={baseNeed}
-                              value={have || ''} placeholder="0" aria-label={'How many ' + (it.short || it.item) + ' you have'}
-                              onChange={e => setHave(parseInt(e.target.value, 10) || 0)} />
-                            <BringerPicker guests={event.guests} extra={bringerNamesExtra} value={helperName} label="Helper supplying this" placeholder="helper brings?" noneLabel="helper brings?"
-                              onChange={(n) => patchEvent(nameGearPatch(event, it.key, n), null)} />
-                            {remaining > 0 && <span className="of">still need {remaining}{helperName ? ' — ask ' + helperName : ''}</span>}
-                            {remaining === 0 && helperName && <span className="of" style={{ color: 'var(--ok)' }}>{helperName} has it covered</span>}
-                          </div>
-                          {/* HER OWN GAMES (owner request, 11/6/2026): the games she
-                              names are the library — each counts toward "need N".
-                              Her words as typed; nothing suggested or ranked here. */}
-                          {isGameLibrary(it) && (() => {
-                            const lineup = Array.isArray(event.gameLineup) ? event.gameLineup : [];
-                            const write = (list, msg) => {
-                              const h = Math.min(baseNeed, list.length);
-                              patchEvent({
-                                gameLineup: list,
-                                capacityHave: { ...(event.capacityHave || {}), [it.key]: h },
-                                capacityQty: { ...(event.capacityQty || {}), [it.key]: Math.max(0, baseNeed - h) },
-                                capacityOwned: { ...(event.capacityOwned || {}), [it.key]: h >= baseNeed },
-                              }, msg);
-                            };
-                            return (
-                              <>
-                                {lineup.length > 0 && (
-                                  <div className="actions-row" aria-label="Your games">
-                                    {lineup.map((g) => (
-                                      <Fragment key={g.id}>
-                                        <span className="chip" aria-pressed="true">{g.name}</span>
-                                        <button className="mini" aria-label={'Remove ' + g.name}
-                                          onClick={() => write(removeGame(lineup, g.id), g.name + ' off your games.')}><Glyph name="close" size={16} /></button>
-                                      </Fragment>
-                                    ))}
-                                  </div>
-                                )}
-                                <input className="field" type="text" maxLength={GAME_NAME_MAX}
-                                  placeholder="Add a game you have — e.g. Codenames" aria-label="Add a game you have"
-                                  onKeyDown={(e) => {
-                                    if (e.key !== 'Enter') return;
-                                    const r = addGame(lineup, e.currentTarget.value);
-                                    if (r.added) {
-                                      const left = Math.max(0, baseNeed - r.list.length);
-                                      write(r.list, r.list[r.list.length - 1].name + ' is on your games' + (left ? ' — ' + left + ' more to go.' : ' — the library is covered.'));
-                                      e.currentTarget.value = '';
-                                    } else if (r.reason === 'duplicate') toast('That one’s already on your games.');
-                                  }} />
-                              </>
-                            );
-                          })()}
-                          {links && remaining > 0 && (
-                            <div className="actions-row" style={{ marginTop: 'var(--sp-1)' }}>
-                              {links.kind === 'rent' && links.rentUrl && (
-                                <a className="mini" style={{ textDecoration: 'none' }} href={links.rentUrl} target="_blank" rel="noreferrer">Find rentals nearby</a>
-                              )}
-                              {(links.buy || []).slice(0, links.kind === 'rent' ? 1 : 3).map(l => (
-                                <a key={l.label} className="mini" style={{ textDecoration: 'none' }} href={l.url} target="_blank" rel="noreferrer">{l.label}</a>
-                              ))}
-                            </div>
-                          )}
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
-                    </div>
-                  </div>
-                );
-                // THE SUPPLIES STILL NEEDED, one count for the Waiting on list (lib/bringRows: the same formula the rows above use).
-                const supplyLeft = ((capacity && capacity.items) || []).filter(it => it && !it.skipped)
-                  .map(it => ({ name: it.short || it.item, remaining: bringRowFor(event, it).remaining }));
-                const borrowedNames = Object.fromEntries(((capacity && capacity.items) || []).filter(Boolean).map((it) => [it.key, it.short || it.item]));
-                const borrowedProps = {
-                  list: borrowedList(event, borrowedNames),
-                  // The one returned-writer: Mark returned and its undo, both through patchEvent as before.
-                  onBack: (r, back) => patchEvent({ borrowed: markReturned(event, r, back) }, back ? r.what + ' marked returned.' : null),
-                  form: { what: borrowForm.what, from: borrowForm.from, setWhat: (v) => setBorrowForm((f) => ({ ...f, what: v })), setFrom: (v) => setBorrowForm((f) => ({ ...f, from: v })) },
-                  onAdd: () => {
-                    const next = addBorrowed(event, borrowForm.what, borrowForm.from);
-                    if (!next) { toast('What was borrowed? Add it first.'); return; }
-                    patchEvent({ borrowed: next }, borrowForm.what.trim() + ' is on the borrowed list.');
-                    setBorrowForm({ what: '', from: '' });
-                  },
-                };
+              const rainOn = (() => { try { return placeIsOutdoors(event) || !!event.rainPlan; } catch { return !!event.rainPlan; } })();
               return (
-                <NeuSpaceSheet
-                  place={{ rows: placeRows }} renderEditor={renderEditor} openKey={placeNoteOpen}
+                <AboutPlace
+                  rows={placeRows} renderEditor={renderEditor} openKey={placeNoteOpen}
                   onRow={(s) => { const opening = placeNoteOpen !== s.key; setPlaceNoteOpen(opening ? s.key : null); if (opening) setPlaceNoteDraft(event[PLACE_NOTE_FIELD[s.key]] || ''); }}
                   indoorOutdoor={event.indoorOutdoor} onIndoorOutdoor={setIO}
                   guess={guess} onGuess={() => patchEvent({ indoorOutdoor: 'outdoor' }, 'Outside — a rain backup is on your list.')}
@@ -20053,20 +19972,7 @@ export default function HostShellV2() {
                   // DESTINATION-1: a real toggle so the modifier can be set (or unset) after creation too.
                   onDestination={() => patchEvent({ isDestination: !event.isDestination },
                     !event.isDestination ? 'Marked as a destination event. Lodging, transport, and travel decisions are now in your plan.' : 'Back to a local event — the travel decisions and vendor categories are removed.')}
-                  seat={seat} bring={bringNode} supplies={supplyLeft} borrowed={borrowedProps} askedBorrowed={sheet.focus === 'borrowed'} focus={sheet.focus}
-                  helpers={{
-                    rows: helpers,
-                    // ONE writer for helperConfirmed (setHelpersConfirmed): the host's word that this person told them, on every job still open for them.
-                    onConfirm: (ids, name, on) => setHelpersConfirmed(ids, on, name),
-                    form: {
-                      // The Who drop down (owner, 12/18/2026): the guests, the people already helping (the helper engine's own list, the one Bringing
-                      // reads), and a note of the job a person already has, so a second one is a choice. Names only; nothing here is a guest write.
-                      guests: event.guests, helperNames: bringerNamesExtra,
-                      hints: (() => { const by = {}; for (const r of helpers) { const k = r.guestId ? 'g:' + r.guestId : String(r.helperName || '').toLowerCase(); (by[k] = by[k] || []).push(r.label); }
-                        return Object.fromEntries(Object.entries(by).map(([k, l]) => [k, l[0] + (l.length > 1 ? ' +' + (l.length - 1) + ' more' : '')])); })(),
-                      name: helperForm.name, job: helperForm.job, guestId: helperForm.guestId, setGuestId: (v) => setHelperForm(f => ({ ...f, guestId: v })), setName: (v) => setHelperForm(f => ({ ...f, name: v })), setJob: (v) => setHelperForm(f => ({ ...f, job: v })) },
-                    onAdd: addHelper, onDraft: startHelperMessages,
-                  }}
+                  rain={rainOn ? { set: !!event.rainPlan, go: () => { setSheet({ kind: 'rain', from: sheet }); focusLanding(landingSelectors({ kind: 'rain' })); } } : null}
                 />
               );
             })()}
@@ -20438,7 +20344,7 @@ export default function HostShellV2() {
                 );
               }
               if (!travel.relevant) {
-                return <div className="v-meta" style={{ padding: 'var(--pad-empty)' }}>This is a local event — everyone covers their own costs. If it becomes a destination event (Space, seats & helpers), you can set up a shared pool here.</div>;
+                return <div className="v-meta" style={{ padding: 'var(--pad-empty)' }}>This is a local event — everyone covers their own costs. If it becomes a destination event (Venue, in About the place), you can set up a shared pool here.</div>;
               }
               const cs = costSharingSummary(event);
               const f = csForm || { reason: '', cadence: '', tiers: [] };
@@ -20599,7 +20505,7 @@ export default function HostShellV2() {
                 );
               }
               if (!travel.relevant) {
-                return <div className="v-meta" style={{ padding: 'var(--pad-empty)' }}>This is a local event — nobody needs a room. If that changes, mark it as a destination event under Space, seats & helpers.</div>;
+                return <div className="v-meta" style={{ padding: 'var(--pad-empty)' }}>This is a local event — nobody needs a room. If that changes, mark it as a destination event under Venue, in About the place.</div>;
               }
               const lg = travel.lodging;
               const f = lodgeForm || { hotelName: '', rate: '', code: '', deadline: '', backups: [] };
@@ -22205,7 +22111,7 @@ export default function HostShellV2() {
                 );
               }
               if (!travel.relevant) {
-                return <div className="v-meta" style={{ padding: 'var(--pad-empty)' }}>This is a local event — nobody’s flying in. If that changes, mark it as a destination event under Space, seats & helpers.</div>;
+                return <div className="v-meta" style={{ padding: 'var(--pad-empty)' }}>This is a local event — nobody’s flying in. If that changes, mark it as a destination event under Venue, in About the place.</div>;
               }
               const ar = travel.air;
               const f = airForm || { airports: [{ name: '', code: '', note: '' }] };
@@ -29154,7 +29060,7 @@ export default function HostShellV2() {
                   <div className="fstat-list" style={{ margin: '0 0 var(--sp-3)' }}>
                     <button className="fstat" style={{ borderTop: '1px solid var(--line)', borderBottom: '1px solid var(--line)' }} onClick={() => setSheet(s => ({ ...s, marketOpen: true }))}>
                       <span className="fstat-l">Which market</span>
-                      <RowValue status={rowStatus({ settled: !!metroMkt })} chev>{metroMkt ? metroMkt.label : metroSuggest ? `Suggested: ${metroSuggest.market.label}` : 'National prices · no area set'}</RowValue>
+                      <RowValue status={rowStatus({ settled: !!metroMkt })} chev>{metroMkt ? metroMkt.label : metroSuggest ? `Suggested: ${metroSuggest.market.label}` : NATIONAL_AREA_ROW}</RowValue>
                     </button>
                   </div>
                 ) : (
@@ -29873,6 +29779,7 @@ export default function HostShellV2() {
                               </div>
                             );
                           })()}
+                          {tipKind(v) && vendorIsCommitted(v) && <NeuTip v={v} event={event} write={writeVendor} />}
                           <div className="actions-row" data-vmoney-fields style={{ margin: '0 0 10px', flexDirection: 'column', alignItems: 'flex-start' }}>
 
                               <label className="of vd-label" htmlFor={'v-cost-' + v.id}>Agreed to pay ($)</label>
@@ -30565,6 +30472,7 @@ export default function HostShellV2() {
                       </span>
                     </div>
                   ))}
+                  {vendorPlan.national && unbookedSuggestions.some(c => c.estimateCopy) && <p className="grounding" data-national>{NATIONAL_NOTE}</p>}
                   </Panel>
                 </>
               ) : (!hasVendors && <Panel on={panels}><div className="v-meta" style={{ padding: 'var(--pad-empty)' }}>No vendors on this event yet.</div></Panel>)}
@@ -30742,6 +30650,8 @@ export default function HostShellV2() {
                   {/* The note says what the bar's words mean (class B): no "spoken for". */}
                   {neuMode && money.planned > 0 ? null : money.planned > 0 ? <p className="grounding" data-money-note>{MONEY_BAR_NOTE}</p>
                     : <p className="grounding"><b>{moneyText(mf, 'expected')}</b> {mf.notPriced ? expectedPhrase(mf) + '. ' + notPricedText(mf.notPriced) + '.' : 'expected in total, including estimates for things not bought or booked yet.'}</p>}
+                  {tippable(event).filter((v) => tipKind(v) === 'restaurant').map((v) => <NeuTip key={v.id} v={v} event={event} write={writeVendor} />)}
+                  {mf.expected > 0 && spend.areaPrices === false ? <p className="grounding" data-national>{NATIONAL_NOTE}</p> : null}
                   {spend.priceSources ? <p className="grounding" data-testid="price-sources">{spend.priceSources.text}</p> : null}
                   {(spend.moneyDiscrepancies || []).length > 0 && (
                     <div className="card" role="note">

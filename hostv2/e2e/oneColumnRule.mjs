@@ -152,7 +152,10 @@ export const misses = (s, line) => {
     if (top != null && s.nameEnd > top + 1) out.push(`the page's name ends at ${n(s.nameEnd)}, inside the plate (${n(top)})`);
     if (top != null && s.title != null && s.title > top) out.push(`the page's name (${n(s.title)}) is not above the plate`);
   }
-  for (const p of s.plates) if (!near(p.x, m) || !near(p.x + p.w, s.vw - m)) out.push(`${p.id} is ${n(p.x)}..${n(p.x + p.w)}, not ${n(m)}..${n(s.vw - m)}`);
+  // from 601 wide two panes (owner 12/28): two equal plates on one line, one gapWide apart, filling the frame
+  const [a, b] = [...s.plates].sort((x, y) => x.x - y.x);
+  const pair = s.vw >= 601 && s.plates.length === 2 && near(a.y, b.y) && near(a.w, b.w) && near(b.x - (a.x + a.w), t.gapWide) && near(a.x, m) && near(b.x + b.w, s.vw - m);
+  for (const p of pair ? [] : s.plates) if (!near(p.x, m) || !near(p.x + p.w, s.vw - m)) out.push(`${p.id} is ${n(p.x)}..${n(p.x + p.w)}, not ${n(m)}..${n(s.vw - m)}`);
   if (line != null && s.menu) { if (s.title == null || s.title < s.menu.top || s.title > s.menu.bottom) out.push(`the name (${n(s.title ?? -1)}) is not on the menu key's row (${n(s.menu.top)}..${n(s.menu.bottom)})`); }
   else if (line != null) { if (s.title == null) out.push('no title'); else if (Math.abs(s.title - line) > 8) out.push(`title line ${n(s.title)}, not ${n(line)}`); }
   return out;

@@ -82,7 +82,6 @@ const NOT_A_SET = {
   'HostShellV2.jsx <button> got = !!(event.foodGot || {})[it.id]': DONE,
   'NeuAfterPage.jsx <button> pressed': DONE,
   'NeuAfterPage.jsx <Token> pressedOf(x)': DONE,
-  'NeuBxB.jsx <button> !!r.returned': DONE,
   'NeuCalendarRail.jsx <button> months = useState(false)': ONOFF,
   'NeuCalmEntry.jsx <PhotoSwitch> photo.on': ONOFF,
   'NeuDatePage.jsx <button> !pm': ONE,
@@ -139,7 +138,6 @@ const TWICE = {
   'guestsKit/GuestsPage.jsx <ListRow> g.diets': 2,
   'guestsKit/GuestsPage.jsx <ListRow> g.allergens': 2,
   'guestsKit/GuestsPage.jsx <button> told = isTold(guestToldMap(ev), g.id)': 2,
-  'HostShellV2.jsx <span> "true"': 2,
   'NeuInviteDesign.jsx <button> sameLook(f.value, look.value)': 2,
 };
 // "file <tag> expression" -> why its check mark stays in the depth look.

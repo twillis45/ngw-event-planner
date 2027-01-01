@@ -28,6 +28,7 @@ export function bringRowFor(event, it) {
     helper,
     costLow: Number(it && it.costLow) || 0,
     costHigh: Number(it && it.costHigh) || 0,
+    added: !!(it && it.added),
   };
 }
 

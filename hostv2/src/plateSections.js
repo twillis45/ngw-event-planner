@@ -17,6 +17,7 @@ import { COHOSTS_HOW } from './CohostsSheet.jsx';
 import { MEAL_PLANS } from '@app/lib/tripMeals';
 import { STUCK_LABEL } from './NeuStuck.jsx';
 import { headingMap } from './headingRows.js';
+import { HELPERS_ADD } from './HelpersPartPage.jsx';
 
 export const PLATE_ON_PAGE = 'On this page';
 
@@ -66,6 +67,7 @@ export function plateSectionsFor(k, c) {
       case 'cohosts': { if (!c.signedIn) return [{ k: 'how', label: COHOSTS_HOW }]; const h = cohostsHeadline({ isCohost: !!c.event._cohostOf }); return [{ k: 'who', label: h.label, sub: c.event._cohostOf ? h.figure : undefined }]; }
       case 'settings': return c.settingsKeys || [];
       case 'help': return c.stuck || [];
+      case 'helpers': return [{ k: 'add', label: HELPERS_ADD }];   // asked only with nobody helping (no steps)
       case 'days': return daysSections(c.trip, c.daysPlan, c.event);
       default: return [];
     }

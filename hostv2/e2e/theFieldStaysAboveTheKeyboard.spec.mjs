@@ -49,7 +49,7 @@ const DOORS = {
   money: { go: section('Your money') },
   'money, one page': { go: section('Your money', 'money') },
   hiring: { go: section('People you’re hiring') },
-  space: { go: section('Space, seats & helpers') },
+  space: { go: section('Gear') },
   seating: { go: section('Who sits where') },
   checklist: { go: section('Your checklist') },
   calendar: { go: section('Calendar') },

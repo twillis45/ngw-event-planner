@@ -827,7 +827,7 @@ export const openSectionByName = async (page, name, opts = {}) => {
     // 12/15/2026): Make it yours, Share with family, Co-hosts, Ask, Feeling stuck? and You & settings sit
     // behind it. A row that is not drawn yet is one More tap away, as she would find it.
     // Settings has no tile there: the page's own header carries the gear (owner 12/28/2026, "remove the repeats").
-    const yp = String(name) === 'You & settings' ? phoneGear(page) : page.locator('[data-your-plan] [data-yp-section]', { hasText: name }).first();
+    const yp = String(name) === 'You & settings' ? phoneGear(page) : page.locator('[data-your-plan] :is([data-yp-section], [data-yp-part])', { hasText: name }).first();   // Date & time is a part row
     await page.locator('[data-your-plan]').first().waitFor({ timeout });
     if (!(await yp.count())) await unfoldYourPlanMore(page, timeout);
     await yp.click({ timeout });
@@ -1358,10 +1358,11 @@ export const smsOpened = (page) => page.evaluate(() => window.__smsOpened || [])
 // figure. A spec reads X here, on another surface, so the note is checked
 // exactly by state rather than allowed to be there or not. Whole dollars, as
 // the note prints it; null when nothing is priced. Leaves the sheet closed.
-export const planExpectedFromSheet = async (page) => {
+export const planExpectedFromSheet = async (page, label = 'expected in total') => {
   await openMoneySheet(page);
   const t = (await page.locator('.sheet').last().innerText()).replace(/\s+/g, ' ');
-  const m = t.match(/\$([\d,]+(?:\.\d\d)?) expected in total/);
+  // While bookings are out the sheet says something else (owner 12/29/2026): the caller names the words it expects.
+  const m = t.match(new RegExp('\\$([\\d,]+(?:\\.\\d\\d)?) ' + label));
   await page.keyboard.press('Escape');
   return m ? Math.round(Number(m[1].replace(/,/g, ''))) : null;
 };
@@ -1375,9 +1376,7 @@ export const budgetChoiceNote = (amount, planX, lit) => {
 };
 
 // ─── WHERE A TRIP'S DATES AND DAYS LIVE NOW (owner, 12/18/2026, Space Option 2) ──
-// Space, seats & helpers' WHOLE SHEET keeps no dates row and no days row ("the address, dates, your days and decor each have
-// their own page and are not here", NeuSpaceSheet.jsx); its PART PAGE still lists "Dates" and "Your days" as link rows
-// (SpacePartPage.jsx, data-row="dates" / "days"). The dates are read and set in Date & time; the day count is read in Your days.
+// UPDATED 12/28/2026: Gear (Space's screen now) holds no dates row and no days row; the dates are read and set in Date & time, the day count in Your days.
 // A spec that wants a date, a span or a day count asks the helpers below, so the door, the label and the words are written once.
 // The seed sentence and every expected span, day count and day list come from ./tripDatesKit.mjs (read from the engine).
 /** One tap down from a part page: its ⋯ > "Everything on one page", the sheet it had before it had a page. THROWS when the part page is not up (no kit), so a spec cannot pass on an empty page. */
@@ -1401,15 +1400,6 @@ export const openDateEditor = async (page, opts = {}) => {
   await sheetSettled(page);
   return partSurface(page);
 };
-/** Space, seats & helpers' PART PAGE. Its link rows (data-row="dates", "days", ...) are drawn here only: the whole sheet below has none. Throws without the page. */
-export const openSpacePage = async (page) => {
-  await openSectionByName(page, 'Space, seats');
-  await settled(page);
-  const kit = page.locator('[data-parts-kit="space"]');
-  await expect(kit, 'the Space part page is up').toHaveCount(1);
-  return kit;
-};
-
 // THE MADE-UP PLANS THE HERO SPECS SHARE (moved here from theHeroHeadlineIsShort.spec.mjs, production fix L1, 12/24/2026, so a second spec reads them instead of copying them): a couples trip, a cookout, a wedding and the three longest playbook steps.
 export const HERO_SEEDS = (() => {
 const g = (n, rsvp) => ({ id: 'g' + n, name: 'Guest Number' + n, rsvp, email: 'g' + n + '@example.com' });

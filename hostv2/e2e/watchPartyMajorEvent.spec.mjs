@@ -16,7 +16,7 @@
 // data) fails here instead of silently reaching nobody, the exact failure
 // mode `checklistFollowsDecisions.spec.mjs` and `dayOfChecklist.spec.mjs` were
 // each written to catch for other engines.
-import { test, expect, settled, openSectionByName, partSurface, partTitle, openPartMore, quietDateIn } from './fixtures.mjs';
+import { test, expect, settled, openSectionByName, partSurface, partTitle, openPartMore, quietDateIn, pinToday } from './fixtures.mjs';
 
 const WP_EVENT = {
   id: 'wp-e2e', name: 'Watch Party E2E', type: 'watch party', createdAt: '2026-09-01',
@@ -171,7 +171,10 @@ test.describe('Watch Party — a named event genuinely reshapes the plan', () =>
 // board's own click-through wiring fails here even if every seeded-data test
 // above still passes.
 test('the major_event pick, made on the board itself, reaches the spread', async ({ page }) => {
-  await bootWatchParty(page, {}, quietDateIn(7));   // a midweek date, so never Super Bowl Sunday
+  // A fixed Tuesday, and the party seven days on: run on a Friday, the next quiet date was 11 days out, and "What are we
+  // watching?" (10 days out) was still folded (1/1/2027).
+  await pinToday(page, '2027-03-02');
+  await bootWatchParty(page, {}, quietDateIn(7, new Date('2027-03-02T12:00:00')));   // a midweek date, so never Super Bowl Sunday
   await openSectionByName(page, 'Calls to make', { timeout: 8000 });
   await openPartMore(page, ...SHEET_OF['Calls to make']);
   await expect(partTitle(page)).toHaveText(/calls to make/i, { timeout: 8000 });

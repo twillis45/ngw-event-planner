@@ -9,6 +9,7 @@
 //     its Done/Open tag, not the ledger's plan parts.
 // Made-up plans only (@example.com); every request that is not a GET is aborted.
 import { test, expect, settled, dateIn, openSectionByName } from './fixtures.mjs';
+import { openGear } from './spaceSheetFixture.mjs';
 
 const EV = {
   id: 'dl-1', name: 'Dana’s send-off', type: 'Birthday Party', createdAt: '2026-11-20', date: dateIn(5), guestCount: 40, guestCountSource: 'host', guestMode: 'list',
@@ -109,11 +110,10 @@ for (const size of [PHONE, IPAD]) {
     // The Tables step is done on both pages that show it.
     if (!(await k.locator('[data-path]').count())) await k.locator('[data-path-fold] > button').click();
     await expect(k.locator('[data-step="tables"]')).toHaveAttribute('data-state', 'done');
-    await openSectionByName(page, 'Space, seats', { settle: 700 });
-    const sp = kit(page, 'space');
-    if (!(await sp.locator('[data-path]').count())) await sp.locator('[data-path-fold] > button').click();
-    await expect(sp.locator('[data-step="tables"]')).toHaveAttribute('data-state', 'done');
-    await expect(sp.locator('[data-step="tables"]')).toContainText('your number');
+    // UPDATED 12/28/2026 (owner approved): Gear has no step path; it shows the kept count on its "Tables and seats" row.
+    // Removed: the second "Tables done" mark; it was a step on the removed path (owner approved 12/29 EST).
+    const gear = await openGear(page);
+    await expect(gear.locator('[data-gear-tables] .val')).toContainText(n + (n === '1' ? ' table' : ' tables') + ' · your number');
   });
 }
 

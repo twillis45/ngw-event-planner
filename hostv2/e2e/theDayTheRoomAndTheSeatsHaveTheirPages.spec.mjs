@@ -1,7 +1,7 @@
 // ─── THE DAY, THE ROOM AND THE SEATS HAVE THEIR PAGES (Wave 2 group B; spec
 // frozen 11/30/2026, §4 B1–B3; owner approved the renders 12/1/2026,
 // https://claude.ai/artifact/DTaGN5tNc7883Z4n3Q7DpQ) ─────────────────────────
-// Behind ?parts=new, Date & time, Space, seats & helpers and Who sits where
+// Behind ?parts=new, Date & time, Space & seats and Who sits where
 // open as part pages: one headline, one sentence, the content, the path folded
 // (its own column from 1440), and one button for the lit step. Without the
 // flag the old sheets open unchanged. What a page doesn't hold opens the old
@@ -51,9 +51,18 @@ const kitOf = (page, part) => page.locator(`[data-parts-kit="${part}"]`);
 const openDate = async (page) => {
   const chip = page.locator('button.chip', { hasText: /^Date & time$/ }).first();
   if (await chip.isVisible().catch(() => false)) await chip.click();
-  else {
-    await openSectionByName(page, 'Space, seats & helpers', { settle: 700 });
-    await kitOf(page, 'space').locator('[data-row="dates"]').click();
+  else if (await page.locator('[data-shell-tabs]').count() && !(await page.locator('.srail-row').count())) {
+    // the phone: Date & time is a part row on Your plan, not a section row, so the section door does not find it
+    // UPDATED 12/31/2026 (owner approved 12/28: Gear and Helpers replace the Space page): a finished Date & time now goes on to
+    // the Venue page, which covers the tabs, so she closes it first.
+    const back = page.getByRole('dialog').getByRole('button', { name: /^Back to / });
+    if (await back.isVisible().catch(() => false)) { await back.click(); await page.waitForTimeout(700); }
+    await page.locator('[data-shell-tabs]').getByRole('button', { name: 'Your plan', exact: true }).click();
+    await page.locator('[data-your-plan] :is([data-yp-section], [data-yp-part])', { hasText: 'Date & time' }).first().click();
+    await page.waitForTimeout(700);
+  } else {
+    // UPDATED 12/28/2026 (owner approved): Gear has no Dates row; Date & time is its own door.
+    await openSectionByName(page, 'Date & time', { settle: 700 });
   }
   await expect(kitOf(page, 'date')).toBeVisible();
   return kitOf(page, 'date');
@@ -93,12 +102,13 @@ for (const vp of [[390, 844], [1194, 834], [1440, 900]]) {
 
   test(`${at}: with ?parts=old Space and Who sits where open their old sheets`, async ({ page }) => {
     await boot(page, vp, PLANS.room, false);
-    for (const title of ['Space, seats & helpers', 'Who sits where']) {
-      await openSectionByName(page, title, { settle: 600 });
-      await expect(page.locator('#sheet-title')).toHaveText(title);
-      await expect(page.locator('[data-parts-kit]')).toHaveCount(0);
-      await page.keyboard.press('Escape');
-    }
+    // UPDATED 12/28/2026 (owner approved): Gear has no old sheet; it is its own screen on the old path too.
+    await openSectionByName(page, 'Gear', { settle: 600 });
+    await expect(page.locator('[data-view="space"]')).toBeVisible();
+    await openSectionByName(page, 'Who sits where', { settle: 600 });
+    await expect(page.locator('#sheet-title')).toHaveText('Who sits where');
+    await expect(page.locator('[data-parts-kit]')).toHaveCount(0);
+    await page.keyboard.press('Escape');
   });
 
   test(`${at}: Date & time asks the day, then the time, one at a time`, async ({ page }) => {
@@ -136,44 +146,39 @@ for (const vp of [[390, 844], [1194, 834], [1440, 900]]) {
     await expect(kit.locator('[data-step="time"] .val')).toHaveText('6:00 PM');
   });
 
-  test(`${at}: Space leads with what to bring and links to the owners`, async ({ page }) => {
+  // UPDATED 12/28/2026 (owner approved: Gear and Helpers replace the Space page).
+  // Removed: the Space page's step path and its Venue link; HELPERS.md removes "Start to finish" and the links (owner approved 12/29 EST).
+  test(`${at}: Gear leads with what is still to get and opens its items and the borrowed things`, async ({ page }) => {
     await boot(page, vp, PLANS.room);
-    const kit = await openPart(page, 'Space, seats & helpers', 'space');
-    // The figure alone, then the What to bring list (owner's iPad review,
-    // 12/4/2026): no "What to bring" eyebrow over it and no "Still to get: …"
-    // sentence repeating the list's own heading and rows.
-    await expect(kit.locator('[data-part-hero] .fig')).toHaveText(/^\d+ still to get$|^All covered$/);
-    await expect(kit.locator('[data-part-hero] .lbl')).toHaveCount(0);
-    await expect(kit.locator('[data-part-guide]')).toHaveCount(0);
-    await expect(kit.locator('[data-bring-source]')).toContainText('Sized for 6 guests');
-    await oneLit(kit, 'bring');
-    // The engine's rain route is about the place (Venue's), so it lights The place.
-    if ((await kit.locator('[data-part-action]').getAttribute('data-part-action')) === 'engine') await expect(kit.locator('[data-step="place"]')).toHaveAttribute('data-state', 'now');
-    // An item opens the old sheet one tap down, and Back returns here.
-    await kit.locator('[data-part-rows="bring"] [data-row]').first().click();
-    await oldSheetThenBack(page, 'space', 'Space, seats & helpers');
-    // Borrowed opens on its list.
-    await expect(kit.locator('[data-part-rows="borrowed"] .val')).toHaveText('1 of 2 back');
-    await kit.locator('[data-part-rows="borrowed"] [data-row]').click();
-    await expect(page.locator('[data-borrowed]')).toBeVisible();
-    await oldSheetThenBack(page, 'space', 'Space, seats & helpers');
-    // The place is Venue's: its row opens the Venue page, never a copy.
-    await kit.locator('[data-part-rows="links"] [data-row="place"]').click();
-    await expect(kitOf(page, 'venue')).toBeVisible();
+    await openSectionByName(page, 'Gear', { settle: 700 });
+    const view = page.locator('[data-view="space"]');
+    await expect(view.locator('[data-gear-stat="toget"]')).toContainText('Still to get');
+    await expect(view.locator('[data-gear-stat="toget"] b')).toHaveText(/^\d+$/);
+    await expect(view.locator('[data-bring-source]')).toContainText('Sized for 6 guests');
+    await expect(page.locator('[data-gear-next]'), 'one lit key').toHaveCount(1);
+    const done = async () => { const d = page.locator('.gk-sheet').getByRole('button', { name: 'Done', exact: true }); if (await d.count()) await d.click(); };
+    await view.locator('[data-gear-list="toget"] button[data-gear]').first().click();
+    await expect(page.locator('[data-gear-detail]')).toBeVisible();
+    await done();
+    const borrowed = view.locator('[data-gear-list="borrowed"] [data-gear]');
+    await expect(borrowed).toHaveCount(2);
+    await expect(borrowed.filter({ hasText: 'Not back' })).toHaveCount(1);
+    await borrowed.filter({ hasText: 'Not back' }).click();
+    await expect(page.locator('[data-gear-loan="b1"]')).toBeVisible();
   });
 
-  test(`${at}: a helper confirmed on the sheet shows on the page`, async ({ page }) => {
+  test(`${at}: a helper confirmed on Helpers shows there as Confirmed`, async ({ page }) => {
     await boot(page, vp, PLANS.room);
-    const kit = await openPart(page, 'Space, seats & helpers', 'space');
-    await ensurePath(kit);
-    await expect(kit.locator('[data-step="helpers"] .val')).toHaveText('0 of 1');
-    await expect(kit.locator('[data-part-rows="helpers"] [data-row^="helper-"] .val')).toHaveText('Not confirmed');
-    await kit.locator('[data-part-rows="helpers"] [data-row^="helper-"]').click();
-    await page.locator('.sheet').last().locator('[data-wait-row="helper"] button.nsp-key').first().click();   // UPDATED 12/18/2026: was the sheet's .helper-confirm chip
-    await oldSheetThenBack(page, 'space', 'Space, seats & helpers');
-    // The page says "Confirmed" (the opposite of "Not confirmed"); the old "Covered" was the sheet's word. 12/17/2026.
-    await expect(kit.locator('[data-part-rows="helpers"] [data-row^="helper-"] .val')).toHaveText('Confirmed');
-    await expect(kit.locator('[data-step="helpers"]')).toHaveAttribute('data-state', 'done');
+    await openSectionByName(page, 'Helpers', { settle: 700 });
+    const view = page.locator('[data-view="helpers"]');
+    await expect(view.locator('[data-hp-list="waiting"] [data-hp-person]')).toHaveCount(1);
+    await view.locator('[data-hp-list="waiting"] [data-hp-person]').click();
+    await page.locator('[data-hp-set="yes"]').click();
+    // Confirming the last one finishes Helpers, so she moves on (owner 12/5/2026: a finished section goes to the next); back to Helpers for the checks.
+    await expect(page.getByText('Helpers is done.').first()).toBeVisible();
+    await openSectionByName(page, 'Helpers', { settle: 700 });
+    await expect(view.locator('[data-hp-list="confirmed"] [data-hp-person]')).toHaveCount(1);
+    await expect(view.locator('[data-hp-list="waiting"] [data-hp-person]')).toHaveCount(0);
   });
 
   test(`${at}: Who sits where owns the tables and seats people`, async ({ page }) => {

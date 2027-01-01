@@ -67,7 +67,8 @@ describe('the budget question is sized for the count the plan is sized for', () 
       }
       // 3. The suggested budget is sized from the same count.
       const typical = Math.round(((est.lowTotal + est.highTotal) / 2) / 100) * 100;
-      expect(suggestedBudget(ev)).toBe(budgetProposalCta(hostSpending(ev, 1, {}).expected, typical).lit);
+      const own = hostSpending(ev, 1, {});
+      expect(suggestedBudget(ev)).toBe(budgetProposalCta(own.expected, typical, own.leftOut.length).lit);
       // 4. The budget question names the count the food sheet, food page and money sheet name.
       const fp = playbookFoodPlan(ev);
       const all = allInTotal(fp, playbookCapacity(ev));

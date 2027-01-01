@@ -9,6 +9,8 @@
 // Nothing the old sheets do is lost (test/partFeatureMap.json): what the page
 // doesn't hold itself opens the old sheet's own section over the page ("one tap
 // down"), and its Back returns here, the way the Guests kit started (G2c-2a).
+import NeuTip from './NeuTip.jsx';
+import { tipKind, tippable } from '@app/lib/tips';
 import { PICK_ALL } from './pickAll.js';
 import { GuestsKey } from './GuestPanel.jsx';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
@@ -44,6 +46,7 @@ import { confirmVenue, venueKindsFor, venueKindQuestion, stayHereAsk } from '@ap
 import { unparkVenuePatch } from '@app/lib/venuePark';
 import { sponsorsOf, SPONSOR_TYPES } from '@app/lib/sponsors';
 import { sizingRange, isPairEvent } from '@app/lib/playbooks';
+import { NATIONAL_NOTE } from '@app/lib/nationalNote';
 import SecondPlaceRow from './SecondPlaceRow.jsx';
 import VendorsPartPage, { VENDORS_TITLE } from './VendorsPartPage.jsx';
 import TripBookings from './TripBookings.jsx';
@@ -52,6 +55,7 @@ import { tripWord } from '@app/lib/tripCopy';
 import CallsPartPage, { CALLS_TITLE } from './CallsPartPage.jsx';
 import DatePartPage, { DATE_TITLE } from './DatePartPage.jsx';
 import SpacePartPage, { SPACE_TITLE } from './SpacePartPage.jsx';
+import HelpersPartPage, { HELPERS_TITLE } from './HelpersPartPage.jsx';
 import SeatingPartPage, { SEATING_TITLE } from './SeatingPartPage.jsx';
 import ChecklistPartPage, { CHECKLIST_TITLE } from './ChecklistPartPage.jsx';
 import RisksPartPage, { RISKS_TITLE } from './RisksPartPage.jsx';
@@ -63,7 +67,7 @@ import { neuOn } from './neuMode.js';
 import { useBx } from './NeuBx.jsx';
 import { Glyph } from './glyphs.jsx';
 import { foodDoneCopy, venueDoneCopy, moneyDoneCopy } from './partDone.js';
-import NeuVenuePage from './NeuVenuePage.jsx';
+import NeuVenuePage, { aboutPlaceSub } from './NeuVenuePage.jsx';
 import NeuNotInTotal from './NeuNotInTotal.jsx';
 import { NeuStepCard, NeuQuestionPlate, NeuStartToFinish, NeuListWell, NeuBringing, NeuWellLegend } from './NeuVpParts.jsx';
 import { bringingRows, everyoneBringsLine } from '@app/lib/foodBringing';
@@ -74,7 +78,7 @@ import { onRail } from './deskArrival.js';
 // A trip names these pages by its voiced door (sectionDirectory VOICE), not the party's title.
 const VOICED_PAGE = { food: 'food', venue: 'venue', vendors: 'vendors', space: 'space' };
 export const pageTitle = (page, ev) => ((VOICED_PAGE[page] && rowVoice(ev, VOICED_PAGE[page])) || {}).label || PART_TITLE[page];
-export const PART_TITLE = { food: FOOD_LABEL, venue: 'Venue', money: 'Your money', vendors: VENDORS_TITLE, calls: CALLS_TITLE, checklist: CHECKLIST_TITLE, date: DATE_TITLE, space: SPACE_TITLE, seating: SEATING_TITLE, risks: RISKS_TITLE, meaning: MEANING_TITLE };
+export const PART_TITLE = { food: FOOD_LABEL, venue: 'Venue', money: 'Your money', vendors: VENDORS_TITLE, calls: CALLS_TITLE, checklist: CHECKLIST_TITLE, date: DATE_TITLE, space: SPACE_TITLE, helpers: HELPERS_TITLE, seating: SEATING_TITLE, risks: RISKS_TITLE, meaning: MEANING_TITLE };
 const back = <Glyph name="chevron" back size={20} />;
 const usd = (n) => formatCurrency(Math.round(Number(n) || 0));
 const range = (lo, hi) => (Math.round(lo) === Math.round(hi) ? usd(lo) : usd(lo) + '–' + usd(hi));
@@ -137,7 +141,7 @@ function FoodPage({ event, save, foodPlan, noKitchen, capacity, shop, engine: en
   const lead = !s.qs.length && !noKitchen && says !== 'none' && (
     <p className="fine" data-part-lead>
       {says === 'included' ? 'Included in the stay. ' : priced ? <>{hero ? cap(food.sentence) : <><b>{food.figure}</b> {food.sentence}</>}. </> : fp.hasRealCount ? (food && food.gear ? '' : NOTHING_PRICED + ' ') : 'Sized to a typical guess until you have a count. '}
-      {food && food.gear ? <><br /><button className="link" onClick={a.gear}>{food.gear.words}</button><br /></> : null}
+      {food && food.gear ? <><br /><button className="link" onClick={a.toBring}>{food.gear.words}</button><br /></> : null}
       {how ? <button className="link" data-how onClick={a.estimate}>How we got this</button> : null}{dietKey ? <>{how ? ' · ' : null}<GuestsKey filter="dietary" label="Guests and what they eat" /></> : null}
     </p>
   );
@@ -260,12 +264,14 @@ function VenuePage({ event, save, engine, a, common, onBack = null, risks = null
   const venueMore = [[
     { key: 'change', label: vf.display ? 'Change the place' : 'Add the place', go: a.venue },
     // a plan for two has no space door (lib/sectionDirectory)
-    ...(isPairEvent(event) ? [] : [{ key: 'space-sheet', label: 'Space, seats & helpers', go: a.space }]),
+    ...(isPairEvent(event) ? [] : [{ key: 'space-sheet', label: 'Gear', go: a.gear }]),
     { key: 'everything', label: 'Everything on one page', go: a.venue },
   ]];
   // THE DEPTH LOOK (?neu=1, canvas VN1-VN7, HO1): its own page; the path, the writes and the sheets are this page's.
   if (neuIsOn()) return <NeuVenuePage event={event} save={save} engine={engine} a={a} common={common} s={s} path={path} onBack={onBack} unpark={unpark} vDone={vDone} more={venueMore} risks={risks} />;
   const stayAsk = a.stay && !a.stayLocked && !q ? stayHereAsk(event, vf) : null;
+  // on the page whatever Venue is still asking (GEAR.md risk 1)
+  const aboutRow = <PartRows data="about" rows={[{ key: 'about', label: 'About the place', sub: aboutPlaceSub(event), go: () => a.space() }]} />;
   const after = (<>
     {stayAsk && <ChoiceQuestion q={stayAsk.question} options={stayAsk.answers.map((x) => ({ label: x.label, onPick: () => save(x) }))} />}
     <SecondPlaceRow event={event} save={save} />
@@ -286,6 +292,7 @@ function VenuePage({ event, save, engine, a, common, onBack = null, risks = null
         it opens the Pass sheet and says so; open, it names the search. */}
     {a.stay && <PartRows data="stay" rows={[{ key: 'stay', label: a.stayLocked ? 'Where everyone stays — with the Pass' : 'Where everyone stays',
       sub: a.stayLocked ? undefined : a.stayDoor || undefined, val: a.stayName || 'Not picked yet', go: a.stay }]} />}
+    {aboutRow}
   </>);
   return (
     <PartPage {...common} part="venue" sub={tripWord(event, 'placeNote', 'Invites, maps, weather and the rain note all read from it.')} question={q} questionEl={questionEl}
@@ -294,11 +301,11 @@ function VenuePage({ event, save, engine, a, common, onBack = null, risks = null
       heading="Your venue, start to finish" path={path}
       tap={{ where: a.venue, address: a.venue, space: a.space, booked: vf.isHome ? a.venue : a.vendors }}
       go={{ where: a.venue, address: a.venue, space: a.space, book: a.vendors, kind: () => save({ patch: confirmVenue(event, { kind: 'home' }), msg: 'Confirmed: the party is at a private home.' }), unpark, ...engineGo(engine) }}
-      after={after} moreTitle={pageTitle('venue', event)}
+      after={after} underQuestion={aboutRow} moreTitle={pageTitle('venue', event)}
       more={[[
         { key: 'change', label: vf.display ? 'Change the place' : 'Add the place', go: a.venue },
         // a plan for two has no space door (lib/sectionDirectory)
-        ...(isPairEvent(event) ? [] : [{ key: 'space-sheet', label: 'Space, seats & helpers', go: a.space }]),
+        ...(isPairEvent(event) ? [] : [{ key: 'space-sheet', label: 'Gear', go: a.gear }]),
         { key: 'everything', label: 'Everything on one page', go: a.venue },
       ]]} />
   );
@@ -319,7 +326,7 @@ const wellBands = (rows) => {
   return [...live.filter((r) => keep.has(r)), { label: 'Everything else', est: rest.reduce((n, r) => n + r.est, 0), go: null, members: rest.flatMap((r) => r.members) }];
 };
 const chevron = <Glyph name="chevron" size={12} className="neu-wr-chev" />;
-function MoneyWell({ mf, rows, owed, a, foot = null, event = null }) {
+function MoneyWell({ mf, rows, owed, a, foot = null, event = null, national = false }) {
   const phone = useLayout() === 'phone';   // on a phone, over budget, the way-back keys stand BESIDE the well as canvas MN11 draws them; the legend moves under
   // The well is narrow and tall with its legend beside it at every width (canvas MN7 at 390, MN-D and MN-IL wider); the legend's rows are its controls, so the picture's bands are not 10px buttons, and no name is laid over a band (owner 12/13/2026: the phone's money graph was not presented well).
   const Band = 'span';
@@ -475,6 +482,7 @@ function MoneyWell({ mf, rows, owed, a, foot = null, event = null }) {
       <button className={'neu-wellrow' + (owed > 0 ? ' is-owed' : '')} data-row="owed" onClick={a.vendors}><i className="neu-wr-dot" aria-hidden="true" /><span className="neu-wr-t">{tripWord(event, 'owedRow', 'Owed to vendors')}<small>{owedSub}</small></span>{chevron}</button>
     </div>
     {foot ? <p className="neu-wq-note" data-money-footnote>{foot}</p> : null}
+    {national && mf.expected > 0 ? <p className="neu-wq-note" data-national>{NATIONAL_NOTE}</p> : null}
   </div>);
 }
 
@@ -496,7 +504,7 @@ export function NeuMoneyPlateBody({ event, spend, costRows, a }) {
           <div className="neu-vp-head"><span className="neu-vp-head-l">{headroomLabel(mf) + (spend && spend.expectedEstimated > 0 ? ' (est.)' : '')}</span>
             <b className="neu-vp-fig" data-dp-fig role="heading" aria-level={3}>{moneyText(mf, 'headroom')}</b></div>
         )}
-        <MoneyWell event={event} mf={mf} rows={costRows} owed={s.owed} a={a} />
+        <MoneyWell national={!!spend && spend.areaPrices === false} event={event} mf={mf} rows={costRows} owed={s.owed} a={a} />
         {s.isSet && sized ? <p className="neu-vp-fine" data-money-sized>This budget is sized for {sized} guests.</p> : null}
       </div>
     </div>
@@ -529,12 +537,12 @@ function MoneyPage({ event, spend, costRows, engine, a, common, hero, onBack = n
   const well = (costRows || []).some((r) => Number(r.est) > 0);
   const lead = !q && (<>
     {s.isSet && sized && !(neu && mb && well) && <p className="fine" data-money-sized>This budget is sized for {sized} guests.</p>}
-    {neu && mb && well && <MoneyWell event={event} mf={mf} rows={costRows} owed={s.owed} a={a} foot={(sized ? 'Sized for ' + sized + ' guests. ' : '') + 'Every band is an estimate until something is booked.'} />}
+    {neu && mb && well && <MoneyWell national={!!spend && spend.areaPrices === false} event={event} mf={mf} rows={costRows} owed={s.owed} a={a} foot={(sized ? 'Sized for ' + sized + ' guests. ' : '') + 'Every band is an estimate until something is booked.'} />}
     {mb && bar.length > 0 && !(neu && well) && <div className="hbar partbar" data-money-bar role="img" aria-label={mb.key}>
       {(() => { const w = sliceExtents(bar.map(([, n]) => n), mb.scale, 1); return bar.map(([k], i) => <i key={k} className={k} style={{ flex: w[i] }} />); })()}
     </div>}
     <p className="fine" data-part-lead>
-      {mf.expected > 0 ? <><b>{moneyText(mf, 'expected')}</b> {expectedPhrase(mf)}{s.isSet ? <> against your <b>{moneyText(mf, 'planned')}</b> budget</> : null}. </> : (s.isSet && !neu ? <>Your budget is <b>{moneyText(mf, 'planned')}</b>; nothing is priced yet. </> : null)}<button className="link" data-how onClick={a.budget}>How we got this</button>
+      {mf.expected > 0 ? <><b>{moneyText(mf, 'expected')}</b> {expectedPhrase(mf)}{s.isSet ? <> against your <b>{moneyText(mf, 'planned')}</b> budget</> : null}. </> : (s.isSet && !neu ? <>Your budget is <b>{moneyText(mf, 'planned')}</b>; nothing is priced yet. </> : null)}{!neu && mf.expected > 0 && spend && spend.areaPrices === false && <span data-national>{NATIONAL_NOTE} </span>}<button className="link" data-how onClick={a.budget}>How we got this</button>
     </p>
   </>);
   const disagree = ((spend && spend.moneyDiscrepancies) || []).length > 0;
@@ -556,8 +564,10 @@ function MoneyPage({ event, spend, costRows, engine, a, common, hero, onBack = n
         })}
       </div>
       {mf.expected > 0 && <div className="neu-costtotal" data-money-total><span>{expectedLabel(mf, 'What it should cost')}</span><b>{moneyText(mf, 'expected')}</b></div>}
+      {mf.expected > 0 && spend && spend.areaPrices === false && <p className="neu-niceline" data-national>{NATIONAL_NOTE}</p>}
       {spend && spend.optionalLines > 0 && spend.optionalHigh > 0 && <p className="neu-niceline" data-money-nice>Nice-to-haves, not in this total: {formatMoney(spend.optionalLow)}–{formatMoney(spend.optionalHigh)} for {spend.optionalLines} {spend.optionalLines === 1 ? 'line' : 'lines'}.</p>}
-      <NeuNotInTotal spend={spend} go={{ budget: a.budget, food: a.list || a.budget, hiring: a.vendors }} /></>);
+      {tippable(event).filter((v) => tipKind(v) === 'restaurant').map((v) => <NeuTip key={v.id} v={v} event={event} write={a.writeVendor} />)}
+      <NeuNotInTotal spend={spend} event={event} go={{ budget: a.budget, food: a.list || a.budget, hiring: a.vendors }} /></>);
   const sponsorsEl = sponsors && <PartRows data="sponsors" rows={[{ key: 'sponsors', label: 'Sponsors', go: a.sponsors }]} />;
   const after = (<>
     {engineEl}
@@ -576,7 +586,7 @@ function MoneyPage({ event, spend, costRows, engine, a, common, hero, onBack = n
       <div className="neu-vp-col neu-vp-a">
         {hero ? <div className="neu-vp-head" data-part-hero data-head-count={mf.notPriced && mf.headroom == null ? '' : undefined}><span className="neu-vp-head-l">{hero.label}</span><b className={'neu-vp-fig' + (hero.tone === 'warn' ? ' is-warn' : '')} role="heading" aria-level={2}>{hero.figure}</b>{hero.note ? <span className="neu-vp-head-l">{hero.note}</span> : null}</div> : null}
         {plateAct ? <button type="button" className="neu-af-cta neu-am-act" data-part-action={plateAct.kind} onClick={plateAct.go}><i className="neu-light is-now" aria-hidden="true" />{plateAct.label}</button> : null}
-        <MoneyWell event={event} mf={mf} rows={costRows} owed={s.owed} a={a} />
+        <MoneyWell national={!!spend && spend.areaPrices === false} event={event} mf={mf} rows={costRows} owed={s.owed} a={a} />
         {s.isSet && sized && <p className="neu-vp-fine" data-money-sized>This budget is sized for {sized} guests.</p>}
         <p className="neu-vp-fine" data-part-lead>
           {mf.expected > 0 ? <><b>{moneyText(mf, 'expected')}</b> {expectedPhrase(mf)}{s.isSet ? <> against your <b>{moneyText(mf, 'planned')}</b> budget</> : null}. </> : null}<button className="link" data-how onClick={a.budget}>How we got this</button>
@@ -729,7 +739,8 @@ export default function PartsKitV2({ event, page, tapRef = null, backTo, onBack,
       {page === 'vendors' && neuIsOn() && isTripType(event) && <TripBookings key={event.id} event={event} a={a} common={common} save={save} />}
       {page === 'vendors' && !(neuIsOn() && isTripType(event)) && <VendorsPartPage key={event.id} event={event} engine={engine} a={a} common={common} auto={auto} onBack={onBack} setInnerBack={setInner} />}
       {page === 'date' && <DatePartPage key={event.id} event={event} engine={engine} a={a} common={common} onBack={onBack} />}
-      {page === 'space' && <SpacePartPage key={event.id} event={event} capacity={capacity} engine={engine} a={a} common={common} onBack={onBack} save={save} setInnerBack={setInner} />}
+      {page === 'space' && <SpacePartPage key={event.id} event={event} capacity={capacity} engine={engine} a={a} common={common} onBack={onBack} save={save} />}
+      {page === 'helpers' && <HelpersPartPage key={event.id} event={event} engine={engine} a={a} common={common} />}
       {page === 'seating' && <SeatingPartPage key={event.id} event={event} engine={engine} a={a} common={common} onBack={onBack} save={save} />}
       {page === 'checklist' && <ChecklistPartPage key={event.id} event={event} dinnerIds={dinnerIds} a={a} common={common} auto={auto && !pair} split={!!((auto && !pair) || beside)} />}
       {page === 'meaning' && <MeaningPartPage key={event.id} event={event} a={a} common={common} save={save} />}

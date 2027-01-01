@@ -747,7 +747,7 @@ function postProgress(ev) {
   }
   let cap = null; try { cap = playbookCapacity(ev); } catch { cap = null; }
   const rented = cap && Array.isArray(cap.groups)
-    ? cap.groups.flatMap(g => g.items || []).filter(i => i && i.kind === 'rent' && (ev.capacityChecked || {})[i.key])
+    ? cap.groups.flatMap(g => g.items || []).filter(i => i && !i.skipped && i.kind === 'rent' && (ev.capacityChecked || {})[i.key])
     : [];
   if (rented.length) {
     const returned = (ev.rentalsReturned === true);

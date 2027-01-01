@@ -66,7 +66,7 @@ function KeepHouseholds() {
   );
 }
 
-export default function NeuSeats({ sp, n, a, countWhy, basis, confirmed, pickId: pickIn, setPickId: setPickIn }) {
+export default function NeuSeats({ sp, n, a, countWhy, result = null, basis, confirmed, pickId: pickIn, setPickId: setPickIn }) {
   const [ownPick, setOwnPick] = useState(null);
   const pickId = pickIn !== undefined ? pickIn : ownPick;
   const setPickId = setPickIn || setOwnPick;
@@ -93,6 +93,7 @@ export default function NeuSeats({ sp, n, a, countWhy, basis, confirmed, pickId:
       <div className="neu-s-head" data-seat-tables>
         <div className="neu-s-headl">
           <h2 className="neu-s-h">Tables</h2>
+          {result && <p className="neu-s-fine" data-seat-result aria-live="polite">{result}</p>}
           <p className="neu-s-fine" data-table-basis>{countWhy}{basis !== 'host' && <> <button type="button" className="neu-g-link" data-use-tables onClick={a.keepTables}>Use {n}</button></>}</p>
         </div>
         <div className="neu-s-count" role="group" aria-label="Number of tables">

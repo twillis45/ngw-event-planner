@@ -14,18 +14,9 @@ test('R3-3: a last day before the first day is refused, and says why', async ({ 
   });
   await page.goto('./');
   await settled(page);
-  await openSectionByName(page, 'Space, seats', { settle: 0 });
-  // The range is set in Date & time now (owner, 11/21/2026); Space links to it.
-  // On the Space part page (the default since 12/1/2026) that link is its
-  // "Dates" row (flip triage); on ?parts=old it is the sheet's button.
-  const datesRow = page.locator('[data-parts-kit="space"]:not([data-under]) [data-row="dates"]');
-  await page.locator('[data-parts-kit="space"], .sheet').first().waitFor({ state: 'visible', timeout: 8000 });
-  if (await datesRow.count()) {
-    await datesRow.click();
-    // The row opens the Date & time part page; its range editor is the sheet,
-    // the page's ⋯ "Everything on one page" (flip triage C3).
-    await openPartMore(page, 'date', 'Everything on one page');
-  } else await page.getByRole('button', { name: 'Change the dates in Date & time' }).click();
+  // UPDATED 12/28/2026 (owner approved): Gear has no dates row; dates are Date & time's own door.
+  await openSectionByName(page, 'Date & time', { settle: 0 });
+  await openPartMore(page, 'date', 'Everything on one page');
   await page.locator('[data-date-range]').getByLabel('Last day').fill('2027-07-01');
   await page.getByRole('button', { name: /^Move everything to th(is date|ese dates)$/ }).click();
   await expect.poll(() => page.evaluate(() => window.__t.join(' | '))).toMatch(/The last day has to come after the first day \(Jul 10(, 2027)?\)/);

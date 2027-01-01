@@ -228,14 +228,22 @@ const DECISION_INJECTORS = [
 /** Named rows of the food list and What to bring, or null when there is no plan
  *  to read (or we are already inside one). */
 let _countingRows = false;
+// Every menu question asks for the count, and each ask built both plans (a name in Gear froze the page for seconds,
+// DIAG supply-skip group 11). The answer is kept per event object until the current tick ends.
+let _namedKept = null;
 function namedOnPlan(ev) {
   const named = (m) => m && typeof m === 'object' && Object.keys(m).length > 0;
   if (_countingRows || !(named(ev.foodOwner) || named(ev.capacityHelpers) || (ev.foodAdd || []).length)) return null;
+  if (_namedKept && _namedKept.has(ev)) return _namedKept.get(ev);
   _countingRows = true;
+  let rows = null;
   try {
     const plan = playbookFoodPlan(ev);
-    return plan ? namedRows(ev, plan, playbookCapacity(ev)) : null;
-  } catch { return null; } finally { _countingRows = false; }
+    rows = plan ? namedRows(ev, plan, playbookCapacity(ev)) : null;
+  } catch { rows = null; } finally { _countingRows = false; }
+  if (!_namedKept) { _namedKept = new WeakMap(); queueMicrotask(() => { _namedKept = null; }); }
+  _namedKept.set(ev, rows);
+  return rows;
 }
 
 // The host is never her own helper, by word or by name (isHostName, the one
@@ -3753,6 +3761,13 @@ export function playbookCapacity(event) {
   //    ($0 wins — you wouldn't price something you already have).
   const skip = (event.capacitySkip && typeof event.capacitySkip === 'object') ? event.capacitySkip : {};
   const lockedMap = (event.capacityLocked && typeof event.capacityLocked === 'object') ? event.capacityLocked : {};
+  // GEAR A HELPER BRINGS (owner 12/28/2026): it stays in the money total until they are confirmed, then drops out. Never something already bought.
+  const helperBrings = (key) => {
+    const who = String((event.capacityHelpers && event.capacityHelpers[key]) || '').trim();
+    return !!who && !isHostName(who, event) && !!(event.helperConfirmed && event.helperConfirmed[key] === true)
+      && !(event.capacityChecked && event.capacityChecked[key]) && !owned[key];
+  };
+  const offTotal = (row) => (helperBrings(row.key) ? { ...row, ...(row.costLow != null ? { costLow: 0, costHigh: 0 } : {}), locked: null, broughtByHelper: true } : row);
   const lockOf = (key, isOwned) => (!isOwned && (key in lockedMap)) ? Math.max(0, roundCurrency(Number(lockedMap[key]) || 0)) : null;
   const costOf = (name, q, isOwned) => {
     const intel = supplyIntel(name);
@@ -3788,7 +3803,7 @@ export function playbookCapacity(event) {
     const isOwned = !!owned[short];
     const c = costOf(r.item, qty, isOwned);
     const swaps = capacitySwaps(c.label, c.kind, capacityGroupFor(short, c.label));
-    items.push({ key: short, item: r.item, short: name, name, qty, note: r.note || '', factor, factorType, added: false, owned: isOwned, skipped: !!skip[short], locked: lockOf(short, isOwned), group: capacityGroupFor(short, c.label), verb: capacityVerbFor(c.kind, isOwned), ...c, ...(swaps.length ? { alternatives: swaps } : {}) });
+    items.push(offTotal({ key: short, item: r.item, short: name, name, qty, note: r.note || '', factor, factorType, added: false, owned: isOwned, skipped: !!skip[short], locked: lockOf(short, isOwned), group: capacityGroupFor(short, c.label), verb: capacityVerbFor(c.kind, isOwned), ...c, ...(swaps.length ? { alternatives: swaps } : {}) }));
   }
   // Host-added supplies — SAME costing path (single source: supplyIntel). An optional
   // host-entered cost overrides the table (collapses the line to one number).
@@ -3799,7 +3814,7 @@ export function playbookCapacity(event) {
     if (isOwned) c = costOf(a.name, qty, true);
     else if (typeof a.cost === 'number' && a.cost > 0) { const intel = supplyIntel(a.name); c = { costLow: Math.round(a.cost), costHigh: Math.round(a.cost), kind: intel ? intel.kind : 'buy', label: intel ? intel.label : null }; }
     else c = costOf(a.name, qty, false);
-    items.push({ key: a.id, item: a.name, short: a.name, name: a.name, qty, note: '', factor: null, factorType: null, added: true, ownCost: typeof a.cost === 'number' && a.cost > 0, owned: isOwned, skipped: !!skip[a.id], locked: lockOf(a.id, isOwned), group: capacityGroupFor(a.name, c.label), verb: capacityVerbFor(c.kind, isOwned), ...c });
+    items.push(offTotal({ key: a.id, item: a.name, short: a.name, name: a.name, qty, note: '', factor: null, factorType: null, added: true, ownCost: typeof a.cost === 'number' && a.cost > 0, owned: isOwned, skipped: !!skip[a.id], locked: lockOf(a.id, isOwned), group: capacityGroupFor(a.name, c.label), verb: capacityVerbFor(c.kind, isOwned), ...c }));
   }
   if (!items.length) return null;
   // compact summary, e.g. "12 chairs · 24 plates · 30 glasses · 12 flatware · 4 platters"

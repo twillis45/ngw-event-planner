@@ -61,7 +61,7 @@ export function budgetChoices(event, prices) {
   const p = prices || {};
   let expected = null; let notPriced = 0;
   try { const sp = hostSpending(ev, p.priceFactor == null ? 1 : p.priceFactor, p.itemFactors || {}); expected = sp.expected; notPriced = (sp.leftOut || []).length; } catch (_e) { expected = null; }
-  const cta = budgetProposalCta(expected, typical);
+  const cta = budgetProposalCta(expected, typical, notPriced);
   const ask = budgetAskCopy({ expected, typical, guests, named: guestsLabel, type: ev.type, mustMark, notPriced });
   const per = (n) => (guests > 0 ? perHeadText(perHeadRange(n, n, guests), formatCurrency) : '');
   const seen = new Set();

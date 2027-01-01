@@ -36,7 +36,7 @@ const landing = (type, taskId, extra) => {
 describe('rows that had no button reach their surface', () => {
   test.each([
     ['Group Trip', 't_balance', 'split', null],
-    ['Bachelor Party', 't_buddy', 'space', null],
+    ['Bachelor Party', 't_buddy', 'helpers', null],
     ['Repast', 't_spread', 'guests', 'invites'],
     ['Sweet 16', 't_social', 'meaning', 'hashtag'],
     ['Team Retreat', 't_final_comms', 'guests', 'updates'],

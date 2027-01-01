@@ -82,8 +82,8 @@
    "file": "NeuBxB.jsx",
    "mark": "{light ? <i className={'neu-light is-' + light}",
    "sites": 1,
-   "word": "BxRow: its value or tier words",
-   "says": "still needed"
+   "word": "BxRow: the title and the tier words",
+   "says": "r.tierLabel"
   },
   {
    "file": "NeuBxB.jsx",
@@ -98,20 +98,6 @@
    "sites": 1,
    "word": "the tier’s name and how many are open",
    "says": "list.length + ' open'"
-  },
-  {
-   "file": "NeuBxB.jsx",
-   "mark": "neu-light is-done neu-bx-face-l",
-   "sites": 1,
-   "word": "the word the helpers list uses, under the name; no word, no check",
-   "says": "neu-bx-facew"
-  },
-  {
-   "file": "NeuBxB.jsx",
-   "mark": "r.returned ? 'is-done' : 'is-open'",
-   "sites": 1,
-   "word": "the row’s key: Back or Mark returned",
-   "says": "Mark returned"
   },
   {
    "file": "NeuCalendarRail.jsx",
@@ -224,20 +210,6 @@
    "sites": 1,
    "word": "matches your card, goes on the card, or what it was",
    "says": "SAID_SUB"
-  },
-  {
-   "file": "NeuSpaceBring.jsx",
-   "mark": "(left ? '' : ' is-ok')",
-   "sites": 1,
-   "word": "still needed, or All covered",
-   "says": "All covered"
-  },
-  {
-   "file": "NeuSpaceBring.jsx",
-   "mark": "(covered ? ' is-ok' : '')",
-   "sites": 1,
-   "word": "covered, or still need N",
-   "says": "still need "
   },
   {
    "file": "NeuVpDay.jsx",
@@ -469,6 +441,20 @@
    "sites": 1,
    "word": "not a state: the lit key, its own words",
    "says": "{plateAct.label}"
+  },
+  {
+   "file": "HelpersPartPage.jsx",
+   "mark": "<i className={'neu-light ' + light} aria-hidden=\"true\" />",
+   "sites": 1,
+   "word": "the tile’s label beside the number",
+   "says": "neu-gp-statl"
+  },
+  {
+   "file": "SpacePartPage.jsx",
+   "mark": "<i className={'neu-light ' + light} aria-hidden=\"true\" />",
+   "sites": 1,
+   "word": "the tile’s label beside the number",
+   "says": "neu-gp-statl"
   }
  ]
 }

@@ -53,6 +53,7 @@ const EXEMPT = {
 };
 // Doors whose page truly has ONE section in this state: allowed one row, not two, and the page must show that one label.
 const ONE_ROW = {
+  helpers: 'with nobody helping the page is one empty state and its one key',
   cohosts: 'signed out the page is its "How it works" steps and the sign-in note; signed in it is one headline ("Who plans with you") and the invite form',
   split: 'with nobody added to the split the page is one section, "Who’s splitting" (the other two draw once people and spending exist)',
   days: 'a locked trip\'s page is its meals block when open, else the one program block (The trip plan) with the pass note',

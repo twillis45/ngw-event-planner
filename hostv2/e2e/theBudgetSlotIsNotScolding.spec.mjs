@@ -92,8 +92,11 @@ test('THE SLOT PROPOSES instead of scolding, when the app already has a number',
   // own, read off the money sheet; never optional.
   expect(slot).not.toMatch(/for an event this size|events like|events this/i);
   expect(slot).toMatch(/tap to use it or set your own/i);
-  const planX = await planExpectedFromSheet(page);
-  expect(slot).toMatch(planX > 0 ? /suggested, covers your plan · est\./i : /suggested · est\./i);
+  // This is the Santa Fe trip, whose stay and travel are not priced (H3, owner-approved 12/31/2026),
+  // so the figure covers what is priced, not the plan.
+  const planX = await planExpectedFromSheet(page, 'priced so far');
+  expect(planX, 'premise: the plan has a priced figure').toBeGreaterThan(0);
+  expect(slot).toMatch(/suggested, covers what’s priced so far · est\./i);
 });
 
 test('AND IT STILL ASKS when there is genuinely nothing to propose', async ({ page }) => {

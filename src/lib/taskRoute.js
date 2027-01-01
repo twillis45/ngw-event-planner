@@ -38,7 +38,9 @@ export function milestoneActionRoute(label, event, timelineId) {
     // (audit gap 2): weather → the rain plan; physical space/helpers → the
     // space sheet. Both are real resolver targets, not sheet-top guesses.
     { re: /\b(?:forecast\w*|weather|rain)\b/, route: () => ({ tab: 'Event Details', focusField: 'rain-plan' }) },
-    { re: /\b(?:canop\w*|tents?|chairs|tables?|shade|helpers?|point person|in charge)\b/, route: () => ({ tab: 'Event Details', focusField: 'space' }) },
+    { re: /\b(?:canop\w*|tents?|chairs|tables?|shade)\b/, route: () => ({ tab: 'Event Details', focusField: 'space' }) },
+    // Who is helping is its own screen (owner 12/19/2026).
+    { re: /\b(?:helpers?|point person|in charge)\b/, route: () => ({ tab: 'Event Details', focusField: 'helpers' }) },
   ];
   const hits = DOMAINS.map((d) => ({ d, at: s.search(d.re) })).filter((x) => x.at >= 0).sort((a, b) => a.at - b.at);
   if (hits.length) return hits[0].d.route();

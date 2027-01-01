@@ -49,13 +49,8 @@ const rosTime = (page) => page.locator('.later-row').getByLabel('What time guest
 const openDateAndTime = async (page) => {
   await tapText(page, '^(The )?Plan$');
   await settled(page);
-  await openSectionByName(page, 'Space, seats');
-  await settled(page);
-  // The Space sheet's "… dates in Date & time"; on the Space part page (the
-  // default since 12/1/2026) its Dates row, which opens the Date & time page.
-  const row = page.locator('[data-parts-kit="space"] [data-row="dates"]');
-  if (await row.count()) await row.first().click();
-  else await partSurface(page).getByRole('button', { name: /dates in Date & time/ }).click();
+  // UPDATED 12/28/2026 (owner approved): Gear has no dates row; Date & time is its own door.
+  await openSectionByName(page, 'Date & time');
   await settled(page);
   const sheet = partSurface(page);
   await expect(partTitle(page)).toHaveText('Date & time');

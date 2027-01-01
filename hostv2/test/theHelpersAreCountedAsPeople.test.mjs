@@ -14,7 +14,7 @@ import { ALL_SAMPLES } from '../src/eventPool.js';
 import { deriveHelperResponsibilities, helperPeople, confirmHelpersKey, helperCountWord, andMore } from '@app/lib/helperResponsibility';
 import { summarizeWhoIsConfirmed, whoIsConfirmedLines, whoIsConfirmedGroups } from '@app/lib/whoIsConfirmed';
 import { spaceWaiting } from '@app/lib/spaceWaiting';
-import { spacePathState, spaceHeadline, SPACE_PART } from '@app/lib/partPathsB';
+import { helpersPathState, helpersHeadline, HELPERS_PART } from '@app/lib/partPathsB';
 import { partPath } from '@app/lib/partPath';
 import { buildDayBeforePlan } from '@app/lib/dayBefore';
 import { raiseAll, surfaceMeta } from '@app/lib/surfaceRegistry';
@@ -57,15 +57,15 @@ describe('every reader counts the people helperPeople finds', () => {
       expect(g.count).toBe(open.length);
       expect(g.rows).toHaveLength(open.length);
     });
-    it(`${ev.id}: Space's list, headline, step and key`, () => {
-      const w = spaceWaiting({ jobs: jobsOf(ev), borrowed: { rows: [] }, supplies: [] });
-      expect(w.helpers).toHaveLength(open.length);
-      const st = spacePathState(ev, { capacity: { items: [] }, helpers: jobsOf(ev) });
-      expect(st.helpers.people).toHaveLength(people.length);
-      const step = partPath(SPACE_PART, st).steps.find((x) => x.k === 'helpers');
+    // Who is helping left Space for its own screen (HELPERS.md, approved 12/28/2026): the same relationship, read from that screen's state.
+    it(`${ev.id}: the Helpers screen's list, headline, step and key`, () => {
+      const st = helpersPathState(ev, { helpers: jobsOf(ev) });
+      expect(st.people).toHaveLength(people.length);
+      expect(st.open).toHaveLength(open.length);
+      const step = partPath(HELPERS_PART, st).steps.find((x) => x.k === 'confirmed');
       expect(step.val).toBe(`${people.length - open.length} of ${people.length}`);
-      if (open.length) expect(spaceHeadline({ ...st, bring: { left: 0, total: 0 }, borrowed: { total: 0, back: 0 } }).text).toBe(`${open.length} ${open.length === 1 ? 'helper' : 'helpers'} to confirm`);
-      const k = confirmHelpersKey(st.helpers.people);
+      if (open.length) expect(helpersHeadline(st.people).text).toBe(`${open.length} ${open.length === 1 ? 'helper' : 'helpers'} to confirm`);
+      const k = confirmHelpersKey(st.people);
       if (open.length > 1) expect(k.label).toBe(`Confirm ${open.length} helpers`);
     });
     it(`${ev.id}: the day-before line and the registry's asks are per person`, () => {
@@ -131,12 +131,12 @@ describe('the asks are per person, so a bundle never reads "Confirm 1 helpers"',
     expect(r).toHaveLength(3);
     expect(surfaceMeta('helpers').bundleTitle(r.length)).toBe('Confirm 3 helpers');
   });
-  it('one person with three dishes is one ask, in the confirm key’s own words, landing on Space', () => {
+  it('one person with three dishes is one ask, in the confirm key’s own words, landing on Helpers', () => {
     const one = { ...BASE, timeline: [task('a', 'Nessa Ostby', 'Pie'), task('b', 'Nessa Ostby', 'Salad'), task('c', 'Nessa Ostby', 'Rolls')] };
     const r = asks(one);
     expect(r).toHaveLength(1);
     expect(r[0].title).toBe(confirmHelpersKey(peopleOf(one)).label);
-    expect(r[0].route).toEqual({ tab: 'Planning', focusField: 'space' });
+    expect(r[0].route).toEqual({ focusField: 'helpers' });
   });
   it('a person with one open job is asked about that job, at its own row', () => {
     const r = asks(SPLIT).find((x) => /Nessa Ostby/.test(x.title));
@@ -167,24 +167,23 @@ describe('the words are said once, in one place', () => {
   });
   it('the shell prints the people, by the FULL expressions (a job list in the same call would still contain "helperCountWord(")', () => {
     // Your plan row: the count word over the people the one grouping finds, never over the job list.
-    expect(shell).toContain("sub: helpers.length ? helperCountWord(helpersByPerson(helpers)) : 'sized to your count'");
+    expect(shell).toContain("{ key: 'helpers', label: 'Helpers', sub: helperCountWord(helpersByPerson(helpers))");
     expect(shell).toMatch(/helperPeople as helpersByPerson, helperCountWord/);
     expect(shell).not.toMatch(/helperCountWord\((?!helpersByPerson\()/);
     // The board's group head and the Next step tile read the group count whoIsConfirmedGroups makes, not the length of a job list.
     expect(shell).toContain('<span data-who-count>{g.helpers.count} not confirmed</span>');
-    expect(shell).toContain("['helpers', grp.helpers ? grp.helpers.count : 0, 'space']");
+    expect(shell).toContain("['helpers', grp.helpers ? grp.helpers.count : 0, 'helpers']");
     expect(shell).toContain('g = whoIsConfirmedGroups(event, confirmationByVendor, helperAnswerByKey)');
     expect(shell).toContain('const grp = whoIsConfirmedGroups(event, confirmationByVendor, helperAnswerByKey)');
     // ...and that group's count is the open PEOPLE (lib, relationship on every sample: see the first describe), from the summary's people total.
     expect(src('lib/whoIsConfirmed.js')).toContain('count: s.helpers.total - s.helpers.confirmed');
   });
-  it('the one noun and the one items word: the day-before row, Space\u2019s headline, the Neu helpers pane and the confirm key read them (same facts, no second plural)', () => {
+  it('the one noun and the one items word: the day-before row, Space\u2019s headline, the Helpers screen and the confirm key read them (same facts, no second plural)', () => {
     expect(shell).toContain("`${n} ${helperNoun(n)} to confirm`");
     expect(src('lib/partPathsB.js')).toContain("open + ' ' + helperNoun(open) + ' to confirm'");
-    const neu = fs.readFileSync(new URL('../src/NeuBxB.jsx', import.meta.url), 'utf8');
-    expect(neu).toContain('figure={helperCountWord(people)}');
-    expect(neu).toContain('{helperItemCount(itemsN)}');
-    expect(neu).not.toMatch(/'1 helper'|'1 item'/);
+    const screen = fs.readFileSync(new URL('../src/HelpersPartPage.jsx', import.meta.url), 'utf8');
+    expect(screen).toContain("partPathFor('helpers'");
+    expect(screen).not.toMatch(/'1 helper'|'1 item'|'helpers'\)|' helpers'/);
     const lib = src('lib/helperResponsibility.js');
     expect(lib).toContain("label: 'Confirm ' + helperCountWord(open), ids");
     expect(lib).toContain("helperItemCount(p.open.length)");
@@ -199,7 +198,7 @@ describe('the words are said once, in one place', () => {
     expect(helperCountWord([{}, {}, {}])).toBe('3 helpers');
   });
   it('no surface prints a helper count of jobs: the readers import the one grouping', () => {
-    for (const f of ['lib/whoIsConfirmed.js', 'lib/dayBefore.js', 'lib/surfaceRegistry.js', 'lib/spaceWaiting.js', 'lib/partPathsB.js']) expect(src(f), f).toMatch(/helperPeople|helpersToConfirm/);
+    for (const f of ['lib/whoIsConfirmed.js', 'lib/dayBefore.js', 'lib/surfaceRegistry.js', 'lib/partPathsB.js']) expect(src(f), f).toMatch(/helperPeople|helpersToConfirm/);
     const lines = src('lib/whoIsConfirmed.js');
     expect(lines).not.toMatch(/total: resp\.length/);
   });

@@ -3,7 +3,7 @@
 // ("remove the check", ~6:20 PM): the ring and a heavier label that takes no more room, and the set says several can be picked.
 import { test, expect, settled, openSectionByName } from './fixtures.mjs';
 import { SEEDS } from './compactOptionsSeeds.mjs';
-import { bootSpace, openSpaceSheet } from './spaceSheetFixture.mjs';
+import { bootSpace, openAboutPlace } from './spaceSheetFixture.mjs';
 
 const open = async (page, width, theme) => {
   await page.setViewportSize({ width, height: width < 500 ? 844 : 834 });
@@ -48,8 +48,7 @@ for (const theme of ['light', 'dark']) for (const width of [390, 1194]) {
 for (const theme of ['light', 'dark']) for (const width of [390, 1194]) {
   test('a one-of-many key: heavier when chosen, nothing moves, ' + width + ' ' + theme, async ({ page }) => {
     await bootSpace(page, { vp: { width, height: width < 500 ? 844 : 834 }, theme });
-    const sheet = await openSpaceSheet(page);
-    await sheet.locator('[data-about-toggle]').click();
+    const sheet = await openAboutPlace(page);
     const keys = sheet.locator('[data-indoor-outdoor]'), key = sheet.locator('[data-indoor-outdoor="indoor"]');
     const stroke = () => keys.evaluateAll((els) => els.map((e) => [e.getAttribute('aria-pressed') === 'true', parseFloat(getComputedStyle(e).webkitTextStrokeWidth) > 0]));
     const before = await boxes(keys);

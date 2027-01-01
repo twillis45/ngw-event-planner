@@ -118,10 +118,9 @@ describe('sectionGroups', () => {
         outdoor: true,
       });
       expect(busy).toBeGreaterThan(calm);
-      // 2 conditional doors added: rain and crabs. Costshare does not add a
-      // door: on a trip it takes the place of "Split the costs" (11/16/2026),
-      // which every other event has.
-      expect(busy - calm).toBe(2);
+      // 3 conditional doors added: rain, crabs and "Who pays for what", which
+      // sits beside "Split the costs" (W22 replaced the 11/16/2026 swap).
+      expect(busy - calm).toBe(3);
     });
 
     test('agrees with the rows actually rendered', () => {

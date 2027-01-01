@@ -31,6 +31,8 @@ const SELF_PINNED = [
   '**/sheNamesARainDate.spec.mjs',
   // Its own viewport, 390x844 (the end time she gave, where people read it; owner-approved wording 1/1/2027).
   '**/anEndTimeSheGaveIsShown.spec.mjs',
+  // Its own viewports, 390x844 to 1440x900 ("Open rentals" opens the list; the picked money line's labels are whole; owner 12/31/2026).
+  '**/openRentalsLandsOnTheRentals.spec.mjs',
   // Its own viewports, 844x390 to 1440x900 (an opened moment's dial, its name and Done fit the screen; owner's iPad 12/30/2026).
   '**/theOpenedMomentFitsTheScreen.spec.mjs',
   // Its own viewports, 1024x650 to 2560x1440 (the Calendar's month is whole in a short window; owner's iPad 12/30/2026).
@@ -56,6 +58,8 @@ const SELF_PINNED = [
   '**/aRowOfKeysKeepsItsMarksLevel.spec.mjs', // its own viewports, 188 to 3440 (keys in a row keep their marks level; 12/28/2026)
   // Its own viewports, 390x844 to 1440x900, flat and depth (one title, one Settings and help, no ☰ beside the sidebar; owner 12/28/2026).
   '**/noRepeats.spec.mjs',
+  // Its own viewports, 390x844 and 1440x900 (Gear's refusals are read where they are said, and Who sits where states a size before anyone is named; 12/29/2026).
+  '**/gearAndSeatsBrowserCheck.spec.mjs',
   // Its own viewports, 360 to 1440, dark and light (a Paid box on every row she buys; owner 12/28/2026 "Build shopping").
   '**/aPaidBoxOnEveryRow.spec.mjs',
   // Its own viewports, 360 to 3440 (an amount she paid ticks its line; owner's Galaxy markups 12/28/2026).

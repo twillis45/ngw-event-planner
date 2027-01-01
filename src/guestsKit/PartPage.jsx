@@ -107,6 +107,7 @@ export function EngineBlock({ engine, path = null }) {
  * @param {object} p.tap         step key → what tapping the step opens
  * @param {object} p.go          action kind → what the bottom button does
  * @param {*} p.after            the page's own content, above the folded path
+ * @param {*} p.underQuestion    what stays on the page while it asks its question (under the question's card)
  * @param {string} p.moreTitle   the ⋯ sheet's title
  * @param {Array} p.more         the ⋯ sheet's groups of rows: [[row, …], …]
  * @param {boolean} p.hideEmptyPath  no fold when no step applies yet (opt-in; After's preview)
@@ -118,7 +119,7 @@ export function EngineBlock({ engine, path = null }) {
  *  Off the side-rail stage the box draws nothing (display:contents). */
 const Plate = ({ on, children }) => (on ? <div className="neu-col-first">{children}</div> : <>{children}</>);
 
-export default function PartPage({ part, nav, sub, status, question, questionEl, questionAction, hero, guide, lead, heading, path, tap = {}, go = {}, after, plate = false, plateExtra, moreTitle, more, pathAside = false, pathInline = false, hideEmptyPath = false, actionOff = false, kicker = null, hidePath = false }) {
+export default function PartPage({ part, nav, sub, status, question, questionEl, questionAction, hero, guide, lead, heading, path, tap = {}, go = {}, after, underQuestion = null, plate = false, plateExtra, moreTitle, more, pathAside = false, pathInline = false, hideEmptyPath = false, actionOff = false, kicker = null, hidePath = false }) {
   const [sheet, setSheet] = useState(false);
   const [pathOpen, setPathOpenState] = useState(() => openPaths.has(part));
   const setPathOpen = (fn) => setPathOpenState((o) => { const n = fn(o); if (n) openPaths.add(part); else openPaths.delete(part); return n; });
@@ -169,7 +170,7 @@ export default function PartPage({ part, nav, sub, status, question, questionEl,
             folding the list. The subtitle stays only where there is no headline. */}
         {sub && !hero && <p className="sub">{sub}</p>}
         {status}
-        {question ? <Plate on={plate}><div className="gk-card" data-question={question}>{questionEl}</div></Plate> : (<>
+        {question ? <><Plate on={plate}><div className="gk-card" data-question={question}>{questionEl}</div></Plate>{underQuestion}</> : (<>
           <Plate on={plate}>
           {/* THE STRONG HERO HEADLINE (owner, 11/29/2026; UX_12 §4): one large
               figure at the top, the way the old sheet's hero said "Booked so

@@ -3,7 +3,8 @@
 // Run 2 break run (11/6/2026), the P2s that reach a screen. A Vida-shaped
 // event: an address and no venue name, created today, the event tomorrow, a
 // caterer considered. Rail viewports, as theCouplesSheSaidReachTheList explains.
-import { test, expect, settled, sheetSettled, openSectionByName, openPartMore } from './fixtures.mjs';
+import { test, expect, settled, openSectionByName } from './fixtures.mjs';
+import { openGear, openAboutPlace } from './spaceSheetFixture.mjs';
 
 const RAIL = /tablet-land|tablet-tall|desktop|wide/;
 const day = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
@@ -30,14 +31,15 @@ const sheetText = (page) => page.evaluate(() => (([...document.querySelectorAll(
 
 test('R2-10: an address is a place — no "No venue named yet" under it', async ({ page }, testInfo) => {
   test.skip(!RAIL.test(testInfo.project.name), 'rail viewports');
-  await open(page, 'Space, seats');
-  // Space is a part page: the place's line is on its sheet, the page's ⋯
-  // "Everything on one page" (flip triage C3). A no-op under ?parts=old.
-  await openPartMore(page, 'space', 'Everything on one page');
-  await sheetSettled(page);
+  // UPDATED 12/28/2026 (owner approved): Gear and About the place (on Venue) replace Space; neither prints "No venue named yet" or the address.
+  await open(page, 'Gear');
+  const gear = (await (await openGear(page)).innerText()).replace(/\s+/g, ' ');
+  expect(gear).not.toMatch(/No venue named yet/);
+  expect(gear).not.toMatch(/12 Sample Rd/);
+  await openAboutPlace(page);
   const t = await sheetText(page);
   expect(t).not.toMatch(/No venue named yet/);
-  expect(t).not.toMatch(/12 Sample Rd/);   // UPDATED 12/18/2026: the Space sheet no longer prints the place (its home is the Venue page); was /Set: 12 Sample Rd/
+  expect(t).not.toMatch(/12 Sample Rd/);
 });
 
 test('R2-11: a vendor deadline on an event planned today is not "overdue", and never ISO', async ({ page }, testInfo) => {
@@ -95,7 +97,7 @@ test('R2-15: Vida\'s "team-oriented games" is recorded as her pick', async ({ pa
 // toward the game library's need, and she can take one back off.
 test('her own games: added, counted toward the library, removable', async ({ page }, testInfo) => {
   test.skip(!RAIL.test(testInfo.project.name), 'rail viewports');
-  await open(page, 'Space, seats');
+  await open(page, 'Gear');   // UPDATED 12/28/2026: the game library is a row on Gear
   await page.getByRole('button', { name: /game library/i }).first().click();
   const box = page.getByLabel('Add a game you have');
   const ev = () => page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'))[0]);
