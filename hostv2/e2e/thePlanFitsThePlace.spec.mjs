@@ -38,7 +38,7 @@ test('a restaurant checklist asks the restaurant and drops the house work', asyn
 
 test('a home checklist is not given the restaurant rows', async ({ page }) => {
   await boot(page, plan('Home'));
-  const list = await wholeList(page, 'Send invites');
+  const list = await wholeList(page, 'trash');
   expect(list).toMatch(/bag trash/i);
   expect(list).not.toMatch(/Reserve the table/);
 });
