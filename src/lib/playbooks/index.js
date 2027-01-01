@@ -1175,6 +1175,8 @@ function settledByParts(event, decision) {
   return { pick: null, because: said.join(' · ') };
 }
 export function decisionSettledByData(event, decision) {
+  // THE MENU IS LOCKED BY HER OWN KEY (owner, 1/1/2027: "open the menu with a lock button"): the call has no options, so nothing else answers it.
+  if (decision && decision.locksOnMenu) return event && event.menuLocked ? { pick: null, because: 'Settled' } : null;
   if (event && decision && Array.isArray(decision.settledWhen) && decision.settledWhen.length) return settledByParts(event, decision);
   if (!event || !decision) return null;
   // A COUNT CALL WITH NO OPTIONS IS ANSWERED BY THE LOCK (owner, 12/27/2026: "Lock 20 in" did nothing). "Confirm 20 guests"
@@ -4431,7 +4433,7 @@ function decisionShortLabel(label) {
 // card's own heading, and "Are you cooking the whole meal, or is it a
 // potluck?" reached the host without its question mark. A label cut short by
 // the length cap ends in its ellipsis, not a mark.
-function decisionTitle(label) {
+export function decisionTitle(label) {
   const short = decisionShortLabel(label);
   return (authoredQuestion(label) && !/…$/.test(short)) ? `${short}?` : short;
 }

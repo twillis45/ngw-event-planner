@@ -18,8 +18,9 @@
 
 import { vendorBalance } from './vendorMoney';
 import { stepTargetKey, targetFor } from './stepTarget';
-import { GUEST_COUNT_DECISION } from './playbooks';
+import { GUEST_COUNT_DECISION, getPlaybook } from './playbooks';
 import { decisionIdentityFor } from './selectedAction';
+import { resolveRoute } from './routeResolver';
 
 const DOMAIN_EDITORS = { date: 'date', guests: 'guests', budget: 'budget', food: 'food', starttime: 'date', datetime: 'date', start: 'guests' };
 const FIELD_EDITORS = {
@@ -46,9 +47,34 @@ export function isNudgeAsk(a) {
   return !!a && !!a.route && a.route.focusField === 'rsvp-nudge';
 }
 
+const decisionsOf = (event) => ((event && getPlaybook(event.type)) || {}).decisions || [];
+
+/** The playbook's call that the menu page answers (`locksOnMenu`), or null. */
+export function menuCallOf(event) {
+  return decisionsOf(event).find((d) => d && d.locksOnMenu) || null;
+}
+
+/** landingFor(route, event) → resolveRoute, except that Calls on the menu call is the menu page, where its lock key is. */
+export function landingFor(route, event) {
+  const r = resolveRoute(route);
+  const call = r && r.kind === 'decisions' && r.focus != null ? menuCallOf(event) : null;
+  return call && call.id === r.focus ? { kind: 'menu-lock', focus: null } : r;
+}
+
+// A CALL WITH NO OPTIONS HAS NO FOOD EDITOR (owner, 1/1/2027): that editor asks another call (help, sourcing), so its answer stood under this
+// one's name. The call is named by the action's decision identity, or a board row's own id.
+function isOptionlessCall(a, event) {
+  const id = (decisionIdentityFor(a) || {}).decisionId || a.id;
+  return decisionsOf(event).some((d) => d && d.id === id && !(d.options || []).length);
+}
+
 /** editorKindFor(action, event) → the in-place editor kind, or null. */
 export function editorKindFor(a, event) {
-  if (!a) return null;
+  const kind = a ? declaredEditorOf(a, event) : null;
+  return kind === 'food' && isOptionlessCall(a, event) ? null : kind;
+}
+
+function declaredEditorOf(a, event) {
   // THE SEATING RAISE IS NOT A HEADCOUNT (owner 12/15/2026, "no dead ends"). Its domain is 'guests', and DOMAIN_EDITORS gave every
   // guests ask the headcount stepper, so "Seat your guests." sat over a stepper and chips with no key to Seats. It has no editor:
   // its door is the route (Seating), the same lit key every routed ask wears.

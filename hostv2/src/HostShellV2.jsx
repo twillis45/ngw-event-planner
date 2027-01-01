@@ -195,7 +195,7 @@ import { proposeReplyBy } from '@app/lib/replyBy';
 import { taskLeadDays, taskDueLabel, taskIsOverdue, taskWindowClosed, planningStepAfterTheDay } from '@app/lib/taskLead';
 // playbookDayOfChecklist was a finished engine with ZERO hostv2 imports — the
 // frozen CRA rendered it and the shipping shell never did (audit 2026-08-21).
-import { playbookDayOfChecklist, foodOwnerMap, isNamedBringer, openFoodChoices, dietaryNotedReceipt, isAllergyDecision, allergiesNoted, menuChoicesTally, menuBoardRowSub, ALL_PLAYBOOKS, getPlaybook, withheldPlaybookBeats, rosSuggestions, hostRosRows, playbookDuringCues, playbookFoodPlan, effectiveRos, classifyRos, hostIsCooking, foodApproach, guestCountResolved, attendanceBand, sizingRange, playbookDecisionBoard, playbookDecisionOptions, playbookCapacity, playbookRisks, playbookHeartMoments, playbookChecklist, playbookContingencyForWeather, crabPriceLadder, playbookOpenDecisionAffects, playbookGuestBand, allergyKeyFor, normalizeAlternative, computeMomentum, dietaryNoted, playbookPacing, injectedDecisionsFor, isPairEvent, dietaryCountsToAsk } from '@app/lib/playbooks';
+import { decisionTitle, playbookDayOfChecklist, foodOwnerMap, isNamedBringer, openFoodChoices, dietaryNotedReceipt, isAllergyDecision, allergiesNoted, menuChoicesTally, menuBoardRowSub, ALL_PLAYBOOKS, getPlaybook, withheldPlaybookBeats, rosSuggestions, hostRosRows, playbookDuringCues, playbookFoodPlan, effectiveRos, classifyRos, hostIsCooking, foodApproach, guestCountResolved, attendanceBand, sizingRange, playbookDecisionBoard, playbookDecisionOptions, playbookCapacity, playbookRisks, playbookHeartMoments, playbookChecklist, playbookContingencyForWeather, crabPriceLadder, playbookOpenDecisionAffects, playbookGuestBand, allergyKeyFor, normalizeAlternative, computeMomentum, dietaryNoted, playbookPacing, injectedDecisionsFor, isPairEvent, dietaryCountsToAsk } from '@app/lib/playbooks';
 import { settleChoicePatch, choiceStateFor, choiceAttribution } from '@app/lib/choiceProvenance';
 import { reconcileChecklist, reconcileSummary } from '@app/lib/checklistReconcile';
 import { measureRows, playReorder } from '@app/lib/flipReorder';
@@ -489,7 +489,7 @@ import { tripDays, celebrationNight, celebrationTitle, celebrationPlace, aroundM
 import { celebrationApplies, tripFoodMoney, tripFoodReading, aroundSummary, dinnerParts, RESTAURANT_DINNER, mealsOutPayerLine } from '@app/lib/tripFood';
 import { mayExhale, calmVetoFor } from '@app/lib/exhaleGate';
 import { checklistRouteFor, actionRoute, upNextRoute } from '@app/lib/taskRoute';
-import { editorKindFor, isBalanceDueAction, isNudgeAsk, stepRowIdOf } from '@app/lib/heroEditor';
+import { editorKindFor, isBalanceDueAction, isNudgeAsk, landingFor, menuCallOf, stepRowIdOf } from '@app/lib/heroEditor';
 import { riskTargetFor, stepTargetFor } from '@app/lib/stepTarget';
 import { withSettled, withoutSettled, unsettledActions } from '@app/lib/settledAsks';
 import { urgencyOf } from '@app/lib/urgency';
@@ -540,6 +540,7 @@ import ShellMenuSheet from './ShellMenuSheet.jsx';
 // 'calendar' (whose own copy is "nothing to do yet, I'm watching it for you"), and
 // 'heart' ("Nothing's urgent right now — so use the calm"). All three were being
 // counted as "1 thing needs you" while their own body text said the opposite.
+const CARDS_FOLDED = 'none-open';   // Calls to make, after she taps the open card's heading: not even the first card is open
 const CALM_CATEGORIES = new Set(['neutral', 'calendar', 'heart']);
 
 // Ids the host has deleted whose cloud row may not be gone yet. A delete queues
@@ -4192,7 +4193,7 @@ export default function HostShellV2() {
     if (u.kind === 'lodging') { goToLodgingCockpit(u.focus); return; }   // the row's own focus ("Plan who sleeps where" → rooms)
     if (u.kind === 'ground') { setSheet({ kind: 'ground', focus: 'riders' }); return; } // land on the rows that still need a ride
     if (u.kind === 'air') { setSheet({ kind: 'air', focus: u.guestId != null ? u.guestId : null }); return; } // land on the exact conflicted row
-    if (u.kind === 'call') { setSheet({ kind: 'decisions', focus: u.id || null }); return; }
+    if (u.kind === 'call') { if (!(u.id && routeSheet({ tab: 'Decisions', decisionId: u.id }))) setSheet({ kind: 'decisions', focus: null }); return; }
     const st = u.taskId ? stepTargetFor(event, { id: u.taskId }) : null;
     if (st && st.route && routeSheet(st.route)) return;
     setSheet({ kind: 'tasks', focus: u.taskId || null });
@@ -8973,13 +8974,14 @@ export default function HostShellV2() {
   // named once in landingTargets.js. A route with no single field (a whole sheet) keeps the screen it opened as the landing.
   // `over` (optional): { legacy, from } for a door opened from a part page, so the card opens OVER that page and Back returns to it
   // (the part page's engine rows). Only the generic sheet landing below uses it; every other landing keeps its own way in.
+  const openMenuLock = (over) => setSheet({ kind: 'food', focus: 'menu-lock', ...(over || {}) });
   const routeSheet = (route, over) => {
     const ok = routeSheetRun(route, over);
-    if (ok) { try { const sel = landingSelectors(resolveRoute(route)); if (sel) focusLanding(sel); } catch { /* the screen that opened is still the landing */ } }
+    if (ok) { try { const sel = landingSelectors(landingFor(route, event)); if (sel) focusLanding(sel); } catch { /* the screen that opened is still the landing */ } }
     return ok;
   };
   const routeSheetRun = (route, over) => {
-    const r = resolveRoute(route);
+    const r = landingFor(route, event);
     if (!r) {
       if (route) reportFailure('route', { where: 'hostv2.route', reason: 'unresolved', eventId });
       return false;
@@ -9050,6 +9052,8 @@ export default function HostShellV2() {
     // The spread with no row named lands on the tab the work is on (Plan while
     // the menu is open; see openSpread). A row or a section keeps its landing.
     if (r.kind === 'food' && r.focus == null) { openSpread(); return true; }
+    // The menu call's key lands on the menu page, at its lock key (owner, 1/1/2027). A focus keeps the page at its top.
+    if (r.kind === 'menu-lock') { openMenuLock(over); return true; }
     if (r.kind === 'space' && r.focus === 'bring') { openWhatToBring(sheet); return true; }   // a supplies or rentals route opens the list
     // Sheet landings: open the named sheet on its row/section. vendorSection is
     // carried through only for vendor routes (money/insurance sub-sections).
@@ -9825,6 +9829,29 @@ export default function HostShellV2() {
   const spreadLink = () => (foodPlan ? (
     <button className="spread-link" style={{ alignSelf: 'flex-start', background: 'none', border: 'none', padding: 0, fontFamily: 'var(--sans)', fontSize: 'var(--t-meta)', fontWeight: 600, letterSpacing: 0, color: 'var(--steel-soft)', cursor: 'pointer' }}
       onClick={openSpread}>Open the menu ({COUNT_LABELS.listItems(foodPlan.shoppingCount || 0)}) ›</button>
+  ) : null);
+
+  // THE MENU IS LOCKED HERE (owner, 1/1/2027: "yes, open the menu with a lock button"). The call's own question and authored words; the lock is
+  // one field (`menuLocked`) the board reads, so the step clears, the toast carries Undo, and Change opens it again.
+  const menuCall = menuCallOf(event);
+  const menuLock = () => (menuCall ? (
+    <div className="menu-lock" data-menu-lock>
+      {event.menuLocked ? (
+        <div className="menu-lock-done">
+          <span className="f-main"><span className="f-name">{decisionTitle(menuCall.label)}</span><span className="v-meta">Settled</span></span>
+          <button type="button" className="mini" onClick={() => patchEvent({ menuLocked: false })}>Change</button>
+        </div>
+      ) : (
+        <>
+          <p className="f-name">{menuCall.ask}</p>
+          <button type="button" className={neuMode ? 'neu-af-cta' : 'cta'} onClick={() => {
+            patchEvent({ menuLocked: true }, decisionTitle(menuCall.label) + ' — settled.');
+            // The receipt's line takes height and the page follows it: keep "Settled" in sight.
+            setTimeout(() => { if (sheetBodyRef.current) sheetBodyRef.current.scrollTop = 0; }, 250);
+          }}>{neuMode && <i className="neu-led" aria-hidden="true" />}{decisionTitle(menuCall.label)}</button>
+        </>
+      )}
+    </div>
   ) : null);
 
   // ── ONE PLACE ANSWERS "IS THERE ANYWHERE TO PUT THE SHOPPING" ────────────
@@ -12049,6 +12076,8 @@ export default function HostShellV2() {
   // routing below and lands on the surface that owns the field — which is the
   // right behaviour off the hero anyway, and is honest when it can't.
   const onCta = (a, key, opts) => {
+    // The step that leads with the menu call is answered on the menu, not on the calls list.
+    if (menuCall && !event.menuLocked && (() => { try { const idn = decisionIdentityFor(a); return !!idn && idn.decisionId === menuCall.id; } catch { return false; } })()) { openMenuLock(); return; }
     const kind = wiredKind(a);
     if (kind && opts && opts.canSettle) {
       // Propose-don't-ask: the venue editor opens pre-filled with the host's
@@ -18947,7 +18976,8 @@ export default function HostShellV2() {
               writeVendor, replyEventName: event && event.name, replyNeedsSignIn: isSupabaseConfigured() && !session, signIn: () => setSheet({ kind: 'settings' }),
               openDay: () => { try { closeSheet(); goShellTab('day'); } catch { /* the tab bar is not here */ } },
               // Calls to make: a call's own card; the whole sheet; settle in place.
-              openCall: (id, extra) => legacy('decisions', { focus: id, ...(extra || {}) })(),
+              // "Make the call" on the menu call opens the menu and its lock key; the wide page's own auto-opened lead still shows the card.
+              openCall: (id, extra) => (menuCall && menuCall.id === id && !event.menuLocked && !(extra && extra.lead) ? openMenuLock({ legacy: true, from: here }) : legacy('decisions', { focus: id, ...(extra || {}) })()),
               calls: legacy('decisions'),
               decide: (nd, v) => decide(nd, v),
               // The lit key of a call with no pick (lib/litPick): the plan for now, or Not sure yet. A hold, never an answer.
@@ -19422,9 +19452,10 @@ export default function HostShellV2() {
                     }
                     return null;
                   })();
-                  const openCardId = (sheet.focus && ordered.some(row => row.id === sheet.focus)) ? sheet.focus
-                    : (decOpenCard && ordered.some(row => row.id === decOpenCard)) ? decOpenCard
-                      : firstOptionedId;
+                  const openCardId = decOpenCard === CARDS_FOLDED && !sheet.focus ? null
+                    : (sheet.focus && ordered.some(row => row.id === sheet.focus)) ? sheet.focus
+                      : (decOpenCard && ordered.some(row => row.id === decOpenCard)) ? decOpenCard
+                        : firstOptionedId;
                   return (<>
                   {/* ── FLIP HERE TOO (motion audit finding 2) ────────────────
                       "Calls to make" is the app's other genuinely ranked list,
@@ -19480,7 +19511,7 @@ export default function HostShellV2() {
                   const rankWhy = rankReasonForV2(r);
                   const approach = r.difmCapable ? decisionApproach(r, opts) : null;
                   const pinned = Array.isArray(event.decisionPins) && event.decisionPins.includes(r.id);
-                  const heartStyle = r.deliversHeartMoment ? { background: 'color-mix(in srgb, var(--steel-soft) 10%, transparent)', borderRadius: '8px', paddingLeft: 11 } : null;
+                  const heartStyle = r.deliversHeartMoment && !(menuCall && menuCall.id === r.id) ? { background: 'var(--heart-tint, color-mix(in srgb, var(--steel-soft) 10%, transparent))', borderRadius: 'var(--r-sm)', paddingLeft: 11 } : null;
                   // THE COPY STACK WORE ONE UNIFORM (host, 2026-08-18: "jumbled").
                   // A decision card stacks three different VOICES — the mechanics
                   // paragraph (opts.why), the stakes line (rankWhy), and the
@@ -19546,6 +19577,45 @@ export default function HostShellV2() {
                          the accept now clearly outweighs the bookmark. */
                       style={{ flex: '0 0 auto', alignSelf: 'flex-start', color: 'var(--ink)', fontWeight: 700 }}>Sounds good</button>
                   ) : null;
+                  // A CARD'S CLOSED ROW, AND ITS HEADING WHEN OPEN: tap the row to open it, the heading to fold it back (owner, 1/1/2027).
+                  const closedRow = (
+                    <button key={r.id || i} data-flip={String(r.id || i)} type="button" className="frow" style={{ animation: rowEnter(i), ...heartStyle }}
+                      onClick={() => { setDecOpenCard(r.id); setDecExplain(null); }}
+                      aria-expanded={false}>
+                      <span className="f-main">
+                        <span className="f-name">{r.title || r.label}
+                          {lateChip}
+                          {urgencyOf(r).timeSensitive && <span className="tag plan" style={{ color: 'var(--warn)', background: 'var(--warn-tint)' }}>time-sensitive</span>}
+                        </span>
+                        {lateLine && <span className="v-meta">{lateLine}</span>}
+                      </span>
+                    </button>
+                  );
+                  const HeadTag = besideOne ? 'span' : 'button';
+                  const openHead = (
+                    <HeadTag className={besideOne ? 'f-name' : 'f-name frow-fold'} {...(besideOne ? {} : { type: 'button', 'aria-expanded': true, onClick: () => { setDecOpenCard(CARDS_FOLDED); setSheet((cur) => (cur ? { ...cur, focus: null } : cur)); } })}>{r.title || r.label}
+                      {lateChip}
+                      {/* Wave-2b short-runway escalation: a subtle time-sensitive cue in
+                          the existing tag vocabulary (warn), only when not already overdue. */}
+                      {urgencyOf(r).timeSensitive && <span className="tag plan" style={{ color: 'var(--warn)', background: 'var(--warn-tint)' }}>time-sensitive</span>}
+                    </HeadTag>
+                  );
+                  // THE MENU CALL ASKS ITS OWN QUESTION AND OPENS THE MENU, where it is locked; never the help call's answers.
+                  if (menuCall && menuCall.id === r.id) {
+                    if (r.id !== openCardId) return closedRow;
+                    return (
+                      <div key={r.id || i} data-flip={String(r.id || i)} data-menu-call className={'frow frow-decision' + (focused ? ' rowfocus' : '')} style={{ animation: rowEnter(i), cursor: 'default', ...heartStyle }}
+                        ref={scrollIntoViewOnOpen(focused)}>
+                        <span className="f-main">
+                          {openHead}
+                          {lateLine && <span className="v-meta">{lateLine}</span>}
+                          <span className="v-meta">{menuCall.ask}</span>
+                          {spreadLink()}
+                        </span>
+                        <div style={{ flex: '1 0 100%', display: 'flex', flexWrap: 'wrap' }}>{meta}{pinBtn}</div>
+                      </div>
+                    );
+                  }
                   if (opts && opts.options.length) {
                     // The unified renderer's propose-mode pick row IS the accept — a
                     // separate "Sounds good" beside it would be the same act twice.
@@ -19553,31 +19623,12 @@ export default function HostShellV2() {
                     // Every optioned call except THE one expands to a single tappable
                     // row — label, status tags, the honest one-liner — that opens on
                     // tap. The chips, buttons and why-stack live only on the open card.
-                    if (r.id !== openCardId) {
-                      return (
-                        <button key={r.id || i} data-flip={String(r.id || i)} type="button" className="frow" style={{ animation: rowEnter(i), ...heartStyle }}
-                          onClick={() => { setDecOpenCard(r.id); setDecExplain(null); }}
-                          aria-expanded={false}>
-                          <span className="f-main">
-                            <span className="f-name">{r.title || r.label}
-                              {lateChip}
-                              {urgencyOf(r).timeSensitive && <span className="tag plan" style={{ color: 'var(--warn)', background: 'var(--warn-tint)' }}>time-sensitive</span>}
-                            </span>
-                            {lateLine && <span className="v-meta">{lateLine}</span>}
-                          </span>
-                        </button>
-                      );
-                    }
+                    if (r.id !== openCardId) return closedRow;
                     return (
                       <div key={r.id || i} data-flip={String(r.id || i)} className={'frow frow-decision' + (focused ? ' rowfocus' : '')} style={{ animation: rowEnter(i), cursor: 'default', ...heartStyle }}
                         ref={scrollIntoViewOnOpen(focused)}>
                         <span className="f-main">
-                          <span className="f-name">{r.title || r.label}
-                            {lateChip}
-                            {/* Wave-2b short-runway escalation: a subtle time-sensitive cue in
-                                the existing tag vocabulary (warn), only when not already overdue. */}
-                            {urgencyOf(r).timeSensitive && <span className="tag plan" style={{ color: 'var(--warn)', background: 'var(--warn-tint)' }}>time-sensitive</span>}
-                          </span>
+                          {openHead}
                           {lateLine && <span className="v-meta">{lateLine}</span>}
                           {isHeld(event, r.id) && <span className="v-meta">{NOT_ANSWERED_YET}</span>}
                         </span>
@@ -19819,6 +19870,7 @@ export default function HostShellV2() {
                               {!canChange && editorKind && (
                                 <div style={{ margin: '10px 0 0' }}>{renderEditor(r)}</div>
                               )}
+                              {menuCall && menuCall.id === r.id && <div style={{ margin: 'var(--sp-3) 0 0' }}>{spreadLink()}</div>}
                               {/* ATTRIBUTION FOLLOWS PROVENANCE (audit, 2026-09-18).
                                   This said `Your call: "…"` whatever had happened — so a
                                   decision the APP proposed, that the host merely accepted,
@@ -26190,6 +26242,7 @@ export default function HostShellV2() {
                     "Open the food plan" would link to the page it sits on, so it
                     goes; Dismiss stays. */}
                 {(() => { const tip = nudgeFor('food', { route: false }); return tip ? <Panel on={panels}>{tip}</Panel> : null; })()}
+                {menuCall && <Panel on={panels}>{menuLock()}</Panel>}
                 {/* PRINCIPLES REDESIGN: summary before detail — the bought count
                     leads (the host's real question: "how much is left to do?"),
                     one grounding line carries the rest of the engine's math. */}
