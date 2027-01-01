@@ -54,10 +54,9 @@ test('a safety step keeps its own words through the last safety sentence, and is
   const rules = playbookSteps().find((t) => t.id === 't_host_rules');
   const s = shortStepName(rules.label);
   expect(s.safety).toBe(true);
-  expect(s.name).toContain('line up safe rides home with ride-sharing, taxis or non-drinking designated drivers. Stop serving alcohol at least an hour before the end.');
+  expect(s.name).toContain('Stop serving alcohol at least an hour before the end. Check your state\'s rules. Line up safe rides home with ride-sharing, taxis or non-drinking designated drivers');
   expect(rules.label.startsWith(s.name)).toBe(true);           // only cut, never reworded
   // Owner 12/31/2026: the guidance's own attribution stays with it.
-  expect(rules.label).toMatch(/Check your state's rules\.$/); // W14: Washington's words show only in Washington
   expect(run().rows.find((r) => r.name === s.name).safety).toBe(true);
 });
 

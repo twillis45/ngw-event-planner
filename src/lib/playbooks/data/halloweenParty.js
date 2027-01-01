@@ -118,7 +118,7 @@ const halloweenParty = {
     },
     {
       id: 'adult_drinks', whenChoice: { id: 'audience', in: ['Kids party', 'Trunk-or-treat — driveway and street'] }, ask: 'Will the adults be drinking?', label: 'Will the adults be drinking?',
-      options: ['No alcohol', 'Yes, adults 21 and over only'], default: 'No alcohol', when: 'T-14d', blocks: ['beverage'],
+      options: ['No alcohol', 'Yes, adults 21 and over only'], default: 'No alcohol', when: 'T-14d', blocks: ['beverage'], costViaLines: true,
       weight: 'med', reversibility: 'reversible', emotionalWeight: 'low', difmCapable: 'needs-host',
       priorityBasis: { rationale: 'A party for children pours nothing unless the host says the adults will drink.', tier: 'reasoned' },
     },

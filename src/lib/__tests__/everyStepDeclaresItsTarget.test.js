@@ -614,7 +614,8 @@ describe('when she cooks, only a step that is purely catering drops', () => {
           seen += 1;
           const row = (pbm.playbookChecklist(ev, asOf) || []).find((r) => r.provenance && r.provenance.taskId === s.id);
           if (!row) wrong.push(`${pb.type}:${s.id} disappeared`);
-          else if (!row.task.startsWith(s.labelWithoutCaterer)) wrong.push(`${pb.type}:${s.id} reads "${row.task}"`);
+          // A plan with no alcohol reads the step's no-bar words (batch 6).
+          else if (!row.task.startsWith(pbm.resolveAnsweredCopy(s.labelWithoutCaterer, s.noBarWithoutCaterer ? { '@noBar': s.noBarWithoutCaterer } : null, ev))) wrong.push(`${pb.type}:${s.id} reads "${row.task}"`);
         }
       }
     }

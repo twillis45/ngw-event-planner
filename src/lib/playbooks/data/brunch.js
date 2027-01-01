@@ -164,7 +164,7 @@ const brunch = {
     { id: 't_table', target: 'none', facts: [], milestoneId: 'br_prep_ahead', phase: 'setup', label: 'Set the buffet in order: plates, the egg dish, the meat, the sweet dish, fruit, napkins and cutlery; drinks on their own table', when: 'T-1d evening' },
     { id: 't_labels', protects: 'diet', target: 'day', facts: [], milestoneId: 'event', phase: 'food', label: 'Put a card on every dish that names its eggs, dairy, wheat and nuts', when: 'T0 -1h' },
     { id: 't_hot', target: 'day', facts: [], milestoneId: 'event', phase: 'food', label: 'Hot dishes to the buffet; keep them hot and refill with small platters', when: 'T0 -0:10' },
-    { id: 't_putaway', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Leftovers in the fridge within 2 hours (1 if over 90°F)', when: 'T0 +2:00' },
+    { id: 't_putaway', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Leftovers in the fridge within two hours (1 if over 90°F)', when: 'T0 +2:00' },
   ],
 
   purchases: [

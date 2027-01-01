@@ -234,7 +234,7 @@ const YOUNG = {
   'Sweet 16': ['Sweet 16', {}],
 };
 // Only what she is told to buy, hire or do. A risk may name alcohol to warn about it.
-const BAR = /bartender|(?<!no-)cocktail|(?<!root )\bbeer\b|\bwine\b|liquor store|champagne|prosecco/i;
+const BAR = /bartender|(?<!no-)cocktail|(?<!root |non-alcoholic )\bbeer\b|\bwine\b|liquor store|champagne|prosecco/i;
 const youngRows = (key) => rowsOf(eventAt(YOUNG[key][0], 'home', { foodChoices: YOUNG[key][1] })).filter((r) => r.on !== 'risk');
 
 // ── the order of The Day ────────────────────────────────────────────────────

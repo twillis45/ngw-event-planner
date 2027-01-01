@@ -75,7 +75,7 @@ describe('the census the spec should have carried', () => {
     // Six decisions carrying two dialects, up from three, is the argument for
     // one name getting stronger on its own, stated as a number rather than as
     // an opinion.
-    expect(conditional.size).toBe(27); // 27 on 12/30/2026: five more gate "Guests bring their own" on another answer. // 22 on 12/12/2026: Brunch's format // 19 -> 21 on 12/10/2026: Birthday's alcohol and surprise
+    expect(conditional.size).toBe(29); // 29 on 1/1/2027: Halloween's adult-drinks pair (batch 6). // 27 on 12/30/2026: five more gate "Guests bring their own" on another answer. // 22 on 12/12/2026: Brunch's format // 19 -> 21 on 12/10/2026: Birthday's alcohol and surprise
   });
 });
 
