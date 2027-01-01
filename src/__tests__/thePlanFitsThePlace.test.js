@@ -162,6 +162,9 @@ describe('review 2: a meal of mourning gets no party rows', () => {
     expect(plIds(r)).not.toEqual(expect.arrayContaining(['pl_decor']));
     expect(plIds(r)).not.toEqual(expect.arrayContaining(['pl_cake']));
     expect(text(r)).not.toMatch(/Bring your decorations|gather the gifts|bring a cake/i);
+    // It still asks when she can get in, and a birthday does not ask it twice.
+    expect(plIds(r)).toContain('pl_access');
+    expect(plIds(ev('Coyote Grill'))).not.toContain('pl_access');
   });
 });
 

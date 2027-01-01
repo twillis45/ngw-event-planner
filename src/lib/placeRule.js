@@ -101,7 +101,8 @@ export const PLACE_STEPS = Object.freeze([
   { id: 'pl_count', at: ['restaurant', 'hotel', 'bar', 'hall'], when: 'T-7d', finalCount: true, label: 'Give {place} the final count — Ask which day they need it.' },
   { id: 'pl_decor', at: AT_TABLE, when: 'T-2d', party: true, label: 'Bring your decorations — Ask first what you can put up, and when you can get in.' },
   { id: 'pl_includes', at: ['hall'], when: 'T-21d', label: 'Ask what the hall includes — Tables, chairs, linens, kitchen, trash and cleanup.' },
-  { id: 'pl_access', at: ['hall'], when: 'T-7d', label: 'Ask when you can get in — And when everything has to be out.' },
+  // (A meal of mourning brings no decorations, whose row asks this at a table; it is asked in the hall's words.)
+  { id: 'pl_access', at: ['hall', ...AT_TABLE], when: 'T-7d', asks: (ev) => placeSetting(ev) === 'hall' || isSolemnEvent(ev), label: 'Ask when you can get in — And when everything has to be out.' },
   { id: 'pl_bill', at: AT_TABLE, when: 'T0 +3h', label: 'Settle the bill and the tip — Ask if a service charge is already on it.' },
   { id: 'pl_balance', at: ['hall'], when: 'T0 +3h', label: 'Settle the balance and the tip — Ask if a service charge is already on it.' },
   { id: 'pl_permit_ask', at: ['park'], when: 'T-30d', anyPlan: true, asks: (ev) => ev.permitChecked == null, label: 'Ask if you need a permit — Call the parks office. Each city sets its own rule.' },
