@@ -161,7 +161,7 @@ test.describe('the iPad review tells the truth', () => {
     expect(await statusOf(page, 'venue')).not.toBe('done');
   });
 
-  test('1. Your plan's count is the plan's parts, said once', async ({ page }) => {
+  test('1. Your plan’s count is the plan’s parts, said once', async ({ page }) => {
     if (!(await hasStatusIndex(page))) return noStatusOnTheJumpList(page);
     await toIndex(page);
     // Changed 1/1/2027: CHECKS-batch9.md decision 4, one count per screen. The line counts the plan's parts, never the rows.
