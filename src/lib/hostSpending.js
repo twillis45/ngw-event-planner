@@ -18,14 +18,18 @@
 // `categories` exposes that ownership; differing manual/vendor payments are
 // disclosed in `moneyDiscrepancies`, never silently added or reconciled.
 
+import { tipsTotal } from './tips';
 import { budgetTotal } from './budgetFor';
 import { roundCurrency } from './currency';
 import { guestCountIsConfirmed } from './guestCountFor';
 import { playbookFoodPlan, playbookCapacity } from './playbooks';
 import { buildCrabPlan } from './crabPlan';
 import { vendorOutstanding, moneyCategories, vendorIsCommitted } from './vendorMoney';
-import { buildVendorPlan, vendorFitsRole } from './vendorPlan';
-import { venueFor } from './venueFor';
+import { usesAreaPrices } from './nationalNote';
+import { buildVendorPlan, vendorFitsRole, STAY_ROLE, TRAVEL_ROLE } from './vendorPlan';
+import { tripRowPrices } from './tripBudget';
+import { tripKind } from './tripCopy';
+import { venueFor, isTripEvent } from './venueFor';
 import { vendorDisplayName } from './vendorDisplayName';
 import { lodgingCommitted, lodgingIsHeld } from './lodgingIntel';
 import { foodSpanNote } from './foodSpan';
@@ -66,7 +70,9 @@ export function stillEstimated(c) {
 // THE HIDING RULE (owner ruling 12/29/2026; review 12/30/2026). A plan is a booking plan when its Hiring list has a role
 // it requires, or someone booked has no price. On such a plan every Hiring role stays listed until its price is IN THE
 // TOTAL (a committed vendor's price, a budget line she typed, a chosen stay) or she is doing it herself (a friend helping
-// counts; a home needs no venue). A quote is not in the total. Any other plan lists nothing, and "left" stands.
+// counts; a home needs no venue). A quote is not in the total. A TRIP (owner approved 12/31/2026) lists its stay and travel
+// the same way, until each is priced or she says it is not hers to pay (doing it herself, or her answer that guests
+// book or get there on their own). Any other plan lists nothing, and "left" stands.
 function bookingsNotPriced(ev, unpricedBooked, stay) {
   let rows = [];
   try { const p = buildVendorPlan(ev); rows = p && p.relevant ? p.categories.filter(Boolean) : []; } catch (_e) { rows = []; }
@@ -80,16 +86,19 @@ function bookingsNotPriced(ev, unpricedBooked, stay) {
   const covers = (cat, r) => vendorFitsRole(cat, r.category, names);
   const fits = (v, r) => covers(v.category, r);
   const unpriced = unpricedBooked.filter((u) => !vendors.some((v) => v.id === u.id && inTotal(v)));
-  if (!rows.some((r) => r.required) && !unpriced.length) return [];
-  const open = rows.filter((r) => !(ev.vendorDiy && ev.vendorDiy[r.category])
+  const every = rows.some((r) => r.required) || unpriced.length > 0;
+  const trip = !!ev.isDestination || isTripEvent(ev) || !!tripKind(ev);
+  if (!every && !trip) return [];
+  const leg = (r) => STAY_ROLE.test(r.category) || TRAVEL_ROLE.test(r.category);
+  const open = rows.filter((r) => (every || leg(r)) && !(ev.vendorDiy && ev.vendorDiy[r.category])
     && !vendors.some((v) => fits(v, r) && (inTotal(v) || v.isInformal))
-    && !lines.some((b) => covers(b.category, r))
-    && !(stay > 0 && /lodging/i.test(r.category)));
+    && !lines.some((b) => covers(b.category, r) || tripRowPrices(b, r.category))
+    && !(stay > 0 && STAY_ROLE.test(r.category)));
   const extra = unpriced.filter((u) => !vendors.some((v) => v.id === u.id && open.some((r) => fits(v, r))));
   return [...open.map((r) => r.category), ...extra.map((u) => u.name)];
 }
 
-export function hostSpending(event, priceFactor, itemFactors) {
+export function hostSpending(event, priceFactor, itemFactors, { foodRegional } = {}) {
   const ev = event || {};
 
   // THE RULE MOVED OUT, NOT AWAY (2026-09-18). This line carried the most honest
@@ -331,6 +340,9 @@ export function hostSpending(event, priceFactor, itemFactors) {
     const only = c.source === 'estimate' && (c.label === 'Crab order' || (c.label === 'Lodging' && !lodgingIsHeld(ev)));
     c.notBooked = only ? roundCurrency(Math.max(0, c.committed - c.spent)) : 0;
   });
+  // A tip is in the total only once she typed it (W24): her own figure, owed to a booked hire.
+  const tips = tipsTotal(ev);
+  if (tips > 0) categories.push({ label: 'Tips', expected: tips, committed: tips, spent: 0, source: 'vendor', notBooked: 0, vendorIds: [] });
   const sum = key => roundCurrency(categories.reduce((s, c) => s + num(c[key]), 0));
   const spent = sum('spent');
   const committed = sum('committed');
@@ -416,7 +428,7 @@ export function hostSpending(event, priceFactor, itemFactors) {
   // The total is only the lists' rows: it is then named for them. An empty total holds nothing, so it is not.
   const listOnly = categories.length > 0 && categories.every(c => LIST_ROWS.includes(c.label));
 
-  return { leftOut, listOnly, priceSources, expected, expectedEstimated, booked, notBooked, spokenFor, listFloor, categories, moneyDiscrepancies, optionalLow, optionalHigh, optionalEstimate, optionalLines, priceBasis, total: roundCurrency(total), spent, unpricedItems, unpricedPlanned, committed, uncommitted, vendorOwed, unpricedBooked, lodgingCommitted: lodgingCommitted_, foodEstimate, foodBought, hasFood, foodListApplies, foodUnpriced, mealsOut: { ...mealsOutPlan, estimate: mealsOutEstimate }, mealsUnpriced: num(mealsOutPlan.unpricedMeals), suppliesEstimate, suppliesBought, capacityEstimate, capacityBought, hasCapacity: !!(cap && hasRealCount && cap.hasCost), crabEstimate, crabBought };
+  return { areaPrices: usesAreaPrices({ priceFactor, itemFactors, foodRegional }), leftOut, listOnly, priceSources, expected, expectedEstimated, booked, notBooked, spokenFor, listFloor, categories, moneyDiscrepancies, optionalLow, optionalHigh, optionalEstimate, optionalLines, priceBasis, total: roundCurrency(total), spent, unpricedItems, unpricedPlanned, committed, uncommitted, vendorOwed, unpricedBooked, lodgingCommitted: lodgingCommitted_, foodEstimate, foodBought, hasFood, foodListApplies, foodUnpriced, mealsOut: { ...mealsOutPlan, estimate: mealsOutEstimate }, mealsUnpriced: num(mealsOutPlan.unpricedMeals), suppliesEstimate, suppliesBought, capacityEstimate, capacityBought, hasCapacity: !!(cap && hasRealCount && cap.hasCost), crabEstimate, crabBought };
 }
 
 export default hostSpending;

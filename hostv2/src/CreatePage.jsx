@@ -18,6 +18,8 @@ import CityField from './CityField.jsx';
 import { landOn } from './focusLanding.js';
 import { AskColumn, TierRow } from './parity/askKit';
 import { estimateTotalRange } from '@app/lib/budgetEstimator';
+import { budgetChoices } from '@app/lib/budgetChoices';
+import { NATIONAL_NOTE } from '@app/lib/nationalNote';
 import { spanNights, localISO } from '@app/lib/dates';
 import { heardVendorIntents, vendorRolesLine, clausesNotUsed } from '@app/lib/heardClauses';
 import { passVerdictAtCreation, creationDisclosure } from '@app/lib/passGate';
@@ -225,22 +227,23 @@ export default function CreatePage({ c }) {
           return effType ? estimateTotalRange({ type: effType, guestCount: effGuests, date: effDate || undefined, isDestination: effIsDestination, nights: spanNights({ date: effDate, endDate: effEndDate }) }) : null;
         } catch { return null; }
       })();
-      const midC = estC ? Math.round(((estC.lowTotal + estC.highTotal) / 2) / 100) * 100 : 0;
-      const optsC = estC ? [...new Set([estC.lowTotal, midC, estC.highTotal])] : [];
-      // 'Mid‑range' is the midpoint of a planning band, not a measured
-      // "typical"; U+2011 keeps it on one line.
-      const LABELS_C = ['Lean', 'Mid‑range', 'All-out'];
+      // The choices and the lit one are the budget question's own (lib/budgetChoices), read for the plan this would be.
+      const bcC = estC ? budgetChoices({
+        type: effType, date: effDate || undefined, endDate: effEndDate || undefined, isDestination: effIsDestination,
+        guestEstimate: effGuests, guestCountSource: (fGuests ?? parsed.guests) != null ? 'host' : 'playbook-typical',
+      }) : null;
+      const optsC = bcC ? bcC.choices : [];
       const fmtC = (n) => '$' + Number(n).toLocaleString();
       return (
         <AskColumn style={{ gap: 8 }}>
-          {optsC.length > 0 && optsC.map((n, idx) => (
-            <TierRow key={n}
-              label={optsC.length === 3 ? LABELS_C[idx] : fmtC(n)}
-              amount={optsC.length === 3 ? fmtC(n) : null}
-              selected={effBudget === n}
-              pick={optsC.length === 3 && idx === 1}
-              onClick={() => { setOwnBudget(null); setAnswered(null); setFBudget(n); setCreateEdit(null); }}
-              ariaLabel={(optsC.length === 3 ? LABELS_C[idx] + ' ' : '') + fmtC(n)} />
+          {optsC.map((c) => (
+            <TierRow key={c.key}
+              label={c.label}
+              amount={fmtC(c.amount)}
+              selected={effBudget === c.amount}
+              pick={c.lit}
+              onClick={() => { setOwnBudget(null); setAnswered(null); setFBudget(c.amount); setCreateEdit(null); }}
+              ariaLabel={c.label + ' ' + fmtC(c.amount)} />
           ))}
           <input className="field" type="text" inputMode="decimal" autoComplete="off" placeholder="Your own number"
             value={ownBudget ?? fBudget ?? (parsed.budget ?? '')}
@@ -252,6 +255,8 @@ export default function CreatePage({ c }) {
               For {effGuests} at a {String(effType).toLowerCase()}: lean runs about {fmtC(estC.lowTotal)}, all-out about {fmtC(estC.highTotal)}.{estC.destinationAdjusted ? ' These ranges run wider because guests are traveling in.' : estC.nightsAdjusted ? ' Food and drinks for the extra days are in these numbers.' : (effEndDate ? ' That prices the main day — a multi-day stretch adds food and drinks for each extra day.' : '')}
             </p>
           )}
+          {/* The create page prices with no area, so its sizes are always national (4.14). */}
+          {estC && <p className="grounding create-flush" data-national>{NATIONAL_NOTE}</p>}
         </AskColumn>
       );
     }

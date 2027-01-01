@@ -1358,10 +1358,11 @@ export const smsOpened = (page) => page.evaluate(() => window.__smsOpened || [])
 // figure. A spec reads X here, on another surface, so the note is checked
 // exactly by state rather than allowed to be there or not. Whole dollars, as
 // the note prints it; null when nothing is priced. Leaves the sheet closed.
-export const planExpectedFromSheet = async (page) => {
+export const planExpectedFromSheet = async (page, label = 'expected in total') => {
   await openMoneySheet(page);
   const t = (await page.locator('.sheet').last().innerText()).replace(/\s+/g, ' ');
-  const m = t.match(/\$([\d,]+(?:\.\d\d)?) expected in total/);
+  // While bookings are out the sheet says something else (owner 12/29/2026): the caller names the words it expects.
+  const m = t.match(new RegExp('\\$([\\d,]+(?:\\.\\d\\d)?) ' + label));
   await page.keyboard.press('Escape');
   return m ? Math.round(Number(m[1].replace(/,/g, ''))) : null;
 };

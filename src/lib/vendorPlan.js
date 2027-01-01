@@ -16,6 +16,7 @@
 //   - every multiplier applied is named in `factorsApplied` so the UI can
 //     always answer "why is this more/less expensive than the base range"
 
+import { usesAreaPrices } from './nationalNote';
 import { guestCountFor } from './guestCountFor';
 import { getPlaybook, choiceShown, resolveAnsweredCopy, DESTINATION_VENDOR_CATEGORIES, foodApproach, vendorRateFor, isPairEvent, decisionKnownPart } from './playbooks';
 import { isHeld, checkBeforeBooking } from './litPick';
@@ -69,6 +70,10 @@ export function chosenCatererUnbooked(event) {
 
 // buildVendorPlan(event, { metroFactor, metroLabel, rush }) → { relevant, categories, ... }
 // `rush` is the object returned by lib/vendorEstimator's getRushFactor(event.date).
+// The Hiring rows that are a trip's two legs (the hiding rule in lib/hostSpending).
+export const STAY_ROLE = /lodging/i;
+export const TRAVEL_ROLE = /transport/i;
+
 export function buildVendorPlan(event, opts = {}) {
   const ev = event || {};
   const playbook = getPlaybook(ev.type);
@@ -128,6 +133,7 @@ export function buildVendorPlan(event, opts = {}) {
 
   const metroFactor = num(opts.metroFactor) > 0 ? num(opts.metroFactor) : 1;
   const metroLabel = opts.metroLabel || null;
+  const national = !usesAreaPrices({ metroFactor, metroLabel });
   const rush = opts.rush || { multiplier: 1, label: null, explanation: null };
   const rushFactor = num(rush.multiplier) > 0 ? num(rush.multiplier) : 1;
 
@@ -192,8 +198,10 @@ export function buildVendorPlan(event, opts = {}) {
       estimateCopy = `${fmt(match.cost)} — from your quote.`;
     } else if (estimateLow != null && estimateHigh != null) {
       const rangeStr = (estimateLow === estimateHigh ? `about ${fmt(estimateLow)}` : `about ${fmt(estimateLow)}–${fmt(estimateHigh)}`) + oneOf;
+      // With a market chosen the rate a guest is that market's, and nothing is called national (4.14).
+      const [a, b] = [range[0], range[1]].map((n) => fmt(metroFactor === 1 ? n : Math.round(num(n) * metroFactor)));
       estimateCopy = perGuest
-        ? `${rangeStr}, before your quotes come in — ${fmt(range[0])}–${fmt(range[1])}/guest${unit.per ? ` a ${unit.per}` : ''} at national baseline.`
+        ? `${rangeStr}, before your quotes come in: ${a === b ? a : `${a}–${b}`}${unit.per ? ` a ${unit.per}` : ''} a guest${national ? ', a national estimate' : ''}.`
         : `${rangeStr}, before your quotes come in.`;
     }
 
@@ -251,6 +259,7 @@ export function buildVendorPlan(event, opts = {}) {
     categories: rows,
     metroFactor,
     metroLabel,
+    national,
     rushLabel: rush.label || null,
     rushExplanation: rush.explanation || null,
     // Every key any row on this plan stands on, deduped — what a surface asks

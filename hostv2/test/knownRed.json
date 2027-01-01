@@ -907,23 +907,6 @@
    "evidence": "12/16 run on origin/neu-preview 07f3c7adc, retries 0: Error: expect(locator).toBeVisible() failed | Locator: getByText(/Set aside for now/)"
   },
   {
-   "id": "e2e/theNextStepKeepsItsWordBudget.spec.mjs > Next step, the budget question: measured against the 40-word budget (ratchet) [desktop]",
-   "owner": "Todd",
-   "expires": "2027-01-15",
-   "kind": "playwright",
-   "file": "e2e/theNextStepKeepsItsWordBudget.spec.mjs",
-   "title": "Next step, the budget question: measured against the 40-word budget (ratchet)",
-   "project": "desktop",
-   "area": "Old on baseline, same cell red in CI",
-   "causeId": "C23",
-   "track": "a",
-   "firstSeen": "2026-12-21",
-   "firstSeenSource": "baseline desktop sort, 12/21/2026, clean f3b445d2a (sr-base chunks)",
-   "cause": "Same failing cell on baseline f3b445d2a (12/21 desktop sort) and in CI run ci10, with the same first error line, so it predates the preview. Root cause uninvestigated.",
-   "status": "reproduced",
-   "evidence": "12/21 desktop sort on f3b445d2a: Error: Wednesday, January 20 30 days Sam turns 40 Birthday 3 of 5 basics set What’s counted How much do you want to spend? $3,900 $156 a head est. Lean $1,500 $60 a head Mid‑range Covers your plan’s $"
-  },
-  {
    "id": "e2e/theSweepHoldsTheShell.spec.mjs > (c) dark at 1194x834, every card heading sits 16px inside its card [desktop]",
    "owner": "Todd",
    "expires": "2027-01-15",

@@ -16,6 +16,9 @@ const paneTitle = (view) => (SHELL_TABS.find(([id]) => id === view) || [null, ''
 // the production engines: eventPlan() (CommandCenter.jsx), identityStatement()
 // (lib/eventIdentity), real sample events, real budget + run-of-show data.
 // Nothing invented — where data is missing, the UI says so.
+import NeuTip from './NeuTip.jsx';
+import { tipKind, tippable } from '@app/lib/tips';
+import { vendorIsCommitted } from '@app/lib/vendorMoney';
 import { PICK_ALL } from './pickAll.js';
 import { shareWords } from '@app/lib/shareWords';
 import { searchOccasions } from '@app/lib/occasionSearch';
@@ -410,7 +413,7 @@ import { buildBudgetRecoveryPlan, withPickedWays } from '@app/lib/budgetRecovery
 import { pickDroppableBudgetRow, cheaperBarOption } from '@app/lib/budgetSwap';
 import { eventContextNudge } from '@app/lib/eventContextNudges';
 import { derivePlaceIntelligence, placeIsOutdoors, outdoorsGuess } from '@app/lib/placeIntelligence';
-import { budgetHeroCopy, estimateShortfallNote, stayOnTopOfTheRangeNote, expectedHeadroom, expectedOverClause, afterSpendVerdict, budgetAskCopy, notIncludedLine } from '@app/lib/budgetCopy';
+import { budgetHeroCopy, estimateShortfallNote, stayOnTopOfTheRangeNote, expectedHeadroom, expectedOverClause, afterSpendVerdict, notIncludedLine } from '@app/lib/budgetCopy';
 import { budgetOverPanel, openStepsNeedYou, moneyPartLabel } from '@app/lib/budgetOverPanel';
 import { lateAndDueNowWords } from '@app/lib/openSteps';
 import { CRAB_REFERENCE_MARKET } from '@app/lib/crabServing';
@@ -505,6 +508,7 @@ import { shopRunFor, restoreTicks } from '@app/lib/shopTaskItems';
 import { linesLeftToBuy } from '@app/lib/itemCounts';
 import { isVenueVendor } from '@app/lib/partPaths';
 import { moneyFigures, moneyText, headroomLabel, moneyBar, moneyPartsLine, MONEY_BAR_NOTE, MONEY_LABELS, estNote, expectedLabel, notPricedText, expectedPhrase, costsSubline, overBasis } from '@app/lib/moneyFigures';
+import { NATIONAL_NOTE, NATIONAL_AREA_ROW, usesAreaPrices } from '@app/lib/nationalNote';
 import { outwardGaps, outwardPrompt, isPlaceholderName } from '@app/lib/outwardReady';
 import EventNameField from './EventNameField.jsx';
 import { effectiveAnswers, eventFromSentence, storedStep } from '@app/lib/eventFromSentence';
@@ -4066,6 +4070,7 @@ export default function HostShellV2() {
               + (partial ? ` · ${d.itemsUsed} of ${d.basketSize} staples` : ''))
             : null,
           itemFactors: d.itemFactors || {},
+          foodRegional: d.basis === 'regional',   // a region priced at exactly 1.00 is still her area (4.14)
         });
       } catch { if (!dead) setFoodPP({ priceFactor: 1, priceContext: null, itemFactors: {} }); }
     })();
@@ -5864,8 +5869,8 @@ export default function HostShellV2() {
     });
   };
   const spend = useMemo(() => {                          // lib/hostSpending — budget single-source
-    try { return hostSpending(event, foodPP.priceFactor, foodPP.itemFactors); } catch { return { total: 0, spent: 0, committed: 0 }; }
-  }, [event, foodPP.priceFactor, foodPP.itemFactors]); // was missing priceFactor — the budget recovery panel below re-derives
+    try { return hostSpending(event, foodPP.priceFactor, foodPP.itemFactors, { foodRegional: foodPP.foodRegional }); } catch { return { total: 0, spent: 0, committed: 0 }; }
+  }, [event, foodPP.priceFactor, foodPP.itemFactors, foodPP.foodRegional]); // was missing priceFactor — the budget recovery panel below re-derives
     // the same total unmemoized (always fresh), so once regional pricing
     // resolved async after mount, this stale figure and the recovery panel's
     // fresh one could show two different "how far over" dollar amounts on
@@ -13195,7 +13200,7 @@ export default function HostShellV2() {
       // disclosure says it must be (UX_08). "A different amount" opens the
       // Change drawer. Why these figures and what they leave out are one tap
       // down ("How we got these"); the rooms and shortfall notes stay in view.
-      const ask = budgetAskCopy({ expected: spend && spend.expected, typical, guests: _bc.guests, named: _bc.guestsLabel, type: event.type, mustMark: !!(estDisclosure && estDisclosure.mustMark) });
+      const ask = _bc.ask;
       const choices = _bc ? _bc.choices : [];
       const lit = _bc ? _bc.cta.lit : ask.headline;
       const picked = (budgetPick != null && choices.some((c) => c.amount === budgetPick)) ? budgetPick : lit;
@@ -13224,7 +13229,8 @@ export default function HostShellV2() {
         </>
       );
       // canvas MN1: one line that says why the last key exists, from the plan's own lines (budgetChoices.expected).
-      const coversLine = neuMode && choices.some((c) => c.key === 'covers') && Number(_bc.expected) > 0
+      // Only when every size is under the plan: the covering figure can sit below them all.
+      const coversLine = neuMode && choices.some((c) => c.key === 'covers') && Number(_bc.expected) > 0 && _bc.tiers.every((t) => t.under)
         ? <p className="grounding" data-budget-covers>Your plan’s lines come to about {fmt(Math.round(Number(_bc.expected)))}, so {_bc.tiers.length === 3 ? 'the first three' : 'the sizes above'} won’t cover it.</p>
         : null;
       return (
@@ -13244,7 +13250,7 @@ export default function HostShellV2() {
                 // added "covers" row is NAMED that already, so it carries none.
                 label: c.note && !quiet ? <>{c.label}<small className={c.under ? 'optnote is-under' : 'optnote'}>{c.under && underDot}{c.note}</small></> : c.label,
                 // Owner, 11/26/2026: "Per head for each". The shared answer's own per-head.
-                sub: <>{fmt(c.amount)}{c.perHead ? <small className="optper">{c.perHead}</small> : null}</>,
+                sub: !neuMode && c.key === 'covers' && c.amount === picked ? null : <>{fmt(c.amount)}{c.perHead ? <small className="optper">{c.perHead}</small> : null}</>,
               })),
               { value: 'other', label: 'A different amount' },
             ]} />
@@ -13258,6 +13264,7 @@ export default function HostShellV2() {
               {choices.map((c) => (c.note || c.perHead ? <p className="grounding" key={c.key} data-budget-line={c.key}>{[c.label + ' ' + fmt(c.amount), c.perHead, c.note].filter(Boolean).join(' · ')}</p> : null))}
             </>}
             <p className="grounding">{ask.grounding}</p>
+            {!usesAreaPrices(foodPP) && <p className="grounding" data-national>{NATIONAL_NOTE}</p>}
             {excl.length > 0 && <p className="grounding">Not included: {excl.join(' · ')}</p>}
           </details>
           {/* The button is the last thing in `.editor-slot`, which clips vertically
@@ -18481,10 +18488,10 @@ export default function HostShellV2() {
                           go: () => setSheet({ kind: 'costshare' }),
                         };
                       })()
-                    // SPLIT THE COSTS (owner 11/16/2026, free, math only): a
-                    // local event splits what friends paid; a destination
-                    // event keeps its pass-unlocked "Who pays for what".
-                    : { key: 'split', label: 'Split the costs', sub: splitRowSub(event, foodPlan), go: () => setSheet({ kind: 'split' }) },
+                    : null,
+                  // SPLIT THE COSTS (owner 11/16/2026, free, math only). A trip
+                  // keeps "Who pays for what" above and has this too (W22).
+                  { key: 'split', label: 'Split the costs', sub: splitRowSub(event, foodPlan), go: () => setSheet({ kind: 'split' }) },
                   riskCount > 0
                     // WAVE-5: the row tints only when the registry actually raises a
                     // high risk — "N to know about" alone is information, not an ask.
@@ -28989,7 +28996,7 @@ export default function HostShellV2() {
                   <div className="fstat-list" style={{ margin: '0 0 var(--sp-3)' }}>
                     <button className="fstat" style={{ borderTop: '1px solid var(--line)', borderBottom: '1px solid var(--line)' }} onClick={() => setSheet(s => ({ ...s, marketOpen: true }))}>
                       <span className="fstat-l">Which market</span>
-                      <RowValue status={rowStatus({ settled: !!metroMkt })} chev>{metroMkt ? metroMkt.label : metroSuggest ? `Suggested: ${metroSuggest.market.label}` : 'National prices · no area set'}</RowValue>
+                      <RowValue status={rowStatus({ settled: !!metroMkt })} chev>{metroMkt ? metroMkt.label : metroSuggest ? `Suggested: ${metroSuggest.market.label}` : NATIONAL_AREA_ROW}</RowValue>
                     </button>
                   </div>
                 ) : (
@@ -29708,6 +29715,7 @@ export default function HostShellV2() {
                               </div>
                             );
                           })()}
+                          {tipKind(v) && vendorIsCommitted(v) && <NeuTip v={v} event={event} write={writeVendor} />}
                           <div className="actions-row" data-vmoney-fields style={{ margin: '0 0 10px', flexDirection: 'column', alignItems: 'flex-start' }}>
 
                               <label className="of vd-label" htmlFor={'v-cost-' + v.id}>Agreed to pay ($)</label>
@@ -30400,6 +30408,7 @@ export default function HostShellV2() {
                       </span>
                     </div>
                   ))}
+                  {vendorPlan.national && unbookedSuggestions.some(c => c.estimateCopy) && <p className="grounding" data-national>{NATIONAL_NOTE}</p>}
                   </Panel>
                 </>
               ) : (!hasVendors && <Panel on={panels}><div className="v-meta" style={{ padding: 'var(--pad-empty)' }}>No vendors on this event yet.</div></Panel>)}
@@ -30577,6 +30586,8 @@ export default function HostShellV2() {
                   {/* The note says what the bar's words mean (class B): no "spoken for". */}
                   {neuMode && money.planned > 0 ? null : money.planned > 0 ? <p className="grounding" data-money-note>{MONEY_BAR_NOTE}</p>
                     : <p className="grounding"><b>{moneyText(mf, 'expected')}</b> {mf.notPriced ? expectedPhrase(mf) + '. ' + notPricedText(mf.notPriced) + '.' : 'expected in total, including estimates for things not bought or booked yet.'}</p>}
+                  {tippable(event).filter((v) => tipKind(v) === 'restaurant').map((v) => <NeuTip key={v.id} v={v} event={event} write={writeVendor} />)}
+                  {mf.expected > 0 && spend.areaPrices === false ? <p className="grounding" data-national>{NATIONAL_NOTE}</p> : null}
                   {spend.priceSources ? <p className="grounding" data-testid="price-sources">{spend.priceSources.text}</p> : null}
                   {(spend.moneyDiscrepancies || []).length > 0 && (
                     <div className="card" role="note">

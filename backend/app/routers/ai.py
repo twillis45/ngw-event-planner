@@ -204,6 +204,18 @@ def anthropic_headers():
     }
 
 
+# Why a model stopped when the answer is not whole: OpenAI finish_reason, then
+# Anthropic stop_reason. A cut answer can still parse, so this is the only tell.
+_CUT_OFF_REASONS = ("length", "content_filter", "max_tokens", "model_context_window_exceeded", "refusal")
+
+
+def _cut_off(data: dict) -> Optional[str]:
+    """The stop reason when the model did not finish its answer, else None."""
+    choices = data.get("choices")
+    reason = choices[0].get("finish_reason") if choices else data.get("stop_reason")
+    return reason if reason in _CUT_OFF_REASONS else None
+
+
 @router.get("/status")
 async def ai_status():
     return {
@@ -303,6 +315,9 @@ async def ai_feature(
             resp = await client.post(OPENAI_URL, headers=openai_headers(), json=payload)
             resp.raise_for_status()
             data = resp.json()
+        if reason := _cut_off(data):
+            log.warning("ai.feature CUT_OFF user=%s feature=%s reason=%s", user_id, body.feature, reason)
+            raise HTTPException(status_code=502, detail="AI service error — please try again")
         text = data["choices"][0]["message"]["content"]
         usage = data.get("usage", {})
         log.info(
@@ -330,6 +345,8 @@ async def ai_feature(
         await record_error("ai_proxy", f"AI service unavailable on {body.feature}: {e}",
                            context={"feature": body.feature, "user": user_id})
         raise HTTPException(status_code=503, detail="AI service unavailable — please try again")
+    except HTTPException:
+        raise
     except Exception as e:
         log.error("ai.feature EXC user=%s feature=%s err=%s", user_id, body.feature, e)
         await record_error("ai_proxy", f"Unexpected AI error on {body.feature}: {e}",
@@ -611,6 +628,10 @@ Use null for fields that cannot be determined."""
             resp.raise_for_status()
             data = resp.json()
 
+        if reason := _cut_off(data):
+            log.warning("ai.extract_document CUT_OFF user=%s reason=%s", user_id, reason)
+            raise HTTPException(status_code=502, detail="Document extraction failed")
+
         import json, re
         raw_text = data["choices"][0]["message"]["content"] or ""
         try:
@@ -634,6 +655,8 @@ Use null for fields that cannot be determined."""
     except httpx.HTTPStatusError as e:
         log.error("OpenAI vision error: %s — %s", e.response.status_code, e.response.text)
         raise HTTPException(status_code=502, detail=f"AI API error: {e.response.status_code}")
+    except HTTPException:
+        raise
     except Exception as e:
         # Logged server-side only. Never echo internal exception text to the
         # caller — it can carry upstream URLs, key state and network topology.
@@ -793,6 +816,9 @@ async def parse_vendor_reply(
                 resp.raise_for_status()
                 data = resp.json()
                 raw_text = data["choices"][0]["message"]["content"] or "{}"
+        if reason := _cut_off(data):
+            log.warning("parse_vendor_reply CUT_OFF user=%s reason=%s", user_id, reason)
+            raise HTTPException(status_code=502, detail="AI service error")
         try:
             parsed = json.loads(raw_text)
         except Exception:
@@ -824,6 +850,8 @@ async def parse_vendor_reply(
     except httpx.HTTPStatusError as e:
         log.error("parse_vendor_reply %s error: %s — %s", ("claude" if use_claude else "openai"), e.response.status_code, e.response.text)
         raise HTTPException(status_code=502, detail="AI service error")
+    except HTTPException:
+        raise
     except Exception as e:
         log.error("parse_vendor_reply error: %s", e)
         raise HTTPException(status_code=500, detail=str(e))
@@ -1069,6 +1097,10 @@ async def parse_receipt(
     except Exception as e:  # noqa: BLE001 — type only: the message could carry request content
         log.error("parse_receipt user=%s outcome=upstream_error type=%s", user_id, type(e).__name__)
         return _receipt_refusal(502, "The reader isn't answering right now. Try again, or type the total.")
+
+    if reason := _cut_off(data):
+        log.warning("parse_receipt user=%s outcome=cut_off reason=%s", user_id, reason)
+        return _receipt_refusal(422, _RECEIPT_REFUSED_BAD)
 
     try:
         text = "".join(b.get("text", "") for b in data.get("content", []) if b.get("type") == "text")

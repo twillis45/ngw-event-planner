@@ -27,6 +27,7 @@
 //   - NO day-of contact field, NO check-in field, NO post-event closeout fields,
 //     NO vendor→document FK. We represent these as 'not_tracked' honestly.
 
+import { tipAfterWords } from './tips';
 import { isOrderVendor, orderWay } from './orderVendor';
 import { vendorKind, rideFrom } from './vendorKinds';
 import { isPrivateHome, venueAsksInsurance } from './venueFor';
@@ -1390,9 +1391,9 @@ export function getVendorCloseoutState(vendor, event) {
     },
     {
       key: 'gratuity',
-      label: 'Gratuity / tip',
+      label: 'Tip',
       status: 'not_tracked',
-      value: 'Not tracked yet',
+      value: tipAfterWords(vendor),
     },
     {
       key: 'deliverables',

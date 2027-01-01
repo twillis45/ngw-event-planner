@@ -154,6 +154,11 @@ export function accumulateSSE(sseText, onDelta) {
 // returns { content, stop_reason } — so the loop cannot tell the difference; the
 // only addition is onDelta, which fires as the host's prose arrives.
 export function orchestratorStreamTransport({ base = BASE, fetchImpl = fetch, onDelta } = {}) {
+  // A stream that closes without saying why it stopped was cut on the way.
+  const finished = (turn) => {
+    if (!turn.stop_reason) throw new OrchestratorUnavailable('stream ended early');
+    return turn;
+  };
   return async ({ messages, tools }) => {
     if (!base) throw new OrchestratorUnavailable('orchestrator api not configured');
     let res;
@@ -171,7 +176,7 @@ export function orchestratorStreamTransport({ base = BASE, fetchImpl = fetch, on
       // No streaming body (older browser, a proxy that buffered, a test stub):
       // fall back to the whole text at once. Same accumulator, same result — the
       // host loses the typing effect, never the answer.
-      return accumulateSSE(await res.text(), onDelta);
+      return finished(accumulateSSE(await res.text(), onDelta));
     }
     const reader = res.body.getReader();
     const decoder = new TextDecoder();
@@ -191,6 +196,6 @@ export function orchestratorStreamTransport({ base = BASE, fetchImpl = fetch, on
     buf += carry;
     // …then accumulate the FULL stream once for the authoritative shape, so a
     // frame split across chunk boundaries can never corrupt the final content[].
-    return accumulateSSE(buf, null);
+    return finished(accumulateSSE(buf, null));
   };
 }
