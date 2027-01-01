@@ -98,8 +98,7 @@ export const SHARED_SAFETY_RISKS = Object.freeze([
   {
     id: 'r_shared_lightning', hazard: 'lightning', target: 'day', severity: 'critical',
     trigger: 'If you hear thunder, get everyone inside.',
-    mitigation: 'Go into a solid building or a closed car; a tent, canopy or picnic shelter is not safe. Wait 30 minutes after the last thunder.',
-    sources: ['nws-lightning-tips', 'nws-lightning-outdoors'],
+    mitigation: 'Go into a solid building or a closed car; a tent, canopy or picnic shelter is not safe. Wait 30 minutes after the last thunder.', sources: ['nws-lightning-tips', 'nws-lightning-outdoors'],
   },
 ]);
 
