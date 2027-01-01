@@ -1,5 +1,6 @@
 // SHARING THE COST (4.15; owner-approved words 1/1/2027): the invite, Who pays for what, the guest list and the
-// checklist step say the host's own figures, at a phone and a desktop, in both looks. Fictional sample data only.
+// checklist step say the host's own figures, on phones, both iPads and wide screens, in both looks. Fictional sample
+// data only.
 import { test, expect, settled, openSectionByName, dateIn } from './fixtures.mjs';
 
 const CODE = 'share-cost-code-000001';
@@ -22,7 +23,9 @@ const SHOTS = process.env.SHARE_SHOTS;
 const shot = (page, name) => (SHOTS ? page.screenshot({ path: `${SHOTS}/${name}.png` }) : null);
 const noSideScroll = async (page) => expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
 
-for (const [width, height] of [[390, 844], [1440, 900]]) {
+// iPad and phone first, then wide (owner, 12/28/2026).
+const SIZES = [[834, 1194], [1194, 834], [390, 844], [360, 800], [412, 915], [1440, 900], [1920, 1080], [2560, 1440], [3440, 1440]];
+for (const [width, height] of SIZES) {
   for (const [look, flag] of [['default', ''], ['depth', 'neu=1']]) {
     const tag = `${look}-${width}`;
     const home = '?' + flag;

@@ -162,7 +162,8 @@ export const SHARE_WORDS = Object.freeze({
 
 /** null unless a trip's pool has an amount. { groups: [{ label, amount }] priced only, one: '$50' when one
  *  amount covers everyone, else null, often: her cadence or '', reason, showGroups: true | false | null }.
- *  A guest's invite (rosterUnknown) is already cut to what it may show (backend rsvp.py _cost_sharing). */
+ *  A guest's invite (rosterUnknown) is already cut to what it may show (backend rsvp.py _cost_sharing): one
+ *  amount arrives alone, with no group name. The cases both copies are held to: backend/tests/fixtures/share_guest_cases.json. */
 export function costShare(event) {
   const ev = event || {};
   if (!ev.isDestination && !ev.rosterUnknown) return null;
@@ -171,9 +172,10 @@ export function costShare(event) {
   const raw = ev.costSharing;
   const groups = s.tiers.filter((t) => t.amount != null).map((t) => ({ label: t.label, amount: aPerson(t.amount) }));
   const showGroups = typeof raw.showGroups === 'boolean' ? raw.showGroups : null;
+  const sentOne = ev.rosterUnknown && Number(raw.amount) > 0 ? aPerson(Number(raw.amount)) : null;
   // `several` without amounts: a guest's invite she kept the amounts off.
-  if (!groups.length && !(raw.several && showGroups === false)) return null;
-  const one = !raw.several && groups.length === s.tiers.length && groups.every((g) => g.amount === groups[0].amount) ? groups[0].amount : null;
+  if (!sentOne && !groups.length && !(raw.several && showGroups === false)) return null;
+  const one = sentOne || (!raw.several && groups.length === s.tiers.length && groups.every((g) => g.amount === groups[0].amount) ? groups[0].amount : null);
   return { groups, one, often: (s.cadence || '').replace(/[\s.,;:]+$/, ''), reason: s.reason, showGroups };
 }
 
@@ -213,9 +215,9 @@ export function shareStepNote(event, step) {
   return c.one ? `${perPerson(c.one, c.often)}. ${SHARE_WORDS.notSpending}` : SHARE_WORDS.notSpending;
 }
 
-/** The figures guests are told, for the late-change reader: '' with none typed, undefined with no pool. */
+/** The share as the invite prints it to guests, for the late-change reader: '' while it prints nothing, undefined
+ *  with no pool. Her reason is left out: the flag is for amounts (WORDING-batch1b, "she changes an amount"). */
 export function shareFigures(event) {
   if (!costSharingSummary(event).pooled) return undefined;
-  const c = costShare(event);
-  return c ? [c.one || c.groups.map((g) => `${g.label} ${g.amount}`).join(', '), c.often].filter(Boolean).join(' ') : '';
+  return shareGuestLines({ ...event, costSharing: { ...event.costSharing, reason: '' } }, '').join('\n');
 }

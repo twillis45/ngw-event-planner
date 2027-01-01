@@ -35,10 +35,11 @@ export function guestFacts(event) {
 // A time is compared as a clock time: "3:00 PM" typed and "15:00" from the picker are one time.
 const same = (v) => String(v || '').replace(/\b\d{1,2}(:\d{2})?\s*([ap]\.?m\.?)?(?![\d:])/gi, (t) => clock12(t.trim()) || t).trim();
 const val = (f, k) => (k === 'time' ? same(f[k]) : f[k] || '');
-// The share counts only when both sides have a pool: a switch back to "everyone covers their own" removes the line.
+// The share counts only when both sides have a pool (a switch back to "everyone covers their own" removes the line)
+// and the invite prints a share now: nothing is flagged for a line that says nothing (review w3-415).
 const differs = (a, b) => [
   ...KEYS.filter(([, ks]) => ks.some((k) => val(a, k) !== val(b, k))).map(([w]) => w),
-  ...(a.share !== undefined && b.share !== undefined && a.share !== b.share ? ['share'] : []),
+  ...(a.share !== undefined && b.share && a.share !== b.share ? ['share'] : []),
 ];
 const keyOf = (f) => [f.date, f.endDate, same(f.time), f.place, ...(f.share ? [f.share] : [])].join('|');
 
@@ -52,7 +53,9 @@ export function withToldFacts(event, patch) {
   if ((patch.invitesSentAt && !ev.invitesSentAt) || (!out && inviteHeard({ ...ev, ...patch }))) return ev.guestsToldFacts ? { ...patch, guestsToldFacts: null } : patch;
   if (!out || ev.guestsToldFacts || 'guestsToldFacts' in patch) return patch;
   const before = guestFacts(ev);
-  return differs(before, guestFacts({ ...ev, ...patch })).length ? { ...patch, guestsToldFacts: before } : patch;
+  const after = guestFacts({ ...ev, ...patch });
+  // A share that goes quiet is not flagged, but what guests were told is still kept for what is shown next.
+  return differs(before, after).length || before.share !== after.share ? { ...patch, guestsToldFacts: before } : patch;
 }
 
 /** null, or { words: ['day', 'time', 'place'], what: 'day and time', line, short }. */

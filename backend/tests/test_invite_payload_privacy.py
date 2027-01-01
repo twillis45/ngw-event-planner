@@ -64,7 +64,7 @@ ALLOWED_NESTED = {
     "dateOptions": {"id", "start", "end"},
     "celebration": {"night", "place"},
     "tripMeals": {"plan", "meals"},
-    "costSharing": {"mode", "reason", "cadence", "tiers", "several", "showGroups"},
+    "costSharing": {"mode", "reason", "cadence", "amount", "tiers", "several", "showGroups"},
 }
 
 
@@ -78,6 +78,10 @@ def _public(data, host_photo=None):
 def _trip(ev):
     """Renna's event with every trip-brief field set, each carrying something private."""
     ev.update({
+        "isDestination": True,
+        "costSharing": {"mode": "pooled-dues", "showGroups": True, "paid": ["Marcus"], "tiers": [
+            {"label": "Grown-ups", "amount": 50, "note": "Marcus is behind", "paid": True},
+            {"label": "Students", "amount": 20, "note": "fixed income"}]},
         "airportOptions": [{"code": "BWI", "name": "Baltimore", "note": "closest", "bookedBy": "Marcus"}],
         "itinerary": [{"day": 1, "slot": "evening", "title": "Welcome drinks", "owner": "Rory", "crewTime": "17:00"}],
         "lodgingOptions": [{"id": "o1", "label": "Lake house", "sleeps": 8, "beds": 4, "totalPrice": 1200,
@@ -96,6 +100,16 @@ def test_the_wanda_invite_carries_none_of_her_private_data():
     assert "lodging" not in pub
     for k in ("guests", "vendors", "budget", "timeline", "ros", "notes", "meaning", "familyCode", "honoree"):
         assert k not in pub, k
+
+
+def test_the_pool_reaches_a_guest_without_a_note_or_a_payment():
+    pub = _public(_trip(wanda()))
+    assert pub["costSharing"]["tiers"], "PREMISE: the pool is in the census"
+    blob = json.dumps(pub, ensure_ascii=False)
+    for secret in ("behind", "fixed income", "paid"):
+        assert secret not in blob, secret
+    for group in pub["costSharing"]["tiers"]:
+        assert set(group) <= {"label", "amount"}, group
 
 
 def test_every_key_on_the_invite_is_on_the_allowlist():

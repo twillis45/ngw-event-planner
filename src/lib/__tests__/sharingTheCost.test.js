@@ -1,5 +1,7 @@
 // SHARING THE COST (4.15). The words are the owner-approved ones (wave3 WORDING-batch1b, Part 3); every figure is
 // the host's own, nothing is added up, and one reader (lib/costSharing) feeds every surface.
+import fs from 'fs';
+import path from 'path';
 import { costShare, shareGuestLines, shareListLine, shareSaysLine, shareStepNote, SHARE_WORDS } from '../costSharing';
 import { draftInvite } from '../doItForMe';
 import { lateChange, lateChangeText, withToldFacts } from '../lateChange';
@@ -14,6 +16,18 @@ const EV = (cs, extra = {}) => ({
   hostName: 'Rosa', costSharing: cs, ...extra,
 });
 const POOL = (tiers, more = {}) => ({ mode: 'pooled-dues', tiers, ...more });
+
+// THE GUEST RULE IS WRITTEN TWICE (here and rsvp._cost_sharing): one file of cases holds both to it.
+const CASES = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'backend/tests/fixtures/share_guest_cases.json'), 'utf8')).cases;
+
+describe('the same guest rule as the server', () => {
+  test.each(CASES.map((c) => [c.name, c]))('%s', (_n, c) => {
+    const hers = EV(c.cs, { isDestination: c.trip !== false });
+    expect(shareGuestLines(hers, 'Rosa')).toEqual(c.lines);
+    // The guest's phone holds only what the server sent, and reads the same lines from it.
+    expect(shareGuestLines({ rosterUnknown: true, costSharing: c.sent || undefined }, 'Rosa')).toEqual(c.lines);
+  });
+});
 
 describe('what guests read', () => {
   test('one amount, with how often and why', () => {
@@ -80,6 +94,30 @@ describe('an amount changed after the invites went out', () => {
     const text = lateChangeText(after);
     expect(text).toContain('We\'re sharing the cost: $60 a person.');
     expect(text).not.toContain('It\'s now');
+  });
+  // REVIEW w3-415 must-fix 1 and 2: flag only what a guest would now READ differently.
+  const STUDENTS_TOO = (more) => POOL([ADULT, STUDENT], more);
+  test.each([
+    ['a second group she has not answered for', STUDENTS_TOO()],
+    ['the amount cleared', POOL([{ ...ADULT, amount: null }])],
+    ['why the pool exists', POOL([ADULT], { reason: 'So Grandma can come.' })],
+  ])('says nothing: %s', (_n, costSharing) => {
+    expect(lateChange(change(sent, { costSharing }))).toBe(null);
+  });
+  test('kept off: a hidden amount or how often says nothing, the line is the one they have', () => {
+    const off = EV(STUDENTS_TOO({ showGroups: false }), { invitesSentAt: '2027-01-02T00:00:00Z' });
+    expect(lateChange(change(off, { costSharing: STUDENTS_TOO({ showGroups: false, cadence: 'monthly', tiers: [{ ...ADULT, amount: 60 }, STUDENT] }) }))).toBe(null);
+  });
+  test('what they were told is kept through a quiet change: shown later it is flagged, put back it is not', () => {
+    const quiet = change(sent, { costSharing: STUDENTS_TOO() });
+    const shown = change(quiet, { costSharing: STUDENTS_TOO({ showGroups: true }) });
+    expect(lateChange(shown)).toMatchObject({ words: ['share'] });
+    expect(lateChangeText(shown)).toContain('Students: $20 a person');
+    expect(lateChange(change(quiet, { costSharing: POOL([ADULT]) }))).toBe(null);
+  });
+  test('a day change beside a share that now says nothing keeps to the day', () => {
+    const after = change(sent, { date: '2027-06-26', costSharing: STUDENTS_TOO() });
+    expect(lateChange(after)).toMatchObject({ words: ['day'] });
   });
   test('switching back to "everyone covers their own" flags nothing', () => {
     expect(lateChange(change(sent, { costSharing: { mode: 'self-pay', tiers: [ADULT] } }))).toBe(null);

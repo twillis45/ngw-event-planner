@@ -306,13 +306,15 @@ def _cost_sharing(data):
     show = cs.get("showGroups")
     if not one and show is not True and show is not False:
         return None
+    # Only what the invite prints: how often is not printed once the amounts are kept off, and one amount is
+    # printed without a group's name.
     out = {"mode": "pooled-dues"}
-    for k in ("reason", "cadence"):
+    for k in ("reason",) if not one and not show else ("reason", "cadence"):
         v = cs.get(k)
         if isinstance(v, str) and v.strip():
             out[k] = v.strip()[:200]
     if one:
-        out["tiers"] = priced
+        out["amount"] = priced[0]["amount"]
         return out
     out["several"] = True
     out["showGroups"] = show
