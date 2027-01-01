@@ -1,5 +1,5 @@
 import { vendorIsCommitted, vendorOutstanding } from './vendorMoney';
-import { isVendorBooked, hiredVendors } from './workstreams';
+import { isVendorBooked, hiredVendors, isVenueVendor } from './workstreams';
 import { venueFor } from './venueFor';
 import { budgetIsSet } from './budgetFor';
 import { rsvpHasResponded } from './rsvp';
@@ -124,6 +124,10 @@ export const STEP_FACTS = Object.freeze({
   'dietary-noted': (e) => !!dietaryNoted(e),
   // The ALLERGIES' own word (12/22/2026): a step that says allergies is done by an allergy answer, never by noting the diets.
   'allergies-noted': (e) => !!allergiesNoted(e),
+  // Her saved rain plan; a rain date is written in it.
+  'rain-planned': (e) => !!String(e.rainPlan || '').trim(),
+  // The place itself is booked (a venue vendor she holds as booked).
+  'venue-booked': (e) => (Array.isArray(e.vendors) ? e.vendors : []).some((v) => isVenueVendor(v) && isVendorBooked(v)),
   // Recorded as sent, or any guest has answered.
   'invites-out': (e) => invitesOut(e),
   // A saved album link, the full-link test the invite applies.

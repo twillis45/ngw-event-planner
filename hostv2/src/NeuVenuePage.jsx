@@ -7,6 +7,7 @@ import { tripWord } from '@app/lib/tripCopy';
 import { stepReading } from '@app/lib/partPath';
 import PartPage from '@app/guestsKit/PartPage.jsx';
 import { confirmVenue, venueHeadline, venueKindsFor, VENUE_KINDS, isTripEvent, stayHereAsk } from '@app/lib/venueFor';
+import { homeSpaceSaid, homeSpaceWhy } from '@app/lib/placeRule';
 import { STATUS } from './statusLegend.js';
 import DoneCard from './DoneCard.jsx';
 import SecondPlaceRow from './SecondPlaceRow.jsx';
@@ -164,7 +165,7 @@ export default function NeuVenuePage({ event, save, engine, a, common, s, path, 
         </NeuVenueAsk>
       );
     } else if (!vDone && cur === 'space') {
-      ask = <NeuVenueAsk kicker="The space and access" q="Check the space." why={vf.isHome && !trip ? 'Parking, the path to the yard, the step-free way in for the elders.' : s.place.items.length ? s.place.items.join(', ') + '.' : null} keyLabel="Check the space" onKey={() => a.space(s.place.keys[0])} />;
+      ask = <NeuVenueAsk kicker="The space and access" q="Check the space." why={vf.isHome && !trip ? homeSpaceWhy(event) : s.place.items.length ? s.place.items.join(', ') + '.' : null} keyLabel="Check the space" onKey={() => a.space(s.place.keys[0])} />;
     } else if (!vDone && cur === 'booked' && !vf.isHome) {
       ask = <NeuVenueAsk kicker="Booked" q="Is it booked?" why={trip ? 'A hotel or rental may want a deposit. Keep the confirmation where you can find it.' : 'A venue may want a booking and a deposit. Booking is in the people you’re hiring.'} keyLabel={trip ? 'Book the stay' : 'Book the venue'} onKey={trip ? a.vendors : a.bookVenue} />;
     }
@@ -179,7 +180,7 @@ export default function NeuVenuePage({ event, save, engine, a, common, s, path, 
     const done = st.state === 'done';
     const sub = st.k === 'where' ? (vf.display ? KIND_DONE(vf, trip) : stepReading(st))
       : st.k === 'address' ? (done ? 'Weather and prices read from it' : vf.needsCityForWeather ? 'Add the town' : 'Add the street address')
-      : homeDone && st.k === 'space' ? 'Parking, the path to the yard, the step-free way in'
+      : homeDone && st.k === 'space' ? homeSpaceSaid(event)
       : done && st.k === 'space' ? 'Parking, rain, contact and rules'
       : done && st.k === 'booked' && !vf.isHome ? ''
       : stepReading(st);

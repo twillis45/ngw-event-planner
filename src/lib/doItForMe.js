@@ -14,6 +14,9 @@ import { isVendorBooked } from './workstreams';
 import { vendorBalance } from './vendorMoney';
 import { transportDecision } from './travelPlan';
 import { venueFor } from './venueFor';
+import { placeSetting } from './placeRule';
+import { aOccasion } from './occasionWords';
+import { guestNeedsFor } from './accessNeeds';
 import { retailerById, retailerSearchUrl } from './retailers';
 import { clock12 } from './clock';
 import { secondPlaceLine } from './secondPlace';
@@ -574,6 +577,7 @@ export function draftVendorOutreach(given, vendor, profile) {
     if (Number(vendor.depositAmt) > 0 && !vendor.depositPaid) open.push('the deposit');
     if (open.length) lines.push('', `Still to sort out: ${open.join(' and ')}.`);
     if (/cater|food|bar|beverage|bak|cake|chef/i.test(cat)) lines.push(`I’ll send the final guest count closer to the date.`);
+    guestNeedsFor(event).forEach((n) => lines.push('', n.note));
     lines.push('', `Does all of that match what you have? ${thanksLine(event)}`);
     if (host) lines.push(host);
     return {
@@ -587,7 +591,8 @@ export function draftVendorOutreach(given, vendor, profile) {
   if (count) bits.push(`for about ${count} guests`);
   if (place && place !== 'our place') bits.push(`at ${place}`);
   const ask = `I’m looking for ${cat}. Are you available that date, and could you share your pricing and what’s included?`;
-  const lines = [greeting, '', `${bits.join(' ')}. ${ask}`, '', thanksLine(event)];
+  const needs = guestNeedsFor(event).map((n) => n.note);
+  const lines = [greeting, '', `${bits.join(' ')}. ${ask}`, '', ...(needs.length ? [...needs, ''] : []), thanksLine(event)];
   if (host) lines.push(host);
   // The other half of withholding: silently dropping the headcount would leave
   // the host believing the vendor was told one. `notice` is null when there is
@@ -640,7 +645,16 @@ export function draftVenueInquiry(given, profile) {
   if (date) bits.push(`on ${date}`);
   if (count) bits.push(`for about ${count} guests`);
   if (town) bits.push(`in ${town}`);
-  const lines = ['Hi there,', '', `${bits.join(' ')}. I’m looking for a venue. Is that date open, and could you share your pricing, how many people the space holds, and what’s included?`, '', thanksLine(event)];
+  // A restaurant, a bar or a hotel is asked for a table, not for a hall (W6; words approved 12/31/2026).
+  const at = placeSetting(event);
+  const table = ['restaurant', 'bar', 'hotel'].includes(at) && date && count;
+  // "at 7:00 PM", never "at 19:00".
+  const time = table ? inviteTime(event) : '';
+  const ask = table
+    ? `I’m planning ${aOccasion(type)} on ${date}${time ? ` ${/^(at|in) /i.test(time) ? time : `at ${time}`}` : ''} for about ${count} guests. Do you have a table or a private room open? Could you tell me about a set menu${isSolemnEvent(event) ? ' and any minimum' : ', any minimum, and whether we can bring a cake'}?`
+    : `${bits.join(' ')}. I’m looking for a venue. Is that date open, and could you share your pricing, how many people the space holds, and what’s included?`;
+  const needs = [...guestNeedsFor(event).map((n) => n.note), ...(event.venueStepFree === false ? ['Is there a ramp or another step-free door we can use?'] : [])];
+  const lines = ['Hi there,', '', ask, '', ...(needs.length ? [...needs, ''] : []), thanksLine(event)];
   const host = hostName(profile);
   if (host) lines.push(host);
   return {

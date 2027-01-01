@@ -18,7 +18,7 @@
 
 import { usesAreaPrices } from './nationalNote';
 import { guestCountFor } from './guestCountFor';
-import { getPlaybook, choiceShown, resolveAnsweredCopy, DESTINATION_VENDOR_CATEGORIES, foodApproach, vendorRateFor, isPairEvent, decisionKnownPart } from './playbooks';
+import { getPlaybook, rowShown, resolveAnsweredCopy, DESTINATION_VENDOR_CATEGORIES, foodApproach, vendorRateFor, isPairEvent, decisionKnownPart } from './playbooks';
 import { isHeld, checkBeforeBooking } from './litPick';
 import { normalizeCategory } from './vendorAccountability/playbooks';
 import { isVendorBooked } from './workstreams';
@@ -79,7 +79,7 @@ export function buildVendorPlan(event, opts = {}) {
   const playbook = getPlaybook(ev.type);
   // A hiring row carries the same `whenChoice` gate a task or a purchase does: a
   // restaurant's room needs no morning-after cleaner (NYE-25 triage 12/16/2026, WP-3).
-  const base = (playbook && Array.isArray(playbook.vendors)) ? playbook.vendors.filter((c) => c && choiceShown(ev, c.whenChoice)) : [];
+  const base = (playbook && Array.isArray(playbook.vendors)) ? playbook.vendors.filter((c) => c && rowShown(ev, c)) : [];
   const approach = foodApproach(ev);
   const picks = ev.foodChoices || {};
   // HIRING ONE, NOT ORDERING ONE (50-host sweep, 11/20/2026). usesCaterer is

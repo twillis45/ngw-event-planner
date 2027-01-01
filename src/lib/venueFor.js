@@ -33,6 +33,8 @@ const STREET_LINE = /^\d{1,6}[a-z]?\s+(?:[a-z0-9.'-]+\s+){0,4}(st|street|rd|road
 export const VENUE_KINDS = Object.freeze([
   Object.freeze({ value: 'home', label: 'A private home', sub: 'Nothing to book', tripLabel: 'Staying with people', sheetLabel: 'It’s a private home', msg: 'Confirmed: the party is at a private home.', tripMsg: 'Confirmed: you are staying with people.', sheetMsg: 'Confirmed — the party is at a private home.' }),
   Object.freeze({ value: 'venue', label: 'A venue', sub: 'You may book it and pay a deposit', tripLabel: 'A hotel or rental', sheetLabel: 'It’s a venue', msg: 'Confirmed: the party is at a venue.', tripMsg: 'Confirmed: you are staying at a hotel or rental.', sheetMsg: 'Confirmed — the party is at a venue.' }),
+  // She says it is a restaurant (owner 12/29/2026): stored as a venue with `venueType`, which outranks the name.
+  Object.freeze({ value: 'restaurant', stores: 'venue', venueType: 'restaurant', label: 'A restaurant', sub: 'They cook, serve and clean up.', sheetLabel: 'A restaurant', msg: 'Confirmed: the party is at a venue.', sheetMsg: 'Confirmed — the party is at a venue.' }),
   Object.freeze({ value: 'public', stores: 'venue', placeKinds: Object.freeze(['park', 'beach']), label: 'A public place', sub: 'A park or a beach. There may be no one to book; check whether a permit is needed.', sheetLabel: 'It’s a public place', msg: 'Confirmed: the party is at a public place.', sheetMsg: 'Confirmed — the party is at a public place.' }),
 ]);
 // The STORED kinds (venueKind on the record): every answer that is not a type of venue.
@@ -95,7 +97,7 @@ const KIND_WORDS = [
   // "café" ends in a letter that \b does not count as a word letter, so it is
   // matched on its own: with a trailing \b, "La Plazuela Café" was no kind.
   // "olive garden" is named: "Garden" ends parks and botanic gardens as often as restaurants, so no suffix rule.
-  ['restaurant', /\b(olive garden|restaurant|bistro|grill|kitchen|cafe|trattoria|steakhouse|tavern|brasserie|osteria|diner|eatery|cantina|taqueria|pizzeria|chophouse|supper club|ale\s?house)\b|\bcafé(?![\p{L}\p{N}_])/iu],
+  ['restaurant', /\b(olive garden|yard house|restaurant|bistro|grill|kitchen|cafe|trattoria|steakhouse|tavern|brasserie|osteria|diner|eatery|cantina|taqueria|pizzeria|chophouse|supper club|ale\s?house)\b|\bcafé(?![\p{L}\p{N}_])/iu],
   ['bar', /\b(bar|pub|brewery|brewing|taproom|winery|lounge|beer garden)\b/i],
   ['hotel', /\b(hotel|resort|marriott|hilton|hyatt|westin|sheraton)\b/i],
   // Not a VFW or Legion post: whether one is a hall, a bar or a restaurant room
@@ -375,9 +377,11 @@ export function venueFor(event) {
   const isSet = isHome ? !!(city || name || address) : !!(name || address);
   // The kind of place, from the one vocabulary above. null until a place is
   // set, and when its name says none ("The Vault"); a "TBD" says nothing.
-  const placeKind = !isSet || /^(tbd|tba)$/i.test(name) ? null
+  // Her own answer of the kind of place stands until a different place un-confirms it, and outranks the name.
+  const saidType = !isHome && ev.venueConfirmed && VENUE_KINDS.some((x) => x.venueType && x.venueType === ev.venueType) ? ev.venueType : null;
+  const placeKind = saidType || (!isSet || /^(tbd|tba)$/i.test(name) ? null
     : (isHome || isHomeVenueName(name)) ? (BACKYARD_WORDS.test(name) ? 'backyard' : 'home')
-      : placeKindOfName(name);
+      : placeKindOfName(name));
   // THE PLACE TYPE the pickers and every ask read (owner 12/20/2026): the host's own third answer, or a name that says a
   // park or a beach while she has not answered. Her answer of a venue or a home outranks the name, and so does a venue she
   // has BOOKED (a "Lakeside Pavilion" with a deposit paid is a venue; the booking answers it, as it answers the kind).
@@ -385,7 +389,7 @@ export function venueFor(event) {
   const placeType = isHome ? 'home'
     : !isTripEvent(ev) && ((ev.venuePublic === true && !!ev.venueConfirmed)
       || (kindState !== 'answered' && PUBLIC_PLACE_KINDS.includes(placeKind) && PUBLIC_NAME_END.test(name) && !bookedVendorIn(ev, 'venue'))) ? 'public'
-      : kind ? 'venue' : null;
+      : saidType || (kind ? 'venue' : null);
   const isPublic = placeType === 'public';
   // The SECOND venue question, distinct from isSet: an at-home event can be
   // "set" (name or city) yet still need a CITY for weather geocoding and maps.
@@ -494,7 +498,7 @@ export function venueFor(event) {
   // `confirmed`: the host said so, as opposed to the plan having been told.
   const display = name || address;
   const confirmed = !!ev.venueConfirmed;
-  return { name, kind, kindState, placeType, isPublic, namePending, placeKind, isDescription: nameIsDescription, isHome, city, state, zip, address, fullAddress, townLine, isSet, addressSettled, findable, needsCityForWeather, displayLine, mapsQuery, display, confirmed, country, countryName: countryNameOf, usSaid: countryCodeOf(ev.venueCountry) === 'US', region, postcode, phone: String(ev.venuePhone || '').trim(), email: String(ev.venueEmail || '').trim(), contactFrom: String(ev.venueContactFrom || '').trim() };
+  return { name, kind, kindState, placeType, isPublic, isPublicPark: isPublic && placeKind === 'park', namePending, placeKind, isDescription: nameIsDescription, isHome, city, state, zip, address, fullAddress, townLine, isSet, addressSettled, findable, needsCityForWeather, displayLine, mapsQuery, display, confirmed, country, countryName: countryNameOf, usSaid: countryCodeOf(ev.venueCountry) === 'US', region, postcode, phone: String(ev.venuePhone || '').trim(), email: String(ev.venueEmail || '').trim(), contactFrom: String(ev.venueContactFrom || '').trim() };
 }
 
 // ─── venueGeoQuery — what the geocoder is asked for this place ───────────────
@@ -783,5 +787,6 @@ export function confirmVenue(current, { kind } = {}) {
   if (!x) throw new Error(`confirmVenue: kind must be one of ${VENUE_KINDS.map((k) => `"${k.value}"`).join(', ')}`);
   // A public place is a venue she confirmed, marked public; any other answer clears the mark.
   const marked = x.value === 'public' ? { venuePublic: true } : current && current.venuePublic ? { venuePublic: false } : {};
-  return { venueKind: x.stores || x.value, venueConfirmed: true, ...marked };
+  const typed = x.venueType ? { venueType: x.venueType } : current && current.venueType ? { venueType: '' } : {};
+  return { venueKind: x.stores || x.value, venueConfirmed: true, ...marked, ...typed };
 }

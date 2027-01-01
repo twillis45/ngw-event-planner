@@ -58,6 +58,11 @@ export function normalizeCvbContact(raw) {
  * Pure. Every ask's sources resolve in DESTINATION_SOURCES; the room-block ask
  * is gated, never defaulted in.
  */
+// A SMALL TRIP HAS NO VISITORS BUREAU (W21): under this many, no bureau, welcome bags, welcome letter or room block.
+// Our own line, not a sourced one: the room-block ask already used it. Not set reads as not small.
+export const SMALL_TRIP_UNDER = 8;
+export const isSmallTrip = (event) => { const n = guestCountFor(event).count; return n != null && n > 0 && n < SMALL_TRIP_UNDER; };
+
 export function cvbIntelFor(event) {
   const ev = event || {};
   const vf = venueFor(ev);
@@ -70,9 +75,9 @@ export function cvbIntelFor(event) {
 
   const guests = guestCountFor(ev).count;
   const rentalChosen = Array.isArray(ev.lodgingOptions) && ev.lodgingOptions.some((o) => o && o.status === 'chosen');
-  const roomBlockFits = !rentalChosen && (guests == null || guests >= 8);
+  const roomBlockFits = !rentalChosen;
 
-  const asks = [
+  const asks = isSmallTrip(ev) ? [] : [
     {
       key: 'kit',
       label: 'Their group planning kit',

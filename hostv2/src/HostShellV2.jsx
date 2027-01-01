@@ -4372,7 +4372,7 @@ export default function HostShellV2() {
       return {
         subject: 'If the sky turns — ' + (event.name || when),
         body: ['Quick heads-up, crew —', '', 'Rain is in play for ' + when + win + '. If it comes, we shift to: ' + plan + '.',
-          'That may mean moving setup earlier or under cover — I’ll text timing the moment it firms up.', '', 'Nothing changes yet. Just wanted you ahead of it.'].join('\n'),
+          'That may mean moving setup earlier — I’ll text timing the moment it firms up.', '', 'Nothing changes yet. Just wanted you ahead of it.'].join('\n'),
       };
     }
     if (who === 'vendors') {

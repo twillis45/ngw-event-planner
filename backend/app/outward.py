@@ -309,7 +309,7 @@ VENUE_KINDS = ("home", "venue")
 # ("Park Hyatt" is a hotel, "Beach Grill" a restaurant), and PUBLIC_PLACE_KINDS is the 'public' entry's placeKinds.
 _KIND_WORDS = (
     ("courthouse", re.compile(r"\b(courthouse|city hall|registry office|county clerk)\b", re.I)),
-    ("restaurant", re.compile(r"\b(restaurant|bistro|grill|kitchen|cafe|trattoria|steakhouse|tavern|brasserie|osteria|diner|eatery|cantina|taqueria|pizzeria|chophouse|supper club|ale\s?house)\b|\bcafé(?![\w])", re.I)),
+    ("restaurant", re.compile(r"\b(olive garden|yard house|restaurant|bistro|grill|kitchen|cafe|trattoria|steakhouse|tavern|brasserie|osteria|diner|eatery|cantina|taqueria|pizzeria|chophouse|supper club|ale\s?house)\b|\bcafé(?![\w])", re.I)),
     ("bar", re.compile(r"\b(bar|pub|brewery|brewing|taproom|winery|lounge|beer garden)\b", re.I)),
     ("hotel", re.compile(r"\b(hotel|resort|marriott|hilton|hyatt|westin|sheraton)\b", re.I)),
     ("hall", re.compile(r"\b(hall|ballroom|banquet|salon|salón|clubhouse|community center|civic center|parish)\b", re.I)),
