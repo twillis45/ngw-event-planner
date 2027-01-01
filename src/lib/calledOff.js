@@ -8,20 +8,10 @@ import { fmtLongSpan, placeLine } from './doItForMe';
 import { endTimeLine, eventTimeLine } from './eventWhen';
 import { plainText, JUST_TEXT_BACK_LINE } from './inviteMessageDraft';
 
-export const isCalledOff = (event) => !!(event && event.calledOff && typeof event.calledOff === 'object');
-
-const TRIP = /trip/i;
-const WEDDING_OR_WORK = /wedding|elopement|vow renewal|board meeting|conference|client dinner|team retreat/i;
-/** What we call the day: "party", "gathering" (mourning), "trip" or "event". */
-export function occasionWord(event) {
-  if (isSolemnEvent(event)) return 'gathering';
-  const type = String((event && event.type) || '');
-  if (TRIP.test(type)) return 'trip';
-  return WEDDING_OR_WORK.test(type) ? 'event' : 'party';
-}
+import { isCalledOff, occasionWord, offHeadline, offReplyLine } from './offState';
+export { isCalledOff, occasionWord, offHeadline, offReplyLine };
 
 const nameOf = (event) => String((event && event.name) || '').trim() || 'this plan';
-export const offHeadline = (event) => `This ${occasionWord(event)} is off.`;
 export const offQuestion = (event) => `Call off “${nameOf(event)}”?`;
 export const backOnQuestion = (event) => `Put “${nameOf(event)}” back on?`;
 

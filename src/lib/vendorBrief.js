@@ -123,6 +123,7 @@ export function buildVendorBriefPayload(vendor, event, ros, profile) {
     endDate:   e.endDate || '',
     startTime: String(e.startTimeSource || '') === 'derived' ? '' : (e.startTime || ''),
     endTime: e.endTime || '',
+    calledOff: !!e.calledOff,
     venue:     venueFor(e).name,
     ...Object.fromEntries(VENUE_PARTS.filter((k) => e[k] !== undefined && e[k] !== null && e[k] !== '' && typeof e[k] !== 'object').map((k) => [k, e[k]])),
     // planner contact + branding — intended for vendor use

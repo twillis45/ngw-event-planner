@@ -20,6 +20,8 @@ import { toneVarsFor } from './inviteShared.js';
 import { hostNameFor } from '@app/lib/hostNameFor';
 import { clock12 } from '@app/lib/clock';
 import { endTimeLine, eventTimeLine } from '@app/lib/eventWhen';
+import { isCalledOff, offHeadline } from '@app/lib/offState';
+import GuestOff from './GuestOff.jsx';
 import { trackHelperAnswered } from '@app/lib/flowAnalytics';
 
 const TONE = toneVarsFor(invitePalette('light'));
@@ -51,6 +53,14 @@ export default function HelperLinkV2({ code }) {
   }, [code]);
   if (h === undefined) return <Holding busy body="Loading your job…" />;
   if (!h) return <Holding title="This link isn’t live anymore" body="Ask whoever sent it for a fresh one." />;
+  if (isCalledOff(h)) {
+    const paper = invitePalette(inviteTone({ name: h.eventName, date: h.eventDate, type: h.type, inviteStyle: h.inviteStyle }));
+    return (
+      <GuestOff surface="helper-off" style={toneVarsFor(paper)} tone={paper.dark ? 'inv2-dark' : ''} name={h.eventName} head={offHeadline({ type: h.type, name: h.eventName })}>
+        <p className="inv2-fine">You don’t need to do anything. Thank you for offering to help.</p>
+      </GuestOff>
+    );
+  }
   return <HelperPage h={h} code={code} />;
 }
 

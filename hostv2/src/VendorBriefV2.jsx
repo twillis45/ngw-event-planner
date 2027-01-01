@@ -38,6 +38,7 @@ import { hostNameFor } from '@app/lib/hostNameFor';
 import ContactInput from './ContactInput.jsx';
 import ContactLink, { contactHref } from './ContactLink.jsx';
 import { toneVarsFor } from './inviteShared.js';
+import GuestOff from './GuestOff.jsx';
 import { clock12 } from '@app/lib/clock';
 import { fmtLongSpan } from '@app/lib/doItForMe';
 import { formatVenueAddress } from '@app/lib/venueFor';
@@ -122,10 +123,21 @@ export default function VendorBriefV2({ token }) {
   }, [token, isCode]);
 
   const brief = snapshot || resolved;
+  if (brief && brief.calledOff) return <BriefOff brief={brief} />;
   if (brief) return <BriefPage brief={brief} briefCode={snapshot ? null : token} />;
   if (isCode && resolved === undefined) return <Holding busy body="Loading the details…" />;
   // Invalid, revoked, or corrupt token.
   return <Holding title="This link isn’t live anymore" body="Ask whoever sent it for a fresh link." />;
+}
+
+// Called off: whoever was booked is told, and by whom they will hear.
+function BriefOff({ brief: b }) {
+  const host = hostNameFor({ hostName: b.plannerName }) || hostNameFor(b);
+  return (
+    <GuestOff surface="vendor-off" name={b.eventName} head="This event is off." style={TONE}>
+      <p className="inv2-fine">{host || 'Your host'} will be in touch about your booking.</p>
+    </GuestOff>
+  );
 }
 
 function BriefPage({ brief: b, briefCode }) {

@@ -27,6 +27,8 @@ import { track as trackInvite, EVENTS as INVITE_EVENTS } from '@app/lib/analytic
 import { isRsvpApiConfigured, checkRsvpCapability, submitRsvp, rsvpIdempotencyKey, existingRsvpKey, fetchMyRsvp, withdrawRsvp, flushRsvpOutbox, fetchPublicInvite, INVITE_FETCH_FAILED, isRefusedReply, refusedReplyLine } from '@app/lib/api/rsvp';
 import { rsvpDeadlineFor, daysUntil, daysUntilEnd, spanEnd } from '@app/lib/dates';
 import { endTimeLine, eventTimeLine } from '@app/lib/eventWhen';
+import { isCalledOff, offHeadline } from '@app/lib/offState';
+import GuestOff from './GuestOff.jsx';
 import { inviteCalendar } from './inviteCalendar.js';
 import { inviteTone, invitePalette, invitePaletteFor, inviteSheetVars, carriesMonogram } from '@app/lib/inviteTone';
 import { useFoilLight } from './useFoilLight';
@@ -806,7 +808,7 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null,
       } catch (e) {
         delivered = false;
         // A refusal is said, not held (invite audit I2): the server answered and the answer was no, so there is nothing to retry.
-        if (isRefusedReply(e)) refused = refusedReplyLine(e);
+        if (isRefusedReply(e)) refused = refusedReplyLine(e, event);
       }
       setSending(false);
     }
@@ -1777,6 +1779,17 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null,
           </>)}
         </section>
   );
+  // CALLED OFF: the old link says so, with her words, and asks for nothing.
+  if (isCalledOff(event)) {
+    const words = String(event.calledOff.words || '').trim();
+    return (
+      <GuestOff surface="invite-off" name={event.name} head={offHeadline(event)} style={toneVars} tone={pal.dark ? 'inv2-dark' : ''}>
+        {dayText && <p className="inv2-fine vb2-tight">It was set for {dayText}.</p>}
+        {words && <p className="inv2-fine">{words}</p>}
+        {words && hostLine && <p className="inv2-fine vb2-tight">{hostLine}</p>}
+      </GuestOff>
+    );
+  }
   // The host's panel shows the invitation alone, in its own frame.
   if (preview) return <div className="inv2-preview" style={toneVars}>{page}</div>;
   return (

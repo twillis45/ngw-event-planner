@@ -26,3 +26,9 @@ test('the messages she sends', () => {
   expect(offGuestText({ ...off, type: 'Repast', name: 'Ada\'s repast' })).toBe('we won\'t be gathering on Saturday, June 12 for Ada\'s repast. We\'ll find another day. No need to reply.\n- Casey');
   expect(backOnGuestText(ev)).toBe('Maya\'s birthday is back on: Saturday, June 12, 3:00 PM to 7:00 PM, Cheesman Park. Can you make it? Just text me back.\n- Casey');
 });
+
+test('a reply from a page left open is told why', () => {
+  const { isRefusedReply, refusedReplyLine } = require('../api/rsvp');
+  expect(isRefusedReply({ status: 409 })).toBe(true);
+  expect(refusedReplyLine({ status: 409 }, { type: 'Birthday' })).toBe('This party is off, so there’s no need to reply.');
+});

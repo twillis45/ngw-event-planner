@@ -17,6 +17,8 @@ import { toneVarsFor } from './inviteShared.js';
 import { hostNameFor } from '@app/lib/hostNameFor';
 import { clock12 } from '@app/lib/clock';
 import { endTimeLine } from '@app/lib/eventWhen';
+import { isCalledOff, offHeadline } from '@app/lib/offState';
+import GuestOff from './GuestOff.jsx';
 import { formatVenueAddress } from '@app/lib/venueFor';
 
 const TONE = toneVarsFor(invitePalette('light'));
@@ -51,7 +53,19 @@ export default function FamilyViewV2({ code }) {
       ? <Holding title="The plan didn’t load" body="Check your connection and open the link again." />
       : <Holding title="This link isn’t live anymore" body="Ask whoever sent it for a fresh one." />;
   }
-  return <FamilyPage plan={state.plan} />;
+  const plan = state.plan;
+  if (isCalledOff(plan)) {
+    const words = String(plan.calledOff.words || '').trim();
+    const day = fmtLongSpan(plan);
+    return (
+      <GuestOff surface="family-off" name={plan.name} head={offHeadline(plan)} style={TONE}>
+        {day && <p className="inv2-fine vb2-tight">It was set for {day}.</p>}
+        {words && <p className="inv2-fine">{words}</p>}
+        {words && <p className="inv2-fine vb2-tight">{hostNameFor(plan)}</p>}
+      </GuestOff>
+    );
+  }
+  return <FamilyPage plan={plan} />;
 }
 
 function FamilyPage({ plan }) {
