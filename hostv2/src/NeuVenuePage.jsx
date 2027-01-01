@@ -110,6 +110,10 @@ export function NeuVenueNotes({ event, go }) {
 
 const KIND_DONE = (vf, trip) => { const k = VENUE_KINDS.find((x) => x.value === vf.placeType) || VENUE_KINDS[1]; return (trip && k.tripLabel) || k.label; };
 
+// A finished home's space row names only what she answered (W19); a step-free way in she never answered is said as not checked.
+const homeSpaceSaid = (event) => [String((event && (event.parkingNotes || event.parking)) || '').trim() ? 'Parking' : null,
+  event && (event.venueStepFree === true || event.venueStepFree === false) ? 'Step-free way in' : 'Step-free way in: not checked.'].filter(Boolean).join(', ');
+
 export default function NeuVenuePage({ event, save, engine, a, common, s, path, onBack, unpark, vDone, more, risks = null }) {
   const bx = useBxWide();
   const vf = s.vf;
@@ -179,7 +183,7 @@ export default function NeuVenuePage({ event, save, engine, a, common, s, path, 
     const done = st.state === 'done';
     const sub = st.k === 'where' ? (vf.display ? KIND_DONE(vf, trip) : stepReading(st))
       : st.k === 'address' ? (done ? 'Weather and prices read from it' : vf.needsCityForWeather ? 'Add the town' : 'Add the street address')
-      : homeDone && st.k === 'space' ? 'Parking, the path to the yard, the step-free way in'
+      : homeDone && st.k === 'space' ? homeSpaceSaid(event)
       : done && st.k === 'space' ? 'Parking, rain, contact and rules'
       : done && st.k === 'booked' && !vf.isHome ? ''
       : stepReading(st);

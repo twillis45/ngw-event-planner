@@ -25,7 +25,9 @@ export const isWeatherConfigured = () => Boolean(API_KEY || PROXY);
 
 /** Does the venue name or notes read outdoor? The words and the matching rule live in venueFor.js (OUTDOOR_WORDS, matchesOutdoorWord). */
 export function isLikelyOutdoor(venue = '', notes = '') {
-  return matchesOutdoorWord(venue) || matchesOutdoorWord(notes);
+  // A chain named for a garden or a yard is a dining room (W6).
+  const dining = /\b(olive garden|yard house)\b/gi;
+  return matchesOutdoorWord(String(venue || '').replace(dining, '')) || matchesOutdoorWord(String(notes || '').replace(dining, ''));
 }
 
 /**
@@ -521,11 +523,11 @@ export function guestRainMessage(event, wx) {
   // hold the app's own bracketed template.
   const parkingNote = guestSafeText(ev.parkingNotes || ev.parking);
 
-  const where = atHome
-    ? 'Head inside when you arrive'
-    : venue && !v.isPublic
-      ? `Head indoors at ${venue}`
-      : 'Head to the covered area when you arrive';
+  // GUESTS HEAR OF A ROOM OR A COVER ONLY WHEN HER PLAN SAYS ONE (3.9): until then, that a plan is coming.
+  const plan = String(ev.rainPlan || '').trim();
+  const where = /\b(indoors?|inside)\b/i.test(plan)
+    ? (venue && !atHome && !v.isPublic ? `Head indoors at ${venue}` : 'Head inside when you arrive')
+    : /\b(covered|cover|tent|canopy|pavilion|shelter)\b/i.test(plan) ? 'Head to the covered area when you arrive' : null;
   const parking = parkingNote
     ? `Parking: ${parkingNote}`
     : 'Parking stays the same unless we send a change';
@@ -542,12 +544,14 @@ export function guestRainMessage(event, wx) {
     '',
     "We're still on.",
     '',
-    windowLabel
-      ? `If rain comes through (looks most likely ${windowLabel}):`
-      : 'If rain comes through:',
-    `→ ${where}`,
-    `→ ${parking}`,
-    '→ Follow signs or staff direction',
+    ...(where ? [
+      windowLabel
+        ? `If rain comes through (looks most likely ${windowLabel}):`
+        : 'If rain comes through:',
+      `→ ${where}`,
+      `→ ${parking}`,
+      '→ Follow signs or staff direction',
+    ] : ['If rain comes through, I\u2019ll send the plan before you leave.', `→ ${parking}`]),
     '',
     'Another update will follow if anything changes.',
   ].join('\n');

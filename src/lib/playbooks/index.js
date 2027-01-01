@@ -122,6 +122,8 @@ import { normalizeCategory } from '../vendorAccountability/playbooks.js';
 import { vendorDisplayName } from '../vendorDisplayName';
 import { destinationContextFor, isGroundedDestination } from '../knowledge/destinationContext';
 import { venueFor, isHomeVenueName } from '../venueFor';
+import { isSmallTrip } from '../cvbIntel';
+import { withPlaceRule, placeAllows, placeStepsFor, stepHunts, houseRunsRoom } from '../placeRule';
 import { settledFromFacts, knownPartOf, allergyAsk, confirmAskFor, hostHeadcount, isCountCall } from '../knownFacts';
 import { placeIsOutdoors, mayBeOutdoors } from '../placeIntelligence';
 import { effectiveAccessibility, isGroundedAccessibility } from '../knowledge/accessibilityContext';
@@ -388,7 +390,7 @@ export function withStepDates(pb) {
   if (!whenOf.size || !Array.isArray(pb.decisions)) return pb;
   return { ...pb, decisions: pb.decisions.map((d) => (d && whenOf.has(d.id) && whenOf.get(d.id) !== d.when ? { ...d, when: whenOf.get(d.id) } : d)) };
 }
-export const ALL_PLAYBOOKS = AUTHORED_PLAYBOOKS.map(withStepDates);
+export const ALL_PLAYBOOKS = AUTHORED_PLAYBOOKS.map(withStepDates).map(withPlaceRule);
 const REGISTRY = {};
 for (const pb of ALL_PLAYBOOKS) REGISTRY[norm(pb.type)] = pb;
 
@@ -1519,6 +1521,7 @@ export function choiceShown(event, whenChoice) {
   if (whenChoice.season) return seasonShown(event, whenChoice.season);
   // `{notAt:[...]}` reads the place itself, for playbooks with no venue decision (12/31/2026).
   if (whenChoice.notAt) return !whenChoice.notAt.includes(venueFor(event).placeKind);
+  if (whenChoice.atPlace) return placeAllows(event, whenChoice.atPlace);
   if (!whenChoice.id) return true;
   const v = choicePickFor(event, whenChoice.id);
   if (v == null) return true;
@@ -2078,8 +2081,8 @@ export const DESTINATION_TASKS = [
   // unverified cities; completion = the host's own "contacted", never an
   // app-asserted outcome. A courtesy block a CVB sources is the ZERO-risk
   // lodging model — this task deliberately precedes the room-block one.
-  { id: 'dest_t_cvb', forGroup: true, target: 'cvb', facts: [], label: 'Call the destination’s visitors bureau — it’s free (hotel tax pays for it). Ask for: room-block options at 2-3 price points, their group planning kit, welcome bags, and a welcome letter for the program', when: 'T-240d' },
-  { id: 'dest_t_lodging', forGroup: true, target: 'stay', facts: [], label: 'Confirm the room block or share group hotel options with guests', rentalLabel: 'Tell everyone where you’re staying and what each person owes', when: 'T-210d', kidsLine: 'traveling with little kids? Ask about cribs and connecting rooms in the same call (one ask, not two)' },
+  { id: 'dest_t_cvb', forGroup: true, target: 'cvb', facts: [], label: 'Call the destination’s visitors bureau — it’s free (hotel tax pays for it). Ask for: room-block options at 2-3 price points, their group planning kit, welcome bags, and a welcome letter for the program', when: 'T-240d', whenChoice: { atPlace: 'group' } },
+  { id: 'dest_t_lodging', forGroup: true, target: 'stay', facts: [], label: 'Confirm the room block or share group hotel options with guests', smallLabel: 'Share group hotel options with guests', rentalLabel: 'Tell everyone where you’re staying and what each person owes', when: 'T-210d', kidsLine: 'traveling with little kids? Ask about cribs and connecting rooms in the same call (one ask, not two)' },
   // DESTINATION-4: an accessibility WALK, not a checkbox — venues answer "are you
   // accessible?" about the room; the trip fails on everything between the car
   // and the chair. Grounded in accessibility-consultant guidance.
@@ -2131,8 +2134,8 @@ export const DESTINATION_TASKS = [
   // DESTINATION-4: kids get a real role in the adult event — not the center of
   // it, not parked away from it (Priya Parker's framing). Gated on kids actually
   // coming (whenKids → eventHasKids), never on event type.
-  { id: 'dest_t_kidsjob', forGroup: true, target: 'none', facts: [], label: 'Give the kids a real job in the event — welcome-bag duty, the guestbook, a camera to roam with — so they’re part of it, not parked off to the side', when: 'T-14d', whenKids: true },
-  { id: 'dest_t_welcome', forGroup: true, target: 'none', facts: [], label: 'Drop welcome bags at the hotel for out-of-town guests', when: 'T-1d' },
+  { id: 'dest_t_kidsjob', forGroup: true, target: 'none', facts: [], smallLabel: 'Give the kids a real job in the event — the guestbook, a camera to roam with — so they’re part of it, not parked off to the side', label: 'Give the kids a real job in the event — welcome-bag duty, the guestbook, a camera to roam with — so they’re part of it, not parked off to the side', when: 'T-14d', whenKids: true },
+  { id: 'dest_t_welcome', forGroup: true, target: 'none', facts: [], label: 'Drop welcome bags at the hotel for out-of-town guests', when: 'T-1d', whenChoice: { atPlace: 'group' } },
 ];
 
 // ── DESTINATION-5 — the multi-day pacing template ─────────────────────────────
@@ -2276,7 +2279,8 @@ export function playbookChecklist(event, asOf) {
   // (couples trip abroad: one passport check, one STEP enrollment; trips audit T-008).
   const _covered = new Set(base.filter((t) => Array.isArray(t.covers) && choiceShown(event, t.whenChoice)).flatMap((t) => t.covers));
   const _shared = (pairOnly ? pairTasks : DESTINATION_TASKS).filter((t) => !_covered.has(t.id));
-  const taskList = event.isDestination ? [...base, ..._shared] : base;
+  // The steps this place needs (wave 3 batch 5) ride the same list, so the Calendar and reminders read them too.
+  const taskList = [...(event.isDestination ? [...base, ..._shared] : base), ...placeStepsFor(event, playbook)];
   // THE DINNER'S STEPS ARE ONE GROUP (queued from #222). On a trip with a
   // celebration dinner, the playbook's food-phase steps are the dinner's food
   // (the Spread is sized for the dinner), so they carry the dinner's group.
@@ -2293,6 +2297,8 @@ export function playbookChecklist(event, asOf) {
     if (!t || !t.id || !t.label) continue;
     // Choice gate — a task tagged whenChoice appears only for the matching pick.
     if (!choiceShown(event, t.whenChoice)) continue;
+    if (t.smallLabel && isSmallTrip(event)) t = { ...t, label: t.smallLabel };
+    if (stepHunts(event, t) && !stepFinished(event, `pbt-${event.id}-${t.id}`)) continue;
     // Stand-down gate — a task tagged standsDownWhen retires once the host has
     // ANSWERED one of those ways (never on a default; see standsDown). The same
     // vocabulary decisions use. First use: the wedding's license steps after a
@@ -4062,7 +4068,7 @@ function commonFactsFor(event, safety) {
   // Or the host ANSWERED the plan's venue call that way with no place named
   // (answered only, never the authored default: a retirement plan defaults to a
   // restaurant room and must not lose its cleanup risk for it).
-  const venueRunsTheRoom = safe(() => ['restaurant', 'hotel'].includes(venueFor(event).placeKind)
+  const venueRunsTheRoom = safe(() => houseRunsRoom(event)
     || standsDown(event, { id: 'venue', in: VENUE_RUNS_THE_ROOM }));
   return {
     venueRunsTheRoom,
@@ -4090,8 +4096,8 @@ const DAYOF_RANK = { critical: 0, high: 1, med: 2, medium: 2, low: 3 };
 // floor; type playbooks add the specific items their event actually carries.
 const DAYOF_RAIN_ROW = { id: 'weather', label: 'Rain / heat plan', detail: 'Where does everyone go if the weather turns? Cover or an indoor fallback ready before guests arrive.', severity: 'high' };
 const DEFAULT_DAYOF_CHECKLIST = [
-  { id: 'food', label: 'Food safety', detail: `Keep cold food cold and hot food hot; nothing perishable sitting out longer than ${TIME_OUT_LIMIT}. Cook anything to safe internal temps.`, severity: 'high' },
-  { id: 'cleanup', label: 'Trash + cleanup ready', detail: 'Trash and recycling bags staged, paper towels out, and a spot to swap a full bag before it overflows.', severity: 'med' },
+  { id: 'food', label: 'Food safety', detail: `Keep cold food cold and hot food hot; nothing perishable sitting out longer than ${TIME_OUT_LIMIT}. Cook anything to safe internal temps.`, severity: 'high', whenChoice: { atPlace: 'own-work' } },
+  { id: 'cleanup', label: 'Trash + cleanup ready', detail: 'Trash and recycling bags staged, paper towels out, and a spot to swap a full bag before it overflows.', severity: 'med', whenChoice: { atPlace: 'own-work' } },
   { id: 'emergency', label: 'Emergency basics', detail: 'First-aid kit on hand; know the nearest ER; phones charged.', severity: 'low' },
 ];
 // ── THE COOK STEP FOR A HOST WITH NO STOVE (2026-09-22) ─────────────────────
@@ -4111,7 +4117,7 @@ const DEFAULT_DAYOF_CHECKLIST = [
 // question on this screen is "can they cook", not "does the shopping list
 // apply", and a single-day hotel event has no span but still has no stove.
 const DAYOF_NO_KITCHEN_FOOD = {
-  id: 'food', label: 'Food safety',
+  id: 'food', label: 'Food safety', whenChoice: { atPlace: 'own-work' },
   detail: `Nothing perishable sitting out longer than ${TIME_OUT_LIMIT} — the same rule whether a caterer brought it, a restaurant sent it, or you carried it in.`,
   severity: 'high',
 };
@@ -4145,7 +4151,8 @@ export function servesAlcohol(event) {
     // read: an answer left from an earlier band ("BYOB") is not this party's.
     const pick = call && choiceShown(event, call.whenChoice) ? String(choicePickFor(event, call.id) || '') : '';
     if (pick && call.guestsBring && pick === call.guestsBring.option) return true;
-    const fp = playbookFoodPlan(event);
+    // A restaurant's bar is off her list and her guests still drink: safe rides read the list as if the place were unsaid.
+    const fp = playbookFoodPlan(houseRunsRoom(event) ? { ...event, venue: '', venueAddress: '', venueStreet: '', venueKind: null, venueType: '' } : event);
     return !!(fp && Array.isArray(fp.list) && fp.list.some((l) => l && isAlcoholLine(l)));
   } catch (_e) { return false; }
 }
