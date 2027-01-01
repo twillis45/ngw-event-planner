@@ -3,6 +3,7 @@ import { NATIONAL_NOTE, NATIONAL_SHORT, NATIONAL_AREA_ROW, usesAreaPrices } from
 import { buildVendorPlan } from '../vendorPlan';
 import { hostSpending } from '../hostSpending';
 import { ALL_PLAYBOOKS } from '../playbooks';
+import { METRO_MARKETS, getMetroFactor } from '../vendorEstimator';
 
 const ev = (type) => ({ id: 'n', type, date: '2027-06-12', guestCount: 25, guestEstimate: 25, vendors: [] });
 
@@ -18,6 +19,26 @@ test('her area is any factor that is not 1', () => {
   expect(usesAreaPrices({ priceFactor: 1.08 })).toBe(true);
   expect(usesAreaPrices({ itemFactors: { eggs: 0.9 } })).toBe(true);
   expect(usesAreaPrices({ metroFactor: 1.2 })).toBe(true);
+});
+
+// A chosen market or region can price exactly at the national figure (Tampa / Orlando, Charlotte: 1.00). It is still her area.
+test('a chosen area at 1.00 is still her area', () => {
+  expect(usesAreaPrices({ metroFactor: 1, metroLabel: 'Tampa / Orlando' })).toBe(true);
+  expect(usesAreaPrices({ priceFactor: 1, foodRegional: true })).toBe(true);
+  expect(hostSpending(ev('Birthday'), 1, {}, { foodRegional: true }).areaPrices).toBe(true);
+});
+const FLAT = METRO_MARKETS.filter((m) => getMetroFactor(m.id) === 1 && m.id !== 'other');
+test('"Other / International" names no area, so it stays national', () => {
+  expect(usesAreaPrices({ metroFactor: 1, metroLabel: 'Other / International' })).toBe(false);
+  expect(buildVendorPlan(ev('Birthday'), { metroFactor: 1, metroLabel: 'Other / International' }).national).toBe(true);
+});
+test.each(FLAT.map((m) => [m.label]))('%s: no playbook price line or flag says national', (label) => {
+  ALL_PLAYBOOKS.forEach((p) => {
+    const plan = buildVendorPlan(ev(p.type), { metroFactor: 1, metroLabel: label });
+    if (!plan.relevant) return;
+    expect(plan.national).toBe(false);
+    plan.categories.forEach((c) => expect(c.estimateCopy || '').not.toMatch(/national/i));
+  });
 });
 
 test('the money sheet knows which it is', () => {

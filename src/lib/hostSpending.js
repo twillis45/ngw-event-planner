@@ -98,7 +98,7 @@ function bookingsNotPriced(ev, unpricedBooked, stay) {
   return [...open.map((r) => r.category), ...extra.map((u) => u.name)];
 }
 
-export function hostSpending(event, priceFactor, itemFactors) {
+export function hostSpending(event, priceFactor, itemFactors, { foodRegional } = {}) {
   const ev = event || {};
 
   // THE RULE MOVED OUT, NOT AWAY (2026-09-18). This line carried the most honest
@@ -428,7 +428,7 @@ export function hostSpending(event, priceFactor, itemFactors) {
   // The total is only the lists' rows: it is then named for them. An empty total holds nothing, so it is not.
   const listOnly = categories.length > 0 && categories.every(c => LIST_ROWS.includes(c.label));
 
-  return { areaPrices: usesAreaPrices({ priceFactor, itemFactors }), leftOut, listOnly, priceSources, expected, expectedEstimated, booked, notBooked, spokenFor, listFloor, categories, moneyDiscrepancies, optionalLow, optionalHigh, optionalEstimate, optionalLines, priceBasis, total: roundCurrency(total), spent, unpricedItems, unpricedPlanned, committed, uncommitted, vendorOwed, unpricedBooked, lodgingCommitted: lodgingCommitted_, foodEstimate, foodBought, hasFood, foodListApplies, foodUnpriced, mealsOut: { ...mealsOutPlan, estimate: mealsOutEstimate }, mealsUnpriced: num(mealsOutPlan.unpricedMeals), suppliesEstimate, suppliesBought, capacityEstimate, capacityBought, hasCapacity: !!(cap && hasRealCount && cap.hasCost), crabEstimate, crabBought };
+  return { areaPrices: usesAreaPrices({ priceFactor, itemFactors, foodRegional }), leftOut, listOnly, priceSources, expected, expectedEstimated, booked, notBooked, spokenFor, listFloor, categories, moneyDiscrepancies, optionalLow, optionalHigh, optionalEstimate, optionalLines, priceBasis, total: roundCurrency(total), spent, unpricedItems, unpricedPlanned, committed, uncommitted, vendorOwed, unpricedBooked, lodgingCommitted: lodgingCommitted_, foodEstimate, foodBought, hasFood, foodListApplies, foodUnpriced, mealsOut: { ...mealsOutPlan, estimate: mealsOutEstimate }, mealsUnpriced: num(mealsOutPlan.unpricedMeals), suppliesEstimate, suppliesBought, capacityEstimate, capacityBought, hasCapacity: !!(cap && hasRealCount && cap.hasCost), crabEstimate, crabBought };
 }
 
 export default hostSpending;

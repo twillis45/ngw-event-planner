@@ -28,7 +28,7 @@
 // which omitted 'Paid'. MEASURED, uncategorised vendor: 'Paid' → scope 'unknown'
 // ("Not tracked yet") while 'Booked' → 'answered', for two statuses the engine
 // treats as identical.
-import { TIP_QUESTION } from './tips';
+import { TIP_QUESTION, tipKind } from './tips';
 import { isOrderVendor, orderWay } from './orderVendor';
 import { vendorKind } from './vendorKinds';
 import { isVendorConfirmed } from './workstreams';
@@ -71,6 +71,8 @@ function finalPaymentQuestion(vendor) {
     consequence: has ? undefined : 'Cashflow planning is blind without a final payment date.',
   };
 }
+
+const gratuityQuestion = () => ({ key: 'gratuity', question: TIP_QUESTION, status: 'unknown', value: 'Not answered yet' });
 
 // ── Category templates ──────────────────────────────────────────────────────
 const TEMPLATES = {
@@ -212,7 +214,7 @@ const TEMPLATES = {
       { key: 'schedule', question: 'Pickup / drop-off schedule confirmed?', status: vendor.arrivalTime ? 'answered' : 'missing', value: vendor.arrivalTime || vendor.arrival_time || 'Not set' },
       { key: 'route', question: 'Route & travel time confirmed?', status: 'unknown', value: 'Not tracked yet' },
       { key: 'driverContact', question: 'Driver day-of contact confirmed?', status: vendor.contactName ? 'answered' : 'unknown', value: vendor.contactName || 'Not tracked yet' },
-      { key: 'gratuity', question: TIP_QUESTION, status: 'unknown', value: 'Not answered yet' },
+      gratuityQuestion(),
       finalPaymentQuestion(vendor),
     ];
   },
@@ -473,6 +475,14 @@ function orderQuestions(vendor, event) {
 }
 
 export function getVendorRequiredQuestions(vendor, event) {
+  const list = categoryQuestions(vendor, event);
+  // Every hire the tip rule names is asked about the tip, whichever list its category draws (W24).
+  if (tipKind(vendor) !== 'hire' || list.some((q) => q.key === 'gratuity')) return list;
+  const at = list.findIndex((q) => q.key === 'finalPayment');
+  return at < 0 ? [...list, gratuityQuestion()] : [...list.slice(0, at), gratuityQuestion(), ...list.slice(at)];
+}
+
+function categoryQuestions(vendor, event) {
   if (isOrderVendor(vendor)) return orderQuestions(vendor, event);
   if (vendorKind(vendor).card === 'plan') return [];
   const key = categoryKey(vendor);

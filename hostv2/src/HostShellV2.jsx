@@ -4071,6 +4071,7 @@ export default function HostShellV2() {
               + (partial ? ` · ${d.itemsUsed} of ${d.basketSize} staples` : ''))
             : null,
           itemFactors: d.itemFactors || {},
+          foodRegional: d.basis === 'regional',   // a region priced at exactly 1.00 is still her area (4.14)
         });
       } catch { if (!dead) setFoodPP({ priceFactor: 1, priceContext: null, itemFactors: {} }); }
     })();
@@ -5869,8 +5870,8 @@ export default function HostShellV2() {
     });
   };
   const spend = useMemo(() => {                          // lib/hostSpending — budget single-source
-    try { return hostSpending(event, foodPP.priceFactor, foodPP.itemFactors); } catch { return { total: 0, spent: 0, committed: 0 }; }
-  }, [event, foodPP.priceFactor, foodPP.itemFactors]); // was missing priceFactor — the budget recovery panel below re-derives
+    try { return hostSpending(event, foodPP.priceFactor, foodPP.itemFactors, { foodRegional: foodPP.foodRegional }); } catch { return { total: 0, spent: 0, committed: 0 }; }
+  }, [event, foodPP.priceFactor, foodPP.itemFactors, foodPP.foodRegional]); // was missing priceFactor — the budget recovery panel below re-derives
     // the same total unmemoized (always fresh), so once regional pricing
     // resolved async after mount, this stale figure and the recovery panel's
     // fresh one could show two different "how far over" dollar amounts on

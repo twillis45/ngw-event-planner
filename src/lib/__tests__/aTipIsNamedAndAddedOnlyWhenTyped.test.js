@@ -73,3 +73,19 @@ test('the vendor list question, her message and the closeout row ask it the appr
   expect(row(v('Caterer', { tip: 150 }))).toMatchObject({ value: '$150' });
   expect(row(v('Caterer', { tipNone: true }))).toMatchObject({ value: 'No tip' });
 });
+
+// Approved WORDING-batch1b: the same question for a caterer and a bartender, on the list and in the message. Every playbook role is walked.
+const roles = [...new Set(['Caterer', 'Bartender', ...ALL_PLAYBOOKS.flatMap((p) => (p.vendors || []).map((r) => r.category))])];
+test.each(roles)('%s: asked about the tip exactly when the tip rule counts it as a hire', (category) => {
+  const h = v(category);
+  const hire = T.tipKind(h) === 'hire';
+  const asked = getVendorRequiredQuestions(h, ev([h])).filter((x) => x.question === T.TIP_QUESTION);
+  expect(asked).toHaveLength(hire ? 1 : 0);
+  const m = vendorMessage({ moment: 'ask', vendor: h, event: ev([h]) });
+  expect(((m && m.body) || '').split('• ' + T.TIP_MESSAGE_QUESTION).length - 1).toBe(hire ? 1 : 0);
+});
+test('a friend who cooks is not asked', () => {
+  const f = v('Caterer', { isInformal: true });
+  expect(getVendorRequiredQuestions(f, ev([f])).some((x) => x.key === 'gratuity')).toBe(false);
+  expect(vendorMessage({ moment: 'ask', vendor: f, event: ev([f]) }).body).not.toContain(T.TIP_MESSAGE_QUESTION);
+});
