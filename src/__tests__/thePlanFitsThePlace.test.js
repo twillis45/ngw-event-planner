@@ -82,7 +82,7 @@ describe('SP4: no venue hunting once one is saved', () => {
     const none = { ...saved, venue: '', venueKind: null, venueConfirmed: false };
     expect(steps(none).filter((t) => hunting.test(t)).length).toBeGreaterThan(0);
     const row = playbookChecklist(none, NOW).find((t) => hunting.test(t.task));
-    expect(playbookChecklist({ ...saved, tasks: [{ id: row.id, done: true }] }, NOW).map((t) => t.task)).toContain(row.task);
+    expect(playbookChecklist({ ...saved, timeline: [{ id: row.id, done: true }] }, NOW).map((t) => t.task)).toContain(row.task);
   });
 });
 

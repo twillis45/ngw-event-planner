@@ -140,7 +140,9 @@ const GROUP_TRIP = /visitors bureau|convention center|welcome bags? at the hotel
 const HOUSE_SUPPLIES = /plates|\bcups\b|glasses|glassware|flutes|napkins|cutlery|forks|utensils|tablecloth|table covers|linens|paper (goods|towels)|disposable|dish soap|sponges|containers|\bfoil\b|wipes|trash|cleanup kit|charcoal|propane/i;
 const HOUSE_RENTALS = /\btables?\b|\bchairs\b|coolers|ice chest|platters|chafer|chafing|warming|glassware|flutes|place settings|dispenser|linens|\bpot\b|burner|fryer|griddle|\bgrill\b|canop|\btent\b|\burn\b/i;
 const PLAN_ROWS = ['step', 'day', 'dayof'];
-function misfits(rows, type, place) {
+function misfits(named, type, place) {
+  // The place's own name is not a word about cooking or the outdoors ("Give Coyote Grill the final count").
+  const rows = named.map((r) => ({ ...r, text: r.text.split(PLACES[place].venue).join('the place') }));
   const inPlan = (re) => rows.filter((r) => PLAN_ROWS.includes(r.on) && re.test(r.text));
   const bad = [];
   if (place === 'home') bad.push(...inPlan(VENUE_WORK), ...inPlan(PAVILION), ...rows.filter((r) => r.on === 'hire' && /^(venue|restaurant)\b/i.test(r.text)));

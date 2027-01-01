@@ -2389,6 +2389,8 @@ export function playbookChecklist(event, asOf) {
       leadDays: offset,
       owner: '', // a solo host owns everything — no owner chip clutter
       dueInDays,
+      // A place step's sentence sits under its title (words approved 12/31/2026).
+      ...(t.placeStep ? { detail: t.label.split(' — ').slice(1).join(' — ') } : null),
       provenance: { source: `${playbook.type} playbook`, taskId: t.id, ...(tooLate ? { tooLate: true } : null), ...(celebration && t.phase === 'food' ? { group: DINNER_GROUP } : null) },
       // ── AND THE REASON TRAVELS WITH THE DATE (2026-10-06) ────────────────
       // The hop this sweep missed. The milestone has carried `airFloorBecause`
@@ -3324,12 +3326,13 @@ export function playbookRunOfShow(event) {
       // Same whenChoice vocabulary tasks/purchases/agenda already use (choiceShown
       // returns true for an absent gate, so every existing playbook — none of
       // which author this field on a timed row today — is byte-identical).
-      if (!choiceShown(event, entry.whenChoice)) continue;
+      // A row the PLACE takes off keeps its number, so the rows after it keep their ids (and their done marks).
+      if (!choiceShown(event, entry.whenChoice)) { if (!entry.rowId && [entry.whenChoice].flat().some((g) => g && g.atPlace)) seq++; continue; }
       if (dropCatererCue && /cater(er|ing)/i.test(cueText(entry))) continue;
       const total = baseMin + off;
       const shift = exact ? Math.floor(total / 1440) : 0;
       rows.push({
-        id: `pb-ros-${event.id}-${kind.key}-${seq++}`,
+        id: `pb-ros-${event.id}-${entry.rowId || `${kind.key}-${seq++}`}`,
         // A clock only when the host gave us one. Otherwise null — and `rel` carries the
         // knowledge we actually have.
         time: exact ? `${rosPad2(Math.floor(total / 60))}:${String(((total % 60) + 60) % 60).padStart(2, '0')}` : null,
