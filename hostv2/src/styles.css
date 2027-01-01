@@ -5435,6 +5435,10 @@ button.frow-fold{ display:flex; flex-wrap:wrap; align-items:center; gap:var(--sp
   .lc-ctas > * + * { margin-top: 8px; }
 }
 
+/* After's money and tip rows are buttons that read as .line rows, at every width;
+   their touch floor is button.line-go in the block below. */
+button.line-go { width: 100%; background: none; border: none; font: inherit; color: inherit; text-align: left; cursor: pointer; padding: 0; }
+
 /* Full-width ROWS on the same touch range grow taller instead (they must keep
    their left alignment, so not the inline-flex centering above): Who sits
    where's .frow measured 43, the Space section's place lines 33, and the
