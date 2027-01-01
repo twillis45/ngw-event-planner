@@ -16,7 +16,7 @@
 // status: it is a tool or a place, not a part of the plan.
 import { partPath, isContainerLabel } from '@app/lib/partPath';
 import { FOOD_PART, foodPathState, VENUE_PART, venuePathState, MONEY_PART, moneyPathState,
-  VENDORS_PART, vendorsPathState, CALLS_PART, callsPathState, engineChoice, goWithLabel, shortPick } from '@app/lib/partPaths';
+  VENDORS_PART, vendorsPathState, CALLS_PART, callsPathState, callsCountLine, engineChoice, goWithLabel, shortPick } from '@app/lib/partPaths';
 import { SPACE_PART, spacePathState, HELPERS_PART, helpersPathState, SEATING_PART, seatingPathState, DATE_PART, datePathState } from '@app/lib/partPathsB';
 import { guestPath, guestPathState, guestAskKey } from '@app/lib/guestPath';
 import { heartFieldsFor } from '@app/lib/heartPrompts';
@@ -86,7 +86,10 @@ export function partPathFor(page, x) {
     case 'calls': {
       // The pick only words the button; the steps read the board's counts.
       const s = callsPathState(x.calls && x.calls.board, { pick: (x.calls && x.calls.pick) || null });
-      return { s, path: partPath(CALLS_PART, s, led(engine)) };
+      const path = partPath(CALLS_PART, s, led(engine));
+      // The headings are not calls: their own "x of 3 done" never heads this path.
+      if (path.steps.length) path.steps[0].heading = callsCountLine(s);
+      return { s, path };
     }
     case 'checklist': return checklistModel(event, x.dinnerIds || null);
     case 'risks': return risksModel(x.risks);

@@ -137,7 +137,7 @@ for (const theme of THEMES) for (const vp of VIEWPORTS) {
       expect(l.w, 'stacked: the list takes the card\'s width').toBeGreaterThanOrEqual(c.w - 1);
     }
     const goBox = await box(page, '[data-calls-go]');
-    const counts = await page.locator('.partpage').evaluate((root) => [...root.querySelectorAll('*')].filter((el) => !el.children.length && el.getClientRects().length && /^(\d+ (open|to settle)|\d+ of \d+( done)?|Start to finish · \d+ of \d+ done)$/.test(el.textContent.trim())).map((el) => el.textContent.trim()));
+    const counts = await page.locator('.partpage').evaluate((root) => [...root.querySelectorAll('*')].filter((el) => !el.children.length && el.getClientRects().length && /^(\d+ (open|to settle)|\d+ of \d+( done)?|Start to finish · \d+ of \d+ done|\d+ of \d+ settled\..*)$/.test(el.textContent.trim())).map((el) => el.textContent.trim()));
     console.log('CALLS-C-MEASURE ' + JSON.stringify({ tag, theme, lum, rows: ids.length, minRow: Math.min(...rowH), lit, goBottom: goBox.b, fold: vp.h, list: l, card: c, finish: f, counts, tiny: tiny.length, cut: cut.length }));
     await shot(page, 'calls-' + tag);
   });

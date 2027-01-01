@@ -99,7 +99,7 @@ for (const theme of THEMES) for (const vp of VIEWPORTS) {
     for (const h of await page.locator('.neu-calls-row').evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().height)))) expect(h, 'a call row is a thumb target').toBeGreaterThanOrEqual(44);
     // C3: Start to finish, the one NeuStartToFinish well, once, with its count in its title and its rows as doors.
     await expect(page.locator('.partpage [data-vp-path]')).toHaveCount(1);
-    await expect(page.locator('.partpage [data-vp-path] .neu-vp-psh')).toHaveText(/^Start to finish · \d+ of \d+ done$/);
+    await expect(page.locator('.partpage [data-vp-path] .neu-vp-psh')).toHaveText(/^\d+ of \d+ settled\.( \d+ to settle now)?[,.]?( \d+ later\.)?$/);   // expectation changed 1/1/2027, approved: CHECKS-batch9.md W15
     await expect(page.locator('.partpage [data-vp-path]')).toHaveAttribute('aria-label', 'Your calls, start to finish');
     const rows = page.locator('.partpage [data-vp-path] .neu-vp-row');
     expect(await rows.count()).toBeGreaterThanOrEqual(2);

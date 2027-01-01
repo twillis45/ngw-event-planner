@@ -416,6 +416,12 @@ export function vendorsPathState(ev) {
 // playbookDecisionBoard: `open`, `deferred`, `locked`. The calls are the
 // questions, so the part asks none of its own. `lead.pick` is our pick for the
 // call the page leads with (the board's boardDecisionND), "Go with <it>".
+/** Every call counted once, in one line (W15, audit batch 9): settled of all, then what is open now and what comes later. */
+export function callsCountLine({ locked = 0, open = 0, deferred = 0, total = 0 } = {}) {
+  const rest = [open ? `${open} to settle now` : '', deferred ? `${deferred} later` : ''].filter(Boolean).join(', ');
+  return `${locked} of ${total} settled.` + (rest ? ` ${rest}.` : '');
+}
+
 export const CALLS_PART = {
   key: 'calls',
   questions: [],
