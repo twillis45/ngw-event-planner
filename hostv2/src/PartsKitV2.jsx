@@ -538,9 +538,8 @@ function MoneyPage({ event, spend, costRows, engine, a, common, hero, onBack = n
       {(() => { const w = sliceExtents(bar.map(([, n]) => n), mb.scale, 1); return bar.map(([k], i) => <i key={k} className={k} style={{ flex: w[i] }} />); })()}
     </div>}
     <p className="fine" data-part-lead>
-      {mf.expected > 0 ? <><b>{moneyText(mf, 'expected')}</b> {expectedPhrase(mf)}{s.isSet ? <> against your <b>{moneyText(mf, 'planned')}</b> budget</> : null}. </> : (s.isSet && !neu ? <>Your budget is <b>{moneyText(mf, 'planned')}</b>; nothing is priced yet. </> : null)}<button className="link" data-how onClick={a.budget}>How we got this</button>
+      {mf.expected > 0 ? <><b>{moneyText(mf, 'expected')}</b> {expectedPhrase(mf)}{s.isSet ? <> against your <b>{moneyText(mf, 'planned')}</b> budget</> : null}. </> : (s.isSet && !neu ? <>Your budget is <b>{moneyText(mf, 'planned')}</b>; nothing is priced yet. </> : null)}{!neu && mf.expected > 0 && spend && spend.areaPrices === false && <span data-national>{NATIONAL_NOTE} </span>}<button className="link" data-how onClick={a.budget}>How we got this</button>
     </p>
-    {!neu && mf.expected > 0 && spend && spend.areaPrices === false && <p className="fine" data-national>{NATIONAL_NOTE}</p>}
   </>);
   const disagree = ((spend && spend.moneyDiscrepancies) || []).length > 0;
   const sponsors = (() => { try { return sponsorsOf(event).length > 0 || SPONSOR_TYPES.includes(event.type); } catch { return false; } })();

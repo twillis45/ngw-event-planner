@@ -62,7 +62,8 @@ export const fitAsk = (el) => {
   const card = el.closest('[data-fit-box]') || el.closest('.escreen') || parent;
   let bottom = r.bottom;
   // the card's controls and lines, not its padded wrappers (a wrapper's bottom is the card's edge, not the content's)
-  for (const e of card.querySelectorAll('button, a, p, span, small, li, kbd')) { if (e === el || el.contains(e)) continue; const b = e.getBoundingClientRect(); if (b.height > 0 && b.width > 0 && b.bottom > bottom && getComputedStyle(e).position !== 'fixed') bottom = b.bottom; }
+  for (const e of card.querySelectorAll('button, a, p, span, small, li, kbd')) { if (e === el || el.contains(e)) continue; if (e.closest('details:not([open]) > :not(summary)')) continue;   // folded away, though Chrome still gives it a box
+    const b = e.getBoundingClientRect(); if (b.height > 0 && b.width > 0 && b.bottom > bottom && getComputedStyle(e).position !== 'fixed') bottom = b.bottom; }
   const avail = footTop() - (r.top + (sc && sc !== document.scrollingElement ? sc.scrollTop : 0)) - (bottom - r.bottom);
   const lineMin = ASK_FLOOR * LINE * 3;
   const hMax = Math.max(lineMin, avail);
