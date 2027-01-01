@@ -11,6 +11,7 @@
 // Every step's own controls (check it off, give it to someone, its route) stay
 // on the old sheet, one tap down: a phase opens its first open step there; from
 // 1024 beside the sidebar the step up next docks beside the list (the lead item).
+import { isCalledOff } from '@app/lib/offState';
 import { useEffect } from 'react';
 import PartPage from '@app/guestsKit/PartPage.jsx';
 import NeuChecklist from './NeuChecklist.jsx';
@@ -62,9 +63,9 @@ export function checklistModel(event, dinnerIds = null, now = new Date()) {
   const phases = keepDinnerTogether(checklistPhases(event, live, now), dinnerIds)
     .map((p) => {
       // Late by the runway's own rule (taskWasReachable), so the list and the runway agree.
-      const isLate = (r) => isOpen(r.t) && typeof r.dueIn === 'number' && r.dueIn < 0 && taskWasReachable(r.t, event) && !planningStepAfterTheDay(r.t, event, now);
+      const isLate = (r) => !isCalledOff(event) && isOpen(r.t) && typeof r.dueIn === 'number' && r.dueIn < 0 && taskWasReachable(r.t, event) && !planningStepAfterTheDay(r.t, event, now);
       // DUE NOW: past its window but never reachable (the plan was made too late), so not late, and still said (the Next step hero's word).
-      const rows = p.rows.map((r) => { const late = isLate(r); return { ...r, late, dueNow: !late && isOpen(r.t) && typeof r.dueIn === 'number' && r.dueIn < 0 && !planningStepAfterTheDay(r.t, event, now) }; });
+      const rows = p.rows.map((r) => { const late = isLate(r); return { ...r, late, dueNow: !late && !isCalledOff(event) && isOpen(r.t) && typeof r.dueIn === 'number' && r.dueIn < 0 && !planningStepAfterTheDay(r.t, event, now) }; });
       return { ...p, rows, left: rows.filter((r) => isOpen(r.t)).length, late: rows.filter((r) => r.late).length };
     });
   // The step up next is the old sheet's (upNextStep): never one the plan already

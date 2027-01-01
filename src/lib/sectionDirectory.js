@@ -23,6 +23,7 @@
 // condition. Layout and nav policy scattered through a 16k-line JSX file cannot
 // be pinned by a test, and the failure mode is silent.
 
+import { isCalledOff } from './offState';
 import { BRAND } from './brand';
 import { moneyDatesFor } from './moneyDates';
 import { spanNights } from './dates';
@@ -216,6 +217,7 @@ export function sectionGroups(state) {
   ];
   // The workflow's own names (VOICE, above): rename or drop a row, never a door's route.
   return groups.map((g) => ({ ...g, rows: g.rows.flatMap((r) => {
+    if (r.k === 'risks' && isCalledOff(ev)) return [];   // off: no warnings to open
     const v = rowVoice(ev, r.k);
     if (!v) return [r];
     return v.hide ? [] : [{ ...r, label: v.label || r.label, sub: v.sub || r.sub }];

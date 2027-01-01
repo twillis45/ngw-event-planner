@@ -28,6 +28,7 @@ const PASSSIGNIN_PORT = Number(process.env.PW_PASSSIGNIN_PORT || 5288);
 const SELF_PINNED = [
   // Their own viewport, 390x844 (calling a plan off, and the rain date; owner-approved wording 1/1/2027).
   '**/sheCanCallItOff.spec.mjs',
+  '**/aCalledOffPlanHasNoLateness.spec.mjs',
   '**/sheNamesARainDate.spec.mjs',
   // Its own viewport, 390x844 (the end time she gave, where people read it; owner-approved wording 1/1/2027).
   '**/anEndTimeSheGaveIsShown.spec.mjs',

@@ -15,6 +15,7 @@
 //     a sample row whose timing is prose). It keeps its own `week` words.
 // Each phase carries `start` (ISO, '' for no date) so callers and tests can
 // check the order without reading labels.
+import { isCalledOff } from './offState';
 import { taskDueInDays, taskLeadDays, taskWasReachable, planningStepAfterTheDay } from './taskLead';
 import { isSolemnEvent } from './solemn';
 import { stepIsDone, timelineStepResolved } from './taskEngine';
@@ -42,7 +43,7 @@ export function stepWhen(task, event, now) {
   const lead = taskLeadDays(task);
   if (!E || dueIn == null || lead == null) return { due: null, dueIn: null, key: 'nodate' };
   // DUE NOW IS DATED TODAY: a step whose day passed before the plan was made (the calendar's same rule).
-  const dueNow = dueIn < 0 && !stepIsDone(event, task) && !taskWasReachable(task, event) && !planningStepAfterTheDay(task, event, now);
+  const dueNow = dueIn < 0 && !isCalledOff(event) && !stepIsDone(event, task) && !taskWasReachable(task, event) && !planningStepAfterTheDay(task, event, now);
   const due = addDays(getToday(now), dueNow ? 0 : dueIn);
   if (lead > 0) return { due, dueIn, key: 'after' };
   if (lead === 0) return { due, dueIn, key: 'day' };

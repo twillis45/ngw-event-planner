@@ -8,6 +8,7 @@
 //
 // ESM-only (per the prod-bundle lesson — no CJS module.exports in src/).
 
+import { isCalledOff } from '../offState';
 import { parseClock } from '../clock';
 import { seasonShown } from '../season';
 import { rsvpState, rsvpIsSettled, notRepliedYet } from '../rsvp';
@@ -3961,7 +3962,7 @@ const RISK_DOMAIN_RE = {
   budget: /budget|\bcost\b|over-?spend|spend|cheap|price|expensive/i,
 };
 export function playbookRisks(event, domain) {
-  if (!event) return null;
+  if (!event || isCalledOff(event)) return null;   // off: no "Worth having a plan for"
   const pb = getPlaybook(event.type);
   if (!pb || !Array.isArray(pb.risks)) return null;
   const authoredRisks = [...pb.risks, ...cookRisksFor(pb)];
@@ -5150,7 +5151,7 @@ export function playbookDecisionBoard(event, asOf, profile) {
       const wasReachable = runwayAtCreation === null
         || (offset !== null && (runwayAtCreation + offset) >= 0);
       const od = Math.abs(daysOut);
-      if (wasReachable) {
+      if (wasReachable && !isCalledOff(event)) {
         status = 'overdue';
         // SAY IT IN A HUMAN UNIT (click-through audit 2026-07-28). A raw day
         // count is right and readable at a few weeks; at 291 it reads as broken
@@ -5209,7 +5210,7 @@ export function playbookDecisionBoard(event, asOf, profile) {
         // NOT a blameworthy "overdue" that inflates the "N past their easy
         // window" count on a brand-new event.
         status = 'ready';
-        because = 'A good place to start.';
+        because = isCalledOff(event) ? '' : 'A good place to start.';
       }
     } else if (unmet.length) {
       status = 'waiting';
@@ -5219,7 +5220,8 @@ export function playbookDecisionBoard(event, asOf, profile) {
       status = 'ready';
       // Don't print an absurd far-out count ("about 338 days out" on a year-away event). A day-count
       // only reads as sensible inside a real planning window; beyond it, say there's plenty of time.
-      because = daysOut === null ? 'Ready when you are.'
+      because = isCalledOff(event) ? ''   // off: no countdown to lock by
+        : daysOut === null ? 'Ready when you are.'
         : daysOut <= 0 ? 'Good to lock today.'
           : daysOut > 45 ? 'Ready when you are — plenty of time.'
             : `Good to lock — about ${daysOut} ${daysOut === 1 ? 'day' : 'days'} out.`;

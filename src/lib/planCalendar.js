@@ -253,7 +253,7 @@ export function calendarItems(event, now) {
   // CALLED OFF (audit batch 4): reminders stop except money owed or due back,
   // and the day itself says so.
   if (isCalledOff(ev)) {
-    const kept = items.filter((i) => i.kind === 'money');
+    const kept = items.filter((i) => i.kind === 'money').map((i) => ({ ...i, overdue: false }));   // kept, never late
     if (start) kept.push({ id: 'event-1', date: localISO(start), kind: 'event', label: `Canceled: ${ev.name || 'The event'}`, done: false, overdue: false });
     items.splice(0, items.length, ...kept);
     undatedItems.length = 0; undated = 0;

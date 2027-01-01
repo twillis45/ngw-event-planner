@@ -27,6 +27,7 @@
 //   - NO day-of contact field, NO check-in field, NO post-event closeout fields,
 //     NO vendor→document FK. We represent these as 'not_tracked' honestly.
 
+import { isCalledOff } from './offState';
 import { tipAfterWords } from './tips';
 import { isOrderVendor, orderWay } from './orderVendor';
 import { vendorKind, rideFrom } from './vendorKinds';
@@ -226,7 +227,7 @@ export function getVendorCOIState(vendor, event) {
   }
   const status = explicit === 'received' ? 'received' : explicit === 'requested' ? 'requested' : 'required';
   const eventDays = event && event.date ? daysFrom(event.date) : null;
-  const dueInDays = eventDays === null ? null : eventDays - 30; // COI due 30 days out
+  const dueInDays = eventDays === null || isCalledOff(event) ? null : eventDays - 30; // COI due 30 days out
   const verified = vendor.coiVerified === true;
   const expiry = vendor.coiExpiryDate || null;
   const expiresBeforeEvent = !!(expiry && event && event.date
@@ -259,7 +260,7 @@ export function getVendorCOIState(vendor, event) {
     level = (overdue || soon) ? 'critical' : 'attention';
     label = overdue ? 'Required — not requested' : 'Request it';
   }
-  return { required: true, status, label, level, dueInDays, verified: false, expiry, need: req.level, hostCopy: req.hostCopy, needReason: req.reason };
+  return { required: true, status, label, level: isCalledOff(event) ? 'safe' : level, dueInDays, verified: false, expiry, need: req.level, hostCopy: req.hostCopy, needReason: req.reason };
 }
 
 /**
@@ -356,7 +357,7 @@ export function getVendorLifecycleStage(vendor, event) {
   const eventDays = event && event.date ? daysFrom(event.date) : null;
   const eventPast = eventDays !== null && eventDays < 0;
   const eventToday = eventDays === 0;
-  const eventSoon = eventDays !== null && eventDays >= 0 && eventDays <= 14;
+  const eventSoon = !isCalledOff(event) && eventDays !== null && eventDays >= 0 && eventDays <= 14;
 
   // Post-event states
   if (eventPast) {
@@ -418,7 +419,7 @@ export function getVendorChallengeSummary(vendor, event) {
   const depositPaid = vendor.depositPaid === true;
   const balancePaid = vendor.balancePaid === true;
   const payDays = daysFrom(vendor.payDueDate);
-  const payOverdue = payDays !== null && payDays < 0 && vendorOwes(vendor);
+  const payOverdue = !isCalledOff(event) && payDays !== null && payDays < 0 && vendorOwes(vendor);
   // Rides home keep their time in their own field (vendorKinds rideFrom); everyone else's is an arrival time.
   const arrivalSet = !!(vendorKind(vendor).card === 'plan' ? rideFrom(vendor) : fieldEither(vendor, 'arrivalTime', 'arrival_time'));
   const eventDays = event && event.date ? daysFrom(event.date) : null;
@@ -598,7 +599,10 @@ export function getVendorChallengeSummary(vendor, event) {
     timeline = { level: 'not_tracked', note: 'No ' + SCHEDULE_WORD + ' entries yet.' };
   } else if (!kind.time) logistics = { level: 'safe', note: 'No arrival to set.' };
 
-  return { booking, communication, logistics, scope, timeline, financial, documents, dayOf, closeout };
+  const axes = { booking, communication, logistics, scope, timeline, financial, documents, dayOf, closeout };
+  // Off: what is on file still reads; what is late or wanting is not raised (owner 1/1/2027, "hide them").
+  if (!isCalledOff(event)) return axes;
+  return Object.fromEntries(Object.entries(axes).map(([k, a]) => [k, a.level === 'critical' || a.level === 'attention' ? { level: 'not_tracked', note: '' } : a]));
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -640,7 +644,7 @@ export function getVendorReadiness(vendor, event, axes = null) {
   const eventDays = event && event.date ? daysFrom(event.date) : null;
   const eventPast = eventDays !== null && eventDays < 0;
   const eventToday = eventDays === 0;
-  const eventSoon = eventDays !== null && eventDays >= 0 && eventDays <= 14;
+  const eventSoon = !isCalledOff(event) && eventDays !== null && eventDays >= 0 && eventDays <= 14;
 
   const _allAxes = getVendorChallengeSummary(vendor, event);
   const c = axes
@@ -783,7 +787,7 @@ export function getHostHighestRiskVendor(vendors = [], event) {
 //   10. Closeout item overdue (past event + unpaid)
 //   11. Neutral fallback: Review vendor readiness
 export function getVendorNextAction(vendor, event) {
-  if (!vendor) return null;
+  if (!vendor || isCalledOff(event)) return null;   // off: no next chase
   const status = vendor.status || '';
   const isConfirmed = isVendorConfirmed(vendor); // was Confirmed|Booked — omitted 'Paid'
   const isCommitted = isVendorBooked(vendor);    // same set, one source

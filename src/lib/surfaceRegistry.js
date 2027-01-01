@@ -81,6 +81,7 @@ import { deriveHelperResponsibilities, helperStatusLine, helpersToConfirm, helpe
 import { DAY_BEFORE_WINDOW } from './dayBefore';
 import { getVendorCOIState, coiNextAction } from './vendorIntelligence';
 import { silentVendors } from './vendorContact';
+import { isCalledOff } from './offState';
 
 const notDismissed = (event, map, id) => {
   const st = (event && event[map] && typeof event[map] === 'object') ? event[map] : {};
@@ -1244,7 +1245,7 @@ export const SURFACES = [
  *             key: string|null, dueInDays: number|null, leadDays: number|null }[]}
  */
 export function raiseAll(event) {
-  if (!event) return [];
+  if (!event || isCalledOff(event)) return [];   // off: nothing is raised (owner 1/1/2027, "hide them")
   const out = [];
   for (const s of SURFACES) {
     let items = [];

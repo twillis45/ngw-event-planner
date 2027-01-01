@@ -3198,12 +3198,12 @@ export default function HostShellV2() {
   // renders (ctx.activeRisks, already riskStatus-filtered, + the undismissed
   // playbook risks). Quiet index row and the sheet hero both read this, so the
   // number on the way in always equals the rows on arrival.
-  const riskCountBase = ((ctx && ctx.activeRisks) || []).length + staticRisks.length;
+  const riskCountBase = isCalledOff(event) ? 0 : ((ctx && ctx.activeRisks) || []).length + staticRisks.length;
   // The sheet's rows and the part page's (Wave 2 group C2): one list, so the page
   // shows exactly what the sheet does.
   // A risk row's checklist act, written once for the sheet and the part page.
   const addRiskRow = (x) => addRiskToChecklist(x.r, x.id);
-  const riskRowsBase = [
+  const riskRowsBase = isCalledOff(event) ? [] : [   // off: no warnings
     ...((ctx && ctx.activeRisks) || []).map((r, i) => ({ r, key: 'ctx-' + (r.type || i), id: r.type, title: r.description, focusKey: r.type })),
     ...staticRisks.map((r, i) => ({ r, key: r.id || 's-' + i, id: r.id, title: r.trigger, focusKey: r.id })),
   ];
@@ -4340,7 +4340,7 @@ export default function HostShellV2() {
   // list as a risk of its own, under "If the forecast turns". The plan is the playbook's contingency (never invented); the
   // forecast line is the one the rows already carry. No contingency authored, or no rain in the forecast: no row.
   const forecastRainRow = (() => {
-    if (!neuMode || !wx || String(wx.kind).toLowerCase() !== 'rain' || wx.risk === 'clear' || wx.risk === 'low') return null;
+    if (isCalledOff(event) || !neuMode || !wx || String(wx.kind).toLowerCase() !== 'rain' || wx.risk === 'clear' || wx.risk === 'low') return null;
     if (event.riskStatus && event.riskStatus['wx-rain']) return null;
     let hit = null; try { hit = playbookContingencyForWeather(event, wx); } catch { hit = null; }
     if (!hit || !hit.plan) return null;
