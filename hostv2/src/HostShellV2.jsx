@@ -90,6 +90,7 @@ import { askFitProps, keepHyphenatedWhole } from './askSize.js'; // the headline
 import { showsReplyTracking } from '@app/lib/guestMode';
 import { rsvpHasResponded, notRepliedYet } from '@app/lib/rsvp';
 import { suggestRainPlan, guestRainMessage, weatherImpactByEventPhase, rainAwareSummary, weatherAlertWords, rainPlanStatus, rainPlanOptions, weatherLogistics, isWeatherConfigured, geocodeVenue, getEventWeatherSpan, forecastLine, skyKind, guestTravelMessage, arrivalWeather, dayWeather } from '@app/lib/weather';
+import { THUNDER_NOT_TENT } from '@app/lib/playbooks/sharedSafety';
 import { weatherGlyph } from './weatherGlyphs';
 import WeatherAlert from './WeatherAlert.jsx';
 import { playMessageChime, notifyMessageArrival, setMessageSoundMuted, primeMessageSound } from '@app/lib/notificationSound';
@@ -303,6 +304,7 @@ import { BRAND } from '@app/lib/brand';
 import BringerPicker from './BringerPicker';
 import { dietTagText } from './dietTags';
 import InviteRules from './InviteRules';
+import { AdultsOnlyWarning, AgeGroups } from './GuestAnswers.jsx';
 import { rowStatus, sourcingSettled } from '@app/lib/rowStatus';
 import { migrateBringing, everyoneBringsLine, bringingRows, bringingTally as bringingTallyOf } from '@app/lib/foodBringing';
 import InviteToTheList from './InviteToTheList';
@@ -12950,6 +12952,8 @@ export default function HostShellV2() {
               ))}
             </div>
           )}
+          {/* A tent or a carport is cover from rain, not from lightning. */}
+          <p className="grounding" style={{ margin: 0 }}>{THUNDER_NOT_TENT}</p>
           {suggested && <p className="grounding" style={{ margin: 0 }}>“Do it for me”: “{suggested.slice(0, 110)}…”</p>}
         </AskColumn>
       );
@@ -15815,7 +15819,7 @@ export default function HostShellV2() {
                 : isPast
                   ? (elegantMode
                       ? <div id="actionsAnchor" aria-hidden="true" />
-                      : <div className="sect" id="actionsAnchor"><h2>How it landed</h2><div className="rule" /><span className="when">behind you</span></div>)
+                      : <div className="sect" id="actionsAnchor"><h2>{isSolemnEvent(event) ? 'Afterward' : 'How it landed'}</h2><div className="rule" /><span className="when">behind you</span></div>)
                   : dayHero
                     /* On the day the hero is the run of show; what is left here is
                        planning that did not get done, and is named as that. */
@@ -28887,6 +28891,7 @@ export default function HostShellV2() {
               <Panel on={panels}>
               {/* No one on the list yet: the headline stays (owner, 11/29/2026; UX_12 §4),
                   counting the kinds of help the sheet suggests below. */}
+              {vendorPlan.pairNote && <p className="grounding" data-pair-note>{vendorPlan.pairNote}</p>}
               {!rc && (() => { const h = vendorsEmptyHeadline(unbookedSuggestions.length); return <div data-section-headline><SheetHero eyebrow={h.label} star={h.figure} sub={h.sub || null} /></div>; })()}
               {rc && (
                 <div style={{ padding: '2px 0 14px' }}>
@@ -32450,6 +32455,8 @@ export default function HostShellV2() {
                       </div>
                     );
                   })()}
+                  <AdultsOnlyWarning event={event} apply={(ed) => patchEvent(ed.patch, ed.msg)} />
+                  <AgeGroups event={event} apply={(ed) => patchEvent(ed.patch, ed.msg)} />
                   </Panel>
                   {/* §10 on the HEADCOUNT branch. A host here has no roster, so
                       the outcome is not "chase 22 replies" — it is that nobody has

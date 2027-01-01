@@ -231,8 +231,9 @@ describe('1 — the source universe is what we think it is', () => {
     // (557, the second half of that pass: `fare-reaction`, `fare-shellfish`, `fda-seafood-serving`,
     // `md-seafood-guide`, `foodsafety-pregnant`, `cdc-pregnant-foods`, `nfpa-thanksgiving`, `cdc-drowning`.)
     // (563 at the combine of those two: 540 + 6 + 17.)
-    expect(cat.reduce((n, g) => n + g.sources.length, 0)).toBe(563);
-    expect(unionIds().size).toBe(563);        // therefore every id is globally unique
+    // 568 on 1/1/2027, batch 6: `usda-big-9`, `ready-winter`, `noaa-ncei-statewide`.
+    expect(cat.reduce((n, g) => n + g.sources.length, 0)).toBe(568); // 565 = +2 on 1/1/2027: the two NWS lightning pages.
+    expect(unionIds().size).toBe(568);        // therefore every id is globally unique
   });
 
   test('no id appears in two axes', () => {

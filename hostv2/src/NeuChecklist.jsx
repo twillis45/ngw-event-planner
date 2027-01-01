@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { stepDateText } from '@app/lib/checklistPhases';
 import { BxPair, BxPane } from './NeuBx.jsx';
 import { STATUS } from './statusLegend.js';
+import { stepHead } from '@app/lib/playbooks/hostSteps';
 
 // YOUR CHECKLIST IN THE DEPTH LOOK (?neu=1; canvas CK1-CK6). The phases are keys, each with its light and its
 // "N late · M more" count; the key you are on is lit, and the steps of that phase stand open under it as rows
@@ -22,7 +23,8 @@ function UpNext({ next, prog, check, open }) {
     <BxPane eyebrow="Your checklist · checked off" figure={prog.done + ' of ' + prog.total} data-ck-pane="next">
       <div className="neu-bx-hero" data-up-next={t.id}>
         <span className="neu-bx-kick"><i className={'neu-light ' + (next.late ? 'is-late' : 'is-now')} aria-hidden="true" />{'Up next' + (when ? ' · ' + when : '')}</span>
-        <h2 className="neu-bx-ask">{taskName(t)}</h2>
+        <h2 className="neu-bx-ask">{stepHead(t).head || taskName(t)}</h2>
+        {stepHead(t).under && <p className="fine">{stepHead(t).under}</p>}
         <button type="button" className="neu-af-cta" data-ck-check onClick={check}>{led}Check it off</button>
         <button type="button" className="neu-af-plain" data-ck-open onClick={open(t.id)}>Open the step</button>
       </div>
@@ -70,7 +72,7 @@ export default function NeuChecklist({ phases, path, next, isOpen, open, pair = 
                         <div className="neu-ck-step is-got is-record" data-step-row={t.id} data-step-record="">
                           <i className={'neu-light ' + l} aria-hidden="true" />
                           <span className="neu-ck-nm">
-                            <span className="neu-ck-t">{String(t.task || t.title || 'A step')}</span>
+                            <span className="neu-ck-t">{stepHead(t).head || 'A step'}</span>
                             <small>{['Done', r.due ? stepDateText(r.due) : null, t.owner ? t.owner + ' has it' : null].filter(Boolean).join(' · ')}</small>
                           </span>
                         </div>
@@ -79,7 +81,7 @@ export default function NeuChecklist({ phases, path, next, isOpen, open, pair = 
                           data-step-row={t.id} data-late={r.late ? '' : undefined} data-up-next={isNext ? '' : undefined} onClick={open(t.id)}>
                           <i className={'neu-light ' + l} aria-hidden="true" />
                           <span className="neu-ck-nm">
-                            <span className="neu-ck-t">{String(t.task || t.title || 'A step')}</span>
+                            <span className="neu-ck-t">{stepHead(t).head || 'A step'}</span>
                             <small>{[isDone ? STATUS.done.word : isNext ? 'Up next' : null, r.late ? 'Late' : r.dueNow ? 'Due now' : isDone || isNext ? null : STATUS.open.word, r.due ? stepDateText(r.due) : null, t.owner ? t.owner + ' has it' : null].filter(Boolean).join(' · ')}</small>
                           </span>
                         </button>

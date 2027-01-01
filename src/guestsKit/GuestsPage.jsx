@@ -590,7 +590,7 @@ function GuestSheet({ ev, g, i, save, onDone, onNudge, ids, onGo }) {
   );
 }
 
-export default function GuestsPage({ ev, save, sample, nav, status, onInvite, onInviteLate, onUpdates, layout = 'phone', openSheet = null, handoff = null }) {
+export default function GuestsPage({ ev, save, sample, nav, status, onInvite, onInviteLate, onUpdates, layout = 'phone', openSheet = null, handoff = null, answersCheck = null }) {
   const host = useKitHost();
   const qs = guestQuestions(ev);
   const [count, setCount] = useState(() => Number(ev.guestEstimate) || Number(guestCountFor(ev).count) || 20);
@@ -1015,6 +1015,7 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
     <main className="view" data-view="guests">
     {pairShows ? null : typeof navInList === 'function' ? navInList(acts) : <>{navInList}{acts}</>}
     <section data-guests {...selectGestures}>
+      {answersCheck}
       {/* THE STRONG HEADLINE (owner, 11/29/2026; UX_12 §4): who's coming of the
           plan, or the number she plans for; while a question is open, the
           question leads instead (lib/sectionHeadlines). */}

@@ -228,7 +228,7 @@ const reunion = {
       why:
         'The matching shirt makes the group photo, doubles as the keepsake, and marks the family at a public park. Sizes come in by household with RSVPs and bulk printers need two to three weeks, so order about a month out or skip them; a reorder never arrives in time.',
     },
-    { id: 'drinks', drinksCall: true, guestsBring: { option: 'Family brings the drinks' }, costViaLines: true, ask: 'Who brings the drinks, you or the family?', label: 'Drinks', options: ['You provide the drinks', 'Family brings the drinks'], default: 'You provide the drinks', defaultWhy: 'The list already plans your drinks, so that is where it starts. Change it if the family is bringing them.', why: 'If the family brings the drinks, the beer and wine leave your money. Soda, water and ice stay yours.', when: 'T-7d', blocks: ['beverage_purchases'], weight: 'low', reversibility: 'reversible', emotionalWeight: 'low', difmCapable: 'can-derive', priorityBasis: { rationale: 'A cheap call that is easy to change before the shopping.', tier: 'reasoned' } },
+    { id: 'drinks', drinksCall: true, guestsBring: { option: 'Family brings the drinks' }, costViaLines: true, ask: 'Who brings the drinks, you or the family?', label: 'Drinks', options: ['You provide the drinks', 'Family brings the drinks', 'No alcohol'], default: 'You provide the drinks', defaultWhy: 'The list already plans your drinks, so that is where it starts. Change it if the family is bringing them.', why: 'If the family brings the drinks, the beer and wine leave your money. Soda, water and ice stay yours.', when: 'T-7d', blocks: ['beverage_purchases'], weight: 'low', reversibility: 'reversible', emotionalWeight: 'low', difmCapable: 'can-derive', priorityBasis: { rationale: 'A cheap call that is easy to change before the shopping.', tier: 'reasoned' } },
   ],
 
   milestones: [
@@ -411,7 +411,7 @@ const reunion = {
       whenChoice: { id: 'group-photo', not: ['Skip / candids only'] } },
     { id: 't-runofshow', target: 'build-day', facts: [], milestoneId: 'finalize-runofshow', phase: 'planning', label: `Write ${THE_SCHEDULE}: arrival, photo, meal, games, cleanup — assign each to a volunteer`, when: 'T-13d' },
     { id: 't-nametags', target: 'guest-list', facts: [], milestoneId: 'finalize-runofshow', phase: 'planning', label: 'Prep name tags, markers, and a sign-in / contact-update sheet for the registration table', when: 'T-12d' },
-    { id: 't-weather-check', protects: 'weather', target: 'weather', facts: [], milestoneId: 'confirm-weather-plan', phase: 'planning', label: 'Check the 7-day forecast; confirm the rain backup (indoor space or tent on hold)', when: 'T-7d', whenChoice: { id: 'venue-setting', ask: 'Outside, inside, or outside with somewhere to move to?', in: ['Outdoor park pavilion', 'Backyard', 'Outdoor with indoor backup'] } },
+    { id: 't-weather-check', protects: 'weather', target: 'weather', facts: [], milestoneId: 'confirm-weather-plan', phase: 'planning', label: 'Check the 7-day forecast; confirm the rain backup (indoor space or tent on hold). If you hear thunder, go into a solid building or a closed car, never a tent.', when: 'T-7d', whenChoice: { id: 'venue-setting', ask: 'Outside, inside, or outside with somewhere to move to?', in: ['Outdoor park pavilion', 'Backyard', 'Outdoor with indoor backup'] } },
     { id: 't-shop-dry', target: 'list', facts: [], shopClock: true, milestoneId: 'shop-nonperishables', phase: 'purchasing', label: 'Buy drinks, water, paper goods, trash bags, sunscreen, bug spray, games', when: 'T-3d' },
     { id: 't-shop-fresh', target: 'list', facts: ['then:food-bought'], shopClock: true, milestoneId: 'shop-perishables-ice', phase: 'purchasing', label: 'Buy protein, perishables, and ice (day before or morning of)', when: 'T-1d' },
     { id: 't-load-coolers', target: 'day', facts: [], milestoneId: 'setup-day', phase: 'setup', label: 'Ice the coolers, set up drink stations, light the grill', when: 'T0' },
@@ -552,7 +552,7 @@ const reunion = {
     setup: [
       { when: 'T0 -5h', what: 'Collect the rentals, the ice and anything the host staples list still needs' },
       { when: 'T0 -4h', what: 'Start the slow-cooked food; drinks into coolers' },
-      { when: 'T0 -3h', what: 'Confirm the pavilion is ours and unlocked; check the forecast and make the rain call' },
+      { when: 'T0 -3h', what: 'Confirm the pavilion is ours and unlocked; check the forecast and make the rain call. If you hear thunder, go into a solid building or a closed car, never a tent.' },
       { when: 'T0-120m', do: 'Arrive early; claim and clean the pavilion/site; place shade canopies and tables.' },
       { when: 'T0-90m', do: 'Ice coolers, build drink stations, light the grill, lay out serving table.' },
       { when: 'T0-60m', do: 'Set the registration table (name tags, sign-in, marker) and place trash/recycling stations.' },

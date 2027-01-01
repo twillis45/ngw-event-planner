@@ -402,13 +402,13 @@ function LegacyAfter(p) {
           <span className="eb-menu" aria-hidden="true"><span /><span /><span /></span>
         </button>
       ))}
-      <div className="eyebrow">{isPast ? 'Afterward' : 'Preview — how it’ll wrap up'}</div>
+      {!(isPast && isSolemnEvent(event)) && <div className="eyebrow">{isPast ? 'Afterward' : 'Preview — how it’ll wrap up'}</div>}
       {/* Sans, not serif (font audit): After is an OPERATIONAL host-shell
           tab, so its hero matches Plan's "56 days" / the sheet heroes (the
           .mega sans display face). Serif stays reserved for the ceremonial
           /editorial surfaces — welcome gate, invite, the create Reveal. */}
       <h1 className="mega" style={{ fontSize: 'var(--t-display-xl)', lineHeight: 1.08 }}>
-        {isPast ? 'How it landed.' : 'How it’ll land.'}
+        {isSolemnEvent(event) ? 'Afterward.' : <>{isPast ? 'How it landed.' : 'How it’ll land.'}</>}
       </h1>
       <p className="mega-sub">
         {/* Headroom and overage are BOTH derived from `committed`, so when
@@ -525,7 +525,7 @@ function AfterPartPage(p) {
   return (
     <div className="gk gk-v2 gk-part gk-stage" data-after-page ref={stage}>
       <PartPage part="after" nav={nav} sub="" status={null} question={null}
-        hero={{ label: isPast ? 'Afterward' : 'Preview', figure: isPast ? 'How it landed.' : 'How it’ll land.' }}
+        hero={isSolemnEvent(event) ? { label: '', figure: 'Afterward.' } : { label: isPast ? 'Afterward' : 'Preview', figure: isPast ? 'How it landed.' : 'How it’ll land.' }}
         guide={headroomLine(money, spend, isPast)}
         heading="After, start to finish" path={path} hideEmptyPath
         tap={{ thanks: toStep('thanks'), recap: toStep('recap'), turnout: toStep('turnout'), lesson: toStep('lesson') }}

@@ -127,11 +127,14 @@ describe('the plan an untouched Birthday had before the bands', () => {
     for (const [id, task, phase] of was.ck) {
       const r = nowRows.get(id);
       expect({ id, here: !!r }).toEqual({ id, here: true });
-      expect({ id, task: r[1], phase: r[3] }).toEqual({ id, task: REWORDED_BY_THE_FOOD_SAFETY_PASS[id] || task, phase });
+      // Owner 4.5 (12/31/2026): a dry party's invoices name no bartender.
+      const dryWords = k === 'dry' && id === 't_after_invoices' ? task.replace('the bartender\'s hours, ', '') : null;
+      expect({ id, task: r[1], phase: r[3] }).toEqual({ id, task: dryWords || REWORDED_BY_THE_FOOD_SAFETY_PASS[id] || task, phase });
     }
     // food, risks, day-of and the drinks verdict: untouched
     expect(now.food.map((l) => [l[0], l[1], l[2], l[3]])).toEqual(was.fl.map((l) => [l[0], l[1], l[2], l[3]]));
-    expect(now.risks).toEqual(was.rk);
+    // Owner 12/31/2026: thunder goes on every outdoor plan; that one row is new.
+    expect(now.risks.filter((id) => id !== 'r_shared_lightning')).toEqual(was.rk);
     // Day-of: the same beats, but for the food-safety pass (the put-away step, its two rewordings).
     const dayOf = JSON.parse(now.dayOf);
     dayOf.items = dayOf.items.filter((i) => !ADDED_BY_THE_FOOD_SAFETY_PASS.some((id) => i.id.endsWith(id)));

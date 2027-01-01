@@ -182,6 +182,24 @@ export const OUTDOOR_WORDS = Object.freeze([
 
   // riverside: no ruling recorded
   'riverside',
+
+  // review w3-b6 round 4 (1/1/2027): a gazebo is open air
+  'gazebo',
+
+  // review w3-b6 round 4: a courtyard is open to the sky
+  'courtyard',
+
+  // review w3-b6 round 4: a yard is outside (see NOT_A_PLACE for "yard sign")
+  'yard',
+
+  // review w3-b6 round 4: beside a pool is outside
+  'poolside',
+
+  // review w3-b6 round 4: a pool deck is outside
+  'pool deck',
+
+  // review w3-b6 round 4: a roof deck is outside
+  'roof deck',
 ]);
 
 // ── HOW A WORD MATCHES (decided 12/17/2026, owner-approved) ────────────────
@@ -218,9 +236,36 @@ const OUTDOOR_WORD_RE = new RegExp(
   `\\b(?:${OUTDOOR_WORDS.flatMap(formsOf).map((f) => f.replace(/ /g, '\\s+')).join('|')})\\b`,
   'i',
 );
+// WORDS THAT NAME NO PLACE SHE WILL BE (review w3-b6 rounds 3 and 4), taken out before any outdoor word is read.
+const NOT_A_PLACE = [
+  /\bcourtyard by marriott\b/gi,
+  /\byard (signs?|games?|sales?)\b/gi,
+  // Fabric is measured in yards: "3 yards of tulle".
+  /(\b\d+(\.\d+)?|\b(a|one|two|three|four|five|six|few)) ?yards\b|\byards of\b/gi,
+  /\bsmok\w*( is| are)?( only)? (outside|outdoors)( only)?\b/gi,
+  /\boutside (food|drinks?|alcohol|catering|caterers?|vendors?|cake|decor)\b/gi,
+  /\bno (dogs|pets|smoking|parking|food|drinks|shoes|heels|alcohol|glass)( allowed)? (on|in) the (lawn|grass|patio|terrace|yard|courtyard|rooftop|garden)\b/gi,
+  /\b(no|not|without)( an?| the| any)? (outdoors?|outside|patio|terrace|rooftop|lawn|yard|courtyard)\b/gi,
+];
+const placeWords = (text) => NOT_A_PLACE.reduce((t, re) => t.replace(re, ' '), String(text || ''));
 export function matchesOutdoorWord(text) {
-  return OUTDOOR_WORD_RE.test(String(text || ''));
+  return OUTDOOR_WORD_RE.test(placeWords(text));
 }
+
+// A ROOM (a restaurant, a hotel, a hall...) IS INDOORS UNLESS ITS NAME OR HER NOTES NAME A SPACE OUTSIDE. The same list,
+// read three ways: most words count anywhere; a site word counts where a part of the name ends in it ("Town Hall Park",
+// never "Park Hyatt"); and "garden", "barn" and "winery" name businesses as often as spaces ("Olive Garden").
+const SITE_WORDS = ['park', 'beach', 'lake', 'riverside', 'pavilion', 'farm', 'vineyard', 'field', 'amphitheater'];
+const NAME_WORDS_ONLY = ['garden', 'barn', 'winery'];
+const anyOf = (words) => words.flatMap(formsOf).map((f) => f.replace(/ /g, '\\s+')).join('|');
+const SPACE_RE = new RegExp(`\\b(?:${anyOf(OUTDOOR_WORDS.filter((w) => !SITE_WORDS.includes(w) && !NAME_WORDS_ONLY.includes(w)))}|beer garden)\\b`, 'i');
+const SITE_ENDS_RE = new RegExp(`\\b(?:${anyOf(SITE_WORDS)}|pool|courthouse steps)\\s*$`, 'i');
+// In her notes a garden or a site counts where she says something is there: "in the hotel gardens", "garden ceremony".
+const NOTED_RE = /\bon the deck\b(?! of)|\b(in|at|on|by|under) (the|our|their|a) (?!olive )(\w+ )?(gardens?|park|beach|lake|pool|vineyard|field|farm|pavilion)\b(?! (room|view))|\bgarden (ceremony|wedding|reception|party|dinner|vows)\b/i;
+export const namesASpaceOutside = (name) => SPACE_RE.test(placeWords(name));
+export const noteSaysOutside = (notes) => { const t = placeWords(notes); return SPACE_RE.test(t) || NOTED_RE.test(t); };
+// A name ending in a site word: enough to warn, never to tell a guest anything, because a town ends that way too.
+export const nameEndsAtASite = (name) => String(name || '').split(',').some((part) => SITE_ENDS_RE.test(part.trim()));
 
 // The kind a place's name or description says ("Coyote Grill" → restaurant,
 // "community hall" → hall), or null when the words say none.

@@ -46,7 +46,7 @@ const PLACES = {
 };
 const eventAt = (type, place, more = {}) => ({
   id: 'e', type, name: type, recordKind: 'host_event', guestCount: 40, guestCountSource: 'host', guestMode: 'count',
-  date: '2027-06-12', startTime: '15:00', foodChoices: {}, guests: [], vendors: [], tasks: [], ...PLACES[place], ...more,
+  date: '2027-06-12', startTime: '15:00', foodChoices: {}, guests: [], vendors: [], tasks: [], drinksStartDry: true, ...PLACES[place], ...more,
 });
 const items = (x, key = 'items') => (Array.isArray(x) ? x : (x && x[key]) || []);
 // Every row a plan puts in front of her, as { on, id, text, group }.
@@ -175,7 +175,7 @@ const NEEDS = {
 };
 const missingSteps = (rows, type, place) => {
   const steps = rows.filter((r) => r.on === 'step');
-  const missing = Object.keys(NEEDS).filter((n) => NEEDS[n].at.includes(place) && !steps.some((s) => NEEDS[n].re.test(`${s.text} ${s.detail}`)));
+  const missing = Object.keys(NEEDS).filter((n) => NEEDS[n].at.includes(place) && !(n === 'thank-yous' && /trip/i.test(type)) && /* nobody thanks their own travelers (review w3-b6 item 11) */ !steps.some((s) => NEEDS[n].re.test(`${s.text} ${s.detail}`)));
   if (!steps.some((s) => s.days > 0)) missing.push('any step after the day');
   return missing;
 };
@@ -206,7 +206,7 @@ function outcome(event, callId) {
   return JSON.stringify([plan, list, rent, hires, calls, money, DRAFTS.map((d) => attempt(() => drafts[d](event, { name: 'Sam' })))]);
 }
 const optionsOf = (d) => (d.options || []).map((o) => (typeof o === 'string' ? o : (o.value || o.label)));
-const moves = (type, d, place, decide = outcome) => new Set(optionsOf(d).map((o) => decide(eventAt(type, place, { foodChoices: { [d.id]: o } }), d.id))).size > 1;
+const moves = (type, d, place, decide = outcome) => new Set(optionsOf(d).map((o) => decide(eventAt(type, place, { foodChoices: { ...(d.whenChoice && d.whenChoice.id && d.whenChoice.in ? { [d.whenChoice.id]: d.whenChoice.in[0] } : {}), [d.id]: o } }), d.id))).size > 1;
 const deadChoices = (decide) => perType((type) => (pb.getPlaybook(type).decisions || [])
   .filter((d) => optionsOf(d).length > 1 && !['home', 'hall', 'park'].some((place) => moves(type, d, place, decide)))
   .map((d) => d.id));
@@ -236,7 +236,7 @@ const YOUNG = {
   'Sweet 16': ['Sweet 16', {}],
 };
 // Only what she is told to buy, hire or do. A risk may name alcohol to warn about it.
-const BAR = /bartender|(?<!no-)cocktail|(?<!root )\bbeer\b|\bwine\b|liquor store|champagne|prosecco/i;
+const BAR = /bartender|(?<!no-)cocktail|(?<!root |non-alcoholic )\bbeer\b|\bwine\b|liquor store|champagne|prosecco/i;
 const youngRows = (key) => rowsOf(eventAt(YOUNG[key][0], 'home', { foodChoices: YOUNG[key][1] })).filter((r) => r.on !== 'risk');
 
 // ── the order of The Day ────────────────────────────────────────────────────
@@ -286,7 +286,7 @@ const wordsOf = (type, more) => words(eventAt(type, 'home', more));
 // ── a dry party ─────────────────────────────────────────────────────────────
 const DRY = /^(no alcohol|dry\b|zero-proof|family-friendly \/ dry|mocktails \+ soft drinks only)/i;
 const dryPick = (type) => { const d = (pb.getPlaybook(type).decisions || []).find((x) => x && x.drinksCall); const pick = d && optionsOf(d).map(String).find((o) => DRY.test(o)); return pick ? { foodChoices: { [d.id]: pick } } : null; };
-const POURED = /bartender|champagne(?! and grass)|\b(beer|wine|wines|mimosa|liquor|whites)\b(?! (vinegar|license))|signature[- ]cocktail|themed cocktail|cocktail pitcher/i;
+const POURED = /bartender|champagne(?! and grass)|(?<!non-alcoholic )\b(beer|wine|wines|mimosa|liquor|whites)\b(?! (vinegar|license))|signature[- ]cocktail|themed cocktail|cocktail pitcher/i;
 const dryRows = (type) => (dryPick(type) ? rowsOf(eventAt(type, 'home', dryPick(type))).filter((r) => ['step', 'day', 'buy', 'hire'].includes(r.on)) : []);
 
 // ── her own party ───────────────────────────────────────────────────────────
@@ -413,7 +413,7 @@ const CEILING = {
   'creation: her start and end time': 53,
   'plan: rows fit the place': 3269,
   'plan: the place changes the plan': 187,
-  'plan: the steps this place needs': 1188,
+  'plan: the steps this place needs': 814,
   'plan: no hunting for a venue she has': 24,
   'plan: step titles of 60 or fewer, or a detail': 961,
   'plan: no one region speaks for all': 7,
@@ -435,8 +435,8 @@ const CEILING = {
   'creation: a guest flying in does not make a home party a trip': 0,
   'creation: what she said is kept': 20,
   'creation: the count in her words': 0,
-  'plan: a fact she gave reaches a word she reads': 191,
-  'plan: outside in January, someone says cold': 49,
+  'plan: a fact she gave reaches a word she reads': 80,
+  'plan: outside in January, someone says cold': 0,
   'plan: a dry party has no bar': 32,
   'plan: an 8 AM party does not start its day before 5': 61,
   'words: the cook is told the diets she recorded': 0,
@@ -514,6 +514,7 @@ describe('each check catches a planted fault', () => {
     'creation: what she said is kept': () => [heard(), plans(), () => 'dropped, not listed'],
     'creation: the count in her words': () => [heard(), plans(), () => ({ event: { guestEstimate: 7 } })],
     'plan: a fact she gave reaches a word she reads': () => [heard(), plans(), () => ['the same words']],
+    'plan: outside in January, someone says cold': () => [heard(), plans(), () => ['the same words']],
     'plan: a dry party has no bar': () => [heard(), plans(), () => [{ on: 'step', id: 'planted', text: 'Open the wine' }]],
     'plan: an 8 AM party does not start its day before 5': () => [heard(), plans(), () => [{ id: 'planted', time: '03:00' }]],
     'words: the cook is told the diets she recorded': () => [heard(), plans(), () => 'No special dietary needs to flag so far'],
@@ -521,7 +522,6 @@ describe('each check catches a planted fault', () => {
   };
   // Every type already misses these, so nothing worse can be planted: only "stale" can go red.
   const ALL_MISS_ALREADY = {
-    'plan: outside in January, someone says cold': TYPES.length,
   };
   test('every check has a fault', () => {
     expect([...Object.keys(FAULTS), ...Object.keys(ALL_MISS_ALREADY)].sort()).toEqual(Object.keys(CHECKS).sort());

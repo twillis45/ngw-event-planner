@@ -260,6 +260,7 @@ export function HiringSuggest({ rows, type, a, onBack }) {
         </div>
       ))}
     </div>
+    {a.vendorPlan && a.vendorPlan.pairNote && <p className="neu-hr-foot" data-pair-note>{a.vendorPlan.pairNote}</p>}
     {a.vendorPlan && a.vendorPlan.national && rows.some((r) => /about \$/.test(r.line)) && <p className="neu-hr-foot" data-national>{NATIONAL_NOTE}</p>}
     <p className="neu-hr-foot">From the {type} playbook. Prices follow your market — ⋯ Which market you’re in.</p>
   </>);

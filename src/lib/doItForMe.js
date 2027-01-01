@@ -7,7 +7,7 @@
 
 import { vendorKind, vendorSearchWord, rideFrom } from './vendorKinds';
 import { eventClock, eventTimeLine } from './eventWhen';
-import { isSolemnEvent } from './solemn';
+import { isSolemnEvent, isWorkEvent } from './solemn';
 import { personNeeds, hostAllergyNames, hostDietNames, CELIAC_TAG, allergyChoicesOf, briefAllergyExtras, hostFoodNotes, BRIEF_ASK } from './dietRows';
 import { isCeliacWord } from './dietOptions';
 import { isVendorBooked } from './workstreams';
@@ -680,6 +680,10 @@ export function draftThankYou(given, profile) {
     if (host) lines.push('', `With heartfelt thanks,\n${host}`);
     return { subject: `Thank you${honoree ? ' — remembering ' + honoree : ''}`, body: lines.join('\n').trim() };
   }
+  if (isWorkEvent(event)) {
+    const body = [`Thank you for joining us for the ${type}. We appreciate your time.`, ...(host ? ['', `Best,\n${host}`] : [])].join('\n');
+    return { subject: 'Thank you for joining us', body };
+  }
   const thing = planThing(event, honoree, type);
   const lines = [
     `Thank you so much for celebrating ${thing} with us.`,
@@ -995,6 +999,8 @@ export function draftRecap(given, profile) {
     lines.push(honoree ? `We came together to remember ${honoree}.` : 'We came together to remember and hold each other close.');
     if (mhMeaningful) lines.push(`At the heart of it: ${mh.replace(/\.$/, '')}.`);
     lines.push('Thank you to everyone who was there — it meant everything.');
+  } else if (isWorkEvent(event)) {
+    lines.push(`Thank you for being part of the ${String(event.type).toLowerCase()}.`);
   } else {
     if (mhMeaningful) lines.push(`At the heart of it: ${mh.replace(/\.$/, '')}.`);
     lines.push('What a day — and getting to share it with the people we love made it.');

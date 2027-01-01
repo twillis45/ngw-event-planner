@@ -12,6 +12,8 @@ const EXPECTED_TODAY = [
   'garden', 'park', 'outdoor', 'outside', 'patio', 'terrace', 'rooftop',
   'beach', 'lawn', 'field', 'vineyard', 'winery', 'barn', 'farm', 'tent',
   'pavilion', 'amphitheater', 'backyard', 'estate grounds', 'lake', 'riverside',
+  // review w3-b6 round 4: the spaces the thunder reader already knew, now one list
+  'gazebo', 'courtyard', 'yard', 'poolside', 'pool deck', 'roof deck',
 ];
 
 describe('outdoor words have one source', () => {
