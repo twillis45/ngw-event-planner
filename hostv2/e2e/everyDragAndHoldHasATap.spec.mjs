@@ -25,6 +25,7 @@ export const gestureFiles = (dir = SRC) => fs.readdirSync(dir).filter((f) => /\.
 
 // file -> { gesture, alt, tag }. 'ok': the alternative exists and part 2 or part 3 asserts it. 'b': owner call (no alternative today).
 export const INVENTORY = {
+  'SupplyRow.jsx': { gesture: 'swipe a supply or rental left to skip (a line she added: remove)', alt: 'the Skip or Remove key in the open row (SupplySkipKey); a tap on the skipped row brings it back (SkippedSupply)', tag: 'ok' },
   'AllSectionsSheet.jsx': { gesture: 'long-press a section row to hand that part off', alt: null, tag: 'b', why: 'Tap opens the part; hand-off is the hold and nothing else (no tap, no key). A visible "Hand off" control is a design choice.' },
   'CohostsSheet.jsx': { gesture: 'Hold to remove a co-host (a delete)', alt: 'keyboard: Enter or Space held 1.2 s', tag: 'ok' },
   'DayPage.jsx': { gesture: 'drag the grip to move a run-of-show row', alt: 'the grip is a button: ArrowUp and ArrowDown move the row one slot', tag: 'ok' },

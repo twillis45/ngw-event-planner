@@ -3,7 +3,8 @@
 .gk .hp-av{ position:relative; flex:none; width:var(--tap-min); height:var(--tap-min); border-radius:50%; display:grid; place-items:center; font-size:var(--t-meta); font-weight:700; background:var(--raised-2); color:var(--ink); }
 /* the dashed ring, one rule per look: the depth look's is .neu-bx-face.is-ring (neu-vp-bxb.css) */
 .gk:not([data-neu] *) .hp-av.is-ring{ background:none; border:1px dashed var(--ink-3); box-shadow:none; }
-.gk .hp-av .neu-g-mark{ position:absolute; right:0; bottom:0; }
+/* the depth look places its own mark (neu-guests.css), clear of the initials */
+.gk:not([data-neu] *) .hp-av .neu-g-mark{ position:absolute; right:0; bottom:0; }
 .gk .row.hp-row{ width:100%; text-align:left; }
 .gk .row.hp-row .nm{ min-width:0; }
 .gk .row.hp-row small.hp-what{ display:flex; align-items:flex-end; }

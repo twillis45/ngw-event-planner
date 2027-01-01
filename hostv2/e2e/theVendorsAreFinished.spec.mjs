@@ -118,15 +118,12 @@ for (const look of ['?elegant=1', '?elegant=1&neu=1']) {
     await seed(page, DAY);
     await page.goto(look + '&parts=new'); await settled(page);
     if (await page.locator('[data-neu-calm]').count()) { await page.keyboard.press('Escape'); await page.waitForTimeout(400); }
-    // Date & time's doors: the depth look's wide rail, the board's chip where there is one, else Space's Dates row.
+    // Date & time's doors: the depth look's wide rail, the board's chip where there is one, else its own door (Gear has no Dates row, owner 12/28).
     const rail = page.getByRole('button', { name: /^Date & time ,/ }).first();
     const chip = page.locator('button.chip', { hasText: /^Date & time$/ }).first();
     if (await rail.isVisible().catch(() => false)) await rail.click();
     else if (await chip.isVisible().catch(() => false)) await chip.click();
-    else {
-      await openSectionByName(page, 'Space, seats & helpers', { settle: 700 });
-      await page.locator('[data-parts-kit="space"] [data-row="dates"]').click();
-    }
+    else await openSectionByName(page, 'Date & time', { settle: 700 });
     // The depth look asks it in a row and a sheet (phones) or in the date editor's own field (wider screens).
     const row = page.locator('[data-dt-row="ends"]:visible').first();
     const field = page.getByLabel('When it ends').first();
@@ -197,7 +194,7 @@ test('Undo puts a vendor with a change still waiting back exactly as they were',
   const before = await vendor();
   const chip = page.locator('button.chip', { hasText: /^Date & time$/ }).first();
   if (await chip.isVisible().catch(() => false)) await chip.click();
-  else { await openSectionByName(page, 'Space, seats & helpers', { settle: 700 }); await page.locator('[data-parts-kit="space"] [data-row="dates"]').click(); }
+  else await openSectionByName(page, 'Date & time', { settle: 700 });
   await page.getByLabel('When it ends').first().fill('21:00');
   await expect.poll(async () => (await vendor()).changedAt).not.toBe(before.changedAt);
   await page.getByRole('button', { name: 'Undo', exact: true }).first().click();

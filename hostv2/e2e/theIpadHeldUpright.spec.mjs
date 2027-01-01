@@ -80,7 +80,10 @@ for (const vp of [A, B]) {
     await page.waitForTimeout(600);
     await page.screenshot({ path: SHOTS + 'plan-' + vp.name + '.png' });
     const rows = page.locator('.board[data-shell-view="plan"] .yp-g:first-of-type .yp-row');
-    const r0 = await rect(rows.nth(0)), r1 = await rect(rows.nth(1)), r4 = await rect(rows.nth(4));
+    // by where they are drawn: a tile with no status is drawn last (owner 12/10), so the code's order is not the screen's
+    const drawn = (await rows.evaluateAll((els) => els.map((e) => { const b = e.getBoundingClientRect(); return { x: b.x, y: b.y, h: b.height, right: b.right, bottom: b.bottom }; }))).sort((a, b) => a.y - b.y || a.x - b.x);
+    const [r0, r1] = drawn, r4 = drawn[4];
+    expect(drawn.filter((r) => Math.abs(r.y - r0.y) < 2), 'exactly four keys on the first row').toHaveLength(4);
     expect(Math.round(r0.h), 'a key is a board key').toBe(TOK.size.keyMaster);
     expect(Math.round(r1.x - r0.right), 'keys 12px apart').toBe(TOK.space.gap);
     expect(r4.y, 'four across, then the next row').toBeGreaterThan(r0.y + r0.h);

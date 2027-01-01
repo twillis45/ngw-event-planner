@@ -75,8 +75,17 @@ for (const [w, h] of [[1440, 900], [390, 844]]) {
       if (!(await kit.count()) || !(await kit.isVisible())) continue;
       const rows = await rowsOf(page, kit);
       const got = await seconds(rows);
+      // Gear has no "Start to finish" (owner 12/28): its own rows are read. Two things can both honestly say "Rent · Need 5",
+      // so a repeat there is the same name and second line.
+      const gear = await kit.locator('[data-gear]').evaluateAll((els) => els.map((e) => { const nm = e.querySelector('.nm'); const small = nm && nm.querySelector('small'); return { name: nm && nm.firstChild ? nm.firstChild.textContent.trim() : '', sub: small ? small.textContent.trim() : '' }; }));
+      if (gear.length) {
+        seen += 1;
+        for (const r of gear) if (!r.sub || PLACEHOLDER.test(r.sub)) bad.push(label + ' / ' + r.name + ': "' + r.sub + '"');
+        const both = gear.map((r) => r.name + ' | ' + r.sub);
+        if (new Set(both).size !== both.length) bad.push(label + ': rows repeat ' + JSON.stringify(both));
+      }
       if (!got.length) continue;
-      seen += 1;
+      seen += gear.length ? 0 : 1;
       for (const r of got) if (PLACEHOLDER.test(r.sub.trim())) bad.push(label + ' / ' + r.k + ': "' + r.sub + '"');
       const subs = got.map((r) => r.sub).filter(Boolean);
       if (new Set(subs).size !== subs.length) bad.push(label + ': siblings repeat ' + JSON.stringify(subs));

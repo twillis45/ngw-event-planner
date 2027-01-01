@@ -827,7 +827,7 @@ export const openSectionByName = async (page, name, opts = {}) => {
     // 12/15/2026): Make it yours, Share with family, Co-hosts, Ask, Feeling stuck? and You & settings sit
     // behind it. A row that is not drawn yet is one More tap away, as she would find it.
     // Settings has no tile there: the page's own header carries the gear (owner 12/28/2026, "remove the repeats").
-    const yp = String(name) === 'You & settings' ? phoneGear(page) : page.locator('[data-your-plan] [data-yp-section]', { hasText: name }).first();
+    const yp = String(name) === 'You & settings' ? phoneGear(page) : page.locator('[data-your-plan] :is([data-yp-section], [data-yp-part])', { hasText: name }).first();   // Date & time is a part row
     await page.locator('[data-your-plan]').first().waitFor({ timeout });
     if (!(await yp.count())) await unfoldYourPlanMore(page, timeout);
     await yp.click({ timeout });

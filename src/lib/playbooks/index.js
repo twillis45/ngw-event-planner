@@ -227,14 +227,22 @@ const DECISION_INJECTORS = [
 /** Named rows of the food list and What to bring, or null when there is no plan
  *  to read (or we are already inside one). */
 let _countingRows = false;
+// Every menu question asks for the count, and each ask built both plans (a name in Gear froze the page for seconds,
+// DIAG supply-skip group 11). The answer is kept per event object until the current tick ends.
+let _namedKept = null;
 function namedOnPlan(ev) {
   const named = (m) => m && typeof m === 'object' && Object.keys(m).length > 0;
   if (_countingRows || !(named(ev.foodOwner) || named(ev.capacityHelpers) || (ev.foodAdd || []).length)) return null;
+  if (_namedKept && _namedKept.has(ev)) return _namedKept.get(ev);
   _countingRows = true;
+  let rows = null;
   try {
     const plan = playbookFoodPlan(ev);
-    return plan ? namedRows(ev, plan, playbookCapacity(ev)) : null;
-  } catch { return null; } finally { _countingRows = false; }
+    rows = plan ? namedRows(ev, plan, playbookCapacity(ev)) : null;
+  } catch { rows = null; } finally { _countingRows = false; }
+  if (!_namedKept) { _namedKept = new WeakMap(); queueMicrotask(() => { _namedKept = null; }); }
+  _namedKept.set(ev, rows);
+  return rows;
 }
 
 // The host is never her own helper, by word or by name (isHostName, the one

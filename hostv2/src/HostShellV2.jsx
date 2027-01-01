@@ -7809,6 +7809,9 @@ export default function HostShellV2() {
   // (Any sheet the page opened: `legacy` one tap down, or `over` it, like Food's diet.)
   const partsUnder = partsNew && !partsBeside && !partsKitPage && sheet && !guestsKitPage && partOf(sheet.from) ? partOf(sheet.from) : null;
   const kitLayer = !!(guestsKitPage || partsKitPage);
+  // Opening a page moves a message to another line, so the "pointer left" that restarts its timer never came and it stayed
+  // for good (a Save key under the pointer on a short landscape screen). A move restarts it.
+  useEffect(() => { resumeToast(); }, [kitLayer, partsBeside]); // eslint-disable-line react-hooks/exhaustive-deps
   // A TURNED iPAD LEAVES NO STALE LAYER (dead-ends audit round 2, F9, 12/15/2026): from 1194 beside the sidebar a part page opens its lead
   // card on its own (`auto`, below). Turn to portrait and the card was left open as a layer the host never asked for. It closes to its page
   // when the room beside the list goes. Only a lead card: a card the host opened stays.
@@ -8537,7 +8540,7 @@ export default function HostShellV2() {
     const chosen = (over && over.chosen) || null;
     const job = chosen ? chosen.label : String(helperForm.job || '').trim();
     if (!name) { toast('Give them a name first.'); return; }
-    if (!job) { toast('Say what they’ve got — that’s what lands on the day plan.'); return; }
+    if (!job) { toast('Say what they’ve got. It goes on your checklist and in their message.'); return; }
     // A guest picked in the Who drop down carries their id (the row's optional `guestId`; helperResponsibility reads it first), so two
     // guests with one name stay two people. A typed "Someone new" has none. A stale id (guest gone, or a name edited after the pick) is dropped.
     const gid = (over && 'guestId' in over) ? over.guestId : helperForm.guestId;

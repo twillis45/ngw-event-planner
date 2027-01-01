@@ -10,7 +10,7 @@ import { test, expect, settled, goToStage, quietDateIn, dateIn, openSectionByNam
 import { VPS, open, toPlan, collect } from './dotDomeFixture.mjs';
 import { bootDay, ROS, DONE_UP_TO } from './theDayParityFixture.mjs';
 import { bootNeu } from './neuBoardMeasure.mjs';
-import { bootSpace, PLAN } from './spaceSheetFixture.mjs';
+import { bootSpace, PLAN, openHelpers } from './spaceSheetFixture.mjs';
 
 const WORDS = ['Done', 'Needs you', 'Open'];
 const [DESK, PHONE] = VPS;
@@ -194,15 +194,17 @@ test('a maybe guest says Maybe under the name', async ({ page }) => {
   expect(await page.locator('.neu-g-tok:not(:has(.neu-g-disc.r-maybe)) .neu-g-tokw').count(), 'nobody else says it').toBe(0);
 });
 
-for (const [name, confirmed] of [['some confirmed', { a: true }], ['all confirmed', { a: true, b: true }]]) {
+// UPDATED 1/1/2027 (owner approved 12/28: the faces moved to the Helpers screen, where the word is the heading over each person).
+for (const [name, confirmed, n] of [['some confirmed', { a: true }, 1], ['all confirmed', { a: true, b: true }, 2]]) {
   test(`a helper face with a check has its word under the name: ${name}`, async ({ page }) => {
     const tk = (id, owner) => ({ id, task: 'Dish ' + id, owner, week: 'This month' });
     await bootSpace(page, { vp: { width: 1440, height: 900 }, plan: PLAN({ id: 'e2e-mark-faces', type: 'Cookout', date: '2026-12-31', guestMode: 'count', guestEstimate: 12, rainPlan: 'Indoors', timeline: [tk('a', 'Jordan Ellis'), tk('b', 'Rae Whitfield')], helperConfirmed: confirmed }) });
-    await openSectionByName(page, 'Space, seats');
-    const faces = await page.locator('[data-bx-faces] .neu-bx-facebtn:not([data-bx-add])').evaluateAll((els) => els.map((b) => ({ ok: !!b.querySelector('.neu-bx-face-l'), word: (b.querySelector('.neu-bx-facew') || {}).textContent || '' })));
-    expect(faces).toHaveLength(2);
-    expect(faces.filter((f) => f.ok && !f.word), 'checks with no word').toEqual([]);
-    if (name === 'some confirmed') expect(faces.filter((f) => f.ok && f.word), 'the confirmed one is checked and says so').toHaveLength(1);
+    await openHelpers(page);
+    const people = await page.locator('[data-hp-person]').evaluateAll((els) => els.map((b) => { const list = b.closest('[data-hp-list]'); const head = list && list.previousElementSibling;
+      return { state: list && list.getAttribute('data-hp-list'), word: head && head.getClientRects().length ? head.textContent.trim() : '' }; }));
+    expect(people).toHaveLength(2);
+    expect(people.filter((p) => p.word !== { confirmed: 'Confirmed', waiting: 'Not confirmed' }[p.state]), 'heading that does not match the person').toEqual([]);
+    expect(people.filter((p) => p.state === 'confirmed'), 'the confirmed say so').toHaveLength(n);
   });
 }
 
@@ -249,7 +251,7 @@ test('every sidebar word sits directly under the name: 1440', async ({ page }) =
 // ── REVIEW ROUND 3 (12/30/2026) ──
 // the mark's circle stays off the letters of the face it sits on
 const onInitials = (faces) => faces.map((f) => {
-  const mark = f.querySelector('.neu-light, .neu-af-tick'); if (!mark) return null;
+  const mark = f.querySelector('.neu-light, .neu-af-tick, .neu-g-mark'); if (!mark) return null;
   const range = document.createRange(); const text = [...f.childNodes].find((n) => n.nodeType === 3 && n.textContent.trim()); range.selectNodeContents(text);
   const t = range.getBoundingClientRect(), m = mark.getBoundingClientRect(); const cx = m.left + m.width / 2, cy = m.top + m.height / 2;
   // a line box is taller than its capitals: take the middle 0.72 of it
@@ -279,10 +281,11 @@ test('a pressed thank-you face holds its word inside, with room', async ({ page 
 });
 test('no helper check covers the initials', async ({ page }) => {
   const tk = (id, owner) => ({ id, task: 'Dish ' + id, owner, week: 'This month' });
-  await bootSpace(page, { vp: { width: 1440, height: 900 }, plan: PLAN({ id: 'e2e-mark-faces3', type: 'Cookout', date: '2026-12-31', guestMode: 'count', guestEstimate: 12, rainPlan: 'Indoors', timeline: [tk('a', 'Mo Wu'), tk('b', 'Rae Whitfield')], helperConfirmed: { a: true } }) });
-  await openSectionByName(page, 'Space, seats');
-  const got = await page.locator('[data-bx-faces] .neu-bx-face').evaluateAll(onInitials);
-  expect(got).toHaveLength(1);
+  // both are guests, so both faces carry initials and the helping mark (owner 12/28: the Helpers screen)
+  await bootSpace(page, { vp: { width: 1440, height: 900 }, plan: PLAN({ id: 'e2e-mark-faces3', type: 'Cookout', date: '2026-12-31', guestMode: 'list', guests: [guest(1, 'Mo Wu', 'Yes'), guest(2, 'Rae Whitfield', 'Yes')], rainPlan: 'Indoors', timeline: [tk('a', 'Mo Wu'), tk('b', 'Rae Whitfield')], helperConfirmed: { a: true } }) });
+  await openHelpers(page);
+  const got = await page.locator('[data-hp-person] .hp-av').evaluateAll(onInitials);
+  expect(got).toHaveLength(2);
   expect(got.filter((x) => x.clear < 0), 'marks over the letters').toEqual([]);
 });
 

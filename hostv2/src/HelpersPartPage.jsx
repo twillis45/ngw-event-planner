@@ -27,6 +27,7 @@ import './helpers.css';
 import { neuIsOn } from './DoneCard.jsx';
 
 export const HELPERS_TITLE = 'Helpers';
+export const HELPERS_ADD = 'Add who’s helping';   // the empty page's one key, and its plate's one row
 const EMPTY_LINE = 'Nobody is helping yet. Add a name and the job; it lands on your checklist with their name.';
 const OWN_LINE = 'Helpers are your own. They aren’t guests and don’t need an account.';
 // A job reads with a capital wherever Helpers prints it, as Gear and the approved picture do (gear keys are stored in lower case).
@@ -276,7 +277,7 @@ export default function HelpersPartPage({ event, engine, a, common }) {
     </span>
   );
   const key = empty
-    ? { label: 'Add who’s helping', go: () => setSheet('add'), attr: 'data-hp-first' }
+    ? { label: HELPERS_ADD, go: () => setSheet('add'), attr: 'data-hp-first' }
     : msg ? { label: msg, go: send, attr: 'data-hp-message' } : null;
   const keyButton = key ? <button type="button" className="primary" {...{ [key.attr]: '' }} disabled={!!a.helperOpening} onClick={key.go}>{key.label}</button> : null;
   const open = (id) => setOpenId(String(id));
