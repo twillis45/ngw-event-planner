@@ -6,6 +6,7 @@ import { mayBeOutdoors } from './placeIntelligence';
 import { isCalledOff, occasionWord } from './offState';
 import { isPastEvent } from './closeoutIntel';
 import { eventDatesPatch } from './eventDates';
+import { stepIsDone } from './taskEngine';
 import { rainDayWords, rainRow } from './rainWords';
 export { rainDayWords, rainRow };
 
@@ -20,15 +21,19 @@ export function canHaveRainDate(event) {
 }
 
 export function rainDateError(event, day) {
-  if (!iso(day) || day > String(event.date).slice(0, 10)) return '';
-  return `Pick a day after ${rainDayWords(event.date)}, the day of your ${occasionWord(event)}.`;
+  const last = String((iso(event.endDate) && event.endDate > event.date ? event.endDate : event.date) || '').slice(0, 10);
+  if (!iso(day) || day > last) return '';
+  return `Pick a day after ${rainDayWords(last)}, the day of your ${occasionWord(event)}.`;
 }
 
 export const moveQuestion = (event) => `Move your ${occasionWord(event)} to ${rainDayWords(rainDateOf(event))}?`;
 export const keepWords = (event) => `Keep ${rainDayWords(event.date)}`;
 export const movedLine = (day) => `Moved to ${rainDayWords(day)}.`;
-/** Food she already has: it may not keep until the new day. */
-export const hasFood = (event) => Object.values((event && event.foodGot) || {}).some(Boolean);
+// A finished step that made food: what she cooked may not keep either.
+const COOKED = /\b(cook|bake|boil|fry|roast|braise|steam|simmer|marinate|brine|thaw|grill|smoke)\b|\bmake[- ]ahead\b|\bin(to)? the oven\b|\brefrigerate\b|\b(make|prep|assemble)\b[^.;]*\b(salads?|slaw|salsa|sauce|food|dish(es)?|sides?|bites|proteins|platters|dessert|cake|stock)\b/i;
+/** Food she already has, bought or cooked: it may not keep until the new day. */
+export const hasFood = (event) => Object.values((event && event.foodGot) || {}).some(Boolean)
+  || ((event && event.timeline) || []).some((t) => t && COOKED.test(String(t.task || '')) && stepIsDone(event, t));
 
 const addDays = (day, n) => { const d = new Date(day + 'T12:00:00'); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 /** The one move: the date (and last day) shift; the rain date is used up. */

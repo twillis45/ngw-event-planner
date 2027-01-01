@@ -143,8 +143,33 @@ function _nextWeekdayDate(t, now) {
 // an end leave before the start is read. "3 to 7pm" is read as a range, below.
 const END_TIME = /\b(?:until|till?|(?:end|finish)(?:s|es|ing)?|(?:over|done|out|wrap(?:s|ped|ping)?(?:\s+up)?)(?=\s+(?:by|at|around|about)\b))(?:\s+(?:by|at|around|about))?\s+(?:noon|midday|midnight|\d{1,2}(?::\d{2})?(?:\s*[ap]\.?m\b\.?)?)(?![\d/:])/gi;
 const RANGE_TIME = /\b(\d{1,2})(?::(\d{2}))?\s*([ap])?\.?m?\.?\s*(?:-|–|—|to|until|till)\s*(\d{1,2})(?::(\d{2}))?\s*([ap])\.?m\.?\b/i;
-// "open bar until 9" ends the bar, not the party.
-const NOT_THE_PARTYS_END = /\b(?:bar|dj|band|music|work|works|working)\s+$/i;
+// ONLY THE PARTY'S OWN TIMES (batch 4 review, 1/1/2027): "photo booth until 6" and "DJ from 5 to 7pm" say when someone else
+// ends. A time is the party's when nothing but the occasion, a day, a place or filler leads up to it in its clause.
+const OCCASION = /\b(?:party|birthday|bday|dinner|lunch|brunch|breakfast|supper|bbq|barbecue|cookout|wedding|reception|shower|celebration|gathering|get[- ]together|reunion|graduation|anniversary|retirement|potluck|picnic|ceremony|funeral|memorial|repast|feast|fry|boil|bash|mixer|social|meeting|retreat|conference|fundraiser|gala|kickback|send[- ]?off|hangout|festival|cocktails|drinks|open house|game night|sleepover|housewarming|thanksgiving|christmas|halloween|friendsgiving|baptism|christening|mitzvah|quincea\w+|sweet (?:16|sixteen))\b/gi;
+const NOT_WORDS = [
+  /\b\d{1,2}(?::\d{2})?\s*[ap]\.?m\b\.?|\b\d{1,2}:\d{2}\b|\b(?:noon|midday|midnight)\b/gi,
+  /\$\s?[\d,]+|\b\d+\s+(?:people|guests|adults|kids|of us)\b/gi,
+  /\b(?:at|in)\s+(?:(?:my|our|the)\s+)?(?:[\w'’]+\s+){0,2}?(?:house|place|park|home|hall|club|yard|backyard|restaurant|center|centre)\b/gi,
+  /\b(?:at|in)\s+[A-Z][\w'’]*(?:\s+[A-Z][\w'’]*)*/g,
+  /\b(?:january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sept?|oct|nov|dec|(?:mon|tues|wednes|thurs|fri|satur|sun)day)\b\.?/gi,
+  /\b[\w'’]+\s+(?:turns|is turning)\b|\b\d+(?:st|nd|rd|th)?\b|\b(?:for|celebrating)\s+[A-Z][\w'’]*/g,
+  new RegExp(`\\b(?:from|at|around|about|by|starts?|starting|begins?|beginning|runs?|running|goes|going|lasts?|lasting|is|are|will|would|should|be|being|we[’']?(?:ll|re)|it[’']?(?:s|ll)|we|it|the|a|an|our|my|this|next|on|of|to|and|then|so|tonight|today|tomorrow|${PARTS_OF_DAY}|probably|all|have|having|hosting|planning|everything|come|coming|join|us|over|done|out|wrap|wrapping|wraps|up|finish(?:es|ing)?|ends?|ending|thinking|like|roughly|sometime|maybe|there|there[’']?s|time|start|doors|open|ideally|hoping|want|wanted|doing|do)\\b`, 'gi'),
+];
+const OTHERS = /\b(?:dj|band|music|bar|bartender|booth|photographer|caterer|catering|truck|rental|bounce|magician|clown|painter|entertain\w*|vendor|florist|baker|sitter|babysitter|kids|children|venue|hall|pool|lifeguard|staff|servers?|cleaners?|work\w*|shift|school|class|store|shop|office|happy hour|parking|sale)\b/i;
+const CLOCK = /\b(?:\d{1,2}(?::\d{2})?\s*[ap]\.?m\b|\d{1,2}:\d{2}|noon|midnight)/i;
+const leadOf = (s, at) => s.slice(0, at).replace(/\b([ap])\.m\./gi, '$1m').split(/[.;!?,\n&]|\s(?:and|but|then)\s/i).pop();
+function tailOf(lead) {
+  const last = [...lead.matchAll(OCCASION)].pop();
+  return last ? lead.slice(last.index + last[0].length) : lead;
+}
+const partys = (s, at) => !NOT_WORDS.reduce((x, re) => x.replace(re, ' '), tailOf(leadOf(s, at))).replace(/[^\p{L}]+/gu, '');
+/** The sentence without anyone else's range: gone when someone else is named, or another time says when it starts. */
+const othersRangesOut = (s) => s.replace(new RegExp(RANGE_TIME.source, 'gi'), (...a) => {
+  const [whole] = a; const at = a[a.length - 2];
+  if (partys(s, at)) return whole;
+  const rest = s.slice(0, at) + ' ' + s.slice(at + whole.length);
+  return OTHERS.test(tailOf(leadOf(s, at))) || CLOCK.test(rest) ? ' ' : whole;
+});
 const noStreet = (s) => s.replace(/\b\d{1,5}\s+(?:[NSEW]\.?\s+)?(?:[A-Z][\w'’-]*\s+){1,3}(?:Rd|Road|St|Street|Ave|Avenue|Blvd|Boulevard|Dr|Drive|Ln|Lane|Ct|Court|Way|Pl|Place|Pkwy|Parkway|Ter|Terrace|Cir|Circle|Hwy|Highway|Trl|Trail|Loop|Row|Sq|Square|rd|road|st|street|ave|avenue|blvd|dr|drive|ln|lane|ct|court|way|pl|place)\b\.?/g, ' ');
 // "I am hosting" is not the morning (GAPS4 #3).
 const startWords = (s) => s.replace(END_TIME, ' ').replace(/\bI\s+am\b/gi, 'I’m');
@@ -2211,7 +2236,7 @@ export function parseSmartEventText(text, opts = {}) {
     // (an address) from "at 7 at the lake" (a time); the time patterns below
     // stay case-insensitive. Only the time search sees the blanked copy.
     const tNoStreet = noStreet(tFull);
-    const t = startWords(tNoStreet);
+    const t = startWords(othersRangesOut(tNoStreet));
     // "at 1", "at 1:30", "at 1pm", "1:30pm", "kickoff at 1", "doors at 6:30".
     // Anchored on a preposition/cue or an explicit meridiem so it cannot eat a
     // guest count ("for 20"), a budget ("$3,000") or a date ("Aug 2").
@@ -2249,7 +2274,7 @@ export function parseSmartEventText(text, opts = {}) {
     // the range ENDS in am/pm, so a count or an age span is never a time. The
     // start takes its own meridiem, else the end's — unless that would put it
     // after the end ("11-2pm" is 11 AM).
-    const range = tNoStreet.match(RANGE_TIME);
+    const range = othersRangesOut(tNoStreet).match(RANGE_TIME);
     if (range) {
       const sh = parseInt(range[1], 10); const eh = parseInt(range[4], 10);
       const endMer = range[6].toLowerCase();
@@ -2301,11 +2326,11 @@ export function parseSmartEventText(text, opts = {}) {
     const from = parseClock(startTimeParsed && startTimeParsed.startTime);
     if (from == null) return null;
     const s = noStreet(t);
-    const range = s.match(RANGE_TIME);
+    const range = [...s.matchAll(new RegExp(RANGE_TIME.source, 'gi'))].find((m) => partys(s, m.index));
     if (range) return clock24(`${range[4]}:${range[5] || '00'} ${range[6].toUpperCase()}M`) || null;
     for (const m of s.matchAll(END_TIME)) {
       if (/^(?:st|nd|rd|th|\s*(?:days?|weeks?|months?|years?|guests?|people)\b)/i.test(s.slice(m.index + m[0].length))) continue;
-      if (NOT_THE_PARTYS_END.test(s.slice(0, m.index))) continue;
+      if (!partys(s, m.index)) continue;
       const said = /(noon|midday|midnight|(\d{1,2})(?::(\d{2}))?(?:\s*([ap])\.?m\b\.?)?)$/i.exec(m[0]);
       if (/^midnight$/i.test(said[1])) return '00:00';
       if (/^(?:noon|midday)$/i.test(said[1])) return '12:00';

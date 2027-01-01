@@ -40,6 +40,8 @@ export function eventDatesPatch(event, next = {}) {
   const rawEnd = 'endDate' in next ? day(next.endDate) : day(ev.endDate);
   const endDate = rawEnd && rawEnd > date ? rawEnd : null;
   const patch = { date, endDate };
+  // A rain date is a day after the last one (lib/rainDate); one that no longer is goes.
+  if (ev.rainDate && day(ev.rainDate) <= (endDate || date)) patch.rainDate = '';
   // A named month has been answered by a real day.
   if (ev.targetMonth) patch.targetMonth = null;
   // The open "which days?" question is answered by any range the host gives,

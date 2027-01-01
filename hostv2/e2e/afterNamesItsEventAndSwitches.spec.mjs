@@ -6,16 +6,15 @@
 // Ruling (F, UX_11 rule 8, one door one name): After wears Plan's own title
 // block, so the plan is named and its title opens the same events sheet.
 // Made-up events only.
-import { test, expect, settled } from './fixtures.mjs';
+import { test, expect, settled, dateIn } from './fixtures.mjs';
 
-const daysAgo = (d) => new Date(Date.now() - d * 864e5).toISOString().slice(0, 10);
-const daysOn = (d) => new Date(Date.now() + d * 864e5).toISOString().slice(0, 10);
+// dateIn counts in local days, as the app does.
 const PAST = {
-  id: 'cust-after-switch', name: 'Rosa’s Harvest Dinner', type: 'Dinner Party', date: daysAgo(3), startTime: '18:00', startTimeSource: 'host',
+  id: 'cust-after-switch', name: 'Rosa’s Harvest Dinner', type: 'Dinner Party', date: dateIn(-3), startTime: '18:00', startTimeSource: 'host',
   createdAt: '2026-10-01', venue: 'Home', venueKind: 'home', venueAddress: '42 Elm Ct, Springfield, VA 22150',
   guestMode: 'list', guests: [{ id: 'g1', name: 'Ada Pine', rsvp: 'Yes' }, { id: 'g2', name: 'Ben Oak', rsvp: 'Yes' }], vendors: [], budget: [], timeline: [],
 };
-const NEXT = { ...PAST, id: 'cust-after-next', name: 'Sam’s Graduation', type: 'Graduation', date: daysOn(40) };
+const NEXT = { ...PAST, id: 'cust-after-next', name: 'Sam’s Graduation', type: 'Graduation', date: dateIn(40) };
 
 for (const [w, h, touch] of [[390, 844, true], [834, 1194, true], [1440, 900, false]]) {
   test(`${w}x${h}: a past plan's After names it, and its title opens the events sheet`, async ({ browser }) => {

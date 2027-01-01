@@ -30,7 +30,7 @@ test('every kind and moment: no bracket, blank value or claim', () => {
   const silent = ['rides', 'order', 'shop', 'paper'];
   for (const [key] of Object.entries(VENDOR_KINDS)) for (const moment of MOMENTS) for (const event of [full, home, empty]) for (const vendor of [who, bare]) {
     const m = vendorMessage({ kind: key, moment, event, vendor: { ...vendor, category: '' }, profile });
-    if (silent.includes(key)) { expect([key, m]).toEqual([key, null]); continue; }
+    if (silent.includes(key) && moment !== 'cancel') { expect([key, m]).toEqual([key, null]); continue; }   // a cancel is said to every kind (1/1/2027)
     if (!m) continue;
     const text = m.subject + '\n' + m.body;
     expect([key, moment, text.match(/\[|\]|undefined|NaN|null|\$0\b|about 0\b/)]).toEqual([key, moment, null]);

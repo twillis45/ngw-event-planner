@@ -3225,7 +3225,7 @@ export default function HostShellV2() {
   };
   // The essentials rail (phaseProgress), tight-timeline summary, and the
   // playbook's heart moments — the last of the audit list.
-  const phaseCues = useMemo(() => { try { return deriveEventPhaseProgress(event, undefined, foodPP); } catch { return null; } }, [event, foodPP]);
+  const phaseCues = useMemo(() => { try { return isCalledOff(event) ? null : deriveEventPhaseProgress(event, undefined, foodPP); } catch { return null; } }, [event, foodPP]);
   // THE RUNWAY (owner pick 12/8/2026, the plan pulse A + B): the open
   // checklist steps between today and the day, by when each is due
   // (lib/planRunway). B — the parts, the current one lit — is the ribbon below.
@@ -6275,6 +6275,7 @@ export default function HostShellV2() {
     try { return dayOfHero(event, new Date(dayClock)); } catch (_e) { return null; }
   }, [elegantMode, eventLive, event, dayClock]);
   const queue = (() => {
+    if (isCalledOff(event)) return [];   // off: nothing is asked of her, so nothing is late either (1/1/2027)
     const ordered0 = elegantMode ? venueLeadsStay(queueRanked, event) : queueRanked;
     // THE VENUE ASK DOES NOT RUN THROUGH THE TRIP (audit 2 lane C P0-6). A
     // foundation ask — pick the place, the date, the start time, a ceremony
@@ -7005,7 +7006,7 @@ export default function HostShellV2() {
   // sidebar and Your plan show each part's state from it.
   const shellRibbon = tallRibbon || (shellOn ? planRibbon(phaseCues, askMode ? queue[0] : null) : null);
   // The late count and the lit ask, read once, for the one parts counter (neuMode.partsStanding) and the aside's "Nothing else is waiting".
-  const partsLate = (() => { try { return lateCount(calendarItems(event).items, queue, event, localISO(getToday())); } catch { return 0; } })();
+  const partsLate = isCalledOff(event) ? 0 : (() => { try { return lateCount(calendarItems(event).items, queue, event, localISO(getToday())); } catch { return 0; } })();
   // Where that late count lives (neuMode.lateWhere): the aside names it in its words, the tile opens it.
   const partsLateTo = (() => { try { return lateWhere(calendarItems(event).items, queue, event, localISO(getToday())); } catch { return 'tasks'; } })();
   const partsStands = shellRibbon ? partsStanding(shellRibbon, { late: partsLate, ask: askMode }) : null;
@@ -7244,6 +7245,7 @@ export default function HostShellV2() {
   const shellStateTag = (s0, id, onTile) => s0 && <span className={'yp-st is-' + s0 + (onTile && !tileShowsWord(s0) ? ' sr-only' : '')} data-yp-state={s0} id={id}>{SHELL_STATE[s0]}</span>;
   // The sidebar's date line: the day, and how far off it is.
   const shellSideWhen = (() => {
+    if (isCalledOff(event)) return 'Off';
     if (!event.date) return '';
     let d = '';
     try { d = new Date(event.date + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }); } catch { d = ''; }
@@ -7254,6 +7256,7 @@ export default function HostShellV2() {
   // THE DEPTH LOOK'S SIDEBAR (canvas NV1-D): the plan's name and date are one quiet caption, "Todd's Winter Cookout · Wed, Dec 16".
   const deskSide = neuMode && shellSide;
   const shellSideShort = (() => {
+    if (isCalledOff(event)) return 'Off';
     if (!event.date) return '';
     try { return new Date(event.date + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }); } catch { return ''; }
   })();
@@ -13851,10 +13854,11 @@ export default function HostShellV2() {
     const all = q0 && q0.kind === 'bundle' ? (q0.count != null ? q0.count : (Array.isArray(q0.items) ? q0.items.length : 0)) : 0;
     return all >= 2 ? all : 0;
   };
-  const paneToday = shellPane && !isPast && !noPlanYet ? sessionStanding() : null;
+  const paneToday = shellPane && !isPast && !noPlanYet && !planOff ? sessionStanding() : null;
   const paneLate = paneToday ? paneToday.late : 0;
   // THE SIDE VIEW'S ROWS ON THE UPRIGHT IPAD: what the quiet Next step no longer draws, each one tap down.
   const sideNow = () => {
+    if (planOff) return null;
     const waiting = isPast ? null : waitingStanding();
     const then = isPast || dayHero ? [] : thenList().slice(0, 3);
     const calls = then.length ? restOfCalls() : 0;
@@ -13928,8 +13932,15 @@ export default function HostShellV2() {
   // (the original's toMins; parsing 12h as 24h creates the 3 AM-cookout bug).
   const cueMins = (t, row) => rowMin(row || { time: t }); // lib/dayAlerts: the row's minute in the night
   const rosState = useMemo(() => { try { return classifyRos(ros); } catch { return ros.length ? 'timed' : 'empty'; } }, [ros]);
+  // Called off: the one panel, on the plan and in The Day's place (1/1/2027).
+  const calledOffPanel = planOff ? (
+    <CalledOffPlan event={event}
+    onTellGuests={inviteHeard(event) ? () => setSheet({ kind: 'guests-kit', page: 'updates', open: null }) : null}
+    onCancelVendors={(event.vendors || []).some(isVendorBooked) ? cancelVendors : null}
+    onBackOn={() => setSheet({ kind: 'backon' })} />
+  ) : null;
   // Any day of the event is live, a trip's day 3 as much as its day 1 (P1-5).
-  const liveDay = stage === 'day' && (days === 0 || eventLive) && rosState === 'timed';
+  const liveDay = !planOff && stage === 'day' && (days === 0 || eventLive) && rosState === 'timed';
   const openCues = dayNow.openCues;
   // THE CUE THE CLOCK IS ON — lib/dayOfHero via lib/dayState, the same reader as
   // the board's hero: the latest cue that has started while it is still open,
@@ -14968,7 +14979,7 @@ export default function HostShellV2() {
                   const run = dayHero ? dayNextRows() : [];
                   // A cue opens The Day, which holds the run of show while the day is on.
                   if (run.length) return <DayRows label="Then, today" rows={run} data-shell-run />;
-                  return <p className="shell-pane-empty" data-shell-empty>{dayHero ? 'Nothing else on today’s schedule.' : (partsLate > 0 ? idleLateLine() : 'Nothing else is waiting.')}</p>;
+                  return planOff ? null : <p className="shell-pane-empty" data-shell-empty>{dayHero ? 'Nothing else on today’s schedule.' : (partsLate > 0 ? idleLateLine() : 'Nothing else is waiting.')}</p>;
                 })()}
               </>)}
               {/* Event switching lives in the app-bar switcher (events sheet) —
@@ -15301,10 +15312,7 @@ export default function HostShellV2() {
                   (display:contents) outside elegant so the normal board is untouched. */}
               <div className="ecenter">
               {planOff && planView === 'next' ? (
-                <CalledOffPlan event={event}
-                  onTellGuests={inviteHeard(event) ? () => setSheet({ kind: 'guests-kit', page: 'updates', open: null }) : null}
-                  onCancelVendors={(event.vendors || []).some(isVendorBooked) ? cancelVendors : null}
-                  onBackOn={() => setSheet({ kind: 'backon' })} />
+                calledOffPanel
               ) : (<>
               {neuMode && nextPanel && planView === 'next' && !dayHero && !isPast && askMode && (() => {
                 const now = shellRibbon && (shellRibbon.parts || []).find((p) => p.now);
@@ -17888,7 +17896,7 @@ export default function HostShellV2() {
                   The slot exists only while it is open, so a closed panel adds no
                   gap to the first screen (the tall iPad's fold is measured).
                   A slim bar heads it and a close row ends it. */}
-              {((el) => (wcSlot ? createPortal(el, wcSlot) : el))(
+              {((el) => (planOff ? null : wcSlot ? createPortal(el, wcSlot) : el))(
               <div id="whats-counted" className={'slidepanel' + (handledOpen ? ' open' : '')} inert={!handledOpen}>
                 <div className="slidepanel-inner">
                   <button type="button" className="wc-bar" data-wc-bar onClick={() => setHandledOpen(false)}>
@@ -18538,7 +18546,7 @@ export default function HostShellV2() {
             </section>
           )}
 
-          {stage === 'day' && <DayPage {...dayPageProps} />}
+          {stage === 'day' && (planOff ? calledOffPanel : <DayPage {...dayPageProps} />)}
 
           {/* ══════════ AFTER — real budget lines, honest tense ══════════ */}
           {stage === 'after' && <AfterStage {...afterProps} />}
@@ -18595,7 +18603,7 @@ export default function HostShellV2() {
       )}
       {/* A plan that is over has no "N days to go" to greet: the welcome gate is for the plans ahead (owner 12/12/2026, fewer taps). */}
       {neuMode && !calmOpen && stage === 'plan' && (!(shellTabs || shellPane) || shellView === 'next') && neuPhoto.url && neuPhoto.on && <NeuAtmosphere url={neuPhoto.url} />}
-      {neuMode && calmOpen && !isPast && stage === 'plan' && event && event.date && (
+      {neuMode && calmOpen && !isPast && !planOff && stage === 'plan' && event && event.date && (
         <NeuCalmEntry hold={splash === 'up'} name={event.name || 'Your event'} onOpenItem={(item) => { closeCalm(); item.go(); }}
           dateLabel={(() => { try { return new Date(event.date + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }); } catch { return ''; } })()}
           days={(() => { try { const d = daysUntil(event.date); return Number.isFinite(d) ? d : null; } catch { return null; } })()}

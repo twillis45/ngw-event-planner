@@ -18,7 +18,7 @@ const CODE = 'helpercodeabcdef123456';
 const EVENT_ID = 'hl-e2e';
 
 const EVENT = {
-  id: EVENT_ID, name: 'Friendsgiving at Pine Street', type: 'friendsgiving', createdAt: '2026-11-01',
+  id: EVENT_ID, name: 'Friendsgiving at Pine Street', type: 'friendsgiving', createdAt: '2026-11-01T12:00:00',
   guestMode: 'list', venue: 'Pine Street Commons', venueAddress: '12 Pine Street, Springfield',
   startTime: '16:00', startTimeSource: 'host', hostName: 'Casey Morgan',
   guests: [

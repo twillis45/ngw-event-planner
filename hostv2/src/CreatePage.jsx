@@ -26,6 +26,7 @@ import { devicePassPriceCents } from '@app/lib/passPrice';
 import { exampleSentenceFor } from '@app/lib/acquisition';
 import { likelyAttendancePhrase } from '@app/lib/attendanceModel';
 import { landingStage } from '@app/lib/landingStage';
+import { endTimeLine } from '@app/lib/eventWhen';
 import { heardRows, dayQuestion, moneyQuestion, planLine, occasionShown } from './createRows.js';
 import { noMatchLine } from '@app/lib/occasionSearch';
 import { Glyph } from './glyphs';
@@ -527,6 +528,7 @@ export default function CreatePage({ c }) {
         <div className="create-submitbar" data-kb-pin>
           {/* A DISABLED BUTTON SAYS WHY, right above it (run 2, R2-3). */}
           {blocked && <p className="grounding create-why" role="alert">{dstatC.reason}</p>}
+          {parsed.endTime && <p className="grounding" data-create-end>{endTimeLine({ endTime: parsed.endTime })}</p>}
           {effDate && parsed.rainDate > effDate && <p className="grounding" data-create-rain>{rainRow(parsed.rainDate)}</p>}
           <button className="cta big" data-kb-key onClick={assemble} disabled={blocked}
             style={blocked ? { opacity: .45, cursor: 'not-allowed' } : undefined}>

@@ -6,6 +6,7 @@
 // second copy of a fact.
 import { useLayoutEffect, useRef } from 'react';
 import { isSolemnEvent } from '@app/lib/solemn';
+import { isCalledOff, offHeadline } from '@app/lib/offState';
 import { whyOff, WhyOff } from './whyOff.jsx';
 import AfterGuestLines from './AfterGuestLines.jsx';
 import { EAT_OUT } from '@app/lib/stayTypes';
@@ -522,7 +523,26 @@ function AfterPartPage(p) {
 }
 
 /** The After stage: as a path behind ?parts=new, otherwise as it has been. */
+// CALLED OFF, AND THE DATE HAS PASSED (1/1/2027): there is nothing to ask how it went, no one to thank and no recap.
+// It says it is off and keeps the money. One gate, for every look.
+function OffAfter(p) {
+  const { isPast, money, spend, elegantMode, titleHead, setSheet, headerMenu } = p;
+  return (
+    <section role="main" data-after-page data-after-off>
+      {elegantMode && (!headerMenu ? titleHead(null) : titleHead(
+        <button className="ev-eyebrow tt-menu" onClick={() => setSheet({ kind: 'nav' })} aria-haspopup="true" aria-label="Menu">
+          <span className="eb-menu" aria-hidden="true"><span /><span /><span /></span>
+        </button>
+      ))}
+      <h1 className="mega" style={{ fontSize: 'var(--t-display-xl)', lineHeight: 1.08 }}>{offHeadline(p.event)}</h1>
+      <p className="mega-sub">{headroomLine(money, spend, isPast)}</p>
+      {blocks(p, LEGACY).money}
+    </section>
+  );
+}
+
 export function AfterStage(p) {
+  if (isCalledOff(p.event)) return <OffAfter {...p} />;
   // The depth look (?neu=1): the canvas's After, one question per screen (NeuAfterPage). It takes the page's own writers and
   // rows, so nothing is written a second way.
   if (p.partsNew && neuOn(typeof window !== 'undefined' ? window.location.search : '')) {

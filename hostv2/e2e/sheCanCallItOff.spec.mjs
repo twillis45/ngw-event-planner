@@ -1,5 +1,5 @@
 // Calling a plan off and putting it back (audit batch 4, words approved 1/1/2027).
-import { test, expect, settled, openSectionByName } from './fixtures.mjs';
+import { test, expect, settled, openSectionByName, dateIn } from './fixtures.mjs';
 
 const EV = {
   id: 'cust-off', name: 'Maya’s birthday', type: 'Birthday', createdAt: '2026-11-01', date: '2027-06-12',
@@ -80,3 +80,58 @@ test('a vendor told it was off can be told it is back on', async ({ page }) => {
   await expect(page.locator('textarea').first()).toHaveValue(/is back on for Saturday, June 12\. Are you still free, and is the price the same\? Please write back so I know\./);
   await expect(page.locator('[data-vendor-moment] option:checked')).toHaveText('It’s back on');
 });
+
+// ── Batch 4 review, 1/1/2027: off on its day, off the day before, off and past; every width, both looks ──
+const seedOff = (page, date) => page.addInitScript((e) => {
+  localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e])); localStorage.setItem('ngw-hostv2-last-event', e.id);
+  localStorage.setItem('ngw-v2-splash-seen', '1'); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
+}, { ...EV, date, calledOff: { at: '2027-01-01T00:00:00Z', words: '' } });
+const WIDTHS = [[390, 844], [834, 1194], [1194, 834], [1440, 900]];
+// No countdown, no late work, no basics, nothing of the day itself or of the morning after.
+const STILL_LIVE = /\b\d+ days?\b|\bTomorrow\b|\bToday · starts|starts soon|Before guests arrive|\b\d+ late\b|\bResolve\b|basics set|How many came|thank[- ]you/i;
+for (const [when, offset] of [['on its day', 0], ['the day before', 1], ['162 days out', 162], ['after its day', -3]]) {
+  for (const [look, url] of [['default', '?elegant=1'], ['depth', '?elegant=1&neu=1']]) {
+    for (const [width, height] of WIDTHS) {
+      test(`off ${when}, ${look}, ${width}`, async ({ page }) => {
+        await page.setViewportSize({ width, height });
+        await seedOff(page, dateIn(offset)); await page.goto(url);
+        // Not settled(): the off plan's screen is shorter than its "the app has started" floor.
+        await expect(page.locator('[data-plan-off]').first()).toBeVisible();
+        await expect(page.locator('.splash')).toHaveCount(0);   // the screen she sees, not the cover over it
+        const body = () => page.locator('body').innerText();
+        expect(await body()).not.toMatch(STILL_LIVE);           // before Escape: the opening screen itself
+        await page.keyboard.press('Escape');
+        await expect(page.locator('[data-plan-off]').first()).toContainText('This party is off.');
+        if (offset >= 0) {                                         // The Day has no day to run
+          const more = page.getByRole('button', { name: 'Show places' });
+          if (await more.isVisible()) await more.click();
+          await page.getByRole('button', { name: 'The Day', exact: true }).first().click();
+          await expect(page.locator('[data-plan-off]').first()).toContainText('This party is off.');
+          expect(await body()).not.toMatch(STILL_LIVE);
+        } else {                                                   // it lands on the plan; After, if she goes there, keeps the money
+          await expect(page.locator('[data-after-off]')).toHaveCount(0);
+          const places = page.getByRole('button', { name: 'Show places' });
+          if (await places.isVisible()) await places.click();
+          await page.getByRole('button', { name: 'After', exact: true }).first().click();
+          await expect(page.locator('[data-after-off]')).toContainText('This party is off.');
+          await expect(page.locator('[data-after-off]')).toContainText(/\$/);
+        }
+        expect(await body()).not.toMatch(STILL_LIVE);
+        await expect(page.getByText('What’s counted').filter({ visible: true })).toHaveCount(0);
+      });
+    }
+  }
+}
+
+// W8: what we heard shows the end she gave, and only hers (batch 4 review, 1/1/2027).
+for (const [words, line] of [['3 to 7pm', 'Ends at 7:00 PM'], ['at 3pm, photo booth until 6', null]]) {
+  test(`creation, “${words}”`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('?elegant=1');
+    await page.getByRole('button', { name: 'Start my event' }).first().click();
+    await page.getByPlaceholder(/crab feast/i).first().fill(`Birthday June 12 2027, 40 people, ${words}`);
+    await expect(page.locator('[data-heard-row="date"] .heard-v')).toContainText('Jun 12');
+    await expect(page.locator('[data-create-end]')).toHaveCount(line ? 1 : 0);
+    if (line) await expect(page.locator('[data-create-end]')).toHaveText(line);
+  });
+}

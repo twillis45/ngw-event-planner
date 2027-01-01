@@ -28,6 +28,7 @@ import { getsHeadCount } from './vendorKinds';
 import { guestCountFor } from './guestCountFor';
 import { DIET_TAGS, dietCountsFor, briefAllergyExtras, asAllergy, CELIAC_TAG, BRIEF_OTHER, BRIEF_HOST, BRIEF_ASK, BRIEF_NOTE } from './dietRows';
 import { hostNameFor } from './hostNameFor';
+import { isCalledOff } from './offState';
 
 // ── WHO FEEDS THE GUESTS (board 2026-11-12, finding 1) ──────────────────────
 // Diet counts go only to them. Who gets the COUNT is vendorKinds getsHeadCount.
@@ -123,7 +124,7 @@ export function buildVendorBriefPayload(vendor, event, ros, profile) {
     endDate:   e.endDate || '',
     startTime: String(e.startTimeSource || '') === 'derived' ? '' : (e.startTime || ''),
     endTime: e.endTime || '',
-    calledOff: !!e.calledOff,
+    calledOff: isCalledOff(e),
     venue:     venueFor(e).name,
     ...Object.fromEntries(VENUE_PARTS.filter((k) => e[k] !== undefined && e[k] !== null && e[k] !== '' && typeof e[k] !== 'object').map((k) => [k, e[k]])),
     // planner contact + branding — intended for vendor use

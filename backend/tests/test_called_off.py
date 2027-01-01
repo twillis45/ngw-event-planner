@@ -58,3 +58,43 @@ def test_the_rain_date_reaches_guests_and_helpers():
     assert "rainDate" in PUBLIC_EVENT_FIELDS
     assert build_helper_payload({**EVENT, "rainDate": "2027-06-13"}, "g1")["rainDate"] == "2027-06-13"
     assert "rainDate" not in build_helper_payload(dict(EVENT), "g1")
+
+
+def test_a_reply_to_an_off_plan_is_refused_by_the_route(monkeypatch):
+    """The rule itself, not only its words: the POST answers 409 and saves nothing."""
+    import asyncio
+
+    import pytest
+    from fastapi import HTTPException
+
+    from app.routers import rsvp
+
+    class _NoWrites:
+        async def fetchrow(self, *a, **k):
+            raise AssertionError("a refused reply must not reach the database")
+        fetch = execute = fetchrow
+
+    async def _found(pool, code):
+        return "e1", {"name": "Maya", "type": "Birthday", "calledOff": {"words": ""}}
+
+    class _Pool:
+        def acquire(self):
+            class _C:
+                async def __aenter__(s):
+                    return _NoWrites()
+
+                async def __aexit__(s, *a):
+                    return False
+            return _C()
+
+    async def _pool():
+        return _Pool()
+
+    monkeypatch.setattr(rsvp, "_resolve_event", _found)
+    monkeypatch.setattr(rsvp, "get_pool", _pool)
+    monkeypatch.setattr(rsvp, "_enforce", lambda *a, **k: None)
+    body = rsvp.RsvpSubmit(idempotency_key="k1", name="Guest One", rsvp="Yes")
+    with pytest.raises(HTTPException) as e:
+        asyncio.run(rsvp.public_rsvp("code123456", body, None, None))
+    assert e.value.status_code == 409
+    assert e.value.detail == "This party is off, so there's no need to reply."

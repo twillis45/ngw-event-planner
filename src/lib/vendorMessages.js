@@ -86,6 +86,8 @@ WORDS.bounce = { ...WORDS.rentals, noun: 'a bounce house' };
 WORDS.photobooth = { ...WORDS.photographer, noun: 'a photo booth', ask: WORDS.photographer.ask.filter((q) => !/photos/.test(q)), week: ['What time do you finish?'] };
 
 const NO_HIRING = new Set(['rides', 'order', 'shop', 'paper']);   // rides keeps its line for guests; an order keeps Call
+// Said to every kind, orders and rides too: what changed, that it is off, that it is back on.
+const EVERY_KIND = new Set(['changed', 'cancel', 'backOn']);
 WORDS.lodging = { ...WORDS.other, noun: 'rooms', free: 'Do you have rooms that night?' };
 for (const [key, noun] of [['security', 'security'], ['av', 'sound equipment'], ['staffing', 'party staff'], ['coordinator', 'a coordinator']]) WORDS[key] = { ...WORDS.other, noun };
 
@@ -167,7 +169,7 @@ export function momentsFor(event, vendor, profile) {
 export function vendorMessage({ kind: given, moment, event, vendor, profile, questions, was } = {}) {
   const v = vendor || {};
   const kind = given || vendorKind(v).key;
-  if (NO_HIRING.has(kind) && moment !== 'changed' && moment !== 'backOn') return null;
+  if (NO_HIRING.has(kind) && !EVERY_KIND.has(moment)) return null;
   const at = momentFor(event, v);
   const m = moment || at;
   const w = wordsFor(kind);
@@ -280,7 +282,6 @@ export function vendorMessage({ kind: given, moment, event, vendor, profile, que
 const OWN = { time: draftVendorReconfirm, weekBefore: draftVendorReconfirm };
 export function vendorDraft(event, vendor, profile, moment) {
   const was = vendorChange(event, vendor);
-  // A change is said to every kind, orders and rides too.
-  if (!NO_HIRING.has(vendorKind(vendor || {}).key) || (moment === 'changed' && was) || moment === 'backOn') return vendorMessage({ event, vendor, profile, moment, was });
+  if (!NO_HIRING.has(vendorKind(vendor || {}).key) || (EVERY_KIND.has(moment) && (moment !== 'changed' || was))) return vendorMessage({ event, vendor, profile, moment, was });
   return moment === 'balance' ? null : (OWN[moment] || draftVendorOutreach)(event, vendor, profile);   // no balance note for these
 }
