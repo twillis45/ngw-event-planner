@@ -123,3 +123,17 @@ describe('W14: a state rule only in that state', () => {
     expect(rules('')).not.toMatch(/Washington/);
   });
 });
+
+describe('2.9 work and 2.17 mourning', () => {
+  test.each(['Board Meeting', 'Conference', 'Client Dinner', 'Team Retreat'])('%s is thanked like work', (type) => {
+    ['draftThankYou', 'draftRecap'].forEach((d) => {
+      const t = drafts[d](ev(type), { name: 'Sam' });
+      expect(`${t.subject}\n${t.body}`).not.toMatch(/celebrating|meant the world|with love|people we love|What a day/i);
+    });
+    expect(drafts.draftThankYou(ev(type), { name: 'Sam' }).body).toMatch(/We appreciate your time\./);
+  });
+  test('a mourning plan never says party', () => {
+    const bad = rows(ev('Repast')).filter((r) => /\bpart(y|ies)\b/i.test(r.replace(/^\S+ [^:]*: /, '')));
+    expect(bad).toEqual([]);
+  });
+});

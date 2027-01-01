@@ -680,7 +680,7 @@ export default function DayPage(props) {
             )}
           </>);
         })()}
-        {typeof goAfter === 'function' && <button type="button" className="cta neu-live-done" data-neu-how-it-landed onClick={goAfter}>How it landed</button>}
+        {typeof goAfter === 'function' && <button type="button" className="cta neu-live-done" data-neu-how-it-landed onClick={goAfter}>{solemn ? 'Afterward' : 'How it landed'}</button>}
       </div>
     );
   };

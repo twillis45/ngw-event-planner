@@ -9,6 +9,7 @@
 // ESM-only (per the prod-bundle lesson — no CJS module.exports in src/).
 
 import { seasonShown } from '../season';
+import { isSolemnEvent } from '../solemn';
 import { rsvpState, rsvpIsSettled, notRepliedYet } from '../rsvp';
 import { guestCountFor, guestCountIsConfirmed, lockedHeadcount, listOverTyped } from '../guestCountFor';
 import { coiHoldsStep } from '../vendorIntelligence';
@@ -4088,6 +4089,7 @@ function commonFactsFor(event, safety) {
     || standsDown(event, { id: 'venue', in: VENUE_RUNS_THE_ROOM }));
   return {
     venueRunsTheRoom,
+    solemn: safe(() => isSolemnEvent(event)),
     food: !!(safety && safety.food),
     vendorBooked: safe(() => (Array.isArray(event.vendors) ? event.vendors : []).some((v) => isReconfirmable(v))),
     outdoorsNoPlan: safe(() => mayBeOutdoors(event) && !String(event.rainPlan || '').trim()),

@@ -36,3 +36,7 @@ export function isSolemnEvent(event) {
   try { return !!(griefIn(event && event.type) || griefIn(event && event.name)); }
   catch { return false; }
 }
+
+// A WORK EVENT IS THANKED LIKE ONE (owner, 2.9, 12/31/2026).
+const WORK_TYPES = new Set(['Board Meeting', 'Conference', 'Client Dinner', 'Team Retreat']);
+export function isWorkEvent(event) { return WORK_TYPES.has(String((event && event.type) || '')); }

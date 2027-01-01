@@ -15824,7 +15824,7 @@ export default function HostShellV2() {
                 : isPast
                   ? (elegantMode
                       ? <div id="actionsAnchor" aria-hidden="true" />
-                      : <div className="sect" id="actionsAnchor"><h2>How it landed</h2><div className="rule" /><span className="when">behind you</span></div>)
+                      : <div className="sect" id="actionsAnchor"><h2>{isSolemnEvent(event) ? 'Afterward' : 'How it landed'}</h2><div className="rule" /><span className="when">behind you</span></div>)
                   : dayHero
                     /* On the day the hero is the run of show; what is left here is
                        planning that did not get done, and is named as that. */
