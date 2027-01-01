@@ -17,7 +17,7 @@
 import { vendorKind } from './vendorKinds';
 import { rainPlanStatus, RAIN_PLAN_TARGET, isLikelyOutdoor } from './weather';
 import { guestSafeText } from './guestFacing';
-import { venueFor, formatVenueAddress, OUTDOOR_PLACE_KINDS } from './venueFor';
+import { venueFor, formatVenueAddress, OUTDOOR_PLACE_KINDS, namesASpaceOutside, noteSaysOutside, nameEndsAtASite } from './venueFor';
 import { bookedVendorIn } from './workstreams';
 import { ASK_KINDS } from './heroAsk';
 
@@ -98,29 +98,31 @@ export function mayBeOutdoors(event = {}) {
   return placeIsOutdoors(event) || !!outdoorsGuess(event);
 }
 
-// HELD OUTSIDE, FOR THUNDER AND COLD (review w3-b6 rounds 2 and 3). Her answer wins. A restaurant, hotel, hall, office,
-// courthouse or bar is indoors unless its name or her notes name a space outside. Not "garden" alone ("Olive Garden"), and a
-// park, beach or lake only where the name ends in it ("Town Hall Park", never "Park Hyatt"). Other places: mayBeOutdoors.
+// HELD OUTSIDE, FOR THUNDER AND COLD (review w3-b6 rounds 2 to 4). Her answer wins. A restaurant, hotel, hall, office,
+// courthouse or bar is indoors unless its name or her notes name a space outside (venueFor.js reads the words). Other
+// places: mayBeOutdoors. Lean to warning; lean to saying nothing to guests.
 const INDOOR_ROOMS = Object.freeze(['restaurant', 'hotel', 'hall', 'office', 'courthouse', 'bar']);
-const SPACE_OUTSIDE = /\b(outdoors?|outside(?! (food|drinks?|alcohol|catering|caterers?|vendors?|cake|decor))|patio|terrace|rooftop|lawn|(back ?|court)?yard(?! games)|(roof|pool|the) ?deck(?! of)|beer garden|estate grounds|poolside|gazebo|tent)\b/i;
-const SITE_NAMED = /\b(park|beach|lake|lakeside|riverside|pavilion|pool|courthouse steps)\s*$/i;
-const SITE_NOTED = /\b(in|at|on) the (park|beach|lake)\b/i;
-const NEGATED = /\b(no|not|without)( an?| the| any)? (outdoors?|outside|patio|terrace|rooftop|lawn|yard|courtyard)\b/gi;
-const roomSaysOutside = (name, notes) => [name, notes].map((t) => String(t || '').replace(NEGATED, '').replace(/\bcourtyard by marriott\b/gi, '')).some((t) => SPACE_OUTSIDE.test(t))
-  || SITE_NAMED.test(name) || SITE_NOTED.test(notes);
+// A name like these ending in "Park" is usually a building in a town of that name.
+const BUILDING_NAME = /\b(inn|suites|lodge|center|centre|church|school|library|museum|vfw|legion)\b/i;
 
-// Said by her answer or the place, never guessed from the kind of party: what lets a guest line say "we'll be outside".
+// Said by her answer or the place, never guessed: what lets a guest line say "we'll be outside".
 export function isSaidOutside(event = {}) {
   if (event.indoorOutdoor) return placeIsOutdoors(event);
   const vf = venueFor(event);
-  if (!INDOOR_ROOMS.includes(vf.placeKind)) return placeIsOutdoors(event);
-  // A winery or an estate is a "bar" kind whose own name reads outdoors for rain too.
-  return roomSaysOutside(vf.name, String(event.notes || '')) || (vf.placeKind === 'bar' && placeIsOutdoors(event));
+  const notes = String(event.notes || '');
+  if (INDOOR_ROOMS.includes(vf.placeKind)) {
+    // A winery is a "bar" kind whose own name says outdoors.
+    return namesASpaceOutside(vf.name) || noteSaysOutside(notes) || (vf.placeKind === 'bar' && /\b(winer(y|ies)|vineyards?)\b/i.test(vf.name));
+  }
+  if (BUILDING_NAME.test(vf.name)) return namesASpaceOutside(vf.name) || noteSaysOutside(notes);
+  return placeIsOutdoors(event);
 }
 
 export function mayBeHeldOutside(event = {}) {
-  if (event.indoorOutdoor || INDOOR_ROOMS.includes(venueFor(event).placeKind)) return isSaidOutside(event);
-  return mayBeOutdoors(event);
+  if (event.indoorOutdoor) return placeIsOutdoors(event);
+  const vf = venueFor(event);
+  if (INDOOR_ROOMS.includes(vf.placeKind)) return isSaidOutside(event) || nameEndsAtASite(vf.name);
+  return mayBeOutdoors(event) || isSaidOutside(event);
 }
 
 export function derivePlaceIntelligence(event = {}) {

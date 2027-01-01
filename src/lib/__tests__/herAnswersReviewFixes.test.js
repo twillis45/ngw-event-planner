@@ -5,7 +5,7 @@ import { stepHead } from '../playbooks/hostSteps';
 import { stepTargetKey } from '../stepTarget';
 import { eventFromSentence } from '../eventFromSentence';
 import { parseSmartEventText } from '../smartParseEvent';
-import { OUTDOOR_TYPE } from '../placeIntelligence';
+import { OUTDOOR_TYPE, mayBeOutdoors } from '../placeIntelligence';
 
 const NOW = new Date('2027-01-01T12:00:00');
 beforeAll(() => { jest.useFakeTimers('modern').setSystemTime(NOW); });
@@ -46,9 +46,9 @@ describe('2: thunder, and cold, on a kind held outside', () => {
     expect(cold(january('The Cookout', { venue: 'The Hall', venueKind: 'venue', indoorOutdoor: 'outdoor' }))).toEqual(['cold-plan', 'cold-guests']);
   });
   test('a room’s name or her note that says outdoors wins: thunder, and both cold steps', () => {
-    const outside = ['Hilton Hotel Terrace', 'Luigi’s Restaurant Patio', 'Courthouse Lawn', 'Town Hall Park', 'Rooftop at the Hilton Hotel', 'Parish Hall Courtyard', 'Community Center Back Yard',
-      'Office Rooftop Deck', 'Hyatt Resort Beach', 'Banquet Hall Outdoor Pavilion', 'Marriott Pool Deck', 'The Grill Beer Garden', 'Clubhouse Lawn', 'VFW Hall (outside)', 'Bistro on the Lake', 'Rooftop Bar', 'Joe’s Bar Patio',
-      'Westin Poolside', 'Sheraton Pool', 'Community Center Gazebo', 'Tent at the Hotel', 'Courthouse Steps', 'Hall Pavilion'];
+    const outside = ['Hilton Hotel Terrace', 'Luigi’s Restaurant Patio', 'Courthouse Lawn', 'Rooftop at the Hilton Hotel', 'Parish Hall Courtyard', 'Community Center Back Yard',
+      'Office Rooftop Deck', 'Banquet Hall Outdoor Pavilion', 'Marriott Pool Deck', 'The Grill Beer Garden', 'Clubhouse Lawn', 'VFW Hall (outside)', 'Rooftop Bar', 'Joe’s Bar Patio',
+      'Westin Poolside', 'Community Center Gazebo', 'Tent at the Hotel'];
     const inside = ['The Hall', 'The Garden Hall', 'Hilton Garden Inn', 'Olive Garden', 'Luigi’s Restaurant', 'Park Hyatt Hotel', 'Park Avenue Ballroom', 'Lakeview Banquet Hall', 'Riverside Grill',
       'Lake Street Diner', 'Parkside Tavern', 'Outback Steakhouse', 'City Hall', 'The Office', 'Joe’s Bar', 'Deckard’s Restaurant', 'Lawndale Community Center',
       'Courtyard by Marriott', 'Pavilion Hall', 'Pool Hall', 'The Barn Banquet Hall'];
@@ -61,6 +61,26 @@ describe('2: thunder, and cold, on a kind held outside', () => {
     ['Ceremony on the lawn outdoors', 'Dinner is on the patio', 'We will be out in the yard', 'Photos in the park after'].forEach((notes) => expect([notes, ...got('Hilton Hotel', { notes })]).toEqual([notes, true, 'cold-plan,cold-guests']));
     ['Park in the back lot', 'No outside food allowed', 'They have no patio', 'Garden view room', 'Bring a deck of cards'].forEach((notes) => expect([notes, ...got('Hilton Hotel', { notes })]).toEqual([notes, false, '']));
     expect(got('Hilton Hotel Terrace', { indoorOutdoor: 'indoor' })).toEqual([false, '']);
+  });
+  const got = (venue, more) => {
+    const e = january('The Cookout', { venue, venueKind: 'venue', ...more });
+    return String([heard(e) > 0, cold(e).join()]);
+  };
+  test('a name that ends in a park, beach, lake or farm warns, and tells guests nothing: a town ends that way too', () => {
+    ['Town Hall Park', 'Town Hall Park, Springfield', 'Hyatt Resort Beach', 'Bistro on the Lake', 'Sheraton Pool', 'Courthouse Steps', 'Hall Pavilion', 'Hall’s Farm', 'Hotel vineyard',
+      'Hyatt Hotel Orland Park', 'Hilton Hotel Overland Park', 'Allegria Hotel Long Beach'].forEach((v) => expect([v, got(v)]).toEqual([v, 'true,cold-plan']));
+    ['Hampton Inn Orland Park', 'Comfort Suites Overland Park'].forEach((v) => expect([v, got(v).includes('cold-guests')]).toEqual([v, false]));
+    expect(got('Wash Park')).toBe('true,cold-plan,cold-guests');
+  });
+  test('her note about the garden counts; a garden view or a garden room does not', () => {
+    ['Ceremony in the garden', 'Garden ceremony', 'Ceremony in the hotel gardens', 'Vows under the gazebo', 'Photos by the pool', 'Vows in the vineyard']
+      .forEach((notes) => expect([notes, got('Hilton Hotel', { notes })]).toEqual([notes, 'true,cold-plan,cold-guests']));
+    ['Garden view room', 'We booked the garden room', 'Dinner after at Olive Garden', 'Order a yard sign', 'Smoking outside only', 'No dogs on the lawn', 'No smoking on the patio']
+      .forEach((notes) => expect([notes, got('Hilton Hotel', { notes })]).toEqual([notes, 'false,']));
+  });
+  test('the rain reader and the thunder reader read one list of words', () => {
+    ['Vows under the gazebo', 'Drinks in the courtyard', 'Poolside toast', 'Cake on the pool deck', 'Set up in the yard'].forEach((notes) => expect([notes, mayBeOutdoors({ type: 'Dinner Party', venue: 'The Vault', notes })]).toEqual([notes, true]));
+    ['Order a yard sign', 'Smoking outside only', 'No dogs on the lawn', 'No outside food allowed'].forEach((notes) => expect([notes, mayBeOutdoors({ type: 'Dinner Party', venue: 'The Vault', notes })]).toEqual([notes, false]));
   });
   test('guests are told "we’ll be outside" only when the place or her answer says so', () => {
     held.forEach((t) => {
