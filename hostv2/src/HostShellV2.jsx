@@ -5466,7 +5466,7 @@ export default function HostShellV2() {
   // REQUIRED-COI vendors still owe a step, and the total required (the "N of N · on file"
   // denominator once cleared). Waived / not-required vendors never count toward the bundle.
   const coiCounts = coiOwed;
-  const sweepWindow = days != null && days >= 0 && days <= 3 && reconfirmables.length > 0 && !isPastEvent(event);
+  const sweepWindow = days != null && days >= 0 && days <= 3 && reconfirmables.length > 0 && !isPastEvent(event) && !isCalledOff(event);
   const reconfirmedN = reconfirmables.filter(v => v.reconfirmed72 === true).length;
   const writeVendor = (id, patch, msg) => {
     holdOpenCard();   // a write inside the open card must not move it (see holdOpenCard)
@@ -13345,6 +13345,7 @@ export default function HostShellV2() {
   // set an event's date to tomorrow and this materializes.
   const dayBefore = useMemo(() => {
     // dayWx: the live forecast row, so tomorrow's weather rides in the plan.
+    if (isCalledOff(event)) return { applicable: false };
     try { return buildDayBeforePlan(event, new Date(), dayWx); } catch { return { applicable: false }; }
   }, [event, dayWx, todayKey]);
   // THE DAY-BEFORE NEEDS, BY SECTION (owner 12/10 9:10, "should be indicated in plan above with status colors"): inside the 0–2 day
@@ -16970,7 +16971,7 @@ export default function HostShellV2() {
               {/* Day-before plan — lib/dayBefore, appears only inside the real 0–2 day window */}
               {/* ONE PLACE FOR THE EVE (owner 12/11 04:38 on Your plan: "How do we present in the right place? Where does it go?"):
                   in the depth look the run-through is what to do now, so it lives on Next step; Your plan stays the parts. */}
-              {!planOff && dayBefore && dayBefore.applicable && (!neuMode || planView === 'next') && (
+              {dayBefore && dayBefore.applicable && (!neuMode || planView === 'next') && (
                 <div className="day-node" data-day-before="" style={{ marginTop: 26 }}>
                   {/* A "day-BEFORE plan" dated TODAY is a contradiction the
                       host reads on the most important day of the event. The
@@ -17749,7 +17750,7 @@ export default function HostShellV2() {
               {/* ── T-72h reconfirm sweep — a live-moment banner that exists only
                   inside the window, and folds to one green line once every
                   vendor has answered. ── */}
-              {!planOff && sweepWindow && (!neuMode || planView === 'next') && reconfirmedN < reconfirmables.length && (
+              {sweepWindow && (!neuMode || planView === 'next') && reconfirmedN < reconfirmables.length && (
                 <div className="sweepcard" role="region" aria-label="Reconfirm your vendors">
                   <div className="sc-eyebrow">{days === 0 ? 'Today' : days === 1 ? 'Tomorrow' : days + ' days out'} · the reconfirm window</div>
                   <h3>Reconfirm your vendors</h3>
@@ -17760,7 +17761,7 @@ export default function HostShellV2() {
                   <button className="mini" onClick={() => { setSheet({ kind: 'sweep' }); runSweepDrafts(); }}>Draft a reconfirm for each</button>
                 </div>
               )}
-              {!planOff && sweepWindow && (!neuMode || planView === 'next') && reconfirmedN === reconfirmables.length && (
+              {sweepWindow && (!neuMode || planView === 'next') && reconfirmedN === reconfirmables.length && (
                 <div className="later-row" data-sweep-done="" style={{ marginTop: 14, color: 'var(--ok)' }}>
                   {reconfirmables.length === 1 ? 'Your vendor answered — they’re coming.' : `All ${reconfirmables.length} vendors answered — everyone’s coming.`}
                   <button className="mini" style={{ marginLeft: 'var(--sp-2)' }} onClick={() => setSheet({ kind: 'sweep' })}>See the sweep</button>

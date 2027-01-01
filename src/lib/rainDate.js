@@ -6,11 +6,11 @@ import { mayBeOutdoors } from './placeIntelligence';
 import { isCalledOff, occasionWord } from './offState';
 import { isPastEvent } from './closeoutIntel';
 import { eventDatesPatch } from './eventDates';
+import { rainDayWords, rainRow } from './rainWords';
+export { rainDayWords, rainRow };
 
 const iso = (v) => (/^\d{4}-\d{2}-\d{2}$/.test(String(v || '')) ? String(v) : '');
-export const rainDayWords = (day) => (iso(day) ? new Date(day + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }) : '');
 export const rainDateOf = (event) => iso(event && event.rainDate);
-export const rainRow = (day) => `Rain date: ${rainDayWords(day)}`;
 /** The line a vendor message adds after the date; '' with no rain date. */
 export const rainVendorLine = (event) => (rainDateOf(event) ? `The rain date is ${rainDayWords(rainDateOf(event))}.` : '');
 

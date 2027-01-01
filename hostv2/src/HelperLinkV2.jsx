@@ -21,7 +21,7 @@ import { hostNameFor } from '@app/lib/hostNameFor';
 import { clock12 } from '@app/lib/clock';
 import { endTimeLine, eventTimeLine } from '@app/lib/eventWhen';
 import { isCalledOff, offHeadline } from '@app/lib/offState';
-import { rainRow } from '@app/lib/rainDate';
+import { rainRow } from '@app/lib/rainWords';
 import GuestOff from './GuestOff.jsx';
 import { trackHelperAnswered } from '@app/lib/flowAnalytics';
 

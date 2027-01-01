@@ -28,7 +28,7 @@ import { isRsvpApiConfigured, checkRsvpCapability, submitRsvp, rsvpIdempotencyKe
 import { rsvpDeadlineFor, daysUntil, daysUntilEnd, spanEnd } from '@app/lib/dates';
 import { endTimeLine, eventTimeLine } from '@app/lib/eventWhen';
 import { isCalledOff, offHeadline } from '@app/lib/offState';
-import { rainRow } from '@app/lib/rainDate';
+import { rainRow } from '@app/lib/rainWords';
 import GuestOff from './GuestOff.jsx';
 import { inviteCalendar } from './inviteCalendar.js';
 import { inviteTone, invitePalette, invitePaletteFor, inviteSheetVars, carriesMonogram } from '@app/lib/inviteTone';
