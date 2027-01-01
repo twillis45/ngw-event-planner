@@ -175,6 +175,7 @@ for (const vp of WIDE) for (const [what, ev] of [['on budget', MONEY], ['over bu
       for (const sel of ['.neu-wellrows', '.neu-costcard']) if (await page.locator(sel).count()) expect(await page.locator(sel).first().evaluate((el) => Math.min(...['Top', 'Right', 'Bottom', 'Left'].map((d) => parseFloat(getComputedStyle(el)['padding' + d])))), sel + ' keeps its rows 10px inside its card').toBeGreaterThanOrEqual(10);
       expect(await page.locator('.gk-part .view').first().evaluate((el) => el.scrollHeight <= el.clientHeight + 1), 'the page itself does not scroll').toBe(true);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+      if (vp === D && ev === MONEY) await expect(page.locator('[data-vp="money"] > .neu-vp-a [data-national]'), 'premise: the left plate is measured with its national-price line (4.14)').toBeVisible();
       if (vp === D && ev === MONEY) for (const sel of ['[data-vp="money"] > .neu-vp-a', '[data-vp="money"] > .neu-vp-b']) {
         expect(await page.locator(sel).evaluate((el) => el.scrollHeight <= el.clientHeight + 1), sel + ' holds all its content at 1440x900 (the board does)').toBe(true);
       }

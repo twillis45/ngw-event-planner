@@ -49,6 +49,12 @@ const TRIP = { id: 'c-ll', name: 'Anniversary in Cancún', type: 'Couples Trip',
 const { confirmVenue } = await loadRootLib('venueFor.js', { bundle: true });
 Object.assign(TRIP, confirmVenue(TRIP, { kind: 'home' }));
 
+// THE RIDE IS SETTLED (H3, owner-approved 12/31/2026): a trip's ride stays listed as not priced until the host prices it or takes it on, and Your money is not
+// done while it is listed, so "Back to your next step" is not drawn. The host gets everyone around, so the key this file measures is still on the page.
+TRIP.vendorDiy = { Transport: true };
+const { hostSpending } = await loadRootLib('hostSpending.js', { bundle: true });
+if (hostSpending(TRIP).leftOut.length) throw new Error('premise: nothing on this trip waits for a price; still listed: ' + hostSpending(TRIP).leftOut.join(', '));
+
 const boot = async (page, theme, vp, query = '') => {
   await page.setViewportSize(vp);
   await page.route('https://e2e-mock.invalid/**', (r) => r.fulfill({ status: 200, json: { ok: true } }));

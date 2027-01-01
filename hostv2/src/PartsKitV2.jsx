@@ -326,7 +326,7 @@ const wellBands = (rows) => {
   return [...live.filter((r) => keep.has(r)), { label: 'Everything else', est: rest.reduce((n, r) => n + r.est, 0), go: null, members: rest.flatMap((r) => r.members) }];
 };
 const chevron = <Glyph name="chevron" size={12} className="neu-wr-chev" />;
-function MoneyWell({ mf, rows, owed, a, foot = null, event = null, national = false }) {
+function MoneyWell({ mf, rows, owed, a, foot = null, sized = null, event = null, national = false }) {
   const phone = useLayout() === 'phone';   // on a phone, over budget, the way-back keys stand BESIDE the well as canvas MN11 draws them; the legend moves under
   // The well is narrow and tall with its legend beside it at every width (canvas MN7 at 390, MN-D and MN-IL wider); the legend's rows are its controls, so the picture's bands are not 10px buttons, and no name is laid over a band (owner 12/13/2026: the phone's money graph was not presented well).
   const Band = 'span';
@@ -384,6 +384,11 @@ function MoneyWell({ mf, rows, owed, a, foot = null, event = null, national = fa
       ))}
     </div>
   );
+  // ON A PLATE the national-price line and the sizing line are ONE caption: two blocks each took the plate's gap, and both plates ran past the fold at 1440x900.
+  const caption = (nat) => (!foot && (nat || sized) ? <div data-money-caption>
+    {nat ? <p className="neu-vp-fine" data-national>{NATIONAL_NOTE}</p> : null}
+    {sized ? <p className="neu-vp-fine" data-money-sized>This budget is sized for {sized} guests.</p> : null}
+  </div> : null);
   if (view === 'lines') {
     const lines = (rows || []).filter((r) => Number(r.est) > 0);
     return (<div className="neu-moneywell" data-money-well data-view="lines">
@@ -399,6 +404,7 @@ function MoneyWell({ mf, rows, owed, a, foot = null, event = null, national = fa
         ))}
         <li className="neu-wl-total"><span>{expectedLabel(mf, 'What it should cost')}</span><b>{moneyText(mf, 'expected')}</b></li>
       </ul>
+      {caption(false)}
     </div>);
   }
   const waysList = (<>
@@ -482,7 +488,8 @@ function MoneyWell({ mf, rows, owed, a, foot = null, event = null, national = fa
       <button className={'neu-wellrow' + (owed > 0 ? ' is-owed' : '')} data-row="owed" onClick={a.vendors}><i className="neu-wr-dot" aria-hidden="true" /><span className="neu-wr-t">{tripWord(event, 'owedRow', 'Owed to vendors')}<small>{owedSub}</small></span>{chevron}</button>
     </div>
     {foot ? <p className="neu-wq-note" data-money-footnote>{foot}</p> : null}
-    {national && mf.expected > 0 ? <p className="neu-wq-note" data-national>{NATIONAL_NOTE}</p> : null}
+    {caption(national && mf.expected > 0)}
+    {foot && national && mf.expected > 0 ? <p className="neu-wq-note" data-national>{NATIONAL_NOTE}</p> : null}
   </div>);
 }
 
@@ -504,8 +511,7 @@ export function NeuMoneyPlateBody({ event, spend, costRows, a }) {
           <div className="neu-vp-head"><span className="neu-vp-head-l">{headroomLabel(mf) + (spend && spend.expectedEstimated > 0 ? ' (est.)' : '')}</span>
             <b className="neu-vp-fig" data-dp-fig role="heading" aria-level={3}>{moneyText(mf, 'headroom')}</b></div>
         )}
-        <MoneyWell national={!!spend && spend.areaPrices === false} event={event} mf={mf} rows={costRows} owed={s.owed} a={a} />
-        {s.isSet && sized ? <p className="neu-vp-fine" data-money-sized>This budget is sized for {sized} guests.</p> : null}
+        <MoneyWell national={!!spend && spend.areaPrices === false} event={event} mf={mf} rows={costRows} owed={s.owed} a={a} sized={s.isSet ? sized : null} />
       </div>
     </div>
   );
@@ -586,8 +592,7 @@ function MoneyPage({ event, spend, costRows, engine, a, common, hero, onBack = n
       <div className="neu-vp-col neu-vp-a">
         {hero ? <div className="neu-vp-head" data-part-hero data-head-count={mf.notPriced && mf.headroom == null ? '' : undefined}><span className="neu-vp-head-l">{hero.label}</span><b className={'neu-vp-fig' + (hero.tone === 'warn' ? ' is-warn' : '')} role="heading" aria-level={2}>{hero.figure}</b>{hero.note ? <span className="neu-vp-head-l">{hero.note}</span> : null}</div> : null}
         {plateAct ? <button type="button" className="neu-af-cta neu-am-act" data-part-action={plateAct.kind} onClick={plateAct.go}><i className="neu-light is-now" aria-hidden="true" />{plateAct.label}</button> : null}
-        <MoneyWell national={!!spend && spend.areaPrices === false} event={event} mf={mf} rows={costRows} owed={s.owed} a={a} />
-        {s.isSet && sized && <p className="neu-vp-fine" data-money-sized>This budget is sized for {sized} guests.</p>}
+        <MoneyWell national={!!spend && spend.areaPrices === false} event={event} mf={mf} rows={costRows} owed={s.owed} a={a} sized={s.isSet ? sized : null} />
         <p className="neu-vp-fine" data-part-lead>
           {mf.expected > 0 ? <><b>{moneyText(mf, 'expected')}</b> {expectedPhrase(mf)}{s.isSet ? <> against your <b>{moneyText(mf, 'planned')}</b> budget</> : null}. </> : null}<button className="link" data-how onClick={a.budget}>How we got this</button>
         </p>

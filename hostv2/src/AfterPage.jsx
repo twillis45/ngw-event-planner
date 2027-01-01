@@ -108,9 +108,9 @@ function blocks(p, ui) {
                 (cursor:default, no onClick) — the one thing on this whole
                 screen you couldn't tap into. */}
             {hostRowsGo().map(r => (
-              // .line-go: its inline padding:0 left this row 20px tall, so the
-              // touch floor is a class (styles.css, audit 2 lane F P1-5).
-              <button key={r.label} className="line line-go" style={{ width: '100%', background: 'none', border: 'none', font: 'inherit', color: 'inherit', textAlign: 'left', cursor: 'pointer', padding: 0 }}
+              // .line-go (styles.css): the row's button reset and its touch
+              // floor (audit 2 lane F P1-5).
+              <button key={r.label} className="line line-go"
                 onClick={r.go} aria-label={'Open ' + r.label}>
                 <span>{r.label} <Glyph name="chevron" size={12} className="chev" style={{ position: 'static', color: 'var(--faint)' }} /></span>
                 {/* One mark, after the figure, from the row's source (budget audit
@@ -133,7 +133,7 @@ function blocks(p, ui) {
               </p>
             ) : null}
             {tipRowsFor(p).map((r) => (
-              <button key={r.key} type="button" className="line line-go" data-tip-after onClick={r.go} style={{ width: '100%', background: 'none', border: 'none', font: 'inherit', color: 'inherit', textAlign: 'left', cursor: 'pointer', padding: 0 }}>
+              <button key={r.key} type="button" className="line line-go" data-tip-after onClick={r.go}>
                 <span>{r.label}</span><span className="amt">{r.val}</span>
               </button>
             ))}
