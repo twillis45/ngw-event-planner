@@ -1,5 +1,5 @@
 // Calling a plan off and putting it back (audit batch 4, words approved 1/1/2027).
-import { test, expect, settled } from './fixtures.mjs';
+import { test, expect, settled, openSectionByName } from './fixtures.mjs';
 
 const EV = {
   id: 'cust-off', name: 'Maya’s birthday', type: 'Birthday', createdAt: '2026-11-01', date: '2027-06-12',
@@ -59,3 +59,24 @@ for (const [look, url] of [['default', '?elegant=1'], ['depth', '?elegant=1&neu=
     expect((await stored(page)).calledOff || null).toBeNull();
   });
 }
+
+test('a vendor told it was off can be told it is back on', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await seed(page); await page.goto('?elegant=1'); await settled(page);
+  await page.keyboard.press('Escape');
+  await openPlans(page);
+  await page.getByRole('button', { name: 'This party is off…' }).click();
+  await page.getByRole('button', { name: 'Call it off' }).click();
+  await page.locator('[data-plan-off]').getByRole('button', { name: 'Cancel your vendors' }).click();
+  await page.getByRole('button', { name: 'Mark it sent' }).click();
+  await expect.poll(async () => (await stored(page)).vendors[0].toldOff).toBe(true);
+  await page.goto('?elegant=1'); await settled(page); await page.keyboard.press('Escape');
+  await page.locator('[data-plan-off]').getByRole('button', { name: 'It’s back on' }).click();
+  await page.getByRole('button', { name: 'Put it back on' }).click();
+  await page.goto('?elegant=1&parts=new'); await settled(page);
+  await openSectionByName(page, 'People you’re hiring', { settle: 900 });
+  await page.locator('[data-parts-kit="vendors"] [data-row="vendor-v1"]').click();
+  await page.locator('.sheet .vcard.open [data-vwrite]').click();
+  await expect(page.locator('textarea').first()).toHaveValue(/is back on for Saturday, June 12\. Are you still free, and is the price the same\? Please write back so I know\./);
+  await expect(page.locator('[data-vendor-moment] option:checked')).toHaveText('It’s back on');
+});

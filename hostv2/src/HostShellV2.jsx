@@ -107,7 +107,7 @@ import { signUpData, MARKETING_OPT_IN_LABEL } from '@app/lib/marketingConsent';
 import { domainMove, moveNotice } from '@app/lib/domainMove';
 import { draftInvite, inviteVoicesFor, eventCulturalMeta, draftShoppingList, draftRsvpChase, draftHelperBrief, hasToastMaterial, draftToast, draftGuestUpdate, draftParkingInstructions, draftDietaryNote, draftDayBeforeDetails, draftLodgingNote, draftRidesNote, draftGettingHereNote, draftGuestBrief, timePhrase, decisionApproach, draftVenueInquiry, venueSearchUrl, vendorSearchUrl, draftTripDetails } from '@app/lib/doItForMe';
 import { vendorDraft, momentFor, momentsFor, MOMENT_WORDS } from '@app/lib/vendorMessages';
-import { withVendorChange, vendorChange, toldPatch, confirmationStale, guestsMoved } from '@app/lib/vendorChange';
+import { withVendorChange, vendorChange, toldPatch, confirmationStale, guestsMoved, sentPatch } from '@app/lib/vendorChange';
 import { readReply } from '@app/lib/vendorBriefConfirm';
 import { vendorKind, getsHeadCount, cardShows, vendorSearchWord, midSentence, savedTimeOf, timeWordOf, rideFrom } from '@app/lib/vendorKinds';
 import RidesCard from './RidesCard';
@@ -25271,9 +25271,9 @@ export default function HostShellV2() {
                   // The clipboard proves a draft exists, not that it left the
                   // room. Every other channel here opens a composer or is the
                   // host attesting they sent it themselves — those are handoffs.
-                  // Told of the change: the next one compares with today's facts.
+                  // Told of the change: the next one compares with today's facts. Told it's off or back on: kept.
                   logVendorContact(sheet.vendorId, channel === 'copy' ? 'drafted' : 'host-logged', channel === 'other',
-                    sheet.moment === 'changed' && channel === 'other' ? toldPatch() : null);
+                    sentPatch(event, sheet.moment, channel));
                   return;
                 }
                 // SENT, MARKED, AND STILL ASKED FOR (owner, live, 11/18/2026): the
@@ -25421,7 +25421,7 @@ export default function HostShellV2() {
                 } catch (e) { ok = false; err = (e && e.message) || 'request failed'; gated = isSendGated(e); }
                 noteEmail(emailTarget.to, ok ? 'accepted' : 'failed', ok ? {} : { error: err }, {},
                   ok ? null : gated ? err : 'The email didn’t go out — nothing was sent. Your other ways still work.');
-                if (ok) { logVendorContact(sheet.vendorId, 'host-logged', true, sheet.moment === 'changed' ? toldPatch() : null); }
+                if (ok) { logVendorContact(sheet.vendorId, 'host-logged', true, sentPatch(event, sheet.moment, 'other')); }
                 setSendingEmail(false);
               };
               // ── THE INVITE TO THE WHOLE LIST (owner, 11/19/2026) ───────────
