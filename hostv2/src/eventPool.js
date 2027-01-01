@@ -13,6 +13,7 @@
 
 import { reportFailure } from '@app/lib/failureTelemetry';
 import { ALL_PLAYBOOKS, playbookTypicalGuests, playbookChecklist } from '@app/lib/playbooks';
+import { recordToOpen } from '@app/lib/taskEngine';
 import { ARTWORK_MARKS } from '@app/lib/artworkMarks';
 import { isRealHostEvent } from '@app/lib/welcomeGate';
 import { normalizeEventDates } from '@app/lib/eventDates';
@@ -169,10 +170,11 @@ const mkTest = (id, name, typeRe, plus, extras) => {
       { id: id + '-g3', name: 'Marcus', rsvp: 'Maybe' },
       { id: id + '-g4', name: 'Aunt Cee', rsvp: '' },
     ],
-    // Realistic mid-flight: early steps done, day-adjacent steps open.
+    // Realistic mid-flight: early steps done, day-adjacent steps open. A step whose tick needs an answer the sample
+    // never gave (the allergies) stays open: a sample cannot show a tick the host could not make.
     // leadDays carried (re-audit, 2026-07-14): this was the THIRD checklist writer that
     // dropped it — seed events fell back to prose-label parsing and could never read overdue.
-    timeline: rows.map((r, i) => ({ id: r.id, week: r.week || '', leadDays: r.leadDays != null ? r.leadDays : null, task: r.task || '', done: i < Math.ceil(rows.length / 2), owner: '', category: r.category || '' })),
+    timeline: rows.map((r, i) => ({ id: r.id, week: r.week || '', leadDays: r.leadDays != null ? r.leadDays : null, task: r.task || '', done: i < Math.ceil(rows.length / 2) && !recordToOpen(stub, r), owner: '', category: r.category || '' })),
     ...extras,
   };
 };
