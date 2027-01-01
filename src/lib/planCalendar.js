@@ -13,6 +13,7 @@
 // Dates are local YYYY-MM-DD strings and all arithmetic runs on local midnights
 // (the dates.js convention), so a calendar never shifts a day across a time
 // zone. PURE except for the optional `now`.
+import { isCalledOff } from './offState';
 import { eventClock } from './eventWhen';
 import { localISO, getToday, daysUntil, rsvpDeadlineFor, spanEnd } from './dates';
 import { parseClock } from './clock';
@@ -248,6 +249,14 @@ export function calendarItems(event, now) {
   for (const o of ownDatesOf(ev)) {
     items.push({ id: 'own-' + o.id, date: o.date, kind: 'own', label: o.title, done: false, overdue: false,
       ...(o.time ? { time: clockLabel(minsOf(o.time)), clock: o.time } : {}), ...(o.note ? { detail: o.note } : {}), ...(o.who ? { who: o.who } : {}) });
+  }
+  // CALLED OFF (audit batch 4): reminders stop except money owed or due back,
+  // and the day itself says so.
+  if (isCalledOff(ev)) {
+    const kept = items.filter((i) => i.kind === 'money');
+    if (start) kept.push({ id: 'event-1', date: localISO(start), kind: 'event', label: `Canceled: ${ev.name || 'The event'}`, done: false, overdue: false });
+    items.splice(0, items.length, ...kept);
+    undatedItems.length = 0; undated = 0;
   }
   const rank = { event: 0, own: 1, replies: 2, money: 3, vendor: 4, send: 5, call: 6, task: 6, sent: 7 };
   items.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : rank[a.kind] - rank[b.kind]));
@@ -564,6 +573,7 @@ export function withCalendarFeed(data, now) {
 // stable id, and a moved time moves them. Their own key: the Monday note reads
 // calendarFeed and must not list the run of the day.
 export function calendarDayItems(event) {
+  if (isCalledOff(event)) return [];
   if (!String((event && event.calendarCode) || '').trim()) return [];
   return dayReminders(event).map((r) => ({ id: r.id, date: r.date, start: r.time, label: r.label, lead: REMIND_LEAD_MIN }));
 }

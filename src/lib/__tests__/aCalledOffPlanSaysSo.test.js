@@ -32,3 +32,39 @@ test('a reply from a page left open is told why', () => {
   expect(isRefusedReply({ status: 409 })).toBe(true);
   expect(refusedReplyLine({ status: 409 }, { type: 'Birthday' })).toBe('This party is off, so there’s no need to reply.');
 });
+
+describe('what stops and what she is told', () => {
+  const { calendarItems, calendarDayItems } = require('../planCalendar');
+  const { withToldFacts, lateChange, lateChangeText, lateChangeToast } = require('../lateChange');
+  const sent = { ...ev, invitesSentAt: '2027-01-02T00:00:00Z', guests: [], vendors: [{ id: 'v1', name: 'Bay', status: 'Booked', cost: 400, depositAmt: 100, depositDue: '2027-05-01' }],
+    timeline: [{ id: 't1', task: 'Buy ice', offsetDays: 2 }] };
+  const write = (e, patch) => ({ ...e, ...withToldFacts(e, patch) });
+
+  test('only money stays on the calendar, and the day says it is canceled', () => {
+    const off = { ...sent, ...callOffEdit('') };
+    const { items } = calendarItems(off, new Date('2027-01-03T12:00:00'));
+    expect(items.filter((i) => i.kind !== 'money').map((i) => i.label)).toEqual(['Canceled: Maya’s birthday']);
+    expect(calendarDayItems(off)).toEqual([]);
+  });
+
+  test('her guests are told, then told it is back', () => {
+    const off = write(sent, callOffEdit('We’ll find another day.'));
+    expect(lateChange(off).line).toBe('Your guests haven’t been told it’s off.');
+    expect(lateChangeText(off)).toBe(offGuestText(off));
+    expect(lateChangeToast(sent, callOffEdit(''))).toBe('');
+    // not told yet, and back on: nothing to say
+    expect(lateChange(write(off, backOnEdit()))).toBeNull();
+    // told (Mark everyone told), and back on
+    const told = { ...off, guestsToldFacts: null };
+    const on = write(told, backOnEdit());
+    expect(lateChange(on).line).toBe('Your guests haven’t been told it’s back on.');
+    expect(lateChangeText(on)).toBe(backOnGuestText(on));
+  });
+
+  test('one guest texted it was off, and back on', () => {
+    const { changeTextedEdit } = require('../lateChange');
+    const off = write(sent, callOffEdit(''));
+    const texted = { ...off, ...changeTextedEdit(off, { id: 'g1' }).patch };
+    expect(lateChange(write(texted, backOnEdit())).line).toBe('Your guests haven’t been told it’s back on.');
+  });
+});

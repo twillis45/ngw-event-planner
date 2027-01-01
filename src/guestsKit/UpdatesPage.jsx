@@ -387,7 +387,7 @@ function LateChange({ ev, save, canPost }) {
   return (
     <section className="gk-upd" data-late-change>
       <p className="fine warn" data-late-line>{late.line}</p>
-      {canPost && <p className="fine">Your invite page already shows the new {late.what}. Post an update below to point it out; guests who asked for email get it by email.</p>}
+      {canPost && late.what && <p className="fine">Your invite page already shows the new {late.what}. Post an update below to point it out; guests who asked for email get it by email.</p>}
       {r.text.length > 0 && !texting && <button type="button" className="primary" data-late-texts onClick={() => setTexting(true)}>Text {r.text.length === 1 ? '1 guest' : r.text.length + ' guests'}, one at a time</button>}
       {texting && <TextQueue list={r.text} body={lateChangeText(ev, readProfile())} isSent={(g) => isChangeTexted(ev, g)} onSent={markSent} what="change" pending="Not told yet" doneLine="That’s everyone with a phone number." />}
       {marked && <p className="done" role="status">{marked.name} marked sent by you. <button className="link" data-undo-sent onClick={() => { save({ patch: marked.undo(ev), msg: null }); setMarked(null); }}>Undo</button></p>}

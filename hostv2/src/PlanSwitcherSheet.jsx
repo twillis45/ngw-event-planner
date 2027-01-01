@@ -13,6 +13,7 @@
 import EventNameField from './EventNameField.jsx';
 import { whenLabel } from './shellLists.js';
 import { planStatus } from '@app/lib/planStatus';
+import { isCalledOff, occasionWord } from '@app/lib/offState';
 import './shellLists.css';
 import { planDial, neuOn } from './neuMode.js';
 import { Glyph } from './glyphs';
@@ -22,7 +23,7 @@ export default function PlanSwitcherSheet({
   onSwitch, renaming, setRenaming, onRename, runItAgain,
   confirmDelete, setConfirmDelete, deleteThisEvent,
   eventTypeLabel, venueFor, daysUntil, rowEnter,
-  canReset, onReset, shellOn, startNewEvent, prices,
+  canReset, onReset, shellOn, startNewEvent, prices, onCallOff,
 }) {
   const seen = new Set();
   const own = [
@@ -39,6 +40,7 @@ export default function PlanSwitcherSheet({
     // RUN IT AGAIN sits only on plans whose day has passed (the annual feast,
     // the reunion that rotates hosts).
     const isPast = d !== null && d < 0;
+    const off = isCalledOff(e);
     const meta = [eventTypeLabel(e), venueFor(e).name].filter(Boolean).join(' · ');
     // The open plan reads with the shell's own prices, as its hero does.
     const st = planStatus(e, undefined, isActive ? prices : null);
@@ -59,21 +61,22 @@ export default function PlanSwitcherSheet({
         <button type="button" className="frow sl-row" style={{ animation: rowEnter(i, 30) }} aria-current={isActive ? 'true' : undefined}
           onClick={() => onSwitch(e.id)}>
           {/* THE DIAL (canvas HX6, ?neu=1 only; kit css hides it): the runway in one number. */}
-          {(() => { const dl = planDial(d); return <span className="neu-plan-dial" aria-hidden="true"><b>{dl.n}</b><small>{dl.u}</small></span>; })()}
+          {(() => { const dl = off ? { n: 'Off', u: '' } : planDial(d); return <span className="neu-plan-dial" aria-hidden="true"><b>{dl.n}</b><small>{dl.u}</small></span>; })()}
           <span className="f-main">
             <span className="f-name">{e.name}</span>
+            {off && isActive && <span className="v-meta" data-plan-off-mark>Off</span>}
             {meta && <span className="v-meta">{meta}</span>}
             {/* Its status, from the same checklist the plan shows (lib/planStatus). */}
-            {!isPast && st && (
+            {!isPast && !off && st && (
               <span className="sl-status" data-plan-status aria-label={st.line}>
                 <i className="sl-well" aria-hidden="true"><b style={{ width: st.pct + '%' }} /></i>
                 {st.line}
               </span>
             )}
           </span>
-          <span className="sl-when">{isActive ? <><span className="sl-tick">✓ </span>Open now</> : whenLabel(d)}</span>
+          <span className="sl-when">{isActive ? <><span className="sl-tick">✓ </span>Open now</> : off ? 'Off' : whenLabel(d)}</span>
           {!isActive && <Glyph name="chevron" size={12} className="chev" />}
-          <span className="sl-when">{isActive ? <><Glyph name="tick" size={12} /> Open now</> : whenLabel(d)}</span>
+          <span className="sl-when">{isActive ? <><Glyph name="tick" size={12} /> Open now</> : off ? 'Off' : whenLabel(d)}</span>
           {!isActive && <Glyph name="chevron" size={12} className="chev" />}
         </button>
         {hasActs && (
@@ -88,6 +91,9 @@ export default function PlanSwitcherSheet({
             )}
             {/* A co-hosted plan (026) is hers: labeled, and no Delete; the database refuses it anyway. */}
             {e._cohostOf && <span className="of" data-cohosting>Co-hosting</span>}
+            {canDelete && !isPast && !off && confirmDelete !== e.id && (
+              <button type="button" className="delrow" data-call-it-off onClick={() => onCallOff(e.id)}>This {occasionWord(e)} is off…</button>
+            )}
             {canDelete && (confirmDelete === e.id ? (
               <span className="frow-confirm">
                 <span className="v-meta">Delete “{e.name || 'this event'}” for good?</span>

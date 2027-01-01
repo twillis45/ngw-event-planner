@@ -18,22 +18,23 @@ import { guestToldMap } from './guestTold';
 import { inviteHeard } from './invitesOut';
 import { rsvpHasResponded, rsvpState } from './rsvp';
 import { plainText, JUST_TEXT_BACK_LINE } from './inviteMessageDraft';
+import { isCalledOff, offGuestText, backOnGuestText } from './calledOff';
 
-const KEYS = [['day', ['date', 'endDate']], ['time', ['time']], ['place', ['place']]];
+const KEYS = [['day', ['date', 'endDate']], ['time', ['time']], ['place', ['place']], ['off', ['off']]];
 
 /** The day, time and place as a guest is told them. */
 export function guestFacts(event) {
   const ev = event || {};
   return {
     date: String(ev.date || '').slice(0, 10), endDate: String(ev.endDate || '').slice(0, 10),
-    time: timePhrase(ev), place: placeLine(ev),
+    time: timePhrase(ev), place: placeLine(ev), off: isCalledOff(ev) ? '1' : '',
   };
 }
 // A time is compared as a clock time: "3:00 PM" typed and "15:00" from the picker are one time.
 const same = (v) => String(v || '').replace(/\b\d{1,2}(:\d{2})?\s*([ap]\.?m\.?)?(?![\d:])/gi, (t) => clock12(t.trim()) || t).trim();
 const val = (f, k) => (k === 'time' ? same(f[k]) : f[k] || '');
 const differs = (a, b) => KEYS.filter(([, ks]) => ks.some((k) => val(a, k) !== val(b, k))).map(([w]) => w);
-const keyOf = (f) => [f.date, f.endDate, same(f.time), f.place].join('|');
+const keyOf = (f) => [f.date, f.endDate, same(f.time), f.place].join('|') + (f.off ? '|off' : '');
 
 /** The patch about to be written, with the record a late change needs. */
 export function withToldFacts(event, patch) {
@@ -43,6 +44,11 @@ export function withToldFacts(event, patch) {
   const out = inviteHeard(ev);
   // A first send, or the first record of one: guests are told what the plan says now.
   if ((patch.invitesSentAt && !ev.invitesSentAt) || (!out && inviteHeard({ ...ev, ...patch }))) return ev.guestsToldFacts ? { ...patch, guestsToldFacts: null } : patch;
+  // Back on, with someone texted that it was off: what guests hold is "off".
+  const rec = ev.guestsToldFacts;
+  if (isCalledOff(ev) && !isCalledOff({ ...ev, ...patch }) && rec && Object.values(rec.texted || {}).some((k) => String(k).endsWith('|off'))) {
+    return { ...patch, guestsToldFacts: guestFacts(ev) };
+  }
   if (!out || ev.guestsToldFacts || 'guestsToldFacts' in patch) return patch;
   const before = guestFacts(ev);
   return differs(before, guestFacts({ ...ev, ...patch })).length ? { ...patch, guestsToldFacts: before } : patch;
@@ -54,6 +60,9 @@ export function lateChange(event) {
   if (!inviteHeard(ev) || !ev.guestsToldFacts || !ev.date) return null;
   const words = differs(ev.guestsToldFacts, guestFacts(ev));
   if (!words.length) return null;
+  // Called off, or back on: that is the whole message (words approved 1/1/2027).
+  if (isCalledOff(ev)) return words.includes('off') ? { words: ['off'], what: '', off: true, line: 'Your guests haven’t been told it’s off.', short: 'Tell your guests' } : null;
+  if (words.includes('off')) return { words: ['off'], what: '', backOn: true, line: 'Your guests haven’t been told it’s back on.', short: 'Tell your guests' };
   const what = words.length > 1 ? words.slice(0, -1).join(', ') + ' and ' + words[words.length - 1] : words[0];
   return {
     words, what,
@@ -66,7 +75,8 @@ export function lateChange(event) {
 export function lateChangeToast(event, patch) {
   const next = { ...(event || {}), ...(patch || {}) };
   const late = lateChange(next);
-  if (!late || keyOf(guestFacts(event)) === keyOf(guestFacts(next))) return '';
+  // Called off and back on say their own line (lib/calledOff).
+  if (!late || !late.what || keyOf(guestFacts(event)) === keyOf(guestFacts(next))) return '';
   return `Your guests haven’t been told the new ${late.what}. Tell them in Updates and questions.`;
 }
 
@@ -83,6 +93,9 @@ export function lateChangeRecipients(event) {
 /** The text, without the greeting inviteBatch.smsHref puts on it. */
 export function lateChangeText(event, profile) {
   const ev = event || {};
+  if (isCalledOff(ev)) return offGuestText(ev, profile);
+  const late = lateChange(ev);
+  if (late && late.backOn) return backOnGuestText(ev, profile);
   const time = timePhrase(ev);
   const facts = [fmtLongSpan(ev), clock12(time) || time, placeLine(ev)].filter(Boolean).join(', ');
   const host = hostNameFor(ev, profile);

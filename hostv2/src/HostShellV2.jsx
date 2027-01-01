@@ -93,6 +93,9 @@ import { nudgeRecipients, nudgeCount, markNudged, nudgeRowLine, nudgeDeliveryFor
 import { LINK_PLACEHOLDER, savedInviteDraft, withLink, lineChange, swapPageLine, textMessageBody, sentSnapshot, draftStatus, plainText, sentRecipients, saveDraftEdit } from '@app/lib/inviteMessageDraft';
 import { inviteGaps } from '@app/lib/inviteGaps';
 import { withToldFacts, lateChangeToast } from '@app/lib/lateChange';
+import { isCalledOff, offHeadline, occasionWord, offQuestion, backOnQuestion, callOffEdit, backOnEdit } from '@app/lib/calledOff';
+import { inviteHeard } from '@app/lib/invitesOut';
+import { CalledOffPlan, CallOffSheet, BackOnSheet } from './CalledOff.jsx';
 import { inviteCardModel } from '@app/lib/inviteCard';
 import { inviteCardFor } from './inviteCardSend.js';
 import { PICTURE_WORDS } from '@app/lib/invitePicture';
@@ -4789,7 +4792,7 @@ export default function HostShellV2() {
     const when = (plain && event.date && !(spanNights(event) > 0))
       ? (() => { try { return new Date(event.date + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }); } catch { return e.when; } })()
       : e.when;
-    const urgency = e.urgency.map(cap);
+    const urgency = isCalledOff(event) ? [] : e.urgency.map(cap);
     // The phone's door to Date & time (bug 5): the wide header's chip, the same
     // part, its handled state from the same progress (phaseCues).
     const dateDoor = (plain && !shellOn && event.date)
@@ -5522,9 +5525,9 @@ export default function HostShellV2() {
   };
 
   // WRITE TO THEM (GAPS6): the moment is chosen from the record and she can change it. One ledger title; her edits are kept per moment.
-  const writeToVendor = (v, moment) => {
+  const writeToVendor = (v, moment, queue = null) => {
     const m = moment || momentFor(event, v);
-    openDraft('Note to ' + (v.name || 'your vendor'), vendorDraft(event, v, profile, m), null, { vendorId: v.id, editTitle: 'Note to ' + v.id + ' · ' + m, moment: m });
+    openDraft('Note to ' + (v.name || 'your vendor'), vendorDraft(event, v, profile, m), queue && queue.length ? queue : null, { vendorId: v.id, editTitle: 'Note to ' + v.id + ' · ' + m, moment: m });
   };
 
   // THE "SET STATUS" PILL LANDS ON ITS PICKER (dead-ends audit F2, 12/14/2026). The ladder is always on the open card now, so the
@@ -6266,7 +6269,7 @@ export default function HostShellV2() {
   // hero and "Then, in order" read the same order. The date floor below still
   // outranks it on an undated event.
   const dayHero = useMemo(() => {
-    if (!elegantMode || !eventLive) return null;
+    if (!elegantMode || !eventLive || isCalledOff(event)) return null;
     try { return dayOfHero(event, new Date(dayClock)); } catch (_e) { return null; }
   }, [elegantMode, eventLive, event, dayClock]);
   const queue = (() => {
@@ -6411,7 +6414,8 @@ export default function HostShellV2() {
   // frame shows the SAME board, with the ask simply being "Add the day." and the
   // one action being "Set the event date". The countdown does not own the display
   // when there is no countdown to own it.
-  const askMode = (days === null || days >= 0) && !listIsCalm && queue.length > 0 && !dayHero; // >=0: day-of joined the elegant ask flow (T2 ruling, Figma 598:60/602:60); the live day's hero is the run of show (dayHero)
+  const planOff = isCalledOff(event);   // called off: no next step, days left or basics bar
+  const askMode = !planOff && (days === null || days >= 0) && !listIsCalm && queue.length > 0 && !dayHero; // >=0: day-of joined the elegant ask flow (T2 ruling, Figma 598:60/602:60); the live day's hero is the run of show (dayHero)
   // ── THE ONE ASK STRING (board ruling C, 2026-07-30) ──
   // The loud line is the FIRST real ITEM, not the generic bundle verb — the per-item
   // intelligence surfacing where the host looks first. Conflicts → the clash; decisions
@@ -9126,12 +9130,28 @@ export default function HostShellV2() {
       from: prev ? (prev.kind === 'draft' ? prev.from || null : prev) : null,
     }));
   };
+  // CALL IT OFF / PUT IT BACK (audit batch 4). patchEvent gives both their Undo.
+  const callItOff = (words) => {
+    const name = String(event.name || '').trim() || 'this plan';
+    setSheet(null); setPlanView('next');
+    patchEvent(callOffEdit(words), inviteHeard(event) ? `“${name}” is off. Your guests haven’t been told yet.` : `“${name}” is off.`);
+  };
+  const putItBackOn = () => {
+    setSheet(null);
+    patchEvent(backOnEdit(), `“${String(event.name || '').trim() || 'this plan'}” is back on.`);
+  };
+  // "Each booked vendor opens the existing Cancel them message", one after another.
+  const cancelVendors = () => {
+    const [first, ...rest] = (event.vendors || []).filter(isVendorBooked);
+    if (first) writeToVendor(first, 'cancel', rest.map((v) => ({ title: 'Note to ' + (v.name || 'your vendor'), vendorId: v.id, moment: 'cancel' })));
+  };
   const openNextInQueue = () => {
     const q = (sheet && sheet.queue) || [];
     if (!q.length) return;
     const [next, ...rest] = q;
     // A helper's message is written (and its link made) when its turn comes.
     if (next.helperId) { openHelperDraft(next.helperId, rest.map((x) => x.helperId)); return; }
+    if (next.vendorId) { const v = (event.vendors || []).find((x) => x && x.id === next.vendorId); if (v) { writeToVendor(v, next.moment, rest); return; } }
     const kept = draftEditsRef.current[draftEditKey(next.title)];
     setDraftBody(kept != null ? kept : null);
     setSheet({ kind: 'draft', title: next.title, body: next.body, queue: rest.length ? rest : null, from: (sheet && sheet.from) || null });
@@ -13758,7 +13778,7 @@ export default function HostShellV2() {
   // and the two tiles are drawn. `dnBarDrawn` is the bar itself, which draws only when the plan's parts stand (NeuDnProgress returns null with no
   // parts). The strip inside the hero card (PlanLights, neuStrip) is drawn only when this is false: the phone, or no bar, so the screen never says
   // "Plan parts · N of M" twice.
-  const dnSpot = neuMode && nextPanel && planView === 'next' && !dayHero && !isPast;
+  const dnSpot = neuMode && nextPanel && planView === 'next' && !dayHero && !isPast && !planOff;
   const dnBarDrawn = !!(dnSpot && partsStands && shellRibbon && shellRibbon.parts && shellRibbon.parts.length);
   // TODAY, WHO IS OUT, AND WHAT COMES AFTER: ONE READING EACH. The wide board's two tiles and its Then list say these, and so does the upright
   // iPad's side view (owner 12/26/2026, "Approve the quiet iPad version"), where they went when the pane went quiet.
@@ -15033,7 +15053,7 @@ export default function HostShellV2() {
                       {deskSide ? <h1 className="yp-title">Your plan</h1> : <h2 className="yp-title">Your plan</h2>}
                       <p className="yp-sub">{[String(event.name || '').trim(), when].filter(Boolean).join(' · ')}</p>
                       {neuMode && askMode && queue[0] && !heroK && <p className="yp-sub" data-yp-nonext>Next up isn’t one of these sections.</p>}
-                      {showProg && (
+                      {showProg && !planOff && (
                         <button type="button" className="yp-prog" data-yp-prog aria-expanded={handledOpen} aria-controls="whats-counted"
                           onClick={() => setHandledOpen((o) => !o)}>
                           {shellHandledLine()}
@@ -15113,13 +15133,13 @@ export default function HostShellV2() {
               {/* First-screen bound (F13 foot-pin): a display:contents wrapper — invisible in
                   every mode EXCEPT elegant-ask, where it becomes a 100dvh flex column so the
                   progress hairline pins to the true foot and the see-all sits below it. */}
-              <div className={(elegantMode && (askMode || dayHero || isPast || (listIsCalm && !isPast && days !== null && days > 0))) ? 'escreen on' : 'escreen'}>
+              <div className={(elegantMode && (planOff || askMode || dayHero || isPast || (listIsCalm && !isPast && days !== null && days > 0))) ? 'escreen on' : 'escreen'}>
               {/* ELEGANT-MINIMAL PORT (F13 fidelity, host ruling "match Figma exactly"
                   2026-07-17): the ask screen's masthead collapses to ONE tiny eyebrow
                   (countdown · event name, uppercase) — the big serif name + venue + kicker
                   move OFF the ask screen (the serif name belongs on the pull-down Overview).
                   Everything below composes with generous negative space. */}
-              {elegantMode && ttHead && (askMode || dayHero || justCleared || isPast || (listIsCalm && !isPast && days !== null && days > 0)) ? (
+              {elegantMode && ttHead && (planOff || askMode || dayHero || justCleared || isPast || (listIsCalm && !isPast && days !== null && days > 0)) ? (
                 /* ── THE TALL IPAD'S HEADER (owner rulings, 11/22/2026) ──────────
                     Replaces the ☰ eyebrow on a portrait tablet. The same values
                     the eyebrow prints (boardEyebrow), laid out in rows; the title
@@ -15132,7 +15152,7 @@ export default function HostShellV2() {
                 {neuMode && shellOn && bp === 'mobile' && planView === 'next' && <div className="tt-notes" ref={setNextNoteSlot} />}
                 {/* THE RIBBON: the plan's parts, one tap each to what its chip opens.
                     Not on the day (the run of show leads) and not after. */}
-                {tallRibbon && tallTablet && !dayHero && !isPast && (
+                {tallRibbon && tallTablet && !dayHero && !isPast && !planOff && (
                   <nav className="tt-rib" data-tt-ribbon aria-label="Parts of your plan">
                     <div className="tt-parts">
                       {tallRibbon.parts.map((p) => {
@@ -15183,7 +15203,7 @@ export default function HostShellV2() {
                     line. The line and the bars are one door to the existing
                     What's counted panel, as the ribbon's count is on a tall iPad.
                     No NOW, no "this one first". */}
-                {tallRibbon && phonePill && !dayHero && !isPast && (
+                {tallRibbon && phonePill && !dayHero && !isPast && !planOff && (
                   <div className="pp-prog" data-pp-prog>
                     <button type="button" className="pp-prog-b" aria-expanded={handledOpen} aria-controls="whats-counted"
                       aria-label={planPartsCount(tallRibbon) + '. What’s counted.'}
@@ -15223,7 +15243,7 @@ export default function HostShellV2() {
                     <span className="eb-menu" aria-hidden="true"><span /><span /><span /></span>
                   </button>
                 ))
-              ) : elegantMode && (askMode || dayHero || justCleared || isPast || (listIsCalm && !isPast && days !== null && days > 0)) ? (!headerMenu ? (
+              ) : elegantMode && (planOff || askMode || dayHero || justCleared || isPast || (listIsCalm && !isPast && days !== null && days > 0)) ? (!headerMenu ? (
                 !eventIsTheHostsOwn ? <div className="tt-r1 tt-r1-solo"><span className="tt-chip" data-sample-event>Sample</span></div> : null
               ) : (
                 <button className="ev-eyebrow" onClick={() => setSheet({ kind: 'nav' })} aria-haspopup="true" aria-label="Menu">
@@ -15239,7 +15259,7 @@ export default function HostShellV2() {
                       "NO DATE YET" here; when the host named a month, say the month. */}
                   <span className="eb-text">{(() => {
                     const e = boardEyebrow();
-                    return [...e.urgency, e.name, e.type, e.when].filter(Boolean).join('  ·  ');
+                    return [...(planOff ? [] : e.urgency), e.name, e.type, e.when].filter(Boolean).join('  ·  ');
                   })()}</span>
                   <Glyph name="caret" size={12} className="eb-caret" />
                 </button>
@@ -15262,6 +15282,12 @@ export default function HostShellV2() {
                   progress, robustly at ANY content length (flex:1 + justify-center). Invisible
                   (display:contents) outside elegant so the normal board is untouched. */}
               <div className="ecenter">
+              {planOff && planView === 'next' ? (
+                <CalledOffPlan event={event}
+                  onTellGuests={inviteHeard(event) ? () => setSheet({ kind: 'guests-kit', page: 'updates', open: null }) : null}
+                  onCancelVendors={(event.vendors || []).some(isVendorBooked) ? cancelVendors : null}
+                  onBackOn={() => setSheet({ kind: 'backon' })} />
+              ) : (<>
               {neuMode && nextPanel && planView === 'next' && !dayHero && !isPast && askMode && (() => {
                 const now = shellRibbon && (shellRibbon.parts || []).find((p) => p.now);
                 return now ? <NeuDnKicker label={partTitle(event, now.id)} why={now.why} /> : null;
@@ -16719,6 +16745,7 @@ export default function HostShellV2() {
                   return () => patchEvent({ snoozed: { ...(event.snoozed || {}), [a.id]: iso } }, 'Set aside — it’ll come back ' + back + ', with time to spare.');
                 })()} />
               )}
+              </>)}
               </div>{/* /ecenter — the centered ask+action region */}
               {/* Progress hairline — pinned to the FOOT of the first screen (F13), after the
                   one action, above the fold. Real engine numbers. */}
@@ -16926,7 +16953,7 @@ export default function HostShellV2() {
               {/* Day-before plan — lib/dayBefore, appears only inside the real 0–2 day window */}
               {/* ONE PLACE FOR THE EVE (owner 12/11 04:38 on Your plan: "How do we present in the right place? Where does it go?"):
                   in the depth look the run-through is what to do now, so it lives on Next step; Your plan stays the parts. */}
-              {dayBefore && dayBefore.applicable && (!neuMode || planView === 'next') && (
+              {!planOff && dayBefore && dayBefore.applicable && (!neuMode || planView === 'next') && (
                 <div className="day-node" data-day-before="" style={{ marginTop: 26 }}>
                   {/* A "day-BEFORE plan" dated TODAY is a contradiction the
                       host reads on the most important day of the event. The
@@ -17705,7 +17732,7 @@ export default function HostShellV2() {
               {/* ── T-72h reconfirm sweep — a live-moment banner that exists only
                   inside the window, and folds to one green line once every
                   vendor has answered. ── */}
-              {sweepWindow && (!neuMode || planView === 'next') && reconfirmedN < reconfirmables.length && (
+              {!planOff && sweepWindow && (!neuMode || planView === 'next') && reconfirmedN < reconfirmables.length && (
                 <div className="sweepcard" role="region" aria-label="Reconfirm your vendors">
                   <div className="sc-eyebrow">{days === 0 ? 'Today' : days === 1 ? 'Tomorrow' : days + ' days out'} · the reconfirm window</div>
                   <h3>Reconfirm your vendors</h3>
@@ -17716,7 +17743,7 @@ export default function HostShellV2() {
                   <button className="mini" onClick={() => { setSheet({ kind: 'sweep' }); runSweepDrafts(); }}>Draft a reconfirm for each</button>
                 </div>
               )}
-              {sweepWindow && (!neuMode || planView === 'next') && reconfirmedN === reconfirmables.length && (
+              {!planOff && sweepWindow && (!neuMode || planView === 'next') && reconfirmedN === reconfirmables.length && (
                 <div className="later-row" data-sweep-done="" style={{ marginTop: 14, color: 'var(--ok)' }}>
                   {reconfirmables.length === 1 ? 'Your vendor answered — they’re coming.' : `All ${reconfirmables.length} vendors answered — everyone’s coming.`}
                   <button className="mini" style={{ marginLeft: 'var(--sp-2)' }} onClick={() => setSheet({ kind: 'sweep' })}>See the sweep</button>
@@ -19048,7 +19075,7 @@ export default function HostShellV2() {
                     ‹ Sections
                   </button>
                 )}
-              <strong id="sheet-title" role="heading" aria-level={2} data-title-step={besideTask || besideRisk ? '' : undefined}>{sheet.kind === 'nav' ? 'Menu' : sheet.kind === 'shop-share' ? 'Share the list' : sheet.kind === 'shop-prices' ? 'Prices' : sheet.kind === 'invite-check' ? 'Before you invite' : sheet.kind === 'invite-design' ? 'Invite page' : sheet.kind === 'invite-sent' ? 'What went out' : sheet.kind === 'date' ? 'Date & time' : sheet.kind === 'venue' ? voiced('venue', 'Venue') : sheet.kind === 'sections' ? 'All sections' : sheet.kind === 'pass' ? 'The One-Event Pass' : sheet.kind === 'help' ? 'Feeling stuck?' : sheet.kind === 'ask' ? ASK_LABEL : sheet.kind === 'vendors' ? (besideVendor ? String(besideVendor.name || besideVendor.category || 'Vendor').trim() : voiced('vendors', 'People you’re hiring')) : sheet.kind === 'budget' ? 'Your money' : sheet.kind === 'food' ? voiced('food', FOOD_LABEL) : sheet.kind === 'bringing' ? voiced('food', FOOD_LABEL) : sheet.kind === 'foodplan' ? voiced('food', FOOD_LABEL) : sheet.kind === 'tasks' ? (besideTask ? (splitTask(besideTask.task || besideTask.title || 'This step').lead || 'This step') : 'Your checklist') : sheet.kind === 'draft' ? (sheet.heading || sheet.title || 'Written for you') : sheet.kind === 'decisions' ? ((besideOne && ([...(decisionBoard.open || []), ...(decisionBoard.locked || []), ...(decisionBoard.deferred || [])].find(r => r && String(r.id) === besideOne) || {}).label) || 'Calls to make') : sheet.kind === 'space' ? 'Space, seats & helpers' : sheet.kind === 'seating' ? 'Who sits where' : sheet.kind === 'lodging' ? LODGING_LABEL : sheet.kind === 'air' ? 'Getting here' : sheet.kind === 'ground' ? 'Getting around' : sheet.kind === 'costshare' ? 'Who pays for what' : sheet.kind === 'celebration' ? ((trip && trip.title) || 'The dinner') : sheet.kind === 'days' ? 'Your days' : sheet.kind === 'split' ? 'Split the costs' : sheet.kind === 'family' ? 'Share with family' : sheet.kind === 'calendar' ? 'Calendar' : sheet.kind === 'remind' ? REMINDERS_LABEL : sheet.kind === 'cohosts' ? 'Co-hosts' : sheet.kind === 'messages' ? 'Messages' : sheet.kind === 'risks' ? (besideRisk ? String(besideRisk.title || 'This risk').trim() : 'What could go wrong') : sheet.kind === 'rain' ? 'If it rains' : sheet.kind === 'calmer' ? 'A calmer order' : sheet.kind === 'shop-run' ? 'Send a run to a helper' : sheet.kind === 'crabs' ? 'The crab order' : sheet.kind === 'events' ? 'Your plans' : sheet.kind === 'meaning' ? 'Make it yours' : sheet.kind === 'qr' ? (sheet.vendorQr ? 'Scan for the details' : 'Scan to RSVP') : sheet.kind === 'sweep' ? (sheet.focus === 'bookings' ? 'Confirm every booking' : 'Reconfirm your vendors') : sheet.kind === 'thanks' ? 'The thank-you run' : sheet.kind === 'settings' ? ((neuMode && NEU_SET_TITLE[sheet.section || (sheet.account || sheet.keep ? 'account' : '')]) || 'You & settings') : voiced('guests', peopleMode ? 'People' : 'Guest list')}</strong>
+              <strong id="sheet-title" role="heading" aria-level={2} data-title-step={besideTask || besideRisk ? '' : undefined}>{sheet.kind === 'nav' ? 'Menu' : sheet.kind === 'shop-share' ? 'Share the list' : sheet.kind === 'shop-prices' ? 'Prices' : sheet.kind === 'invite-check' ? 'Before you invite' : sheet.kind === 'invite-design' ? 'Invite page' : sheet.kind === 'invite-sent' ? 'What went out' : sheet.kind === 'date' ? 'Date & time' : sheet.kind === 'venue' ? voiced('venue', 'Venue') : sheet.kind === 'sections' ? 'All sections' : sheet.kind === 'pass' ? 'The One-Event Pass' : sheet.kind === 'help' ? 'Feeling stuck?' : sheet.kind === 'ask' ? ASK_LABEL : sheet.kind === 'vendors' ? (besideVendor ? String(besideVendor.name || besideVendor.category || 'Vendor').trim() : voiced('vendors', 'People you’re hiring')) : sheet.kind === 'budget' ? 'Your money' : sheet.kind === 'food' ? voiced('food', FOOD_LABEL) : sheet.kind === 'bringing' ? voiced('food', FOOD_LABEL) : sheet.kind === 'foodplan' ? voiced('food', FOOD_LABEL) : sheet.kind === 'tasks' ? (besideTask ? (splitTask(besideTask.task || besideTask.title || 'This step').lead || 'This step') : 'Your checklist') : sheet.kind === 'draft' ? (sheet.heading || sheet.title || 'Written for you') : sheet.kind === 'decisions' ? ((besideOne && ([...(decisionBoard.open || []), ...(decisionBoard.locked || []), ...(decisionBoard.deferred || [])].find(r => r && String(r.id) === besideOne) || {}).label) || 'Calls to make') : sheet.kind === 'space' ? 'Space, seats & helpers' : sheet.kind === 'seating' ? 'Who sits where' : sheet.kind === 'lodging' ? LODGING_LABEL : sheet.kind === 'air' ? 'Getting here' : sheet.kind === 'ground' ? 'Getting around' : sheet.kind === 'costshare' ? 'Who pays for what' : sheet.kind === 'celebration' ? ((trip && trip.title) || 'The dinner') : sheet.kind === 'days' ? 'Your days' : sheet.kind === 'split' ? 'Split the costs' : sheet.kind === 'family' ? 'Share with family' : sheet.kind === 'calendar' ? 'Calendar' : sheet.kind === 'remind' ? REMINDERS_LABEL : sheet.kind === 'cohosts' ? 'Co-hosts' : sheet.kind === 'messages' ? 'Messages' : sheet.kind === 'risks' ? (besideRisk ? String(besideRisk.title || 'This risk').trim() : 'What could go wrong') : sheet.kind === 'rain' ? 'If it rains' : sheet.kind === 'calmer' ? 'A calmer order' : sheet.kind === 'shop-run' ? 'Send a run to a helper' : sheet.kind === 'crabs' ? 'The crab order' : sheet.kind === 'events' ? 'Your plans' : sheet.kind === 'calloff' ? offQuestion(event) : sheet.kind === 'backon' ? backOnQuestion(event) : sheet.kind === 'meaning' ? 'Make it yours' : sheet.kind === 'qr' ? (sheet.vendorQr ? 'Scan for the details' : 'Scan to RSVP') : sheet.kind === 'sweep' ? (sheet.focus === 'bookings' ? 'Confirm every booking' : 'Reconfirm your vendors') : sheet.kind === 'thanks' ? 'The thank-you run' : sheet.kind === 'settings' ? ((neuMode && NEU_SET_TITLE[sheet.section || (sheet.account || sheet.keep ? 'account' : '')]) || 'You & settings') : voiced('guests', peopleMode ? 'People' : 'Guest list')}</strong>
               </div>
               {(() => {
                 // ── CLOSE EARNS ITS WEIGHT AS THE WORK LANDS (2026-09-17) ────────
@@ -24018,8 +24045,10 @@ export default function HostShellV2() {
             )}
             {/* YOUR PLANS: the plan switcher's body is PlanSwitcherSheet (Wave 1
                 leftovers, owner 12/1/2026). What counts as "yours" is told there. */}
+            {sheet.kind === 'calloff' && <CallOffSheet onCallOff={callItOff} onKeep={() => setSheet(null)} />}
+            {sheet.kind === 'backon' && <BackOnSheet event={event} onBackOn={putItBackOn} onLeave={() => setSheet(null)} />}
             {sheet.kind === 'events' && (
-              <PlanSwitcherSheet eventId={eventId} realEvents={REAL_EVENTS} hydratedEvents={hydratedEvents} customs={customs}
+              <PlanSwitcherSheet onCallOff={(id) => { if (id !== eventId) switchEvent(id); setSheet({ kind: 'calloff' }); }} eventId={eventId} realEvents={REAL_EVENTS} hydratedEvents={hydratedEvents} customs={customs}
                 roster={LISTED_ROSTER} crabSample={MY_CRAB_FEAST} appCrab={appCrab}
                 onSwitch={(id) => { switchEvent(id); setSheet(null); }}
                 renaming={renaming} setRenaming={setRenaming} onRename={renameTo} runItAgain={runItAgain}
@@ -32420,7 +32449,7 @@ export default function HostShellV2() {
                         invited={(event.guests || []).length}
                         outstanding={_outstanding}
                         replyBy={rsvpByIsSet ? rsvpBy : null}
-                        isPast={isPast}
+                        isPast={isPast && !planOff}
                         deadlineOpen={deadlineOpen}
                         onSetReplyBy={() => setDeadlineOpen((o) => !o)}
                         editor={deadlineOpen ? renderDeadlineEditor() : null}
@@ -32563,7 +32592,7 @@ export default function HostShellV2() {
                         invited={0}
                         outstanding={0}
                         replyBy={rsvpByIsSet ? rsvpBy : null}
-                        isPast={isPast}
+                        isPast={isPast && !planOff}
                         deadlineOpen={deadlineOpen}
                         onSetReplyBy={() => setDeadlineOpen((o) => !o)}
                         editor={deadlineOpen ? renderDeadlineEditor() : null}
