@@ -78,12 +78,12 @@ const cardParty = {
     { id: 't_menu', target: 'list', facts: ['menu-decided'], milestoneId: 'cp_menu', phase: 'food', label: 'Lock the grazing spread (one pot + finger foods + sweets)', when: 'T-5d' },
     // Split 12/3/2026 (owner OK, Guests audit): the potluck half is its own step, shown only when guests bring something.
     { id: 't_bring_categories', target: 'bringing', facts: [], milestoneId: 'cp_menu', phase: 'food', label: 'Ask who’s bringing what, by category', when: 'T-5d', whenChoice: { id: 'food_model', in: ['Potluck (everybody brings a dish)', 'Host cooks one pot + guests fill in sides'] } },
-    { id: 't_shop', target: 'list', facts: [], shopClock: true, milestoneId: 'cp_shop', phase: 'shopping', label: 'Main shop: pot ingredients, wings/meatball fixings, deviled-egg + charcuterie makings, chips/dip, liquor/mixers/wine/beer, punch base, water, napkins, cups/plates, trash bags', when: 'T-1d' },
+    { copyByAnswer: { '@noBar': 'Main shop: pot ingredients, wings/meatball fixings, deviled-egg + charcuterie makings, chips/dip, mixers, punch base, water, napkins, cups/plates, trash bags' }, id: 't_shop', target: 'list', facts: [], shopClock: true, milestoneId: 'cp_shop', phase: 'shopping', label: 'Main shop: pot ingredients, wings/meatball fixings, deviled-egg + charcuterie makings, chips/dip, liquor/mixers/wine/beer, punch base, water, napkins, cups/plates, trash bags', when: 'T-1d' },
     { id: 't_prep', target: 'none', facts: [], milestoneId: 'cp_shop', phase: 'food', label: 'Prep ahead: boil + fill deviled eggs, build the charcuterie, portion dips, season/marinate proteins, mix the punch base, start chilling all drinks', when: 'T-1d evening' },
     { id: 't_cook', target: 'day', facts: [], milestoneId: 'cp_cook', phase: 'food', label: 'Put the pot on (chili/gumbo) low and slow; bake/fry the wings + meatballs so they hit warm at the break', when: 'T0 -3:00' },
     { id: 't_space', target: 'day', facts: [], milestoneId: 'cp_space', phase: 'setup', label: 'Square up the tables with a real seat per player, bright even light over each, partners able to sit across; queue a low playlist (grown and groovy — under the table talk)', when: 'T0 -1:00' },
-    { id: 't_station', target: 'day', facts: [], milestoneId: 'cp_space', phase: 'setup', label: 'Set the food station and the bar away from the tables: spread kept cold until the break, punch + water + ice out, cups/plates/napkins stacked; decks + score pad + pen on every table; trash + recycling visible', when: 'T0 -0:30' },
-    { id: 't_refresh', target: 'day', facts: [], milestoneId: 'event', phase: 'food', label: 'Snack refresh ~2 hours in: top up the spread, refill the pot bowl, restock the bar + ice + water, swap a full trash bag — keep the room fed without breaking the tables', when: 'T0 +2:00' },
+    { copyByAnswer: { '@noBar': 'Set the food station and the drinks away from the tables: spread kept cold until the break, punch + water + ice out, cups/plates/napkins stacked; decks + score pad + pen on every table; trash + recycling visible' }, id: 't_station', target: 'day', facts: [], milestoneId: 'cp_space', phase: 'setup', label: 'Set the food station and the bar away from the tables: spread kept cold until the break, punch + water + ice out, cups/plates/napkins stacked; decks + score pad + pen on every table; trash + recycling visible', when: 'T0 -0:30' },
+    { copyByAnswer: { '@noBar': 'Snack refresh ~2 hours in: top up the spread, refill the pot bowl, restock the drinks + ice + water, swap a full trash bag — keep the room fed without breaking the tables' }, id: 't_refresh', target: 'day', facts: [], milestoneId: 'event', phase: 'food', label: 'Snack refresh ~2 hours in: top up the spread, refill the pot bowl, restock the bar + ice + water, swap a full trash bag — keep the room fed without breaking the tables', when: 'T0 +2:00' },
     putAwayStep('T0 +3:30'),
     { id: 't_reset', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Wind down: clear cups/plates, bag trash + recycling, gather every deck (count back to 52 / 54), fold and stack the card tables', when: 'T0 +4:00' },
   ],
@@ -134,7 +134,7 @@ const cardParty = {
   vendors: [
     { category: 'Soul-food catering / wing tray', required: false, altToDIY: 'A pot on the stove plus a tray of wings and a charcuterie does the whole job for a fraction of the cost.', when: 'T-3d', costRange: [80, 250], costUnit: 'flat' },
     { category: 'Card-table + chair rental', required: false, altToDIY: 'Borrow folding card tables and chairs from friends before paying to rent; rent only the shortfall for a bigger crowd.', when: 'T-5d', costRange: [8, 20], costUnit: 'per table' },
-    { category: 'Bartender (only if full bar)', required: false, altToDIY: 'A make-ahead signature punch carries a card party without a bartender; skip unless you chose a full bar.', when: 'T-3d', costRange: [150, 350], costUnit: 'flat' },
+    { whenChoice: { bar: true }, category: 'Bartender (only if full bar)', required: false, altToDIY: 'A make-ahead signature punch carries a card party without a bartender; skip unless you chose a full bar.', when: 'T-3d', costRange: [150, 350], costUnit: 'flat' },
   ],
 
   risks: [
@@ -164,7 +164,7 @@ const cardParty = {
       { when: 'T0 -4h', what: 'Set the tables and check you have enough chairs, decks and score pads' },
       { when: 'T0 -2:55', what: 'Drinks on ice; decide and write down the stakes before anyone arrives' },
       { when: 'T0 -1h', what: 'Square up the card tables (one per four), real seat per player, bright even light over each, partners able to sit across; queue a low grown-and-groovy playlist' },
-      { when: 'T0 -0:30', what: 'Food station + bar set away from the tables; punch + water + ice out; cups/plates/napkins stacked; 2 decks + score pad + pen on every table; trash/recycling visible' },
+      { copyByAnswer: { '@noBar': 'Food station + drinks set away from the tables; punch + water + ice out; cups/plates/napkins stacked; 2 decks + score pad + pen on every table; trash/recycling visible' }, when: 'T0 -0:30', what: 'Food station + bar set away from the tables; punch + water + ice out; cups/plates/napkins stacked; 2 decks + score pad + pen on every table; trash/recycling visible' },
     ],
     program: [
       { when: 'T0', what: 'Doors: tables set, drinks poured, partners sorted' },
@@ -176,7 +176,7 @@ const cardParty = {
     ],
     cleanup: [
       { when: 'during', what: 'Keep drinks and snacks moving without crowding the table; settle each hand’s score before the next deal' },
-      { when: 'T0 +2:00', what: 'Snack refresh: top up the spread + pot bowl, restock the bar + ice + water, swap any full trash bag' },
+      { copyByAnswer: { '@noBar': 'Snack refresh: top up the spread + pot bowl, restock the drinks + ice + water, swap any full trash bag' }, when: 'T0 +2:00', what: 'Snack refresh: top up the spread + pot bowl, restock the bar + ice + water, swap any full trash bag' },
       { when: 'T0 +4:00', what: 'Clear cups/plates, bag trash + recycling, gather + count every deck back to 52/54, fold and stack the card tables' },
     ],
   },
