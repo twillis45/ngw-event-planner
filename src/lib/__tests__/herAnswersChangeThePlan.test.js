@@ -115,7 +115,7 @@ describe('safety: food left out', () => {
 });
 
 describe('W14: a state rule only in that state', () => {
-  const rules = (venueState) => rows(ev('Birthday', { venueState, foodChoices: { age_band: 'An adult' } })).find((r) => /^step t_host_rules/.test(r)) || '';
+  const rules = (venueState) => rows(ev('Birthday', { venueState, foodChoices: { age_band: 'An adult milestone (30, 40, 50, 60)' } })).find((r) => /^step t_host_rules/.test(r)) || '';
   test('Washington reads Washington, everywhere else is told to check', () => {
     expect(rules('WA')).toMatch(/Washington State suggests you stop serving alcohol one to two hours before the end\./);
     expect(rules('CO')).toMatch(/at least an hour before the end\. Check your state's rules\./);

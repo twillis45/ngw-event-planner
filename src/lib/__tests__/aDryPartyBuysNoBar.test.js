@@ -18,7 +18,8 @@ const plan = (type, picks) => playbookFoodPlan({
 // A drink a guest brings is $0 to the host and is not priced here (Watch Party's
 // and Get-Together's defaults hand the drinks to the guests).
 const drinks = (fp) => fp.list.filter((l) => l.cat === 'beverage' && !l.skipped && !l.friendBrings);
-const names = (l) => `${l.item} ${String(l.id).replace(/^p_/, '').replace(/_/g, ' ')}`;
+// A line that says it has no alcohol in it is not an alcohol line (12/31/2026).
+const names = (l) => `${l.item} ${String(l.id).replace(/^p_/, '').replace(/_/g, ' ')}`.replace(/non-alcoholic \w+|alcohol-free|\bn\/a \w+|\bnabeer\b/gi, '');
 
 // Every playbook whose drinks call is priced by the word-tier (no authored
 // costFactors) and offers a pick that reads as a dry party.
@@ -37,7 +38,10 @@ test('the dry picks are the ones measured on 11/21/2026', () => {
   // rules (A7), both 11/21/2026: the rest were read from the wrong decision, or
   // priced by a factor that bought the alcohol at 20-70%.
   expect(DRY.map(([type, , o]) => `${type}: ${o}`).sort()).toEqual([
-    'Anniversary: Zero-proof / dry', 'Birthday: No alcohol', 'Brunch: No alcohol (coffee, tea and juice)', 'Client Dinner: No alcohol',
+    'Anniversary: Zero-proof / dry', 'Bachelor Party: No alcohol', 'Bachelorette Party: No alcohol', 'Bridal Shower: No alcohol',
+    'Card Party: No alcohol', 'Crawfish Boil: No alcohol', 'Day Party: No alcohol', 'Elopement: No alcohol', 'Engagement Party: No alcohol',
+    'Friendsgiving: No alcohol', 'Game Night: No alcohol', "New Year's Eve Party: No alcohol", 'Pupusa Gathering: No alcohol',
+    'Retirement Party: No alcohol', 'Reunion: No alcohol', 'Sunday Dinner: No alcohol', 'Surprise Proposal: No alcohol', 'Birthday: No alcohol', 'Brunch: No alcohol (coffee, tea and juice)', 'Client Dinner: No alcohol',
     'Crab Feast: Dry / family-friendly', 'Dinner Party: Zero-proof / dry', 'Fish Fry: Family-friendly / dry',
     'Fundraiser / Gala: Dry', 'Gender Reveal: Mocktails + soft drinks only', 'Get-Together: Dry / family-friendly',
     'Graduation: No alcohol', 'Halloween Party: Zero-proof only', 'Holiday Party: Zero-proof / dry',
@@ -88,7 +92,9 @@ describe.each(DRY)('%s, %s: "%s"', (type, decId, pick) => {
     // those drinks on a line of its own (Low Country Boil's p_tea_dry, …).
     const byId = new Map(otherRows.map((l) => [l.id, l]));
     const partOfBar = (l) => l.pricedWith && byId.has(l.pricedWith) && ALCOHOL.test(names(byId.get(l.pricedWith)));
-    const kept = otherRows.filter((l) => !ALCOHOL.test(names(l)) && !/\b(mixers?|bar)\b/i.test(l.item) && !partOfBar(l));
+    const kept = otherRows.filter((l) => !ALCOHOL.test(names(l)) && !/\b(mixers?|bar)\b/i.test(l.item) && !partOfBar(l))
+      // New Year's: the dry plan's one zero-proof toast line stands for the smaller one.
+      .filter((l) => !(l.id === 'p_zero_sparkler' && rows.some((r) => r.id === 'p_zero_sparkler_all')));
     expect(rows.map((l) => l.id)).toEqual(expect.arrayContaining(kept.map((l) => l.id)));
     const drink = (l) => String(l.item).split('(')[0].trim().toLowerCase().split(/\s+/).pop();
     const softFromBar = otherRows.filter((l) => partOfBar(l) && !ALCOHOL.test(names(l)));

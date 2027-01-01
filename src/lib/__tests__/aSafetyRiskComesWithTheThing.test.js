@@ -21,7 +21,7 @@ const shared = (hazard) => SHARED_SAFETY_RISKS.find((r) => r.hazard === hazard).
 
 describe('one shared copy per hazard, filed as Safety', () => {
   test('each shared risk names its hazard, is Safety, has a page, and a fix of two sentences at most', () => {
-    expect(SHARED_SAFETY_RISKS.map((r) => r.hazard).sort()).toEqual(['allergy', 'fire', 'food-poisoning', 'heat', 'impaired-driving']);
+    expect(SHARED_SAFETY_RISKS.map((r) => r.hazard).sort()).toEqual(['allergy', 'fire', 'food-poisoning', 'heat', 'impaired-driving', 'lightning']);
     for (const r of SHARED_SAFETY_RISKS) {
       expect(r.severity).toBe('critical');
       expect(r.id).toMatch(/^r_shared_/);

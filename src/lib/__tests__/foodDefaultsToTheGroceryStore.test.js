@@ -114,7 +114,9 @@ describe("an explicitly saved tier is preserved", () => {
       const want = EXPLICIT_ON_MAIN[pb.type];
       expect(want).toBeTruthy();
       for (const tier of ["butcher", "costco"]) {
-        const plan = playbookFoodPlan(ev(pb.type, { sourcing: tier }));
+        // Owner 2.4 (12/31/2026): a graduation pours nothing unless she says the adults drink; ask for what main poured.
+        const said = pb.type === 'Graduation' ? { foodChoices: { alcohol: 'Beer + wine for adults' } } : {};
+        const plan = playbookFoodPlan(ev(pb.type, { sourcing: tier, ...said }));
         expect(plan.sourcing).toBe(tier);
         if (plan.foodLow !== want[tier][0] || plan.foodHigh !== want[tier][1]) {
           moved.push(`${pb.type} ${tier}: ${want[tier].join("-")} -> ${plan.foodLow}-${plan.foodHigh}`);

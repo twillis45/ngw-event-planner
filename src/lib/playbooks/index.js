@@ -2379,7 +2379,7 @@ export function playbookChecklist(event, asOf) {
     const tooLate = !!t.tooLate && offset != null && dte >= 0 && dte < Math.min(SHORT_NOTICE_DAYS, -offset)
       && !stepFinished(event, `pbt-${event.id}-${t.id}`);
     // A STATE'S RULE SHOWS ONLY IN THAT STATE (owner, W14, 12/31/2026).
-    const _inState = t.copyByState && t.copyByState[String(event.venueState || '').trim().toUpperCase()];
+    const _inState = t.copyByState && t.copyByState[String(venueFor(event).state || '').toUpperCase()];
     if (_inState) t = { ...t, label: _inState };
     rows.push({
       id: `pbt-${event.id}-${t.id}`,
@@ -6317,7 +6317,7 @@ export function playbookFoodPlan(event, opts = {}) {
   const _cashKeeps = (() => { try { return cashBarKeeps(playbook, pickFor); } catch (_e) { return null; } })();
   // A line that says it is alcohol-free is never bar stock, whatever else it
   // names (Gender Reveal's "Mocktail / pink-or-blue punch mixers").
-  const ZERO_PROOF_LINE_RE = /\b(mocktails?|zero-proof|non-alcoholic|alcohol-free)\b/i;
+  const ZERO_PROOF_LINE_RE = /\b(mocktails?|zero-proof|non-alcoholic|alcohol-free)\b|\bn\/a\b/i;
   const isBarLine = (p) => !ZERO_PROOF_LINE_RE.test(p.item || '') && BAR_LINE_RE.test(`${shortItem(p.item)} ${String(p.id || '').replace(/^p_/, '').replace(/_/g, ' ')}`);
   const _drinkLeaves = (p) => {
     if (_dry) return isBarLine(p);
