@@ -85,7 +85,7 @@ test('a vendor told it was off can be told it is back on', async ({ page }) => {
 const seedOff = (page, date) => page.addInitScript((e) => {
   localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([e])); localStorage.setItem('ngw-hostv2-last-event', e.id);
   localStorage.setItem('ngw-v2-splash-seen', '1'); localStorage.setItem('ngw-welcomed', '1'); localStorage.setItem('ngw-v2-welcomed', '1');
-}, { ...EV, date, calledOff: { at: '2027-01-01T00:00:00Z', words: '' } });
+}, { ...EV, date, itinerary: [{ day: 1, time: '17:00', title: 'Cake by the pavilion' }], calledOff: { at: '2027-01-01T00:00:00Z', words: '' } });
 const WIDTHS = [[390, 844], [834, 1194], [1194, 834], [1440, 900]];
 // No countdown, no late work, no basics, nothing of the day itself or of the morning after.
 const STILL_LIVE = /\b\d+ days?\b|\bTomorrow\b|\bToday · starts|starts soon|Before guests arrive|\b\d+ late\b|\bResolve\b|basics set|How many came|thank[- ]you|starts \d|Nothing due today|days to go|is the day/i;
@@ -122,12 +122,45 @@ for (const [when, offset] of [['on its day', 0], ['the day before', 1], ['162 da
         }
         expect(await body()).not.toMatch(STILL_LIVE);
         await expect(page.getByText('What’s counted').filter({ visible: true })).toHaveCount(0);
-        const cal = page.getByRole('button', { name: 'Open the calendar' });   // the wide depth look's calendar, opened
-        if (await cal.isVisible()) {
-          await cal.click();
-          await expect(page.locator('[data-cal-today]').first()).toBeVisible();
-          expect(await body()).not.toMatch(STILL_LIVE);
+        // The calendar, opened by the door she has at this width. No door, no calendar, or a view that will not open: this fails.
+        if (look === 'depth' && width >= 1000) {                    // Next step, then the calendar rail's own button (drawn wide only)
+          const places = page.getByRole('button', { name: 'Show places' });
+          if (await places.isVisible()) await places.click();
+          await page.getByRole('button', { name: 'Next step', exact: true }).first().click();
+          await page.getByRole('button', { name: 'Open the calendar' }).click();
+        } else if (look === 'depth' && width >= 600) {             // the tall iPad's depth look: Your plan, then its Calendar row
+          const places = page.getByRole('button', { name: 'Show places' });
+          if (await places.isVisible()) await places.click();
+          await page.getByRole('button', { name: 'Your plan', exact: true }).first().click();
+          await page.getByRole('button', { name: /^Calendar/ }).filter({ visible: true }).first().click();
+        } else await openSectionByName(page, 'Calendar');
+        await expect(page.locator('#sheet-title')).toHaveText('Calendar');
+        const sheet = page.locator('[data-calendar]');
+        await expect(sheet).toBeVisible();
+        const noRun = async () => {
+          expect(await sheet.innerText()).not.toMatch(STILL_LIVE);   // the calendar itself, not the page under it
+          await expect(page.locator('[data-today-group="run"], [data-cal-program]')).toHaveCount(0);
+          await expect(sheet).not.toContainText(/The run|Cake by the pavilion/);
+        };
+        const month = sheet.locator('[data-cal-month]');
+        if (look === 'default') {                                   // Today, Week and Month are each a key
+          for (const view of ['Today', 'Week', 'Month']) {
+            await sheet.getByRole('group', { name: 'Calendar view' }).getByRole('button', { name: view, exact: true }).click();
+            await expect(sheet.locator(view === 'Today' ? '[data-cal-today]' : view === 'Week' ? '[data-cal-week]' : '[data-cal-month]')).toBeVisible();
+            await noRun();
+          }
+        } else if (width < 1000) {                                  // the depth look's phone and tall iPad: today, then the month
+          await expect(sheet.locator('[data-cal-today]')).toBeVisible();
+          await noRun();
+          await sheet.getByRole('button', { name: 'Show the month' }).click();
+          await expect(month).toBeVisible();
+          await noRun();
+        } else {                                                    // wide depth: the month is always there
+          await expect(month).toBeVisible();
+          await noRun();
         }
+        const theDay = sheet.locator(`[data-cal-month] [data-date="${dateIn(offset)}"]`);   // its own day, where the month shows it
+        if (await theDay.count()) { await theDay.click(); await noRun(); }
       });
     }
   }

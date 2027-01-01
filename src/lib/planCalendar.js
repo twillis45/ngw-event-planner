@@ -338,6 +338,13 @@ function hostWork(ev, start, today, now) {
   return out;
 }
 
+/** Days from `today` to the event's day, for every countdown on the calendar. Null with no date, and on a
+ *  called-off plan (owner, 1/1/2027: "no days left"). */
+export function daysToGo(event, today) {
+  const ev = event || {};
+  return !ev.date || isCalledOff(ev) ? null : daysUntil(ev.date, new Date(today + 'T00:00:00'));
+}
+
 // ─── TODAY (owner, 11/29/2026, gap 1) ─────────────────────────────────────────
 // What she does today, from the same items: late (open, its day passed), today,
 // the rest of this week (the next six days), and on an event day the timed run
@@ -356,7 +363,7 @@ export function calendarToday(event, now) {
   let run = [];
   const first = DAY(ev.date);
   const last = DAY(ev.endDate) && DAY(ev.endDate) > first ? DAY(ev.endDate) : first;
-  if (first && today >= localISO(first) && today <= localISO(last)) {
+  if (first && !isCalledOff(ev) && today >= localISO(first) && today <= localISO(last)) {   // off: no run of day
     try { run = dayReminders(ev).filter((r) => r.date === today); } catch (_e) { run = []; }
   }
   // Replies since the start of yesterday (gap C3), by each guest's own reply

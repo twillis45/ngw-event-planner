@@ -18,7 +18,7 @@ import Sheet from '@app/guestsKit/Sheet';
 import useSiblingNav from './useSiblingNav';
 import SiblingNav from './SiblingNav.jsx';
 import { CALENDAR_KEY } from './statusLegend.js';
-import { calendarItems, calendarToday, monthDayMarks, addOwnDate, removeOwnDate, leadWords, weekDays, monthWeeks, shiftAnchor, rangeLabel, calendarIcs, stepItemId, lateItems, markDetailsSent, DETAILS_SEND_ID } from '@app/lib/planCalendar';
+import { calendarItems, calendarToday, monthDayMarks, addOwnDate, removeOwnDate, leadWords, weekDays, monthWeeks, shiftAnchor, rangeLabel, calendarIcs, stepItemId, lateItems, markDetailsSent, DETAILS_SEND_ID, daysToGo } from '@app/lib/planCalendar';
 import { localISO, getToday, daysUntil } from '@app/lib/dates';
 import { datePollTally, datePollSettled } from '@app/lib/datePoll';
 import { Glyph, GLYPH_SIZES, weatherGlyph } from './glyphs';
@@ -114,8 +114,8 @@ function TodayView({ event, forecast, step, program, questionsWaiting = 0, onOpe
   const anyHelper = [...all.late, ...all.today, ...all.week].some((x) => x.who);
   const keep = (xs) => (mine ? xs.filter((x) => !x.who) : xs);
   const t = { ...all, late: keep(all.late), today: keep(all.today), week: keep(all.week) };
-  const off = isCalledOff(event);   // no days to go, no day itself, no quiet line
-  const toGo = event.date && !off ? daysUntil(event.date, new Date(t.date + 'T00:00:00')) : null;
+  const off = isCalledOff(event);   // no day itself, no quiet line
+  const toGo = daysToGo(event, t.date);
   const eventDay = !off && (t.run.length > 0 || (toGo !== null && toGo <= 0 && (!event.endDate ? toGo === 0 : t.date <= event.endDate)));
   const long = (iso) => dayName(iso, { weekday: 'long', month: 'long', day: 'numeric' });
   const short = (iso) => dayName(iso, { weekday: 'long', month: 'short', day: 'numeric' });
@@ -501,8 +501,9 @@ function publishMonthNeed(cols) {
 }
 function Plate({ on, cls, children, ...rest }) { return on ? <div className={'neu-cal-plate ' + cls} {...rest}>{children}</div> : <>{children}</>; }
 
-export default function CalendarSheet({ event, forecast = null, onOpenChecklist, signedIn = false, onSave, onLine = () => {}, onSignIn, onToggleStep, onMoveStep, onOpenDate, program = null, questionsWaiting = 0, onOpenGuests, onOpenRoute = null, startDate = null, startLate = null, onDone = null }) {
+export default function CalendarSheet({ event, forecast = null, onOpenChecklist, signedIn = false, onSave, onLine = () => {}, onSignIn, onToggleStep, onMoveStep, onOpenDate, program: theProgram = null, questionsWaiting = 0, onOpenGuests, onOpenRoute = null, startDate = null, startLate = null, onDone = null }) {
   const today = localISO(getToday());
+  const program = isCalledOff(event) ? null : theProgram;   // off: no run of day, in Today, Week or a picked day
   const { items, undatedItems } = useMemo(() => calendarItems(event), [event]);
   const noDate = undatedItems.filter((x) => !x.done);
   const byDate = useMemo(() => {
@@ -657,7 +658,7 @@ export default function CalendarSheet({ event, forecast = null, onOpenChecklist,
       {neuCal && wide && (
         <p className="neu-cal-s neu-cal-today" data-neu-cal-today>
           Today · {dayName(today, { weekday: 'short', month: 'short', day: 'numeric' })}
-          {event.date && event.date > today ? ' · ' + countOf(daysUntil(event.date, new Date(today + 'T00:00:00')), 'day') : ''}
+          {daysToGo(event, today) > 0 ? ' · ' + countOf(daysToGo(event, today), 'day') : ''}
         </p>
       )}
 
