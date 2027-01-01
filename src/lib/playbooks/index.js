@@ -2377,6 +2377,9 @@ export function playbookChecklist(event, asOf) {
     // Only a step still open: a finished step keeps its words, however the plan got there.
     const tooLate = !!t.tooLate && offset != null && dte >= 0 && dte < Math.min(SHORT_NOTICE_DAYS, -offset)
       && !stepFinished(event, `pbt-${event.id}-${t.id}`);
+    // A STATE'S RULE SHOWS ONLY IN THAT STATE (owner, W14, 12/31/2026).
+    const _inState = t.copyByState && t.copyByState[String(event.venueState || '').trim().toUpperCase()];
+    if (_inState) t = { ...t, label: _inState };
     rows.push({
       id: `pbt-${event.id}-${t.id}`,
       // The step's declared target (lib/stepTarget): where its work is done.

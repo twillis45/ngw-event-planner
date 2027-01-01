@@ -183,7 +183,7 @@ const dayParty = {
       { when: 'T0 +4:35', what: 'Music fades at the posted hour; lights up; guide people out' },
     ],
     cleanup: [
-      { when: 'during', what: 'Refresh the grazing table in small waves, each cleared within 2 hours; keep cold bites on ice; bag cans/bottles for recycling as you go; keep water flowing' },
+      { when: 'during', what: 'Refresh the grazing table in small waves, each cleared within 2 hours (1 hour above 90°F); keep cold bites on ice; bag cans/bottles for recycling as you go; keep water flowing' },
       { when: 'T0 +4.5h', what: 'Fade the music down at the posted hour' },
       { copyByAnswer: { '@noBar': 'Bag trash + recycling, return rentals, take down the photo wall + decor' }, when: 'T0 +5h', what: 'Bag trash + recycling, return rentals, take down the photo wall + decor, settle safe rides for any over-served guest' },
     ],

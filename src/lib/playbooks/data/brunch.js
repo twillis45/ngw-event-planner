@@ -164,7 +164,7 @@ const brunch = {
     { id: 't_table', target: 'none', facts: [], milestoneId: 'br_prep_ahead', phase: 'setup', label: 'Set the buffet in order: plates, the egg dish, the meat, the sweet dish, fruit, napkins and cutlery; drinks on their own table', when: 'T-1d evening' },
     { id: 't_labels', protects: 'diet', target: 'day', facts: [], milestoneId: 'event', phase: 'food', label: 'Put a card on every dish that names its eggs, dairy, wheat and nuts', when: 'T0 -1h' },
     { id: 't_hot', target: 'day', facts: [], milestoneId: 'event', phase: 'food', label: 'Hot dishes to the buffet; keep them hot and refill with small platters', when: 'T0 -0:10' },
-    { id: 't_putaway', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Leftovers into the fridge within two hours of going out', when: 'T0 +2:00' },
+    { id: 't_putaway', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Leftovers into the fridge within two hours of going out (1 hour above 90°F)', when: 'T0 +2:00' },
   ],
 
   purchases: [
@@ -282,7 +282,7 @@ const brunch = {
   risks: [
     { id: 'r_dietary', hazard: 'allergy', target: 'allergy', trigger: 'Menu locked before allergies collected', severity: 'critical', mitigation: 'Ask with the invite, plan one vegetarian main, and put a card on every dish naming what is in it, since most have eggs, milk or wheat.' },
     { id: 'r_eggs_timing', target: 'food', trigger: 'Scrambled eggs cooked to order for a crowd', severity: 'high', mitigation: 'Bake the eggs (strata, frittata or quiche) unless someone can run the stove the whole time.' },
-    { id: 'r_buffet_time', hazard: 'food-poisoning', target: 'food', trigger: 'Egg dishes and fruit sitting out past two hours', severity: 'critical', mitigation: 'Nothing perishable out more than two hours (one above 90°F); hot food at 140°F or above, cold food on ice; refill with small platters (USDA FSIS).' },
+    { id: 'r_buffet_time', hazard: 'food-poisoning', target: 'food', trigger: 'Egg dishes and fruit sitting out past two hours (1 hour above 90°F)', severity: 'critical', mitigation: 'Nothing perishable out more than two hours (one above 90°F); hot food at 140°F or above, cold food on ice; refill with small platters (USDA FSIS).' },
   ],
 
   contingencies: [

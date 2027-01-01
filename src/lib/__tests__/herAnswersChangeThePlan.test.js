@@ -103,3 +103,23 @@ describe('safety: thunder', () => {
     expect(thunder(ev('Dinner Party'))).toEqual([]);
   });
 });
+
+describe('safety: food left out', () => {
+  test('a two-hour rule says one hour above 90°F beside it', () => {
+    const bad = [];
+    pb.ALL_PLAYBOOKS.forEach((p) => rows(ev(p.type, { venueKind: 'park', venue: 'Wash Park' })).forEach((r) => {
+      if (/\b(two|2)[ -]hour/i.test(r) && /food|leftover|perishable|fridge|chill|egg/i.test(r) && !/90°F/.test(r)) bad.push(`${p.type}: ${r}`);
+    }));
+    expect(bad).toEqual([]);
+  });
+});
+
+describe('W14: a state rule only in that state', () => {
+  const rules = (venueState) => rows(ev('Birthday', { venueState, foodChoices: { age_band: 'An adult' } })).find((r) => /^step t_host_rules/.test(r)) || '';
+  test('Washington reads Washington, everywhere else is told to check', () => {
+    expect(rules('WA')).toMatch(/Washington State suggests you stop serving alcohol one to two hours before the end\./);
+    expect(rules('CO')).toMatch(/at least an hour before the end\. Check your state's rules\./);
+    expect(rules('CO')).not.toMatch(/Washington/);
+    expect(rules('')).not.toMatch(/Washington/);
+  });
+});
