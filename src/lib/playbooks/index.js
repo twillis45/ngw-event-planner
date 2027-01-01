@@ -8,6 +8,8 @@
 //
 // ESM-only (per the prod-bundle lesson — no CJS module.exports in src/).
 
+import { isCalledOff } from '../offState';
+import { parseClock } from '../clock';
 import { seasonShown } from '../season';
 import { fillHonoree } from '../honoreeWords';
 import { isWorkEvent, isSolemnEvent } from '../solemn';
@@ -3257,6 +3259,8 @@ export function playbookDuringCues(event) {
   return out;
 }
 
+const STOPS_BEFORE_END = /at least an hour before the (?:end|hard-out|posted end)/i;
+
 export function playbookRunOfShow(event) {
   if (!event) return null;
   const playbook = getPlaybook(event.type);
@@ -3374,6 +3378,9 @@ export function playbookRunOfShow(event) {
     }
     return max;
   })();
+  // HER END (batch 4, W8), as minutes from the start: what "End" rows and the bar's last hour are measured from.
+  const _endAt = exact && !spanNights(event) ? parseClock(event.endTime) : null;
+  const _herEnd = _endAt === null ? null : (_endAt - (baseMin % 1440) + 1440) % 1440 || 1440;
   // The same scan, keyed by the words the author can anchor to. Last match wins
   // — "after the toast" means after the toasting is done.
   const _momentAt = (() => {
@@ -3416,8 +3423,10 @@ export function playbookRunOfShow(event) {
       const _mid = rosMidnightDelta(entry.when);
       // "T0 last day" on a one-day plan is after the program, not at the doors (batch 3: the bill was settled on arrival).
       const _oneDayLast = _programEnd !== null && !spanNights(event) && /last day/i.test(String(entry.when || ''));
-      const off = _endDelta !== null
-        ? (_programEnd === null ? null : _programEnd + (_endDelta === 0 ? 5 : _endDelta))
+      const _end = _herEnd ?? _programEnd;
+      const off = _herEnd !== null && STOPS_BEFORE_END.test(cueText(entry)) ? _herEnd - 60
+        : _endDelta !== null
+        ? (_end === null ? null : _end + (_endDelta === 0 ? 5 : _endDelta))
         : _moment !== null
           ? (_momentMin === null ? null : _momentMin + 5)
           : _mid !== null && exact && baseMin >= 12 * 60 ? 24 * 60 + _mid - baseMin
@@ -4065,7 +4074,7 @@ const RISK_DOMAIN_RE = {
   budget: /budget|\bcost\b|over-?spend|spend|cheap|price|expensive/i,
 };
 export function playbookRisks(event, domain) {
-  if (!event) return null;
+  if (!event || isCalledOff(event)) return null;   // off: no "Worth having a plan for"
   const pb = getPlaybook(event.type);
   if (!pb || !Array.isArray(pb.risks)) return null;
   const authoredRisks = [...pb.risks, ...cookRisksFor(pb)];
@@ -5284,7 +5293,7 @@ export function playbookDecisionBoard(event, asOf, profile) {
       const wasReachable = runwayAtCreation === null
         || (offset !== null && (runwayAtCreation + offset) >= 0);
       const od = Math.abs(daysOut);
-      if (wasReachable) {
+      if (wasReachable && !isCalledOff(event)) {
         status = 'overdue';
         // SAY IT IN A HUMAN UNIT (click-through audit 2026-07-28). A raw day
         // count is right and readable at a few weeks; at 291 it reads as broken
@@ -5343,7 +5352,7 @@ export function playbookDecisionBoard(event, asOf, profile) {
         // NOT a blameworthy "overdue" that inflates the "N past their easy
         // window" count on a brand-new event.
         status = 'ready';
-        because = 'A good place to start.';
+        because = isCalledOff(event) ? '' : 'A good place to start.';
       }
     } else if (unmet.length) {
       status = 'waiting';
@@ -5353,7 +5362,8 @@ export function playbookDecisionBoard(event, asOf, profile) {
       status = 'ready';
       // Don't print an absurd far-out count ("about 338 days out" on a year-away event). A day-count
       // only reads as sensible inside a real planning window; beyond it, say there's plenty of time.
-      because = daysOut === null ? 'Ready when you are.'
+      because = isCalledOff(event) ? ''   // off: no countdown to lock by
+        : daysOut === null ? 'Ready when you are.'
         : daysOut <= 0 ? 'Good to lock today.'
           // ONE LINE ON TIME AND COST TO CHANGE (W16, approved words): the two never read as disagreeing.
           : daysOut > 45 ? (d.reversibility === 'costly' || d.reversibility === 'locked' ? PLENTY_BUT_HARD : 'Ready when you are — plenty of time.')
@@ -5403,7 +5413,7 @@ export function playbookDecisionBoard(event, asOf, profile) {
     // Wave-2b SHORT-runway escalation: a READY decision whose window is open/imminent on a
     // compressed/rush event is time-critical — mark it and bump it (bounded; never crosses a
     // status tier). Overdue/waiting rows are excluded (they already lead / stay blocked).
-    if (shortRunway && r.status === 'ready' && typeof r.daysOut === 'number' && r.daysOut <= TIME_CRITICAL_DAYS) {
+    if (shortRunway && !isCalledOff(event) && r.status === 'ready' && typeof r.daysOut === 'number' && r.daysOut <= TIME_CRITICAL_DAYS) {
       r.timeCritical = true;
       r.priorityScore += TIME_CRITICAL_BUMP;
     }

@@ -43,7 +43,7 @@ from pydantic import BaseModel, Field
 from ..db import get_pool
 from ..going_count import roster_people
 from ..host_alerts import alert_host
-from ..outward import DIET_TAGS, brief_allergy_extras, diet_counts_for, host_name_for, outward_refusal
+from ..outward import off_words, DIET_TAGS, brief_allergy_extras, diet_counts_for, host_name_for, outward_refusal
 from ..auth import require_planner
 from .. import config
 from .rsvp import _assert_event_studio_read, _client_ip
@@ -215,6 +215,7 @@ def build_vendor_brief_payload(vendor: dict, event_id: str, data: dict) -> dict:
         "endDate":   data.get("endDate") or "",
         "startTime": "" if str(data.get("startTimeSource") or "") == "derived" else (data.get("startTime") or ""),
         "endTime": data.get("endTime") or "",
+        "calledOff": off_words(data) is not None,
         "venue":     data.get("venue"),
         # The parts of the one place line (venueFor.formatVenueAddress), so the
         # page prints street, City, ST ZIP: a vendor is working there (E P0-4).

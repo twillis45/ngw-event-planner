@@ -1,5 +1,14 @@
 [
   {
+    "date": "2027-01-01",
+    "through": "next",
+    "headline": "Your end time is kept and used",
+    "bullets": [
+      "Say “3 PM to 7 PM” when you start a plan and we keep both times. Calendar entries end when your party does.",
+      "When you set an end time, guests can start adding photos then, not at the start time. You still approve each one."
+    ]
+  },
+  {
     "date": "2026-12-31",
     "through": "v2026.12.31.2",
     "headline": "Drinks are counted once",

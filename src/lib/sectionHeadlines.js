@@ -9,7 +9,7 @@
 //   sub     the line under it, or ''
 // Both hostv2 shells (the sheet and the part page) read these; neither words its own.
 import { venueFor } from './venueFor';
-import { calendarToday } from './planCalendar';
+import { calendarToday, daysToGo } from './planCalendar';
 import { localISO, getToday, daysUntil } from './dates';
 import { guestPathState } from './guestPath';
 import { guestCountFor } from './guestCountFor';
@@ -37,7 +37,7 @@ export function calendarHeadline(event, now) {
     : t.week.length ? t.week.length + ' this week'
     : 'Nothing due this week';
   const today = localISO(getToday(now));
-  const toGo = ev.date ? daysUntil(ev.date, new Date(today + 'T00:00:00')) : null;
+  const toGo = daysToGo(ev, today);
   const sub = toGo === null || toGo < 0 ? '' : toGo === 0 ? 'Today is the day.' : toGo === 1 ? 'Tomorrow is the day.' : toGo + ' days to go.';
   return { label: 'Your plan by date', figure, sub };
 }

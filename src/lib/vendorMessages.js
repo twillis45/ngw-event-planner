@@ -18,6 +18,7 @@ import { vendorGreetingName } from './vendorDetailsMessage';
 import { vendorDisplayName } from './vendorDisplayName';
 import { daysUntil, isPastEvent, spanEnd } from './dates';
 import { vendorChange, factsFor, changedFacts } from './vendorChange';
+import { isCalledOff } from './offState';
 
 const str = (x) => String(x == null ? '' : x).trim();
 
@@ -25,10 +26,10 @@ const str = (x) => String(x == null ? '' : x).trim();
 export const MOMENT_WORDS = {
   ask: 'Ask the price and date', noAnswer: 'No answer yet', askPrice: 'Ask about their price', yes: 'Say yes', no: 'Say no thank you',
   paid: 'I paid the deposit', time: 'Ask for the time', changed: 'Something changed', balance: 'Ask about the balance', where: 'Where are you?',
-  problem: 'Something isn’t right', cancel: 'Cancel them', noShow: 'They didn’t come', weekBefore: 'The week before', thanks: 'Thank you',
+  problem: 'Something isn’t right', cancel: 'Cancel them', backOn: 'It’s back on', noShow: 'They didn’t come', weekBefore: 'The week before', thanks: 'Thank you',
 };
 
-export const MOMENTS = ['ask', 'noAnswer', 'askPrice', 'yes', 'no', 'paid', 'time', 'changed', 'balance', 'where', 'problem', 'cancel', 'noShow', 'weekBefore', 'thanks'];
+export const MOMENTS = ['ask', 'noAnswer', 'askPrice', 'yes', 'no', 'paid', 'time', 'changed', 'balance', 'where', 'problem', 'cancel', 'backOn', 'noShow', 'weekBefore', 'thanks'];
 
 const DEPOSIT = 'What deposit do you ask for, and what if I have to cancel?';
 const SICK = 'What happens if you are sick that day?';
@@ -86,6 +87,8 @@ WORDS.bounce = { ...WORDS.rentals, noun: 'a bounce house' };
 WORDS.photobooth = { ...WORDS.photographer, noun: 'a photo booth', ask: WORDS.photographer.ask.filter((q) => !/photos/.test(q)), week: ['What time do you finish?'] };
 
 const NO_HIRING = new Set(['rides', 'order', 'shop', 'paper']);   // rides keeps its line for guests; an order keeps Call
+// Said to every kind, orders and rides too: what changed, that it is off, that it is back on.
+const EVERY_KIND = new Set(['changed', 'cancel', 'backOn']);
 WORDS.lodging = { ...WORDS.other, noun: 'rooms', free: 'Do you have rooms that night?' };
 for (const [key, noun] of [['security', 'security'], ['av', 'sound equipment'], ['staffing', 'party staff'], ['coordinator', 'a coordinator']]) WORDS[key] = { ...WORDS.other, noun };
 
@@ -104,6 +107,7 @@ export function vendorQuestionsFor(kind, moment) {
 export function momentFor(event, vendor) {
   const v = vendor || {};
   const past = isPastEvent(spanEnd(event || {})); // once the LAST day has gone (every message draft's rule)
+  if (toldItsBackOn(event, v) && !past) return 'backOn';
   if (vendorChange(event, v) && !past) return 'changed';
   if (isVendorBooked(v)) {
     if (past) return 'thanks';
@@ -136,12 +140,16 @@ function facts(event, profile) {
   };
 }
 
+// Told it was off (lib/vendorChange.sentPatch), and it is on again.
+const toldItsBackOn = (event, v) => !!(v && v.toldOff) && !isCalledOff(event);
+
 // When each moment can be true. The words themselves refuse the rest (a missing price, deposit or change).
 const BEFORE_YES = ['ask', 'noAnswer', 'askPrice', 'yes', 'no'];
 function fits(moment, event, vendor) {
   const until = event && event.date ? daysUntil(event.date) : null;
   const booked = isVendorBooked(vendor);
   const past = isPastEvent(spanEnd(event || {}));
+  if (moment === 'backOn') return !past && toldItsBackOn(event, vendor);
   if (BEFORE_YES.includes(moment)) return !booked && !past && (moment !== 'noAnswer' || !!vendor.markedSentAt);
   if (moment === 'thanks') return booked && past;
   if (moment === 'where') return booked && until === 0;
@@ -162,7 +170,7 @@ export function momentsFor(event, vendor, profile) {
 export function vendorMessage({ kind: given, moment, event, vendor, profile, questions, was } = {}) {
   const v = vendor || {};
   const kind = given || vendorKind(v).key;
-  if (NO_HIRING.has(kind) && moment !== 'changed') return null;
+  if (NO_HIRING.has(kind) && !EVERY_KIND.has(moment)) return null;
   const at = momentFor(event, v);
   const m = moment || at;
   const w = wordsFor(kind);
@@ -230,9 +238,14 @@ export function vendorMessage({ kind: given, moment, event, vendor, profile, que
     const say = { date: fmtLongDate, start: clock12, end: clock12, arrival: clock12, guests: (n) => `about ${n}`, venue: (x) => x };
     const name = { date: 'Date', start: 'Start', end: 'End', arrival: timeLabelOf(v), guests: 'People', venue: 'Place' };
     const order = ['guests', 'start', 'end', 'date', 'venue', 'arrival'];
-    const lines = changedFacts(old, now).sort((a, b) => order.indexOf(a) - order.indexOf(b)).map((k) => `• ${name[k]}: it was ${say[k](old[k]) || old[k]}, now ${say[k](now[k]) || now[k]}`);
+    const lines = changedFacts(old, now).sort((a, b) => order.indexOf(a) - order.indexOf(b)).map((k) => `• ${name[k]}: it was ${say[k](old[k]) || old[k]}, now ${now[k] ? say[k](now[k]) || now[k] : 'there’s no set end time'}`);
     if (!lines.length) return null;
     return note('Something changed', [`Something changed for ${f.what}:`, ...lines, '', 'Can you still do it? Does the price change?', 'Please write back so I know you have the new details.']);
+  }
+  if (m === 'backOn') {
+    if (!toldItsBackOn(event, v)) return null;
+    const what = f.name || f.what.charAt(0).toUpperCase() + f.what.slice(1);
+    return note('It’s back on', [`${what} is back on${f.date ? ' for ' + f.date : ''}. Are you still free, and is the price the same? Please write back so I know.`]);
   }
   if (m === 'where') {
     // A text, on the day.
@@ -272,7 +285,6 @@ export function vendorMessage({ kind: given, moment, event, vendor, profile, que
 const OWN = { time: draftVendorReconfirm, weekBefore: draftVendorReconfirm };
 export function vendorDraft(event, vendor, profile, moment) {
   const was = vendorChange(event, vendor);
-  // A change is said to every kind, orders and rides too.
-  if (!NO_HIRING.has(vendorKind(vendor || {}).key) || (moment === 'changed' && was)) return vendorMessage({ event, vendor, profile, moment, was });
+  if (!NO_HIRING.has(vendorKind(vendor || {}).key) || (EVERY_KIND.has(moment) && (moment !== 'changed' || was))) return vendorMessage({ event, vendor, profile, moment, was });
   return moment === 'balance' ? null : (OWN[moment] || draftVendorOutreach)(event, vendor, profile);   // no balance note for these
 }

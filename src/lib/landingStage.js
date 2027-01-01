@@ -20,6 +20,7 @@
 // And: a sentence left in the Create box never outranks a plan she has.
 
 import { isDuringEvent, daysUntilEnd } from './dates';
+import { isCalledOff } from './offState';
 
 export const STAGES = Object.freeze(['create', 'plan', 'day', 'after']);
 
@@ -36,6 +37,8 @@ export function landingStage({ event = null, ownPlan = false, draftText = '', no
   // Nothing of hers to land on: her unfinished sentence, else the board (the
   // welcome gate covers a first visit).
   if (!ownPlan || !event) return words ? 'create' : 'plan';
+  // Called off: there is no day to run and no "how did it go"; the plan says so (1/1/2027).
+  if (isCalledOff(event)) return 'plan';
   // (b) On any day of the event — the first through the last of a trip.
   let live = false;
   try { live = !!(event.date && isDuringEvent(event, now)); } catch (_e) { live = false; }

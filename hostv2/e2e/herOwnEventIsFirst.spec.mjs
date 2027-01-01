@@ -116,3 +116,12 @@ test('NEGATIVE CONTROL: no sample offers to be deleted', async ({ page }) => {
   expect(pos.deletesAt.length, 'the host’s own event can be deleted').toBeGreaterThan(0);
   for (const d of pos.deletesAt) expect(d).toBeLessThan(pos.samplesAt);
 });
+
+test('each row says "Open now" or its date once', async ({ page }) => {
+  await openTheList(page);
+  const rowsWithWhen = page.locator('.sheet .sl-row:has(.sl-when)');
+  const seen = await rowsWithWhen.evaluateAll((els) => els.map((el) => [el.querySelectorAll('.sl-when').length, el.querySelectorAll('.chev').length]));
+  expect(seen.length).toBeGreaterThan(6);
+  expect(seen.filter(([when, chev]) => when !== 1 || chev > 1)).toEqual([]);
+  expect((await rows(page).first().innerText()).match(/Open now/gi)).toHaveLength(1);
+});

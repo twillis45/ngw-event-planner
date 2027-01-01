@@ -21,8 +21,10 @@ import { nextDueWords } from '@app/lib/planCalendar';
 
 // `lateAlso`: late rows the plan's order carries that the calendar does not (a decision, a booking). A quiet today never
 // says "Nothing due today" over a late row, so it says how many are late (audit R2, 12/14/2026).
-export default function NeuCalendarRail({ items, today, eventDate, dayName, onOpen, onLate = null, startLabel = null, lateAlso = 0 }) {
-  const beads = railBeads(items, today, eventDate);
+export default function NeuCalendarRail({ items, today, eventDate, dayName, onOpen, onLate = null, startLabel = null, lateAlso = 0, off = false }) {
+  // Called off: there is no "The day" to count to and no quiet line about today; the calendar's own "Canceled" row stands.
+  const theDay = off ? null : eventDate;
+  const beads = railBeads(items, today, theDay);
   // PINCH TO MONTHS (canvas CA3; owner's list 12/9 "pinch to months"): two fingers pinching in fold the rail to weeks
   // under their months; spreading goes back to days. The Months / Days key does the same for one finger and keyboards.
   const [months, setMonths] = useState(false);
@@ -101,6 +103,7 @@ export default function NeuCalendarRail({ items, today, eventDate, dayName, onOp
   const knobY = knob ? knob.y : ys[restK];
   const nextOpen = beads.find((x) => x.kind === 'open');
   const nothingToday = () => {
+    if (off) return '';
     if (!nextOpen) return 'Nothing due today';
     return 'Nothing due today — next is ' + nextDueWords(nextOpen.date, today);
   };
@@ -115,7 +118,7 @@ export default function NeuCalendarRail({ items, today, eventDate, dayName, onOp
     return [dayName(b.date, { weekday: 'short', month: 'short', day: 'numeric' }), b.first, b.count > 1 ? `+ ${b.count - 1} more` : ''];
   };
   const monthsEl = !months ? null : (() => {
-    const groups = railMonths(items, today, eventDate);
+    const groups = railMonths(items, today, theDay);
     const fmt = (d) => dayName(d, { weekday: 'short', month: 'short', day: 'numeric' });
     return (
       <div className={wrapCls} onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEnd}>
@@ -127,7 +130,7 @@ export default function NeuCalendarRail({ items, today, eventDate, dayName, onOp
               <p className="neu-month-t">{g.month}</p>
               {g.weeks.map((w) => (
                 <button key={w.from + w.to} type="button" className={'neu-week' + (w.isDay ? ' is-day' : '') + (w.isNow ? ' is-now' : '') + (w.done ? ' is-done' : '')}
-                  disabled={!w.from} onClick={() => w.from && onOpen(w.isDay ? eventDate : w.from)}>
+                  disabled={!w.from} onClick={() => w.from && onOpen(w.isDay ? theDay : w.from)}>
                   <span className="neu-week-well" aria-hidden="true" style={{ '--neu-well': Math.min(5, Math.max(1, w.count)) }} />
                   <span className="neu-rail-txt">
                     <span className="neu-rail-sub">{w.from === w.to ? fmt(w.from) : fmt(w.from) + ' – ' + fmt(w.to)}</span>

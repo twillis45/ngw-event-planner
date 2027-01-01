@@ -9,6 +9,7 @@ import { guestCountFor } from '../guestCountFor.js';
 import { rosterPeople } from '../guestTally.js';
 import { moneyCategories } from '../vendorMoney.js';
 import { arrivalTimeOf } from '../vendorKinds.js';
+import { isCalledOff } from '../offState.js';
 
 // Times in the seed + host input are 12-hour strings ("1:00 PM", "10:00 AM"),
 // but the old local parser split on ":" and dropped the meridiem — so "1:00 PM"
@@ -42,7 +43,7 @@ const SEV = { critical: 4, high: 3, attention: 2, watch: 1 };
  * @param {Array} promises  Promise[] (across all vendors for this event)
  */
 export function deriveVendorPromiseConflicts(event, promises = []) {
-  if (!event) return [];
+  if (!event || isCalledOff(event)) return [];
   const conflicts = [];
   const vendors = Array.isArray(event.vendors) ? event.vendors : [];
   const ros     = Array.isArray(event.ros)     ? event.ros     : [];

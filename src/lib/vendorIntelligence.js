@@ -27,6 +27,7 @@
 //   - NO day-of contact field, NO check-in field, NO post-event closeout fields,
 //     NO vendor→document FK. We represent these as 'not_tracked' honestly.
 
+import { isCalledOff } from './offState';
 import { tipAfterWords } from './tips';
 import { isOrderVendor, orderWay } from './orderVendor';
 import { vendorKind, rideFrom } from './vendorKinds';
@@ -201,6 +202,14 @@ export function vendorCoiRequirement(vendor, event) {
 }
 
 export function getVendorCOIState(vendor, event) {
+  const s = coiStateOnFile(vendor, event);
+  // Called off (owner 1/1/2027, "hide them"): what is on file stays, and an open state is `quiet`: no warning, no ask,
+  // and never 'safe', which reads as verified.
+  if (!s || !isCalledOff(event) || (s.level === 'safe' && !s.check)) return s;
+  return { ...s, level: 'not_tracked', quiet: true };
+}
+
+function coiStateOnFile(vendor, event) {
   if (!vendor) return null;
   // WAIVED (host 2026-07-18): the host decided this vendor doesn't need a COI (or
   // genuinely can't provide one). Honor it — stop surfacing the ask/verify steps.
@@ -226,7 +235,7 @@ export function getVendorCOIState(vendor, event) {
   }
   const status = explicit === 'received' ? 'received' : explicit === 'requested' ? 'requested' : 'required';
   const eventDays = event && event.date ? daysFrom(event.date) : null;
-  const dueInDays = eventDays === null ? null : eventDays - 30; // COI due 30 days out
+  const dueInDays = eventDays === null || isCalledOff(event) ? null : eventDays - 30; // COI due 30 days out
   const verified = vendor.coiVerified === true;
   const expiry = vendor.coiExpiryDate || null;
   const expiresBeforeEvent = !!(expiry && event && event.date
@@ -270,7 +279,7 @@ export function getVendorCOIState(vendor, event) {
  */
 export function coiHoldsStep(vendor, event) {
   const coi = getVendorCOIState(vendor, event);
-  if (!coi || !coi.required || coi.level === 'safe') return false;
+  if (!coi || !coi.required || coi.quiet || coi.level === 'safe') return false;
   return !(coi.need === 'recommended' && !coiStatusOf(vendor));
 }
 
@@ -287,6 +296,7 @@ export function coiNothingToCollect(vendor, event) {
  * "not needed" or a bare recommendation is in none of the three.
  */
 export function coiBundle(vendors, event) {
+  if (isCalledOff(event)) return { first: null, open: 0, total: 0 };   // 0 of 0, never "all on file"
   const owed = (Array.isArray(vendors) ? vendors : []).filter((v) => {
     if (!v || !String(v.name || '').trim() || v.isInformal) return false;
     const st = getVendorCOIState(v, event);
@@ -300,7 +310,7 @@ export function coiBundle(vendors, event) {
 // agree. Returns {title, consequence, ctaCopy, sourceCategory:'coi'} or null.
 export function coiNextAction(vendor, event, vname) {
   const coi = getVendorCOIState(vendor, event);
-  if (!coi || !coi.required || coi.level === 'safe') return null;
+  if (!coi || !coi.required || coi.quiet || coi.level === 'safe') return null;
   const home = isPrivateHome(event) && !/venue notes/.test(coi.needReason || '');
   if (home && coi.status !== 'received') {
     const asked = coi.status === 'requested';
@@ -356,7 +366,7 @@ export function getVendorLifecycleStage(vendor, event) {
   const eventDays = event && event.date ? daysFrom(event.date) : null;
   const eventPast = eventDays !== null && eventDays < 0;
   const eventToday = eventDays === 0;
-  const eventSoon = eventDays !== null && eventDays >= 0 && eventDays <= 14;
+  const eventSoon = !isCalledOff(event) && eventDays !== null && eventDays >= 0 && eventDays <= 14;
 
   // Post-event states
   if (eventPast) {
@@ -418,7 +428,7 @@ export function getVendorChallengeSummary(vendor, event) {
   const depositPaid = vendor.depositPaid === true;
   const balancePaid = vendor.balancePaid === true;
   const payDays = daysFrom(vendor.payDueDate);
-  const payOverdue = payDays !== null && payDays < 0 && vendorOwes(vendor);
+  const payOverdue = !isCalledOff(event) && payDays !== null && payDays < 0 && vendorOwes(vendor);
   // Rides home keep their time in their own field (vendorKinds rideFrom); everyone else's is an arrival time.
   const arrivalSet = !!(vendorKind(vendor).card === 'plan' ? rideFrom(vendor) : fieldEither(vendor, 'arrivalTime', 'arrival_time'));
   const eventDays = event && event.date ? daysFrom(event.date) : null;
@@ -542,7 +552,7 @@ export function getVendorChallengeSummary(vendor, event) {
         ? 'Insurance certificate requested — awaiting the document.'
         : 'Insurance certificate still needs to be requested.' };
   } else if (contractSigned) {
-    documents = { level: 'safe', note: coi && coi.required ? 'Contract signed; COI verified valid.' : 'Contract signed.' };
+    documents = { level: coi && coi.quiet ? 'not_tracked' : 'safe', note: coi && coi.required && coi.status === 'verified' ? 'Contract signed; COI verified valid.' : 'Contract signed.' };
   } else {
     documents = { level: 'not_tracked', note: contractFile ? 'Contract attached, not marked signed.'
       : isCommitted || depositPaid ? 'No contract on file.' : 'Contract not yet expected.' };
@@ -598,7 +608,10 @@ export function getVendorChallengeSummary(vendor, event) {
     timeline = { level: 'not_tracked', note: 'No ' + SCHEDULE_WORD + ' entries yet.' };
   } else if (!kind.time) logistics = { level: 'safe', note: 'No arrival to set.' };
 
-  return { booking, communication, logistics, scope, timeline, financial, documents, dayOf, closeout };
+  const axes = { booking, communication, logistics, scope, timeline, financial, documents, dayOf, closeout };
+  // Off: what is on file still reads; what is late or wanting is not raised (owner 1/1/2027, "hide them").
+  if (!isCalledOff(event)) return axes;
+  return Object.fromEntries(Object.entries(axes).map(([k, a]) => [k, a.level === 'critical' || a.level === 'attention' ? { level: 'not_tracked', note: '' } : a]));
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -640,7 +653,7 @@ export function getVendorReadiness(vendor, event, axes = null) {
   const eventDays = event && event.date ? daysFrom(event.date) : null;
   const eventPast = eventDays !== null && eventDays < 0;
   const eventToday = eventDays === 0;
-  const eventSoon = eventDays !== null && eventDays >= 0 && eventDays <= 14;
+  const eventSoon = !isCalledOff(event) && eventDays !== null && eventDays >= 0 && eventDays <= 14;
 
   const _allAxes = getVendorChallengeSummary(vendor, event);
   const c = axes
@@ -668,6 +681,9 @@ export function getVendorReadiness(vendor, event, axes = null) {
   if (status === 'Considering' || !status) {
     return { level: 'not_started', label: 'Not started', summary: 'Not booked yet.', counts };
   }
+
+  // Called off: the flags are hidden, so there is no verdict to give. Never 'Safe' over what is not shown.
+  if (isCalledOff(event)) return { level: 'not_tracked', label: '', summary: '', counts };
 
   // Attention state — Sprint 56 tone calm-down: "Needs attention" reads
   // SaaS-y; "Needs follow-up" is what planners actually say.
@@ -783,7 +799,7 @@ export function getHostHighestRiskVendor(vendors = [], event) {
 //   10. Closeout item overdue (past event + unpaid)
 //   11. Neutral fallback: Review vendor readiness
 export function getVendorNextAction(vendor, event) {
-  if (!vendor) return null;
+  if (!vendor || isCalledOff(event)) return null;   // off: no next chase
   const status = vendor.status || '';
   const isConfirmed = isVendorConfirmed(vendor); // was Confirmed|Booked — omitted 'Paid'
   const isCommitted = isVendorBooked(vendor);    // same set, one source

@@ -34,6 +34,12 @@ const SELF_PINNED = [
   '**/aStepSaysItsOwnReason.spec.mjs',
   // Its own viewports, 320x700 to 1440x900 (a long town wraps inside its venue key; audit batch 9, 3.11).
   '**/aLongKeyShowsItsWholeLabel.spec.mjs',
+  // Their own viewport, 390x844 (calling a plan off, and the rain date; owner-approved wording 1/1/2027).
+  '**/sheCanCallItOff.spec.mjs',
+  '**/aCalledOffPlanHasNoLateness.spec.mjs',
+  '**/sheNamesARainDate.spec.mjs',
+  // Its own viewport, 390x844 (the end time she gave, where people read it; owner-approved wording 1/1/2027).
+  '**/anEndTimeSheGaveIsShown.spec.mjs',
   // Its own viewports, 390x844 to 1440x900 ("Open rentals" opens the list; the picked money line's labels are whole; owner 12/31/2026).
   '**/openRentalsLandsOnTheRentals.spec.mjs',
   // Its own viewports, 844x390 to 1440x900 (an opened moment's dial, its name and Done fit the screen; owner's iPad 12/30/2026).

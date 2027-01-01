@@ -145,6 +145,24 @@ export function eventTimeLine(event) {
   return w.serveLabel && w.serveLabel !== w.label ? `${w.label}, dinner at ${w.serveLabel}` : (w.label || '');
 }
 
+/**
+ * THE END SHE GAVE, as guests read it (owner-approved wording 1/1/2027, audit
+ * batch 4): the whole time line with the end in it, or '' when there is no end
+ * to show, and the caller prints eventTimeLine as before. Several days have
+ * approved words only for a plain start, so nothing else claims an end there.
+ */
+export function endTimeLine(event) {
+  const endMin = parseStartMinutes(event && event.endTime);
+  if (endMin == null) return '';
+  const end = clockLabel12(endMin);
+  const manyDays = String((event && event.endDate) || '').slice(0, 10) > String((event && event.date) || '').slice(0, 10);
+  const start = eventStartLabel(event);
+  if (!start || start.kind !== 'exact') return manyDays ? '' : `Ends at ${end}`;
+  const dinner = !!start.serveLabel && start.serveLabel !== start.label;
+  if (manyDays) return dinner ? '' : `Starts at ${start.label}, ends at ${end} on the last day`;
+  return dinner ? `${eventTimeLine(event)}, ends at ${end}` : `${start.label} to ${end}`;
+}
+
 /** The words beside the time field: what the time she sets there means. */
 export function startTimeFieldWords(event) {
   return eventClock(event).means === TIME_MEANS.SERVE

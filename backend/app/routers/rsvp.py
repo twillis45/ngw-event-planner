@@ -40,7 +40,7 @@ from ..guest_links import guest_for_token
 from ..db import get_pool
 from ..host_alerts import alert_host
 from ..email_frame import is_solemn
-from ..outward import host_name_for
+from ..outward import off_reply_line, off_words, host_name_for
 from ..sample_events import refuse_sample_event_id
 from ..auth import require_planner
 
@@ -88,7 +88,7 @@ PUBLIC_EVENT_FIELDS = (
     # endDate: INTENTIONAL (R1 span, 2026-07-27). The last day of a multi-day
     # event — pure display logistics a guest needs (span line, calendar window,
     # live-vs-past tense). No PII; same class as `date`.
-    "name", "type", "date", "endDate", "startTime", "timeOfDay", "endTime",
+    "name", "type", "rainDate", "date", "endDate", "startTime", "timeOfDay", "endTime",
     # startTimeMeans / arrivalLeadMin: INTENTIONAL (11/28/2026). What her typed
     # time means (owner ruling 11/23, cause 5): for a meal, when it is served,
     # with arrivals this many minutes before. Without them the guest page's own
@@ -410,6 +410,9 @@ async def _resolve_event(conn, rsvp_code: str):
         v = _narrow(k, data.get(k))
         if v:
             public[k] = v
+    off = off_words(data)
+    if off:
+        public["calledOff"] = off
     host = host_name_for(data)
     if host:
         public["hostName"] = host[:MAX_NAME]
@@ -557,6 +560,8 @@ async def public_rsvp(rsvp_code: str, payload: RsvpSubmit, request: Request, bac
         if not resolved:
             raise HTTPException(404, "invite not found")
         event_id, _public = resolved
+        if _public.get("calledOff"):
+            raise HTTPException(409, off_reply_line(_public))
 
         # Lifetime submission ceiling per invite. A legit re-submit/edit reuses its
         # idempotency_key and UPDATES its row in place (no new row), so we only block

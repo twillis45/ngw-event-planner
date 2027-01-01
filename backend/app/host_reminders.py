@@ -42,6 +42,7 @@ import re
 from typing import Optional
 from zoneinfo import ZoneInfo
 
+from .outward import off_words
 from . import analytics, host_email
 from .config import APP_BASE_URL
 from .going_count import roster_people
@@ -86,6 +87,14 @@ def qualified(event_id, data) -> bool:
         return False
     count = _num(data.get("guestCount")) or _num(data.get("guestEstimate")) or roster_people(data.get("guests"))
     return count > 0
+
+
+def still_reminds(data, feed) -> list:
+    """A called-off plan reminds only about money owed or due back."""
+    rows = feed if isinstance(feed, list) else []
+    if off_words(data) is None:
+        return rows
+    return [it for it in rows if isinstance(it, dict) and it.get("kind") == "money"]
 
 
 def event_day(data) -> Optional[_dt.date]:
@@ -174,6 +183,8 @@ async def send_week_before(conn, today: Optional[_dt.date] = None, cap: int = MA
         if isinstance(data, str):          # asyncpg returns jsonb as text (no codec is set)
             data = json.loads(data or "{}")
         day = event_day(data)
+        if off_words(data) is not None:   # no week-before note for a plan that is off
+            continue
         if not qualified(row["id"], data) or day not in (target, catch_up):
             counts["not_a_plan"] += 1
             continue
@@ -320,7 +331,7 @@ async def send_this_week(conn, today: Optional[_dt.date] = None, cap: int = MAX_
         if not qualified(row["id"], data):
             counts["not_a_plan"] += 1
             continue
-        late, week = week_lists(data.get("calendarFeed"), day0)
+        late, week = week_lists(still_reminds(data, data.get("calendarFeed")), day0)
         if not late and not week:
             counts["quiet"] += 1
             continue

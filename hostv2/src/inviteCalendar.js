@@ -8,6 +8,7 @@
 // landed one day early.
 import { spanEnd } from '@app/lib/dates';
 import { eventStartLabel, eventClock } from '@app/lib/eventWhen';
+import { parseClock } from '@app/lib/clock';
 
 // "2027-02-28" -> "20270301": the next calendar day, by UTC arithmetic on the
 // date's own digits, so no local zone is involved.
@@ -50,9 +51,13 @@ export function inviteCalendar({ event, code, brand, loc, note, now = new Date()
   const timed = event.date && mins != null && last === String(event.date).slice(0, 10);
   const startStamp = timed ? `${calDate}T${pad2(Math.floor(mins / 60))}${pad2(mins % 60)}00` : '';
 
+  // Her end, when she gave one: past midnight is the next day. None given, none written.
+  const end = timed ? parseClock(event.endTime) : null;
+  const endStamp = end == null ? '' : `${end > mins ? calDate : calEnd}T${pad2(Math.floor(end / 60))}${pad2(end % 60)}00`;
+
   const gcalUrl = event.date
     ? 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(event.name || 'Event')
-      + '&dates=' + (timed ? startStamp + '/' + startStamp : calDate + '/' + calEnd)
+      + '&dates=' + (timed ? startStamp + '/' + (endStamp || startStamp) : calDate + '/' + calEnd)
       + (loc ? '&location=' + encodeURIComponent(loc) : '')
       + (note ? '&details=' + encodeURIComponent(note) : '')
     : null;
@@ -62,10 +67,10 @@ export function inviteCalendar({ event, code, brand, loc, note, now = new Date()
     ? 'data:text/calendar;charset=utf-8,' + encodeURIComponent([
       'BEGIN:VCALENDAR', 'VERSION:2.0', `PRODID:-//NGW ${brand}//Guest Invite//EN`,
       'BEGIN:VEVENT', `UID:invite-${event.id}-${code}@ngw-events`, `DTSTAMP:${stamp}`,
-      // A timed entry has a start and no end (RFC 5545: DTEND must be later than
+      // A timed entry with no end from her has a start and no end (RFC 5545: DTEND must be later than
       // DTSTART, and we do not invent a length); an all-day entry's DTEND is the
       // exclusive next day.
-      ...(timed ? [`DTSTART:${startStamp}`] : [`DTSTART;VALUE=DATE:${calDate}`, `DTEND;VALUE=DATE:${calEnd}`]),
+      ...(timed ? [`DTSTART:${startStamp}`, ...(endStamp ? [`DTEND:${endStamp}`] : [])] : [`DTSTART;VALUE=DATE:${calDate}`, `DTEND;VALUE=DATE:${calEnd}`]),
       `SUMMARY:${String(event.name || 'Event').replace(/[,;]/g, ' ')}`,
       // RFC 5545 text: a comma or semicolon is escaped, so the address keeps them.
       ...(loc ? [`LOCATION:${loc.replace(/([\\,;])/g, '\\$1')}`] : []),

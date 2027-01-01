@@ -26,6 +26,7 @@
 // A note on the label: taskPhaseLabel's prose ('Week of', 'Day before') is a fine thing
 // to SHOW a host. Its sin was being load-bearing. It stays a label; it stops being data.
 
+import { isCalledOff } from './offState';
 import { daysUntil, getToday, spanEnd } from './dates';
 import { timelineStepResolved, stepIsDone } from './taskEngine';
 
@@ -197,6 +198,7 @@ export function taskIsOpenPastWindow(task, event, now) {
   // answer the checklist prints — retired, the arrivals grid, a bought food shop
   // — so the hero never calls overdue a step the checklist calls handled.
   if (task.retired) return false;
+  if (isCalledOff(event)) return false;   // off: no step is past anything (owner 1/1/2027, "hide them")
   try { if (event && timelineStepResolved(event, task)) return false; } catch { /* fall through to timing */ }
   if (task.snoozedUntil && new Date(task.snoozedUntil + 'T00:00:00') > getToday(now)) return false;
   if (planningStepAfterTheDay(task, event, now)) return false;
@@ -264,6 +266,7 @@ export function taskDueLabel(task, event, now) {
   if (due == null) return '';
   if (planningStepAfterTheDay(task, event, now)) return 'before the day';
   if (due < 0) {
+    if (isCalledOff(event)) return '';
     // A TIGHT TIMELINE IS NOT LATENESS (issue #100, D-10): a window that closed
     // before the plan existed was never the host's to miss. taskIsOverdue
     // already forgives it; the label beside it has to agree, or the list blames

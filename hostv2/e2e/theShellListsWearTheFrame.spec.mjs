@@ -75,7 +75,7 @@ for (const shell of [false, true]) {
     await expect(panel.locator('.sl-item.is-cur [data-rename-open]')).toBeVisible();
     await expect(panel.locator('.sl-item', { hasText: 'Thanksgiving at ours' }).locator('.runagain')).toBeVisible();
     // Delete still takes two steps and names the plan.
-    await panel.locator('.sl-item', { hasText: 'Team retreat' }).locator('.delrow').click();
+    await panel.locator('.sl-item', { hasText: 'Team retreat' }).getByRole('button', { name: 'Delete Team retreat' }).click();
     await expect(sheet.locator('.frow-confirm')).toContainText('Delete “Team retreat” for good?');
     await sheet.getByRole('button', { name: 'Keep it' }).click();
     await expect(sheet.locator('.frow-confirm')).toHaveCount(0);

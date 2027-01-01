@@ -10,6 +10,7 @@
 // the host to pick a real day from (see HostShellV2.jsx's date editor) rather
 // than guessing a specific day and silently committing it.
 
+import { clock24, parseClock } from './clock';
 import { SAID_KIND_OF_PLACE } from './venueFor';
 import { DATE_WORDS, DAY_WORDS, MONTH_WORDS, MONTHS, PARTS_OF_DAY } from './eventName';
 import { readIntlDestination } from './intlDestination';
@@ -141,6 +142,50 @@ function _nextWeekdayDate(t, now) {
 // other time was saved as a 9:00 PM start and went out on the invite. The words for
 // an end leave before the start is read. "3 to 7pm" is read as a range, below.
 const END_TIME = /\b(?:until|till?|(?:end|finish)(?:s|es|ing)?|(?:over|done|out|wrap(?:s|ped|ping)?(?:\s+up)?)(?=\s+(?:by|at|around|about)\b))(?:\s+(?:by|at|around|about))?\s+(?:noon|midday|midnight|\d{1,2}(?::\d{2})?(?:\s*[ap]\.?m\b\.?)?)(?![\d/:])/gi;
+const RANGE_TIME = /\b(\d{1,2})(?::(\d{2}))?\s*([ap])?\.?m?\.?\s*(?:-|–|—|to|until|till)\s*(\d{1,2})(?::(\d{2}))?\s*([ap])\.?m\.?\b/i;
+// ONLY THE PARTY'S OWN TIMES (batch 4 review, 1/1/2027): "photo booth until 6" and "DJ from 5 to 7pm" say when someone else
+// ends. A time is the party's when nothing but the occasion, a day, a place or filler leads up to it in its clause.
+const OCCASION = /\b(?:party|birthday|bday|dinner|lunch|brunch|breakfast|supper|bbq|barbecue|cookout|wedding|reception|shower|celebration|gathering|get[- ]together|reunion|graduation|anniversary|retirement|potluck|picnic|ceremony|funeral|memorial|repast|feast|fry|boil|bash|mixer|social|meeting|retreat|conference|fundraiser|gala|kickback|send[- ]?off|hangout|festival|cocktails|drinks|open house|game night|sleepover|housewarming|thanksgiving|christmas|halloween|friendsgiving|baptism|christening|mitzvah|quincea\w+|sweet (?:16|sixteen))\b/gi;
+const NOT_WORDS = [
+  /\b\d{1,2}(?::\d{2})?\s*[ap]\.?m\b\.?|\b\d{1,2}:\d{2}\b|\b(?:noon|midday|midnight)\b/gi,
+  /\$\s?[\d,]+|\b\d+\s+(?:people|guests|adults|kids|of us)\b/gi,
+  /\b(?:at|in)\s+(?:(?:my|our|the)\s+)?(?:[\w'’]+\s+){0,2}?(?:house|place|park|home|hall|club|yard|backyard|restaurant|center|centre)\b/gi,
+  /\b(?:at|in)\s+[A-Z][\w'’]*(?:\s+[A-Z][\w'’]*)*/g,
+  /\b(?:january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sept?|oct|nov|dec|(?:mon|tues|wednes|thurs|fri|satur|sun)day)\b\.?/gi,
+  /\b[\w'’]+\s+(?:turns|is turning)\b|\b\d+(?:st|nd|rd|th)?\b|\b(?:for|celebrating)\s+[A-Z][\w'’]*/g,
+  new RegExp(`\\b(?:from|at|around|about|by|starts?|starting|begins?|beginning|runs?|running|goes|going|lasts?|lasting|is|are|will|would|should|be|being|we[’']?(?:ll|re)|it[’']?(?:s|ll)|we|it|the|a|an|our|my|this|next|on|of|to|and|then|so|tonight|today|tomorrow|${PARTS_OF_DAY}|probably|all|have|having|hosting|planning|everything|come|coming|join|us|over|done|out|wrap|wrapping|wraps|up|finish(?:es|ing)?|ends?|ending|thinking|like|roughly|sometime|maybe|there|there[’']?s|time|start|doors|open|ideally|hoping|want|wanted|doing|do)\\b`, 'gi'),
+];
+// SOMEONE ELSE'S RANGE (round 2): a named person or thing that starts its own clause ("DJ from 5 to 7pm"). A place, a guest
+// phrase or a "with" phrase after the occasion owns nothing; "bar mitzvah" and "staff party" are the occasion, not an owner.
+const OWNER = /^\s*(?:(?:the|a|an|our|my|i|we(?:[’']ve)?|have|has|got|booked|plus|there[’']?s)\s+)*(?:dj|band|music|(?:open\s+)?bar|bartender|(?:photo\s*)?booth|photographer|caterer|catering|(?:food\s+)?truck|rental|bounce|magician|clown|painter|face\s+paint\w*|entertain\w*|vendor|florist|baker|sitter|babysitter|lifeguard|staff|servers?|cleaners?|work\w*|shift)\b/i;
+const ownedByAnother = (lead) => {
+  const m = OWNER.exec(lead);
+  return !!m && lead.slice(m[0].length).trim().split(/\s+/)[0].search(new RegExp(`^(?:${OCCASION.source})`, 'i')) !== 0;
+};
+// "7pm to midnight" is a range too, and "11am to noon": the word after a time with am or pm, as its clock time.
+const clockWords = (s) => s.replace(/(\d\s*[ap]\.?m\.?\s*(?:-|–|—|to|until|till)\s*)(midnight|midday|noon)\b/gi, (_, a, w) => a + (/^mid-?night$/i.test(w) ? '12am' : '12pm'));
+const CLOCK = /\b(?:\d{1,2}(?::\d{2})?\s*[ap]\.?m\b|\d{1,2}:\d{2}|noon|midnight)/i;
+const leadOf = (s, at) => s.slice(0, at).replace(/\b([ap])\.m\./gi, '$1m').split(/[.;!?,\n&]|\s(?:and|but|then)\s/i).pop();
+function tailOf(lead) {
+  const last = [...lead.matchAll(OCCASION)].pop();
+  return last ? lead.slice(last.index + last[0].length) : lead;
+}
+const partys = (s, at) => !NOT_WORDS.reduce((x, re) => x.replace(re, ' '), tailOf(leadOf(s, at))).replace(/[^\p{L}]+/gu, '');
+// A range is someone else's when another owns it, or when the party's own time is already said elsewhere and nothing ties
+// this one to the party. Otherwise it is hers: a time she typed is never dropped or replaced.
+function theirRange(s, at, length) {
+  if (ownedByAnother(leadOf(s, at))) return true;
+  if (partys(s, at)) return false;
+  const rest = s.slice(0, at) + ' ' + s.slice(at + length);
+  return [...rest.matchAll(new RegExp(CLOCK.source, 'gi'))].some((m) => partys(rest, m.index));
+}
+const herRanges = (s) => [...s.matchAll(new RegExp(RANGE_TIME.source, 'gi'))].filter((m) => !theirRange(s, m.index, m[0].length));
+/** The sentence without anyone else's range. */
+const othersRangesOut = (text) => {
+  const s = clockWords(text);
+  return s.replace(new RegExp(RANGE_TIME.source, 'gi'), (...a) => (theirRange(s, a[a.length - 2], a[0].length) ? ' ' : a[0]));
+};
+const noStreet = (s) => s.replace(/\b\d{1,5}\s+(?:[NSEW]\.?\s+)?(?:[A-Z][\w'’-]*\s+){1,3}(?:Rd|Road|St|Street|Ave|Avenue|Blvd|Boulevard|Dr|Drive|Ln|Lane|Ct|Court|Way|Pl|Place|Pkwy|Parkway|Ter|Terrace|Cir|Circle|Hwy|Highway|Trl|Trail|Loop|Row|Sq|Square|rd|road|st|street|ave|avenue|blvd|dr|drive|ln|lane|ct|court|way|pl|place)\b\.?/g, ' ');
 // "I am hosting" is not the morning (GAPS4 #3).
 const startWords = (s) => s.replace(END_TIME, ' ').replace(/\bI\s+am\b/gi, 'I’m');
 
@@ -316,6 +361,9 @@ export function parseSmartEventText(text, opts = {}) {
   const setAside = [];
   const t = setOtherMealsAside(setSideEventsAside(setOtherDatesAside(String(text || ''), setAside), setAside, opts.plan), setAside);
   const now = opts.now instanceof Date && !isNaN(opts.now) ? opts.now : new Date();
+  // "May 24, rain date May 31": the second day is kept as the rain date, never read as the party's.
+  const rainAt = setAside.findIndex((p) => /rain\s*date/i.test(p));
+  const rainSaid = rainAt < 0 ? null : parseSmartEventText('party ' + setAside[rainAt].replace(/\b(?:is|as|the)?\s*rain\s*date\b\s*(?::|=|is\b|of\b)?/i, ' '), { now }).date;
 
   // ── Type ────────────────────────────────────────────────────────────────
   // ONE resolver, used for the real parse AND for the "was this a guess?"
@@ -2202,8 +2250,8 @@ export function parseSmartEventText(text, opts = {}) {
     // matched case-SENSITIVELY on purpose — that is what tells "at 7 Oak Lane"
     // (an address) from "at 7 at the lake" (a time); the time patterns below
     // stay case-insensitive. Only the time search sees the blanked copy.
-    const tNoStreet = tFull.replace(/\b\d{1,5}\s+(?:[NSEW]\.?\s+)?(?:[A-Z][\w'’-]*\s+){1,3}(?:Rd|Road|St|Street|Ave|Avenue|Blvd|Boulevard|Dr|Drive|Ln|Lane|Ct|Court|Way|Pl|Place|Pkwy|Parkway|Ter|Terrace|Cir|Circle|Hwy|Highway|Trl|Trail|Loop|Row|Sq|Square|rd|road|st|street|ave|avenue|blvd|dr|drive|ln|lane|ct|court|way|pl|place)\b\.?/g, ' ');
-    const t = startWords(tNoStreet);
+    const tNoStreet = noStreet(tFull);
+    const t = startWords(othersRangesOut(tNoStreet));
     // "at 1", "at 1:30", "at 1pm", "1:30pm", "kickoff at 1", "doors at 6:30".
     // Anchored on a preposition/cue or an explicit meridiem so it cannot eat a
     // guest count ("for 20"), a budget ("$3,000") or a date ("Aug 2").
@@ -2241,7 +2289,7 @@ export function parseSmartEventText(text, opts = {}) {
     // the range ENDS in am/pm, so a count or an age span is never a time. The
     // start takes its own meridiem, else the end's — unless that would put it
     // after the end ("11-2pm" is 11 AM).
-    const range = tNoStreet.match(/\b(\d{1,2})(?::(\d{2}))?\s*([ap])?\.?m?\.?\s*(?:-|–|—|to|until|till)\s*(\d{1,2})(?::(\d{2}))?\s*([ap])\.?m\.?\b/i);
+    const range = othersRangesOut(tNoStreet).match(RANGE_TIME);
     if (range) {
       const sh = parseInt(range[1], 10); const eh = parseInt(range[4], 10);
       const endMer = range[6].toLowerCase();
@@ -2284,6 +2332,34 @@ export function parseSmartEventText(text, opts = {}) {
     if (h === 24) h = 0;
     const h12 = h % 12 || 12;
     return { startTime: `${h12}:${String(min).padStart(2, '0')} ${h >= 12 ? 'PM' : 'AM'}`, startTimeBasis: basis };
+  })();
+
+  // THE END SHE SAID (batch 4, W8): a range's last time, or "until / ends at …". Saved only when the half of the day is
+  // hers, or follows from the start she gave: with no start, nothing is saved.
+  const endTime = (() => {
+    // An end with no start of hers stays as said, listed as not used (GAPS4 #1).
+    const from = parseClock(startTimeParsed && startTimeParsed.startTime);
+    if (from == null) return null;
+    const s = clockWords(noStreet(t));
+    // Of her ranges, the one that ends latest after the start ("ceremony 4 to 5pm, reception 6 to 11pm").
+    const ends = herRanges(s).map((m) => clock24(`${m[4]}:${m[5] || '00'} ${m[6].toUpperCase()}M`)).filter(Boolean);
+    const after = (x) => (parseClock(x) - from + 1440) % 1440;
+    if (ends.length) return ends.reduce((a, b) => (after(b) > after(a) ? b : a));
+    for (const m of s.matchAll(END_TIME)) {
+      if (/^(?:st|nd|rd|th|\s*(?:days?|weeks?|months?|years?|guests?|people)\b)/i.test(s.slice(m.index + m[0].length))) continue;
+      if (!partys(s, m.index)) continue;
+      const said = /(noon|midday|midnight|(\d{1,2})(?::(\d{2}))?(?:\s*([ap])\.?m\b\.?)?)$/i.exec(m[0]);
+      if (/^midnight$/i.test(said[1])) return '00:00';
+      if (/^(?:noon|midday)$/i.test(said[1])) return '12:00';
+      const h = Number(said[2]); const min = said[3] || '00';
+      if (said[4]) { const at = clock24(`${h}:${min} ${said[4].toUpperCase()}M`); if (at) return at; continue; }
+      if (h > 12 && said[3]) { const at = clock24(`${h}:${min}`); if (at) return at; continue; }
+      if (h < 1 || h > 12) continue;
+      const am = (h % 12) * 60 + Number(min);
+      const at = [am, am + 720].find((x) => x > from) ?? am;   // the first such time after the start
+      return clock24(`${Math.floor(at / 60)}:${min}`) || null;
+    }
+    return null;
   })();
 
   // ── Secondary type — a DUAL / compound event ("retirement AND 50th birthday") ─
@@ -2501,6 +2577,13 @@ export function parseSmartEventText(text, opts = {}) {
     return /^(?:this|that|it|he|she|we|they|there|who|everyone|someone|my|our)$/i.test(m[1]) ? null : m[1];
   })();
 
+  // Kept only when it is after the party's day; then it is used, not "set aside".
+  const rainKept = () => {
+    if (!rainSaid || !date || !(rainSaid > date)) return {};
+    setAside.splice(rainAt, 1);
+    return { rainDate: rainSaid };
+  };
+
   return {
     hostName,
     // The second place she named ("…then reception at Ruby Hall"): the first stays the venue.
@@ -2508,13 +2591,14 @@ export function parseSmartEventText(text, opts = {}) {
     // The day she named that has no plan yet ('' when none): said back to her, never swapped for another party.
     // An anniversary that is not a couple's is said back in her words.
     noPlanFor: !typeOut && _noPlan.length ? (_noPlan[0][1] === 'anniversary' ? _noPlan[0][0].exec(tType)[0].toLowerCase() : _noPlan[0][1]) : '',
-    type: typeOut, typeRoutedFrom, typeBasis: typeBasisOut, typeHeard, secondaryType, theme, themeBasis, guests, guestPairs, budget, moneyAsk, setAside, date, dateBasis, weekdayClash, impossibleDate, endDate, datesToConfirm, monthYear, milestone, nights, lodgingKind,
+    type: typeOut, typeRoutedFrom, typeBasis: typeBasisOut, typeHeard, secondaryType, theme, themeBasis, guests, guestPairs, budget, moneyAsk, setAside, ...rainKept(), date, dateBasis, weekdayClash, impossibleDate, endDate, datesToConfirm, monthYear, milestone, nights, lodgingKind,
     // The trip's night the host named by its holiday, and that holiday (null when none).
     celebrationNight: _nyeNight, celebrationOccasion: _nyeNight ? 'New Year’s Eve' : null,
     isDestination, destinationBasis, travelMode, overnight, overnightBasis, timeOfDay,
     healthNoted,
     startTime: startTimeParsed ? startTimeParsed.startTime : null,
     startTimeBasis: startTimeParsed ? startTimeParsed.startTimeBasis : null,
+    endTime,
     venueAddress: venueAddress || null,
     venueZip: venueZip || null,
     honoree: (hm && hm[1]) || (mourned && mourned.person) || null,

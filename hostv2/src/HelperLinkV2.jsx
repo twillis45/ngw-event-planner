@@ -19,7 +19,10 @@ import { formatVenueAddress } from '@app/lib/venueFor';
 import { toneVarsFor } from './inviteShared.js';
 import { hostNameFor } from '@app/lib/hostNameFor';
 import { clock12 } from '@app/lib/clock';
-import { eventTimeLine } from '@app/lib/eventWhen';
+import { endTimeLine, eventTimeLine } from '@app/lib/eventWhen';
+import { isCalledOff, offHeadline } from '@app/lib/offState';
+import { rainRow } from '@app/lib/rainWords';
+import GuestOff from './GuestOff.jsx';
 import { trackHelperAnswered } from '@app/lib/flowAnalytics';
 
 const TONE = toneVarsFor(invitePalette('light'));
@@ -51,6 +54,14 @@ export default function HelperLinkV2({ code }) {
   }, [code]);
   if (h === undefined) return <Holding busy body="Loading your job…" />;
   if (!h) return <Holding title="This link isn’t live anymore" body="Ask whoever sent it for a fresh one." />;
+  if (isCalledOff(h)) {
+    const paper = invitePalette(inviteTone({ name: h.eventName, date: h.eventDate, type: h.type, inviteStyle: h.inviteStyle }));
+    return (
+      <GuestOff surface="helper-off" style={toneVarsFor(paper)} tone={paper.dark ? 'inv2-dark' : ''} name={h.eventName} head={offHeadline({ type: h.type, name: h.eventName })}>
+        <p className="inv2-fine">You don’t need to do anything. Thank you for offering to help.</p>
+      </GuestOff>
+    );
+  }
   return <HelperPage h={h} code={code} />;
 }
 
@@ -66,7 +77,8 @@ function HelperPage({ h, code }) {
   // The time guests are told (lib/eventWhen.eventTimeLine; the helper email
   // reads outward.time_line): a meal's helper sees arrival and dinner, not the
   // dinner hour alone (real-delivery run 12/1/2026).
-  const when = [fmtLongSpan(ev), eventTimeLine({ startTime: h.startTime, startTimeMeans: h.startTimeMeans, arrivalLeadMin: h.arrivalLeadMin })].filter(Boolean).join(' · ');
+  const times = { date: h.eventDate, endDate: h.endDate, endTime: h.endTime, startTime: h.startTime, startTimeMeans: h.startTimeMeans, arrivalLeadMin: h.arrivalLeadMin };
+  const when = [fmtLongSpan(ev), endTimeLine(times) || eventTimeLine(times)].filter(Boolean).join(' · ');
   const where = formatVenueAddress(ev);
   const jobs = h.jobs || [];
   // MATCH NOTE TO INVITE (owner markup 12/11/2026): her page wears the paper
@@ -98,6 +110,7 @@ function HelperPage({ h, code }) {
             <div className="inv2-mast lp"><span>{jobs.length === 1 ? 'Your job' : 'Your jobs'}</span><span className="mr" aria-hidden /><span className="vb2-from">{host ? `From ${host}` : 'From the host'}</span></div>
             <h1 className="inv2-name lp-display">{h.eventName || 'The party'}</h1>
             {when && <p className="inv2-fine vb2-when">{when}</p>}
+            {h.rainDate && <p className="inv2-fine vb2-tight" data-helper="rain">{rainRow(h.rainDate)}</p>}
             {where && <p className="inv2-fine vb2-tight" data-helper="where">{where}</p>}
             <hr className="inv2-rule" />
             {first && <p className="inv2-fine">Hi {first},</p>}

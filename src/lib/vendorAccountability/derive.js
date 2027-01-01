@@ -4,6 +4,7 @@
 // follow-up questions, brief readiness, conflicts, next action.
 
 // An order (restaurant, chain, takeout) has no promises to chase either (owner 12/11/2026).
+import { isCalledOff } from '../offState';
 import { owesNoPaperwork, keepsPromises } from '../vendorKinds.js';
 import { getVendorPlaybook, normalizeCategory, UNIVERSAL_VENDOR_QUESTIONS } from './playbooks.js';
 import { makePromise, PROMISE_STATUS_SEVERITY } from './promiseModel.js';
@@ -110,6 +111,7 @@ export function promiseNeedsHost(p) {
 // Returns promise records that require evidence but don't have any.
 // ──────────────────────────────────────────────────────────────────────────
 export function deriveVendorMissingProof(vendor, event, promises = []) {
+  if (isCalledOff(event)) return [];
   return (promises || []).filter(p =>
     p.evidenceRequired &&
     p.evidenceStatus !== 'attached' &&
@@ -135,7 +137,7 @@ export function deriveVendorAccountability(vendor, event, promises = []) {
   // above) would still read playbook.requiredConfirmations independently and
   // score every one of them "criticalUnconfirmed", making an informal helper
   // look WORSE than an untouched vendor instead of exempt.
-  if (vendor.isInformal || !keepsPromises(vendor)) {
+  if (vendor.isInformal || !keepsPromises(vendor) || isCalledOff(event)) {   // off: nothing to chase
     return { tier: 'on_track', score: 100, reasons: [], openIssues: 0, dueSoon: 0, overdue: 0, missingProof: 0, criticalUnconfirmed: 0, missedPromiseCount: 0, eventDays: daysUntil(event.date) };
   }
   const eventDays = daysUntil(event.date);
@@ -237,6 +239,7 @@ export function deriveVendorAccountability(vendor, event, promises = []) {
 // close the open promises.
 // ──────────────────────────────────────────────────────────────────────────
 export function deriveVendorFollowUpQuestions(vendor, event, promises = []) {
+  if (isCalledOff(event)) return [];
   if (!vendor) return [];
   if (vendor.isInformal || !keepsPromises(vendor)) return { items: [], suggestedQuestions: [] };
   const playbook = getVendorPlaybook(vendor.category);
@@ -301,6 +304,7 @@ export function deriveVendorBriefReadiness(vendor, event, promises = []) {
 // ──────────────────────────────────────────────────────────────────────────
 export function deriveVendorNextAccountabilityAction(vendor, event, promises = []) {
   if (!vendor) return null;
+  if (isCalledOff(event)) return { label: 'On track — no action needed', kind: 'none', promiseKey: null, route: null };
   const acc = deriveVendorAccountability(vendor, event, promises);
   // Priority: missed > overdue > due_soon > evidence missing > critical unconfirmed
   const open = (promises || []).filter(p => p.status !== 'completed' && p.status !== 'not_required');

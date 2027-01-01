@@ -11,6 +11,7 @@
 //   POST /api/public/rsvp/{code}    → submit a guest RSVP (idempotent)
 // Planner endpoint (Supabase session / dev token):
 //   GET  /api/events/{id}/rsvps     → host read-back
+import { offReplyLine } from '../offState';
 import { supabase, isSupabaseConfigured } from '../supabaseClient';
 import { authedFetch } from '../apiAuth';
 import { randomId } from '../eventIds';
@@ -99,9 +100,10 @@ export async function checkRsvpCapability(event) {
 // A REFUSED REPLY IS SAID, NOT HELD (invite audit I2, 12/15/2026). A server that answered with a refusal a second try cannot fix
 // (a rule it enforces, an invite that is gone) is not a dropped line: the guest is told, and nothing is held for later. 429 (slow
 // down), 5xx and a network error stay "saved here, sent when the connection returns".
-const REFUSED = [400, 404, 410, 413, 422];
+const REFUSED = [400, 404, 409, 410, 413, 422];
 export const isRefusedReply = (e) => !!e && REFUSED.includes(Number(e.status));
-export const refusedReplyLine = (e) => ((e && Number(e.status) === 404) || (e && Number(e.status) === 410)
+// 409 is the plan called off while this page was open.
+export const refusedReplyLine = (e, event) => (e && Number(e.status) === 409 ? offReplyLine(event) : (e && Number(e.status) === 404) || (e && Number(e.status) === 410)
   ? 'This invite isn’t live anymore, so your reply was not sent. Ask your host for a fresh link.'
   : 'Your reply wasn’t accepted, so it was not sent. Check it and try again, or contact your host.');
 

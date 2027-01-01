@@ -56,7 +56,7 @@ from ..auth import require_planner
 from ..config import APP_BASE_URL
 from ..email_frame import clock12, frame, hue_for, paragraphs_html, when_fact, where_fact
 from ..outward import (BRIEF_ASK, _CELIAC_KEY, _other_allergies, _person_tags, allergy_choices_of, brief_allergy_extras, event_days, host_food_notes, host_name_for, is_celiac_word, outward_refusal,
-                       place_parts, real_host_name, time_line)
+                       place_parts, real_host_name, time_line, off_words)
 from ..email_pictures import with_picture
 from ..emailer import send_thread_email
 from .rsvp import _assert_event_studio_read, _client_ip
@@ -270,6 +270,8 @@ def build_helper_payload(data: dict, helper_key: str):
         # An hour the app derived is its guess, not the host's word
         # (doItForMe.timePhrase), so it never reaches a helper.
         "startTime": "" if data.get("startTimeSource") == "derived" else (data.get("startTime") or ""),
+        # The end she gave, for the page's time line (owner-approved wording 1/1/2027).
+        **({"endTime": data["endTime"]} if isinstance(data.get("endTime"), str) and data.get("endTime") else {}),
         # What her typed time means (owner ruling 11/23/2026, cause 5): for a
         # meal, when it is served, with arrivals this many minutes before. The
         # page (eventWhen.eventTimeLine) and the email (outward.time_line) read
@@ -291,6 +293,8 @@ def build_helper_payload(data: dict, helper_key: str):
         # style key and an event type; no PII.
         **{k: data.get(k) for k in ("inviteStyle", "type")
            if isinstance(data.get(k), str) and data.get(k)},
+        **({"calledOff": off_words(data)} if off_words(data) else {}),
+        **({"rainDate": data["rainDate"]} if isinstance(data.get("rainDate"), str) and data.get("rainDate") else {}),
         "jobs": slot["jobs"],
     }
 

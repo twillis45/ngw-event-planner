@@ -28,6 +28,7 @@
 // which omitted 'Paid'. MEASURED, uncategorised vendor: 'Paid' → scope 'unknown'
 // ("Not tracked yet") while 'Booked' → 'answered', for two statuses the engine
 // treats as identical.
+import { clock12 } from './clock';
 import { TIP_QUESTION, tipKind } from './tips';
 import { isOrderVendor, orderWay } from './orderVendor';
 import { vendorKind } from './vendorKinds';
@@ -156,7 +157,9 @@ const TEMPLATES = {
       { key: 'floorplan', question: 'Floorplan received?', status: 'unknown', value: 'Not tracked yet', consequence: 'No floorplan = no seating chart, no rentals layout.' },
       { key: 'insurance', question: 'Insurance requirements confirmed?', status: vendor.insuranceStatus ? 'answered' : 'unknown', value: vendor.insuranceStatus || 'Not tracked yet' },
       { key: 'vendorRestrictions', question: 'Vendor restrictions confirmed?', status: 'unknown', value: 'Not tracked yet' },
-      { key: 'endTime', question: 'End time confirmed?', status: 'unknown', value: 'Not tracked yet', consequence: 'Hard stop needs to be reflected in the run of show.' },
+      clock12(event && event.endTime)
+        ? { key: 'endTime', question: 'End time confirmed?', status: 'answered', value: clock12(event.endTime) }
+        : { key: 'endTime', question: 'End time confirmed?', status: 'unknown', value: 'Not tracked yet', consequence: 'Hard stop needs to be reflected in the run of show.' },
       { key: 'noise', question: 'Noise rules confirmed?', status: 'unknown', value: 'Not tracked yet' },
       { key: 'security', question: 'Security requirements confirmed?', status: 'unknown', value: 'Not tracked yet' },
       { key: 'cleanup', question: 'Cleanup/strike rules confirmed?', status: 'unknown', value: 'Not tracked yet' },

@@ -26,7 +26,10 @@ import { GUEST_DATA_NOTICE } from '@app/lib/guestDataNotice';
 import { track as trackInvite, EVENTS as INVITE_EVENTS } from '@app/lib/analytics';
 import { isRsvpApiConfigured, checkRsvpCapability, submitRsvp, rsvpIdempotencyKey, existingRsvpKey, fetchMyRsvp, withdrawRsvp, flushRsvpOutbox, fetchPublicInvite, INVITE_FETCH_FAILED, isRefusedReply, refusedReplyLine } from '@app/lib/api/rsvp';
 import { rsvpDeadlineFor, daysUntil, daysUntilEnd, spanEnd } from '@app/lib/dates';
-import { eventTimeLine } from '@app/lib/eventWhen';
+import { endTimeLine, eventTimeLine } from '@app/lib/eventWhen';
+import { isCalledOff, offHeadline } from '@app/lib/offState';
+import { rainRow } from '@app/lib/rainWords';
+import GuestOff from './GuestOff.jsx';
 import { inviteCalendar } from './inviteCalendar.js';
 import { inviteTone, invitePalette, invitePaletteFor, inviteSheetVars, carriesMonogram } from '@app/lib/inviteTone';
 import { useFoilLight } from './useFoilLight';
@@ -266,7 +269,7 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null,
   const event = (resolved && resolved.event) || null;
   // What time to arrive — the one thing an invitation exists to say. See lib/eventWhen.
   // The one time line every outward surface prints (lib/eventWhen.eventTimeLine).
-  const timeLine = useMemo(() => { try { return eventTimeLine(event); } catch { return ''; } }, [event]);
+  const timeLine = useMemo(() => { try { return endTimeLine(event) || eventTimeLine(event); } catch { return ''; } }, [event]);
   // A crab feast's biggest cost is sized by how many people PICK, not how many come
   // (lib/playbooks — pickers size the shellfish). That count is currently the HOST's
   // guess. The guests are the only ones who know, and they are already right here
@@ -806,7 +809,7 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null,
       } catch (e) {
         delivered = false;
         // A refusal is said, not held (invite audit I2): the server answered and the answer was no, so there is nothing to retry.
-        if (isRefusedReply(e)) refused = refusedReplyLine(e);
+        if (isRefusedReply(e)) refused = refusedReplyLine(e, event);
       }
       setSending(false);
     }
@@ -943,6 +946,7 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null,
   const dayText = event.date ? (dfmt(event.date, { weekday: 'long', month: 'long', day: 'numeric' })
     + (spanEnd(event) !== String(event.date).slice(0, 10) ? ' – ' + dfmt(spanEnd(event), { weekday: 'long', month: 'long', day: 'numeric' }) : '')) : '';
   const timeText = timeLine;
+  const rainText = !isPast && event.rainDate ? rainRow(event.rainDate) : '';
   const replyByLive = !isPast && rsvpByIsReal && rsvpBy.days != null && rsvpBy.days >= 0;
   // "Add to calendar" before a reply: the SAME Google and Apple links the
   // confirmation offers (gcalUrl / icsHref above), shown on a tap.
@@ -1106,6 +1110,7 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null,
                       <span className="ico" aria-hidden="true">{calIcon}</span>
                       <span className="tx">
                         <b className="l1" data-invite-date>{dayText}</b>
+                        {rainText && <span className="l2" data-invite-rain>{rainText}</span>}
                         {timeText && <span className="l2" data-invite-time>{timeText}</span>}
                         {!isPast && (gcalUrl || icsHref) && (
                           <button type="button" className="act" data-invite-calendar aria-expanded={calOpen} onClick={() => setCalOpen((o) => !o)}>Add to calendar</button>
@@ -1148,6 +1153,7 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null,
                   <b data-invite-date>{dayText}</b>
                   {timeText ? <span className="inv2-when-time" data-invite-time> · {timeText}</span> : null}
                 </div>
+                {rainText && <p className="inv2-fine vb2-tight" data-invite-rain>{rainText}</p>}
                 {!isPast && (gcalUrl || icsHref) && (
                   <div className="inv2-linkrow">
                     <button type="button" className="slink blk" data-invite-calendar aria-expanded={calOpen} onClick={() => setCalOpen((o) => !o)}>{calIcon}Add to calendar</button>
@@ -1777,6 +1783,17 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null,
           </>)}
         </section>
   );
+  // CALLED OFF: the old link says so, with her words, and asks for nothing.
+  if (isCalledOff(event)) {
+    const words = String(event.calledOff.words || '').trim();
+    return (
+      <GuestOff surface="invite-off" name={event.name} head={offHeadline(event)} style={toneVars} tone={pal.dark ? 'inv2-dark' : ''}>
+        {dayText && <p className="inv2-fine vb2-tight">It was set for {dayText}.</p>}
+        {words && <p className="inv2-fine">{words}</p>}
+        {words && hostLine && <p className="inv2-fine vb2-tight">{hostLine}</p>}
+      </GuestOff>
+    );
+  }
   // The host's panel shows the invitation alone, in its own frame.
   if (preview) return <div className="inv2-preview" style={toneVars}>{page}</div>;
   return (

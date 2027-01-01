@@ -13,8 +13,10 @@
 // Dates are local YYYY-MM-DD strings and all arithmetic runs on local midnights
 // (the dates.js convention), so a calendar never shifts a day across a time
 // zone. PURE except for the optional `now`.
+import { isCalledOff } from './offState';
 import { eventClock } from './eventWhen';
-import { localISO, getToday, daysUntil, rsvpDeadlineFor } from './dates';
+import { localISO, getToday, daysUntil, rsvpDeadlineFor, spanEnd } from './dates';
+import { parseClock } from './clock';
 import { taskLeadDays, taskIsOpenPastWindow } from './taskLead';
 import { stepIsLate } from './openSteps';
 import { inferPromisesFromVendor, promiseNeedsHost } from './vendorAccountability/derive';
@@ -248,6 +250,14 @@ export function calendarItems(event, now) {
     items.push({ id: 'own-' + o.id, date: o.date, kind: 'own', label: o.title, done: false, overdue: false,
       ...(o.time ? { time: clockLabel(minsOf(o.time)), clock: o.time } : {}), ...(o.note ? { detail: o.note } : {}), ...(o.who ? { who: o.who } : {}) });
   }
+  // CALLED OFF (audit batch 4): reminders stop except money owed or due back,
+  // and the day itself says so.
+  if (isCalledOff(ev)) {
+    const kept = items.filter((i) => i.kind === 'money').map((i) => ({ ...i, overdue: false }));   // kept, never late
+    if (start) kept.push({ id: 'event-1', date: localISO(start), kind: 'event', label: `Canceled: ${ev.name || 'The event'}`, done: false, overdue: false });
+    items.splice(0, items.length, ...kept);
+    undatedItems.length = 0; undated = 0;
+  }
   const rank = { event: 0, own: 1, replies: 2, money: 3, vendor: 4, send: 5, call: 6, task: 6, sent: 7 };
   items.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : rank[a.kind] - rank[b.kind]));
   // In order (gaps 8 and 11): the earliest lead first, steps with no lead last.
@@ -329,6 +339,13 @@ function hostWork(ev, start, today, now) {
   return out;
 }
 
+/** Days from `today` to the event's day, for every countdown on the calendar. Null with no date, and on a
+ *  called-off plan (owner, 1/1/2027: "no days left"). */
+export function daysToGo(event, today) {
+  const ev = event || {};
+  return !ev.date || isCalledOff(ev) ? null : daysUntil(ev.date, new Date(today + 'T00:00:00'));
+}
+
 // ─── TODAY (owner, 11/29/2026, gap 1) ─────────────────────────────────────────
 // What she does today, from the same items: late (open, its day passed), today,
 // the rest of this week (the next six days), and on an event day the timed run
@@ -347,7 +364,7 @@ export function calendarToday(event, now) {
   let run = [];
   const first = DAY(ev.date);
   const last = DAY(ev.endDate) && DAY(ev.endDate) > first ? DAY(ev.endDate) : first;
-  if (first && today >= localISO(first) && today <= localISO(last)) {
+  if (first && !isCalledOff(ev) && today >= localISO(first) && today <= localISO(last)) {   // off: no run of day
     try { run = dayReminders(ev).filter((r) => r.date === today); } catch (_e) { run = []; }
   }
   // Replies since the start of yesterday (gap C3), by each guest's own reply
@@ -457,7 +474,9 @@ function timedEntry(ev, it) {
   if (!at || !day) return null;
   const stampOf = (d) => `${d.getFullYear()}${pad2(d.getMonth() + 1)}${pad2(d.getDate())}T${pad2(d.getHours())}${pad2(d.getMinutes())}00`;
   const begin = new Date(day.getFullYear(), day.getMonth(), day.getDate(), Math.floor(at.mins / 60), at.mins % 60);
-  const hours = typicalDurationHours(ev);
+  // Her end wins, on the next day when it is past midnight; a span of days keeps the authored length.
+  const end = spanEnd(ev) > String(ev.date).slice(0, 10) ? null : parseClock(ev.endTime);
+  const hours = end == null ? typicalDurationHours(ev) : ((end - at.mins + 1440) % 1440 || 1440) / 60;
   const lines = ['DTSTART:' + stampOf(begin)];
   if (hours) lines.push('DTEND:' + stampOf(new Date(begin.getTime() + hours * 3600000)));
   return { lines, start: `${pad2(Math.floor(at.mins / 60))}:${pad2(at.mins % 60)}`, minutes: hours ? Math.round(hours * 60) : null };
@@ -562,6 +581,7 @@ export function withCalendarFeed(data, now) {
 // stable id, and a moved time moves them. Their own key: the Monday note reads
 // calendarFeed and must not list the run of the day.
 export function calendarDayItems(event) {
+  if (isCalledOff(event)) return [];
   if (!String((event && event.calendarCode) || '').trim()) return [];
   return dayReminders(event).map((r) => ({ id: r.id, date: r.date, start: r.time, label: r.label, lead: REMIND_LEAD_MIN }));
 }

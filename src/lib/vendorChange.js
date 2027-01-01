@@ -9,6 +9,7 @@ import { guestCountFor } from './guestCountFor';
 import { venueFor } from './venueFor';
 import { getsHeadCount } from './vendorKinds';
 import { clock24 } from './clock';
+import { isCalledOff } from './offState';
 
 const str = (x) => String(x == null ? '' : x).trim();
 const time = (x) => clock24(x) || str(x);   // one spelling: "5:00 PM" and "17:00" are no change
@@ -24,8 +25,8 @@ export function factsFor(event, vendor) {
     arrival: time(vendor && vendor.arrivalTime),
   };
 }
-/** The facts that differ. A blank on either side is not a change. */
-export const changedFacts = (was, now) => Object.keys(now).filter((k) => was && was[k] && now[k] && String(was[k]) !== String(now[k]));
+/** The facts that differ. A blank on either side is not a change, except an end time she took off. */
+export const changedFacts = (was, now) => Object.keys(now).filter((k) => was && was[k] && (now[k] || k === 'end') && String(was[k]) !== String(now[k]));
 
 const wasTold = (event, v) => isHiredVendor(v) && (isVendorBooked(v) || !!v.markedSentAt || (event.briefSharedVendorIds || []).includes(v.id));
 
@@ -51,7 +52,8 @@ function heardBack(v, answers) {
 /** The guest count is no longer the one they were told, and they have not confirmed since it moved. */
 export function guestsMoved(event, vendor, answer) {
   const was = vendorChange(event, vendor);
-  return !!was && changedFacts(was, factsFor(event, vendor)).includes('guests') && !confirmedSince(answer, vendor.guestsChangedAt);
+  // Called off (owner 1/1/2027, "hide them"): nobody is asked to check a number.
+  return !isCalledOff(event) && !!was && changedFacts(was, factsFor(event, vendor)).includes('guests') && !confirmedSince(answer, vendor.guestsChangedAt);
 }
 
 /** The patch about to be written, with each told vendor's record of the change. */
@@ -89,6 +91,14 @@ export function vendorChange(event, vendor) {
 
 /** She told them: the next change compares with today's facts. `changedAt` stays, so an older answer stays old. */
 export const toldPatch = () => ({ toldWas: null });
+
+/** What a sent draft leaves on the vendor's card; a copy is not a send. `toldOff`: they were told it is off. */
+export function sentPatch(event, moment, channel) {
+  if (moment === 'changed') return channel === 'other' ? toldPatch() : null;
+  if (channel === 'copy') return null;
+  if (moment === 'cancel') return isCalledOff(event) ? { toldOff: true } : null;
+  return moment === 'backOn' ? { toldOff: null, ...toldPatch() } : null;
+}
 
 /** Was this answer given before the latest change? */
 export function confirmationStale(row, vendor) {

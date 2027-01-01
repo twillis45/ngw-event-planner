@@ -29,6 +29,7 @@
 
 import { owesNoPaperwork } from './vendorKinds';
 import { isVendorBooked } from './workstreams';
+import { isCalledOff } from './offState';
 
 /** How long silence is allowed to run before it is worth the host's attention.
  *  Matches the 21-day staleness line derive.js already scores against, so the
@@ -83,7 +84,7 @@ export function recordContact({ at, source } = {}) {
  * deposit or a confirmed status IS the reply, and is better evidence than a
  * flag because the host cannot forget to tick it.
  */
-export function contactState(vendor, now = new Date()) {
+export function contactState(vendor, now = new Date(), event = null) {
   const v = vendor || {};
   const at = asDate(v.lastContactedAt);
   const asOf = asDate(now) || new Date();
@@ -169,7 +170,7 @@ export function contactState(vendor, now = new Date()) {
     // Silence is only worth naming once it has run past the same line the
     // readiness score already uses — and only for a vendor we know was written
     // to at all.
-    silent: handedOff && !replied && daysSince >= SILENCE_DAYS,
+    silent: !isCalledOff(event) && handedOff && !replied && daysSince >= SILENCE_DAYS,   // called off: nobody is chased
     known: true,
   };
 }
@@ -186,7 +187,7 @@ export function silentVendors(event, now = new Date()) {
     .filter(Boolean)
     // An order is not chased (owner 12/11/2026: no "crazy communication" for a Pizza Hut order).
     .filter((v) => !owesNoPaperwork(v))
-    .map((v) => ({ vendor: v, state: contactState(v, now) }))
+    .map((v) => ({ vendor: v, state: contactState(v, now, event) }))
     .filter((x) => x.state.silent)
     .sort((a, b) => b.state.daysSince - a.state.daysSince);
 }

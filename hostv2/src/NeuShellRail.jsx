@@ -3,6 +3,7 @@
 // the Calendar sheet draws (NeuCalendarRail, P3), so "what is due, and when" sits beside what to do now and costs no click.
 // It reads the plan's own dated steps (planCalendar, the one reader the Calendar sheet uses), so the two cannot disagree. A
 // bead, the plus, and the heading each open the Calendar. Behind ?neu=1 only; the host decides where it is drawn.
+import { isCalledOff } from '@app/lib/offState';
 import { useMemo } from 'react';
 import './neu.css';
 import NeuCalendarRail from './NeuCalendarRail.jsx';
@@ -46,7 +47,7 @@ export default function NeuShellRail({ event, onOpen, onLate, lateAlso = 0, day 
         {day.next.length > 0 && <DayRows label="Then, today" rows={day.next} data-shell-run />}
         {day.late.length > 0 && <DayRows label="Late" rows={day.late} data-rail-late-list />}
         {!day.late.length && !day.next.length && <p className="shell-pane-empty" data-shell-empty>Nothing else on today’s schedule.</p>}
-      </>) : <NeuCalendarRail items={items} today={today} eventDate={event.date || null} dayName={dayName} startLabel={startWords(event.startTime)} onOpen={onOpen} onLate={onLate} lateAlso={lateAlso} />}
+      </>) : <NeuCalendarRail items={items} today={today} eventDate={event.date || null} dayName={dayName} startLabel={startWords(event.startTime)} onOpen={onOpen} onLate={onLate} lateAlso={lateAlso} off={isCalledOff(event)} />}
     </aside>
   );
 }

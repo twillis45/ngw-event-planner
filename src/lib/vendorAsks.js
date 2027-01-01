@@ -18,6 +18,7 @@
 //
 // So: we propose the DEADLINE and we draft the ASK. The vendor supplies the hour.
 
+import { isCalledOff } from './offState';
 import { daysUntil } from './dates';
 import { getVendorPlaybook } from './vendorAccountability/playbooks';
 import { vendorKind } from './vendorKinds';
@@ -38,6 +39,7 @@ const ARRIVAL_KEYS = new Set(['arrival_time', 'delivery_time', 'setup_window', '
 export function arrivalAsk(vendor, event, now) {
   const v = vendor || {};
   const ev = event || {};
+  if (isCalledOff(ev)) return null;   // off: nothing is wanted by a date
   if (!v.name || v.isInformal) return null;
   if (String(v.arrivalTime || '').trim()) return null;      // they've already told you
   if (!ev.date) return null;
