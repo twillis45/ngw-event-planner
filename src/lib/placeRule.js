@@ -119,6 +119,10 @@ const EVENING = Object.freeze({
 });
 export const eveningRows = (event, playbook, kind) => (placeAllows(event, 'house') && HOSTED.test(String((playbook && playbook.family) || '')) ? EVENING[kind] || [] : []);
 
+/** Where each place step's work is done (stepTarget reads this, by id). */
+export const PLACE_STEP_TARGETS = Object.freeze(Object.fromEntries([...PLACE_STEPS.map((s) => [s.id, 'venue']),
+  ['pl_rain', 'rain'], ['pl_needs', 'guests'], ['pl_bill', 'money'], ['pl_balance', 'money']]));
+
 /** The place steps this plan owes today, as playbook step rows with the place named. */
 export function placeStepsFor(event, playbook) {
   const at = placeSetting(event);

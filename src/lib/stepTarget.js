@@ -21,6 +21,7 @@
 // playbooks, the two dietary-collection steps, fa-bringers, dest_t_access).
 // Guard: src/lib/__tests__/everyStepDeclaresItsTarget.test.js.
 
+import { PLACE_STEP_TARGETS } from './placeRule';
 import { getPlaybook, ALL_PLAYBOOKS, DESTINATION_TASKS, DERIVED_STEP_TARGETS, DERIVED_STEP_FACTS, resolveAnsweredCopy, stepWithoutCaterer } from './playbooks';
 import { cookTasksFor, cookRisksFor } from './playbooks/cookLever';
 import { SHARED_SAFETY_RISKS } from './playbooks/sharedSafety';
@@ -193,6 +194,7 @@ function declaredStepTarget(event, stepId) {
   const own = [...(pb.tasks || []), ...cookTasksFor(pb), ...DESTINATION_TASKS].find((t) => t && t.id === stepId);
   if (own) return own.target || null;
   if (DERIVED_STEP_TARGETS[stepId]) return DERIVED_STEP_TARGETS[stepId];
+  if (PLACE_STEP_TARGETS[stepId]) return PLACE_STEP_TARGETS[stepId];
   if (stepId.startsWith('tm-out-')) return DERIVED_STEP_TARGETS['tm-out'];
   const cel = DINNER_OWN_STEPS.find((s) => `cel-${s.key}` === stepId);
   return cel ? cel.target : null;

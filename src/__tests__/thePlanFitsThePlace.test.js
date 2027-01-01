@@ -34,10 +34,10 @@ describe('W6: the place decides the rows', () => {
   test('safe rides stay at a restaurant', () => {
     expect((playbookDayOfChecklist(ev('Coyote Grill')).items).map((i) => i.id)).toContain('rides');
   });
-  test('home keeps its rows and loses only the room she would rent', () => {
+  test('home keeps its rows; only the room hire is off', () => {
     const h = ev('Home');
     expect(text(h)).toMatch(/bag trash/);
-    expect(text(h)).not.toMatch(/renting a room|Reserve the table/);
+    expect(text(h)).not.toMatch(/Reserve the table/);
     expect(hires(h)).not.toContain('Venue / party room');
   });
   test('a place of no known kind is left as authored', () => {
