@@ -72,7 +72,7 @@ export default function NeuChecklist({ phases, path, next, isOpen, open, pair = 
                         <div className="neu-ck-step is-got is-record" data-step-row={t.id} data-step-record="">
                           <i className={'neu-light ' + l} aria-hidden="true" />
                           <span className="neu-ck-nm">
-                            <span className="neu-ck-t">{String(t.task || t.title || 'A step')}</span>
+                            <span className="neu-ck-t">{stepHead(t).head || 'A step'}</span>
                             <small>{['Done', r.due ? stepDateText(r.due) : null, t.owner ? t.owner + ' has it' : null].filter(Boolean).join(' · ')}</small>
                           </span>
                         </div>
@@ -81,7 +81,7 @@ export default function NeuChecklist({ phases, path, next, isOpen, open, pair = 
                           data-step-row={t.id} data-late={r.late ? '' : undefined} data-up-next={isNext ? '' : undefined} onClick={open(t.id)}>
                           <i className={'neu-light ' + l} aria-hidden="true" />
                           <span className="neu-ck-nm">
-                            <span className="neu-ck-t">{String(t.task || t.title || 'A step')}</span>
+                            <span className="neu-ck-t">{stepHead(t).head || 'A step'}</span>
                             <small>{[isDone ? STATUS.done.word : isNext ? 'Up next' : null, r.late ? 'Late' : r.dueNow ? 'Due now' : isDone || isNext ? null : STATUS.open.word, r.due ? stepDateText(r.due) : null, t.owner ? t.owner + ' has it' : null].filter(Boolean).join(' · ')}</small>
                           </span>
                         </button>
