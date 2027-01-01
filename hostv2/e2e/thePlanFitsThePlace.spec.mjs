@@ -1,5 +1,5 @@
-// Wave 3 batch 5, on screen: the checklist and the venue page of a plan at a restaurant, a park and home
-// (owner 12/29/2026: "it's mixing home and venue").
+// Wave 3 batch 5, on screen (owner 12/29/2026: "it's mixing home and venue"): the checklist of a plan at a restaurant
+// and at home, and the venue page of a restaurant, a park and home showing "The space" once.
 import { test, expect, settled, dateIn, openSectionByName, openPartMore, openChecklistStep } from './fixtures.mjs';
 
 const plan = (venue, more = {}) => ({
@@ -42,3 +42,12 @@ test('a home checklist is not given the restaurant rows', async ({ page }) => {
   expect(list).toMatch(/bag trash/i);
   expect(list).not.toMatch(/Reserve the table/);
 });
+
+for (const [what, ev] of [['a restaurant', plan('Coyote Grill')], ['a park', plan('Cheesman Park', { venuePublic: true })], ['home', plan('Home')]]) {
+  test(`the venue page of ${what} shows the space once`, async ({ page }) => {
+    await boot(page, ev);
+    await openSectionByName(page, 'Venue');
+    await expect(page.getByRole('heading', { name: 'The space', exact: true }).first()).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'The space', exact: true })).toHaveCount(1);
+  });
+}

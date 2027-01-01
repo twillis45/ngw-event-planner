@@ -2,10 +2,11 @@
 import { ALL_PLAYBOOKS, playbookChecklist, playbookCapacity, playbookDayOfChecklist, effectiveRos } from '../lib/playbooks/index';
 import { buildVendorPlan } from '../lib/vendorPlan';
 import { venueFor, confirmVenue } from '../lib/venueFor';
-import { placeSetting } from '../lib/placeRule';
+import { placeSetting, placeStepsFor, PLACE_STEP_TARGETS, homeSpaceSaid, homeSpaceWhy } from '../lib/placeRule';
+import { timelineStepResolved } from '../lib/taskEngine';
 import { placeQuestionsFor } from '../lib/placeQuestions';
 import { placeIsOutdoors } from '../lib/placeIntelligence';
-import { guestRainMessage } from '../lib/weather';
+import { guestRainMessage, suggestRainPlan } from '../lib/weather';
 import { cvbIntelFor } from '../lib/cvbIntel';
 import { draftVenueInquiry, draftVendorOutreach } from '../lib/doItForMe';
 import { heardAccessNeeds } from '../lib/accessNeeds';
@@ -124,5 +125,132 @@ describe('4.12: a need reaches one step, the venue note and the vendor note, wit
         expect(b).not.toMatch(/Tonya|Grandma|autis/i);
       });
     });
+  });
+});
+
+// ── Review round 1 (handoff/2026-12-28/REVIEW-w3-b5.md), the must-fix faults in its numbering ──
+const byType = (type) => ALL_PLAYBOOKS.find((p) => p.type === type);
+const HOSTED_TYPES = ALL_PLAYBOOKS.filter((p) => /^(host_driven|home_hosted)$/.test(p.family)).map((p) => p.type);
+const pl = (e) => playbookChecklist(e, NOW).filter((r) => /-pl_/.test(r.id));
+const plIds = (e) => pl(e).map((r) => r.id.replace(/^pbt-e-/, ''));
+
+describe('review 1: guests hear of a place only for a backup she picked (3.9)', () => {
+  const places = ['Home', 'Cheesman Park', 'Elks Banquet Hall'];
+  const told = (venue, rainPlan) => guestRainMessage(ev(venue, { rainPlan }));
+  test.each(places)('the app\u2019s own suggestion is not a confirmation: %s', (venue) => {
+    const m = told(venue, suggestRainPlan(ev(venue)));
+    expect(m).not.toMatch(/Head (inside|indoors|to the)/);
+    expect(m).toMatch(/send the plan before you leave/);
+  });
+  test.each(['No tent, we move to Sunday', 'Not indoors; rain date June 19', 'Maybe inside, maybe a tent'])('a typed sentence names no place: %s', (plan) => {
+    expect(told('Cheesman Park', plan)).not.toMatch(/Head (inside|indoors|to the)/);
+  });
+  test('each option she can pick says what she picked', () => {
+    expect(told('Elks Banquet Hall', 'Move it indoors')).toMatch(/Head indoors at Elks Banquet Hall/);
+    expect(told('Home', 'Move it indoors')).toMatch(/Head inside when you arrive/);
+    expect(told('Home', 'Tent on standby')).toMatch(/Head to the covered area/);
+    expect(told('Home', 'Carport / garage')).toMatch(/Head to the covered area/);
+    const either = told('Home', 'Rain or shine');
+    expect(either).not.toMatch(/Head |send the plan before you leave/);
+    expect(either).toMatch(/We're still on\./);
+  });
+});
+
+describe('review 2: a meal of mourning gets no party rows', () => {
+  test('a Repast at a restaurant', () => {
+    const r = ev('Coyote Grill', { type: 'Repast', name: 'Repast' });
+    expect(plIds(r)).not.toEqual(expect.arrayContaining(['pl_decor']));
+    expect(plIds(r)).not.toEqual(expect.arrayContaining(['pl_cake']));
+    expect(text(r)).not.toMatch(/Bring your decorations|gather the gifts|bring a cake/i);
+  });
+});
+
+describe('review 3: the table is reserved before the invitations go out', () => {
+  test('every hosted plan at a restaurant', () => {
+    const late = [];
+    HOSTED_TYPES.forEach((type) => {
+      const rows = playbookChecklist(ev('Coyote Grill', { type, date: '2028-06-10' }), NOW);
+      const tasks = byType(type).tasks;
+      const invites = rows.filter((r) => { const t = tasks.find((x) => r.id === `pbt-e-${x.id}`); return t && t.target === 'invite' && /^(send|mail|text)\b.*\binvit|^invit/i.test(t.label); });
+      if (!invites.length) return;
+      const first = invites.map((r) => r.due).sort()[0];
+      ['pl_reserve', 'pl_menu'].forEach((id) => {
+        const row = rows.find((r) => r.id === `pbt-e-${id}`);
+        if (row && !(row.due < first)) late.push(`${type}: ${id} ${row.due}, invitations ${first}`);
+      });
+    });
+    expect(late).toEqual([]);
+  });
+});
+
+describe('review 4: a step her saved facts already answer reads done', () => {
+  const row = (e, id) => playbookChecklist(e, NOW).find((r) => r.id === `pbt-e-${id}`);
+  test('a rain plan settles the rain step', () => {
+    const open = ev('Cheesman Park', park);
+    expect(timelineStepResolved(open, row(open, 'pl_rain'))).toBe(false);
+    const said = ev('Cheesman Park', { ...park, rainPlan: 'Move it indoors' });
+    expect(timelineStepResolved(said, row(said, 'pl_rain'))).toBe(true);
+  });
+  test('a booked restaurant settles the reservation', () => {
+    const open = ev('Coyote Grill');
+    expect(timelineStepResolved(open, row(open, 'pl_reserve'))).toBe(false);
+    const booked = ev('Coyote Grill', { vendors: [{ id: 'v', name: 'Coyote Grill', category: 'Venue', status: 'Booked' }] });
+    expect(timelineStepResolved(booked, row(booked, 'pl_reserve'))).toBe(true);
+  });
+});
+
+describe('review 5: the permit step and the permit question agree', () => {
+  test.each(['Riverside Commons', 'Ocean Beach', 'Cheesman Park'])('%s, 12 guests', (venue) => {
+    const e = ev(venue, { ...park, guestCount: 12 });
+    const q = placeQuestionsFor(e).find((x) => x.id === 'outdoor-permit');
+    expect(plIds(e).includes('pl_permit_ask')).toBe(!!q);
+    expect(q).toBeTruthy();
+    if (!/park/i.test(venue)) expect(q.because).not.toMatch(/is a public park/);
+  });
+});
+
+describe('review 6: the restaurant message says the time as people do', () => {
+  test('19:00 reads 7:00 PM', () => {
+    const body = draftVenueInquiry(ev('Coyote Grill', { startTime: '19:00' }), {}).body;
+    expect(body).toMatch(/at 7:00 PM for about/);
+    expect(body).not.toMatch(/19:00/);
+  });
+});
+
+describe('review 7: every park raises restrooms', () => {
+  test('every plan type that is not a trip', () => {
+    const missing = ALL_PLAYBOOKS.map((p) => p.type).filter((type) => {
+      const e = ev('Cheesman Park', { ...park, type });
+      return placeSetting(e) === 'park' && !plIds(e).includes('pl_restrooms');
+    });
+    expect(missing).toEqual([]);
+  });
+});
+
+describe('review 8: a home names elders only when she did', () => {
+  test('the card and the row read one thing', () => {
+    expect(homeSpaceWhy(ev('Home'))).toBe('Parking, the path to the yard, the step-free way in.');
+    expect(homeSpaceWhy(ev('Home', { accessNeeds: [{ kind: 'step-free', phrase: 'elder guests', source: 'host-said' }] }))).toBe('Parking, the path to the yard, the step-free way in for the elders.');
+    expect(homeSpaceSaid(ev('Home', { parkingNotes: 'Driveway' }))).toBe('Parking, Step-free way in: not checked.');
+  });
+});
+
+describe('review 9: one answer for where a place step is done', () => {
+  test('each row carries the table\u2019s target', () => {
+    const wrong = [];
+    [ev('Coyote Grill'), ev('Elks Banquet Hall'), ev('Cheesman Park', park), ev('Tap Room Bar')].forEach((e) => {
+      placeStepsFor(e, byType('Birthday')).forEach((t) => { if (t.target !== PLACE_STEP_TARGETS[t.id]) wrong.push(`${t.id}: ${t.target} / ${PLACE_STEP_TARGETS[t.id]}`); });
+    });
+    expect(wrong).toEqual([]);
+  });
+});
+
+describe('review 10: a hotel or a bar is not called the restaurant', () => {
+  test.each(['Hilton Denver Hotel', 'Corner Pub'])('%s', (venue) => {
+    const allergy = steps(ev(venue)).find((t) => /Tell them about allergies/.test(t));
+    expect(allergy).toContain(`Send the list to ${venue}, not only to the server.`);
+  });
+  test('a restaurant keeps the approved words', () => {
+    expect(steps(ev('Coyote Grill')).join('\n')).toContain('Send the list to the restaurant, not only to the server.');
   });
 });
