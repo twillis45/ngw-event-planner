@@ -100,6 +100,12 @@ export const SHARED_SAFETY_RISKS = Object.freeze([
     trigger: 'If you hear thunder, get everyone inside.',
     mitigation: 'Go into a solid building or a closed car; a tent, canopy or picnic shelter is not safe. Wait 30 minutes after the last thunder.', sources: ['nws-lightning-tips', 'nws-lightning-outdoors'],
   },
+  // Outdoors in a cold month (owner's words, 12/31/2026; Ready.gov).
+  {
+    id: 'r_shared_cold', hazard: 'cold', target: 'day', severity: 'critical',
+    trigger: 'Shivering, confusion or slurred speech can mean someone is too cold.',
+    mitigation: 'Get them to a warm room. If their temperature is below 95°F, call 911.', sources: ['ready-winter'],
+  },
 ]);
 
 const BY_HAZARD = Object.freeze(Object.fromEntries(SHARED_SAFETY_RISKS.map((r) => [r.hazard, r])));
@@ -127,6 +133,7 @@ export function sharedSafetyRisksFor(facts, covered) {
     f.grill && 'fire',
     f.heat && 'heat',
     f.outdoors && 'lightning',
+    f.cold && 'cold',
   ].filter(Boolean);
   return want.filter((h) => !have.has(h)).map((h) => BY_HAZARD[h]);
 }

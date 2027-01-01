@@ -303,6 +303,7 @@ import { BRAND } from '@app/lib/brand';
 import BringerPicker from './BringerPicker';
 import { dietTagText } from './dietTags';
 import InviteRules from './InviteRules';
+import { AdultsOnlyWarning, AgeGroups } from './GuestAnswers.jsx';
 import { rowStatus, sourcingSettled } from '@app/lib/rowStatus';
 import { migrateBringing, everyoneBringsLine, bringingRows, bringingTally as bringingTallyOf } from '@app/lib/foodBringing';
 import InviteToTheList from './InviteToTheList';
@@ -28895,6 +28896,7 @@ export default function HostShellV2() {
               <Panel on={panels}>
               {/* No one on the list yet: the headline stays (owner, 11/29/2026; UX_12 §4),
                   counting the kinds of help the sheet suggests below. */}
+              {vendorPlan.pairNote && <p className="grounding" data-pair-note>{vendorPlan.pairNote}</p>}
               {!rc && (() => { const h = vendorsEmptyHeadline(unbookedSuggestions.length); return <div data-section-headline><SheetHero eyebrow={h.label} star={h.figure} sub={h.sub || null} /></div>; })()}
               {rc && (
                 <div style={{ padding: '2px 0 14px' }}>
@@ -32458,6 +32460,8 @@ export default function HostShellV2() {
                       </div>
                     );
                   })()}
+                  <AdultsOnlyWarning event={event} apply={(ed) => patchEvent(ed.patch, ed.msg)} />
+                  <AgeGroups event={event} apply={(ed) => patchEvent(ed.patch, ed.msg)} />
                   </Panel>
                   {/* §10 on the HEADCOUNT branch. A host here has no roster, so
                       the outcome is not "chase 22 replies" — it is that nobody has

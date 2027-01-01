@@ -13,6 +13,7 @@
 import { plusOneCount } from '@app/lib/plusOneCount';
 import { useState } from 'react';
 import HoldToSend from './HoldToSend.jsx';
+import { AdultsOnlyWarning, AgeGroups } from './GuestAnswers.jsx';
 import { modeEdit, plusOneEdit, kidsEdit, replyByEdit, replyByProblem, replyByBounds, askLaterEdit, clearReplyByEdit, kidsCountEdit } from '@app/lib/guestEdits';
 import { growToLines } from './growToLines.js';
 import { guestOpenQuestions } from '@app/lib/guestPath';
@@ -367,6 +368,8 @@ export default function NeuGuestsBody({ p }) {
       {!p.inPair && !selecting && <GuestStepLights steps={steps} />}
       {!p.inPair && p.ask && <WhichReplied {...p.ask} />}
       {asking && <GuestSentence ev={ev} qs={qs} count={count} setCount={setCount} save={save} />}
+      <AdultsOnlyWarning event={ev} apply={save} />
+      <AgeGroups event={ev} apply={save} />
       {/* F1 (Guests round 1): the room and the add box stay under a waiting question. */}
       {(!asking || (byName && named > 0)) && (<>
         {!byName ? (

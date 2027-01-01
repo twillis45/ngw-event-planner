@@ -256,7 +256,9 @@ export function buildVendorPlan(event, opts = {}) {
 
   return {
     relevant: true,
-    categories: rows,
+    // FOR TWO (J1): nothing on the hire list is a must. Words: the owner's, 12/31/2026.
+    ...(guests > 0 && guests <= 2 ? { pairNote: 'For two, you may not need most of these. Pick only what you want.' } : null),
+    categories: guests > 0 && guests <= 2 ? rows.map((r) => ({ ...r, required: false })) : rows,
     metroFactor,
     metroLabel,
     national,

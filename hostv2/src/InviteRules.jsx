@@ -17,6 +17,8 @@
 // Chips are outlined; the selected one has a green outline and a check, no fill.
 import { plusOneEdit, kidsEdit, addressesEdit, giftEdit, giftDetailEdit, LEGACY_GIFT, GIFT_DETAIL } from '@app/lib/guestEdits';
 
+import { AdultsOnlyWarning } from './GuestAnswers.jsx';
+
 export default function InviteRules({ event, patchEvent, note }) {
   const ev = event || {};
   const gw = (ev.giftWish && typeof ev.giftWish === 'object') ? ev.giftWish : {};
@@ -47,6 +49,7 @@ export default function InviteRules({ event, patchEvent, note }) {
   return (
     <div className="invite-rules" data-invite-rules>
       <div className="shelf-label">Invite rules</div>
+      <AdultsOnlyWarning event={ev} apply={(ed) => patchEvent(ed.patch, ed.msg)} />
       {rules.map((r) => (
         <div key={r.key} className="invite-rule" data-invite-rule={r.key}>
           <span className="invite-rule-l" id={'invite-rule-' + r.key}>{r.label}</span>

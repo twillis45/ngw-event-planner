@@ -9,7 +9,7 @@
 // ESM-only (per the prod-bundle lesson — no CJS module.exports in src/).
 
 import { seasonShown } from '../season';
-import { isSolemnEvent } from '../solemn';
+import { isWorkEvent, isSolemnEvent } from '../solemn';
 import { rsvpState, rsvpIsSettled, notRepliedYet } from '../rsvp';
 import { guestCountFor, guestCountIsConfirmed, lockedHeadcount, listOverTyped } from '../guestCountFor';
 import { coiHoldsStep } from '../vendorIntelligence';
@@ -22,6 +22,10 @@ import { aOccasion } from '../occasionWords';
 import { namedRows, CATERING_LINE_ID } from '../whoBrings';
 import { sharedSafetyRisksFor, inWarmMonths, TIME_OUT_LIMIT, withReactionLine, withFireLine, putAwayRows } from './sharedSafety';
 import { emergencyWords } from '../knowledge/emergencyNumber';
+import { hostStepsFor } from './hostSteps';
+import { coldInState } from '../coldMonths';
+import { borrowedList } from '../borrowedList';
+import { vendorBalance, vendorIsCommitted } from '../vendorMoney';
 import { sharedCommonRisksFor, VENUE_RUNS_THE_ROOM } from './sharedCommon';
 import { tripKind } from '../tripCopy';
 import { cashBarDecisionsFor, cashBarKeeps, aliasedChoices } from './cashBarCover';
@@ -2247,6 +2251,35 @@ const stepFinished = (event, id) => {
   return !!row && (stepIsDone(event, row) || timelineStepResolved(event, row));
 };
 
+// What her answers say, for the shared steps. Each read is guarded: one that cannot answer adds no step.
+function hostStepFacts(event, playbook, rows) {
+  const safe = (fn, d) => { try { return fn(); } catch (_e) { return d; } };
+  const guests = safe(() => guestCountOf(event, playbook), 0) || 0;
+  const vf = safe(() => venueFor(event), {}) || {};
+  const seats = Math.max(1, Math.round(Number(event.seatsPerTable) || 8));
+  const need = Math.ceil(guests / seats);
+  const seating = (playbook.rentalsGap || []).find((r) => /^(folding|round|dining) tables\b/i.test(String((r && r.item) || '')) && choiceShown(event, r.whenChoice));
+  const vendors = Array.isArray(event.vendors) ? event.vendors : [];
+  const named = (o) => Object.values(o && typeof o === 'object' ? o : {}).some((v) => String(v || '').trim() && !isHostName(String(v), event));
+  return {
+    shown: rows.map((r) => r.task),
+    food: safe(() => (playbook.purchases || []).some((x) => x && x.category === 'food'), false),
+    kids: event.kidsPolicy === 'adults_only' ? 0 : safe(() => kidCount(event), 0),
+    cold: safe(() => coldInState(vf.state, event.date) && placeIsOutdoors(event), false),
+    guests, seats,
+    tables: seating && typeof seating.qtyFlat === 'number' && need > seating.qtyFlat ? need : 0,
+    // The owner's example size; no source gives one, so the step asks the place.
+    big: guests >= 300,
+    place: vf.placeKind === 'home' || vf.kind === 'home' ? '' : (String(vf.name || '').trim() || 'the venue'),
+    rented: safe(() => somethingIsRented(event), false),
+    borrowed: safe(() => borrowedList(event).rows.some((r) => !r.returned), false),
+    helpers: named(event.capacityHelpers) || named(safe(() => foodOwnerMap(event), {})),
+    owed: vendors.filter((v) => v && vendorIsCommitted(v) && vendorBalance(v) > 0).map((v) => ({ name: v.name || v.category || 'Vendor', amount: vendorBalance(v) })),
+    solemn: safe(() => isSolemnEvent(event), false),
+    work: isWorkEvent(event),
+  };
+}
+
 export function playbookChecklist(event, asOf) {
   if (!event) return [];
   const playbook = getPlaybook(event.type);
@@ -2512,6 +2545,19 @@ export function playbookChecklist(event, asOf) {
         provenance: { source: `${playbook.type} playbook`, taskId: `cel-${s.key}`, derived: 'celebration', group: DINNER_GROUP },
       });
     }
+  }
+  // STEPS HER ANSWERS ADD (playbooks/hostSteps.js): allergies, kids, cold, the size of the party, and after the day.
+  for (const s of hostStepsFor(hostStepFacts(event, playbook, rows))) {
+    rows.push({
+      id: `pbt-${event.id}-hs-${s.key}`,
+      target: s.target,
+      task: s.under ? `${s.title}. ${s.under}` : s.title,
+      ...(s.under ? { detail: s.under } : null),
+      category: 'planning', phase: s.phase, week: taskPhaseLabel(s.lead), owner: '',
+      leadDays: s.lead,
+      dueInDays: dte + s.lead,
+      provenance: { source: 'shared step', taskId: `hs-${s.key}`, derived: 'host-answers', ...(s.sources ? { sources: s.sources } : null) },
+    });
   }
   // Soonest-due first; undated tasks sink to the bottom in authored order.
   rows.sort((a, b) => {
@@ -3814,7 +3860,9 @@ export function playbookCapacity(event) {
     // rentals, and 0.7 canopies / 7.2 folding chairs / 1.4 tables are not things
     // you can get. Coverage rounds UP: you need at least the computed amount, so
     // 1.4 tables means 2 tables. The food plan is untouched.
-    const qty = (short in qtyOv) ? Math.max(0, Math.round(Number(qtyOv[short]) || 0)) : Math.ceil(baseQty);
+    // Seating tables grow with the count (J1): 180 guests are not 2 tables.
+    const seatQty = /^(folding|round|dining) tables\b(?! \()/i.test(r.item) ? Math.ceil(guests / Math.max(1, Math.round(Number(event.seatsPerTable) || 8))) : 0;
+    const qty = (short in qtyOv) ? Math.max(0, Math.round(Number(qtyOv[short]) || 0)) : Math.max(Math.ceil(baseQty), seatQty);
     const isOwned = !!owned[short];
     const c = costOf(r.item, qty, isOwned);
     const swaps = capacitySwaps(c.label, c.kind, capacityGroupFor(short, c.label));
@@ -4070,7 +4118,8 @@ function safetyFactsFor(event, pb) {
     grill: safe(() => L && (L.kind === 'grill'
       ? choiceShown(event, { id: L.decision, in: L.hostCooks })
       : choiceShown(event, [{ id: L.decision, in: L.hostCooks }, { id: 'cook_method', in: ['Grill or smoker outside'] }]))),
-    heat: safe(() => inWarmMonths(event.date) && placeIsOutdoors(event)),
+    cold: safe(() => coldInState(venueFor(event).state, event.date) && placeIsOutdoors(event)),
+    heat: safe(() => inWarmMonths(event.date) && placeIsOutdoors(event) && !coldInState(venueFor(event).state, event.date)),
     outdoors: safe(() => placeIsOutdoors(event)),
   };
 }
