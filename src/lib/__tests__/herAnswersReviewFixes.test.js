@@ -82,6 +82,11 @@ describe('2: thunder, and cold, on a kind held outside', () => {
     ['Vows under the gazebo', 'Drinks in the courtyard', 'Poolside toast', 'Cake on the pool deck', 'Set up in the yard'].forEach((notes) => expect([notes, mayBeOutdoors({ type: 'Dinner Party', venue: 'The Vault', notes })]).toEqual([notes, true]));
     ['Order a yard sign', 'Smoking outside only', 'No dogs on the lawn', 'No outside food allowed'].forEach((notes) => expect([notes, mayBeOutdoors({ type: 'Dinner Party', venue: 'The Vault', notes })]).toEqual([notes, false]));
   });
+  test('yards of fabric are not a yard, and "on the deck" is outside', () => {
+    ['Order 3 yards of tulle', '10 yards of fabric', 'Buy yard games', 'Yard sale Saturday'].forEach((notes) => expect([notes, got('Hilton Hotel', { notes })]).toEqual([notes, 'false,']));
+    ['Set up in the yard', 'Cocktails on the deck', 'Out on the deck'].forEach((notes) => expect([notes, got('Hilton Hotel', { notes })]).toEqual([notes, 'true,cold-plan,cold-guests']));
+    expect(got('Hilton Hotel', { notes: 'Bring a deck of cards' })).toBe('false,');
+  });
   test('guests are told "we’ll be outside" only when the place or her answer says so', () => {
     held.forEach((t) => {
       expect([t, cold(january(t))]).toEqual([t, ['cold-plan']]);
