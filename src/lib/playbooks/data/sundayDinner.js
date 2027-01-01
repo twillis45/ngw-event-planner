@@ -238,7 +238,7 @@ const sundayDinner = {
     { id: 't-brine', target: 'none', facts: [], milestoneId: 'm-make-ahead', phase: 'preparation', label: 'Brine or season the chicken overnight if frying', when: 'T-1d' },
     { id: 't-set-table', target: 'space', facts: [], milestoneId: 'm-table-set', phase: 'setup', label: 'Count chairs against headcount, add a leaf or kids table, set place settings', when: 'T-1d' },
     { id: 't-cook-day', target: 'day', facts: [], milestoneId: 'm-meal', phase: 'execution', label: 'Cook the main and finish hot sides (mac, yams, cornbread) timed to land together', when: 'T0' },
-    { id: 't-grace', target: 'day', facts: [], milestoneId: 'm-meal', phase: 'execution', label: 'Gather everyone, say grace, and make plates for the elders first', when: 'T0' },
+    { id: 't-grace', daySlot: 'during', target: 'day', facts: [], milestoneId: 'm-meal', phase: 'execution', label: 'Gather everyone, say grace, and make plates for the elders first', when: 'T0' },
     { id: 't-wrap-plates', target: 'day', facts: [], milestoneId: 'm-plates-out', phase: 'cleanup', label: 'Fix to-go plates for whoever is leaving; box leftovers; run the dishes', when: 'T0' },
     putAwayStep('T0 +1:40'),
     putRestAwayStep('T0 +3:30'),

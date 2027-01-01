@@ -105,7 +105,6 @@
 [data-neu][data-neu][data-neu] [data-neu-day-preview] .then-row .dot{ position:static; transform:none; }
 [data-neu] [data-neu-day-preview] .meta .meta-dot, [data-neu] [data-neu-day-preview] .meta .neu-day-owner{ display:none; }
 [data-neu] [data-neu-day-preview] .meta > [aria-hidden]{ display:none !important; }
-[data-neu] .neu-live-behind{ margin-left:8px; }
 
 /* THE MORNING (TD4): one column with air; the handled chips are carved, ink, each with its green light; the one lit key
    at the foot names what is up first. */

@@ -4,11 +4,16 @@
 // and the ONE lit key at the foot. Everything here is drawn from what DayPage hands in: the rows, their count and
 // the key's words come from the same lists the rest of the day reads (lib/dayOfEdits dayOfList, the now cue), so the
 // count is the rows' own and nothing is derived twice. The weather card is the weather's one home on this page.
+import { Fragment } from 'react';
+import { dayOfGroups } from '@app/lib/dayOfEdits';
 import { Glyph } from './glyphs';
 import { coveredByBar } from './coveredByBar.js';
 
 export default function NeuDayMorning({ eyebrow, clock, doors, chips, weather, label, rows, onRow, firstWords, firstSub, onFirst, moreOpen, onMore }) {
-  const done = rows.filter((r) => r.done).length;
+  // 3.7: the heading counts the jobs due before the start; During and After follow under their own words.
+  const groups = dayOfGroups(rows);
+  const early = rows.filter((r) => (r.slot || 'before') === 'before');
+  const done = early.filter((r) => r.done).length;
   return (
     <div className="neu-mo" data-neu-morning>
       <header className="neu-mo-head">
@@ -33,15 +38,20 @@ export default function NeuDayMorning({ eyebrow, clock, doors, chips, weather, l
         <section className="neu-mo-list" data-neu-day-list aria-label={label}>
           <div className="neu-mo-lh">
             <h3 className="neu-mo-lt">{label}</h3>
-            <span className="neu-mo-lc" data-neu-day-lc>{done} of {rows.length}</span>
+            <span className="neu-mo-lc" data-neu-day-lc>{done} of {early.length}</span>
           </div>
           <div className="neu-mo-rows">
-            {rows.map((r) => (
-              <button key={r.key} type="button" className={'neu-mo-row' + (r.done ? ' is-got' : '')} data-dayof-item={r.key} title={r.title || undefined}
-                aria-pressed={r.done} onClick={() => onRow(r)}>
-                <i className={'neu-light ' + (r.done ? 'is-done' : 'is-open')} aria-hidden="true" />
-                <span className="neu-mo-row-t">{r.label}</span>
-              </button>
+            {groups.map((g) => (
+              <Fragment key={g.slot}>
+                {g.label && <h4 className="neu-day-lt" data-dayof-slot={g.slot}>{g.label}</h4>}
+                {g.rows.map((r) => (
+                  <button key={r.key} type="button" className={'neu-mo-row' + (r.done ? ' is-got' : '')} data-dayof-item={r.key} title={r.title || undefined}
+                    aria-pressed={r.done} onClick={() => onRow(r)}>
+                    <i className={'neu-light ' + (r.done ? 'is-done' : 'is-open')} aria-hidden="true" />
+                    <span className="neu-mo-row-t">{r.label}</span>
+                  </button>
+                ))}
+              </Fragment>
             ))}
           </div>
         </section>

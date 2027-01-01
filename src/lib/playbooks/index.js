@@ -4125,6 +4125,7 @@ function normalizeDayOfItems(list) {
         label: String(it.label).trim(), short: String(it.label).trim(),
         detail: String(it.detail || '').trim(), severity: sev,
         rank: (sev in DAYOF_RANK) ? DAYOF_RANK[sev] : 2,
+        slot: it.slot || 'before',
       };
     })
     .sort((a, b) => (a.rank - b.rank));
@@ -4161,6 +4162,20 @@ const DAYOF_RIDES_ROW = {
 // fryer, which is not a way home.
 const COVERS_RIDES_RE = /(sober (driver|ride|way home)|designated driver|rides? home|rideshare|take (their|the) keys|way home)/i;
 
+// WHEN A DAY-OF JOB FALLS (3.7, audit batch 9): "Before guests arrive" holds only jobs due before the start. Clean-up is
+// after; a step the playbook times past the start ("T0 +1:30") is during, and so is one timed at it ("T0") that is the
+// event itself (a ceremony, the programme) or says so (`daySlot`). A run-of-show row (a trip) carries its kind in its id.
+const THE_EVENT_ITSELF = new Set(['ceremony', 'documents', 'event', 'legal', 'memory', 'program']);
+export function dayOfSlot(id, task) {
+  const ros = /^pb-ros-x-([a-z]+)-/.exec(String(id));
+  if (ros) return ros[1] === 'cleanup' ? 'after' : (ros[1] === 'program' || ros[1] === 'arrival') ? 'during' : 'before';
+  if (!task) return 'before';
+  if (task.phase === 'cleanup') return 'after';
+  const when = String(task.when || '');
+  if (/T0\s*\+/.test(when)) return 'during';
+  return task.daySlot || (when.trim() === 'T0' && THE_EVENT_ITSELF.has(task.phase) ? 'during' : 'before');
+}
+
 export function playbookDayOfChecklist(event) {
   if (!event) return null;
   const pb = getPlaybook(event.type);
@@ -4186,11 +4201,11 @@ export function playbookDayOfChecklist(event) {
       // The list reads "Before guests arrive": putting the food away comes after they do.
       const steps = (playbookChecklist(event) || [])
         .filter((r) => r && r.leadDays === 0 && r.id && r.task && !/-t_food_away(_late)?$/.test(String(r.id)))
-        .map((r) => ({ id: r.id, label: r.task, detail: '', severity: 'high' }));
+        .map((r) => ({ id: r.id, label: r.task, detail: '', severity: 'high', slot: dayOfSlot(r.id, ((pb && pb.tasks) || []).find((t) => `pbt-x-${t.id}` === String(r.id))) }));
       if (steps.length) return steps;
       return (playbookRunOfShow(event) || [])
         .filter((r) => r && r.id && r.segment && (r.day || 1) === 1)
-        .map((r) => ({ id: r.id, label: r.segment, detail: '', severity: 'high' }));
+        .map((r) => ({ id: r.id, label: r.segment, detail: '', severity: 'high', slot: dayOfSlot(r.id) }));
     } catch (_e) { return []; }
   })();
   // Two people on a trip serve no food and stage no trash station (trips audit T-005): the pair

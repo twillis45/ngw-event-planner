@@ -25,10 +25,11 @@ describe('the live day, behind ?neu=1, is TD5', () => {
     expect(DAY).toContain('if (neuShut) return null;');
     expect(DAY).toContain("{neuMore ? 'Less' : 'More for today'}");
   });
-  it('behind (TD6): the count says how many, a late row says by how much, from the clock and the run of show', () => {
-    expect(DAY).toContain('{behindN > 0 && <span className="neu-live-behind" data-neu-live-behind> · {behindN} behind</span>}');
+  // Expectation changed 1/1/2027, approved: CHECKS-batch9.md 3.8 (one count on The Day; each late row still says by how much).
+  it('behind (TD6): a late row says by how much, from the clock and the run of show; no second count', () => {
     expect(DAY).toContain("if (d < 0) return { late: true, t: 'Behind · '");
-    expect(NEU).toContain('[data-neu] .neu-live-behind::before{');
+    expect(DAY).not.toContain('neu-live-behind');
+    expect(NEU).not.toContain('neu-live-behind');
   });
   it('all clear (TD7): the dial full, the thank-you, Walk it again and On to After (the After tab’s own move)', () => {
     expect(DAY).toContain("const neuClear = neuDay && !!liveDay && !!dayAllDone && Array.isArray(ros) && ros.length > 1;");

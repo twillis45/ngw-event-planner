@@ -47,6 +47,14 @@ const withMinute = (r) => {
   return m == null ? r : { ...r, _min: (dayOfRow(r) - 1) * MINUTES_PER_DAY + m };
 };
 
+/** The run of show, counted once (3.8, audit batch 9): every moment is either done (on the row or the rosDone ledger) or
+ *  still listed, so the count over the list and the rows under it agree as she ticks and unticks. */
+export function dayMoments(event, ros) {
+  const { rows, done } = dayRows(event, ros);
+  const open = rows.filter((r) => !(r.done || done[r.id]));
+  return { total: rows.length, done: rows.length - open.length, open };
+}
+
 /**
  * The doors: her start time when it parses (dayState's doorsOpen rule), else
  * the first timed row (the spine's anchor).
@@ -97,8 +105,11 @@ export function dayPathState(event, ros, dayNow, { live = false, list = null, so
   } else {
     phases = (() => { try { return dayPhases(rows, anchor, done); } catch { return []; } })();
   }
-  const items = list && Array.isArray(list.items) ? list.items : [];
-  const dayOf = items.length ? { total: items.length, done: Math.min(items.length, Number(list.done) || 0) } : null;
+  // The step is "Before guests arrive": only the jobs due before the start count toward it (3.7).
+  const all = list && Array.isArray(list.items) ? list.items : [];
+  const later = all.filter((i) => (i.slot || 'before') !== 'before');
+  const early = all.length - later.length;
+  const dayOf = early ? { total: early, done: Math.max(0, Math.min(early, (Number(list.done) || 0) - later.filter((i) => i.checked).length)) } : null;
   const listOpen = !!dayOf && dayOf.done < dayOf.total;
   const beforeLit = !!live && !!dayNow && !dayNow.doorsOpen && listOpen;
   const open = rows.filter((r) => !(r.done || done[r.id])).length;
