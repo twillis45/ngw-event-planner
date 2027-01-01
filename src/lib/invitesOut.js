@@ -55,6 +55,15 @@ export function lateRecipients(event) {
   return inviteRecipients(open, told);
 }
 
+/** WHO WAS ASKED (H6, audit batch 9): the guests who may still come and have had the invite; nobody before it goes
+ *  out. "Haven't said" is only ever counted over these. */
+export function guestsAsked(event) {
+  if (!invitesOut(event)) return [];
+  const late = lateRecipients(event);
+  const not = new Set(late ? [...late.email, ...late.text, ...late.unreachable, ...late.noContact].map((w) => w.id) : []);
+  return (Array.isArray(event.guests) ? event.guests : []).filter((g) => g && g.rsvp !== 'No' && !not.has(g.id));
+}
+
 /**
  * WHO THE INVITE GOES TO, ONE CHOICE (12/18/2026). When the page says "Invite N new
  * guests" (lateInvite, which reads lateRecipients) it is those guests only; the first
