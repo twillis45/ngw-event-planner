@@ -168,7 +168,7 @@ const lowCountryBoil = {
     // ship. The five minutes is a sequencing choice, not a claim about the day.
     preparation: [
       { when: 'T0 -3:05', what: 'Scrub potatoes, shuck and snap/halve corn, slice sausage into rounds; mix cocktail sauce, melt butter, cut lemon wedges, set out hot sauce' },
-      { when: 'T0 -1:05', what: 'Ice down the beer/tea/water; pat shrimp dry and stage everything by cook order at the burner' },
+      { copyByAnswer: { '@noBar': 'Ice down the tea/water; pat shrimp dry and stage everything by cook order at the burner' }, when: 'T0 -1:05', what: 'Ice down the beer/tea/water; pat shrimp dry and stage everything by cook order at the burner' },
     ],
     setup: [
       { when: 'T0 -5h', what: 'Collect the seafood; keep it cold and damp until it goes in' },

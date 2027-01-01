@@ -6808,7 +6808,7 @@ export function playbookFoodPlan(event, opts = {}) {
       // explicit choice and must not be silently discarded).
       if (p.id === 'p_crabs' && _crabDelegated && !(p.id in lockedMap)) {
         return {
-          id: p.id, group: foodGroupFor(p), item: swappedName || p.item, short: swappedName || shortItem(p.item),
+          id: p.id, group: foodGroupFor(p), item: swappedName || resolveAnsweredCopy(p.item, p.copyByAnswer && p.copyByAnswer.item, event), short: swappedName || shortItem(resolveAnsweredCopy(p.item, p.copyByAnswer && p.copyByAnswer.item, event)),
           swappedFrom: swappedName ? shortItem(p.item) : null,
           badge: p.badge || null,
           qty: _crabOrder.totalEstimatedCrabs, unit: 'crabs', essential: !!p.essential, where: srcStoreFirst(p),
@@ -6830,7 +6830,7 @@ export function playbookFoodPlan(event, opts = {}) {
         };
       }
       return {
-        id: p.id, group: foodGroupFor(p), item: swappedName || p.item, short: swappedName || shortItem(p.item),
+        id: p.id, group: foodGroupFor(p), item: swappedName || resolveAnsweredCopy(p.item, p.copyByAnswer && p.copyByAnswer.item, event), short: swappedName || shortItem(resolveAnsweredCopy(p.item, p.copyByAnswer && p.copyByAnswer.item, event)),
         // In-place swap: the line wears the alternative's name but keeps its BLS-derived cost;
         // swappedFrom lets the UI offer a one-tap revert.
         swappedFrom: swappedName ? shortItem(p.item) : null,
