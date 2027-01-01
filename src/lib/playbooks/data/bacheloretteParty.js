@@ -76,7 +76,7 @@ const bacheloretteParty = {
     { id: 't_rsvp', target: 'chase', facts: ['replies-chased'], milestoneId: 'bp_rsvp_close', phase: 'guest', label: 'Chase non-responders; confirm reservation party size + transport seat count', when: 'T-4d' },
     { id: 't_nonperish_shop', copyByAnswer: { '@noBar': 'Sash/banner/decor, favors + matching items, games, mixers, paper goods' }, target: 'list', facts: [], shopClock: true, milestoneId: 'bp_shop_nonperish', phase: 'shopping', label: 'Sash/banner/decor, favors + matching items, games, liquor, mixers, paper goods', when: 'T-3d' },
     { id: 't_fresh_shop', copyByAnswer: { '@noBar': 'Apps/grazing, garnishes, juice, electrolytes, and lots of water' }, target: 'list', facts: [], shopClock: true, milestoneId: 'bp_shop_fresh', phase: 'shopping', label: 'Apps/grazing, garnishes, bubbly, juice, electrolytes, and lots of water', when: 'T-1d' },
-    { id: 't_setup', target: 'day', facts: [], milestoneId: 'bp_setup', phase: 'setup', label: `Build grazing board and ${KEEP_COLD}, batch the cocktail, hang sash/decor, set games + a visible water station`, when: 'T0 -3h' },
+    { id: 't_setup', copyByAnswer: { '@noBar': `Build grazing board and ${KEEP_COLD}, hang sash/decor, set games + a visible water station` }, target: 'day', facts: [], milestoneId: 'bp_setup', phase: 'setup', label: `Build grazing board and ${KEEP_COLD}, batch the cocktail, hang sash/decor, set games + a visible water station`, when: 'T0 -3h' },
     putAwayStep('T0 +2:00'),
     { id: 't_close', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Account for every guest, ride the bride home first/safe, pack favors + gifts, water + trash sweep, settle the tab/split', when: 'T0 +6:00' },
   ],

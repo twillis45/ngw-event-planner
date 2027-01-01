@@ -90,6 +90,7 @@ import { askFitProps, keepHyphenatedWhole } from './askSize.js'; // the headline
 import { showsReplyTracking } from '@app/lib/guestMode';
 import { rsvpHasResponded, notRepliedYet } from '@app/lib/rsvp';
 import { suggestRainPlan, guestRainMessage, weatherImpactByEventPhase, rainAwareSummary, weatherAlertWords, rainPlanStatus, rainPlanOptions, weatherLogistics, isWeatherConfigured, geocodeVenue, getEventWeatherSpan, forecastLine, skyKind, guestTravelMessage, arrivalWeather, dayWeather } from '@app/lib/weather';
+import { THUNDER_NOT_TENT } from '@app/lib/playbooks/sharedSafety';
 import { weatherGlyph } from './weatherGlyphs';
 import WeatherAlert from './WeatherAlert.jsx';
 import { playMessageChime, notifyMessageArrival, setMessageSoundMuted, primeMessageSound } from '@app/lib/notificationSound';
@@ -12960,6 +12961,8 @@ export default function HostShellV2() {
               ))}
             </div>
           )}
+          {/* A tent or a carport is cover from rain, not from lightning. */}
+          <p className="grounding" style={{ margin: 0 }}>{THUNDER_NOT_TENT}</p>
           {suggested && <p className="grounding" style={{ margin: 0 }}>“Do it for me”: “{suggested.slice(0, 110)}…”</p>}
         </AskColumn>
       );

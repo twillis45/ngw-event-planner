@@ -83,7 +83,7 @@ describe('2.4: a child, a teen or a graduate', () => {
   test('no bar unless she chose alcohol for adults', () => {
     const bad = {};
     YOUNG.forEach(([type, foodChoices]) => {
-      const hit = rows(ev(type, { foodChoices })).filter((r) => !r.startsWith('risk') && POURED.test(r.replace(NOT_POURED, '')));
+      const hit = rows(ev(type, { foodChoices, drinksStartDry: true })).filter((r) => !r.startsWith('risk') && POURED.test(r.replace(NOT_POURED, '')));
       if (hit.length) bad[`${type} ${JSON.stringify(foodChoices)}`] = hit;
     });
     expect(bad).toEqual({});
@@ -108,7 +108,7 @@ describe('safety: food left out', () => {
   test('a two-hour rule says one hour above 90°F beside it', () => {
     const bad = [];
     pb.ALL_PLAYBOOKS.forEach((p) => rows(ev(p.type, { venueKind: 'park', venue: 'Wash Park' })).forEach((r) => {
-      if (/\b(two|2)[ -]hour/i.test(r) && /food|leftover|perishable|fridge|chill|egg/i.test(r) && !/90°F/.test(r)) bad.push(`${p.type}: ${r}`);
+      if (/\b(two|2)[ -]?h(our|r)?s?\b/i.test(r) && /food|leftover|perishable|fridge|refrigerat|chill|egg|left out|room temp/i.test(r) && !/90°F/.test(r)) bad.push(`${p.type}: ${r}`);
     }));
     expect(bad).toEqual([]);
   });

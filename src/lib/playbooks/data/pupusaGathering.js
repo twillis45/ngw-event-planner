@@ -112,7 +112,7 @@ const pupusaGathering = {
     { id: 'r_comal_burn', hazard: 'fire', target: 'none', trigger: 'Hot comal / griddle burns — grease pop, hot edge, kids near the station', severity: 'critical', mitigation: 'Keep the comal pushed back and stable; use a dry towel/mitt, never wet; keep children away from the griddle edge; pat shaped pupusas dry so water does not spit oil; keep the handle turned in.' },
     { id: 'r_bottleneck', target: 'food', trigger: 'One comal, one cook — pupusas back up and guests wait', severity: 'med', mitigation: 'Recruit shaping hands; pre-portion fillings; run a second griddle; serve the curtido/salsa and drinks first so the wait feels social, not hungry.' },
     { id: 'r_supply', target: 'list', trigger: 'Quesillo / loroco / fresh masa sold out', severity: 'med', mitigation: 'Source at 5 days out from a Latin market; mozzarella subs for quesillo; instant masa harina subs for fresh masa.' },
-    { id: 'r_foodsafe', hazard: 'food-poisoning', target: 'food', trigger: 'Pork/cheese fillings or cooked pupusas left out too long', severity: 'critical', mitigation: 'Keep raw chicharrón and quesillo refrigerated until use; griddle pork-filled pupusas through; don\'t leave cooked pupusas at room temp more than ~2h.' },
+    { id: 'r_foodsafe', hazard: 'food-poisoning', target: 'food', trigger: 'Pork/cheese fillings or cooked pupusas left out too long', severity: 'critical', mitigation: 'Keep raw chicharrón and quesillo refrigerated until use; griddle pork-filled pupusas through; don\'t leave cooked pupusas at room temp more than ~2h (1 hour above 90°F).' },
   ],
 
   contingencies: [

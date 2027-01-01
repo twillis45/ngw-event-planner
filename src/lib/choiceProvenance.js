@@ -95,6 +95,16 @@ export function settleChoicePatch(event, id, value, source, decision) {
   };
 }
 
+// A PLAN SAVED BEFORE A DEFAULT CHANGED KEEPS THE ONE IT STARTED WITH (review w3-b6 item 8): the decision says `savedDefault`.
+// The new default is for a plan made since (`drinksStartDry`), with no bartender booked and no drink ticked off.
+const HIRED_BAR = /bar ?tend|\bbar\b|liquor|beer|wine/i;
+export function asStarted(event, decision) {
+  if (!decision || !decision.savedDefault) return decision;
+  const hired = ((event && event.vendors) || []).some((v) => v && HIRED_BAR.test(`${v.category || ''} ${v.name || ''}`));
+  const bought = Object.entries((event && event.foodGot) || {}).some(([id, got]) => got && /alcohol|beer|wine/.test(id));
+  return event && event.drinksStartDry === true && !hired && !bought ? decision : { ...decision, default: decision.savedDefault };
+}
+
 /**
  * What can honestly be said about one decision's answer.
  *
@@ -110,6 +120,7 @@ export function settleChoicePatch(event, id, value, source, decision) {
  * authored default to be knowable.
  */
 export function choiceStateFor(event, decision, id) {
+  decision = asStarted(event, decision);
   const key = id || (decision && decision.id) || '';
   const picks = picksOf(event);
   const raw = key ? picks[key] : undefined;

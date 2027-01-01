@@ -657,7 +657,7 @@ const watchParty = {
     // playbooks/cookLever.js, where every indoor playbook gets it from one copy.
     { id: 'r_grill_cold', target: 'none', trigger: 'Grilling outside means missing the game — and cold slows the grill down', severity: 'med', mitigation: 'Start the grill earlier than you would in summer, since cold slows the cook. Put a speaker or stream by the door and have one guest call the score.', whenChoice: [{ id: 'menu', in: ['Wings + chips/dip', 'Chili bar'] }, { id: 'cook_method', in: ['Grill or smoker outside'] }] },
     { id: 'r_seating', target: 'seating', trigger: 'Not enough seats / bad sightlines', severity: 'med', mitigation: 'Borrow extra chairs; arrange seating toward the screen before anyone arrives.' },
-    { id: 'r_trash', topic: 'cleanup', target: 'seating', trigger: 'Trash/recycling overflows, surfaces get sticky', severity: 'low', mitigation: 'Put out a clearly-marked recycling bag for cans; swap trash bags at halftime; keep paper towels at the food table.', copyByAnswer: { mitigation: { '@noBar': 'Buy a buffer (~4 drinks + ~1.5 lb ice/guest); top up ice partway through; ask a guest to do a drinks run.', major_event: Object.fromEntries(FORMAT_NO_HALFTIME.map((k) => [k, 'Put out a clearly-marked recycling bag for cans; swap trash bags partway through; keep paper towels at the food table.'])) } } },
+    { id: 'r_trash', topic: 'cleanup', target: 'seating', trigger: 'Trash/recycling overflows, surfaces get sticky', severity: 'low', mitigation: 'Put out a clearly-marked recycling bag for cans; swap trash bags at halftime; keep paper towels at the food table.', copyByAnswer: { mitigation: { major_event: Object.fromEntries(FORMAT_NO_HALFTIME.map((k) => [k, 'Put out a clearly-marked recycling bag for cans; swap trash bags partway through; keep paper towels at the food table.'])) } } },
     { id: 'r_derby_time', target: 'none', trigger: 'Guests miss the actual race — it is over in about two minutes', severity: 'med', mitigation: 'Post time is announced well ahead — call it out 10 minutes before, get everyone off their phones and in front of the screen, and hold any toast until after the race, not during it.', whenChoice: { id: 'major_event', in: ['Kentucky Derby'] } },
     { id: 'r_rivalry', target: 'seating', trigger: 'Mixed-fandom tension between the two schools\' fans in the room', severity: 'low', mitigation: 'Keep it lighthearted — split seating by team side if it helps, and set the tone before kickoff that it stays fun.', whenChoice: { id: 'major_event', in: ['College Football National Championship'] } },
   ],
@@ -696,7 +696,7 @@ const watchParty = {
           'Kentucky Derby': 'Doors: TV on the pre-race coverage, mint juleps poured, seats claimed',
           'Awards Show': 'Doors: TV on the red carpet coverage, ballots handed out, seats claimed',
           'NFL Draft': 'Doors: TV on the draft-order coverage, draft board up, seats claimed',
-        } } },
+        }, '@noBar': { major_event: { 'Kentucky Derby': 'Doors: TV on the pre-race coverage, seats claimed' } } } },
       // 2026-09-13 (third pass): a real EXTRA beat for combat sports and
       // Daytona 500 — the undercard and the pre-race ceremonies are genuine,
       // corroborated structural beats these two formats have that a single
@@ -736,7 +736,7 @@ const watchParty = {
           // middle beats got reworded, Daytona's did not — same format, same gap.
           'Daytona 500': 'Pit-stop strategy chatter and a food refresh — still a long way to the checkered flag',
           'World Series': 'The 7th-inning stretch — hot food refresh, refill drinks, bathroom rotation',
-        } } },
+        }, '@noBar': { major_event: { 'Kentucky Derby': 'Food refresh — still well before post time' } } } },
       { when: 'T0 +2:15', what: 'Second half',
         copyByAnswer: { major_event: {
           'UFC / Boxing': 'Main card continues toward the main event',

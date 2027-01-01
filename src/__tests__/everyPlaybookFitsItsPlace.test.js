@@ -46,7 +46,7 @@ const PLACES = {
 };
 const eventAt = (type, place, more = {}) => ({
   id: 'e', type, name: type, recordKind: 'host_event', guestCount: 40, guestCountSource: 'host', guestMode: 'count',
-  date: '2027-06-12', startTime: '15:00', foodChoices: {}, guests: [], vendors: [], tasks: [], ...PLACES[place], ...more,
+  date: '2027-06-12', startTime: '15:00', foodChoices: {}, guests: [], vendors: [], tasks: [], drinksStartDry: true, ...PLACES[place], ...more,
 });
 const items = (x, key = 'items') => (Array.isArray(x) ? x : (x && x[key]) || []);
 // Every row a plan puts in front of her, as { on, id, text, group }.
@@ -173,7 +173,7 @@ const NEEDS = {
 };
 const missingSteps = (rows, type, place) => {
   const steps = rows.filter((r) => r.on === 'step');
-  const missing = Object.keys(NEEDS).filter((n) => NEEDS[n].at.includes(place) && !steps.some((s) => NEEDS[n].re.test(`${s.text} ${s.detail}`)));
+  const missing = Object.keys(NEEDS).filter((n) => NEEDS[n].at.includes(place) && !(n === 'thank-yous' && /trip/i.test(type)) && /* nobody thanks their own travelers (review w3-b6 item 11) */ !steps.some((s) => NEEDS[n].re.test(`${s.text} ${s.detail}`)));
   if (!steps.some((s) => s.days > 0)) missing.push('any step after the day');
   return missing;
 };

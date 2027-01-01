@@ -68,6 +68,16 @@ export const ALLERGY_SEALED = 'Not sure? Offer sealed food with a label they can
 export const BOIL_ALLERGY_TIP = 'Ask ahead about shellfish, cook their food in a separate clean pot, seat them away from the steam, and keep any epinephrine pen close.';
 export const withReactionLine = (r) => (r.hazard === 'allergy' && !r.notFoodAllergy ? { ...r, mitigation: `${r.mitigation} ${ALLERGY_REACTION_LINE}`, sources: [...(r.sources || []), 'fare-reaction'] } : r);
 
+// A TENT IS NOT SHELTER FROM LIGHTNING (NWS; r_shared_lightning cites it). A weather line that sends people under cover says so.
+export const THUNDER_NOT_TENT = 'If you hear thunder, go into a solid building or a closed car, never a tent.';
+const COVER = /\b(tents?|canopy|canopies|garage|carport|pavilion|under cover)\b/i;
+const WEATHER = /\b(rain\w*|weather|storms?|thunder|wet|washout)\b/i;
+export function withThunderLine(text, weathery = false) {
+  const t = String(text || '');
+  if (!COVER.test(t) || !(weathery || WEATHER.test(t)) || /solid building/i.test(t)) return t;
+  return `${t.replace(/([^.!?])$/, '$1.')} ${THUNDER_NOT_TENT}`;
+}
+
 export const SHARED_SAFETY_RISKS = Object.freeze([
   {
     id: 'r_shared_impaired_driving', hazard: 'impaired-driving', target: 'rides', severity: 'critical',

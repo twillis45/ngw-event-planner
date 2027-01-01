@@ -20,9 +20,10 @@ import { isHostName, hostIsHonoree } from '../hostNameFor';
 import { cookDecisionFor, cookTasksFor, cookRisksFor, cookLeverOf } from './cookLever';
 import { aOccasion } from '../occasionWords';
 import { namedRows, CATERING_LINE_ID } from '../whoBrings';
-import { sharedSafetyRisksFor, inWarmMonths, TIME_OUT_LIMIT, withReactionLine, withFireLine, putAwayRows } from './sharedSafety';
+import { sharedSafetyRisksFor, inWarmMonths, TIME_OUT_LIMIT, withReactionLine, withFireLine, putAwayRows, withThunderLine } from './sharedSafety';
 import { emergencyWords } from '../knowledge/emergencyNumber';
 import { hostStepsFor, HOST_STEP_TARGETS } from './hostSteps';
+import { asStarted } from '../choiceProvenance';
 import { coldInState } from '../coldMonths';
 import { borrowedList } from '../borrowedList';
 import { vendorBalance, vendorIsCommitted } from '../vendorMoney';
@@ -352,7 +353,7 @@ export function decisionFactsFor(event, playbook, asOf, profile) {
 
 /** What this decision should propose on THIS event, and on what basis. */
 export function decisionProposal(event, playbook, decision, asOf) {
-  return proposedPickFor(decision, decisionFactsFor(event, playbook, asOf));
+  return proposedPickFor(asStarted(event, decision), decisionFactsFor(event, playbook, asOf));
 }
 
 /** Every engine-injected decision for this event, in registry order. */
@@ -986,7 +987,7 @@ export function playbookContingencyForWeather(event, wx) {
                         : /rain|canopy|cover|indoor|garage|tent|umbrella|wet|storm/i;
   const whenRe = isHeat ? /foodsafe|heat|food/i : /weather|rain|storm|cold/i;
   const hit = pb.contingencies.find((c) => c && (planRe.test(c.plan || '') || whenRe.test(c.when || '')));
-  return hit ? { id: hit.id, plan: hit.plan, kind } : null;
+  return hit ? { id: hit.id, plan: withThunderLine(hit.plan, /weather|rain|storm/i.test(hit.when || '')), kind } : null;
 }
 
 // ─── "NOBODY" COUNTS AS NOTED (owner ruling 1, 11/21/2026) ───────────────────
@@ -1470,7 +1471,7 @@ export function choicePickFor(event, id) {
     // OR the facts are unknown, so this can only ever be MORE grounded, never
     // a guess. The plan runs on whatever this returns, so that guarantee is the
     // load-bearing part.
-    const prop = proposedPickFor(dec, decisionFactsFor(event, pb));
+    const prop = proposedPickFor(asStarted(event, dec), decisionFactsFor(event, pb));
     return (prop && prop.pick) || null;
   }
   // DESTINATION-4: destination decisions live OUTSIDE the playbook (they're the
@@ -1682,7 +1683,14 @@ export function taskLabelFor(event, t) {
 export function resolveAnsweredCopy(base, copyByAnswer, event) {
   if (!copyByAnswer) return base;
   // `@noBar`: the row's words when nobody is poured a drink (barOff).
-  if (copyByAnswer['@noBar'] != null && barOff(event)) return copyByAnswer['@noBar'];
+  // Words, or `{ base?, <decision>: { <answer>: words } }` so her other answers still count.
+  const noBar = copyByAnswer['@noBar'];
+  if (noBar != null && barOff(event)) {
+    if (typeof noBar === 'string') return noBar;
+    const hit = resolveAnsweredCopy(null, noBar, event);
+    if (hit != null) return hit;
+    if (noBar.base != null) return noBar.base;
+  }
   const picks = (event && event.foodChoices && typeof event.foodChoices === 'object') ? event.foodChoices : {};
   // A BOOKED VENDOR ANSWERS TOO (owner, 11/22/2026: "booked caterer counts").
   // With no pick, a record that settles the call (decisionSettledByData: a
@@ -2232,9 +2240,11 @@ function hostStepFacts(event, playbook, rows) {
   const named = (o) => Object.values(o && typeof o === 'object' ? o : {}).some((v) => String(v || '').trim() && !isHostName(String(v), event));
   return {
     shown: rows.map((r) => r.task),
+    shownAfter: rows.filter((r) => r.leadDays >= 0).map((r) => r.task),
+    trip: !!tripKind(event),
     food: safe(() => (playbook.purchases || []).some((x) => x && x.category === 'food'), false),
     kids: event.kidsPolicy === 'adults_only' ? 0 : safe(() => kidCount(event), 0),
-    cold: safe(() => coldInState(vf.state, event.date) && placeIsOutdoors(event), false),
+    cold: safe(() => coldInState(vf.state, event.date) && mayBeOutdoors(event), false),
     guests, seats,
     tables: seating && typeof seating.qtyFlat === 'number' && need > seating.qtyFlat && guests > (((playbook.meta || {}).typicalGuests || {}).default || 0) ? need : 0,
     // The owner's example size; no source gives one, so the step asks the place.
@@ -2551,7 +2561,7 @@ export function playbookChecklist(event, asOf) {
     rows.push({
       id: `pbt-${event.id}-hs-${s.key}`,
       target: s.target,
-      task: s.under ? `${s.title}. ${s.under}` : s.title,
+      task: s.under ? `${s.title}: ${s.under}` : s.title,
       ...(s.under ? { detail: s.under } : null),
       category: 'planning', phase: s.phase, week: taskPhaseLabel(s.lead), owner: '',
       leadDays: s.lead,
@@ -4091,7 +4101,7 @@ export function playbookRisks(event, domain) {
       return {
         id: r.id,
         trigger: resolveAnsweredCopy(String(kidWording || r.trigger).trim(), r.copyByAnswer && r.copyByAnswer.trigger, event),
-        mitigation: resolveAnsweredCopy(String(byGuestMode(event, { list: r.mitigation, count: r.mitigationByMode && r.mitigationByMode.count })).trim(), r.copyByAnswer && r.copyByAnswer.mitigation, event),
+        mitigation: withThunderLine(resolveAnsweredCopy(String(byGuestMode(event, { list: r.mitigation, count: r.mitigationByMode && r.mitigationByMode.count })).trim(), r.copyByAnswer && r.copyByAnswer.mitigation, event)),
         severity: sev, rank: (sev in RISK_RANK) ? RISK_RANK[sev] : 2,
         hazard: r.hazard || null,
         ...(r.notFoodAllergy ? { notFoodAllergy: true } : {}),
@@ -4118,9 +4128,9 @@ function safetyFactsFor(event, pb) {
     grill: safe(() => L && (L.kind === 'grill'
       ? choiceShown(event, { id: L.decision, in: L.hostCooks })
       : choiceShown(event, [{ id: L.decision, in: L.hostCooks }, { id: 'cook_method', in: ['Grill or smoker outside'] }]))),
-    cold: safe(() => coldInState(venueFor(event).state, event.date) && placeIsOutdoors(event)),
+    cold: safe(() => coldInState(venueFor(event).state, event.date) && mayBeOutdoors(event)),
     heat: safe(() => inWarmMonths(event.date) && placeIsOutdoors(event) && !coldInState(venueFor(event).state, event.date)),
-    outdoors: safe(() => placeIsOutdoors(event)),
+    outdoors: safe(() => mayBeOutdoors(event)),
   };
 }
 // …and for the shared common risks: a booked hire can cancel; an outdoor part
@@ -4275,7 +4285,8 @@ export function playbookDayOfChecklist(event) {
     // is fully thawed" has no business on the morning of a Friendsgiving where a
     // friend is bringing the ham. Ungated items are unaffected.
     .filter((it) => !it || choiceShown(event, it.whenChoice))
-    .map((it) => (noKitchen && it && it.id === 'food' ? DAYOF_NO_KITCHEN_FOOD : it));
+    .map((it) => (noKitchen && it && it.id === 'food' ? DAYOF_NO_KITCHEN_FOOD : it))
+    .map((it) => it && ({ ...it, label: withThunderLine(resolveAnsweredCopy(it.label, it.copyByAnswer && it.copyByAnswer.label, event)), detail: withThunderLine(resolveAnsweredCopy(it.detail, it.copyByAnswer && it.copyByAnswer.detail, event)) }));
   // THE CEREMONY'S OWN DAY-OF CHECKS (owner's demo, 11/15/2026). A military
   // retirement whose branch protocol is authored already knows what must be in
   // hand on the day — the folded flag, the Retirement Order, the uniform — with
@@ -5245,7 +5256,7 @@ export function playbookDecisionBoard(event, asOf, profile) {
         // No number, so the eyebrow stays the one clock on the screen.
         // NULL when there is no default to have been running on (a genuine either/or,
         // ask-mode) -- the hero then prints nothing rather than a generic reassurance.
-        assurance = d.default
+        assurance = asStarted(event, d).default
           ? (d.reversibility === 'costly'
             ? 'The plan uses our pick. Changing it now costs more than it did.'
             // BOARD, 2026-09-03, bereaved-host seat decisive: "Nothing's stalled"
@@ -5800,7 +5811,7 @@ export function playbookDecisionOptions(event, id) {
     // + a real "why this pick" — never invented at render time. Absent ⇒ names only.
     optionNotes: (d.optionNotes && typeof d.optionNotes === 'object') ? d.optionNotes : null,
     // A default tied to a dated occasion is offered only on its date (defaultIsOffered).
-    default: defaultIsOffered(d, event.date) ? d.default || null : null,
+    default: defaultIsOffered(d, event.date) ? asStarted(event, d).default || null : null,
     // NO FALLBACK TO `why` (2026-09-18). The comment four lines up already says
     // what this should do — "never invented at render time. Absent ⇒ names only"
     // — and the `|| d.why` contradicted it. `why` answers "why does this DECISION
@@ -6316,7 +6327,7 @@ export function playbookFoodPlan(event, opts = {}) {
     .filter(isMenuDecision)
     .filter((d) => !DESTINATION_DECISION_IDS.has(d.id))
     .filter((d) => choiceShown(event, d.whenChoice))
-    .map((d) => ({ id: d.id, label: d.label, options: gatedOptionsFor(event, d), default: d.default, why: d.why || '', chosen: picks[d.id] || d.default, ...(d.fromSourcing ? { fromSourcing: d.fromSourcing } : null) }));
+    .map((d) => ({ id: d.id, label: d.label, options: gatedOptionsFor(event, d), default: asStarted(event, d).default, why: d.why || '', chosen: picks[d.id] || asStarted(event, d).default, ...(d.fromSourcing ? { fromSourcing: d.fromSourcing } : null) }));
 
   // Sprint 60F — make the spread REACT to the menu/sourcing choices. A purchase
   // tagged whenChoice:{id,in:[...]} appears only when the effective pick for that
@@ -6353,7 +6364,7 @@ export function playbookFoodPlan(event, opts = {}) {
   // Dinner's "A bottle brought for the table" is p_wine). Water, coffee, soda,
   // ice and the zero-proof lines stay. A pick that authors its own cost factor
   // is priced by it alone, so the word-tier never reads it.
-  const BAR_LINE_RE = /\b(beer|wine|spirits?|liquor|whiskey|bourbon|vodka|rum|tequila|gin|champagne|prosecco|bubbly|cocktails?|mixers?|bar|seltzer|alcohol)\b/i;
+  const BAR_LINE_RE = /\b(beer|wine|spirits?|liquor|whiskey|bourbon|juleps?|vodka|rum|tequila|gin|champagne|prosecco|bubbly|cocktails?|mixers?|bar|seltzer|alcohol)\b/i;
   const _pickHasFactor = !!(_bevDecision && _bevDecision.costFactors && _bevDecision.costFactors[_bevPickRaw] != null);
   const _dryTier = (_bevPick && !_pickHasFactor) ? beverageTierFor(_bevPick) : null;
   const _dry = !!(_dryTier && _dryTier.dry) || barOff(event);
@@ -6373,8 +6384,10 @@ export function playbookFoodPlan(event, opts = {}) {
     if (_dry) return isBarLine(p);
     return false;
   };
+  // A drink she already ticked off stays listed, whatever she answers after.
+  const _boughtDrink = (p) => _dry && !!(event.foodGot && event.foodGot[p.id]);
   const hostBuysIt = (p) => !(p.category === 'beverage'
-    && (_cashKeeps ? !_cashKeeps.ids.has(p.id) : (!/\bice\b/i.test(p.item || '') && _drinkLeaves(p))));
+    && (_cashKeeps ? !_cashKeeps.ids.has(p.id) : (!/\bice\b/i.test(shortItem(p.item)) && _drinkLeaves(p))));
   // The count a cash pick states (two drink tickets → 2 a guest), at the line's
   // own rate; null for every other line (cashBarCover, owner 11/22/2026).
   const _statedPerGuest = (p) => (_cashKeeps && _cashKeeps.perGuest[p.id] != null ? _cashKeeps.perGuest[p.id] : null);
@@ -6475,7 +6488,7 @@ export function playbookFoodPlan(event, opts = {}) {
     let note = '';
     for (const d of _decisions) {
       if (!d || !d.costFactors || !Array.isArray(d.affects) || !d.affects.includes(p.id)) continue;
-      const picked = _choices[d.id] != null ? _choices[d.id] : d.default;
+      const picked = _choices[d.id] != null ? _choices[d.id] : asStarted(event, d).default;
       const mult = Number(d.costFactors[picked]);
       if (!Number.isFinite(mult) || mult <= 0) continue;
       f *= mult;
@@ -6771,7 +6784,7 @@ export function playbookFoodPlan(event, opts = {}) {
     ? Math.max(total, Math.round(Number(p.minimumSpend[end]) * ppf)) : total);
   // The grounded shopping list, scaled by guest count, grouped + costed.
   const list = playbook.purchases
-    .filter((p) => (p.category === 'food' || p.category === 'beverage') && (_paidByHer(p.id) || (purchaseShown(p) && regionShown(p) && hostBuysIt(p) && hostCooksIt(p))))
+    .filter((p) => (p.category === 'food' || p.category === 'beverage') && (_paidByHer(p.id) || _boughtDrink(p) || (purchaseShown(p) && regionShown(p) && hostBuysIt(p) && hostCooksIt(p))))
     .map((p0) => {
       // PHASE 5C.10 — governance enters here, once, for every host-visible line.
       // Everything below (sizing, pricing, copy) reads the GOVERNED purchase, so a
@@ -7307,7 +7320,7 @@ export function playbookFoodPlan(event, opts = {}) {
 
   for (const p0 of playbook.purchases) {
     if (p0.category === 'food' || p0.category === 'beverage') continue;
-    if (!p0.buyAt || !(_paidByHer(p0.id) || (purchaseShown(p0) && regionShown(p0)))) continue;
+    if (!p0.buyAt || !(_paidByHer(p0.id) || _boughtDrink(p0) || (purchaseShown(p0) && regionShown(p0)))) continue;
     if (!p0.essential) {
       const c = supplyCost(p0);
       const lo = Math.round(c.units * c.uLow * pf);
@@ -7392,7 +7405,7 @@ export function playbookFoodPlan(event, opts = {}) {
     // BYOB drops the drinks) leaves with it: soda is part of "the drinks".
     for (let i = list.length - 1; i >= 0; i -= 1) {
       const p = list[i] && _purchaseById.get(list[i].id);
-      if (p && p.partOf && !_lineById.has(p.partOf)) list.splice(i, 1);
+      if (p && p.partOf && !_lineById.has(p.partOf) && !_boughtDrink(p)) list.splice(i, 1);
     }
     for (const it of list) {
       // An engine-built part (the vegetarian main's side) declares partOf on
