@@ -19,6 +19,7 @@ import { landOn } from './focusLanding.js';
 import { AskColumn, TierRow } from './parity/askKit';
 import { estimateTotalRange } from '@app/lib/budgetEstimator';
 import { budgetChoices } from '@app/lib/budgetChoices';
+import { NATIONAL_NOTE } from '@app/lib/nationalNote';
 import { spanNights, localISO } from '@app/lib/dates';
 import { heardVendorIntents, vendorRolesLine, clausesNotUsed } from '@app/lib/heardClauses';
 import { passVerdictAtCreation, creationDisclosure } from '@app/lib/passGate';
@@ -254,6 +255,8 @@ export default function CreatePage({ c }) {
               For {effGuests} at a {String(effType).toLowerCase()}: lean runs about {fmtC(estC.lowTotal)}, all-out about {fmtC(estC.highTotal)}.{estC.destinationAdjusted ? ' These ranges run wider because guests are traveling in.' : estC.nightsAdjusted ? ' Food and drinks for the extra days are in these numbers.' : (effEndDate ? ' That prices the main day — a multi-day stretch adds food and drinks for each extra day.' : '')}
             </p>
           )}
+          {/* The create page prices with no area, so its sizes are always national (4.14). */}
+          {estC && <p className="grounding create-flush" data-national>{NATIONAL_NOTE}</p>}
         </AskColumn>
       );
     }

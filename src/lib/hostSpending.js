@@ -18,12 +18,14 @@
 // `categories` exposes that ownership; differing manual/vendor payments are
 // disclosed in `moneyDiscrepancies`, never silently added or reconciled.
 
+import { tipsTotal } from './tips';
 import { budgetTotal } from './budgetFor';
 import { roundCurrency } from './currency';
 import { guestCountIsConfirmed } from './guestCountFor';
 import { playbookFoodPlan, playbookCapacity } from './playbooks';
 import { buildCrabPlan } from './crabPlan';
 import { vendorOutstanding, moneyCategories, vendorIsCommitted } from './vendorMoney';
+import { usesAreaPrices } from './nationalNote';
 import { buildVendorPlan, vendorFitsRole, STAY_ROLE, TRAVEL_ROLE } from './vendorPlan';
 import { tripRowPrices } from './tripBudget';
 import { tripKind } from './tripCopy';
@@ -338,6 +340,9 @@ export function hostSpending(event, priceFactor, itemFactors) {
     const only = c.source === 'estimate' && (c.label === 'Crab order' || (c.label === 'Lodging' && !lodgingIsHeld(ev)));
     c.notBooked = only ? roundCurrency(Math.max(0, c.committed - c.spent)) : 0;
   });
+  // A tip is in the total only once she typed it (W24): her own figure, owed to a booked hire.
+  const tips = tipsTotal(ev);
+  if (tips > 0) categories.push({ label: 'Tips', expected: tips, committed: tips, spent: 0, source: 'vendor', notBooked: 0, vendorIds: [] });
   const sum = key => roundCurrency(categories.reduce((s, c) => s + num(c[key]), 0));
   const spent = sum('spent');
   const committed = sum('committed');
@@ -423,7 +428,7 @@ export function hostSpending(event, priceFactor, itemFactors) {
   // The total is only the lists' rows: it is then named for them. An empty total holds nothing, so it is not.
   const listOnly = categories.length > 0 && categories.every(c => LIST_ROWS.includes(c.label));
 
-  return { leftOut, listOnly, priceSources, expected, expectedEstimated, booked, notBooked, spokenFor, listFloor, categories, moneyDiscrepancies, optionalLow, optionalHigh, optionalEstimate, optionalLines, priceBasis, total: roundCurrency(total), spent, unpricedItems, unpricedPlanned, committed, uncommitted, vendorOwed, unpricedBooked, lodgingCommitted: lodgingCommitted_, foodEstimate, foodBought, hasFood, foodListApplies, foodUnpriced, mealsOut: { ...mealsOutPlan, estimate: mealsOutEstimate }, mealsUnpriced: num(mealsOutPlan.unpricedMeals), suppliesEstimate, suppliesBought, capacityEstimate, capacityBought, hasCapacity: !!(cap && hasRealCount && cap.hasCost), crabEstimate, crabBought };
+  return { areaPrices: usesAreaPrices({ priceFactor, itemFactors }), leftOut, listOnly, priceSources, expected, expectedEstimated, booked, notBooked, spokenFor, listFloor, categories, moneyDiscrepancies, optionalLow, optionalHigh, optionalEstimate, optionalLines, priceBasis, total: roundCurrency(total), spent, unpricedItems, unpricedPlanned, committed, uncommitted, vendorOwed, unpricedBooked, lodgingCommitted: lodgingCommitted_, foodEstimate, foodBought, hasFood, foodListApplies, foodUnpriced, mealsOut: { ...mealsOutPlan, estimate: mealsOutEstimate }, mealsUnpriced: num(mealsOutPlan.unpricedMeals), suppliesEstimate, suppliesBought, capacityEstimate, capacityBought, hasCapacity: !!(cap && hasRealCount && cap.hasCost), crabEstimate, crabBought };
 }
 
 export default hostSpending;

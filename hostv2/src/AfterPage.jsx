@@ -4,6 +4,8 @@
 // recap for guests and the lesson for next time. Everything it reads or writes
 // is the shell's own (state, writers, sheets), passed in; nothing here keeps a
 // second copy of a fact.
+import { tippable, tipAfterLabel, tipAfterWords } from '@app/lib/tips';
+import { NATIONAL_SHORT } from '@app/lib/nationalNote';
 import { useLayoutEffect, useRef } from 'react';
 import { isSolemnEvent } from '@app/lib/solemn';
 import { whyOff, WhyOff } from './whyOff.jsx';
@@ -112,7 +114,7 @@ function blocks(p, ui) {
                 <span>{r.label} <Glyph name="chevron" size={12} className="chev" style={{ position: 'static', color: 'var(--faint)' }} /></span>
                 {/* One mark, after the figure, from the row's source (budget audit
                     class F, 12/5/2026): a booked vendor's price is not a guess. */}
-                <span className="amt">{fmt(r.got)} <span className="of">of {formatMoney(r.est, { estimate: rowIsEst(r) })}{rowIsEst(r) ? ' est.' : ''}</span></span>
+                <span className="amt">{fmt(r.got)} <span className="of">of {formatMoney(r.est, { estimate: rowIsEst(r) })}{rowIsEst(r) ? ' est.' : ''}{rowIsEst(r) && spend.areaPrices === false ? ' · ' + NATIONAL_SHORT : ''}</span></span>
               </button>
             ))}
             {/* Same missing-on-purpose food row as the Budget sheet — this
@@ -129,6 +131,11 @@ function blocks(p, ui) {
                 {mealsNotPricedLine(spend.mealsUnpriced)}: meals cooked in, or a breakfast or lunch out, have no price here.
               </p>
             ) : null}
+            {tipRowsFor(p).map((r) => (
+              <button key={r.key} type="button" className="line line-go" data-tip-after onClick={r.go} style={{ width: '100%', background: 'none', border: 'none', font: 'inherit', color: 'inherit', textAlign: 'left', cursor: 'pointer', padding: 0 }}>
+                <span>{r.label}</span><span className="amt">{r.val}</span>
+              </button>
+            ))}
             <div className="line total">
               <span>{isPast ? 'Recorded spent' : expectedLabel(moneyFigures(money), 'Expected total')}</span>
               <span className={'amt' + (money.planned && (isPast ? afterSpendVerdict(money).state === 'inside' : expectedHeadroom(money) != null && expectedHeadroom(money) >= 0) ? ' under' : '')}>
@@ -459,12 +466,18 @@ const focusOn = (id) => () => {
 
 // The money as rows: each line the plan priced, then the total as the stage prints it (what was spent once it is past,
 // what is expected before), against the budget. One list for After as a path and After in the depth look.
-function moneyRowsFor({ money, isPast, fmt, hostRowsGo }) {
+// After the event each booked hire or meal shows where its tip stands (W24).
+const tipRowsFor = ({ event, isPast, setSheet }) => (!isPast ? [] : tippable(event).map((v, _i, all) => ({
+  key: 'tip-' + v.id, label: tipAfterLabel(v, all.length > 1), val: tipAfterWords(v), go: () => setSheet({ kind: 'vendors', focus: v.id }),
+})));
+
+function moneyRowsFor({ money, spend, isPast, fmt, hostRowsGo, event, setSheet }) {
   const rows = (money.committed > 0 || money.planned > 0) ? hostRowsGo().map((r) => ({
-    key: 'money-' + r.label, label: r.label, val: fmt(r.got) + ' of ' + formatMoney(r.est, { estimate: rowIsEst(r) }) + (rowIsEst(r) ? ' est.' : ''), go: r.go,
+    key: 'money-' + r.label, label: r.label, val: fmt(r.got) + ' of ' + formatMoney(r.est, { estimate: rowIsEst(r) }) + (rowIsEst(r) ? ' est.' : '') + (rowIsEst(r) && spend && spend.areaPrices === false ? ' · ' + NATIONAL_SHORT : ''), go: r.go,
   })) : [];
   if (rows.length) rows.push({ key: 'money-total', label: isPast ? 'Recorded spent' : expectedLabel(moneyFigures(money), 'Expected total'),
     val: (isPast ? fmt(money.spent) : moneyText(moneyFigures(money), 'expected')) + (money.planned ? ' · against ' + fmt(money.planned) : '') });
+  rows.push(...tipRowsFor({ event, isPast, setSheet }));
   return rows;
 }
 

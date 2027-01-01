@@ -3,6 +3,7 @@
 // out, never a bracket; nothing says sent, confirmed, booked or all set; "I paid" only when she marked it paid; a
 // first message from a home gives the town only. She reads it, changes any word and sends it from her own apps.
 // The frozen old shell keeps doItForMe's drafts; hostv2 reads these.
+import { TIP_MESSAGE_QUESTION } from './tips';
 import { vendorKind, VENDOR_KINDS, timeLabelOf } from './vendorKinds';
 import { isVendorBooked } from './bookedVendor';
 import { fmtLongDate, outwardHeadCount, draftVendorOutreach, draftVendorReconfirm, eventWord, planningLine, thanksLine } from './doItForMe';
@@ -182,7 +183,9 @@ export function vendorMessage({ kind: given, moment, event, vendor, profile, que
   const note = (subject, lines, tail = sign) => ({ subject, body: [hi, '', ...lines.filter((x) => x !== null), ...tail].join('\n'), notice: f.count ? guestCountNotice(event) : null });
   // Beside the words, never in them: what she paid and their terms (6.4), or who else she has (6.3).
   const beside = (msg, lines) => ({ ...msg, notice: lines.filter(Boolean).join(' ') });
-  const ask = questions || (vendorQuestionsFor(kind, m) || {}).ask || [];
+  const own = (vendorQuestionsFor(kind, m) || {}).ask || [];
+  // The driver is the hire whose card asks about the tip (W24), so the first message asks it too.
+  const ask = questions || (m === 'ask' && kind === 'hired' ? [...own, TIP_MESSAGE_QUESTION] : own);
   const forNumber = (q) => (f.count ? q : q.replace(' for our number', ''));
 
   if (m === 'ask') {

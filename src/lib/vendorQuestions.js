@@ -28,6 +28,7 @@
 // which omitted 'Paid'. MEASURED, uncategorised vendor: 'Paid' → scope 'unknown'
 // ("Not tracked yet") while 'Booked' → 'answered', for two statuses the engine
 // treats as identical.
+import { TIP_QUESTION } from './tips';
 import { isOrderVendor, orderWay } from './orderVendor';
 import { vendorKind } from './vendorKinds';
 import { isVendorConfirmed } from './workstreams';
@@ -211,7 +212,7 @@ const TEMPLATES = {
       { key: 'schedule', question: 'Pickup / drop-off schedule confirmed?', status: vendor.arrivalTime ? 'answered' : 'missing', value: vendor.arrivalTime || vendor.arrival_time || 'Not set' },
       { key: 'route', question: 'Route & travel time confirmed?', status: 'unknown', value: 'Not tracked yet' },
       { key: 'driverContact', question: 'Driver day-of contact confirmed?', status: vendor.contactName ? 'answered' : 'unknown', value: vendor.contactName || 'Not tracked yet' },
-      { key: 'gratuity', question: 'Gratuity / payment terms confirmed?', status: 'unknown', value: 'Not tracked yet' },
+      { key: 'gratuity', question: TIP_QUESTION, status: 'unknown', value: 'Not answered yet' },
       finalPaymentQuestion(vendor),
     ];
   },

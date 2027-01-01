@@ -16,6 +16,9 @@ const paneTitle = (view) => (SHELL_TABS.find(([id]) => id === view) || [null, ''
 // the production engines: eventPlan() (CommandCenter.jsx), identityStatement()
 // (lib/eventIdentity), real sample events, real budget + run-of-show data.
 // Nothing invented — where data is missing, the UI says so.
+import NeuTip from './NeuTip.jsx';
+import { tipKind, tippable } from '@app/lib/tips';
+import { vendorIsCommitted } from '@app/lib/vendorMoney';
 import { PICK_ALL } from './pickAll.js';
 import { shareWords } from '@app/lib/shareWords';
 import { searchOccasions } from '@app/lib/occasionSearch';
@@ -506,6 +509,7 @@ import { shopRunFor, restoreTicks } from '@app/lib/shopTaskItems';
 import { linesLeftToBuy } from '@app/lib/itemCounts';
 import { isVenueVendor } from '@app/lib/partPaths';
 import { moneyFigures, moneyText, headroomLabel, moneyBar, moneyPartsLine, MONEY_BAR_NOTE, MONEY_LABELS, estNote, expectedLabel, notPricedText, expectedPhrase, costsSubline, overBasis } from '@app/lib/moneyFigures';
+import { NATIONAL_NOTE, NATIONAL_AREA_ROW, usesAreaPrices } from '@app/lib/nationalNote';
 import { outwardGaps, outwardPrompt, isPlaceholderName } from '@app/lib/outwardReady';
 import EventNameField from './EventNameField.jsx';
 import { effectiveAnswers, eventFromSentence, storedStep } from '@app/lib/eventFromSentence';
@@ -13224,6 +13228,7 @@ export default function HostShellV2() {
               {choices.map((c) => (c.note || c.perHead ? <p className="grounding" key={c.key} data-budget-line={c.key}>{[c.label + ' ' + fmt(c.amount), c.perHead, c.note].filter(Boolean).join(' · ')}</p> : null))}
             </>}
             <p className="grounding">{ask.grounding}</p>
+            {!usesAreaPrices(foodPP) && <p className="grounding" data-national>{NATIONAL_NOTE}</p>}
             {excl.length > 0 && <p className="grounding">Not included: {excl.join(' · ')}</p>}
           </details>
           {/* The button is the last thing in `.editor-slot`, which clips vertically
@@ -29091,7 +29096,7 @@ export default function HostShellV2() {
                   <div className="fstat-list" style={{ margin: '0 0 var(--sp-3)' }}>
                     <button className="fstat" style={{ borderTop: '1px solid var(--line)', borderBottom: '1px solid var(--line)' }} onClick={() => setSheet(s => ({ ...s, marketOpen: true }))}>
                       <span className="fstat-l">Which market</span>
-                      <RowValue status={rowStatus({ settled: !!metroMkt })} chev>{metroMkt ? metroMkt.label : metroSuggest ? `Suggested: ${metroSuggest.market.label}` : 'National prices · no area set'}</RowValue>
+                      <RowValue status={rowStatus({ settled: !!metroMkt })} chev>{metroMkt ? metroMkt.label : metroSuggest ? `Suggested: ${metroSuggest.market.label}` : NATIONAL_AREA_ROW}</RowValue>
                     </button>
                   </div>
                 ) : (
@@ -29810,6 +29815,7 @@ export default function HostShellV2() {
                               </div>
                             );
                           })()}
+                          {tipKind(v) && vendorIsCommitted(v) && <NeuTip v={v} event={event} write={writeVendor} />}
                           <div className="actions-row" data-vmoney-fields style={{ margin: '0 0 10px', flexDirection: 'column', alignItems: 'flex-start' }}>
 
                               <label className="of vd-label" htmlFor={'v-cost-' + v.id}>Agreed to pay ($)</label>
@@ -30502,6 +30508,7 @@ export default function HostShellV2() {
                       </span>
                     </div>
                   ))}
+                  {vendorPlan.national && unbookedSuggestions.some(c => c.estimateCopy) && <p className="grounding" data-national>{NATIONAL_NOTE}</p>}
                   </Panel>
                 </>
               ) : (!hasVendors && <Panel on={panels}><div className="v-meta" style={{ padding: 'var(--pad-empty)' }}>No vendors on this event yet.</div></Panel>)}
@@ -30679,6 +30686,8 @@ export default function HostShellV2() {
                   {/* The note says what the bar's words mean (class B): no "spoken for". */}
                   {neuMode && money.planned > 0 ? null : money.planned > 0 ? <p className="grounding" data-money-note>{MONEY_BAR_NOTE}</p>
                     : <p className="grounding"><b>{moneyText(mf, 'expected')}</b> {mf.notPriced ? expectedPhrase(mf) + '. ' + notPricedText(mf.notPriced) + '.' : 'expected in total, including estimates for things not bought or booked yet.'}</p>}
+                  {tippable(event).filter((v) => tipKind(v) === 'restaurant').map((v) => <NeuTip key={v.id} v={v} event={event} write={writeVendor} />)}
+                  {mf.expected > 0 && spend.areaPrices === false ? <p className="grounding" data-national>{NATIONAL_NOTE}</p> : null}
                   {spend.priceSources ? <p className="grounding" data-testid="price-sources">{spend.priceSources.text}</p> : null}
                   {(spend.moneyDiscrepancies || []).length > 0 && (
                     <div className="card" role="note">

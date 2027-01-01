@@ -196,8 +196,10 @@ export function buildVendorPlan(event, opts = {}) {
       estimateCopy = `${fmt(match.cost)} — from your quote.`;
     } else if (estimateLow != null && estimateHigh != null) {
       const rangeStr = (estimateLow === estimateHigh ? `about ${fmt(estimateLow)}` : `about ${fmt(estimateLow)}–${fmt(estimateHigh)}`) + oneOf;
+      // With a market chosen the rate a guest is that market's, and nothing is called national (4.14).
+      const [a, b] = [range[0], range[1]].map((n) => fmt(metroFactor === 1 ? n : Math.round(num(n) * metroFactor)));
       estimateCopy = perGuest
-        ? `${rangeStr}, before your quotes come in — ${fmt(range[0])}–${fmt(range[1])}/guest${unit.per ? ` a ${unit.per}` : ''} at national baseline.`
+        ? `${rangeStr}, before your quotes come in: ${a === b ? a : `${a}–${b}`}${unit.per ? ` a ${unit.per}` : ''} a guest${metroFactor === 1 ? ', a national estimate' : ''}.`
         : `${rangeStr}, before your quotes come in.`;
     }
 
@@ -255,6 +257,7 @@ export function buildVendorPlan(event, opts = {}) {
     categories: rows,
     metroFactor,
     metroLabel,
+    national: metroFactor === 1,
     rushLabel: rush.label || null,
     rushExplanation: rush.explanation || null,
     // Every key any row on this plan stands on, deduped — what a surface asks
