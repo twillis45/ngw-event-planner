@@ -4168,7 +4168,7 @@ const COVERS_RIDES_RE = /(sober (driver|ride|way home)|designated driver|rides? 
 // event itself (a ceremony, the programme) or says so (`daySlot`). A run-of-show row (a trip) carries its kind in its id.
 const THE_EVENT_ITSELF = new Set(['ceremony', 'documents', 'event', 'legal', 'memory', 'program']);
 export function dayOfSlot(id, task) {
-  const ros = /^pb-ros-x-([a-z]+)-/.exec(String(id));
+  const ros = /^pb-ros-x-([a-z]+)(-|$)/.exec(String(id));
   if (ros) return ros[1] === 'cleanup' ? 'after' : (ros[1] === 'program' || ros[1] === 'arrival') ? 'during' : 'before';
   if (!task) return 'before';
   if (task.phase === 'cleanup') return 'after';
