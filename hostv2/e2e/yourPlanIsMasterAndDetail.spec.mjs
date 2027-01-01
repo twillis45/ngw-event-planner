@@ -113,6 +113,7 @@ for (const vp of [D, IL]) {
     // the figure is the page's own (moneyFigures), not typed here: it is a dollar amount
     await expect(plate(page).locator('[data-dp-fig]')).toHaveText(/^-?\$[\d,]+/);
     expect(await small(page, '[data-dp-plate]'), 'controls under 46px in the plate').toEqual([]);
+    await expect(plate(page).locator('[data-national]'), 'premise: the plate is measured with its national-price line (4.14)').toBeVisible();
     expect(await fits(plate(page)), 'Money’s plate holds the well, the legend and both rows without scrolling').toBe(true);
     expect(await covered(page, '[data-dp-plate]'), 'nothing covers the plate').toEqual([]);
     expect((await neuAudit(page, '[data-dp-plate]')).filter((v) => !v.startsWith('R2')), 'neumorphism standards on the Money plate').toEqual([]);

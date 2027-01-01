@@ -203,6 +203,10 @@
   [data-neu][data-neu] .neu-wq-legbelow .neu-vp-leg{ height:auto; }
 }
 [data-neu][data-neu] .neu-wq-note{ margin:var(--neu-sp-gap) 0 0; font-size:var(--neu-ty-label); line-height:1.45; color:var(--neu-c-muted); }
+/* ON A PLATE THE WELL'S NOTE AND THE SIZING LINE ARE ONE CAPTION: the plate's own gap is the space above it, and the two lines touch. With the note's margin added to
+   that gap, and the gap again between the two lines, both Money plates ran past the fold at 1440x900 and scrolled (deskAfterMoneyAndPlan, yourPlanIsMasterAndDetail). */
+[data-neu][data-neu] .neu-vp-cols .neu-wq-note{ margin-top:0; }
+[data-neu][data-neu] .neu-vp-cols .neu-moneywell:has(> .neu-wq-note) + .neu-vp-fine{ margin-top:calc(-1 * var(--neu-sp-gap)); }
 [data-neu][data-neu] .neu-wq-waysfoot{ margin-top:var(--neu-sp-gap); }
 /* the over-budget headline carries an amber lamp in both themes: in the light, where a warning is never coloured text (plain ink, the depth look's rule), the lamp is how the state shows */
 [data-neu][data-neu] .gk .partpage[data-part="money"] .parthero .fig.warn{ position:relative; }
