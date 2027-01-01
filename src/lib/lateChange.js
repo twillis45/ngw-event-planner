@@ -18,13 +18,16 @@ import { guestToldMap } from './guestTold';
 import { inviteHeard } from './invitesOut';
 import { rsvpHasResponded, rsvpState } from './rsvp';
 import { plainText, JUST_TEXT_BACK_LINE } from './inviteMessageDraft';
+import { shareFigures, shareGuestLines } from './costSharing';
 
 const KEYS = [['day', ['date', 'endDate']], ['time', ['time']], ['place', ['place']]];
 
-/** The day, time and place as a guest is told them. */
+/** The day, time, place and share as a guest is told them. */
 export function guestFacts(event) {
   const ev = event || {};
+  const share = shareFigures(ev);
   return {
+    ...(share === undefined ? null : { share }),
     date: String(ev.date || '').slice(0, 10), endDate: String(ev.endDate || '').slice(0, 10),
     time: timePhrase(ev), place: placeLine(ev),
   };
@@ -32,8 +35,12 @@ export function guestFacts(event) {
 // A time is compared as a clock time: "3:00 PM" typed and "15:00" from the picker are one time.
 const same = (v) => String(v || '').replace(/\b\d{1,2}(:\d{2})?\s*([ap]\.?m\.?)?(?![\d:])/gi, (t) => clock12(t.trim()) || t).trim();
 const val = (f, k) => (k === 'time' ? same(f[k]) : f[k] || '');
-const differs = (a, b) => KEYS.filter(([, ks]) => ks.some((k) => val(a, k) !== val(b, k))).map(([w]) => w);
-const keyOf = (f) => [f.date, f.endDate, same(f.time), f.place].join('|');
+// The share counts only when both sides have a pool: a switch back to "everyone covers their own" removes the line.
+const differs = (a, b) => [
+  ...KEYS.filter(([, ks]) => ks.some((k) => val(a, k) !== val(b, k))).map(([w]) => w),
+  ...(a.share !== undefined && b.share !== undefined && a.share !== b.share ? ['share'] : []),
+];
+const keyOf = (f) => [f.date, f.endDate, same(f.time), f.place, ...(f.share ? [f.share] : [])].join('|');
 
 /** The patch about to be written, with the record a late change needs. */
 export function withToldFacts(event, patch) {
@@ -86,7 +93,10 @@ export function lateChangeText(event, profile) {
   const time = timePhrase(ev);
   const facts = [fmtLongSpan(ev), clock12(time) || time, placeLine(ev)].filter(Boolean).join(', ');
   const host = hostNameFor(ev, profile);
-  return plainText([`there’s a change to ${String(ev.name || '').trim() || 'our plans'}. It’s now ${facts}.`, `Can you still make it? ${JUST_TEXT_BACK_LINE}`, host ? `— ${host}` : ''].filter(Boolean).join('\n'));
+  const words = (lateChange(ev) || {}).words || [];
+  const newShare = words.includes('share');
+  const now = newShare && words.length === 1 ? '' : ` It’s now ${facts}.`;
+  return plainText([`there’s a change to ${String(ev.name || '').trim() || 'our plans'}.${now}`, ...(newShare ? shareGuestLines(ev, host) : []), `Can you still make it? ${JUST_TEXT_BACK_LINE}`, host ? `— ${host}` : ''].filter(Boolean).join('\n'));
 }
 
 export function isChangeTexted(event, guest) {

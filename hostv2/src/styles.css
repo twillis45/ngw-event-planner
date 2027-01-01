@@ -3120,6 +3120,7 @@ button:disabled, .cta:disabled{ pointer-events:none; }
    time, the town and the supporting lines stay regular. */
 .inv2-val{ font-size:15px; font-weight:400; text-align:center; margin:3px 0 0; }
 .inv2-val b, .inv2-val strong, .inv2-replyby b{ font-weight:650; }
+.inv2-share{ margin-top:var(--sp-5); overflow-wrap:anywhere; }
 /* The value's own quiet footnote — why we're asking. A real named role: it was
    being written as `inv2-fine` with no rule behind it, so it rendered at default
    body size, LOUDER than the chips it explains. Every size on this page is a role. */

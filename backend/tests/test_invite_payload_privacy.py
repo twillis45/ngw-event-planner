@@ -33,6 +33,8 @@ ALLOWED_TOP = {
     # trip brief, each narrowed below
     "lodging", "airportOptions", "itinerary", "lodgingOptions", "dateOptions",
     "celebration", "tripMeals",
+    # sharing the cost (4.15), narrowed to what the invite prints
+    "costSharing",
     # computed by the server
     "goingCount",
     # THE GUEST'S INVITE IS THE HOST'S PREVIEW (audit 2, lane E P0-3), added on
@@ -62,6 +64,7 @@ ALLOWED_NESTED = {
     "dateOptions": {"id", "start", "end"},
     "celebration": {"night", "place"},
     "tripMeals": {"plan", "meals"},
+    "costSharing": {"mode", "reason", "cadence", "tiers", "several", "showGroups"},
 }
 
 

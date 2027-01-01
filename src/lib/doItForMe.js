@@ -32,6 +32,7 @@ import { vendorDisplayName } from './vendorDisplayName';
 import { hashtagLine } from './eventHashtag';
 import { hostNameFor } from './hostNameFor';
 import { inviteMessage, suggestedInviteLine } from './inviteDeck';
+import { shareGuestLines } from './costSharing';
 import { spanEnd, daysUntil, isPastEvent } from './dates';
 import { AIR_BOOKING } from './knowledge/travelLeadTime';
 import { guestTally } from './guestTally';
@@ -389,6 +390,8 @@ export function draftInvite(given, profile, opts = {}) {
   if (when || place || dress) lines.push('');
   const trip = tripLines(event);
   if (trip.length) { lines.push(...trip); lines.push(''); }
+  const share = shareGuestLines(event, hostNameFor(event, profile));
+  if (share.length) { lines.push(...share); lines.push(''); }
   // Closer follows the TONE. Somber gatherings never get "hope you can make it!"; and
   // when there's a real RSVP page, we point them to it (one place, headcount comes back).
   lines.push(v.sombre
@@ -426,24 +429,26 @@ function inviteInVoice(event, profile, opts, voice) {
   const facts = [when, place, secondPlaceLine(event), dressLine(event), ...tripLines(event)].filter(Boolean);
   const honoree = (event.honoree || '').trim();
   const join = (parts) => parts.filter((p) => p != null).join('\n').replace(/\n{3,}/g, '\n\n').trim();
+  const share = shareGuestLines(event, host);
+  const cost = share.length ? ['', ...share, ''].join('\n') : null;
   if (v.sombre) {
     const whom = honoree ? ` ${honoree}` : '';
     if (voice === 'tighter') return { subject: `In remembrance${whom ? ' of' + whom : ''}`,
-      body: join([`We’re gathering to remember${whom || ' together'}.`, facts.length ? facts.join(', ') + '.' : '', url ? `Please let us know if you can come: ${url}` : '', host ? `— ${host}` : '']) };
+      body: join([`We’re gathering to remember${whom || ' together'}.`, facts.length ? facts.join(', ') + '.' : '', cost, url ? `Please let us know if you can come: ${url}` : '', host ? `— ${host}` : '']) };
     if (voice === 'warmer') return { subject: `In remembrance${whom ? ' of' + whom : ''}`,
-      body: join([`We’d be grateful to have you with us as we remember${whom || ' and support one another'}.`, 'Your being there would mean a great deal to the family.', '', ...facts, '', url ? 'When you can, please let us know if you’ll join us:' : '', url, '', host ? `With love, ${host}` : '']) };
+      body: join([`We’d be grateful to have you with us as we remember${whom || ' and support one another'}.`, 'Your being there would mean a great deal to the family.', '', ...facts, cost, '', url ? 'When you can, please let us know if you’ll join us:' : '', url, '', host ? `With love, ${host}` : '']) };
     if (voice === 'formal') return { subject: `In remembrance${whom ? ' of' + whom : ''}`,
-      body: join([`Please join us in remembering${whom || ' those we have lost'}.`, '', ...facts, '', url ? 'Kindly let us know whether you will attend:' : '', url, '', host ? `Respectfully, ${host}` : '']) };
+      body: join([`Please join us in remembering${whom || ' those we have lost'}.`, '', ...facts, cost, '', url ? 'Kindly let us know whether you will attend:' : '', url, '', host ? `Respectfully, ${host}` : '']) };
     return null;   // no playful voice for a solemn gathering: the invite as written
   }
   if (voice === 'tighter') return { subject: `You’re invited — ${thing}`,
-    body: join([facts.length ? `${thing}: ${facts.join(', ')}.` : `${thing}.`, url ? `Can you make it? ${url}` : 'Can you make it?', host ? `— ${host}` : '']) };
+    body: join([facts.length ? `${thing}: ${facts.join(', ')}.` : `${thing}.`, cost, url ? `Can you make it? ${url}` : 'Can you make it?', host ? `— ${host}` : '']) };
   if (voice === 'warmer') return { subject: `We’d love to see you — ${thing}`,
-    body: join([`We’d love to have you with us for ${thing}.`, messageSentence(event), '', ...facts, '', url ? 'Let us know you’re coming, so we can save you a seat:' : 'Let us know you’re coming, so we can save you a seat.', url, '', host ? `Can’t wait to see you,\n${host}` : 'Can’t wait to see you!']) };
+    body: join([`We’d love to have you with us for ${thing}.`, messageSentence(event), '', ...facts, cost, '', url ? 'Let us know you’re coming, so we can save you a seat:' : 'Let us know you’re coming, so we can save you a seat.', url, '', host ? `Can’t wait to see you,\n${host}` : 'Can’t wait to see you!']) };
   if (voice === 'playful') return { subject: `Clear your calendar — ${thing}`,
-    body: join([`Clear your calendar! ${thing} is happening, and you’re on the list.`, '', ...facts, '', url ? 'Tap here so we know to count you in:' : 'Tell us you’re in!', url, '', host ? `See you there!\n${host}` : 'See you there!']) };
+    body: join([`Clear your calendar! ${thing} is happening, and you’re on the list.`, '', ...facts, cost, '', url ? 'Tap here so we know to count you in:' : 'Tell us you’re in!', url, '', host ? `See you there!\n${host}` : 'See you there!']) };
   if (voice === 'formal') return { subject: `Invitation — ${thing}`,
-    body: join([`You are cordially invited to ${thing}.`, '', ...facts, '', url ? 'Kindly reply at your earliest convenience:' : 'Kindly reply at your earliest convenience.', url, '', host ? `With warm regards,\n${host}` : 'With warm regards.']) };
+    body: join([`You are cordially invited to ${thing}.`, '', ...facts, cost, '', url ? 'Kindly reply at your earliest convenience:' : 'Kindly reply at your earliest convenience.', url, '', host ? `With warm regards,\n${host}` : 'With warm regards.']) };
   return null;
 }
 

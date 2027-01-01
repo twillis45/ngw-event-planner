@@ -15,7 +15,7 @@ const taskName = (t) => String(t.task || t.title || 'A step');
 // the steps after this one are read there, once. ONE LIST, ONE COUNT (owner ruling 12/17/2026, "go with your recommendations", audit K1; the
 // 12/1/2026 "one list" ruling): the left plate used to repeat the next three steps and the right plate repeated the count. Checking a step off
 // moves the next one into place; nothing opens over anything.
-function UpNext({ next, prog, check, open }) {
+function UpNext({ next, prog, check, open, note }) {
   const t = next.t;
   const when = [next.late ? 'Late' : next.dueNow ? 'Due now' : null, next.due ? stepDateText(next.due) : null, t.owner ? t.owner + ' has it' : null].filter(Boolean).join(' · ');
   return (
@@ -23,6 +23,7 @@ function UpNext({ next, prog, check, open }) {
       <div className="neu-bx-hero" data-up-next={t.id}>
         <span className="neu-bx-kick"><i className={'neu-light ' + (next.late ? 'is-late' : 'is-now')} aria-hidden="true" />{'Up next' + (when ? ' · ' + when : '')}</span>
         <h2 className="neu-bx-ask">{taskName(t)}</h2>
+        {note && note(t) && <p className="neu-bx-kick" data-step-note>{note(t)}</p>}
         <button type="button" className="neu-af-cta" data-ck-check onClick={check}>{led}Check it off</button>
         <button type="button" className="neu-af-plain" data-ck-open onClick={open(t.id)}>Open the step</button>
       </div>
@@ -30,7 +31,7 @@ function UpNext({ next, prog, check, open }) {
   );
 }
 
-export default function NeuChecklist({ phases, path, next, isOpen, open, pair = false, prog = null, check = null }) {
+export default function NeuChecklist({ phases, path, next, isOpen, open, pair = false, prog = null, check = null, note = null }) {
   const nextId = next ? next.t.id : null;
   // The phase to open first: the one the step up next is in, else the first with steps left, else the first.
   const first = (phases.find((p) => nextId && p.rows.some((r) => r.t.id === nextId)) || phases.find((p) => p.left > 0) || phases[0] || {}).key;
@@ -71,6 +72,7 @@ export default function NeuChecklist({ phases, path, next, isOpen, open, pair = 
                           <i className={'neu-light ' + l} aria-hidden="true" />
                           <span className="neu-ck-nm">
                             <span className="neu-ck-t">{String(t.task || t.title || 'A step')}</span>
+                            {note && note(t) && <small data-step-note>{note(t)}</small>}
                             <small>{['Done', r.due ? stepDateText(r.due) : null, t.owner ? t.owner + ' has it' : null].filter(Boolean).join(' · ')}</small>
                           </span>
                         </div>
@@ -80,6 +82,7 @@ export default function NeuChecklist({ phases, path, next, isOpen, open, pair = 
                           <i className={'neu-light ' + l} aria-hidden="true" />
                           <span className="neu-ck-nm">
                             <span className="neu-ck-t">{String(t.task || t.title || 'A step')}</span>
+                            {note && note(t) && <small data-step-note>{note(t)}</small>}
                             <small>{[isDone ? STATUS.done.word : isNext ? 'Up next' : null, r.late ? 'Late' : r.dueNow ? 'Due now' : isDone || isNext ? null : STATUS.open.word, r.due ? stepDateText(r.due) : null, t.owner ? t.owner + ' has it' : null].filter(Boolean).join(' · ')}</small>
                           </span>
                         </button>
@@ -98,7 +101,7 @@ export default function NeuChecklist({ phases, path, next, isOpen, open, pair = 
     return (
       <div className="neu-ck" data-neu-ck data-neu-ck-pair>
         <BxPair>
-          <UpNext next={next} prog={prog} check={check} open={open} />
+          <UpNext note={note} next={next} prog={prog} check={check} open={open} />
           <BxPane eyebrow="Start to finish · checked off" data-ck-pane="phases">{list}</BxPane>
         </BxPair>
       </div>
