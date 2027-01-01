@@ -25,7 +25,7 @@ const DRY = /^(no alcohol|dry\b|zero-proof|family-friendly \/ dry|mocktails \+ s
 // What a dry plan may not tell her to buy, hire, pour or do.
 const POURED = /bartender|champagne(?! and grass)|\b(beer|wine|wines|mimosa|liquor|whites|bubbly|prosecco)\b(?! (vinegar|license))|signature[- ]cocktail|themed cocktail|cocktail pitcher|\bfinal bar\b|\bthe bar\b|\bBar \/|over-?serv|\bdrinking\b(?! water)|\bhas been drinking|who drank/i;
 // Words about what someone else may do, not a thing on her list.
-const NOT_POURED = /nearby bar|against the bar|drinking water/i;
+const NOT_POURED = /nearby bar|against the bar|drinking water|lock up your liquor|no drinking, tobacco/i;
 const callOf = (p) => (p.decisions || []).find((d) => d && d.drinksCall);
 const opts = (d) => (d ? d.options.map(String) : []);
 const poured = (e) => rows(e).filter((r) => POURED.test(r.replace(NOT_POURED, '')));

@@ -135,7 +135,7 @@ const friendsgiving = {
       id: 'drinks', drinksCall: true, guestsBring: { option: 'Friends bring a bottle; host covers ice, water, and something alcohol-free' },
       costViaLines: true,
       label: 'How are drinks handled?',
-      options: ['Friends bring a bottle; host covers ice, water, and something alcohol-free', 'Host covers all the drinks', 'One or two friends own the drinks'],
+      options: ['Friends bring a bottle; host covers ice, water, and something alcohol-free', 'Host covers all the drinks', 'One or two friends own the drinks', 'No alcohol'],
       default: 'Friends bring a bottle; host covers ice, water, and something alcohol-free',
       defaultWhy: 'Bring-a-bottle is the default: the potluck already splits the food, so drinks split the same way while you cover ice, water, and a real alcohol-free option. Change it if you\'d rather stock the bar or a friend loves running drinks.',
       when: 'T-7d',

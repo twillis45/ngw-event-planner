@@ -1493,6 +1493,20 @@ export function choicePickFor(event, id) {
   const prop = proposedPickFor(dd, decisionFactsFor(event, pb));
   return (prop && prop.pick) || null;
 }
+// NOBODY IS POURED A DRINK (batch 6: 4.5 and 2.4), one reader for every row:
+// her drinks answer is a dry one, the call is not asked (a minor's birthday), or
+// it is a kids' Halloween and she has not said the adults will drink.
+export const ADULTS_DRINK = 'Yes, adults 21 and over only';
+const KIDS_HALLOWEEN = ['Kids party', 'Trunk-or-treat — driveway and street'];
+export function barOff(event) {
+  const pb = event && getPlaybook(event.type);
+  const call = pb && (pb.decisions || []).find((d) => d && d.drinksCall === true);
+  if (!call) return false;
+  if (pb.type === 'Halloween Party' && KIDS_HALLOWEEN.includes(choicePickFor(event, 'audience'))) return choicePickFor(event, 'adult_drinks') !== ADULTS_DRINK;
+  if (call.whenChoice && !choiceShown(event, call.whenChoice)) return true;
+  const tier = beverageTierFor(String(choicePickFor(event, call.id) || ''));
+  return !!(tier && tier.dry);
+}
 export function choiceShown(event, whenChoice) {
   if (!whenChoice) return true;
   // AN ARRAY MEANS AND (2026-09-18). Every gate in the list must pass.
@@ -1517,6 +1531,8 @@ export function choiceShown(event, whenChoice) {
   // "friends bring drinks and dessert" on another) needs either gate to pass.
   if (whenChoice && Array.isArray(whenChoice.any)) return whenChoice.any.some((g) => choiceShown(event, g));
   if (whenChoice.season) return seasonShown(event, whenChoice.season);
+  // `{bar: true}` is a row about pouring drinks; `{bar: false}` its words for a plan with none.
+  if (typeof whenChoice.bar === 'boolean') return barOff(event) !== whenChoice.bar;
   // `{notAt:[...]}` reads the place itself, for playbooks with no venue decision (12/31/2026).
   if (whenChoice.notAt) return !whenChoice.notAt.includes(venueFor(event).placeKind);
   if (!whenChoice.id) return true;
@@ -1659,6 +1675,8 @@ export function taskLabelFor(event, t) {
 // playbook/entry is unaffected.
 export function resolveAnsweredCopy(base, copyByAnswer, event) {
   if (!copyByAnswer) return base;
+  // `@noBar`: the row's words when nobody is poured a drink (barOff).
+  if (copyByAnswer['@noBar'] != null && barOff(event)) return copyByAnswer['@noBar'];
   const picks = (event && event.foodChoices && typeof event.foodChoices === 'object') ? event.foodChoices : {};
   // A BOOKED VENDOR ANSWERS TOO (owner, 11/22/2026: "booked caterer counts").
   // With no pick, a record that settles the call (decisionSettledByData: a
@@ -2327,7 +2345,7 @@ export function playbookChecklist(event, asOf) {
       // Its answered copy is written for the caterer version, so it stays off.
       // A step that lists its roles lists them without the caterer too
       // (`booksWithoutCaterer`, owner ruling 1, 11/23/2026).
-      t = { ...t, label: t.labelWithoutCaterer, copyByAnswer: undefined, ...(t.booksWithoutCaterer ? { books: t.booksWithoutCaterer } : null) };
+      t = { ...t, label: t.labelWithoutCaterer, copyByAnswer: t.noBarWithoutCaterer ? { '@noBar': t.noBarWithoutCaterer } : undefined, ...(t.booksWithoutCaterer ? { books: t.booksWithoutCaterer } : null) };
     }
     // ── THE AIR-TRAVEL FLOOR REACHES THE CHECKLIST (2026-09-23) ─────────────
     // The floor was built into `playbookMilestones` and stopped there. Measured:
@@ -6282,7 +6300,7 @@ export function playbookFoodPlan(event, opts = {}) {
   const BAR_LINE_RE = /\b(beer|wine|spirits?|liquor|whiskey|bourbon|vodka|rum|tequila|gin|champagne|prosecco|bubbly|cocktails?|mixers?|bar|seltzer|alcohol)\b/i;
   const _pickHasFactor = !!(_bevDecision && _bevDecision.costFactors && _bevDecision.costFactors[_bevPickRaw] != null);
   const _dryTier = (_bevPick && !_pickHasFactor) ? beverageTierFor(_bevPick) : null;
-  const _dry = !!(_dryTier && _dryTier.dry);
+  const _dry = !!(_dryTier && _dryTier.dry) || barOff(event);
   // A CASH OR LIMITED BAR BUYS ONLY WHAT THE HOST STILL COVERS (owner,
   // 11/21/2026). ONE rule for every cash pick on the drinks call — "Cash bar",
   // "Cash/limited bar", "Limited / cash bar", "Drink tickets / cash bar": the

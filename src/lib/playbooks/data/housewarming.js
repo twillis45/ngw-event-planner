@@ -77,7 +77,7 @@ const housewarming = {
     { id: 't_board', target: 'none', facts: [], milestoneId: 'hw_prep', phase: 'food', label: 'Pre-build the grazing board on a tray (cover + fridge), portion dips, prep any passed bites that hold cold', when: 'T-1d evening' },
     { id: 't_clean_pre', target: 'day', facts: [], milestoneId: 'hw_setup', phase: 'cleanup', label: 'Pre-clean: empty dishwasher, clear sink, stage a trash + recycling station and a tub for used glasses', when: 'T0 -3h' },
     { id: 't_entry', target: 'day', facts: [], milestoneId: 'hw_setup', phase: 'setup', label: 'Set the entry: shoe tray + basket, coat space (hooks or a cleared bed), a small friendly sign, and a clear gift-landing spot', when: 'T0 -2h' },
-    { id: 't_station', target: 'day', facts: [], milestoneId: 'hw_setup', phase: 'beverage', label: 'Build the self-serve drinks station: beer/wine/soda, ice tub, cups/glasses, opener, signature-cocktail batch in a pitcher', when: 'T0 -2h' },
+    { copyByAnswer: { '@noBar': 'Build the self-serve drinks station: soda, ice tub, cups/glasses, opener, a pitcher' }, id: 't_station', target: 'day', facts: [], milestoneId: 'hw_setup', phase: 'beverage', label: 'Build the self-serve drinks station: beer/wine/soda, ice tub, cups/glasses, opener, signature-cocktail batch in a pitcher', when: 'T0 -2h' },
     { id: 't_board_out', target: 'day', facts: [], milestoneId: 'hw_setup', phase: 'food', label: 'Scatter a couple of snack bowls along the tour path, light unscented candles', when: 'T0 -1h' },
     // MOVED OFF A DEAD SURFACE, 2026-09-23. These were one `schedules.cleanup`
     // row at `T0 +1d morning` — a post-event token the day board drops by rule —
@@ -142,13 +142,14 @@ const housewarming = {
     { item: 'Folding chairs / floor cushions', qtyPerGuest: 0.4, note: 'A drop-in crowd stands and mingles; provide a seat for roughly 40% — borrow rather than rent.' },
     { item: 'Serving boards / platters + small bowls', qtyFlat: 5, note: 'Commonly forgotten: a big board, 2-3 platters, and snack/dip bowls for the scattered bites.' },
     { item: 'Beverage tub / cooler + ice scoop', qtyFlat: 2, note: 'Self-serve drinks station + a backup tub for bottles; an ice scoop keeps hands out of the ice.' },
-    { item: 'Drink dispenser / pitcher for the signature cocktail', qtyFlat: 1, note: 'Lets the cocktail pour itself; borrow if you do not own one.' },
+    { whenChoice: { bar: true }, item: 'Drink dispenser / pitcher for the signature cocktail', qtyFlat: 1, note: 'Lets the cocktail pour itself; borrow if you do not own one.' },
+    { whenChoice: { bar: false }, item: 'Drink dispenser / pitcher', qtyFlat: 1, note: 'Borrow if you do not own one.' },
   ],
 
   vendors: [
     { category: 'Cleaning', required: false, altToDIY: 'A next-morning cleaner (~$100-160) is the highest-ROI spend so the host enjoys their own first party in the new place', when: 'T-7d', costRange: [100, 160], costUnit: 'flat' },
     { category: 'Catering / Order-in', required: false, altToDIY: 'A platter from a deli or a grazing-box order removes all cooking; vs a DIY board for a fraction of the cost', when: 'T-5d', costRange: [8, 18], costUnit: 'per guest', costProvenance: { tier: 'researched', confidence: 'medium', verificationStatus: 'cited', sources: ['pizzamains-papajohns-2026', 'boxedlunch-restaurant-2026', 'paperlust-wedding-catering-2026'], lastVerified: '2026-11-23', claim: 'Order-in per person: a Papa John\'s large pizza at $17.99 feeds 3-4 (about $4.50-5.50 a person); a taco truck $9-15 a person (Paperlust 2026); a drop-off boxed lunch $12-18.95. This $8-18 a guest band runs from a pizza order to a boxed lunch.', sufficientWhen: 'A local caterer quote for this menu at this headcount.' } },
-    { category: 'Bartender', required: false, altToDIY: 'Rarely needed — a batched signature cocktail + self-serve beer/wine covers it; only worth it for 30+ and a more formal vibe', when: 'T-7d', costRange: [150, 250], costUnit: 'flat' },
+    { whenChoice: { bar: true }, category: 'Bartender', required: false, altToDIY: 'Rarely needed — a batched signature cocktail + self-serve beer/wine covers it; only worth it for 30+ and a more formal vibe', when: 'T-7d', costRange: [150, 250], costUnit: 'flat' },
     { category: 'Florals', required: false, altToDIY: 'Grocery-store flowers ($16-40 total) read just as warm as a florist for a casual home party', when: 'T-2d', costRange: [16, 60], costUnit: 'flat' },
   ],
 
@@ -157,7 +158,7 @@ const housewarming = {
     { id: 'r_overlap', target: 'food', trigger: 'Everyone arrives at once instead of spreading across the window', severity: 'med', mitigation: 'Size food/drink to peak overlap (~50-60% of the list) and keep a non-perishable backup (extra crackers, nuts, frozen apps) ready to deploy.' },
     { id: 'r_gifts', target: 'seating', trigger: 'Guests bring gifts with nowhere to put them / host stance unclear', severity: 'low', mitigation: 'State the gift stance on the invite; if welcoming gifts, set an obvious landing table near the door.' },
     { id: 'r_spill', target: 'none', trigger: 'Spill on new floors / carpet', severity: 'med', mitigation: 'Stain spray + paper towels staged in advance; act fast, blot don\'t rub; coasters out on wood surfaces.' },
-    { id: 'r_runlow', topic: 'ice', target: 'list', trigger: 'Snacks or drinks run low mid-party', severity: 'low', mitigation: 'Keep a non-perishable reserve and a short nearby-store run as backup; switch to the batched cocktail/punch to stretch alcohol.' },
+    { copyByAnswerMitigation: { '@noBar': 'Keep a non-perishable reserve and a short nearby-store run as backup' }, id: 'r_runlow', topic: 'ice', target: 'list', trigger: 'Snacks or drinks run low mid-party', severity: 'low', mitigation: 'Keep a non-perishable reserve and a short nearby-store run as backup; switch to the batched cocktail/punch to stretch alcohol.' },
     { id: 'r_tour', target: 'none', trigger: 'House tour becomes an awkward herd through private rooms', severity: 'low', mitigation: 'Pre-decide the tour path, close doors to off-limits rooms, and tour small clusters as they arrive rather than one big group.' },
   ],
 
@@ -179,7 +180,7 @@ const housewarming = {
     setup: [
       { when: 'T0 -2:55', what: 'Pre-clean: empty dishwasher, clear sink, stage trash + recycling station and a used-glass tub' },
       { when: 'T0 -2h', what: 'Set the entry: shoe tray + basket, coat space, welcome/shoes-off sign, and the gift-landing spot near the door' },
-      { when: 'T0 -1:55', what: 'Build the self-serve drinks station: beer/wine/soda, ice tub, cups/glasses, opener, cocktail pitcher; pre-chill bottles' },
+      { copyByAnswer: { '@noBar': 'Build the self-serve drinks station: soda, ice tub, cups/glasses, opener, a pitcher; pre-chill bottles' }, when: 'T0 -1:55', what: 'Build the self-serve drinks station: beer/wine/soda, ice tub, cups/glasses, opener, cocktail pitcher; pre-chill bottles' },
       { when: 'T0 -55m', what: 'Scatter snack bowls along the tour path, light unscented candles, decide and clear the house-tour route' },
     ],
     program: [
