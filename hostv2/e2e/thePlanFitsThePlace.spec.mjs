@@ -31,7 +31,9 @@ const wholeList = async (page, step) => {
 
 test('a restaurant checklist asks the restaurant and drops the house work', async ({ page }) => {
   await boot(page, plan('Coyote Grill'));
-  const list = await wholeList(page, 'Reserve the table');
+  // "Reserve the table" is the Up next card here, which has no row to open, so a later hall step is the one opened.
+  const list = await wholeList(page, 'Give Coyote Grill the final count');
+  expect(list).toContain('Reserve the table');
   expect(list).toContain('Give the date, the time and your count.');
   expect(list).not.toMatch(/bag trash|Chill drinks|Hang decor/i);
 });
