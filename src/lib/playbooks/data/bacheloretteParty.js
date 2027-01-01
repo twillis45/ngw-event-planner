@@ -115,7 +115,8 @@ const bacheloretteParty = {
 
   rentalsGap: [
     { item: 'Party bus / large rideshare (XL) for the night-out legs', qtyFlat: 1, note: 'Commonly under-planned: pre-book the round trip so no one is stranded or tempted to drive — this is the safe-rides plan for the group.' },
-    { item: 'Drink dispenser / large pitcher for the batch cocktail', qtyFlat: 1, note: 'Plus a second dispenser dedicated to water/zero-proof so it is always visible and full.' },
+    { item: 'Drink dispenser / large pitcher', whenChoice: { bar: false }, qtyFlat: 1, note: 'Plus a second dispenser dedicated to water/zero-proof so it is always visible and full.' },
+    { item: 'Drink dispenser / large pitcher for the batch cocktail', whenChoice: { bar: true }, qtyFlat: 1, note: 'Plus a second dispenser dedicated to water/zero-proof so it is always visible and full.' },
     { item: 'Cooler / ice bucket', qtyFlat: 1, note: 'Chill bubbly + water; double-duty as the ride-home water stash.' },
     { item: 'Bluetooth speaker', qtyFlat: 1, note: 'For the pre-game playlist (often on-hand, not a true rental).' },
   ],

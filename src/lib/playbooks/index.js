@@ -129,7 +129,7 @@ import { vendorDisplayName } from '../vendorDisplayName';
 import { destinationContextFor, isGroundedDestination } from '../knowledge/destinationContext';
 import { venueFor, isHomeVenueName } from '../venueFor';
 import { settledFromFacts, knownPartOf, allergyAsk, confirmAskFor, hostHeadcount, isCountCall } from '../knownFacts';
-import { placeIsOutdoors, mayBeOutdoors } from '../placeIntelligence';
+import { placeIsOutdoors, mayBeOutdoors, mayBeHeldOutside } from '../placeIntelligence';
 import { effectiveAccessibility, isGroundedAccessibility } from '../knowledge/accessibilityContext';
 import { isGroundedCost } from '../knowledge/costProvenance';
 import { priceBasisFor, pricePendingFor } from '../priceBasis';
@@ -2244,7 +2244,9 @@ function hostStepFacts(event, playbook, rows) {
     trip: !!tripKind(event),
     food: safe(() => (playbook.purchases || []).some((x) => x && x.category === 'food'), false),
     kids: event.kidsPolicy === 'adults_only' ? 0 : safe(() => kidCount(event), 0),
-    cold: safe(() => coldInState(vf.state, event.date) && mayBeOutdoors(event), false),
+    cold: safe(() => coldInState(vf.state, event.date) && mayBeHeldOutside(event), false),
+    // "We'll be outside" is said to guests only when her answer or the place says so, never the kind's guess.
+    saidOutside: safe(() => placeIsOutdoors(event), false),
     guests, seats,
     tables: seating && typeof seating.qtyFlat === 'number' && need > seating.qtyFlat && guests > (((playbook.meta || {}).typicalGuests || {}).default || 0) ? need : 0,
     // The owner's example size; no source gives one, so the step asks the place.
@@ -4128,9 +4130,9 @@ function safetyFactsFor(event, pb) {
     grill: safe(() => L && (L.kind === 'grill'
       ? choiceShown(event, { id: L.decision, in: L.hostCooks })
       : choiceShown(event, [{ id: L.decision, in: L.hostCooks }, { id: 'cook_method', in: ['Grill or smoker outside'] }]))),
-    cold: safe(() => coldInState(venueFor(event).state, event.date) && mayBeOutdoors(event)),
+    cold: safe(() => coldInState(venueFor(event).state, event.date) && mayBeHeldOutside(event)),
     heat: safe(() => inWarmMonths(event.date) && placeIsOutdoors(event) && !coldInState(venueFor(event).state, event.date)),
-    outdoors: safe(() => mayBeOutdoors(event)),
+    outdoors: safe(() => mayBeHeldOutside(event)),
   };
 }
 // …and for the shared common risks: a booked hire can cancel; an outdoor part

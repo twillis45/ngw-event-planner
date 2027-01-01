@@ -98,6 +98,16 @@ export function mayBeOutdoors(event = {}) {
   return placeIsOutdoors(event) || !!outdoorsGuess(event);
 }
 
+// HELD OUTSIDE, FOR THUNDER AND COLD (review w3-b6 round 2, fault A). Her answer wins. A restaurant, a hotel, a hall, an office
+// or a courthouse is indoors until she says otherwise; a bar only when its name says outdoors (a winery); else mayBeOutdoors.
+const INDOOR_ROOMS = Object.freeze(['restaurant', 'hotel', 'hall', 'office', 'courthouse']);
+export function mayBeHeldOutside(event = {}) {
+  if (event.indoorOutdoor) return placeIsOutdoors(event);
+  const kind = venueFor(event).placeKind;
+  if (INDOOR_ROOMS.includes(kind)) return false;
+  return kind === 'bar' ? placeIsOutdoors(event) : mayBeOutdoors(event);
+}
+
 export function derivePlaceIntelligence(event = {}) {
   // ONE venue reader (venueFor) — kind rule, at-home carve-out, and the
   // CITY-LEAK gate all live there now instead of a local copy.

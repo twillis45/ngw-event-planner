@@ -31,7 +31,7 @@ export function hostStepsFor(f) {
   // 4.13: cold, outdoors.
   if (f.cold) {
     add('cold-plan', -7, 'Plan for the cold', 'Have a warm place to go inside, and something hot to drink.', { has: /warm place/i, sources: ['ready-winter'] });
-    add('cold-guests', -3, 'Tell guests to dress warmly', 'It will be cold, and we’ll be outside. Wear layers.', { sources: ['ready-winter'] });
+    if (f.saidOutside) add('cold-guests', -3, 'Tell guests to dress warmly', 'It will be cold, and we’ll be outside. Wear layers.', { sources: ['ready-winter'] });
   }
   // J1: the size of the party.
   if (f.tables) add('size-tables', -14, 'Count the tables and chairs', `${f.guests} guests at ${f.seats} to a table is ${f.tables} tables.`);

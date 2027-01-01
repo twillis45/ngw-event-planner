@@ -35,10 +35,24 @@ describe('2: thunder, and cold, on a kind held outside', () => {
     expect(held.filter((t) => heard(ev(t, { indoorOutdoor: 'indoor' })) !== 0)).toEqual([]);
     expect(heard(ev('Dinner Party'))).toBe(0);
   });
-  test('a January one in Minnesota gets the cold steps at home', () => {
-    const e = ev('The Cookout', { date: '2027-01-16', venueState: 'MN' });
-    expect(steps(e).filter((r) => /^(Plan for the cold|Tell guests to dress warmly)/.test(r.task))).toHaveLength(2);
-    expect(risks(e).map((r) => r.id)).toContain('r_shared_cold');
+  const cold = (e) => steps(e).filter((r) => /^(Plan for the cold|Tell guests to dress warmly)/.test(r.task)).map((r) => r.id.split('-hs-')[1]);
+  const january = (t, more) => ev(t, { date: '2027-01-16', venueState: 'MN', ...more });
+  test('a restaurant or a hall is indoors unless she says otherwise: no cold, no thunder', () => {
+    ['Luigi’s Restaurant', 'The Hall', 'The Garden Hall', 'Hilton Hotel', 'Joe’s Bar'].forEach((venue) => held.forEach((t) => {
+      const e = january(t, { venue, venueKind: 'venue' });
+      expect([venue, t, cold(e), heard(e), risks(e).some((r) => r.id === 'r_shared_cold')]).toEqual([venue, t, [], 0, false]);
+    }));
+    expect(heard(january('The Cookout', { venue: 'The Hall', venueKind: 'venue', indoorOutdoor: 'outdoor' }))).toBe(1);
+    expect(cold(january('The Cookout', { venue: 'The Hall', venueKind: 'venue', indoorOutdoor: 'outdoor' }))).toEqual(['cold-plan', 'cold-guests']);
+  });
+  test('guests are told "we’ll be outside" only when the place or her answer says so', () => {
+    held.forEach((t) => {
+      expect([t, cold(january(t))]).toEqual([t, ['cold-plan']]);
+      expect([t, cold(january(t, { venue: '', venueKind: '' })).includes('cold-guests')]).toEqual([t, false]);
+      expect([t, cold(january(t, { indoorOutdoor: 'outdoor' }))]).toEqual([t, ['cold-plan', 'cold-guests']]);
+      expect([t, cold(january(t, { venue: 'Wash Park', venueKind: 'venue' }))]).toEqual([t, ['cold-plan', 'cold-guests']]);
+    });
+    expect(risks(january('The Cookout')).map((r) => r.id)).toContain('r_shared_cold');
   });
 });
 
@@ -57,7 +71,7 @@ test('3: a weather line that offers a tent or any cover says thunder means a sol
 
 test('4: a dry choice holds against every other answer', () => {
   const DRY = /^(no alcohol|dry\b|zero-proof|family-friendly \/ dry|mocktails \+ soft drinks only)|\(family-friendly\)$/i;
-  const ALCOHOL = /bartender|champagne(?! and grass)|\b(beer|wine|wines|mimosa|liquor|bourbon|juleps?|whites|bubbly|prosecco)\b(?! (vinegar|license))|liquor license|alcohol license|last call|batch the cocktail|signature[- ]cocktail|themed cocktail|cocktail pitcher|\bfinal bar\b|\bthe bar\b|\bBar \/|over-?serv|too drunk|\bdrank\b|drinks? (far )?more than|\bdrinking\b(?! water)|has been drinking|who drank/i;
+  const ALCOHOL = /bartender|champagne(?! and grass)|\b(beer|wine|wines|mimosa|liquor|bourbon|juleps?|whites|bubbly|prosecco)\b(?! (vinegar|license))|liquor license|alcohol license|last call|batch (the )?cocktail|signature[- ]cocktail|themed cocktail|cocktail pitcher|\bfinal bar\b|\bthe bar\b|\bBar \/|over-?serv|too drunk|\bdrank\b|drinks? (far )?more than|\bdrinking\b(?! water)|has been drinking|who drank/i;
   const OK = /nearby bar|against the bar|drinking water|drinking glasses|non-alcoholic beer|n\/a bubbly|lock up your liquor|no drinking, tobacco|who is not drinking|the bar or the kitchen|away from the bar|last call (at|on) the (stand|grill)|wimbledon whites|last call at 12:30/gi;
   const bad = new Set();
   pb.ALL_PLAYBOOKS.forEach((p) => {
@@ -111,6 +125,17 @@ describe('8: a graduation already saved keeps what it had', () => {
     expect(buys(e)).toEqual([]);
     // …unless a bartender or alcohol is already on it.
     expect(buys({ ...e, vendors: [{ id: 'b', name: 'Lee', category: 'Bartender', status: 'Booked' }] }).length).toBeGreaterThan(0);
+  });
+  test('only a booked bartender or bar service keeps beer and wine on a new plan', () => {
+    const made = (v) => buys(ev('Graduation', { drinksStartDry: true, vendors: [{ id: 'v', ...v }] })).length > 0;
+    expect([
+      { name: 'Sweet Table Candy Bar', category: 'Desserts', status: 'Booked' },
+      { name: 'Sweet Table', category: 'Candy bar', status: 'Booked' },
+      { name: 'The Bean', category: 'Coffee bar', status: 'Booked' },
+      { name: 'Wineglass Photography', category: 'Photography', status: 'Booked' },
+      { name: 'Lee', category: 'Bartender', status: 'Considering' },
+    ].filter(made)).toEqual([]);
+    expect(['Bartender', 'Bartending', 'Bar service', 'Bar / Beverage', 'Mobile bar'].filter((category) => !made({ name: 'Lee', category, status: 'Booked' }))).toEqual([]);
   });
   test('on every kind, a drink line she bought or paid stays, whatever she picks next', () => {
     const DRY = /^(no alcohol|dry\b|zero-proof|family-friendly \/ dry)/i;

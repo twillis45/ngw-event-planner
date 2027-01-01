@@ -32,6 +32,7 @@
 
 import { isMultiDecision, answerList } from './decisionType';
 import { indoorOutdoorPatch } from './knownFacts';
+import { isVendorBooked } from './bookedVendor';
 
 /** How a settled value came to be. Absent means: never settled by anyone. */
 export const CHOICE_SOURCES = Object.freeze(['host', 'accepted']);
@@ -97,10 +98,11 @@ export function settleChoicePatch(event, id, value, source, decision) {
 
 // A PLAN SAVED BEFORE A DEFAULT CHANGED KEEPS THE ONE IT STARTED WITH (review w3-b6 item 8): the decision says `savedDefault`.
 // The new default is for a plan made since (`drinksStartDry`), with no bartender booked and no drink ticked off.
-const HIRED_BAR = /bar ?tend|\bbar\b|liquor|beer|wine/i;
+// The vendor's whole category, never a word in its name: a candy bar or a wine-glass studio pours nothing.
+const HIRED_BAR = /^\s*(bartend(er|ers|ing)?|(mobile )?bar|bar service|bar ?\/ ?beverage|bar_beverage)\s*$/i;
 export function asStarted(event, decision) {
   if (!decision || !decision.savedDefault) return decision;
-  const hired = ((event && event.vendors) || []).some((v) => v && HIRED_BAR.test(`${v.category || ''} ${v.name || ''}`));
+  const hired = ((event && event.vendors) || []).some((v) => isVendorBooked(v) && HIRED_BAR.test(String(v.category || '')));
   const bought = Object.entries((event && event.foodGot) || {}).some(([id, got]) => got && /alcohol|beer|wine/.test(id));
   return event && event.drinksStartDry === true && !hired && !bought ? decision : { ...decision, default: decision.savedDefault };
 }
