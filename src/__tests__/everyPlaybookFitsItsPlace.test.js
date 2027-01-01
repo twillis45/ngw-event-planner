@@ -347,9 +347,9 @@ const CHECKS = {
     .filter((r) => !r.time || (/^morning\b/i.test(r.text) && Number(r.time.slice(0, 2)) >= 12)).map((r) => [t, r.id]))),
   'plan: US spelling': (h, p) => collect(TYPES.flatMap((t) => Object.values(p[t]).flat().filter((r) => NOT_US.test(r.text)).map((r) => [t, `${r.on}:${r.id}: ${r.text.match(NOT_US)[0].toLowerCase()}`]))),
   'plan: a choice changes something': (h, p, decide) => deadChoices(decide),
-  'plan: a no at the door changes something': () => perType((t) => {
+  'plan: a no at the door changes something': (h, p, seen) => perType((t) => {
     const need = { accessNeeds: [{ kind: 'step-free', phrase: 'she uses a walker', source: 'host-said' }] };
-    const after = (place, more) => { const e = eventAt(t, place, { ...need, guestCount: 60, ...more }); return JSON.stringify([rowsOf(e).map((r) => [r.on, r.text]), placeQuestionsFor(e).map((q) => q.question)]); };
+    const after = (place, more) => { if (seen) return seen(); const e = eventAt(t, place, { ...need, guestCount: 60, ...more }); return JSON.stringify([rowsOf(e).map((r) => [r.on, r.text]), placeQuestionsFor(e).map((q) => q.question)]); };
     return [
       after('hall', { venueStepFree: true }) === after('hall', { venueStepFree: false }) && 'step-free way in',
       after('park', { permitChecked: true }) === after('park', { permitChecked: false }) && 'park permit',
@@ -498,6 +498,7 @@ describe('each check catches a planted fault', () => {
     'plan: claims only what it holds': () => planWith('home', row({ on: 'day', text: 'The band you booked', time: '15:00' })),
     'plan: day times make sense': () => planWith('home', row({ on: 'day', text: 'Doors', time: null })),
     'plan: US spelling': () => planWith('home', row({ text: 'Set the favours out' })),
+    'plan: a no at the door changes something': () => [heard(), plans(), () => 'the same either way'],
     'plan: a choice changes something': () => [heard(), plans(), () => 'the same plan'],
     'occasion: grief never gets a party invite': () => [heard(), plans(), (w) => (/^Repast/.test(w) ? { ...hear(w), invite: 'You’re invited!' } : hear(w))],
     'occasion: a holiday weekend is not a mourning day': () => [heard(), plans(), () => ({ event: { type: 'Repast', name: 'Repast' }, invite: '' })],
@@ -520,7 +521,6 @@ describe('each check catches a planted fault', () => {
   };
   // Every type already misses these, so nothing worse can be planted: only "stale" can go red.
   const ALL_MISS_ALREADY = {
-    'plan: a no at the door changes something': TYPES.length * 2,
     'plan: outside in January, someone says cold': TYPES.length,
   };
   test('every check has a fault', () => {

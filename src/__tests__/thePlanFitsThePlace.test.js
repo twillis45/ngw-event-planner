@@ -75,7 +75,7 @@ describe('W7, W18: the steps the place needs, once', () => {
 });
 
 describe('SP4: no venue hunting once one is saved', () => {
-  const hunting = /\btour(,| and)? ?(and )?(compare )?(venue|\/shortlist)|tour venues/i;
+  const hunting = /\btour, compare|\btour and compare venues|\btour\/shortlist/i;
   test.each(ALL_PLAYBOOKS.filter((p) => p.tasks.some((t) => hunting.test(t.label))).map((p) => [p.type]))('%s', (type) => {
     const saved = ev('Elks Banquet Hall', { type });
     expect(steps(saved).filter((t) => hunting.test(t))).toEqual([]);

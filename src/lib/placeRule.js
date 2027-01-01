@@ -99,7 +99,7 @@ export const PLACE_STEPS = Object.freeze([
   { id: 'pl_bill', at: AT_TABLE, when: 'T0 +3h', label: 'Settle the bill and the tip — Ask if a service charge is already on it.' },
   { id: 'pl_balance', at: ['hall'], when: 'T0 +3h', label: 'Settle the balance and the tip — Ask if a service charge is already on it.' },
   { id: 'pl_permit_ask', at: ['park'], when: 'T-30d', asks: (ev) => ev.permitChecked == null, label: 'Ask if you need a permit — Call the parks office. Each city sets its own rule.' },
-  { id: 'pl_permit', at: ['park'], when: 'T-30d', asks: (ev) => ev.permitChecked === true, label: 'Apply for the permit — Ask for the deadline, and keep a copy with you that day.' },
+  { id: 'pl_permit', at: ['park'], when: 'T-30d', anyPlan: true, asks: (ev) => ev.permitChecked === true, label: 'Apply for the permit — Ask for the deadline, and keep a copy with you that day.' },
   { id: 'pl_restrooms', at: ['park'], when: 'T-7d', label: 'Check the restrooms — Ask if they are open that day, and how far they are from your spot.' },
   { id: 'pl_rain', at: ['park'], when: 'T-7d', label: 'Choose a rain plan — Pick a rain date, or a place indoors.' },
   // "No, there are steps" adds this wherever there is a named place to ask (W18).
@@ -126,7 +126,9 @@ export function placeStepsFor(event, playbook) {
 
 /** A step that looks for a venue is off once she has one saved (SP4). The caller keeps a finished one. */
 export function stepHunts(event, task) {
-  if (!HUNTS.test(String((task && task.label) || ''))) return false;
+  const text = String((task && task.label) || '');
+  // A tour step that is also the only place the curfew is asked stays until its reworded version is approved (owner/wave3/WORDING-batch5b.md).
+  if (!HUNTS.test(text) || /\bcurfew\b/i.test(text)) return false;
   const v = venueFor(event);
   return !isTripEvent(event) && !v.isHome && !!(v.name || v.address);
 }

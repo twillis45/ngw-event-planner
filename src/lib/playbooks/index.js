@@ -3327,7 +3327,7 @@ export function playbookRunOfShow(event) {
       // returns true for an absent gate, so every existing playbook — none of
       // which author this field on a timed row today — is byte-identical).
       // A row the PLACE takes off keeps its number, so the rows after it keep their ids (and their done marks).
-      if (!choiceShown(event, entry.whenChoice)) { if (!entry.rowId && [entry.whenChoice].flat().some((g) => g && g.atPlace)) seq++; continue; }
+      if (!choiceShown(event, entry.whenChoice)) { if (!entry.rowId && choiceShown(event, [entry.whenChoice].flat().filter((g) => g && !g.atPlace))) seq++; continue; }
       if (dropCatererCue && /cater(er|ing)/i.test(cueText(entry))) continue;
       const total = baseMin + off;
       const shift = exact ? Math.floor(total / 1440) : 0;
