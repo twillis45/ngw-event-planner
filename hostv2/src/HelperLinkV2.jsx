@@ -21,6 +21,7 @@ import { hostNameFor } from '@app/lib/hostNameFor';
 import { clock12 } from '@app/lib/clock';
 import { endTimeLine, eventTimeLine } from '@app/lib/eventWhen';
 import { isCalledOff, offHeadline } from '@app/lib/offState';
+import { rainRow } from '@app/lib/rainDate';
 import GuestOff from './GuestOff.jsx';
 import { trackHelperAnswered } from '@app/lib/flowAnalytics';
 
@@ -109,6 +110,7 @@ function HelperPage({ h, code }) {
             <div className="inv2-mast lp"><span>{jobs.length === 1 ? 'Your job' : 'Your jobs'}</span><span className="mr" aria-hidden /><span className="vb2-from">{host ? `From ${host}` : 'From the host'}</span></div>
             <h1 className="inv2-name lp-display">{h.eventName || 'The party'}</h1>
             {when && <p className="inv2-fine vb2-when">{when}</p>}
+            {h.rainDate && <p className="inv2-fine vb2-tight" data-helper="rain">{rainRow(h.rainDate)}</p>}
             {where && <p className="inv2-fine vb2-tight" data-helper="where">{where}</p>}
             <hr className="inv2-rule" />
             {first && <p className="inv2-fine">Hi {first},</p>}

@@ -209,6 +209,7 @@ export function eventFromSentence({ text, parsed, said = {}, profile = null, cus
     // lib/startTimeFieldsToPersist.js where jest can run it.
     ...startTimeFieldsToPersist(parsed),
     ...(parsed.endTime ? { endTime: parsed.endTime } : {}),
+    ...(parsed.rainDate && effDate && parsed.rainDate > effDate ? { rainDate: parsed.rainDate } : {}),
     // The street line she already typed, instead of asking for it again in a
     // separate field. venueAddress already feeds the invite and the rain note.
     ...(parsed.venueAddress ? { venueAddress: parsed.venueAddress } : {}),

@@ -43,7 +43,7 @@ const VENDOR_STATE = ['depositPaid', 'balancePaid', 'contractSigned', 'costAgree
   'arrivalTime', 'rideFrom', 'markedSentAt', 'paidAt', 'confirmedAt', 'reconfirmedAt', 'replyText', 'lastReplyAt',
   'toldWas', 'changedAt', 'changedBefore', 'guestsChangedAt'];
 const EVENT_STATE = [
-  'calledOff','id', 'createdAt', 'updatedAt', 'date', 'endDate',
+  'calledOff', 'rainDate', 'movedToRainDate','id', 'createdAt', 'updatedAt', 'date', 'endDate',
   'rosDone', 'rosEdited', 'photos', 'thanks', 'thanksSent',
   'lodging', 'lodgingOptions', 'lodgingPick',
   // The date poll (11/21/2026): ranges offered for the occurrence being copied.

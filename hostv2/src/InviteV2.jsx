@@ -28,6 +28,7 @@ import { isRsvpApiConfigured, checkRsvpCapability, submitRsvp, rsvpIdempotencyKe
 import { rsvpDeadlineFor, daysUntil, daysUntilEnd, spanEnd } from '@app/lib/dates';
 import { endTimeLine, eventTimeLine } from '@app/lib/eventWhen';
 import { isCalledOff, offHeadline } from '@app/lib/offState';
+import { rainRow } from '@app/lib/rainDate';
 import GuestOff from './GuestOff.jsx';
 import { inviteCalendar } from './inviteCalendar.js';
 import { inviteTone, invitePalette, invitePaletteFor, inviteSheetVars, carriesMonogram } from '@app/lib/inviteTone';
@@ -945,6 +946,7 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null,
   const dayText = event.date ? (dfmt(event.date, { weekday: 'long', month: 'long', day: 'numeric' })
     + (spanEnd(event) !== String(event.date).slice(0, 10) ? ' – ' + dfmt(spanEnd(event), { weekday: 'long', month: 'long', day: 'numeric' }) : '')) : '';
   const timeText = timeLine;
+  const rainText = !isPast && event.rainDate ? rainRow(event.rainDate) : '';
   const replyByLive = !isPast && rsvpByIsReal && rsvpBy.days != null && rsvpBy.days >= 0;
   // "Add to calendar" before a reply: the SAME Google and Apple links the
   // confirmation offers (gcalUrl / icsHref above), shown on a tap.
@@ -1108,6 +1110,7 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null,
                       <span className="ico" aria-hidden="true">{calIcon}</span>
                       <span className="tx">
                         <b className="l1" data-invite-date>{dayText}</b>
+                        {rainText && <span className="l2" data-invite-rain>{rainText}</span>}
                         {timeText && <span className="l2" data-invite-time>{timeText}</span>}
                         {!isPast && (gcalUrl || icsHref) && (
                           <button type="button" className="act" data-invite-calendar aria-expanded={calOpen} onClick={() => setCalOpen((o) => !o)}>Add to calendar</button>
@@ -1150,6 +1153,7 @@ export default function InviteV2({ code, preview = null, previewPhotoUrl = null,
                   <b data-invite-date>{dayText}</b>
                   {timeText ? <span className="inv2-when-time" data-invite-time> · {timeText}</span> : null}
                 </div>
+                {rainText && <p className="inv2-fine vb2-tight" data-invite-rain>{rainText}</p>}
                 {!isPast && (gcalUrl || icsHref) && (
                   <div className="inv2-linkrow">
                     <button type="button" className="slink blk" data-invite-calendar aria-expanded={calOpen} onClick={() => setCalOpen((o) => !o)}>{calIcon}Add to calendar</button>

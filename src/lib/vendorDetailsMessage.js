@@ -24,6 +24,7 @@
 //   - the host's name: the event's host name (what the brief signs with), else
 //     the profile name.
 // PURE: no I/O, no clock, no storage.
+import { rainVendorLine } from './rainDate';
 import { venueFor } from './venueFor';
 import { fmtLongDate } from './doItForMe';
 import { startTimeIsConfirmed, parseClock } from './startTime';
@@ -142,6 +143,8 @@ export function buildVendorDetailsMessage({ vendor, event, profile, link } = {})
   }
   if (hosting) sentences.push(`${hosting}${guests ? ', ' + guests : ''}.`);
   else if (guests) sentences.push(`It’s ${guests}.`);
+  const rain = rainVendorLine(e);
+  if (rain) sentences.push(rain);
 
   // Their time in the kind's own word, and when it ends (5.10). Only what she saved.
   const theirs = clock12(savedTimeOf(v));

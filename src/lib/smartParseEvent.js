@@ -321,6 +321,9 @@ export function parseSmartEventText(text, opts = {}) {
   const setAside = [];
   const t = setOtherMealsAside(setSideEventsAside(setOtherDatesAside(String(text || ''), setAside), setAside, opts.plan), setAside);
   const now = opts.now instanceof Date && !isNaN(opts.now) ? opts.now : new Date();
+  // "May 24, rain date May 31": the second day is kept as the rain date, never read as the party's.
+  const rainAt = setAside.findIndex((p) => /rain\s*date/i.test(p));
+  const rainSaid = rainAt < 0 ? null : parseSmartEventText('party ' + setAside[rainAt].replace(/\b(?:is|as|the)?\s*rain\s*date\b\s*(?::|=|is\b|of\b)?/i, ' '), { now }).date;
 
   // ── Type ────────────────────────────────────────────────────────────────
   // ONE resolver, used for the real parse AND for the "was this a guess?"
@@ -2532,6 +2535,13 @@ export function parseSmartEventText(text, opts = {}) {
     return /^(?:this|that|it|he|she|we|they|there|who|everyone|someone|my|our)$/i.test(m[1]) ? null : m[1];
   })();
 
+  // Kept only when it is after the party's day; then it is used, not "set aside".
+  const rainKept = () => {
+    if (!rainSaid || !date || !(rainSaid > date)) return {};
+    setAside.splice(rainAt, 1);
+    return { rainDate: rainSaid };
+  };
+
   return {
     hostName,
     // The second place she named ("…then reception at Ruby Hall"): the first stays the venue.
@@ -2539,7 +2549,7 @@ export function parseSmartEventText(text, opts = {}) {
     // The day she named that has no plan yet ('' when none): said back to her, never swapped for another party.
     // An anniversary that is not a couple's is said back in her words.
     noPlanFor: !typeOut && _noPlan.length ? (_noPlan[0][1] === 'anniversary' ? _noPlan[0][0].exec(tType)[0].toLowerCase() : _noPlan[0][1]) : '',
-    type: typeOut, typeRoutedFrom, typeBasis: typeBasisOut, typeHeard, secondaryType, theme, themeBasis, guests, guestPairs, budget, moneyAsk, setAside, date, dateBasis, weekdayClash, impossibleDate, endDate, datesToConfirm, monthYear, milestone, nights, lodgingKind,
+    type: typeOut, typeRoutedFrom, typeBasis: typeBasisOut, typeHeard, secondaryType, theme, themeBasis, guests, guestPairs, budget, moneyAsk, setAside, ...rainKept(), date, dateBasis, weekdayClash, impossibleDate, endDate, datesToConfirm, monthYear, milestone, nights, lodgingKind,
     // The trip's night the host named by its holiday, and that holiday (null when none).
     celebrationNight: _nyeNight, celebrationOccasion: _nyeNight ? 'New Year’s Eve' : null,
     isDestination, destinationBasis, travelMode, overnight, overnightBasis, timeOfDay,

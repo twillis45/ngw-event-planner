@@ -51,3 +51,10 @@ def test_the_calendar_says_canceled_and_keeps_money():
 def test_reminders_stop_except_money():
     assert still_reminds({}, FEED) == FEED
     assert still_reminds(OFF, FEED) == [FEED[1]]
+
+
+def test_the_rain_date_reaches_guests_and_helpers():
+    from app.routers.rsvp import PUBLIC_EVENT_FIELDS
+    assert "rainDate" in PUBLIC_EVENT_FIELDS
+    assert build_helper_payload({**EVENT, "rainDate": "2027-06-13"}, "g1")["rainDate"] == "2027-06-13"
+    assert "rainDate" not in build_helper_payload(dict(EVENT), "g1")

@@ -18,6 +18,7 @@ import { guestToldMap } from './guestTold';
 import { inviteHeard } from './invitesOut';
 import { rsvpHasResponded, rsvpState } from './rsvp';
 import { plainText, JUST_TEXT_BACK_LINE } from './inviteMessageDraft';
+import { endTimeLine, eventTimeLine } from './eventWhen';
 import { isCalledOff, offGuestText, backOnGuestText } from './calledOff';
 
 const KEYS = [['day', ['date', 'endDate']], ['time', ['time']], ['place', ['place']], ['off', ['off']]];
@@ -96,6 +97,12 @@ export function lateChangeText(event, profile) {
   if (isCalledOff(ev)) return offGuestText(ev, profile);
   const late = lateChange(ev);
   if (late && late.backOn) return backOnGuestText(ev, profile);
+  // Moved to the rain date she named: say that, with the new day, time and place.
+  if (late && late.words.includes('day') && ev.movedToRainDate && ev.movedToRainDate === ev.date) {
+    const when = [fmtLongSpan(ev), endTimeLine(ev) || eventTimeLine(ev), placeLine(ev)].filter(Boolean).join(', ');
+    const by = hostNameFor(ev, profile);
+    return plainText([`we’re moving ${String(ev.name || '').trim() || 'our plans'} to the rain date. It’s now ${when}. Can you still make it? ${JUST_TEXT_BACK_LINE}`, by ? `— ${by}` : ''].filter(Boolean).join('\n'));
+  }
   const time = timePhrase(ev);
   const facts = [fmtLongSpan(ev), clock12(time) || time, placeLine(ev)].filter(Boolean).join(', ');
   const host = hostNameFor(ev, profile);

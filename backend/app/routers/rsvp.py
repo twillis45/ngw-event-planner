@@ -88,7 +88,7 @@ PUBLIC_EVENT_FIELDS = (
     # endDate: INTENTIONAL (R1 span, 2026-07-27). The last day of a multi-day
     # event — pure display logistics a guest needs (span line, calendar window,
     # live-vs-past tense). No PII; same class as `date`.
-    "name", "type", "date", "endDate", "startTime", "timeOfDay", "endTime",
+    "name", "type", "rainDate", "date", "endDate", "startTime", "timeOfDay", "endTime",
     # startTimeMeans / arrivalLeadMin: INTENTIONAL (11/28/2026). What her typed
     # time means (owner ruling 11/23, cause 5): for a meal, when it is served,
     # with arrivals this many minutes before. Without them the guest page's own

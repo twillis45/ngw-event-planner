@@ -95,6 +95,8 @@ import { inviteGaps } from '@app/lib/inviteGaps';
 import { withToldFacts, lateChangeToast } from '@app/lib/lateChange';
 import { isCalledOff, offHeadline, occasionWord, offQuestion, backOnQuestion, callOffEdit, backOnEdit } from '@app/lib/calledOff';
 import { inviteHeard } from '@app/lib/invitesOut';
+import { RainDateBlock, RainDateSheet, MoveRainSheet } from './RainDate.jsx';
+import { canHaveRainDate, rainDateOf, moveEdit, moveQuestion, movedLine } from '@app/lib/rainDate';
 import { CalledOffPlan, CallOffSheet, BackOnSheet } from './CalledOff.jsx';
 import { inviteCardModel } from '@app/lib/inviteCard';
 import { inviteCardFor } from './inviteCardSend.js';
@@ -5525,9 +5527,9 @@ export default function HostShellV2() {
   };
 
   // WRITE TO THEM (GAPS6): the moment is chosen from the record and she can change it. One ledger title; her edits are kept per moment.
-  const writeToVendor = (v, moment, queue = null) => {
+  const writeToVendor = (v, moment) => {
     const m = moment || momentFor(event, v);
-    openDraft('Note to ' + (v.name || 'your vendor'), vendorDraft(event, v, profile, m), queue && queue.length ? queue : null, { vendorId: v.id, editTitle: 'Note to ' + v.id + ' · ' + m, moment: m });
+    openDraft('Note to ' + (v.name || 'your vendor'), vendorDraft(event, v, profile, m), null, { vendorId: v.id, editTitle: 'Note to ' + v.id + ' · ' + m, moment: m });
   };
 
   // THE "SET STATUS" PILL LANDS ON ITS PICKER (dead-ends audit F2, 12/14/2026). The ladder is always on the open card now, so the
@@ -9143,7 +9145,18 @@ export default function HostShellV2() {
   // "Each booked vendor opens the existing Cancel them message", one after another.
   const cancelVendors = () => {
     const [first, ...rest] = (event.vendors || []).filter(isVendorBooked);
-    if (first) writeToVendor(first, 'cancel', rest.map((v) => ({ title: 'Note to ' + (v.name || 'your vendor'), vendorId: v.id, moment: 'cancel' })));
+    if (!first) return;
+    writeToVendor(first, 'cancel');
+    if (rest.length) setSheet((s) => (s && s.kind === 'draft' ? { ...s, queue: rest.map((v) => ({ title: 'Note to ' + (v.name || 'your vendor'), vendorId: v.id, moment: 'cancel' })) } : s));
+  };
+  // THE RAIN DATE (audit batch 4): naming it moves nothing; moving is its own yes.
+  const openRain = (kind) => setSheet((s) => ({ kind, from: s }));   // back to the page it came from
+  const backFromRain = () => setSheet((s) => (s && s.from) || null);
+  const saveRainDate = (day) => { backFromRain(); patchEvent({ rainDate: day }, 'Rain date saved.'); };
+  const moveToRainDate = () => {
+    const to = rainDateOf(event);
+    backFromRain();
+    patchEvent(moveEdit(event), movedLine(to));
   };
   const openNextInQueue = () => {
     const q = (sheet && sheet.queue) || [];
@@ -9151,7 +9164,7 @@ export default function HostShellV2() {
     const [next, ...rest] = q;
     // A helper's message is written (and its link made) when its turn comes.
     if (next.helperId) { openHelperDraft(next.helperId, rest.map((x) => x.helperId)); return; }
-    if (next.vendorId) { const v = (event.vendors || []).find((x) => x && x.id === next.vendorId); if (v) { writeToVendor(v, next.moment, rest); return; } }
+    if (next.vendorId) { const v = (event.vendors || []).find((x) => x && x.id === next.vendorId); if (v) { writeToVendor(v, next.moment); if (rest.length) setSheet((s) => (s && s.kind === 'draft' ? { ...s, queue: rest } : s)); return; } }
     const kept = draftEditsRef.current[draftEditKey(next.title)];
     setDraftBody(kept != null ? kept : null);
     setSheet({ kind: 'draft', title: next.title, body: next.body, queue: rest.length ? rest : null, from: (sheet && sheet.from) || null });
@@ -12725,6 +12738,10 @@ export default function HostShellV2() {
           </button>
         )}
         </>)}
+        {!a.only && canHaveRainDate(event) && (
+          <RainDateBlock event={event} onAdd={() => openRain('raindate')} onMove={() => openRain('moverain')}
+            onRemove={() => patchEvent({ rainDate: '' }, 'Rain date removed.')} />
+        )}
         {/* AN EVENT SHOULD START WITH A GROUNDED TIME (2026-07-14).
             A date without a time is half a decision, and the app was quietly filling the
             other half by inventing one: the run of show anchored the whole day to a bare
@@ -18956,6 +18973,11 @@ export default function HostShellV2() {
               forecast: (dayWx && forecastLine(dayWx)) || null,
               proposal: (() => { try { return proposeStartTime(event, wx); } catch { return null; } })(),
               useTime: (hhmm) => writeStartTime({ startTime: hhmm }, 'Start time set — the day now runs on a real clock.'),
+              rainDate: canHaveRainDate(event) ? {
+                day: rainDateOf(event),
+                add: () => openRain('raindate'), move: () => openRain('moverain'),
+                remove: () => patchEvent({ rainDate: '' }, 'Rain date removed.'),
+              } : null,
               setEnd: (hhmm) => patchEvent({ endTime: hhmm }, hhmm ? 'End time saved.' : 'End time removed.'),
               confirmTime: () => writeStartTime({ confirm: true }, 'Start time confirmed — your invite and the details you send vendors can name it now.'),
               usePoll: (id) => { const p = dateOptionPatch(event, id); const r = datePollTally(event).rows.find(x => x.id === id); if (p) patchEvent(p, 'Dates set: ' + (r ? r.label : 'from the poll') + ' — every countdown counts back from them now.'); },
@@ -19075,7 +19097,7 @@ export default function HostShellV2() {
                     ‹ Sections
                   </button>
                 )}
-              <strong id="sheet-title" role="heading" aria-level={2} data-title-step={besideTask || besideRisk ? '' : undefined}>{sheet.kind === 'nav' ? 'Menu' : sheet.kind === 'shop-share' ? 'Share the list' : sheet.kind === 'shop-prices' ? 'Prices' : sheet.kind === 'invite-check' ? 'Before you invite' : sheet.kind === 'invite-design' ? 'Invite page' : sheet.kind === 'invite-sent' ? 'What went out' : sheet.kind === 'date' ? 'Date & time' : sheet.kind === 'venue' ? voiced('venue', 'Venue') : sheet.kind === 'sections' ? 'All sections' : sheet.kind === 'pass' ? 'The One-Event Pass' : sheet.kind === 'help' ? 'Feeling stuck?' : sheet.kind === 'ask' ? ASK_LABEL : sheet.kind === 'vendors' ? (besideVendor ? String(besideVendor.name || besideVendor.category || 'Vendor').trim() : voiced('vendors', 'People you’re hiring')) : sheet.kind === 'budget' ? 'Your money' : sheet.kind === 'food' ? voiced('food', FOOD_LABEL) : sheet.kind === 'bringing' ? voiced('food', FOOD_LABEL) : sheet.kind === 'foodplan' ? voiced('food', FOOD_LABEL) : sheet.kind === 'tasks' ? (besideTask ? (splitTask(besideTask.task || besideTask.title || 'This step').lead || 'This step') : 'Your checklist') : sheet.kind === 'draft' ? (sheet.heading || sheet.title || 'Written for you') : sheet.kind === 'decisions' ? ((besideOne && ([...(decisionBoard.open || []), ...(decisionBoard.locked || []), ...(decisionBoard.deferred || [])].find(r => r && String(r.id) === besideOne) || {}).label) || 'Calls to make') : sheet.kind === 'space' ? 'Space, seats & helpers' : sheet.kind === 'seating' ? 'Who sits where' : sheet.kind === 'lodging' ? LODGING_LABEL : sheet.kind === 'air' ? 'Getting here' : sheet.kind === 'ground' ? 'Getting around' : sheet.kind === 'costshare' ? 'Who pays for what' : sheet.kind === 'celebration' ? ((trip && trip.title) || 'The dinner') : sheet.kind === 'days' ? 'Your days' : sheet.kind === 'split' ? 'Split the costs' : sheet.kind === 'family' ? 'Share with family' : sheet.kind === 'calendar' ? 'Calendar' : sheet.kind === 'remind' ? REMINDERS_LABEL : sheet.kind === 'cohosts' ? 'Co-hosts' : sheet.kind === 'messages' ? 'Messages' : sheet.kind === 'risks' ? (besideRisk ? String(besideRisk.title || 'This risk').trim() : 'What could go wrong') : sheet.kind === 'rain' ? 'If it rains' : sheet.kind === 'calmer' ? 'A calmer order' : sheet.kind === 'shop-run' ? 'Send a run to a helper' : sheet.kind === 'crabs' ? 'The crab order' : sheet.kind === 'events' ? 'Your plans' : sheet.kind === 'calloff' ? offQuestion(event) : sheet.kind === 'backon' ? backOnQuestion(event) : sheet.kind === 'meaning' ? 'Make it yours' : sheet.kind === 'qr' ? (sheet.vendorQr ? 'Scan for the details' : 'Scan to RSVP') : sheet.kind === 'sweep' ? (sheet.focus === 'bookings' ? 'Confirm every booking' : 'Reconfirm your vendors') : sheet.kind === 'thanks' ? 'The thank-you run' : sheet.kind === 'settings' ? ((neuMode && NEU_SET_TITLE[sheet.section || (sheet.account || sheet.keep ? 'account' : '')]) || 'You & settings') : voiced('guests', peopleMode ? 'People' : 'Guest list')}</strong>
+              <strong id="sheet-title" role="heading" aria-level={2} data-title-step={besideTask || besideRisk ? '' : undefined}>{sheet.kind === 'nav' ? 'Menu' : sheet.kind === 'shop-share' ? 'Share the list' : sheet.kind === 'shop-prices' ? 'Prices' : sheet.kind === 'invite-check' ? 'Before you invite' : sheet.kind === 'invite-design' ? 'Invite page' : sheet.kind === 'invite-sent' ? 'What went out' : sheet.kind === 'date' ? 'Date & time' : sheet.kind === 'venue' ? voiced('venue', 'Venue') : sheet.kind === 'sections' ? 'All sections' : sheet.kind === 'pass' ? 'The One-Event Pass' : sheet.kind === 'help' ? 'Feeling stuck?' : sheet.kind === 'ask' ? ASK_LABEL : sheet.kind === 'vendors' ? (besideVendor ? String(besideVendor.name || besideVendor.category || 'Vendor').trim() : voiced('vendors', 'People you’re hiring')) : sheet.kind === 'budget' ? 'Your money' : sheet.kind === 'food' ? voiced('food', FOOD_LABEL) : sheet.kind === 'bringing' ? voiced('food', FOOD_LABEL) : sheet.kind === 'foodplan' ? voiced('food', FOOD_LABEL) : sheet.kind === 'tasks' ? (besideTask ? (splitTask(besideTask.task || besideTask.title || 'This step').lead || 'This step') : 'Your checklist') : sheet.kind === 'draft' ? (sheet.heading || sheet.title || 'Written for you') : sheet.kind === 'decisions' ? ((besideOne && ([...(decisionBoard.open || []), ...(decisionBoard.locked || []), ...(decisionBoard.deferred || [])].find(r => r && String(r.id) === besideOne) || {}).label) || 'Calls to make') : sheet.kind === 'space' ? 'Space, seats & helpers' : sheet.kind === 'seating' ? 'Who sits where' : sheet.kind === 'lodging' ? LODGING_LABEL : sheet.kind === 'air' ? 'Getting here' : sheet.kind === 'ground' ? 'Getting around' : sheet.kind === 'costshare' ? 'Who pays for what' : sheet.kind === 'celebration' ? ((trip && trip.title) || 'The dinner') : sheet.kind === 'days' ? 'Your days' : sheet.kind === 'split' ? 'Split the costs' : sheet.kind === 'family' ? 'Share with family' : sheet.kind === 'calendar' ? 'Calendar' : sheet.kind === 'remind' ? REMINDERS_LABEL : sheet.kind === 'cohosts' ? 'Co-hosts' : sheet.kind === 'messages' ? 'Messages' : sheet.kind === 'risks' ? (besideRisk ? String(besideRisk.title || 'This risk').trim() : 'What could go wrong') : sheet.kind === 'rain' ? 'If it rains' : sheet.kind === 'calmer' ? 'A calmer order' : sheet.kind === 'shop-run' ? 'Send a run to a helper' : sheet.kind === 'crabs' ? 'The crab order' : sheet.kind === 'events' ? 'Your plans' : sheet.kind === 'calloff' ? offQuestion(event) : sheet.kind === 'raindate' ? 'What’s the rain date?' : sheet.kind === 'moverain' ? moveQuestion(event) : sheet.kind === 'backon' ? backOnQuestion(event) : sheet.kind === 'meaning' ? 'Make it yours' : sheet.kind === 'qr' ? (sheet.vendorQr ? 'Scan for the details' : 'Scan to RSVP') : sheet.kind === 'sweep' ? (sheet.focus === 'bookings' ? 'Confirm every booking' : 'Reconfirm your vendors') : sheet.kind === 'thanks' ? 'The thank-you run' : sheet.kind === 'settings' ? ((neuMode && NEU_SET_TITLE[sheet.section || (sheet.account || sheet.keep ? 'account' : '')]) || 'You & settings') : voiced('guests', peopleMode ? 'People' : 'Guest list')}</strong>
               </div>
               {(() => {
                 // ── CLOSE EARNS ITS WEIGHT AS THE WORK LANDS (2026-09-17) ────────
@@ -24045,6 +24067,8 @@ export default function HostShellV2() {
             )}
             {/* YOUR PLANS: the plan switcher's body is PlanSwitcherSheet (Wave 1
                 leftovers, owner 12/1/2026). What counts as "yours" is told there. */}
+            {sheet.kind === 'raindate' && <RainDateSheet event={event} onSave={saveRainDate} />}
+            {sheet.kind === 'moverain' && <MoveRainSheet event={event} onMove={moveToRainDate} onKeep={backFromRain} />}
             {sheet.kind === 'calloff' && <CallOffSheet onCallOff={callItOff} onKeep={() => setSheet(null)} />}
             {sheet.kind === 'backon' && <BackOnSheet event={event} onBackOn={putItBackOn} onLeave={() => setSheet(null)} />}
             {sheet.kind === 'events' && (

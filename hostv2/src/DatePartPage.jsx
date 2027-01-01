@@ -24,6 +24,7 @@ import DoneCard, { neuIsOn } from './DoneCard.jsx';
 import { dateDoneCopy } from './partDone.js';
 import { focusLanding } from './focusLanding.js';
 import { landingSelectors } from './landingTargets.js';
+import { rainRow } from '@app/lib/rainDate';
 import { NeuDateKick, NeuDateRows, NeuDateAsk, NeuDaySheet, NeuTimeSheet, NeuDatePoll, shortDay, twelve as twelveOf } from './NeuDatePage.jsx';
 
 export const DATE_TITLE = 'Date & time';
@@ -150,7 +151,13 @@ export default function DatePartPage({ event, engine, a, common, onBack = null }
       : { key: 'more-days', t: 'More than one day?', sub: 'Which dates? From and To — the span line shows the nights', go: () => setSheet('range') };
     // WHEN IT ENDS (5.10): asked for quietly once the day has a time.
     const endRow = hasDay && hasTime ? { key: 'ends', t: twelveOf(event.endTime) ? 'Ends at ' + twelveOf(event.endTime) : 'When it ends', sub: 'Your invite and the details you send vendors name it', go: () => setSheet('end') } : null;
-    const rows = hasDay ? [doorsRow, endRow, dayRow, pollRow, calendarRow, daysRow] : [dayRow, { ...(pollRow || { key: 'poll', st: 'open', t: 'Not sure yet', go: () => setView('poll') }), t: 'Not sure yet', sub: 'Offer guests dates to choose from', go: () => setView('poll') }];
+    // THE RAIN DATE (words approved 1/1/2027): outdoor plans only, never asked for.
+    const rain = a.rainDate;
+    const rainRows = !rain ? [] : rain.day
+      ? [{ key: 'rain', t: rainRow(rain.day), sub: 'Nothing moves unless you say so.', go: rain.add },
+        { key: 'rain-move', t: 'Move to the rain date', go: rain.move }, { key: 'rain-remove', t: 'Remove the rain date', go: rain.remove }]
+      : [{ key: 'rain', t: 'Add a rain date', sub: 'Optional. Your invite and vendor details will name it.', go: rain.add }];
+    const rows = hasDay ? [doorsRow, endRow, dayRow, ...rainRows, pollRow, calendarRow, daysRow] : [dayRow, { ...(pollRow || { key: 'poll', st: 'open', t: 'Not sure yet', go: () => setView('poll') }), t: 'Not sure yet', sub: 'Offer guests dates to choose from', go: () => setView('poll') }];
     const neuHero = hasDay ? { label: countdown(event.date), figure: s.span || shortDay(event.date) } : { label: null, figure: 'When is it?' };
     return (<>
       <PartPage {...common} actionOff pathAside={false} hidePath part="date" sub="" question={null} kicker={kick} hero={neuHero}

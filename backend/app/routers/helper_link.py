@@ -294,6 +294,7 @@ def build_helper_payload(data: dict, helper_key: str):
         **{k: data.get(k) for k in ("inviteStyle", "type")
            if isinstance(data.get(k), str) and data.get(k)},
         **({"calledOff": off_words(data)} if off_words(data) else {}),
+        **({"rainDate": data["rainDate"]} if isinstance(data.get("rainDate"), str) and data.get("rainDate") else {}),
         "jobs": slot["jobs"],
     }
 

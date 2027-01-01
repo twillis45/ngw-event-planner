@@ -27,6 +27,7 @@ import { incidentPlanFor } from './knowledge/incidentContext';
 // vendorDetailsMessage imports fmtLongDate from here; both sides only call the
 // other at run time, so the cycle resolves (ES live bindings).
 import { vendorGreetingName } from './vendorDetailsMessage';
+import { rainVendorLine } from './rainDate';
 import { greetingName } from './inviteBatch';
 import { vendorDisplayName } from './vendorDisplayName';
 import { hashtagLine } from './eventHashtag';
@@ -574,6 +575,7 @@ export function draftVendorOutreach(given, vendor, profile) {
     if (Number(vendor.depositAmt) > 0 && !vendor.depositPaid) open.push('the deposit');
     if (open.length) lines.push('', `Still to sort out: ${open.join(' and ')}.`);
     if (/cater|food|bar|beverage|bak|cake|chef/i.test(cat)) lines.push(`I’ll send the final guest count closer to the date.`);
+    if (rainVendorLine(event)) lines.push('', rainVendorLine(event));
     lines.push('', `Does all of that match what you have? ${thanksLine(event)}`);
     if (host) lines.push(host);
     return {
@@ -587,7 +589,7 @@ export function draftVendorOutreach(given, vendor, profile) {
   if (count) bits.push(`for about ${count} guests`);
   if (place && place !== 'our place') bits.push(`at ${place}`);
   const ask = `I’m looking for ${cat}. Are you available that date, and could you share your pricing and what’s included?`;
-  const lines = [greeting, '', `${bits.join(' ')}. ${ask}`, '', thanksLine(event)];
+  const lines = [greeting, '', [`${bits.join(' ')}.`, rainVendorLine(event), ask].filter(Boolean).join(' '), '', thanksLine(event)];
   if (host) lines.push(host);
   // The other half of withholding: silently dropping the headcount would leave
   // the host believing the vendor was told one. `notice` is null when there is
