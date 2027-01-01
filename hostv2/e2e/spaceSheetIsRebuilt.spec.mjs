@@ -57,7 +57,6 @@ const read = (view) => view.evaluate((root) => {
 
 for (const [vpName, vp] of VPS) for (const [lookName, look, theme] of LOOKS) {
   test('the sheet is rebuilt: structure, hierarchy and behavior at ' + vpName + ', ' + lookName, async ({ page }) => {
-    test.setTimeout(90_000);
     await bootSpace(page, { vp, theme, look });
     const view = await openGear(page);
     const m = await read(view);

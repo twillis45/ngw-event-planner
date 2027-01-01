@@ -309,7 +309,7 @@ export default function SpacePartPage({ event, capacity, engine, a, common, onBa
   const acts = (
     <span className="pageacts">
       <button type="button" className="ic" aria-label="Add something borrowed" data-borrowed-add onClick={() => setSheet('add')}>＋</button>
-      {a.decor ? <button type="button" className="ic" aria-label="More" onClick={() => setSheet('more')}>⋯</button> : null}
+      {a.decor ? <button type="button" className="ic" aria-label="More" onClick={() => setSheet('more')}><Glyph name="more" size={18} /></button> : null}
     </span>
   );
   const buffet = a.serviceStyle === 'buffet' && a.guestCount ? a.guestCount : null;

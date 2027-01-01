@@ -273,7 +273,7 @@ export default function HelpersPartPage({ event, engine, a, common }) {
   const acts = (
     <span className="pageacts">
       <button type="button" className="ic" aria-label="Add a helper" data-hp-add onClick={() => setSheet('add')}>＋</button>
-      {!empty ? <button type="button" className="ic" aria-label="More" onClick={() => setSheet('more')}>⋯</button> : null}
+      {!empty ? <button type="button" className="ic" aria-label="More" onClick={() => setSheet('more')}><Glyph name="more" size={18} /></button> : null}
     </span>
   );
   const key = empty

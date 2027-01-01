@@ -75,7 +75,7 @@ const out = {};
 
 for (const [vpName, vp] of VPS) for (const theme of ['dark', 'light']) {
   test('measured at ' + vpName + ', ' + theme + ': rows, screens, taps, targets, text, contrast, no sideways scroll, theme proven', async ({ page }) => {
-    test.setTimeout(120_000);
+    test.setTimeout(90_000);
     await bootSpace(page, { vp, theme, plan: FULL() });
     const check = async (view, name) => {
       const m = await measure(page, view);
