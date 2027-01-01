@@ -573,7 +573,7 @@ function MoneyPage({ event, spend, costRows, engine, a, common, hero, onBack = n
       {mf.expected > 0 && spend && spend.areaPrices === false && <p className="neu-niceline" data-national>{NATIONAL_NOTE}</p>}
       {spend && spend.optionalLines > 0 && spend.optionalHigh > 0 && <p className="neu-niceline" data-money-nice>Nice-to-haves, not in this total: {formatMoney(spend.optionalLow)}–{formatMoney(spend.optionalHigh)} for {spend.optionalLines} {spend.optionalLines === 1 ? 'line' : 'lines'}.</p>}
       {tippable(event).filter((v) => tipKind(v) === 'restaurant').map((v) => <NeuTip key={v.id} v={v} event={event} write={a.writeVendor} />)}
-      <NeuNotInTotal spend={spend} event={event} go={{ budget: a.budget, food: a.list || a.budget, hiring: a.vendors }} /></>);
+      <NeuNotInTotal spend={spend} event={event} go={{ budget: a.budget, food: a.list || a.budget, hiring: a.vendors, section: a.moneySection }} /></>);
   const sponsorsEl = sponsors && <PartRows data="sponsors" rows={[{ key: 'sponsors', label: 'Sponsors', go: a.sponsors }]} />;
   const after = (<>
     {engineEl}

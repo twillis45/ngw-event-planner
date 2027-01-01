@@ -34,7 +34,7 @@ export default function NeuNotInTotal({ spend, event = null, go }) {
   const note = listedRolesNote(unpriced);
   const rowsFor = () => ROWS(spend.optionalLines).map(([k, t, sub, to]) => (
     <li key={k}>
-      <button type="button" className="neu-nit-row" data-notin-row={k} onClick={go[to] || undefined}>
+      <button type="button" className="neu-nit-row" data-notin-row={k} onClick={go.section ? () => go.section(k) : go[to] || undefined}>
         <span className="neu-nit-t">{t}<small>{out && k === 'nice' ? spend.optionalLines + (spend.optionalLines === 1 ? ' extra' : ' extras') + ' you can skip' : sub}</small></span>
         {out && k === 'nice' ? <span className="neu-row-end"><span className="neu-cr-v" data-notin-range>{range}</span>{CHEVRON}</span> : CHEVRON}
       </button>

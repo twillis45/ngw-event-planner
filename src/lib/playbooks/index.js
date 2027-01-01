@@ -7231,7 +7231,7 @@ export function playbookFoodPlan(event, opts = {}) {
     const units = qty == null ? 1 : qty;
     return { p, baseQty, qOver, qty, uLow, uHigh, units };
   };
-  const optionalSpend = { lines: 0, low: 0, high: 0 };
+  const optionalSpend = { lines: 0, low: 0, high: 0, names: [] };
 
   for (const p0 of playbook.purchases) {
     if (p0.category === 'food' || p0.category === 'beverage') continue;
@@ -7240,7 +7240,7 @@ export function playbookFoodPlan(event, opts = {}) {
       const c = supplyCost(p0);
       const lo = Math.round(c.units * c.uLow * pf);
       const hi = Math.round(c.units * c.uHigh * pf);
-      if (lo > 0 || hi > 0) { optionalSpend.lines += 1; optionalSpend.low += lo; optionalSpend.high += hi; }
+      if (lo > 0 || hi > 0) { optionalSpend.lines += 1; optionalSpend.low += lo; optionalSpend.high += hi; optionalSpend.names.push(p0.item); }
       continue;
     }
     // GOVERNANCE REACHES SUPPLIES TOO (Phase 5E.4). This loop iterated the AUTHORED
@@ -7502,6 +7502,7 @@ export function playbookFoodPlan(event, opts = {}) {
     optionalLow: Math.max(0, Math.round(optionalSpend.low)),
     optionalHigh: Math.max(0, Math.round(optionalSpend.high)),
     optionalLines: optionalSpend.lines,
+    optionalNames: optionalSpend.names,
     suppliesSpentLow: Math.max(0, Math.round(supGot('low') / 5) * 5),
     suppliesSpentHigh: Math.max(0, Math.round(supGot('high') / 5) * 5),
     suppliesCount: supItems.length,

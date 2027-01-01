@@ -108,7 +108,7 @@
 [data-neu] .neu-wr-chev{ flex:none; color:var(--neu-c-muted); }
 
 /* MN6: Expected costs, one raised card of rows with a hairline between, and "What it should cost" in a carved well */
-[data-neu] .neu-costcard{ display:flex; flex-direction:column; border-radius:var(--neu-r-card); background:var(--neu-c-page); box-shadow:var(--neu-raise); overflow:hidden; }
+[data-neu] .neu-costcard{ display:flex; flex-direction:column; border-radius:var(--neu-r-card); background:var(--neu-c-page); box-shadow:var(--neu-raise); overflow:hidden; padding:var(--sp-2) var(--sp-1); }
 [data-neu] .neu-costrow{ display:flex; align-items:center; gap:12px; min-height:52px; padding:var(--sp-2) 14px; border:0; background:none; color:var(--neu-c-ink); font:inherit; text-align:left; cursor:pointer; }
 [data-neu] .neu-costrow + .neu-costrow{ border-top:1px solid var(--neu-c-line); }
 [data-neu] .neu-costrow:active{ box-shadow:var(--neu-press); }

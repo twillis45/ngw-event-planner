@@ -7783,6 +7783,33 @@ export default function HostShellV2() {
     if (meaningFormOpen && !meaningEdits) setMeaningEdits({});
     else if (!meaningFormOpen && meaningEdits) setMeaningEdits(null);
   }, [meaningFormOpen, meaningEdits]);
+  // BACK TO YOUR MONEY AT THE SAME SPOT (owner 1/1/2027): the page unmounts under the sheet a row opens, so the tapped row and its
+  // height on screen are kept, and it is put back there when the page returns.
+  const moneySpot = useRef(null);
+  useEffect(() => {
+    if (partsKitPage !== 'money') return undefined;
+    const keep = (e) => {
+      const row = e.target.closest && e.target.closest('.view[data-view="money"] :is([data-row], [data-notin-row])');
+      if (!row) return;
+      const k = row.hasAttribute('data-row') ? 'data-row' : 'data-notin-row';
+      moneySpot.current = { sel: '.view[data-view="money"] [' + k + '="' + row.getAttribute(k) + '"]', y: row.getBoundingClientRect().top };
+    };
+    document.addEventListener('click', keep, true);
+    return () => document.removeEventListener('click', keep, true);
+  }, [partsKitPage]);
+  useLayoutEffect(() => {
+    if (!sheet) { moneySpot.current = null; return; }
+    const spot = moneySpot.current;
+    if (!spot || partsKitPage !== 'money') return;
+    moneySpot.current = null;
+    // Again as the page settles: its height still moves for a beat after it comes back.
+    [30, 200, 500].forEach((ms) => setTimeout(() => {
+      const el = document.querySelector(spot.sel);
+      let box = el && el.parentElement;
+      while (box && !(box.scrollHeight > box.clientHeight && /auto|scroll/.test(getComputedStyle(box).overflowY))) box = box.parentElement;
+      if (box) box.scrollTop += el.getBoundingClientRect().top - spot.y;
+    }, ms));
+  }, [sheet, partsKitPage]);
   // THREE COLUMNS (owner, 11/30/2026): from 1194 with the sidebar up, a card
   // that People you're hiring or Calls to make opens one tap down docks beside
   // the page, which stays up as the list. The card is the same old sheet, and
@@ -18734,6 +18761,15 @@ export default function HostShellV2() {
           setPaymentEntry({ eventId: event.id, rowId: rowId || (manual[0] ? manual[0].id : planCat ? 'est:' + planCat.label : 'new'), category: '', amount: '', error: '' });
           legacy('budget')();
         };
+        // The shopping list, unfolded, on the group's first line with no price of hers.
+        const landShopGroup = (groups) => () => {
+          const lines = ((foodPlan && foodPlan.list) || []).filter((x) => x && !x.skipped && groups.includes(x.group));
+          const first = lines.find((x) => !(x.locked != null && (event.foodReal || {})[x.id])) || lines[0];
+          setShopTrim(false); setShopStore(null); setFoodTune(null);
+          setFoodGroupsOpen((m) => ({ ...m, ...Object.fromEntries(groups.map((g) => [g, true])) }));
+          legacy('food', first ? { focus: first.id } : null)();
+          if (first && openListLine(first.id)) focusLanding([priceLinksSel(first.id), foodOpenSel(first.id) + ' button']);
+        };
         const keepHere = () => setSheet(s => (s && s.kind === 'draft' && !s.from ? { ...s, from: here } : s));
         const stayName = String((travel.lodging && travel.lodging.hotelName) || '').trim();
         // THE ENGINE'S RECOMMENDATIONS, CARRIED (owner, 11/29/2026: "don't lose
@@ -18804,7 +18840,10 @@ export default function HostShellV2() {
             status={toastMsg && !partsUnder ? { msg: toastMsg, ok: toastTone === 'ok', action: toastAction ? (toastAction.label || 'Undo') : null, onAction: runToastAction, dismiss: toastMeta.dismiss ? dismissReplyNotice : null } : null}
             foodPlan={foodPlan} noKitchen={noKitchen} capacity={capacity} spend={spend} shop={{ plan: shopPlan, storeTotals: shopStoreTotals }}
             engine={engineFor(partPage)}
-            costRows={hostRows.map(r => ({ ...r, go: r.kind === 'budget' ? pay(r.budgetRowIds[0]) : r.kind === 'vendors' ? legacy('vendors', { focus: r.vendorIds.length === 1 ? r.vendorIds[0] : null }) : r.kind === 'space' ? () => openWhatToBring(here) : legacy('budget') }))}
+            costRows={hostRows.map(r => ({ ...r, go: r.kind === 'budget' ? pay(r.budgetRowIds[0]) : r.kind === 'vendors' ? legacy('vendors', { focus: r.vendorIds.length === 1 ? r.vendorIds[0] : null }) : r.kind === 'space' ? () => openWhatToBring(here)
+              // A row lands on its own content (owner 1/1/2027): the list's parts open the list at their group, never Your money again.
+              : r.kind === 'food' ? landShopGroup(['Food', 'Dessert']) : r.kind === 'drinks' ? landShopGroup(['Drinks']) : r.kind === 'supplies' ? landShopGroup(supplGroupName ? [supplGroupName] : [])
+              : r.kind === 'crabs' ? legacy('crabs') : r.kind === 'lodging' ? () => goToLodgingCockpit() : legacy('budget') }))}
             calls={{ board: decisionBoard, ordered: callsOrdered, ndFor: playbookDecisionND }}
             risks={{ rows: riskRows.map(x => ({ ...x, mitigation: x.r.mitigation, route: riskRouteFor(x.r) })) }}
             dinnerIds={partDinnerIds()}
@@ -18845,6 +18884,8 @@ export default function HostShellV2() {
             actions={{
               // Food, drinks & supplies
               list: legacy('food'),
+              // "Not in this total": each row lands on its own section of How we got this.
+              moneySection: (k) => { legacy('budget', { focus: 'money-' + k })(); focusLanding(['[data-money-section="' + k + '"]', '[data-money-section="real"]']); },
               shop: () => shopFirstLine(legacy('food')),
               estimate: () => { setEstOpen(true); legacy('food')(); },
               // Lands ON the open calls: the sheet opens at its end otherwise, past the question.
@@ -30782,11 +30823,11 @@ export default function HostShellV2() {
                                   // beside a food sheet that said 15. It names the count the
                                   // food page and food sheet name (lib/planCosts perHeadLine).
                                   const ph = foodPlan.foodHigh > 0 ? perHeadLine(foodPlan.foodLow, foodPlan.foodHigh, event, fmt) : '';
-                                  return ph ? <>Full food and drink plan: ≈ {ph}. </> : null;
+                                  return ph ? <span data-money-section="head" tabIndex={-1}>Full food and drink plan: ≈ {ph}. </span> : null;
                                 })()}
-                                {foodPlan.realCount > 0
+                                <span data-money-section="real" tabIndex={-1}>{foodPlan.realCount > 0
                                   ? <>{foodPlan.realCount} of {foodPlan.itemCount} priced, the rest estimated.</>
-                                  : <>All {COUNT_LABELS.foodItems(foodPlan.itemCount)} {MONEY_LABELS.estimated} — add a real price anytime (bought or not).</>}
+                                  : <>All {COUNT_LABELS.foodItems(foodPlan.itemCount)} {MONEY_LABELS.estimated} — add a real price anytime (bought or not).</>}</span>
                                 {/* SILENCE READS AS "THESE ARE YOUR PRICES" (2026-09-18).
                                     priceContext is set only when the regional factor is
                                     NOT 1 (~:1460), and rendered only when truthy — so a
@@ -30804,7 +30845,7 @@ export default function HostShellV2() {
                                     adjusted for the South" — about the same numbers, on
                                     the same event, where one host can see both.
                                     Both now ask geoPlanNote, so they cannot drift again. */}
-                                {' '}{priceNote()}
+                                {' '}<span data-money-section="from" tabIndex={-1}>{priceNote()}</span>
                               </div>
                             )}
                             {/* #39 POST-HOC PRICE NUDGE — only when the budget is
@@ -30888,7 +30929,7 @@ export default function HostShellV2() {
                           this, and telling a host they have committed to favors
                           they may never buy is the invention this refuses. */}
                       {spend.optionalLines > 0 && spend.optionalHigh > 0 ? (
-                        <div data-money-nice style={{ borderTop: '1px solid var(--line-soft)', paddingTop: 'var(--sp-2)', marginTop: 'var(--sp-2)' }}>
+                        <div data-money-nice data-money-section="nice" tabIndex={-1} style={{ borderTop: '1px solid var(--line-soft)', paddingTop: 'var(--sp-2)', marginTop: 'var(--sp-2)' }}>
                           <div className="line" style={{ padding: 0 }}>
                             <span>Nice-to-haves, if you buy them</span>
                             <span className="amt">~{fmt(spend.optionalLow)}–{fmt(spend.optionalHigh)}</span>
@@ -30898,6 +30939,7 @@ export default function HostShellV2() {
                             shopping list — decorations and extras nobody needs to pull the day off. Not counted above,
                             because you haven’t said you want {spend.optionalLines === 1 ? 'it' : 'them'}.
                           </p>
+                          <ul className="grounding" data-money-nice-names>{(spend.optionalNames || []).map((n) => <li key={n}>{n}</li>)}</ul>
                         </div>
                       ) : null}
                     </>
