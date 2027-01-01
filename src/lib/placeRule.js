@@ -125,10 +125,12 @@ export function placeStepsFor(event, playbook) {
 }
 
 /** A step that looks for a venue is off once she has one saved (SP4). The caller keeps a finished one. */
-export function stepHunts(event, task) {
+export function stepHunts(event, task, tasks = []) {
   const text = String((task && task.label) || '');
-  // A tour step that is also the only place the curfew is asked stays until its reworded version is approved (owner/wave3/WORDING-batch5b.md).
-  if (!HUNTS.test(text) || /\bcurfew\b/i.test(text)) return false;
+  if (!HUNTS.test(text)) return false;
+  // A tour step that is the plan's only ask of when it ends stays until its reworded version is approved (owner/wave3/WORDING-batch5b.md).
+  const ENDS = /\bcurfew\b|hard.?out/i;
+  if (ENDS.test(text) && !tasks.some((o) => o !== task && !HUNTS.test(String(o.label || '')) && ENDS.test(String(o.label || '')))) return false;
   const v = venueFor(event);
   return !isTripEvent(event) && !v.isHome && !!(v.name || v.address);
 }

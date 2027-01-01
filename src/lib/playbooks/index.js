@@ -2298,7 +2298,7 @@ export function playbookChecklist(event, asOf) {
     // Choice gate — a task tagged whenChoice appears only for the matching pick.
     if (!choiceShown(event, t.whenChoice)) continue;
     if (t.smallLabel && isSmallTrip(event)) t = { ...t, label: t.smallLabel };
-    if (stepHunts(event, t) && !stepFinished(event, `pbt-${event.id}-${t.id}`)) continue;
+    if (stepHunts(event, t, playbook.tasks) && !stepFinished(event, `pbt-${event.id}-${t.id}`)) continue;
     // Stand-down gate — a task tagged standsDownWhen retires once the host has
     // ANSWERED one of those ways (never on a default; see standsDown). The same
     // vocabulary decisions use. First use: the wedding's license steps after a
