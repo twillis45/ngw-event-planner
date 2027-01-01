@@ -4163,16 +4163,22 @@ const DAYOF_RIDES_ROW = {
 // fryer, which is not a way home.
 const COVERS_RIDES_RE = /(sober (driver|ride|way home)|designated driver|rides? home|rideshare|take (their|the) keys|way home)/i;
 
-// WHEN A DAY-OF JOB FALLS (3.7, audit batch 9): "Before guests arrive" holds only jobs due before the start. Clean-up is
-// after; a step the playbook times past the start ("T0 +1:30") is during, and so is one timed at it ("T0") that is the
-// event itself (a ceremony, the programme) or says so (`daySlot`). A run-of-show row (a trip) carries its kind in its id.
+// WHEN A DAY-OF JOB FALLS (3.7, audit batch 9): "Before guests arrive" holds only jobs due before the start. The step's
+// time is read first: one timed before the start ("T0 -2h", the pre-clean) is before, whatever its phase. Then clean-up is
+// after; a step timed past the start ("T0 +1:30") is during, and so is one timed at it ("T0") that is the event itself (a
+// ceremony, the programme) or says so (`daySlot`). A run-of-show row (a trip) carries its kind in its id,
+// `pb-ros-<event id>-<kind>`, so the event's own id is what is matched, never a fixed one.
 const THE_EVENT_ITSELF = new Set(['ceremony', 'documents', 'event', 'legal', 'memory', 'program']);
-export function dayOfSlot(id, task) {
-  const ros = /^pb-ros-x-([a-z]+)(-|$)/.exec(String(id));
-  if (ros) return ros[1] === 'cleanup' ? 'after' : (ros[1] === 'program' || ros[1] === 'arrival') ? 'during' : 'before';
+export function dayOfSlot(event, id, task) {
+  const rosHead = `pb-ros-${event && event.id}-`;
+  if (String(id).startsWith(rosHead)) {
+    const kind = String(id).slice(rosHead.length).split('-')[0];
+    return kind === 'cleanup' ? 'after' : (kind === 'program' || kind === 'arrival') ? 'during' : 'before';
+  }
   if (!task) return 'before';
-  if (task.phase === 'cleanup') return 'after';
   const when = String(task.when || '');
+  if (/T0\s*-/.test(when)) return 'before';
+  if (task.phase === 'cleanup') return 'after';
   if (/T0\s*\+/.test(when)) return 'during';
   return task.daySlot || (when.trim() === 'T0' && THE_EVENT_ITSELF.has(task.phase) ? 'during' : 'before');
 }
@@ -4202,11 +4208,11 @@ export function playbookDayOfChecklist(event) {
       // The list reads "Before guests arrive": putting the food away comes after they do.
       const steps = (playbookChecklist(event) || [])
         .filter((r) => r && r.leadDays === 0 && r.id && r.task && !/-t_food_away(_late)?$/.test(String(r.id)))
-        .map((r) => ({ id: r.id, label: r.task, detail: '', severity: 'high', slot: dayOfSlot(r.id, ((pb && pb.tasks) || []).find((t) => `pbt-x-${t.id}` === String(r.id))) }));
+        .map((r) => ({ id: r.id, label: r.task, detail: '', severity: 'high', slot: dayOfSlot(event, r.id, ((pb && pb.tasks) || []).find((t) => `pbt-${event.id}-${t.id}` === String(r.id))) }));
       if (steps.length) return steps;
       return (playbookRunOfShow(event) || [])
         .filter((r) => r && r.id && r.segment && (r.day || 1) === 1)
-        .map((r) => ({ id: r.id, label: r.segment, detail: '', severity: 'high', slot: dayOfSlot(r.id) }));
+        .map((r) => ({ id: r.id, label: r.segment, detail: '', severity: 'high', slot: dayOfSlot(event, r.id) }));
     } catch (_e) { return []; }
   })();
   // Two people on a trip serve no food and stage no trash station (trips audit T-005): the pair
