@@ -4532,6 +4532,7 @@ const AGING_CAP = 6;        // …bounded so age never overpowers a full status 
 
 const WEIGHT_SCORE = { high: 3, med: 2, low: 1 };
 const EMO_SCORE = { high: 2, med: 1, low: 0 };
+export const PLENTY_BUT_HARD = 'Plenty of time. Hard to change once it’s set.';
 const REV_SCORE = { locked: 2, costly: 1, reversible: 0 };
 
 // ── Wave-2b · DERIVED importance (kill the flat tie for the 37 un-authored playbooks) ──
@@ -4680,7 +4681,7 @@ function decisionRankReason(row) {
   if (row.deliversHeartMoment) return 'The moment your guests will remember.';
   if (od > 0 && row.weight === 'high') return `High-stakes — and ${od} ${od === 1 ? 'day' : 'days'} late.`;
   if (od > 0) return `${od} ${od === 1 ? 'day' : 'days'} late.`;
-  if (row.reversibility === 'locked') return 'Hard to change once it’s set — worth settling early.';
+  if (row.reversibility === 'locked' && row.because !== PLENTY_BUT_HARD) return 'Hard to change once it’s set — worth settling early.';
   if (row.weight === 'high') return 'High-stakes — it shapes everything after it.';
   // Wave-2b DERIVED reasons — machine-derived from the decision's own structure. Phrased so
   // they read as derived, never as an authored human rationale (Honesty guardrail: a
@@ -5229,7 +5230,8 @@ export function playbookDecisionBoard(event, asOf, profile) {
       // only reads as sensible inside a real planning window; beyond it, say there's plenty of time.
       because = daysOut === null ? 'Ready when you are.'
         : daysOut <= 0 ? 'Good to lock today.'
-          : daysOut > 45 ? 'Ready when you are — plenty of time.'
+          // ONE LINE ON TIME AND COST TO CHANGE (W16, approved words): the two never read as disagreeing.
+          : daysOut > 45 ? (d.reversibility === 'costly' || d.reversibility === 'locked' ? PLENTY_BUT_HARD : 'Ready when you are — plenty of time.')
             : `Good to lock — about ${daysOut} ${daysOut === 1 ? 'day' : 'days'} out.`;
     }
     // `ask` carries the AUTHORED question, derived from d.label — the full
