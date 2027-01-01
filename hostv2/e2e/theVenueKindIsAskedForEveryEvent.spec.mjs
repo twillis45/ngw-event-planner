@@ -25,7 +25,7 @@ test('nothing said about the place: the page asks the type, lights neither, and 
   test.setTimeout(60000);
   await boot(page);
   const keys = page.locator('[data-vn-key]:visible');
-  await expect(keys).toHaveCount(3);
+  await expect(keys).toHaveCount(4); // "A restaurant" is the fourth (owner 12/29/2026)
   for (const k of ['home', 'venue', 'public']) await expect(page.locator(`[data-vn-key="${k}"]:visible`).first()).toHaveAttribute('aria-pressed', 'false');
   await expect(page.locator('[data-venue-capture]:visible').first()).toBeVisible();
   await expect(page.locator('[data-vn-caption]')).toHaveCount(0);   // nothing selected: nothing under the keys

@@ -25,6 +25,7 @@ const text = (page) => page.evaluate(() => (document.body.innerText || '').repla
 test('a restaurant checklist asks the restaurant and drops the house work', async ({ page }) => {
   await boot(page, plan('Coyote Grill'));
   await openSectionByName(page, 'Checklist');
+  await page.getByRole('button', { name: 'Draft my checklist from the playbook' }).click();
   await expect(page.getByText('Reserve the table').first()).toBeVisible();
   expect(await text(page)).not.toMatch(/bag trash|Chill drinks|Hang decor/i);
 });
@@ -32,5 +33,7 @@ test('a restaurant checklist asks the restaurant and drops the house work', asyn
 test('a home checklist is not given the restaurant rows', async ({ page }) => {
   await boot(page, plan('Home'));
   await openSectionByName(page, 'Checklist');
+  await page.getByRole('button', { name: 'Draft my checklist from the playbook' }).click();
+  await expect(page.getByRole('button', { name: 'Draft my checklist from the playbook' })).toHaveCount(0);
   expect(await text(page)).not.toMatch(/Reserve the table/);
 });
