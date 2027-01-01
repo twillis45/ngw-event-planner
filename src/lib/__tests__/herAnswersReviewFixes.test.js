@@ -45,6 +45,23 @@ describe('2: thunder, and cold, on a kind held outside', () => {
     expect(heard(january('The Cookout', { venue: 'The Hall', venueKind: 'venue', indoorOutdoor: 'outdoor' }))).toBe(1);
     expect(cold(january('The Cookout', { venue: 'The Hall', venueKind: 'venue', indoorOutdoor: 'outdoor' }))).toEqual(['cold-plan', 'cold-guests']);
   });
+  test('a room’s name or her note that says outdoors wins: thunder, and both cold steps', () => {
+    const outside = ['Hilton Hotel Terrace', 'Luigi’s Restaurant Patio', 'Courthouse Lawn', 'Town Hall Park', 'Rooftop at the Hilton Hotel', 'Parish Hall Courtyard', 'Community Center Back Yard',
+      'Office Rooftop Deck', 'Hyatt Resort Beach', 'Banquet Hall Outdoor Pavilion', 'Marriott Pool Deck', 'The Grill Beer Garden', 'Clubhouse Lawn', 'VFW Hall (outside)', 'Bistro on the Lake', 'Rooftop Bar', 'Joe’s Bar Patio',
+      'Westin Poolside', 'Sheraton Pool', 'Community Center Gazebo', 'Tent at the Hotel', 'Courthouse Steps', 'Hall Pavilion'];
+    const inside = ['The Hall', 'The Garden Hall', 'Hilton Garden Inn', 'Olive Garden', 'Luigi’s Restaurant', 'Park Hyatt Hotel', 'Park Avenue Ballroom', 'Lakeview Banquet Hall', 'Riverside Grill',
+      'Lake Street Diner', 'Parkside Tavern', 'Outback Steakhouse', 'City Hall', 'The Office', 'Joe’s Bar', 'Deckard’s Restaurant', 'Lawndale Community Center',
+      'Courtyard by Marriott', 'Pavilion Hall', 'Pool Hall', 'The Barn Banquet Hall'];
+    const got = (venue, more) => {
+      const e = january('The Cookout', { venue, venueKind: 'venue', ...more });
+      return [heard(e) > 0, cold(e).join()];
+    };
+    expect(outside.filter((v) => String(got(v)) !== 'true,cold-plan,cold-guests')).toEqual([]);
+    expect(inside.filter((v) => String(got(v)) !== 'false,')).toEqual([]);
+    ['Ceremony on the lawn outdoors', 'Dinner is on the patio', 'We will be out in the yard', 'Photos in the park after'].forEach((notes) => expect([notes, ...got('Hilton Hotel', { notes })]).toEqual([notes, true, 'cold-plan,cold-guests']));
+    ['Park in the back lot', 'No outside food allowed', 'They have no patio', 'Garden view room', 'Bring a deck of cards'].forEach((notes) => expect([notes, ...got('Hilton Hotel', { notes })]).toEqual([notes, false, '']));
+    expect(got('Hilton Hotel Terrace', { indoorOutdoor: 'indoor' })).toEqual([false, '']);
+  });
   test('guests are told "we’ll be outside" only when the place or her answer says so', () => {
     held.forEach((t) => {
       expect([t, cold(january(t))]).toEqual([t, ['cold-plan']]);
@@ -135,7 +152,7 @@ describe('8: a graduation already saved keeps what it had', () => {
       { name: 'Wineglass Photography', category: 'Photography', status: 'Booked' },
       { name: 'Lee', category: 'Bartender', status: 'Considering' },
     ].filter(made)).toEqual([]);
-    expect(['Bartender', 'Bartending', 'Bar service', 'Bar / Beverage', 'Mobile bar'].filter((category) => !made({ name: 'Lee', category, status: 'Booked' }))).toEqual([]);
+    expect(['Bartender', 'Bartending', 'Bar service', 'Bar / Beverage', 'Mobile bar', 'Bartender(s)', 'Mobile bartender', 'Bar / Bartender', 'Bartender / Bar service', 'Bar & Beverage'].filter((category) => !made({ name: 'Lee', category, status: 'Booked' }))).toEqual([]);
   });
   test('on every kind, a drink line she bought or paid stays, whatever she picks next', () => {
     const DRY = /^(no alcohol|dry\b|zero-proof|family-friendly \/ dry)/i;

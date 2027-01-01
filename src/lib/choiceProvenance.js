@@ -98,8 +98,8 @@ export function settleChoicePatch(event, id, value, source, decision) {
 
 // A PLAN SAVED BEFORE A DEFAULT CHANGED KEEPS THE ONE IT STARTED WITH (review w3-b6 item 8): the decision says `savedDefault`.
 // The new default is for a plan made since (`drinksStartDry`), with no bartender booked and no drink ticked off.
-// The vendor's whole category, never a word in its name: a candy bar or a wine-glass studio pours nothing.
-const HIRED_BAR = /^\s*(bartend(er|ers|ing)?|(mobile )?bar|bar service|bar ?\/ ?beverage|bar_beverage)\s*$/i;
+// Any type with "bartend" in it, or a whole bar type; never a word in the vendor's name: a candy bar or a wine-glass studio pours nothing.
+const HIRED_BAR = /bartend|^\s*((mobile )?bar|bar service|bar ?(\/|&|and) ?beverage|bar_beverage)\s*$/i;
 export function asStarted(event, decision) {
   if (!decision || !decision.savedDefault) return decision;
   const hired = ((event && event.vendors) || []).some((v) => isVendorBooked(v) && HIRED_BAR.test(String(v.category || '')));
