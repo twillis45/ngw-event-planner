@@ -1,6 +1,7 @@
 // THE MENU, SAID FROM THE LIST (1/2/2027). The menu step shows what playbookFoodPlan already plans to buy: there is no second menu record,
 // and every change goes back through the list's own fields (foodSwap, foodSkip, foodAdd).
 import { getPlaybook, normalizeAlternative } from './playbooks';
+import { isPorkLine } from './dietAlternatives';
 
 const short = (item) => normalizeAlternative(item).name;
 const NOUNS = ['vegetarian', 'vegan', 'pescatarian']; // the rest describe a guest: "2 kosher guests"
@@ -21,8 +22,8 @@ export function menuOnCard(event, plan) {
   const mainLine = list.find((l) => mainIds.has(l.id)) || null;
   const veg = live.find((l) => l.id === 'diet-veg');
   const swapped = mainLine && mainLine.swappedFrom ? short(mainLine.swappedFrom) : null;
-  // Owner 1/2/2027: where the rule removed a pork dish she picked, the card says so.
-  const off = (plan && plan.porkOffFor) || [];
+  // Owner 1/2/2027: where the rule removed a pork dish she picked, the card says so, never under a pork dish still on the list (her own "Glazed ham").
+  const off = live.some((l) => isPorkLine(l.item)) ? [] : (plan && plan.porkOffFor) || [];
   return {
     porkOff: off.length ? `Pork is off the menu for your ${off.join(' and ').toLowerCase()} guests.` : '',
     mains: live.filter((l) => mainIds.has(l.id) || (l.added && l.main)).map((l) => (l.added ? l.item : short(l.item))),

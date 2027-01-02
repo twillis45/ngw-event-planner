@@ -165,3 +165,13 @@ test('no pork line where no pork pick was removed', () => {
   const e = ev({ foodSwap: { p_protein: 'Pork tenderloin' }, dietCounts: { Halal: 1 } });
   expect(card({ ...e, ...lockMenuPatch(e) }).porkOff).toBe('');
 });
+
+// Review 1/2/2027: the card cannot say pork is off under a pork dish. A dish of her own is read like any other.
+test.each([['main', true, 'mains'], ['side', false, 'also']])('no pork line beside her own Glazed ham as a %s', (_as, main, where) => {
+  const foodAdd = [{ id: 'add-1', name: 'Glazed ham', cost: 0, group: 'Food', main }];
+  ['Halal', 'Kosher'].forEach((diet) => {
+    const m = card(ev({ foodSwap: { p_protein: 'Pork tenderloin' }, dietCounts: { [diet]: 1 }, foodAdd }));
+    expect(m[where]).toContain('Glazed ham');
+    expect(m.porkOff).toBe('');
+  });
+});
