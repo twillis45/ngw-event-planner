@@ -7370,10 +7370,13 @@ export function playbookFoodPlan(event, opts = {}) {
       const dish = p && p.partOf ? _lineById.get(p.partOf) : null;
       if (!dish) continue;
       it.partOf = p.partOf;
-      // THE PORK RULE SETS THE DISH ASIDE, NOT WHAT COMES WITH IT (review 2, 1/2/2027): its pork-free parts stay, so the cheese does. Each is its own
-      // line until the dish is back: no friend's answer and no price of a dish that is off the list.
-      if (_ruleAside.has(dish.id) && !isPorkLine(it.item)) continue;
-      if (dish.skipped) it.skipped = true;
+      // THE PORK RULE SETS THE DISH ASIDE, NOT WHAT COMES WITH IT (reviews 2 and 3, 1/2/2027): its pork-free parts stay, so the cheese does. Until
+      // the dish is back each stands alone: whoever was bringing the dish still brings it (her own answer for the line wins), it is asked for by
+      // name on Bringing, and it carries no price of a dish that is off the list.
+      const alone = _ruleAside.has(dish.id) && !isPorkLine(it.item);
+      if (alone) it.standsAlone = true;
+      if (dish.skipped && !alone) it.skipped = true;
+      if (alone && _ownerMap[it.id] !== undefined) continue;
       if (dish.broughtByCommunity && !_paidByHer(it.id)) {
         it.broughtByCommunity = true;
         if (dish.everyoneBrings) { it.everyoneBrings = true; it.broughtBy = ''; }
@@ -7391,7 +7394,7 @@ export function playbookFoodPlan(event, opts = {}) {
       // `pricedWith` its dish has no price of its own: the dish keeps the band
       // (and citation) it always had, which covered the whole set, and the
       // playbook's total is unchanged. Each says where the price is.
-      if (p.pricedWith && p.pricedWith === p.partOf) {
+      if (p.pricedWith && p.pricedWith === p.partOf && !alone) {
         it.pricedWith = p.pricedWith;
         it.low = 0;
         it.high = 0;

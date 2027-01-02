@@ -20,14 +20,29 @@ import { ownersPatch } from './whoBrings';
 /** The dishes someone else is carrying and that are being served. A part of a
  *  dish (`partOf`: the mash's butter) goes with its dish and is not asked for
  *  on its own (owner ruling 11/23/2026, split shopping lines). Nobody is asked
- *  for a row everyone brings their own of (owner, 12/30/2026). */
+ *  for a row everyone brings their own of (owner, 12/30/2026). A part whose dish
+ *  the table's diet set aside stands alone, so it is asked for by name. */
 export function bringingRows(plan) {
-  return ((plan && plan.list) || []).filter((i) => i && i.broughtByCommunity && !i.everyoneBrings && !i.skipped && !i.partOf);
+  return ((plan && plan.list) || []).filter((i) => i && i.broughtByCommunity && !i.everyoneBrings && !i.skipped && (!i.partOf || i.standsAlone));
+}
+
+/** Bring back a skipped row. A part follows its dish, so a part of a dish SHE
+ *  skipped comes back with the dish; a dish the table's diet set aside stays
+ *  aside. A line the diet set aside records her yes (false), or the rule sets
+ *  it aside again. Returns the patch and the row the message names. */
+export function restoreLine(event, plan, row) {
+  const foodSkip = { ...((event && event.foodSkip) || {}) };
+  const dish = row.partOf && foodSkip[row.partOf] ? ((plan && plan.list) || []).find((x) => x && x.id === row.partOf) : null;
+  for (const line of dish ? [row, dish] : [row]) {
+    delete foodSkip[line.id];
+    if (line.addBack) foodSkip[line.id] = false;
+  }
+  return { patch: { foodSkip }, line: dish || row };
 }
 
 /** The rows nobody is named for because each guest brings their own, in one line. */
 export function everyoneBringsLine(plan) {
-  const names = ((plan && plan.list) || []).filter((i) => i && i.everyoneBrings && !i.skipped && !i.partOf)
+  const names = ((plan && plan.list) || []).filter((i) => i && i.everyoneBrings && !i.skipped && (!i.partOf || i.standsAlone))
     .map((i) => i.short || i.item);
   return names.length ? `Everyone brings their own: ${names.join(', ')}.` : '';
 }

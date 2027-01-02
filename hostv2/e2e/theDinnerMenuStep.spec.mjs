@@ -177,6 +177,16 @@ for (const [look, query] of [['flat', ''], ['depth', '?neu=1']]) {
         expect((await stored(page)).foodSkip.p_appetizer).toBe(false);
       });
 
+      // Review 3: the rule, not she, set the board aside, so her cheese comes back alone.
+      test('a halal table: the cheese she skipped comes back without the board', async ({ page }) => {
+        const saved = ev({ ...ANSWERED, foodSkip: { p_appetizer_cheese: true } });
+        const list = await toList(page, { ...saved, foodChoices: { ...saved.foodChoices, dietary: ['Halal'] } });
+        await list.row('Bring back Cheese for the board').click();
+        await expect(list.row('Mark Cheese for the board bought')).toBeVisible();
+        await expect(list.row('Bring back Charcuterie board')).toBeVisible();
+        expect((await stored(page)).foodSkip).toEqual({});
+      });
+
       // Review 2: a part of a skipped dish comes back only with the dish, so its Bring back brings both.
       test('a board she skipped comes back from its cheese', async ({ page }) => {
         const list = await toList(page, ev({ ...ANSWERED, foodSkip: { p_appetizer: true } }));

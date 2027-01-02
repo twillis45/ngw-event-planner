@@ -14,11 +14,12 @@ export const CATERING_LINE_ID = 'fa-catering';
 
 /**
  * May someone be named for this shopping-list row? A part goes with its dish
- * (owner, 11/23/2026), so it is never asked for alone. A playbook marked
+ * (owner, 11/23/2026), so it is not asked for alone unless the table's diet
+ * set its dish aside (`standsAlone`). A playbook marked
  * `noFoodHandOff` (work events, owner 12/30/2026) hides it for food and drinks.
  */
 export function canBeNamed(event, row) {
-  if (!row || row.skipped || row.partOf || row.everyoneBrings || row.id === CATERING_LINE_ID) return false;
+  if (!row || row.skipped || (row.partOf && !row.standsAlone) || row.everyoneBrings || row.id === CATERING_LINE_ID) return false;
   if (row.group !== 'Supplies') {
     const pb = getPlaybook(event && event.type);
     if (pb && pb.noFoodHandOff) return false;

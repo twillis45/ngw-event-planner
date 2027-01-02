@@ -304,7 +304,7 @@ import BringerPicker from './BringerPicker';
 import { dietTagText } from './dietTags';
 import InviteRules from './InviteRules';
 import { rowStatus, sourcingSettled } from '@app/lib/rowStatus';
-import { migrateBringing, everyoneBringsLine, bringingRows, bringingTally as bringingTallyOf } from '@app/lib/foodBringing';
+import { migrateBringing, everyoneBringsLine, bringingRows, restoreLine, bringingTally as bringingTallyOf } from '@app/lib/foodBringing';
 import InviteToTheList from './InviteToTheList';
 import ShareInviteCard from './ShareInviteCard';
 import InviteSentRecord from './InviteSentRecord';
@@ -10184,14 +10184,8 @@ export default function HostShellV2() {
   // THE LIST'S SKIP AND ITS WAY BACK, one writer each: the row, the swipe, the opened item and Money's ways all call these (patchEvent offers Undo).
   const skipFoodLine = (it) => patchEvent({ foodSkip: { ...(event.foodSkip || {}), [it.id]: true } }, shopTrim ? trimSkipNote(it, shopStoreTotals) : (it.short || it.item) + ' skipped and out of the total.');
   const restoreFoodLine = (it) => {
-    const m = { ...(event.foodSkip || {}) };
-    // A part follows its dish, so a part of a skipped dish comes back only with the dish: both keys are cleared and the dish is named.
-    const dish = it.partOf ? ((foodPlan && foodPlan.list) || []).find((x) => x && x.id === it.partOf && x.skipped) : null;
-    for (const line of dish ? [it, dish] : [it]) {
-      delete m[line.id];
-      if (line.addBack) m[line.id] = false; // set aside by the table's diet: her yes is recorded, or the rule sets it aside again
-    }
-    patchEvent({ foodSkip: m }, ((dish || it).short || (dish || it).item) + ' is back in the total.');
+    const { patch, line } = restoreLine(event, foodPlan, it);
+    patchEvent(patch, (line.short || line.item) + ' is back in the total.');
   };
   // SUPPLIES AND RENTALS, the same way (owner approved 12/31/2026): one writer each for the row, the swipe, the part page and
   // the item view. patchEvent offers Undo. The name is the engine row's.
