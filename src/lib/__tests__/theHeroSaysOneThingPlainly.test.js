@@ -69,6 +69,12 @@ describe('the status line under the hero', () => {
     expect(heroStatusLine({ heroSpeaksThisOverdue: true, assurance: 'The plan uses our pick until you change it. Nothing else changes.', overBy: 244, compressed: true }))
       .toEqual({ text: 'The plan uses our pick until you change it. Nothing else changes.', joinedAssurance: true });
   });
+  // The combined review (1/2/2027): put back to the old code, nothing failed.
+  test('over budget with a step on the card, a late call on our pick still says its line', () => {
+    const assurance = 'The plan uses our pick until you change it. Nothing else changes.';
+    expect(heroStatusLine({ heroSpeaksThisOverdue: true, assurance, overBy: 244, heroHasStep: true }))
+      .toEqual({ text: assurance, joinedAssurance: true });
+  });
   test('otherwise one plain fact, with no verdict and no call to action', () => {
     const r = heroStatusLine({ overBy: 244, fmt: (n) => `$${n}` });
     expect(r.text).toBe('Expected costs are $244 over your budget.');
