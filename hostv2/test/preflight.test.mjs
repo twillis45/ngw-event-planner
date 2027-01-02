@@ -130,10 +130,32 @@ describe('preflight: each mechanical rule, on added lines only', () => {
   });
 });
 
+// The owner's approvals are read from origin/neu-preview, never from the work being checked.
+const APPROVALS = 'scripts/preflightApprovals.json';
+const record = { rule: 'literal', file: 'hostv2/src/styles.css', line: 3, what: ['z-index 56'], date: '1/1/2027', words: 'keep that z-index' };
+// The preview takes the records the way the coordinator lands them: a commit that is not part of the work.
+const preview = (r, records) => {
+  const env = { ...process.env, GIT_INDEX_FILE: path.join(r.dir, '.git/preview-index') };
+  const git = (input, ...a) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', ...a], { cwd: r.dir, env, encoding: 'utf8', input }).trim();
+  const blob = git(typeof records === 'string' ? records : JSON.stringify(records), 'hash-object', '-w', '--stdin');
+  git('', 'read-tree', r.base);
+  git('', 'update-index', '--add', '--cacheinfo', `100644,${blob},${APPROVALS}`);
+  git('', 'update-ref', 'refs/remotes/origin/neu-preview', git('', 'commit-tree', git('', 'write-tree'), '-p', r.base, '-m', 'approval'));
+};
+const withAllow = (r, list) => { const f = path.join(r.dir, '.git', 'allow.json'); fs.writeFileSync(f, JSON.stringify(list)); return f; };
+// The hash of what the work changed in a file, as preflight prints it when it refuses (what the coordinator records).
+const changeOf = (r, entry) => /the change is ([0-9a-f]{64})/.exec(run(r, '--allow', withAllow(r, [entry])).out)?.[1];
+const asEntry = ({ rule, file, line, what }) => ({ rule, file, line, what, reason: 'asked' });
+const approved = (change, records = [record]) => {
+  const r = repo(change);
+  preview(r, records.map((p) => ({ change: changeOf(r, asEntry(p)), ...p })));
+  return r;
+};
+
 describe('preflight: the allow list', () => {
   let fx;
-  beforeAll(() => { fx = repo(add('hostv2/src/styles.css', '.n{ z-index:56; }\n')); });
-  const allow = (list) => { const f = path.join(fx.dir, '.git', 'allow.json'); fs.writeFileSync(f, JSON.stringify(list)); return f; };
+  beforeAll(() => { fx = approved(add('hostv2/src/styles.css', '.n{ z-index:56; }\n'), [record, { ...record, line: 2 }]); });
+  const allow = (list) => withAllow(fx, list);
   const entry = { rule: 'literal', file: 'hostv2/src/styles.css', line: 3, what: ['z-index 56'], reason: 'owner 1/1/2027' };
   it('an allowed finding passes and is printed with its reason', () => {
     const r = run(fx, '--allow', allow([entry]));
@@ -148,7 +170,7 @@ describe('preflight: the allow list', () => {
     expect(r.out).toContain('UNUSED');
   });
   it('an entry clears only the texts it names; anything else on the line fails', () => {
-    const more = repo(add('hostv2/src/styles.css', '.n{ z-index:56; margin-left:37px; color:#f0f; }\n'));
+    const more = approved(add('hostv2/src/styles.css', '.n{ z-index:56; margin-left:37px; color:#f0f; }\n'));
     const f = path.join(more.dir, '.git', 'allow.json'); fs.writeFileSync(f, JSON.stringify([entry]));
     const r = run(more, '--allow', f);
     expect(r.status, r.out).toBe(1);
@@ -159,11 +181,92 @@ describe('preflight: the allow list', () => {
     expect(r.out).toContain('ALLOWED literal hostv2/src/styles.css:3 z-index 56');
   });
   it('a second copy of an allowed text on the line fails', () => {
-    const twice = repo(add('hostv2/src/styles.css', '.n{ z-index:56; } .m{ z-index:56; }\n'));
+    const twice = approved(add('hostv2/src/styles.css', '.n{ z-index:56; } .m{ z-index:56; }\n'));
     const f = path.join(twice.dir, '.git', 'allow.json'); fs.writeFileSync(f, JSON.stringify([entry]));
     const r = run(twice, '--allow', f);
     expect(r.status, r.out).toBe(1);
     expect(r.out).toMatch(/FAIL .*z-index 56 x2/);
+  });
+  // One case each: every refusal runs the script in its own repo.
+  const change = add('hostv2/src/styles.css', '.n{ z-index:56; }\n');
+  const refused = (r, why, also = []) => {
+    const out = run(r, '--allow', withAllow(r, [entry]));
+    expect(out.status, why + '\n' + out.out).toBe(1);
+    expect(out.out, why).toContain('REFUSED');
+    expect(out.found, why).toEqual([...also, 'literal hostv2/src/styles.css:3'].sort());
+    expect(out.out, why).not.toContain('ALLOWED');
+  };
+  it.each([
+    ['an empty record', []],
+    ['approved for another line', [{ ...record, line: 4 }]],
+    ['approved for another file', [{ ...record, file: 'hostv2/src/other.css' }]],
+    ['approved for another rule', [{ ...record, rule: 'skip' }]],
+    ['approved for another text', [{ ...record, what: ['z-index 57'] }]],
+    ['no owner words', [{ ...record, words: ' ' }]],
+    ['no date', [{ ...record, date: undefined }]],
+    ['no hash of the change', [{ ...record, change: undefined }]],
+    ['the hash of another change', [{ ...record, change: 'a'.repeat(64) }]],
+  ])('an entry the owner never approved is refused: %s', (why, records) => {
+    refused(approved(change, records), why);
+  });
+  it('an entry with no preview and no record is refused', () => {
+    refused(repo(change), 'no preview and no record');
+  });
+  // A builder writing the record into their own work does not approve it: committed or not, only the preview's copy counts.
+  it('a record in the builder\'s own work approves nothing, committed or not', () => {
+    const own = approved(change, []);
+    fs.mkdirSync(path.join(own.dir, 'scripts'), { recursive: true });
+    fs.writeFileSync(path.join(own.dir, APPROVALS), JSON.stringify([{ ...record, change: changeOf(own, entry) }]));
+    refused(own, 'a record in the working tree', ['approvals scripts/preflightApprovals.json:1']);
+    own.git('add', '-A'); own.git('commit', '-qm', 'my own approval');
+    refused(own, 'a record in my own commit', ['approvals scripts/preflightApprovals.json:1']);
+  });
+  it('an approval fits one edit: a second, different edit to the same file, line and text is refused', () => {
+    const news = 'hostv2/src/whatsNew.json';
+    const frozen = { rule: 'frozen', file: news, line: 1, what: ['frozen file edited'] };
+    const first = repo({ [news]: '["approved entry"]\n' });
+    const signed = { ...frozen, change: changeOf(first, asEntry(frozen)), date: '1/2/2027', words: 'that entry only' };
+    preview(first, [signed]);
+    const ok = run(first, '--allow', withAllow(first, [asEntry(frozen)]));
+    expect(ok.status, ok.out).toBe(0);
+    for (const text of ['["another entry"]\n', '["approved entry","and one more"]\n']) {
+      const next = repo({ [news]: text });
+      preview(next, [signed]);
+      const out = run(next, '--allow', withAllow(next, [asEntry(frozen)]));
+      expect(out.status, out.out).toBe(1);
+      expect(out.found, out.out).toEqual([`frozen ${news}:1`]);
+      expect(out.out).toContain('REFUSED');
+    }
+  });
+  it('the same for any finding: the text matches, what else the file changed does not', () => {
+    const css = (text) => repo(add('hostv2/src/styles.css', text));
+    const one = css('.n{ z-index:56; }\n');
+    const lit = { ...record, change: changeOf(one, entry) };
+    const two = css('.other{ z-index:56; }\n');
+    preview(two, [lit]);
+    expect(run(two, '--allow', withAllow(two, [entry])).status).toBe(1);
+  });
+  it('an edit to the approval record is flagged alone, and fails beside any other work; no allow entry clears it', () => {
+    const alone = repo({ [APPROVALS]: JSON.stringify([record]) });
+    const a = run(alone);
+    expect(a.status, a.out).toBe(0);
+    expect(a.out).toContain(`FLAG approvals ${APPROVALS}`);
+    const mixed = repo({ [APPROVALS]: JSON.stringify([record]), ...add('hostv2/src/styles.css', '.new{ z-index:0; }\n') });
+    const m = run(mixed);
+    expect(m.status, m.out).toBe(1);
+    expect(m.found, m.out).toEqual([`approvals ${APPROVALS}:1`]);
+    const entryFor = { rule: 'approvals', file: APPROVALS, line: 1, what: ['approval record edited'], reason: 'asked' };
+    preview(mixed, [{ ...entryFor, change: changeOf(mixed, entryFor), date: '1/2/2027', words: 'x' }]);
+    expect(run(mixed, '--allow', withAllow(mixed, [entryFor])).status).toBe(1);
+    const gone = repo(add('hostv2/src/styles.css', '.new{ z-index:0; }\n'), { [APPROVALS]: '[]' });
+    fs.rmSync(path.join(gone.dir, APPROVALS));
+    expect(run(gone).found).toEqual([`approvals ${APPROVALS}:1`]);
+  });
+  it('a record that cannot be read is an error, not a pass', () => {
+    const bad = repo(add('hostv2/src/styles.css', '.n{ z-index:56; }\n'));
+    preview(bad, '{');
+    const f = path.join(bad.dir, '.git', 'allow.json'); fs.writeFileSync(f, JSON.stringify([entry]));
+    expect(run(bad, '--allow', f).status).toBe(2);
   });
   it('a base that is HEAD, a sibling, or has nothing after it is an error, not a pass', () => {
     const r = repo(add('hostv2/src/styles.css', '.n{ z-index:56; }\n'));

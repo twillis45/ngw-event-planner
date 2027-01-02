@@ -154,7 +154,7 @@ const brunch = {
   tasks: [
     { id: 't_invite', target: 'invite', facts: ['invites-out'], milestoneId: 'br_invite', phase: 'guest', label: 'Send the invite with the date, a late-morning start time, the address, an allergy ask and an RSVP-by date', when: 'T-18d' },
     { id: 't_rsvp_chase', target: 'chase', facts: ['replies-chased'], milestoneId: 'br_rsvp_close', phase: 'guest', label: 'Chase non-responders; lock the count', when: 'T-3d' },
-    { id: 't_shop', target: 'list', facts: [], shopClock: true, milestoneId: 'br_shop', phase: 'shopping', label: 'Shop the groceries and drinks on your list', when: 'T-2d' },
+    { id: 't_shop', buys: 'all', target: 'list', facts: [], shopClock: true, milestoneId: 'br_shop', phase: 'shopping', label: 'Shop the groceries and drinks on your list', when: 'T-2d' },
     { id: 't_assemble', target: 'none', facts: [], milestoneId: 'br_prep_ahead', phase: 'food', whenChoice: { id: 'eggs', in: [BAKED, BOTH_EGGS] }, label: 'Assemble the strata or frittata mix and refrigerate it unbaked', when: 'T-1d evening' },
     { id: 't_french_toast', target: 'none', facts: [], milestoneId: 'br_prep_ahead', phase: 'food', whenChoice: { id: 'sweet_savory', not: [ALL_SAVORY] }, label: 'Assemble the French toast bake and refrigerate it overnight', when: 'T-1d evening' },
     { id: 't_station_helper', target: 'none', facts: [], milestoneId: 'br_prep_ahead', phase: 'food', whenChoice: { id: 'eggs', in: [STATION, BOTH_EGGS] }, label: 'Ask one person to run the egg station so you are not at the stove when guests arrive', when: 'T-3d' },
