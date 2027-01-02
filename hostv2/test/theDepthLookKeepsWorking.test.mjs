@@ -37,6 +37,7 @@ describe('the depth look under reduced motion: the lit key and the working dot a
     const THEME = fs.readFileSync(path.join(__dirname, '..', 'src', 'theme.js'), 'utf8');
     expect(TOK.lit.glow.opacityMax).toBe(1);
     expect(THEME).toContain("set('--neu-lit-breath', NEU_TOKENS.motion.dur.litBreath + 'ms');");
-    expect(NEU).toContain('animation:neu-led-breath var(--neu-lit-breath, 2400ms) ease-in-out infinite;');
+    // the glow reads it; the key's dot is still (owner 1/1/2027, replaces the 12/15 pulsing dot)
+    expect(NEU).toContain('animation:neu-lit-glow var(--neu-lit-breath, 2400ms) ease-in-out infinite;');
   });
 });

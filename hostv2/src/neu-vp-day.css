@@ -158,8 +158,7 @@
 [data-neu] .neu-bo-rail{ position:absolute; left:0; right:0; top:50%; height:var(--neu-sz-track); margin-top:calc(var(--neu-sz-track) / -2); border-radius:calc(var(--neu-sz-track) / 2); background:var(--neu-c-well); box-shadow:var(--neu-carve); }
 [data-neu] .neu-bo-bead{ position:absolute; top:50%; width:var(--neu-sz-bead); height:var(--neu-sz-bead); margin:calc(var(--neu-sz-bead) / -2) 0 0 calc(var(--neu-sz-bead) / -2); border-radius:50%; background:var(--neu-c-ink2); box-shadow:none; }
 [data-neu] .neu-bo-bead.is-done{ background:var(--neu-c-faint); opacity:.7; }
-[data-neu] .neu-bo-bead.is-behind{ background:var(--neu-status-needs); box-shadow:0 0 var(--neu-led-glow-min) 2px color-mix(in srgb, var(--neu-status-needs) 55%, transparent); }
-[data-neu] .neu-bo-bead.is-next{ width:var(--neu-sz-beadNow); height:var(--neu-sz-beadNow); margin:calc(var(--neu-sz-beadNow) / -2) 0 0 calc(var(--neu-sz-beadNow) / -2); background:var(--neu-c-accent); box-shadow:0 0 var(--neu-led-glow-max) 2px var(--neu-c-accent-70); }
+[data-neu] .neu-bo-bead.is-next{ width:var(--neu-sz-beadNow); height:var(--neu-sz-beadNow); margin:calc(var(--neu-sz-beadNow) / -2) 0 0 calc(var(--neu-sz-beadNow) / -2); }
 [data-neu] .neu-bo-now{ position:absolute; top:calc(-1 * var(--neu-sp-gap)); bottom:calc(-1 * var(--neu-sp-gap)); width:2px; margin-left:-1px; border-radius:1px; background:var(--neu-c-ink); pointer-events:none; }
 [data-neu] .neu-bo-now-l{ position:absolute; top:calc(-1 * var(--neu-sp-gap)); transform:translate(-50%, -100%); padding-bottom:var(--neu-sp-gapRow); font-size:var(--neu-ty-small); font-weight:600; white-space:nowrap; color:var(--neu-c-ink); }
 [data-neu] .neu-bo-hours{ position:relative; height:var(--neu-sp-pad); }
@@ -202,8 +201,7 @@
   [data-neu] .neu-off-wk.is-today b{ color:var(--neu-c-ink); }
   [data-neu] .neu-off-wk.is-late b{ color:var(--neu-c-warn); }
   [data-neu] .neu-off-bead{ width:var(--neu-sz-offBead); height:var(--neu-sz-offBead); border-radius:50%; background:var(--neu-c-well); box-shadow:var(--neu-carve); }
-  [data-neu] .neu-off-bead.is-today{ width:var(--neu-sz-offBeadNow); height:var(--neu-sz-offBeadNow); background:var(--neu-c-accent); box-shadow:0 0 var(--neu-led-glow-max) 2px var(--neu-c-accent-70); }
-  [data-neu] .neu-off-bead.is-late{ background:var(--neu-c-warn-light); box-shadow:0 0 var(--neu-led-glow-max) 1px color-mix(in srgb, var(--neu-c-warn-light) 55%, transparent); }
+  [data-neu] .neu-off-bead.is-today{ width:var(--neu-sz-offBeadNow); height:var(--neu-sz-offBeadNow); }
 }
 
 /* ═══ THE CALENDAR ON A LAPTOP OR A LANDSCAPE IPAD (CL-D, CL-IL): the month and the rail on two plates ═════════════════════

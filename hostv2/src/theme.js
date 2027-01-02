@@ -610,7 +610,6 @@ export function applyStudioMatte(override) {
   set('--neu-led-size', LIT.led.size + 'px');
   set('--neu-led-glow-min', LIT.led.glowMin + 'px');
   set('--neu-led-glow-max', LIT.led.glowMax + 'px');
-  set('--neu-led-op-min', String(LIT.led.opacityMin));
   set('--neu-glow-op-min', String(LIT.glow.opacityMin[isLight ? 'light' : 'dark']));
   set('--neu-glow-op-max', String(LIT.glow.opacityMax));
   set('--neu-glow-blur', LIT.glow.blur + 'px');
@@ -747,7 +746,7 @@ export function applyStudioMatte(override) {
   const line = (d, w, ink) => `<path d='${d}' fill='none' stroke='${ink}' stroke-width='${w}' stroke-linecap='round' stroke-linejoin='round'/>`;
   set('--neu-dot-done-face', draw(line(G.doneD, G.doneStroke, NEU.page)));
   set('--neu-dot-late-face', draw(line(G.lateD, G.lateStroke, NEU[T.lateInk]) + `<circle cx='${G.box / 2}' cy='${G.lateDotY}' r='${G.lateDotR}' fill='${NEU[T.lateInk]}'/>`));
-  { const half = G.box / (2 * G.frac); set('--neu-dot-now-face', draw(`<circle cx='${G.box / 2}' cy='${G.box / 2}' r='${half * (G.ring + G.dot) / 200}' fill='none' stroke='${NEU.page}' stroke-width='${half * (G.ring - G.dot) / 100}'/>`)); }
+  { const half = G.box / (2 * G.frac); set('--neu-dot-now-face', draw(`<circle cx='${G.box / 2}' cy='${G.box / 2}' r='${half * (G.ring + G.dot) / 200}' fill='none' stroke='${NEU[T.lateInk]}' stroke-width='${half * (G.ring - G.dot) / 100}'/>`)); }
   set('--neu-dot-needs-face', 'none');
   set('--neu-dot-open-face', 'none');
   set('--neu-dot-said-face', 'none');
@@ -759,7 +758,7 @@ export function applyStudioMatte(override) {
     // A hairline all round in the state's ring color (to do: the steel), so every mark keeps its edge against the plate (WCAG 1.4.11); a filled
     // floor also catches the light along one side.
     const fill = st.token ? `var(${st.token})` : 'var(--neu-c-well, var(--neu-c-page))';
-    const own = C.ringOwn[st.key] && NEU[C.ringOwn[st.key]];
+    const own = C.ringOwn[st.key] && (isLight || !C.ringOwnLightOnly.includes(st.key)) && NEU[C.ringOwn[st.key]];
     const ring = `inset 0 0 0 ${C.rim}px ${own || `color-mix(in srgb, ${st.token ? fill : `var(${st.ring || '--neu-c-muted'})`} ${C.ringMix[isLight ? 'light' : 'dark']}%, var(--neu-c-ink))`}`;
     // (with a rim of its own in light, the lit edge is that color too: a mix with ink would put the brown back)
     const edge = st.token ? `inset ${at}px ${at}px 0 0 ${own && isLight ? own : `color-mix(in srgb, ${fill} ${T.mix}%, var(--neu-c-${T.with}))`}, ${ring}` : ring;

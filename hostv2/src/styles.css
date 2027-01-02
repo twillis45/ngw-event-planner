@@ -127,6 +127,11 @@
   --r-sm:8px;
   --r-md:12px;
   --r-row:14px; /* the compact row/pill radius — focus rows, workstream chips, sweep rows */
+  /* The depth look's values that are off the --sp grid, named for the rule each holds. */
+  --money-head-pad-x:18px;      /* the money head's sides */
+  --money-head-pad-foot:14px;   /* the money head's room under its last row */
+  --money-head-radius:30px;     /* the money head's corner */
+  --dot-base:2px;               /* lifts an inline dot off the foot of its line, to center on the words beside it */
   --r-lg:16px;
   --r-xl:20px;
   --r-pill:999px;
@@ -4044,6 +4049,15 @@ button.vc-pill:focus-visible{outline:2px solid var(--steel-soft); outline-offset
    nothing a host sees. My own widened gate caught it within minutes of being
    taught to read box-shadow — which is the whole argument for widening it. */
 @keyframes rowfade{0%,70%{box-shadow:0 0 0 2px var(--steel-soft), 0 0 0 8px var(--steel-tint)} 100%{box-shadow:0 0 0 0 transparent}}
+/* A row enters with an inline `cardin`, which replaced `rowfade`: the landing ring never left. A landed row takes the fade instead. */
+@media(prefers-reduced-motion:no-preference){ .rowfocus{ animation:rowfade var(--ms-land) var(--ease-standard) 1 forwards !important; } }
+/* A card's heading folds it back to a row (Calls to make). */
+button.frow-fold{ display:flex; flex-wrap:wrap; align-items:center; gap:var(--sp-2); width:100%; min-height:var(--tap-min); background:none; border:0; padding:0; font-family:inherit; text-align:left; color:inherit; cursor:pointer; }
+/* The menu call's question and lock key, at the top of the menu page. */
+.menu-lock{ display:flex; flex-direction:column; gap:var(--sp-3); padding-bottom:var(--sp-3); }
+.menu-lock p{ margin:0; }
+.menu-lock-done{ display:flex; align-items:center; justify-content:space-between; gap:var(--sp-3); }
+.menu-lock-done .f-main{ display:flex; flex-direction:column; }
 /* ── THE RING WAS STUCK ON UNDER REDUCED MOTION (motion audit, 2026-08-21) ──
    The ring lives in the BASE rule and `rowfade` is the only thing that removes
    it. The global reduced-motion kill sets `animation:none !important`, so a

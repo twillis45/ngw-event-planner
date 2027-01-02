@@ -8,7 +8,9 @@
    The blocks above them are every other dot (lit keys' LEDs, radios, handles, counted lights): color and plain carved floor (--neu-dot-bead), own size.
    !important and the four-fold [data-neu] because the older surface rules (neu-states.css, neu-vp-shell.css) paint flat fills with their own weight.
    Not dots, left as they were: the Calendar's due dot and "+N", the late RING glyph on the month grid, and the legend's "Next" pill and "You are here" bar.
-   Test: e2e/everyStatusMarkIsCarved.spec.mjs. */
+   Test: e2e/everyStatusMarkIsCarved.spec.mjs.
+   Owner 1/1/2027 ("approve the inlaid lighter-blue dots"; replaces the 12/27 darker blue and the 12/15 pulsing key dot): in light the blue
+   floor is `accent` under an `accentInk` rim (neuTokens.dot.carve.ringOwn); every key's dot is this one dot and is still. */
 [data-neu][data-neu][data-neu][data-neu] .neu-light.is-now{ background-color:var(--neu-dot-now) !important; background-image:var(--neu-dot-bead) !important; box-shadow:var(--neu-dot-now-shadow) !important; }
 
 /* THE DRAWN DONE CHECK (owner 12/15/2026 19:28, the carve since 12/29): where a mark is a glyph's own <svg>, the svg is the well floor and its
@@ -31,6 +33,17 @@
 
 /* EVERY OTHER SURFACE'S DOT, IN THE RECIPE (owner 12/15/2026 19:37, "some amber dots don't match across app"): each of these was its own flat fill + its own glow alpha (55, 60, 70, 75), some a ring-colored or text-ink amber; now they read --neu-dot-<state> and nothing else. Size and place stay with each rule. test: e2e/everyDotIsTheOneDot.spec.mjs + test/noDotColorLiteralsOutsideTheRecipe.test.mjs */
 [data-neu][data-neu][data-neu][data-neu] .neu-dial-dot.is-behind,
+[data-neu][data-neu][data-neu][data-neu] .pulse-mk.is-late,
+[data-neu][data-neu][data-neu][data-neu] .pulse-rw:has(.pulse-mk.is-late) > .pulse-line::before,
+[data-neu][data-neu][data-neu][data-neu] .neu-mh[data-lean="near"] .neu-mh-led,
+[data-neu][data-neu][data-neu][data-neu] .neu-mh[data-lean="over"] .neu-mh-led,
+[data-neu][data-neu][data-neu][data-neu] .neu-wellrow.is-owed .neu-wr-dot,
+[data-neu][data-neu][data-neu][data-neu] .conflictbar::before,
+[data-neu][data-neu][data-neu][data-neu] [data-message-status][data-tone="warn"]::before,
+[data-neu][data-neu][data-neu][data-neu] .neu-bo-bead.is-behind,
+[data-neu][data-neu][data-neu][data-neu] .neu-off-bead.is-late,
+[data-neu][data-neu][data-neu][data-neu] .neu-bd[data-lean="under"] .neu-bd-knob,
+[data-neu][data-neu][data-neu][data-neu] .neu-bd[data-lean="under"] .neu-bd-state::before,
 [data-neu][data-neu][data-neu][data-neu] .neu-g-disc.r-maybe::after,
 [data-neu][data-neu][data-neu][data-neu] .neu-g-dot,
 [data-neu][data-neu][data-neu][data-neu] .neu-inv-sock.is-need .neu-inv-led,
@@ -46,8 +59,14 @@
 [data-neu][data-neu][data-neu][data-neu] .sweepcard .sc-eyebrow::before,
 [data-neu][data-neu][data-neu][data-neu] .food-row[data-light="needs"] .fcheck::before,
 [data-neu][data-neu][data-neu][data-neu] .gk.gk-v2 .row.guest .tok.r-maybe::after,
+[data-neu][data-neu][data-neu][data-neu] .gk.gk-v2 .acts .a.rm::before,
 [data-neu][data-neu][data-neu][data-neu] .shell-menu-dot{ background-color:var(--neu-dot-needs) !important; background-image:var(--neu-dot-bead) !important; box-shadow:var(--neu-dot-needs-shadow) !important; }
 [data-neu][data-neu][data-neu][data-neu] .neu-iv-here,
+[data-neu][data-neu][data-neu][data-neu] .neu-mh-led,
+[data-neu][data-neu][data-neu][data-neu] .neu-fl-chipdot.is-done,
+[data-neu][data-neu][data-neu][data-neu] .neu-wq-way[aria-pressed="true"] .neu-wq-wled,
+[data-neu][data-neu][data-neu][data-neu] .neu-bd[data-lean="on"] .neu-bd-knob,
+[data-neu][data-neu][data-neu][data-neu] .neu-bd[data-lean="on"] .neu-bd-state::before,
 [data-neu][data-neu][data-neu][data-neu] .trim-gap.inside b::before,
 [data-neu][data-neu][data-neu][data-neu] .gk.gk-v2 .acts .a.ok::before,
 [data-neu][data-neu][data-neu][data-neu] .store-busy-dot,
@@ -62,6 +81,18 @@
 /* The stages before the chosen one. ITS OWN RULE: inside a selector list, the build's minifier reads `:has(~ x)` as nesting and drops the neighbors
    (test: e2e/everySelectorSurvivesTheBuild.spec.mjs). */
 [data-neu][data-neu][data-neu][data-neu] .vcard.open .vc-statuspick button.vc-pill:has(~ button.vc-pill[aria-pressed="true"])::before{ background-color:var(--neu-dot-done) !important; background-image:var(--neu-dot-bead) !important; box-shadow:var(--neu-dot-done-shadow) !important; }
+/* The main keys' dot (the six lit keys), and The day's and today's marks on the timelines. */
+[data-neu][data-neu][data-neu][data-neu] .hero.elegant .card.hero-card .cta:not(.soft):not(:disabled)::before,
+[data-neu][data-neu][data-neu][data-neu] .shell-cta .cta:first-of-type:not(.soft):not(:disabled)::before,
+[data-neu][data-neu][data-neu][data-neu] .gk.gk-v2 .primary:not(.soft):not(:disabled)::before,
+[data-neu][data-neu][data-neu][data-neu] .cta.big:not(.soft):not(:disabled)::before,
+[data-neu][data-neu][data-neu][data-neu] .neu-handoff-go:not(.soft):not(:disabled)::before,
+[data-neu][data-neu][data-neu][data-neu] .neu-live-done:not(.soft):not(:disabled)::before,
+[data-neu][data-neu][data-neu][data-neu] .neu-bd-knob,
+[data-neu][data-neu][data-neu][data-neu] .neu-bd-state::before,
+[data-neu][data-neu][data-neu][data-neu] .neu-fl-chipdot.is-now,
+[data-neu][data-neu][data-neu][data-neu] .neu-bo-bead.is-next,
+[data-neu][data-neu][data-neu][data-neu] .neu-off-bead.is-today,
 [data-neu][data-neu][data-neu][data-neu] .neu-dn-kicker::before,
 [data-neu][data-neu][data-neu][data-neu] .neu-fl-dot.is-on,
 [data-neu][data-neu][data-neu][data-neu] .neu-inv-led,
@@ -107,17 +138,11 @@ html[data-status-ink-text~="open"] [data-neu][data-neu][data-neu][data-neu] :is(
 html[data-status-ink-icon~="next"] [data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row[data-yp-next]:not([data-before-day], :has(.yp-st.is-now), [data-yp-sel], [data-yp-open]) .srail-i{ color:var(--neu-status-next-ink) !important; }
 html[data-status-ink-text~="next"] [data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row[data-yp-next]:not([data-before-day], :has(.yp-st.is-now), [data-yp-sel], [data-yp-open]) :is(.neu-yp-key, .neu-yp-why){ color:var(--neu-status-next-ink) !important; }
 
-/* THE LIT KEY'S LED BREATHES (owner 12/15/2026, "pulse on ctas has lost intensity"): neu.css neu-led-breath swells its halo between the lit.led
-   tokens, so these six take the color and no shadow here: an !important shadow would outrank the animation and still it. */
-[data-neu][data-neu][data-neu][data-neu] .hero.elegant .card.hero-card .cta:not(.soft):not(:disabled)::before,
-[data-neu][data-neu][data-neu][data-neu] .shell-cta .cta:first-of-type:not(.soft):not(:disabled)::before,
-[data-neu][data-neu][data-neu][data-neu] .gk.gk-v2 .primary:not(.soft):not(:disabled)::before,
-[data-neu][data-neu][data-neu][data-neu] .cta.big:not(.soft):not(:disabled)::before,
-[data-neu][data-neu][data-neu][data-neu] .neu-handoff-go:not(.soft):not(:disabled)::before,
-[data-neu][data-neu][data-neu][data-neu] .neu-live-done:not(.soft):not(:disabled)::before{ background-color:var(--neu-dot-now) !important; background-image:var(--neu-dot-bead) !important; }
-
 /* ─── THE STATUS MARKS: ONE RULE PER STATE (owner 12/29/2026). Every selector here shows a STATUS; its color, carve, face and size are all in that rule. ─── */
 /* done */
+[data-neu][data-neu][data-neu][data-neu] .neu-handoff-dot,
+[data-neu][data-neu][data-neu][data-neu] [data-message-status][data-tone="ok"]::before,
+[data-neu][data-neu][data-neu][data-neu] .neu-fl-dot.is-done,
 [data-neu][data-neu][data-neu][data-neu] .yp-legend [data-yp-legend-dot="done"],
 [data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row:has(.yp-st.is-done)::after,
 [data-neu][data-neu][data-neu][data-neu] .srail .srail-g:has(.srail-prog) > .srail-row:has(.yp-st.is-done)::after,
@@ -140,10 +165,13 @@ html[data-status-ink-text~="next"] [data-neu][data-neu][data-neu][data-neu] .boa
 [data-neu][data-neu][data-neu][data-neu] .day-node[data-day-before] .db-row[data-db="done"]::before,
 [data-neu][data-neu][data-neu][data-neu] .neu-hr-dot.is-done,
 [data-neu][data-neu][data-neu][data-neu] .neu-hr-light.is-ok,
-[data-neu][data-neu][data-neu][data-neu] .neu-rail-b.is-done .neu-rail-dot::before{ background-color:var(--neu-dot-done) !important; background-image:var(--neu-dot-done-face) !important; box-shadow:var(--neu-dot-done-shadow) !important;
+[data-neu][data-neu][data-neu][data-neu] .neu-rail-b.is-done .neu-rail-dot::before,
+[data-neu][data-neu][data-neu][data-neu] .neu-day-tail [data-dayof-collapsed] .fcheck,
+[data-neu][data-neu][data-neu][data-neu] .nsp-state[data-state="set"]::before{ background-color:var(--neu-dot-done) !important; background-image:var(--neu-dot-done-face) !important; box-shadow:var(--neu-dot-done-shadow) !important;
   width:var(--neu-dot-mark-size) !important; height:var(--neu-dot-mark-size) !important; min-width:var(--neu-dot-mark-size) !important; box-sizing:border-box; border-radius:50% !important; }
 /* needs */
 [data-neu][data-neu][data-neu][data-neu] .yp-legend [data-yp-legend-dot="needs"],
+[data-neu][data-neu][data-neu][data-neu] .nsp-state[data-state="open"]::before,
 [data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row:has(.yp-st.is-now)::after,
 [data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row[data-before-day]::after,
 [data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row[data-before-day]:has(.yp-st)::after,
@@ -204,6 +232,7 @@ html[data-status-ink-text~="next"] [data-neu][data-neu][data-neu][data-neu] .boa
 [data-neu][data-neu][data-neu][data-neu] .neu-light.is-open,
 [data-neu][data-neu][data-neu][data-neu] .reveal-stage .rv-snode[data-state="open"] .rv-sdot::after,
 [data-neu][data-neu][data-neu][data-neu] .nsp-state[data-state="neutral"]::before,
+[data-neu][data-neu][data-neu][data-neu] .nsp-state[data-state="off"]::before,
 [data-neu][data-neu][data-neu][data-neu] .srail-lg.is-open .srail-lgdot,
 [data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] .board[data-shell-view="next"] .then-fold .ef-list .ef-row::before,
 [data-neu][data-neu][data-neu][data-neu] .neu-more-row:not(.is-now, .is-late, .neu-more-door) .neu-more-led{ background-color:var(--neu-dot-open) !important; background-image:var(--neu-dot-open-face) !important; box-shadow:var(--neu-dot-open-shadow) !important;

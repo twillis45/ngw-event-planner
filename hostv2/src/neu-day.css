@@ -69,7 +69,7 @@
 /* THE COLLAPSED "ALL CONFIRMED" LIST: the same square box becomes the round light. */
 [data-neu] .neu-day-tail [data-dayof-collapsed]{ display:flex; align-items:center; gap:14px; min-height:56px; width:100%; padding:10px 16px; border:0; border-radius:22px; background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); color:var(--neu-c-ink); text-align:left; }
 [data-neu] .neu-day-tail .dayof-card{ padding:0; border:0; background:transparent; box-shadow:none; }
-[data-neu] .neu-day-tail [data-dayof-collapsed] .fcheck{ width:var(--neu-led-size); height:var(--neu-led-size); border:0; border-radius:50%; background:var(--neu-status-done); box-shadow:var(--neu-led-real-done); }
+[data-neu] .neu-day-tail [data-dayof-collapsed] .fcheck{ border:0; border-radius:50%; }
 [data-neu] .neu-day-tail [data-dayof-collapsed] .fcheck::after{ display:none; }
 
 /* THE SUGGESTION: a quiet well line with its one key. */

@@ -18,6 +18,7 @@
 // Red-proof (12/15/2026): this file was run on the unchanged origin/neu-preview build first and failed (see docs/audits/2026-12-15_LODGING_FIND.md).
 import { test, expect } from './fixtures.mjs';
 import { dateIn, dateAfter } from './lodgingFixesSeed.mjs';
+import { readDotPixels, ratio as paintedRatio, DOT_EDGE_MIN, DOT_BODY_MIN } from './dotDomeFixture.mjs';
 
 const SIZES = [['1440x900', 1440, 900], ['1180x820', 1180, 820], ['820x1180', 820, 1180], ['390x844', 390, 844]];
 const START = dateIn(120);
@@ -207,13 +208,40 @@ for (const theme of ['dark', 'light']) {
         expect(r.low, r.low.join('\n')).toEqual([]);
       });
 
-      test('11 the lit step dots clear 3:1 against their key', async ({ page }) => {
+      test('11 the lit step dots clear 3:1 against their key', async ({ page, browser }, ti) => {
         // The dot is the shared .neu-light (the one dome recipe), so its colors are not this screen's to change. The light "here" blue was 2.16:1;
         // the plan-r2 dot fix (890511538) made it 4.97:1, so the expected-fail ratchet that said so is gone and this is a plain test.
         await boot(page, w, h, theme);
         const dots = await inPage(page, `
           return [...document.querySelectorAll('[data-lc-step-key] .neu-light')].map((d) => ({ state: d.className, k: ratio(parse(getComputedStyle(d).backgroundColor), ground(d.parentElement)) }));`);
-        for (const d of dots) if (/is-(done|now)/.test(d.state)) expect(d.k, d.state).toBeGreaterThanOrEqual(3);
+        // In light the "here" dot is the inlaid lighter blue (owner 1/1/2027) and is read as painted, at the same 3:1 (owner 1/2/2027, "Yes" to "Keep the
+        // lighter blue and have the check measure the dot as painted?"). Its flat fill is 2.16:1; the rim and the dark ring carry it. Every other lit dot keeps its flat read.
+        const painted = (d) => theme === 'light' && /is-now/.test(d.state);
+        for (const d of dots) if (/is-(done|now)/.test(d.state) && !painted(d)) expect(d.k, d.state).toBeGreaterThanOrEqual(3);
+        if (theme !== 'light') return;
+        expect(dots.filter(painted).length, 'the "here" dot is on screen').toBe(1);
+        // 4x and the one pixel reader, as everyStatusDotIsSeen reads a dot; the ground is what is painted under it
+        const { baseURL, isMobile, hasTouch, userAgent } = ti.project.use;
+        const ctx = await browser.newContext({ baseURL, isMobile, hasTouch, userAgent, deviceScaleFactor: 4 });
+        const big = await ctx.newPage();
+        await boot(big, w, h, theme);
+        const here = big.locator('[data-lc-step-key] .neu-light.is-now');
+        const r = await here.boundingBox(), box = { x: r.x, y: r.y, w: r.width, h: r.height };
+        const style = (css) => here.evaluate((e, c) => { for (const [k, v] of Object.entries(c)) e.style.setProperty(k, v, 'important'); }, css);
+        const read = async () => { const px = await readDotPixels(big, box); return { rim: paintedRatio(px.edge, under), body: paintedRatio(px.mean, under) }; };
+        await style({ visibility: 'hidden' });
+        const under = (await readDotPixels(big, box)).mean;
+        await style({ visibility: 'visible' });
+        const dot = await read();
+        // the control: the same blue, flat, with no rim and no ring, must not pass
+        await style({ 'background-image': 'none', 'box-shadow': 'none' });
+        const flat = await read();
+        console.log('STEPDOT', size, JSON.stringify({ dot, flat }));
+        await ctx.close();
+        expect(dot.rim, 'the painted rim').toBeGreaterThanOrEqual(DOT_EDGE_MIN);
+        expect(dot.body, 'the painted body').toBeGreaterThanOrEqual(DOT_BODY_MIN.other);
+        expect(flat.rim, 'a flat pale dot with no rim fails the rim').toBeLessThan(DOT_EDGE_MIN);
+        expect(flat.body, 'a flat pale dot fails the body').toBeLessThan(DOT_BODY_MIN.other);
       });
     });
   }

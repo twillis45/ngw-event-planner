@@ -31,9 +31,11 @@ describe("a part's rows and steps in the depth look", () => {
     expect(part).toContain('.gk-field{ background-color:var(--neu-c-page); border-color:transparent; border-radius:var(--r-lg); box-shadow:var(--neu-carve); }');
     expect(part).toContain('.seg button[aria-pressed="true"]{ background:var(--neu-c-page); color:var(--neu-c-ink); font-weight:700; }');
   });
-  it("a guest's swipe actions are raised ink keys, Remove with a red LED, not an amber slab", () => {
+  it("a guest's swipe actions are raised ink keys, Remove with an amber dot (12/26/2026 remove red), not an amber slab", () => {
     expect(part).toContain('[data-neu] .gk.gk-v2 .acts .a{ border-radius:14px; background:var(--neu-c-page); color:var(--neu-c-ink); box-shadow:var(--neu-raise-sm);');
-    expect(part).toContain('[data-neu] .gk.gk-v2 .acts .a.rm::before{ background:var(--neu-c-led-danger);');
+    // owner 12/26/2026, "remove red": Remove is amber. Its dot is the needs dot (neu-dot.css), never the danger red.
+    expect(part).not.toMatch(/\.acts \.a\.rm::before\{[^}]*led-danger/);
+    expect(fs.readFileSync(path.join(__dirname, '..', 'src', 'neu-dot.css'), 'utf8')).toMatch(/\.acts \.a\.rm::before,(?:(?!\{)[\s\S])*\{ background-color:var\(--neu-dot-needs\)/);
   });
   it('no colour literal and no gradient', () => {
     expect(part).not.toMatch(/#[0-9a-fA-F]{3,8}\b|rgba?\(|gradient\(/);

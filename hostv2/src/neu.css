@@ -373,20 +373,17 @@
   animation:neu-lit-glow var(--neu-lit-breath, 2400ms) ease-in-out infinite;
 }
 @keyframes neu-lit-glow{ 0%,100%{ opacity:var(--neu-glow-op-min, .5); transform:scaleX(.94); } 50%{ opacity:var(--neu-glow-op-max, 1); transform:scaleX(1); } }
-/* THE LIT KEY CARRIES ITS LED (canvas: "● Open the plan"; owner screenshot 12/9 7:51 PM: "not bright enough, no
-   pulse", light theme). The glow alone was faint on the light plate. The key now carries the canvas's blue LED before
-   its words, and the LED breathes with the glow; the lip under the key is the stronger lit recipe (--neu-lit-hi). */
+/* THE LIT KEY CARRIES ITS DOT (canvas: "● Open the plan"; owner screenshot 12/9 7:51 PM). The key carries the blue dot before its words, and
+   the lip under the key is the stronger lit recipe (--neu-lit-hi). Owner 1/1/2027 ("approve the inlaid lighter-blue dots"; replaces the 12/15
+   pulsing LED): the dot is the one inlaid dot (neu-dot.css paints it) and is STILL. The glow under the key still breathes. */
 [data-neu] .hero.elegant .card.hero-card .cta:not(.soft):not(:disabled)::before,
 [data-neu] .shell-cta .cta:first-of-type:not(.soft):not(:disabled)::before,
 [data-neu] .gk.gk-v2 .primary:not(.soft):not(:disabled)::before,
 [data-neu] .cta.big:not(.soft):not(:disabled)::before,
 [data-neu] .neu-handoff-go:not(.soft):not(:disabled)::before,
 [data-neu] .neu-live-done:not(.soft):not(:disabled)::before{
-  content:''; display:inline-block; width:var(--neu-led-size, 8px); height:var(--neu-led-size, 8px); margin:0 12px 2px 0; vertical-align:middle; border-radius:50%;
-  background:var(--neu-c-accent); box-shadow:0 0 8px 2px color-mix(in srgb, var(--neu-c-accent) 70%, transparent);
-  animation:neu-led-breath var(--neu-lit-breath, 2400ms) ease-in-out infinite;
+  content:''; display:inline-block; width:var(--neu-dot-mark-size); height:var(--neu-dot-mark-size); margin:0 var(--sp-3) var(--dot-base) 0; vertical-align:middle; border-radius:50%;
 }
-@keyframes neu-led-breath{ 0%,100%{ opacity:var(--neu-led-op-min, .55); box-shadow:0 0 var(--neu-led-glow-min, 4px) 0 color-mix(in srgb, var(--neu-c-accent) 50%, transparent); } 50%{ opacity:1; box-shadow:0 0 var(--neu-led-glow-max, 14px) 4px color-mix(in srgb, var(--neu-c-accent) 80%, transparent); } }
 @keyframes neu-led-fade{ 0%,100%{ opacity:var(--neu-rm-op-min, .35); } 50%{ opacity:var(--neu-rm-op-max, 1); } }
 @media (prefers-reduced-motion:reduce){
   [data-neu] .hero.elegant .card.hero-card .cta:not(.soft):not(:disabled)::after, [data-neu] .shell-cta .cta:first-of-type:not(.soft):not(:disabled)::after, [data-neu] .gk.gk-v2 .primary:not(.soft):not(:disabled)::after, [data-neu] .cta.big:not(.soft):not(:disabled)::after, [data-neu] .neu-handoff-go:not(.soft):not(:disabled)::after, [data-neu] .neu-live-done:not(.soft):not(:disabled)::after{ animation:none !important; transform:none; }   /* STATIC under reduced motion (owner ruling 12/16 03:57: follow the canvas, animation:none) */
@@ -412,7 +409,6 @@
 /* THE RUNWAY IS CARVED (same screenshot, 9:13 AM): its track kept the app's linen band (--bg-band), a beige stripe on
    the canvas's cool plate. Under the flag it is a carved well in the canvas's own tokens, and the day is the accent. */
 [data-neu] .pulse-track{ height:10px; background:var(--neu-c-well); box-shadow:var(--neu-carve); }
-[data-neu] .pulse-day{ background:var(--neu-c-accent); box-shadow:0 0 8px var(--neu-c-accent-40); }
 
 /* ─── CONTRAST AND THE HEADER, THE DEPTH LOOK (owner screenshot, 12/9 9:33 AM: "move" Rename up, "3 days" twice,
    "many contrast lost") ─── */
@@ -467,7 +463,7 @@
    green once (motion.bloom 360ms, after a .5s beat); the one key goes back to the next step, lit. Reduced motion:
    the dot is simply green. */
 .neu-handoff{ display:flex; flex-direction:column; gap:10px; padding:20px; border-radius:26px; background:var(--neu-c-page); box-shadow:var(--neu-raise); border:0; }
-.neu-handoff-dot{ width:12px; height:12px; border-radius:50%; background:var(--neu-c-ok); animation:neu-bloom .36s cubic-bezier(.2,.8,.2,1) .5s both; }
+.neu-handoff-dot{ width:var(--neu-dot-mark-size); height:var(--neu-dot-mark-size); border-radius:50%; animation:neu-bloom .36s cubic-bezier(.2,.8,.2,1) .5s both; }
 @keyframes neu-bloom{ from{ opacity:0; transform:scale(.6); } to{ opacity:1; transform:none; } }
 .neu-handoff-t{ margin:0; font-size:26px; font-weight:800; letter-spacing:-.02em; color:var(--neu-c-ink); }
 .neu-handoff-people{ list-style:none; margin:0; padding:12px 16px; border-radius:20px; background:var(--neu-c-well); box-shadow:var(--neu-press); display:flex; flex-direction:column; gap:8px; color:var(--neu-c-ink); }
@@ -569,9 +565,7 @@
 [data-neu] .gk.gk-v2 .acts{ gap:6px; padding:6px; align-items:stretch; background:var(--neu-c-page); }
 [data-neu] .gk.gk-v2 .acts .a{ border-radius:14px; background:var(--neu-c-page); color:var(--neu-c-ink); box-shadow:var(--neu-raise-sm); display:inline-flex; align-items:center; justify-content:center; gap:6px; }
 [data-neu] .gk.gk-v2 .acts .a:active{ box-shadow:var(--neu-press); }
-[data-neu] .gk.gk-v2 .acts .a.rm::before, [data-neu] .gk.gk-v2 .acts .a.ok::before{ content:''; flex:none; width:7px; height:7px; border-radius:50%; }
-[data-neu] .gk.gk-v2 .acts .a.rm::before{ background:var(--neu-c-led-danger); box-shadow:0 0 6px 1px color-mix(in srgb, var(--neu-c-led-danger) 60%, transparent); }
-[data-neu] .gk.gk-v2 .acts .a.ok::before{ background:var(--neu-status-done); box-shadow:0 0 6px 1px color-mix(in srgb, var(--neu-status-done) 60%, transparent); }
+[data-neu] .gk.gk-v2 .acts .a.rm::before, [data-neu] .gk.gk-v2 .acts .a.ok::before{ content:''; flex:none; width:var(--neu-dot-mark-size); height:var(--neu-dot-mark-size); border-radius:50%; }
 /* ── SHEETS (owner 12/9 12:45, phone screens in order: after a part's rows come its sheets). A sheet is the plate
    itself: no glow, no hairlines. The grabber is a small carved slot; Done and the close key are raised keys in ink,
    pressed on touch; the docked foot meets the body with a shadow instead of a line. Inside a part's sheet the
@@ -627,10 +621,10 @@
    amber LED (amber text reads brown in light); the bar is a carved well with an ink fill, not a green slab. */
 [data-neu] .pulse-rw > .pulse-ends > span:first-child{ display:none; }   /* "Today" sat under the far end, which is the day itself; with "3 days" already off (9:33 ruling) the end says nothing */
 [data-neu] .pulse-track{ margin-right:28px; }
-[data-neu] .pulse-day{ right:-24px; width:12px; height:12px; border-radius:50%; }   /* clear of a last-due mark (owner screenshot 12/9 13:16: the two still touched) */
+[data-neu] .pulse-day{ right:calc(-1 * var(--sp-6)); width:var(--neu-dot-mark-size); height:var(--neu-dot-mark-size); border-radius:50%; }   /* clear of a last-due mark (owner screenshot 12/9 13:16: the two still touched) */
 [data-neu] .pulse-mk{ background:var(--neu-c-ink2); box-shadow:none; }
 [data-neu] .pulse-mk.is-soon{ background:var(--neu-c-ink); }
-[data-neu] .pulse-mk.is-late{ background:var(--neu-status-needs); }
+[data-neu] .pulse-mk.is-late{ width:var(--neu-dot-mark-size); height:var(--neu-dot-mark-size); margin-left:calc(var(--neu-dot-mark-size) / -2); }   /* the inlaid dot, centered on its day (neu-dot.css) */
 [data-neu] .bop-head{ color:var(--neu-c-ink); display:inline-flex; align-items:center; gap:8px; }
 [data-neu] .bop-head::before{ content:''; width:8px; height:8px; border-radius:50%; background:var(--neu-status-needs); box-shadow:0 0 0 1px var(--neu-c-led-warn-ring), 0 0 8px 2px color-mix(in srgb, var(--neu-status-needs) 60%, transparent); }
 [data-neu] .bop-bar{ height:12px; padding:2px; background:var(--neu-c-page); box-shadow:var(--neu-carve); }
@@ -906,10 +900,11 @@
 [data-neu] [data-messages-list] > li::after{ content:''; position:absolute; left:25px; top:13px; width:14px; height:14px; box-sizing:border-box; border-right:1.5px solid var(--neu-c-ink2); border-bottom:1.5px solid var(--neu-c-ink2); transform:rotate(45deg) scaleY(.75); opacity:.8; }
 [data-neu] [data-messages-list] > li:has([data-message-status][data-tone="ok"]), [data-neu] [data-messages-list] > li:has([data-message-status][data-tone="muted"]){ box-shadow:var(--neu-press); }
 [data-neu][data-neu] [data-message-status]{ color:var(--neu-c-ink2) !important; display:inline-flex; align-items:center; gap:6px; }
-[data-neu] [data-message-status][data-tone="ok"]::before, [data-neu] [data-message-status][data-tone="warn"]::before, [data-neu] [data-message-status][data-tone="danger"]::before{ content:''; width:7px; height:7px; border-radius:50%; flex:none; }
-[data-neu] [data-message-status][data-tone="ok"]::before{ background:var(--neu-status-done); }
+/* doubled: neu-tag.css sizes every message dot at the old small size and loads later */
+[data-neu][data-neu] [data-message-status][data-tone="ok"]::before, [data-neu][data-neu] [data-message-status][data-tone="warn"]::before{ content:''; width:var(--neu-dot-mark-size); height:var(--neu-dot-mark-size); border-radius:50%; flex:none; }
 [data-neu] [data-message-status][data-tone="warn"]::before{ background:var(--neu-status-needs); }
-[data-neu] [data-message-status][data-tone="danger"]::before{ background:var(--neu-c-led-danger); }
+/* a failed message keeps the red it had: whether red stays for a true error is the owner's to say (12/26/2026) */
+[data-neu] [data-message-status][data-tone="danger"]::before{ content:''; flex:none; background:var(--neu-c-led-danger); }
 
 /* ── WHAT WENT OUT AS TOKENS (canvas SD4): each guest it went to is a pressed-in token with a green done light; the
    words stay ink. HOLD TO SEND (canvas SD2, SD0): the invite's Send key fills while held (HoldToSend.jsx); a tap shows
@@ -986,7 +981,7 @@
 [data-neu][data-neu] .wchip[data-wstate="needs"] .wl::before{ background:var(--neu-status-needs); box-shadow:0 0 0 1px var(--neu-c-led-warn-ring, transparent), 0 0 6px 1px color-mix(in srgb, var(--neu-status-needs) 55%, transparent); }
 [data-neu][data-neu] .wchip .wn, [data-neu][data-neu] .wchip.done .wn, [data-neu][data-neu] .wchip.attn .wn, [data-neu][data-neu] .wchip .ww, [data-neu][data-neu] .wchip.done .ww{ color:var(--neu-c-ink); }
 [data-neu][data-neu] .conflictbar{ justify-content:flex-start; background:var(--neu-c-page); color:var(--neu-c-ink); border-radius:var(--neu-r-row); box-shadow:var(--neu-raise-sm); }
-[data-neu][data-neu] .conflictbar::before{ content:''; flex:none; width:var(--neu-led-size); height:var(--neu-led-size); border-radius:50%; background:var(--neu-status-needs); box-shadow:0 0 0 1px var(--neu-c-led-warn-ring, transparent), 0 0 6px 1px color-mix(in srgb, var(--neu-status-needs) 55%, transparent); }
+[data-neu][data-neu] .conflictbar::before{ content:''; flex:none; width:var(--neu-dot-mark-size); height:var(--neu-dot-mark-size); border-radius:50%; }
 [data-neu][data-neu] .conflictbar > span:last-child{ margin-left:auto; }
 [data-neu][data-neu] .sheet .vcard, [data-neu][data-neu] .vcard, [data-neu][data-neu] .vcard.open{ background:var(--neu-c-page); border:0; border-radius:var(--neu-r-card); box-shadow:var(--neu-raise); }
 [data-neu][data-neu] .vcard .vc-avatar{ background:var(--neu-c-well); color:var(--neu-c-ink); box-shadow:var(--neu-carve); }

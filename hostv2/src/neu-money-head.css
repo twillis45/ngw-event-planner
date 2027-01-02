@@ -1,11 +1,9 @@
 /* ─── YOUR MONEY, THE HEAD (NeuMoneyHead.jsx; owner 12/11 markup "redesign"; parity with .neu-wq-card) ───
-   One raised card. The light beside the eyebrow is the only colour: done green while there is room, the
-   needs-you amber when close or over. The track is a carved groove; its parts are greys deep to light. */
-[data-neu] .neu-mh{ --mh-light:var(--neu-status-done); display:flex; flex-direction:column; margin:var(--sp-2) 0 var(--sp-4); padding:20px 18px 14px; border-radius:30px; background:var(--neu-c-page); box-shadow:var(--neu-raise); }
-[data-neu] .neu-mh[data-lean="near"], [data-neu] .neu-mh[data-lean="over"]{ --mh-light:var(--neu-status-needs); }
+   One raised card. The light beside the eyebrow is the only color: done green while there is room, the
+   needs-you amber when close or over (neu-dot.css). The track is a carved groove; its parts are greys deep to light. */
+[data-neu] .neu-mh{ display:flex; flex-direction:column; margin:var(--sp-2) 0 var(--sp-4); padding:var(--sp-5) var(--money-head-pad-x) var(--money-head-pad-foot); border-radius:var(--money-head-radius); background:var(--neu-c-page); box-shadow:var(--neu-raise); }
 [data-neu] .neu-mh-eyebrow{ display:flex; align-items:center; gap:8px; font-size:13px; font-weight:600; color:var(--neu-c-ink2); }
-[data-neu] .neu-mh-led{ flex:none; width:var(--neu-led-size, 8px); height:var(--neu-led-size, 8px); border-radius:50%; background:var(--mh-light);
-  box-shadow:0 0 var(--neu-led-glow-blur, 6px) 1px color-mix(in srgb, var(--mh-light) var(--neu-led-glow-mix, 55%), transparent); }
+[data-neu] .neu-mh-led{ flex:none; width:var(--neu-dot-mark-size); height:var(--neu-dot-mark-size); border-radius:50%; }
 [data-neu] .neu-mh-star{ margin-top:6px; font-size:52px; line-height:1; font-weight:750; letter-spacing:-0.02em; color:var(--neu-c-ink); font-variant-numeric:tabular-nums; }
 [data-neu] .neu-mh-say{ margin:10px 0 0; font-size:15px; line-height:1.4; color:var(--neu-c-ink); }
 

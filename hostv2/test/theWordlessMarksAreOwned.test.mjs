@@ -33,7 +33,7 @@ describe('the marks that stand without a state word are a short, owned list', ()
 // wordlessMarkExceptions.json (the owner's ruling), or is in wordedMarks.json, which names the code that writes its word. A new mark that is
 // none of these fails. MARKS is the list of what draws one; a status rule in neu-dot.css for anything else fails below until it is placed.
 const worded = JSON.parse(at('./wordedMarks.json'));
-const MARKS = /(?<!data-)neu-light(?![\w-])|neu-hr-light|neu-hr-dot(?![\w-])|neu-more-led|neu-rail-dot|srail-lgdot|yp-lgdot|rv-sdot|neu-vp-mark|neu-g-disc|neu-af-tick|fcheck(?![\w-])|className="dot"|\blight\(|\bmarkOf\(/;
+const MARKS = /(?<!data-)neu-light(?![\w-])|neu-hr-light|neu-hr-dot(?![\w-])|neu-more-led|neu-rail-dot|srail-lgdot|yp-lgdot|rv-sdot|neu-vp-mark|neu-g-disc|neu-af-tick|neu-fl-dot(?![\w-])|neu-handoff-dot|fcheck(?![\w-])|className="dot"|\blight\(|\bmarkOf\(/;
 // words on the same line, straight after the mark: <i … />Make the call. A `{…}` there may write nothing, so it counts only when listed.
 const BESIDE = /(aria-hidden="true" \/>|\blight\('\w+'\)\})\}?[A-Z]/;
 const code = (file) => at('../src/' + file).replace(/(^|[\s{(;])\/\*[\s\S]*?\*\//gm, '$1').split('\n').filter((l) => !l.trim().startsWith('//'));
@@ -56,7 +56,7 @@ describe('every mark in the components is known', () => {
   });
   test('every status rule in neu-dot.css is for a mark the scan looks for, or one drawn on the words that say it', () => {
     // drawn as a pseudo-element on the element that holds the words, so the word is there by construction
-    const ON_TEXT = /yp-row|srail-row|yp-st|then-row|p\.done|data-neu-done|data-sweep-done|vc-paid|vc-chip|vc-pill|\.wl\b|\.val\b|fstat-v|db-row|pill-note|\.of\b|\.fig\b|ef-why|ef-row|vd-group-state|nsp-state|neu-calls-due|neu-live-behind|neu-live-sub|neu-calm-row|neu-rail-late|neu-late-fold|cal-group-label|data-overdue-here|\.mark\b/;
+    const ON_TEXT = /yp-row|srail-row|yp-st|then-row|p\.done|data-neu-done|data-sweep-done|vc-paid|vc-chip|vc-pill|\.wl\b|\.val\b|fstat-v|db-row|pill-note|\.of\b|\.fig\b|ef-why|ef-row|vd-group-state|nsp-state|data-message-status|neu-calls-due|neu-live-behind|neu-live-sub|neu-calm-row|neu-rail-late|neu-late-fold|cal-group-label|data-overdue-here|\.mark\b/;
     const css = at('../src/neu-dot.css');
     const foot = css.slice(css.indexOf('THE STATUS MARKS:')).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^[^\n]*\*\/\n/, '');
     const selectors = [...foot.matchAll(/([^{}]+)\{/g)].flatMap((m) => m[1].split(/,\n/)).map((x) => x.trim()).filter((x) => x.startsWith('[data-neu]'));

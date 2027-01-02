@@ -16,7 +16,8 @@ describe("Next step's runway end and money panel in the depth look", () => {
   });
   it('"Today" never sits under the day; the day bead sits past the last mark; marks are ink', () => {
     expect(part).toContain('[data-neu] .pulse-rw > .pulse-ends > span:first-child{ display:none; }');
-    expect(part).toContain('[data-neu] .pulse-day{ right:-24px; width:12px; height:12px; border-radius:50%; }');
+    // the day is the one inlaid dot, at its size (owner 1/1/2027, "approve the inlaid lighter-blue dots"; was 12px)
+    expect(part).toContain('[data-neu] .pulse-day{ right:calc(-1 * var(--sp-6)); width:var(--neu-dot-mark-size); height:var(--neu-dot-mark-size); border-radius:50%; }');
     expect(part).toContain('[data-neu] .pulse-mk{ background:var(--neu-c-ink2); box-shadow:none; }');
   });
   it('the over-budget line is ink with an amber LED, never amber text', () => {
