@@ -49,9 +49,12 @@ for (const theme of ['light', 'dark']) for (const vp of VPS) {
     expect(dots.filter((d) => d.dE > DELTA_E || !d.structural).map((d) => `${d.state} ${d.sel} dE ${d.dE.toFixed(2)}`)).toEqual([]);
     if (runway) {
       // The mark is taller than the line's words: it must not make the line taller, or the Plan parts strip goes under the tab bar at 360x760.
-      const [withDot, without] = await page.evaluate(() => { const line = document.querySelector('.pulse-rw:has(.pulse-mk.is-late) > .pulse-line'), late = [...line.parentElement.querySelectorAll('.pulse-mk.is-late')];
-        const h = () => line.getBoundingClientRect().height, a = h(); late.forEach((m) => m.classList.remove('is-late')); const b = h(); late.forEach((m) => m.classList.add('is-late')); return [a, b]; });
-      expect(withDot, 'the slid line is no taller for its dot').toBe(without);
+      // Read in several typefaces: the words' own height is the machine's font, and the GitHub runner's was short enough for the dot to show (12.09 against 12).
+      const lines = await page.evaluate(() => { const line = document.querySelector('.pulse-rw:has(.pulse-mk.is-late) > .pulse-line'), late = [...line.parentElement.querySelectorAll('.pulse-mk.is-late')];
+        const h = () => line.getBoundingClientRect().height;
+        return ['', 'Arial', 'serif', 'monospace'].map((font) => { line.style.fontFamily = font; const withDot = h(); late.forEach((m) => m.classList.remove('is-late')); const without = h(); late.forEach((m) => m.classList.add('is-late')); return { font, withDot, without }; }); });
+      console.log('SLIDLINE', theme, JSON.stringify(lines));
+      for (const l of lines) expect.soft(l.withDot, `the slid line is no taller for its dot (${l.font || 'the page font'})`).toBe(l.without);
     }
     const moving = await page.evaluate(() => document.getAnimations().filter((a) => a.effect && a.effect.pseudoElement === '::before' && a.effect.target.matches('.cta, .primary')).length);
     expect(moving, 'the key dot does not pulse').toBe(0);
