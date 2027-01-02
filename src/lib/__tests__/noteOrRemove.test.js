@@ -24,7 +24,9 @@ const REMOVED = [
 ];
 
 const at = (type, daysOut, more = {}) => {
-  const date = new Date(NOW.getTime() + daysOut * 864e5).toISOString().slice(0, 10);
+  // The LOCAL calendar day, never toISOString (UTC): east of UTC that is yesterday (Pacific/Kiritimati).
+  const d = new Date(NOW); d.setDate(d.getDate() + daysOut);
+  const date = [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-');
   return {
     id: 'e', type, name: type, recordKind: 'host_event', guestCount: 20, guestCountSource: 'host', guestMode: 'count', date, startTime: '15:00',
     createdAt: '2025-01-01T12:00:00', venue: 'Home', venueKind: 'home', venueCity: 'Denver', venueState: 'CO', venueConfirmed: true,
