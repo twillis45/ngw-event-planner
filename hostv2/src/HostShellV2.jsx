@@ -490,6 +490,7 @@ import { celebrationApplies, tripFoodMoney, tripFoodReading, aroundSummary, dinn
 import { mayExhale, calmVetoFor } from '@app/lib/exhaleGate';
 import { checklistRouteFor, actionRoute, upNextRoute } from '@app/lib/taskRoute';
 import { editorKindFor, isBalanceDueAction, isNudgeAsk, landingFor, menuCallOf, stepRowIdOf } from '@app/lib/heroEditor';
+import { menuOnCard } from '@app/lib/menuCard';
 import { riskTargetFor, stepTargetFor } from '@app/lib/stepTarget';
 import { withSettled, withoutSettled, unsettledActions } from '@app/lib/settledAsks';
 import { urgencyOf } from '@app/lib/urgency';
@@ -3078,6 +3079,8 @@ export default function HostShellV2() {
     catch (err) { return { _error: String(err), nextActions: [], worries: [], setAside: [], progress: { done: 0, total: 0 }, handled: [], vendorReadinessRollup: null }; }
   }, [event, ctx, todayKey, clockMinute, listHoldsLate]);
 
+  // The diets call she is answering stays open, counter under it, while she counts (lib/playbooks holdOpen).
+  const [countingCall, setCountingCall] = useState(null);
   // Blockers (the Reveal's own stage builder, ongoing view), decision board,
   // capacity, helpers, risks, and the wins — all production functions.
   const blockers = useMemo(() => { try { return unresolvedBlockerStages(ctx) || []; } catch { return []; } }, [ctx]);
@@ -3116,9 +3119,9 @@ export default function HostShellV2() {
       // and the hero's own answer panel all left it out: an ask with nowhere to answer
       // it, which never cleared. The board now carries what the engine carries, and
       // the call is answered in a tap like every other one.
-      return playbookDecisionBoard(event, undefined, profile) || { open: [], locked: [] };
+      return playbookDecisionBoard(event, undefined, profile, { holdOpen: countingCall ? [countingCall] : [] }) || { open: [], locked: [] };
     } catch { return { open: [], locked: [] }; }
-  }, [event, profile]);
+  }, [event, profile, countingCall]);
   // IS ANY CALL STILL OPEN? ONE READER (audit 2 P0-5 / P1-3, 11/22/2026). The
   // Calls sheet's "Open now · N to settle", the calm veto (hero calm, the
   // completion beat, the next bar) and the all-clear payoff all read this.
@@ -3415,6 +3418,9 @@ export default function HostShellV2() {
     el.scrollIntoView({ block: 'start', behavior: still ? 'auto' : 'smooth' });
   }, [foodTune]);
   const [choiceOpen, setChoiceOpen] = useState(null); // re-opened settled choice (auto-collapse)
+  const holdCountingOn = (id) => setCountingCall(id === 'dietary' ? id : null);
+  const [mainChange, setMainChange] = useState(false); // the menu card's "Change the main" is open
+  const [ownMain, setOwnMain] = useState(false); // the add box is taking the main she is making instead
   // ── T-72h reconfirm sweep ── staged drafting state: {} | {vendorId: 'drafting'|'ready'}
   const [sweepState, setSweepState] = useState({});
   const sweepTimers = useRef([]);
@@ -3463,10 +3469,12 @@ export default function HostShellV2() {
     // now, not just what was tapped, or a host who just removed an item reads
     // "Nut allergy — settled." and believes they added it.
     const _p = settleChoicePatch(event, r.id, opt, source, r);
+    holdCountingOn(r.id);
     const _now = answerText((_p.foodChoices || {})[r.id]);
     const _multi = isMultiDecision(r);
     patchEvent(_p,
-      _multi
+      // Not "settled" while the diets call still asks "How many?".
+      _multi || (r.id === 'dietary' && dietaryCountsToAsk({ ...event, ..._p }).length)
         ? r.label + ': ' + (_now || 'nothing yet') + ' — noted.'
         : r.label + ': ' + (_now || 'nothing yet') + (source === 'accepted' ? ' — our pick, settled.' : ' — settled.'));
     // A MULTI LIST DOES NOT CLOSE ON THE FIRST TAP (2026-09-18). One tap is the
@@ -3509,13 +3517,24 @@ export default function HostShellV2() {
   // item instead of a sentence inside the card. Every settle runs inside the
   // tap (settleDecision → patchEvent), so the flag is set only for its write.
   const decide = (nd, v) => {
+    holdCountingOn(nd.id);
     decidingRef.current = true;
     try { nd.settle(v); } finally { decidingRef.current = false; }
   };
   // `opts.lit` (the board's hero only): our pick is also said as the board's
   // one lit button, "Go with <the pick>", directly under its row (cohesion F1,
   // owner 11/24/2026; UX_11 rule 1). Sheets keep their own lit button.
+  /** "How many?" under the diets call, wherever its answers are drawn. */
+  const mealCounts = (id) => (id !== 'dietary' ? null : (
+    <MealTypeCounts event={event} onCount={(k, n) => { holdCountingOn(id); patchEvent({ dietCounts: { ...(event.dietCounts || {}), [k]: Math.max(0, n) } },
+      k + ': ' + Math.max(0, n) + (Math.max(0, n) === 1 ? ' guest' : ' guests') + ' — the menu adjusted.'); }} />
+  ));
   const renderDecision = (nd, opts = {}) => {
+    const rows = renderDecisionRows(nd, opts);
+    const counts = rows && mealCounts(nd.id);
+    return counts ? <>{rows}{counts}</> : rows;
+  };
+  const renderDecisionRows = (nd, opts = {}) => {
     if (!nd || !Array.isArray(nd.options) || !nd.options.length) return null;
     const proposedOpt = nd.proposed ? nd.options.find(o => o.value === nd.proposed.value) : null;
     const litPick = !!(opts.lit && proposedOpt);
@@ -8064,6 +8083,8 @@ export default function HostShellV2() {
   sheetNowRef.current = sheet;
   // THE ONE RULE for keeping the hiring lead open (closeSheet and the lead card's missing Done both read it).
   const keepsVendorLead = (s) => !!(neuMode && leadWide && s && s.from && partOf(s.from) === 'vendors');
+  // Leaving the page ends the count and the menu card's open choices.
+  useEffect(() => { setCountingCall(null); setMainChange(false); setOwnMain(false); }, [sheet && sheet.kind, event && event.id]);
   const closeSheet = () => {
     const cur = sheetNowRef.current;
     // A VENDOR'S CARD CLOSED WITH DONE STAYS CLOSED (dead-ends audit F2, 12/14/2026): a card the host opened on a vendor (Hire, a row)
@@ -9861,25 +9882,59 @@ export default function HostShellV2() {
   // THE MENU IS LOCKED HERE (owner, 1/1/2027: "yes, open the menu with a lock button"). The call's own question and authored words; the lock is
   // one field (`menuLocked`) the board reads, so the step clears, the toast carries Undo, and Change opens it again.
   const menuCall = menuCallOf(event);
-  const menuLock = () => (menuCall ? (
-    <div className="menu-lock" data-menu-lock>
-      {event.menuLocked ? (
-        <div className="menu-lock-done">
-          <span className="f-main"><span className="f-name">{decisionTitle(menuCall.label)}</span><span className="v-meta">Settled</span></span>
-          <button type="button" className="mini" onClick={() => patchEvent({ menuLocked: false })}>Change</button>
+  // THE CARD SAYS THE APP'S MENU (1/2/2027): lib/menuCard reads it from the shopping list, and a change writes the list's own fields.
+  const changeMain = (name, id, original) => {
+    const foodSwap = { ...(event.foodSwap || {}) }; const foodSkip = { ...(event.foodSkip || {}) };
+    delete foodSwap[id]; delete foodSkip[id];
+    if (name !== original) foodSwap[id] = name;
+    const foodAdd = (event.foodAdd || []).map(({ main, ...a }) => a);
+    patchEvent({ foodSwap, foodSkip, foodAdd }, 'Main changed to ' + name + '.');
+    setMainChange(false);
+  };
+  const askAllergiesFirst = () => {
+    setFoodSect((m) => ({ ...m, choices: true })); setChoiceOpen('allergies');
+    setTimeout(() => { const el = document.querySelector('[data-allergy-decision]'); if (el) el.scrollIntoView({ block: 'start' }); }, 250);
+  };
+  const menuLock = () => {
+    if (!menuCall || !foodPlan) return null;
+    const m = menuOnCard(event, foodPlan);
+    const locked = !!event.menuLocked;
+    return (
+      <div className="menu-lock" data-menu-lock>
+        <p className="f-name">{locked ? 'Menu locked' : 'Here’s your menu'}</p>
+        <div className="menu-lock-lines" data-menu-lines>
+          {m.mains.length > 0 && <p>Main: {m.mains.join(', ')}</p>}
+          {m.forLines.map((f) => <p key={f.who}>For {f.who}: {f.dishes.join(', ')}</p>)}
+          {m.vegan && <p className="v-meta">{m.vegan}</p>}
+          {m.sides.length > 0 && <p>Sides: {m.sides.join(', ')}</p>}
+          {m.also.length > 0 && <p>Also: {m.also.join(', ')}</p>}
         </div>
-      ) : (
-        <>
-          <p className="f-name">{menuCall.ask}</p>
-          <button type="button" className={neuMode ? 'neu-af-cta' : 'cta'} onClick={() => {
-            patchEvent({ menuLocked: true }, decisionTitle(menuCall.label) + ' — settled.');
-            // The receipt's line takes height and the page follows it: keep "Settled" in sight.
-            setTimeout(() => { if (sheetBodyRef.current) sheetBodyRef.current.scrollTop = 0; }, 250);
-          }}>{neuMode && <i className="neu-led" aria-hidden="true" />}{decisionTitle(menuCall.label)}</button>
-        </>
-      )}
-    </div>
-  ) : null);
+        {locked ? (
+          <button type="button" className="mini" onClick={() => patchEvent({ menuLocked: false })}>Change</button>
+        ) : (
+          <>
+            <button type="button" className={neuMode ? 'neu-af-cta' : 'cta'} onClick={() => {
+              if (!allergiesNoted(event)) { askAllergiesFirst(); return; }
+              patchEvent({ menuLocked: true }, 'Menu locked.');
+              // The receipt's line takes height and the page follows it: keep the card in sight.
+              setTimeout(() => { if (sheetBodyRef.current) sheetBodyRef.current.scrollTop = 0; }, 250);
+            }}>{neuMode && <i className="neu-led" aria-hidden="true" />}{allergiesNoted(event) ? decisionTitle(menuCall.label) : 'Ask about allergies first'}</button>
+            {m.canChange && <button type="button" className="mini" aria-expanded={mainChange} onClick={() => setMainChange((v) => !v)}>Change the main</button>}
+            {m.canChange && mainChange && (
+              <div className="chips" data-main-choices>
+                {(m.swappedFrom || m.mainSkipped) && <button type="button" className="chip" onClick={() => changeMain(m.original, m.mainId, m.original)}>{m.original}</button>}
+                {m.alternatives.filter((n) => n !== m.original).map((n) => <button key={n} type="button" className="chip" onClick={() => changeMain(n, m.mainId, m.original)}>{n}</button>)}
+                <button type="button" className="chip" onClick={() => {
+                  setOwnMain(true); setFoodAddOpen(true); setMainChange(false);
+                  setTimeout(() => { const el = document.querySelector('[data-food-add-name]'); if (el) { el.scrollIntoView({ block: 'center' }); el.focus({ preventScroll: true }); } }, 250);
+                }}>I’m making something else</button>
+              </div>
+            )}
+          </>
+        )}
+      </div>
+    );
+  };
 
   // ── ONE PLACE ANSWERS "IS THERE ANYWHERE TO PUT THE SHOPPING" ────────────
   // `foodSpanNote` owns it. The first cut of the kitchen gate read it inside
@@ -10919,7 +10974,8 @@ export default function HostShellV2() {
       const guess = guessFoodCategory(name);
       return {
         id: 'add-' + stamp + (names.length > 1 ? '-' + i : ''), name,
-        cost, group: foodAddGroup || guess.group, cat: guess.cat,
+        cost, group: ownMain ? 'Food' : foodAddGroup || guess.group, cat: guess.cat,
+        ...(ownMain ? { main: true } : {}),
       };
     });
     // WHO BRINGS IT GOES TO THE ONE RECORD (foodOwner), the same place the
@@ -10928,9 +10984,13 @@ export default function HostShellV2() {
     // but the helper engine.
     const bringer = foodAddOwner.trim();
     const ownerPatch = isNamedBringer(bringer) ? nameFoodsPatch(event, added.map(a => a.id), bringer) : {};
-    patchEvent({ foodAdd: [...(event.foodAdd || []), ...added], ...ownerPatch },
-      (names.length === 1 ? names[0] + ' added to the plan.' : names.length + ' items added to the plan.')
+    // Her own main takes the beef off the list (the one line the menu card reads as the main).
+    const mainId = ownMain && foodPlan ? menuOnCard(event, foodPlan).mainId : null;
+    const mainPatch = mainId ? (() => { const foodSwap = { ...(event.foodSwap || {}) }; delete foodSwap[mainId]; return { foodSwap, foodSkip: { ...(event.foodSkip || {}), [mainId]: true } }; })() : {};
+    patchEvent({ foodAdd: [...(event.foodAdd || []), ...added], ...ownerPatch, ...mainPatch },
+      ownMain ? 'Main changed to ' + names.join(', ') + '.' : (names.length === 1 ? names[0] + ' added to the plan.' : names.length + ' items added to the plan.')
       + (twins.length ? ' Your list already has “' + twins[0] + '”' + (twins.length > 1 ? ' and ' + (twins.length - 1) + ' more like these' : '') + ' — remove one if they’re the same.' : ''));
+    setOwnMain(false);
     setFoodAddName(''); setFoodAddCost(''); setFoodAddGroup(null);
     try { setTimeout(() => { const el = document.querySelector('[data-food-add-name]'); if (el) el.focus(); }, 0); } catch { /* focus is a nicety */ }
   };
@@ -19014,6 +19074,7 @@ export default function HostShellV2() {
               openCall: (id, extra) => (menuCall && menuCall.id === id && !event.menuLocked && !(extra && extra.lead) ? openMenuLock({ legacy: true, from: here }) : legacy('decisions', { focus: id, ...(extra || {}) })()),
               calls: legacy('decisions'),
               decide: (nd, v) => decide(nd, v),
+              counting: countingCall, mealCounts,
               // The lit key of a call with no pick (lib/litPick): the plan for now, or Not sure yet. A hold, never an answer.
               hold: (nd, lit) => patchEvent(holdPatch(event, nd.id, true, nd.leadDays), lit.done),
               isHeld: (id) => isHeld(event, id),
@@ -19489,7 +19550,8 @@ export default function HostShellV2() {
                   const openCardId = decOpenCard === CARDS_FOLDED && !sheet.focus ? null
                     : (sheet.focus && ordered.some(row => row.id === sheet.focus)) ? sheet.focus
                       : (decOpenCard && ordered.some(row => row.id === decOpenCard)) ? decOpenCard
-                        : firstOptionedId;
+                        : (countingCall && ordered.some(row => row.id === countingCall)) ? countingCall
+                          : firstOptionedId;
                   return (<>
                   {/* ── FLIP HERE TOO (motion audit finding 2) ────────────────
                       "Calls to make" is the app's other genuinely ranked list,
@@ -19677,12 +19739,13 @@ export default function HostShellV2() {
                             unified surface exists to prevent. Fallback only if the adapter
                             declines the row. */}
                         <div style={{ flex: '1 0 100%', marginTop: 6 }}>
-                          {ndForCard ? renderDecision(ndForCard) : (
+                          {ndForCard ? renderDecision(ndForCard) : (<>
                             <OptionList ariaLabel={r.label}
                               options={opts.options.map(opt => ({ label: opt }))}
                               value={opts.chosen}
                               onPick={(val) => settleDecision(r, val)} />
-                          )}
+                            {mealCounts(r.id)}
+                          </>)}
                           {/* THE ALLERGIES' OWN KEY, on the main call too (owner, 12/22/2026): "Nobody has an allergy" where none is known, "Those are
                               all of them" where one is; the same key as the hero and the food sheet (DietaryAnswer AllergyKey). */}
                           {isAllergyDecision(r) && <AllergyKey event={event} patchEvent={patchEvent} style={{ marginTop: 'var(--sp-2)' }} />}
@@ -19901,6 +19964,7 @@ export default function HostShellV2() {
                                   ))}
                                 </div>
                               )}
+                              {canChange && mealCounts(r.id)}
                               {!canChange && editorKind && (
                                 <div style={{ margin: '10px 0 0' }}>{renderEditor(r)}</div>
                               )}
@@ -26972,7 +27036,7 @@ export default function HostShellV2() {
                       // A Dietary answer that still asks "How many?" stays open (owner, 12/12/2026).
                       const isDietary = d.id === 'dietary';
                       const isAllergy = d.id === 'allergies';
-                      if (picked && choiceOpen !== d.id && !(isDietary && dietaryCountsToAsk(event).length)) {
+                      if (picked && choiceOpen !== d.id && !(isDietary && (countingCall === d.id || dietaryCountsToAsk(event).length))) {
                         return (
                           <div key={d.id} className="line" style={{ alignItems: 'center' }}>
                             <span>{d.label}</span>
@@ -27034,10 +27098,7 @@ export default function HostShellV2() {
                                 }}>{opt}</button>
                             ))}
                           </div>
-                          {groupLabel === 'Meal types' && (
-                            <MealTypeCounts event={event} onCount={(k, n) => patchEvent({ dietCounts: { ...(event.dietCounts || {}), [k]: Math.max(0, n) } },
-                              k + ': ' + Math.max(0, n) + (Math.max(0, n) === 1 ? ' guest' : ' guests') + ' — the menu adjusted.')} />
-                          )}
+                          {groupLabel === 'Meal types' && mealCounts(d.id)}
                           {groupLabel === 'Other diets' && <DietLines event={event} list={foodPlan.list} />}
                           {groupLabel === 'Allergies' && <AllergyLines event={event} list={foodPlan.list} />}
                           </div>
@@ -28218,7 +28279,7 @@ export default function HostShellV2() {
                                           : '';
                                         return (
                                           <button key={altName} type="button" className="chip" aria-pressed={isActive}
-                                            onClick={() => patchEvent({ foodSwap: { ...(event.foodSwap || {}), [it.id]: altName } }, 'Swapped to ' + altName + ' — priced with its own real range.')}>
+                                            onClick={() => patchEvent({ foodSwap: { ...(event.foodSwap || {}), [it.id]: altName } }, 'Swapped to ' + altName + (Array.isArray(na.unitCostRange) ? ' — priced with its own real range.' : '.'))}>
                                             {altName}{deltaLabel}
                                           </button>
                                         );
@@ -28928,7 +28989,7 @@ export default function HostShellV2() {
                       <div className="actions-row" style={{ marginTop: 10 }}>
                         <button className="cta" data-food-add-commit disabled={!foodAddName.trim()}
                           onClick={commitFoodAdd}>{foodAddNames().length > 1 ? `Add ${foodAddNames().length} to the plan` : 'Add to the plan'}</button>
-                        <button className="mini" onClick={() => { setFoodAddOpen(false); setFoodAddName(''); setFoodAddOwner(''); setFoodAddCost(''); setFoodAddGroup(null); }}>Done</button>
+                        <button className="mini" onClick={() => { setFoodAddOpen(false); setOwnMain(false); setFoodAddName(''); setFoodAddOwner(''); setFoodAddCost(''); setFoodAddGroup(null); }}>Done</button>
                       </div>
                       <p className="grounding" style={{ marginTop: 'var(--sp-2)' }}>Cost is optional — leave it blank if you don’t know it yet, or if someone else is bringing it.{foodAddNames().length > 1 ? ' With several items, add each cost on its own line in the list.' : ''}</p>
                     </div>

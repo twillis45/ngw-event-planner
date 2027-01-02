@@ -41,7 +41,7 @@ import { marketFor } from '../marketFor';
 // A real price keeps its cents ($42.50, not $43): round to the cent, not the dollar.
 import { roundCurrency } from '../currency';
 import { guestDietCounts, dietCountsFor, unnotedGuestNeeds, personNeeds, mealTagFor, allergyChoicesOf, hostAllergyNames, guestNeedCounts, isAllergyTag, isAccessOnlyTag, accessReplies, ACCESS_NEEDS_LABEL, NOBODY_ALLERGY_LABEL, ALL_ALLERGIES_LABEL, notedAllergiesPatch, notedRepliesPatch } from '../dietRows';
-import { guestsWhoSkip, anyProteinRule, meatlessMainGuests, meatlessMainNote, fishMainNote, forGuestsLabel, dietAlternatives, isProteinLine } from '../dietAlternatives';
+import { guestsWhoSkip, anyProteinRule, meatlessMainGuests, meatlessMainNote, fishMainNote, forGuestsLabel, dietAlternatives, isProteinLine, isMeatLine, veganSentence, EXCLUDES } from '../dietAlternatives';
 // No cycle: lodgingIntel reads destLodgingOptions, never this module — that
 // split exists precisely so the two can refer to one option list safely.
 import { lodgingKitchen, isHostBookedRental } from '../lodgingIntel';
@@ -107,7 +107,7 @@ import { resolveEffectiveItem } from '../effectiveItem'; // FOOD-2A: read-only n
 import { buildCrabPlan } from '../crabPlan';
 import { isVendorBooked, bookedVendorIn, hiredVendors, isReconfirmable } from '../workstreams';
 import { crabsPerPicker, crabsPerBushel } from '../crabServing';
-import { kidCount, veganCount, KID_PROTEIN_FACTOR } from '../appetite';
+import { kidCount, vegCount, veganCount, KID_PROTEIN_FACTOR } from '../appetite';
 import { perHead } from '../perHead';
 import { getCompressionLevel, getStandardLeadProvenance, isGroundedLead } from '../workflowCompression';
 import { effectiveTimingProvenance, isGroundedTiming, timingConflict } from '../knowledge/timingProvenance';
@@ -1607,6 +1607,9 @@ export function decisionRelevant(event, decision) {
   if (decision.whenChoice && !choiceShown(event, decision.whenChoice)) return false;
   if (standsDown(event, decision.standsDownWhen)) return false;
   if (decision.whenKids && !eventHasKids(event)) return false;
+  // NO MENU STEP WHEN SOMEONE ELSE COOKS ALL OF IT (1/2/2027): a private chef or a caterer plans the menu. One catered course is not
+  // all the food (CATERER_OPTION_RE), so that host still has a menu to lock.
+  if (decision.locksOnMenu && foodApproach(event).usesCaterer === true) return false;
   return true;
 }
 
@@ -4741,7 +4744,7 @@ export function playbookHostDifficulty(event) {
   return hd != null ? hd : null;
 }
 
-export function playbookDecisionBoard(event, asOf, profile) {
+export function playbookDecisionBoard(event, asOf, profile, { holdOpen = [] } = {}) {
   // heartAtRisk/hostDifficulty added to the empty shape too so the board's return
   // is one consistent shape whether or not there's an event (2026-07-15).
   const empty = { open: [], locked: [], deferred: [], headcount: null, hostDifficulty: null, heartAtRisk: false };
@@ -4879,7 +4882,10 @@ export function playbookDecisionBoard(event, asOf, profile) {
   const settledByNote = (d) => (isAllergyDecision(d) ? allergiesSettled(event) : (isDietaryDecision(d) && di.resolved));
   // A pick on the Allergies call locks it only while it still answers (allergiesNoted): a guest who later names an allergy the picks do not
   // name reopens it. Thanksgiving's table pick other than "Nobody" is an answer that there ARE needs, and stays locked.
-  const pickLocks = (d) => (isAllergyDecision(d) ? (d.id === 'dietary_table' && !!picks[d.id] && !NOBODY_HAS_ONE.test(String(picks[d.id])) && !event.allergiesAskAgain && !unnotedGuestNeeds(event, 'allergies').length) : !!picks[d.id]);
+  // A MEAL TYPE WITH NO COUNT IS HALF AN ANSWER (1/2/2027): the diets call asks "How many?" before it settles, and never assumes one.
+  // `holdOpen` is the screen's: the call she is still counting on stays in front of her after the first tap of the stepper.
+  const countOpen = (d) => d.id === 'dietary' && (holdOpen.includes(d.id) || dietaryCountsToAsk(event).length > 0);
+  const pickLocks = (d) => !countOpen(d) && (isAllergyDecision(d) ? (d.id === 'dietary_table' && !!picks[d.id] && !NOBODY_HAS_ONE.test(String(picks[d.id])) && !event.allergiesAskAgain && !unnotedGuestNeeds(event, 'allergies').length) : !!picks[d.id]);
   const isLocked = (d) => pickLocks(d) || settledByNote(d) || !!decisionSettledByData(event, d);
   const lockedIds = new Set(decisions.filter(isLocked).map((d) => d.id));
   // A HALF-KNOWN CALL (lib/knownFacts.js) is still open, asking only its missing
@@ -6697,6 +6703,10 @@ export function playbookFoodPlan(event, opts = {}) {
   // A line's total never falls below the vendor's authored minimum spend.
   const _withMinimum = (p, end, total, ppf) => (Array.isArray(p.minimumSpend)
     ? Math.max(total, Math.round(Number(p.minimumSpend[end]) * ppf)) : total);
+  // NO PORK IS OFFERED AT A HALAL OR KOSHER TABLE (1/2/2027): a swap is only offered where the diet rule would let her guests eat it.
+  const _tableRules = ['Halal', 'Kosher'].filter((t) => Number(_dietCounts[t]) > 0 || answerList((event.foodChoices || {}).dietary).includes(t));
+  const allowedFor = (alts) => alts.filter((a) => !_tableRules.some((t) => EXCLUDES[t](normalizeAlternative(a).name)));
+
   // The grounded shopping list, scaled by guest count, grouped + costed.
   const list = playbook.purchases
     .filter((p) => (p.category === 'food' || p.category === 'beverage') && (_paidByHer(p.id) || (purchaseShown(p) && regionShown(p) && hostBuysIt(p) && hostCooksIt(p))))
@@ -6887,8 +6897,8 @@ export function playbookFoodPlan(event, opts = {}) {
         // Authored alternatives win; else fall back to the shared canonical substitutes
         // so a swap option appears engine-wide (budget/availability), never an empty array.
         ...((Array.isArray(p.alternatives) && p.alternatives.length > 0)
-          ? { alternatives: p.alternatives }
-          : (canonicalSubstitutes(p.item).length ? { alternatives: canonicalSubstitutes(p.item) } : {})),
+          ? { alternatives: allowedFor(p.alternatives) }
+          : (canonicalSubstitutes(p.item).length ? { alternatives: allowedFor(canonicalSubstitutes(p.item)) } : {})),
         // Bulk-purchase recommendation: when the playbook authors priceLadder + servingGuide
         // on a purchase (e.g. crabs sold by the bushel), the engine computes the right
         // purchase unit (dozen / half bushel / bushel) from the chosen size decision and
@@ -6941,6 +6951,7 @@ export function playbookFoodPlan(event, opts = {}) {
         perUnitLow: cost, perUnitHigh: cost,
         skipped: !!skip[a.id], locked: null,
         note: '', forgotten: false, added: true,
+        ...(a.main ? { main: true } : {}),
       };
     });
   list.push(...added);
@@ -6982,10 +6993,11 @@ export function playbookFoodPlan(event, opts = {}) {
       low: Math.round(mainN * VEG_MAIN_PER_SERVING[0] * pf), high: Math.round(mainN * VEG_MAIN_PER_SERVING[1] * pf), units: mainN, unitBase: 'servings',
       perUnitLow: roundCurrency(VEG_MAIN_PER_SERVING[0] * pf), perUnitHigh: roundCurrency(VEG_MAIN_PER_SERVING[1] * pf),
       costProvenance: VEG_MAIN_PROVENANCE,
+      forN: mainN, forGroups: _joiners.groups, dishes: [vegMainDish, vegSideDish].filter(Boolean),
       skipped: !!skip['diet-veg'], locked: ('diet-veg' in lockedMap) ? Math.max(0, roundCurrency(Number(lockedMap['diet-veg']) || 0)) : null,
       note: meatlessMainNote({ groups: _joiners.groups, vegan: veganMain, check: veganMain ? labelCheckSentence(veganCheck) : null }),
       forgotten: false, dietDerived: true,
-      ...(veganMain ? { vegan: true } : {}),
+      ...(veganMain ? { vegan: true, veganWords: veganSentence(labelCheckSentence(veganCheck)) } : {}),
       // The regional factor moved this band, so the line says so (audit G #6).
       geoBasis: basketBasis,
     });
@@ -7017,7 +7029,7 @@ export function playbookFoodPlan(event, opts = {}) {
     const [ucl, uch] = src.unitCostRange;
     const forN = forGuestsLabel(fishN, ['pescatarian']);
     list.push({
-      id: 'diet-fish', group: 'Food', item: `${fishName} ${forN}`,
+      id: 'diet-fish', group: 'Food', item: `${fishName} ${forN}`, forN: fishN, forGroups: ['pescatarian'], dishes: [fishName],
       short: `${fishName} · ${fishN}`, owner: '', qty: fishQty, unit: src.unit, essential: true, where: src.where,
       qtyOverridden: false, baseQty: fishQty, perGuest: src.qtyPerGuest, forGuests: fishN,
       low: Math.round(fishQty * ucl * pf), high: Math.round(fishQty * uch * pf), units: fishQty, unitBase: src.unit,
@@ -7028,6 +7040,13 @@ export function playbookFoodPlan(event, opts = {}) {
       forgotten: false, dietDerived: true,
       geoBasis: basketBasis,
     });
+  }
+  // NOBODY AT THE TABLE EATS IT, SO THERE IS NO MEAT MAIN (1/2/2027): where every guest is vegetarian or vegan the main course's meat
+  // line leaves the list. A main she swapped to something meatless stays.
+  const _meatless = vegCount(event) + veganCount(event);
+  if (_meatless > 0 && _meatless >= guests) {
+    const main = new Set(((playbook.courses || []).find(([course]) => course === 'The main') || [null, []])[1]);
+    for (let i = list.length - 1; i >= 0; i -= 1) if (main.has(list[i].id) && (isProteinLine(list[i].item) || isMeatLine(list[i].item))) list.splice(i, 1);
   }
   const specialDiets = Object.entries(dietCounts).filter(([, v]) => Number(v) > 0).map(([diet, count]) => ({ diet, count: Number(count) }));
 

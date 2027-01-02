@@ -41,7 +41,8 @@ describe('(premise) the corpus can actually support this', () => {
         }
       }
     }
-    expect(entries).toBe(67);
+    // 67 -> 68 on 1/2/2027: the Dinner Party menu call depends on the allergies call.
+    expect(entries).toBe(68);
     expect(dangling).toEqual([]);
   });
 

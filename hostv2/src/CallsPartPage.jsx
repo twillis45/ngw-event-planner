@@ -26,7 +26,9 @@ export default function CallsPartPage({ event, board, ordered, ndFor, engine, a,
   const engineCall = engine && engine.lead && engine.lead.decisionId;
   // The call the page leads with. When the engine leads with a call that is
   // not on this board (the food approach), its own block says it instead.
-  const leadRow = engineCall ? (list.find((r) => r.id === engineCall) || null) : (list[0] || null);
+  // A call she is still counting on stays in front of her.
+  const counting = a.counting ? list.find((r) => r.id === a.counting) || null : null;
+  const leadRow = counting || (engineCall ? (list.find((r) => r.id === engineCall) || null) : (list[0] || null));
   const nd = leadRow ? (() => { try { return ndFor(leadRow); } catch { return null; } })() : null;
   const pick = nd && nd.proposed ? (nd.options || []).find((o) => o.value === nd.proposed.value) || null : null;
   // The page's path, from the one builder the sidebar's status reads (partPathFor).
@@ -43,6 +45,7 @@ export default function CallsPartPage({ event, board, ordered, ndFor, engine, a,
         <h2 className="gk-q">{askOf(leadRow)}</h2>
         <button className="link" onClick={openCall(leadRow.id)}>Make the call</button>
       </>)}
+      {a.mealCounts && a.mealCounts(leadRow.id)}
       {leadRow.because && <p className="fine" data-call-because>{leadRow.because}</p>}
     </div>
   );

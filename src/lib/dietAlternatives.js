@@ -151,6 +151,9 @@ export function forGuestsLabel(n, groups) {
   return `(for ${n} ${who}${n === 1 ? 'guest' : 'guests'})`;
 }
 
+/** What the vegan main is, and the labels to read: said by the line's note and by the menu card. */
+export const veganSentence = (check) => ['This one is vegan: no meat, fish, dairy, eggs or honey.', check].filter(Boolean).join(' ');
+
 /** The meatless main's note: who it is for. The words hosts know are kept when
  *  only vegetarians and vegans are on it. */
 export function meatlessMainNote({ groups, vegan, check }) {
@@ -158,7 +161,7 @@ export function meatlessMainNote({ groups, vegan, check }) {
   const who = onlyVeg ? (vegan ? 'vegan and vegetarian' : 'vegetarian/vegan') : joinWords(groups);
   const head = `So your ${who} guests have a real main, not just sides.`;
   if (!vegan) return head;
-  return [`${head} This one is vegan: no meat, fish, dairy, eggs or honey.`, check].filter(Boolean).join(' ');
+  return `${head} ${veganSentence(check)}`;
 }
 
 // ── (c) swaps: the default table ─────────────────────────────────────────────

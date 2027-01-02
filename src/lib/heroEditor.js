@@ -18,7 +18,7 @@
 
 import { vendorBalance } from './vendorMoney';
 import { stepTargetKey, targetFor } from './stepTarget';
-import { GUEST_COUNT_DECISION, getPlaybook } from './playbooks';
+import { GUEST_COUNT_DECISION, getPlaybook, decisionRelevant } from './playbooks';
 import { decisionIdentityFor } from './selectedAction';
 import { resolveRoute } from './routeResolver';
 
@@ -51,7 +51,7 @@ const decisionsOf = (event) => ((event && getPlaybook(event.type)) || {}).decisi
 
 /** The playbook's call that the menu page answers (`locksOnMenu`), or null. */
 export function menuCallOf(event) {
-  return decisionsOf(event).find((d) => d && d.locksOnMenu) || null;
+  return decisionsOf(event).find((d) => d && d.locksOnMenu && decisionRelevant(event, d)) || null;
 }
 
 /** landingFor(route, event) → resolveRoute, except that Calls on the menu call is the menu page, where its lock key is. */

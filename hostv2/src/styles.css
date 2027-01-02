@@ -4043,8 +4043,8 @@ button.frow-fold{ display:flex; flex-wrap:wrap; align-items:center; gap:var(--sp
 /* The menu call's question and lock key, at the top of the menu page. */
 .menu-lock{ display:flex; flex-direction:column; gap:var(--sp-3); padding-bottom:var(--sp-3); }
 .menu-lock p{ margin:0; }
-.menu-lock-done{ display:flex; align-items:center; justify-content:space-between; gap:var(--sp-3); }
-.menu-lock-done .f-main{ display:flex; flex-direction:column; }
+.menu-lock-lines{ display:flex; flex-direction:column; gap:var(--sp-1); }
+.menu-lock > .mini{ align-self:flex-start; }
 /* ── THE RING WAS STUCK ON UNDER REDUCED MOTION (motion audit, 2026-08-21) ──
    The ring lives in the BASE rule and `rowfade` is the only thing that removes
    it. The global reduced-motion kill sets `animation:none !important`, so a

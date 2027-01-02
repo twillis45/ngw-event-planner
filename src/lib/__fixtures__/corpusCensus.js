@@ -43,7 +43,7 @@ export const CENSUS_ADDITIONS = [
 // Blast-radius distribution: decisions by how many other decisions they open up.
 // Only the NON-ZERO buckets are pinned, here, once. The zero bucket and the count
 // of decisions with anything downstream are derived from them and from `decisions`.
-export const DISTRIBUTION_NONZERO = { 1: 28, 2: 6, 3: 4, 5: 4, 6: 1 }; // set 12/01/2026 in 5eab68b20 (earliest in this history); the three 12/23/2026 additions open nothing up (all land in bucket 0).
+export const DISTRIBUTION_NONZERO = { 1: 29, 2: 6, 3: 4, 5: 4, 6: 1 }; // set 12/01/2026 in 5eab68b20 (earliest in this history); the three 12/23/2026 additions open nothing up (all land in bucket 0). 1: 28 -> 29 on 1/2/2027: the Dinner Party menu call waits on the allergies call.
 
 // Derived, never pinned twice.
 export const VENDOR_ROW_LIFT = CENSUS.vendorUses.value + CENSUS.headcountUses.value + CENSUS.guestcountUses.value;

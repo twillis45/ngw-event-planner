@@ -33,7 +33,7 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 900 
       await page.getByRole('button', { name: /^(Settle it|Make the call)/ }).first().click();
       // Straight to the menu: no stop on the calls list.
       const card = page.locator('[data-menu-lock]');
-      await expect(card).toContainText('What are you cooking');
+      await expect(card).toContainText("Here’s your menu");
       await expect(page.getByText('Chosen already: Fully DIY')).toHaveCount(0);
       const stored = () => page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'))[0].menuLocked || false);
       const lock = card.getByRole('button', { name: 'Lock the menu' });

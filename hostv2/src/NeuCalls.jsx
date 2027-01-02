@@ -62,6 +62,7 @@ function CallCard({ row, ndFor, a, openCall, mark, chosen, onChoose, onGo }) {
               );
             })}
           </div>
+          {a.mealCounts && a.mealCounts(row.id)}
           {nd && nd.proposed && nd.proposed.why && <p className="neu-calls-why" data-engine-why>{nd.proposed.why}</p>}
           {lit && lit.why && <p className="neu-calls-why" data-engine-why>{lit.why}</p>}
           {lit ? (

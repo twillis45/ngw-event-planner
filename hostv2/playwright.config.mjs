@@ -30,6 +30,8 @@ const SELF_PINNED = [
   '**/everyMoneyRowLandsOnItsOwnContent.spec.mjs',
   // Its own viewports, 390x844 and 1440x900 (the menu call opens the menu and locks it; owner 1/1/2027).
   '**/theMenuCallOpensTheMenu.spec.mjs',
+  // Its own viewports, 390x844 and 1440x900 (the diets call asks how many; the menu card says the list's menu; 1/2/2027).
+  '**/theDinnerMenuStep.spec.mjs',
   // Its own viewports, 390x844 to 1440x900 ("Open rentals" opens the list; the picked money line's labels are whole; owner 12/31/2026).
   '**/openRentalsLandsOnTheRentals.spec.mjs',
   // Its own viewports, 844x390 to 1440x900 (an opened moment's dial, its name and Done fit the screen; owner's iPad 12/30/2026).

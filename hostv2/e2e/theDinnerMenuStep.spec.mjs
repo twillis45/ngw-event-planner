@@ -1,0 +1,130 @@
+// The Dinner Party menu step (1/2/2027): the diets call asks "How many?" where it is answered, and the menu card says the list's own menu.
+// The lib rules are src/lib/__tests__/theDinnerMenuStep.test.js.
+import { test, expect } from '@playwright/test';
+import { previewUrl } from '../deployBase.mjs';
+import { dateIn, settled, partSurface, openSectionByName, partStep } from './fixtures.mjs';
+
+const BASE = previewUrl(Number(process.env.PW_BASE_PORT || 5233));
+const ev = (over = {}) => ({ id: 'ev-menu', name: 'Backyard supper', type: 'Dinner Party', date: dateIn(9), startTime: '18:00', startTimeSource: 'host', venue: 'My house', venueKind: 'home', venueCity: 'Austin', venueState: 'TX', totalBudget: 600, guestMode: 'count', guestCount: 8, guestEstimate: 8, guestCountSource: 'host', guestCountLocked: true, createdAt: dateIn(-200), foodChoices: { help: 'Fully DIY', format: 'Family-style', alcohol: 'Wine + one cocktail' }, ...over });
+const ANSWERED = { dietaryNoted: true, allergiesNoted: true };
+const SHOTS = process.env.MENU_SHOTS;
+
+const open = async (page, e, query) => {
+  await page.addInitScript(([seed]) => {
+    if (!localStorage.getItem('ngw-hostv2-custom-events')) localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify([seed]));
+    localStorage.setItem('ngw-hostv2-last-event', seed.id);
+    localStorage.setItem('ngw-theme', 'light');
+    localStorage.setItem('ngw-v2-splash-seen', new Date().toISOString());
+    localStorage.setItem('ngw-welcomed', '1');
+    localStorage.setItem('ngw-v2-welcomed', '1');
+  }, [e]);
+  await page.goto(`${BASE}${query}`);
+  // "One thing first" stands in front in the depth look only.
+  if (query) await page.getByRole('button', { name: 'Open the plan' }).click();
+  await expect(page.locator('[data-neu-calm]')).toHaveCount(0);
+  await settled(page);
+};
+const stored = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'))[0]);
+const shot = async (page, name) => {
+  if (!SHOTS) return;
+  const card = page.locator('[data-menu-lock]').filter({ visible: true }).last();
+  if (await card.count()) await card.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  await page.screenshot({ path: `${SHOTS}/${name}.png` });
+};
+
+// "Calls to make" (under the Next step) > the named row.
+const toCall = async (page, name) => {
+  if (page.viewportSize().width < 1000) {
+    // The phone: Your plan.
+    await page.getByRole('button', { name: 'Your plan', exact: true }).filter({ visible: true }).first().click();
+    await settled(page);
+    await page.getByRole('button', { name: /^Calls to make Open choices/ }).click();
+  } else await page.getByRole('button', { name: /^Calls to make/ }).filter({ visible: true }).first().click();
+  await settled(page);
+  await page.getByRole('button', { name }).filter({ visible: true }).last().click();
+  await settled(page);
+};
+// The Next step key on the menu step opens the menu page.
+const toMenu = async (page) => {
+  await page.getByRole('button', { name: /^(Settle it|Make the call)/ }).first().click();
+  await settled(page);
+  return page.locator('[data-menu-lock]');
+};
+
+for (const [look, query] of [['flat', ''], ['depth', '?neu=1']]) {
+  for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
+    test.describe(`${look} ${viewport.width}px`, () => {
+      test.use({ viewport, contextOptions: { reducedMotion: 'reduce' } });
+      const tag = `${look}-${viewport.width}x${viewport.height}-light`;
+
+      test('the diets call asks how many, and stays while she counts', async ({ page }) => {
+        await open(page, ev(), query);
+        await toCall(page, /Diets and preferences/);
+        await page.getByRole('button', { name: /^Vegetarian/ }).or(page.getByRole('radio', { name: /^Vegetarian/ })).filter({ visible: true }).first().click();
+        const go = page.locator('[data-calls-go]').filter({ visible: true }).filter({ hasText: /Go with/ });
+        if (await go.count()) await go.first().click();
+        await settled(page);
+        const ask = page.locator('[data-meal-count="Vegetarian"]').filter({ visible: true }).last();   // the sheet draws over the page
+        await expect(ask).toContainText('How many vegetarian guests?');
+        expect((await stored(page)).dietCounts?.Vegetarian).toBeUndefined();
+        await ask.scrollIntoViewIfNeeded();
+        await shot(page, `diets-how-many-${tag}`);
+        const plus = ask.getByRole('button', { name: 'More vegetarian guests' });
+        await plus.click();
+        await settled(page);
+        await plus.click();
+        await settled(page);
+        await expect(ask.locator('output')).toHaveText('2');
+        expect((await stored(page)).dietCounts.Vegetarian).toBe(2);
+      });
+
+      test('the menu card says the list, changes the main, and locks', async ({ page }) => {
+        await open(page, ev({ ...ANSWERED, dietCounts: { Vegetarian: 2 } }), query);
+        const card = await toMenu(page);
+        await expect(card).toContainText('Here’s your menu');
+        await expect(card).toContainText('Main: Beef short rib');
+        await expect(card).toContainText('For 2 vegetarians: Mushroom & lentil wellington');
+        await expect(card).toContainText('Sides: Roast potatoes, Roasted vegetables, Salad greens');
+        await expect(card.locator('input, textarea')).toHaveCount(0);
+        await shot(page, `menu-open-${tag}`);
+        await card.getByRole('button', { name: 'Change the main' }).click();
+        await shot(page, `menu-change-${tag}`);
+        await card.getByRole('button', { name: 'Pork tenderloin' }).click();
+        await expect(card).toContainText('Main: Pork tenderloin');
+        await expect(page.getByText('Main changed to Pork tenderloin.').first()).toBeVisible();
+        await card.getByRole('button', { name: 'Lock the menu' }).click();
+        await expect(card).toContainText('Menu locked');
+        await expect(card).toContainText('Main: Pork tenderloin');
+        expect((await stored(page)).menuLocked).toBe(true);
+        await shot(page, `menu-locked-${tag}`);
+        await page.getByRole('button', { name: 'Undo' }).first().click();
+        await expect.poll(async () => !!(await stored(page)).menuLocked).toBe(false);
+        await card.getByRole('button', { name: 'Change the main' }).click();
+        await card.getByRole('button', { name: 'I’m making something else' }).click();
+        const box = page.locator('[data-food-add-name]');
+        await box.fill('Lasagna');
+        await page.locator('[data-food-add-commit]').click();
+        await expect(card).toContainText('Main: Lasagna');
+        await expect(card).not.toContainText('Beef');
+        await shot(page, `menu-own-main-${tag}`);
+        expect((await stored(page)).foodSkip.p_protein).toBe(true);
+      });
+
+      test('with allergies open the card asks about them in place of the lock', async ({ page }) => {
+        await open(page, ev({ dietaryNoted: true }), query);
+        // With allergies open the menu waits in Calls, so it is reached from Food.
+        await openSectionByName(page, /Food & supplies|Food/);
+        await settled(page);
+        await (await partStep(page, 'food', 'menu')).click({ force: true });
+        await settled(page);
+        const card = page.locator('[data-menu-lock]');
+        await expect(card).toContainText('Ask about allergies first');
+        await expect(card.getByRole('button', { name: 'Lock the menu' })).toHaveCount(0);
+        await shot(page, `menu-allergies-${tag}`);
+        await card.getByRole('button', { name: 'Ask about allergies first' }).click();
+        await expect(page.locator('[data-allergy-decision]')).toBeInViewport();
+        expect((await stored(page)).menuLocked).toBeFalsy();
+      });
+    });
+  }
+}
