@@ -243,3 +243,25 @@ describe('a stored answer reads the same shape either way', () => {
     expect(st.attributable).toBe(false);
   });
 });
+
+// THE WHOLE CLASS (1/2/2027): the guess by shape missed Baby Shower's list (a long option reads as a sentence), so a second tap replaced the
+// first. Every playbook's own diets or allergies call that offers answers is a list.
+describe('every diets and allergies call holds more than one answer', () => {
+  const lists = ALL_PLAYBOOKS.flatMap((p) => (p.decisions || [])
+    .filter((d) => (d.id === 'dietary' || d.id === 'allergies') && (d.options || []).length)
+    .map((d) => [p.type, d]));
+
+  test('each one types as multi', () => {
+    expect(lists.length).toBeGreaterThan(0);
+    expect(lists.filter(([, d]) => !isMultiDecision(d)).map(([type, d]) => `${type}::${d.id}`)).toEqual([]);
+  });
+
+  test('and a second tap adds to the first', () => {
+    const lost = lists.filter(([, d]) => {
+      const [first, second] = d.options;
+      const ev = apply({}, settleChoicePatch({}, d.id, first, 'host', d));
+      return answerList(apply(ev, settleChoicePatch(ev, d.id, second, 'host', d)).foodChoices[d.id]).length !== 2;
+    });
+    expect(lost.map(([type, d]) => `${type}::${d.id}`)).toEqual([]);
+  });
+});
