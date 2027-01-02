@@ -44,7 +44,7 @@ const engagementParty = {
   },
 
   heartMoments: [
-    'The champagne is poured, the room gets quiet, and the toast lands perfectly.',
+    { base: 'The champagne is poured, the room gets quiet, and the toast lands perfectly.', copyByAnswer: { '@noBar': 'The room gets quiet, and the toast lands perfectly.' } },
     'The couple holds up their glasses and the room surrounds them.',
     'Someone says the thing in the toast that the couple didn\'t know anyone noticed.',
     'The two families meet for the first time and actually get along.',
@@ -159,11 +159,11 @@ const engagementParty = {
     { item: 'Wine + cocktail glasses', whenChoice: { bar: true }, qtyPerGuest: 2, note: 'Wine glass + rocks/cocktail glass; people set drinks down and grab fresh — over-provision.' },
     { item: 'Drinking glasses', whenChoice: { bar: false }, qtyPerGuest: 2, note: 'People set drinks down and grab fresh — over-provision.' },
     { item: 'Bar surface / drink station table', whenChoice: { bar: true }, qtyFlat: 1, note: 'A real defined bar (folding table + linen) controls the flow; without it the kitchen becomes a bottleneck.' },
-    { item: 'Drink station table', whenChoice: { bar: false }, qtyFlat: 1, note: 'A real defined bar (folding table + linen) controls the flow; without it the kitchen becomes a bottleneck.' },
+    { item: 'Drink station table', whenChoice: { bar: false }, qtyFlat: 1, note: 'A real defined drink station (folding table + linen) controls the flow; without it the kitchen becomes a bottleneck.' },
     { item: 'Cocktail / high-top tables', qtyFlat: 1, qtyPer: 10, note: 'A few stand-up perches per ~10 guests — a cocktail party is standing, not seated.' },
     { item: 'Serving platters + tongs/picks for stations', qtyFlat: 6, note: 'Commonly forgotten: platters for the grazing + passed apps, plus tongs/serving spoons.' },
     { item: 'Ice tub / beverage cooler', whenChoice: { bar: true }, qtyFlat: 2, note: 'One for beer/seltzer, one for chilling wine + champagne — separate from drink ice.' },
-    { item: 'Ice tub / beverage cooler', whenChoice: { bar: false }, qtyFlat: 2, note: 'One for beer/seltzer, one for chilling the sparkling drinks — separate from drink ice.' },
+    { item: 'Ice tub / beverage cooler', whenChoice: { bar: false }, qtyFlat: 2, note: 'One for seltzer, one for chilling the sparkling drinks — separate from drink ice.' },
   ],
 
   vendors: [

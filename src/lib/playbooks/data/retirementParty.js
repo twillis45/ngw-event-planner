@@ -242,7 +242,7 @@ const retirementParty = {
     { item: 'Screen / TV + a way to play the slideshow', qtyFlat: 1, note: 'For the career slideshow/video; confirm the cable/cast and a power outlet at the venue ahead of time.' },
     { item: 'Chafing dishes / food warmers', qtyFlat: 4, whenChoice: { id: 'food_style', in: ['Host cooks', 'Potluck'] }, note: 'Keep buffet mains and sides hot across a 2-3h service window.' },
     { item: 'Ice tubs / beverage coolers', whenChoice: { bar: true }, qtyFlat: 2, note: 'One for beer/seltzer, one for chilling wine + champagne — separate from drink ice.' },
-    { item: 'Ice tubs / beverage coolers', whenChoice: { bar: false }, qtyFlat: 2, note: 'One for beer/seltzer, one for chilling the sparkling drinks — separate from drink ice.' },
+    { item: 'Ice tubs / beverage coolers', whenChoice: { bar: false }, qtyFlat: 2, note: 'One for seltzer, one for chilling the sparkling drinks — separate from drink ice.' },
     { item: 'Linens (table + buffet skirting)', qtyFlat: 1, qtyPer: 8, note: 'Commonly forgotten: linens dress the room and hide the folding-table look on the buffet and display tables.' },
   ],
 

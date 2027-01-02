@@ -45,7 +45,7 @@ const vowRenewal = {
   heartMoments: [
     'The vows — written again, said again, meant more this time.',
     'The couple exchanges a look during the ceremony that says everything the vows couldn\'t.',
-    'The champagne toast and someone who knew them at their wedding raises a glass.',
+    { base: 'The champagne toast and someone who knew them at their wedding raises a glass.', copyByAnswer: { '@noBar': 'The toast and someone who knew them at their wedding raises a glass.' } },
     'The cake gets cut and it feels like the beginning all over again.',
   ],
 

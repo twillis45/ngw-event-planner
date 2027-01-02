@@ -32,3 +32,15 @@ test('a step that books someone still books them with no alcohol (the bartender 
   }
   expect([...lost]).toEqual([]);
 });
+
+test('no moment pours champagne and no gear note sets up a bar or beer', () => {
+  const bad = new Set();
+  for (const { type, off } of dry) {
+    for (const m of pb.playbookHeartMoments(off)) if (/champagne/i.test(m)) bad.add(`${type} moment: ${m}`);
+    // The gear lines written for no alcohol (`whenChoice: { bar: false }`).
+    const cap = pb.playbookCapacity(off);
+    const written = (pb.getPlaybook(type).rentalsGap || []).filter((r) => r.whenChoice && r.whenChoice.bar === false).map((r) => r.note);
+    for (const i of (cap && cap.items) || []) if (written.includes(i.note) && /\bbar\b|\bbeer\b|champagne|\bwine\b/i.test(i.note)) bad.add(`${type} gear: ${i.note}`);
+  }
+  expect([...bad]).toEqual([]);
+});
