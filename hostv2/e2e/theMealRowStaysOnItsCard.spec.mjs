@@ -22,6 +22,9 @@ const mealLineIsInView = async (page) => {
   await sheetSettled(page);
   const line = page.locator('[data-food-open="' + MEAL_LINE + '"]');
   await expect(line).toBeInViewport();
+  // Its amount is a head count, so no portion meter runs on it ("About 1.05 guests … a guest").
+  await expect(line.locator('[data-ni-meter], [data-ni-meter-none]')).toHaveCount(0);
+  await expect(line).not.toContainText(/guests[^.]*a guest/);
 };
 // The parts page (the default since 12/1/2026) has its own copy of the row; it lands the same way.
 for (const [name, look] of [['flat', '?elegant=1'], ['depth', '?elegant=1&neu=1']]) {

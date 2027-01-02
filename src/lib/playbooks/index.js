@@ -7497,6 +7497,7 @@ export function playbookFoodPlan(event, opts = {}) {
       // the line itself; an authored one, on its purchase.
       const p = it && (_purchaseById.get(it.id) || (it.partOf ? it : null));
       const dish = p && p.partOf ? _lineById.get(p.partOf) : null;
+      if (p && p.vessel) it.vessel = true;   // counts what holds the food or drink, not the food or drink (portionMeter)
       if (!dish) continue;
       it.partOf = p.partOf;
       if (dish.skipped) it.skipped = true;
