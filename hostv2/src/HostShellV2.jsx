@@ -7098,8 +7098,9 @@ export default function HostShellV2() {
   // The wide tile's own words; the key's name comes from the row's small line and state word, so these are hidden from the reader.
   const passWide = (label) => (<><b className="neu-pass-t" aria-hidden="true">{label.replace(/^The /, '')}</b><span className="neu-pass-m" aria-hidden="true">{passTile.price && <span>{passTile.price + ' · '}</span>}<span className="neu-yp-word">{SHELL_STATE.now}</span></span><span className="neu-pass-c" aria-hidden="true">{passTile.covers}</span><span className="neu-pass-s" aria-hidden="true">{passTile.short}</span></>);
   // Its span in each grid: the columns the other doors leave on its last row. Worked out here, not with CSS mod(), which older browsers lack.
-  const passSpan = (others) => Object.fromEntries([['phone', 'planColsPhone'], ['side', 'planColsSide'], ['il', 'planColsIL'], ['d', 'planColsD'], ['rail', 'planColsRail']]
-    .map(([at, token]) => { const n = Number(NEU_TOKENS.size[token]); return ['--yp-span-' + at, n - (others % n)]; }));
+  // The names are written whole so tokenGate sees each one defined.
+  const passSpan = (others) => ({ '--yp-pass-min': NEU_TOKENS.size.keyMaster + 'px', ...Object.fromEntries([['--yp-span-phone', 'planColsPhone'], ['--yp-span-side', 'planColsSide'], ['--yp-span-il', 'planColsIL'], ['--yp-span-d', 'planColsD'], ['--yp-span-rail', 'planColsRail']]
+    .map(([name, token]) => { const n = Number(NEU_TOKENS.size[token]); return [name, n - (others % n)]; })) });
   // BACK TO THE QUESTION: the NEXT bar's scroll, in one place. The hero zone
   // when something is asked (or a calm veto stands), else the action list.
   const backToHero = () => {
@@ -14684,7 +14685,7 @@ export default function HostShellV2() {
             if (railTiles && sheet && (dateHere && shellLooseParts().some((p) => p.id === 'datetime' || p.id === 'date') || shellDoors().some((g) => g.rows.some((r) => (sheet.kind === 'bringing' || sheet.kind === 'foodplan' ? 'food' : sheet.kind) === r.k)))) present.add('here');
             return shellDoors().map((g, gi) => { const noHead = railTiles && gi === 0 && !quietPane; return (
               (railTiles && gi > 0) ? null : (
-              <div className="srail-g" key={g.title} role={noHead ? 'group' : undefined} aria-label={noHead ? 'Your plan' : undefined}>
+              <div className="srail-g" key={g.title} style={{ '--yp-rail-cols': Number(NEU_TOKENS.size.planColsRail) }} role={noHead ? 'group' : undefined} aria-label={noHead ? 'Your plan' : undefined}>
               {/* The new shell's first group is the plan's parts, headed by the
                   one progress line. It goes to Your plan like every other entry
                   (owner 12/17/2026); What's counted opens from the lines on the board. */}
