@@ -116,12 +116,7 @@ for (const [look, w, h] of CELLS) {
       const [n0, fs0, l0] = sweep[i - 1], [n1, fs1] = sweep[i];
       if (n1 !== n0 + 1) continue;
       const step = 1.01; let limit = Math.max(step, 0.05 * fs0);
-      if (Math.abs(fs1 - fs0) > limit && (await measureOne(base.slice(0, n1), fs0)).linesAt > l0) {
-        limit = Math.max(limit, Math.ceil(step));
-        // Past 60 characters a headline has four lines (a step said whole, owner 1/2/2027), and there the break at a large size can cost 3px (48 to 45).
-        // Allowed only when 45 is truly the largest that fits: one pixel more still runs to a fifth line, so it is the wrap and not a stepped size.
-        if (n1 > 60 && (await measureOne(base.slice(0, n1), fs1 + 1)).linesAt > 4) limit = Math.max(limit, 3);
-      }
+      if (Math.abs(fs1 - fs0) > limit && (await measureOne(base.slice(0, n1), fs0)).linesAt > l0) limit = Math.max(limit, Math.ceil(step));
       expect(Math.abs(fs1 - fs0), `size ${fs0} to ${fs1} for ${n0} to ${n1} characters`).toBeLessThanOrEqual(limit);
     }
     if (process.env.HERO_SHOTS) for (const tag of ['longest', 'edge41']) { await measureOne(SEL.find((x) => x.tag === tag).label); await page.screenshot({ path: `${process.env.HERO_SHOTS}/fit2-${look}-${w}x${h}-${tag}.png` }); }

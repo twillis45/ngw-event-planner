@@ -22,6 +22,10 @@ export const ASK_SHARE = 0.30;   // ... or at most 30 percent of the screen's he
 // fitted to this cap as well: the largest size at which the headline is at most three lines, down to the same floor. One rule, every screen.
 const CHAR_EM = 0.55;            // bold 800 sans, one character's width in em, wrap loss included (measured: .45 to .68, mean .52)
 const LINE = 1.1;                // the ask's line-height, unitless
+// A LONG HEADLINE'S SIZE FOLLOWS ITS LENGTH (owner 1/2/2027, a step said whole). Past HERO_HEAD_MAX it has four lines, and the largest size that
+// happens to wrap into them can hold high and then drop 3px on one character (48, 48, 45). So it is also held to the four-line model for its length
+// (askFitSize's byLines), plus this much: the size comes down a pixel at a time, and a one-character change never steps it.
+const LONG_SLACK = 1.04;
 
 /**
  * The largest size (px) that keeps n characters inside `width` px to 4 lines or `share` of the screen, clamped to
@@ -74,13 +78,14 @@ export const fitAsk = (el) => {
   const cap = n > HERO_HEAD_MAX ? ASK_LINES : ASK_MAX_LINES;
   const budget = (px) => Math.min(Math.max(ASK_LINES * px * lh, ASK_SHARE * vh), hMax, cap * px * lh);
   const height = () => el.getBoundingClientRect().height;
+  const top = n > HERO_HEAD_MAX ? Math.min(ceil, Math.max(ASK_FLOOR, Math.floor((ASK_LINES * width * LONG_SLACK) / (n * CHAR_EM)))) : ceil;
   // a label that already fits at the size the screen gave it is left exactly as it was
-  if (height() <= budget(ceil) + 1) return;
+  if (top >= ceil && height() <= budget(ceil) + 1) return;
   const apply = (px) => { el.style.setProperty('--ask-fit', px + 'px'); el.setAttribute('data-ask-fit', ''); };
   const fits = (px) => { apply(px); return height() <= budget(px) + 1; };
   // start from the model, then settle on the largest whole pixel size that really fits (the model is an estimate)
-  let s = Math.max(ASK_FLOOR, Math.min(ceil, Math.floor(askFitSize({ n, width, vh, ceil, avail: hMax }))));
-  if (fits(s)) { for (let i = 0; i < 60 && s < ceil && fits(Math.min(ceil, s + 1)); i++) s = Math.min(ceil, s + 1); }
+  let s = Math.max(ASK_FLOOR, Math.min(top, Math.floor(askFitSize({ n, width, vh, ceil, avail: hMax }))));
+  if (fits(s)) { for (let i = 0; i < 60 && s < top && fits(Math.min(top, s + 1)); i++) s = Math.min(top, s + 1); }
   else { for (let i = 0; i < 60 && s > ASK_FLOOR; i++) { s -= 1; if (fits(s)) break; } }
   apply(s);
   if (s >= ceil - 0.01) { el.removeAttribute('data-ask-fit'); el.style.removeProperty('--ask-fit'); }
