@@ -130,6 +130,21 @@ for (const [look, query] of [['flat', ''], ['depth', '?neu=1']]) {
         expect((await stored(page)).foodSkip.p_protein).toBe(true);
       });
 
+      test('pork chosen before Halal: the card offers no pork main, and locks the one it shows', async ({ page }) => {
+        const saved = ev({ ...ANSWERED, foodSwap: { p_protein: 'Pork tenderloin' }, menuLocked: true });
+        await open(page, { ...saved, foodChoices: { ...saved.foodChoices, dietary: ['Halal'] } }, query);
+        const card = await toMenu(page);
+        await expect(card).toContainText('Main: Beef short rib');
+        await expect(card).not.toContainText('Pork');
+        await expect(card).not.toContainText('Menu locked');
+        await shot(page, `menu-pork-then-halal-${tag}`);
+        await card.getByRole('button', { name: 'Lock the menu' }).click();
+        await expect(card).toContainText('Menu locked');
+        await expect(card).toContainText('Main: Beef short rib');
+        const after = await stored(page);
+        expect([after.menuLocked, after.foodSwap]).toEqual([true, {}]);
+      });
+
       test('with allergies open the card asks about them in place of the lock', async ({ page }) => {
         await open(page, ev({ dietaryNoted: true }), query);
         // With allergies open the menu waits in Calls, so it is reached from Food.

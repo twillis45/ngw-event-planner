@@ -195,7 +195,7 @@ import { proposeReplyBy } from '@app/lib/replyBy';
 import { taskLeadDays, taskDueLabel, taskIsOverdue, taskWindowClosed, planningStepAfterTheDay } from '@app/lib/taskLead';
 // playbookDayOfChecklist was a finished engine with ZERO hostv2 imports — the
 // frozen CRA rendered it and the shipping shell never did (audit 2026-08-21).
-import { decisionTitle, playbookDayOfChecklist, foodOwnerMap, isNamedBringer, openFoodChoices, dietaryNotedReceipt, isAllergyDecision, allergiesNoted, menuChoicesTally, menuBoardRowSub, ALL_PLAYBOOKS, getPlaybook, withheldPlaybookBeats, rosSuggestions, hostRosRows, playbookDuringCues, playbookFoodPlan, effectiveRos, classifyRos, hostIsCooking, foodApproach, guestCountResolved, attendanceBand, sizingRange, playbookDecisionBoard, playbookDecisionOptions, playbookCapacity, playbookRisks, playbookHeartMoments, playbookChecklist, playbookContingencyForWeather, crabPriceLadder, playbookOpenDecisionAffects, playbookGuestBand, allergyKeyFor, normalizeAlternative, computeMomentum, dietaryNoted, playbookPacing, injectedDecisionsFor, isPairEvent, dietaryCountsToAsk } from '@app/lib/playbooks';
+import { decisionTitle, playbookDayOfChecklist, foodOwnerMap, isNamedBringer, openFoodChoices, dietaryNotedReceipt, isAllergyDecision, allergiesNoted, menuChoicesTally, menuBoardRowSub, ALL_PLAYBOOKS, getPlaybook, withheldPlaybookBeats, rosSuggestions, hostRosRows, playbookDuringCues, playbookFoodPlan, effectiveRos, classifyRos, hostIsCooking, foodApproach, guestCountResolved, attendanceBand, sizingRange, playbookDecisionBoard, playbookDecisionOptions, playbookCapacity, playbookRisks, playbookHeartMoments, playbookChecklist, playbookContingencyForWeather, crabPriceLadder, playbookOpenDecisionAffects, playbookGuestBand, allergyKeyFor, normalizeAlternative, computeMomentum, dietaryNoted, playbookPacing, injectedDecisionsFor, isPairEvent, dietaryCountsToAsk, menuLockHolds, lockMenuPatch } from '@app/lib/playbooks';
 import { settleChoicePatch, choiceStateFor, choiceAttribution } from '@app/lib/choiceProvenance';
 import { reconcileChecklist, reconcileSummary } from '@app/lib/checklistReconcile';
 import { measureRows, playReorder } from '@app/lib/flipReorder';
@@ -9904,7 +9904,7 @@ export default function HostShellV2() {
   const menuLock = () => {
     if (!menuCall || !foodPlan) return null;
     const m = menuOnCard(event, foodPlan);
-    const locked = !!event.menuLocked;
+    const locked = menuLockHolds(event);
     return (
       <div className="menu-lock" data-menu-lock>
         <p className="f-name">{locked ? 'Menu locked' : 'Here’s your menu'}</p>
@@ -9921,7 +9921,7 @@ export default function HostShellV2() {
           <>
             <button type="button" className={neuMode ? 'neu-af-cta' : 'cta'} onClick={() => {
               if (!allergiesNoted(event)) { askAllergiesFirst(); return; }
-              patchEvent({ menuLocked: true }, 'Menu locked.');
+              patchEvent(lockMenuPatch(event), 'Menu locked.');
               // The receipt's line takes height and the page follows it: keep the card in sight.
               setTimeout(() => { if (sheetBodyRef.current) sheetBodyRef.current.scrollTop = 0; }, 250);
             }}>{neuMode && <i className="neu-led" aria-hidden="true" />}{allergiesNoted(event) ? decisionTitle(menuCall.label) : 'Ask about allergies first'}</button>
@@ -12175,7 +12175,7 @@ export default function HostShellV2() {
   // right behaviour off the hero anyway, and is honest when it can't.
   const onCta = (a, key, opts) => {
     // The step that leads with the menu call is answered on the menu, not on the calls list.
-    if (menuCall && !event.menuLocked && (() => { try { const idn = decisionIdentityFor(a); return !!idn && idn.decisionId === menuCall.id; } catch { return false; } })()) { openMenuLock(); return; }
+    if (menuCall && !menuLockHolds(event) && (() => { try { const idn = decisionIdentityFor(a); return !!idn && idn.decisionId === menuCall.id; } catch { return false; } })()) { openMenuLock(); return; }
     const kind = wiredKind(a);
     if (kind && opts && opts.canSettle) {
       // Propose-don't-ask: the venue editor opens pre-filled with the host's
@@ -19077,7 +19077,7 @@ export default function HostShellV2() {
               openDay: () => { try { closeSheet(); goShellTab('day'); } catch { /* the tab bar is not here */ } },
               // Calls to make: a call's own card; the whole sheet; settle in place.
               // "Make the call" on the menu call opens the menu and its lock key; the wide page's own auto-opened lead still shows the card.
-              openCall: (id, extra) => (menuCall && menuCall.id === id && !event.menuLocked && !(extra && extra.lead) ? openMenuLock({ legacy: true, from: here }) : legacy('decisions', { focus: id, ...(extra || {}) })()),
+              openCall: (id, extra) => (menuCall && menuCall.id === id && !menuLockHolds(event) && !(extra && extra.lead) ? openMenuLock({ legacy: true, from: here }) : legacy('decisions', { focus: id, ...(extra || {}) })()),
               calls: legacy('decisions'),
               decide: (nd, v) => decide(nd, v),
               counting: countingCall, mealCounts, countsOpen: dietaryCountsToAsk(event).length > 0, doneCounting: () => { setCountingCall(null); },
@@ -26758,7 +26758,7 @@ export default function HostShellV2() {
                   // is not settled, so "Choices set" does not fold it away.
                   const mealsOpen = mealTally(event).unanswered;
                   const dietSet = (anyDiet || dietaryNoted(event)) && mealsOpen === 0;
-                  const menuOpen = !!menuCall && !event.menuLocked; // the menu call has no options, so the tally above never counts it
+                  const menuOpen = !!menuCall && !menuLockHolds(event); // the menu call has no options, so the tally above never counts it
                   const allSet = (!hasChoices || openN === 0) && !menuOpen && dietSet && (!hasSourcing || sourcingSettled(event));
                   const dietText = anyDiet ? dietRowsFor(event).flaggedCount + ' dietary noted' : 'dietary noted';
                   // Settled, it is the bare two-line row of render 9b, not a card.

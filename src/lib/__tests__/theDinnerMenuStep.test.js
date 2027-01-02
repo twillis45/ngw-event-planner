@@ -1,6 +1,6 @@
 // THE DINNER PARTY MENU STEP (1/2/2027, Opus's recommendation, approved by the owner's standing rule): the diets call keeps asking until a meal
 // type has its count; the menu waits on the allergies; the menu card is the shopping list said as a menu, never a second record.
-import { playbookDecisionBoard, playbookFoodPlan, dietaryCountsToAsk } from '../playbooks';
+import { playbookDecisionBoard, playbookFoodPlan, dietaryCountsToAsk, menuLockHolds, lockMenuPatch } from '../playbooks';
 import { menuCallOf } from '../heroEditor';
 import { menuOnCard } from '../menuCard';
 import { settleChoicePatch } from '../choiceProvenance';
@@ -102,4 +102,45 @@ test('the diets call says what is ticked, and offers no "Not sure yet" once some
   expect(boardDecisionND(e, callRow(e, 'dietary')).picked).toEqual(['Vegetarian']);
   expect(boardDecisionND(e, callRow(e, 'dietary')).multi).toBe(true);
   expect(litPickFor(boardDecisionND(e, callRow(e, 'dietary')))).toBeNull();
+});
+
+// Review of d376fa977 (1/2/2027).
+test.each([
+  ['4 vegans of 8', { Vegan: 4 }],
+  ['2 vegans and 4 vegetarians of 8', { Vegan: 2, Vegetarian: 4 }],
+])('%s: the meat eaters keep their main', (_name, dietCounts) => {
+  const e = ev({ dietCounts });
+  expect(playbookFoodPlan(e).list.some((l) => l.id === 'p_protein')).toBe(true);
+  expect(card(e).mains).toEqual(['Beef short rib']);
+});
+
+test('4 vegans and 4 vegetarians of 8: nobody eats meat, so no meat main', () => {
+  expect(card(ev({ dietCounts: { Vegan: 4, Vegetarian: 4 } })).mains).toEqual([]);
+});
+
+test.each([
+  ['Halal', 'ticked', { foodChoices: { dietary: ['Halal'] } }],
+  ['Kosher', 'ticked', { foodChoices: { dietary: ['Kosher'] } }],
+  ['Halal', 'counted', { dietCounts: { Halal: 1 } }],
+  ['Kosher', 'counted', { dietCounts: { Kosher: 1 } }],
+])('pork chosen first, then %s %s: no pork main, and the old lock does not hold', (_diet, _how, over) => {
+  const pork = ev({ foodSwap: { p_protein: 'Pork tenderloin' }, menuLocked: true });
+  expect(card(pork).mains).toEqual(['Pork tenderloin']);
+  expect(menuLockHolds(pork)).toBe(true);
+  expect(locked(pork)).toContain('menu');
+  const e = { ...pork, ...over };
+  expect(card(e).mains).toEqual(['Beef short rib']);
+  expect(playbookFoodPlan(e).list.some((l) => /pork/i.test(l.item))).toBe(false);
+  expect(menuLockHolds(e)).toBe(false);
+  expect(locked(e)).not.toContain('menu');
+  // she locks the main she is now shown, and that lock holds
+  const again = { ...e, ...lockMenuPatch(e) };
+  expect(menuLockHolds(again)).toBe(true);
+  expect(locked(again)).toContain('menu');
+});
+
+test.each([['Halal', 'halal'], ['Kosher', 'kosher']])('the card says "2 %s guests", in words', (diet, word) => {
+  const plan = { list: [{ id: 'diet-veg', forN: 2, forGroups: [word], dishes: ['Wellington'] }] };
+  expect(menuOnCard(ev(), plan).forLines[0].who).toBe(`2 ${word} guests`);
+  expect(menuOnCard(ev(), { list: [{ ...plan.list[0], forN: 1 }] }).forLines[0].who).toBe(`1 ${word} guest`);
 });

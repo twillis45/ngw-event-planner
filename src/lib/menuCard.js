@@ -3,10 +3,11 @@
 import { getPlaybook, normalizeAlternative } from './playbooks';
 
 const short = (item) => normalizeAlternative(item).name;
-const plural = (group, n) => (n === 1 ? group : group + 's');
+const NOUNS = ['vegetarian', 'vegan', 'pescatarian']; // the rest describe a guest: "2 kosher guests"
+const plural = (word, n) => (n === 1 ? word : word + 's');
 /** "2 vegetarians"; a mixed table reads "3 vegan and vegetarian guests". */
 const whoFor = ({ forN, forGroups }) => (forGroups.length === 1
-  ? `${forN} ${plural(forGroups[0].replace(/-allergic$/, '-allergic guest'), forN)}`
+  ? `${forN} ${NOUNS.includes(forGroups[0]) ? plural(forGroups[0], forN) : plural(forGroups[0] + ' guest', forN)}`
   : `${forN} ${forGroups.slice(0, -1).join(', ')} and ${forGroups[forGroups.length - 1]} ${forN === 1 ? 'guest' : 'guests'}`);
 
 export function menuOnCard(event, plan) {

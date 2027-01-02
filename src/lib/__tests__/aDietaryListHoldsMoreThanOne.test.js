@@ -30,7 +30,7 @@ import {
 import { settleChoicePatch, choiceStateFor } from '../choiceProvenance';
 import {
   getPlaybook, ALL_PLAYBOOKS, choiceShown,
-  playbookDecisionOptions, playbookMilestones, playbookRisks,
+  playbookDecisionOptions, playbookFoodPlan, playbookMilestones, playbookRisks,
 } from '../playbooks';
 
 const decisionOf = (type, id) =>
@@ -285,3 +285,21 @@ it.each([['nothing answered', {}], ['a vegetarian noted', { dietary: ['Vegetaria
     expect(opts.chosen).toEqual(foodChoices.dietary || null);
   },
 );
+
+// THE FOOD PAGE'S OWN ROWS (1/2/2027): the food plan copies each call, and a copy without its type read a diets list as one answer.
+describe('the food plan’s diets and allergies rows hold more than one answer', () => {
+  const rows = ALL_PLAYBOOKS.flatMap((p) => {
+    const plan = playbookFoodPlan({ id: 'e', type: p.type, date: '2099-01-10', guestMode: 'count', guestCount: 8, foodChoices: {} });
+    return ((plan && plan.choices) || []).filter((c) => (c.id === 'dietary' || c.id === 'allergies') && (c.options || []).length).map((c) => [p.type, c]);
+  });
+
+  test('each row adds a second tap to the first', () => {
+    expect(rows.map(([type, c]) => `${type}::${c.id}`)).toEqual(expect.arrayContaining(['Baby Shower::dietary', 'Bridal Shower::dietary']));
+    const lost = rows.filter(([, c]) => {
+      const [first, second] = c.options;
+      const ev = apply({}, settleChoicePatch({}, c.id, first, 'host', c));
+      return !isMultiDecision(c) || answerList(apply(ev, settleChoicePatch(ev, c.id, second, 'host', c)).foodChoices[c.id]).length !== 2;
+    });
+    expect(lost.map(([type, c]) => `${type}::${c.id}`)).toEqual([]);
+  });
+});

@@ -1174,9 +1174,21 @@ function settledByParts(event, decision) {
   }
   return { pick: null, because: said.join(' · ') };
 }
+/** The table's no-pork rules, from the diets ticked and the replies counted. */
+const tableRulesOf = (event, counts) => ['Halal', 'Kosher'].filter((t) => Number(counts[t]) > 0 || answerList((event.foodChoices || {}).dietary).includes(t));
+const ruledOut = (rules, name) => rules.some((t) => EXCLUDES[t](name));
+/** Her menu lock, unless a dish she swapped in has since been ruled out: then the menu is asked again (1/2/2027). */
+export function menuLockHolds(event) {
+  return !!(event && event.menuLocked) && Object.keys(lockMenuPatch(event).foodSwap).length === Object.keys(event.foodSwap || {}).length;
+}
+/** What the lock key writes: the lock, and only the swaps the table can eat, so the menu locked is the menu shown. */
+export function lockMenuPatch(event) {
+  const rules = tableRulesOf(event, dietCountsFor(event));
+  return { menuLocked: true, foodSwap: Object.fromEntries(Object.entries(event.foodSwap || {}).filter(([, name]) => !ruledOut(rules, String(name || '')))) };
+}
 export function decisionSettledByData(event, decision) {
   // THE MENU IS LOCKED BY HER OWN KEY (owner, 1/1/2027: "open the menu with a lock button"): the call has no options, so nothing else answers it.
-  if (decision && decision.locksOnMenu) return event && event.menuLocked ? { pick: null, because: 'Settled' } : null;
+  if (decision && decision.locksOnMenu) return menuLockHolds(event) ? { pick: null, because: 'Settled' } : null;
   if (event && decision && Array.isArray(decision.settledWhen) && decision.settledWhen.length) return settledByParts(event, decision);
   if (!event || !decision) return null;
   // A COUNT CALL WITH NO OPTIONS IS ANSWERED BY THE LOCK (owner, 12/27/2026: "Lock 20 in" did nothing). "Confirm 20 guests"
@@ -6250,7 +6262,7 @@ export function playbookFoodPlan(event, opts = {}) {
     .filter(isMenuDecision)
     .filter((d) => !DESTINATION_DECISION_IDS.has(d.id))
     .filter((d) => choiceShown(event, d.whenChoice))
-    .map((d) => ({ id: d.id, label: d.label, options: gatedOptionsFor(event, d), default: d.default, why: d.why || '', chosen: picks[d.id] || d.default, ...(d.fromSourcing ? { fromSourcing: d.fromSourcing } : null) }));
+    .map((d) => ({ id: d.id, label: d.label, options: gatedOptionsFor(event, d), default: d.default, why: d.why || '', chosen: picks[d.id] || d.default, ...(d.fromSourcing ? { fromSourcing: d.fromSourcing } : null), ...(isMultiDecision(d) ? { decisionType: 'multi' } : null) }));
 
   // Sprint 60F — make the spread REACT to the menu/sourcing choices. A purchase
   // tagged whenChoice:{id,in:[...]} appears only when the effective pick for that
@@ -6704,8 +6716,8 @@ export function playbookFoodPlan(event, opts = {}) {
   const _withMinimum = (p, end, total, ppf) => (Array.isArray(p.minimumSpend)
     ? Math.max(total, Math.round(Number(p.minimumSpend[end]) * ppf)) : total);
   // NO PORK IS OFFERED AT A HALAL OR KOSHER TABLE (1/2/2027): a swap is only offered where the diet rule would let her guests eat it.
-  const _tableRules = ['Halal', 'Kosher'].filter((t) => Number(_dietCounts[t]) > 0 || answerList((event.foodChoices || {}).dietary).includes(t));
-  const allowedFor = (alts) => alts.filter((a) => !_tableRules.some((t) => EXCLUDES[t](normalizeAlternative(a).name)));
+  const _tableRules = tableRulesOf(event, _dietCounts);
+  const allowedFor = (alts) => alts.filter((a) => !ruledOut(_tableRules, normalizeAlternative(a).name));
 
   // The grounded shopping list, scaled by guest count, grouped + costed.
   const list = playbook.purchases
@@ -6719,7 +6731,9 @@ export function playbookFoodPlan(event, opts = {}) {
       const _stated = _statedPerGuest(_pg);
       const p = _stated != null ? { ..._pg, qtyPerGuest: _stated } : _pg;
       // In-place swap chosen for this line (event.foodSwap[id] = the alternative's name).
-      const swappedName = (p.id in swapMap && String(swapMap[p.id] || '').trim()) ? String(swapMap[p.id]).trim() : null;
+      const picked = (p.id in swapMap && String(swapMap[p.id] || '').trim()) ? String(swapMap[p.id]).trim() : null;
+      // A swap picked before the table went Halal or Kosher is set aside: untick it before she locks again and her pick is back.
+      const swappedName = picked && !ruledOut(_tableRules, picked) ? picked : null;
       // If the chosen alternative carries its OWN price/qty data, the line RE-PRICES to it
       // (BLS-adjusted via pf below). A plain string alternative keeps the original cost.
       const swapAlt = (swappedName && Array.isArray(p.alternatives))
@@ -7043,7 +7057,7 @@ export function playbookFoodPlan(event, opts = {}) {
   }
   // NOBODY AT THE TABLE EATS IT, SO THERE IS NO MEAT MAIN (1/2/2027): where every guest is vegetarian or vegan the main course's meat
   // line leaves the list. A main she swapped to something meatless stays.
-  const _meatless = vegCount(event) + veganCount(event);
+  const _meatless = vegCount(event); // vegans are already in it
   if (_meatless > 0 && _meatless >= guests) {
     const main = new Set(((playbook.courses || []).find(([course]) => course === 'The main') || [null, []])[1]);
     for (let i = list.length - 1; i >= 0; i -= 1) if (main.has(list[i].id) && (isProteinLine(list[i].item) || isMeatLine(list[i].item))) list.splice(i, 1);
