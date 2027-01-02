@@ -330,8 +330,7 @@ test('Game Night day-of, ?elegant=0: the bar says the hero button’s words, and
   // The plan this was written on, held here: the allergies answered and the day-before prep step open. The sample ticks the first half
   // of its steps, and the steps added 12/31/2026 (J5 and J1, owner/wave3/WORDING.md) moved prep into that half and left allergies open.
   const prep = { id: 'pbt-test-two-days-t_prep', task: 'Pre-portion dips, assemble the snack/charcuterie board, start chilling all drinks', leadDays: -1, week: 'Day before', done: false, owner: '', category: 'food' };
-  const asked = { id: 'pbt-test-two-days-hs-allergy', task: 'Ask about food allergies', leadDays: -14, done: true, category: 'planning' };
-  await boot(page, { id: 'test-two-days', patch: { date: dateIn(0), ...VENUE, allergiesNoted: true, timeline: [asked, prep] } }, 'light', '0', '&parts=old');
+  await boot(page, { id: 'test-two-days', patch: { date: dateIn(0), ...VENUE, allergiesNoted: true, timeline: [prep] } }, 'light', '0', '&parts=old');
   const words = (await page.locator('.hero .hero-card .cta:not(.soft):not(.ghost)').first().innerText()).trim();
   expect(words).not.toBe('Run the day');
   const bar = page.locator('.next-bar');

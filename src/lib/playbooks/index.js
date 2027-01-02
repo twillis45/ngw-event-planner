@@ -23,7 +23,7 @@ import { aOccasion } from '../occasionWords';
 import { namedRows, CATERING_LINE_ID } from '../whoBrings';
 import { sharedSafetyRisksFor, inWarmMonths, TIME_OUT_LIMIT, withReactionLine, withFireLine, putAwayRows, withThunderLine } from './sharedSafety';
 import { emergencyWords } from '../knowledge/emergencyNumber';
-import { hostStepsFor, HOST_STEP_TARGETS } from './hostSteps';
+import { hostStepsFor, HOST_STEP_TARGETS, HOST_STEP_FACTS, toldWithAsk } from './hostSteps';
 import { asStarted } from '../choiceProvenance';
 import { coldInState } from '../coldMonths';
 import { borrowedList } from '../borrowedList';
@@ -2096,7 +2096,7 @@ export const DESTINATION_VENDOR_CATEGORIES = [
 export const DERIVED_STEP_TARGETS = Object.freeze({ 'fa-caterer': 'vendors', 'fa-bringers': 'bringing', 'tm-out': 'your-days', ...HOST_STEP_TARGETS });
 // …and the facts that prove each one done (six root causes, cause 1, part 2;
 // lib/stepFacts). Derived once from the retired text rules, committed.
-export const DERIVED_STEP_FACTS = Object.freeze({ 'fa-caterer': [], 'fa-bringers': [], 'tm-out': [], ...Object.fromEntries(Object.keys(HOST_STEP_TARGETS).map((id) => [id, []])) });
+export const DERIVED_STEP_FACTS = Object.freeze({ 'fa-caterer': [], 'fa-bringers': [], 'tm-out': [], ...Object.fromEntries(Object.keys(HOST_STEP_TARGETS).map((id) => [id, HOST_STEP_FACTS[id] || []])) });
 
 // `forGroup: true` marks a destination step whose words are about a GROUP: room
 // blocks, a planning kit, welcome bags, an arrivals grid for many, "send guests".
@@ -2265,6 +2265,8 @@ function hostStepFacts(event, playbook, rows) {
     owed: vendors.filter((v) => v && vendorIsCommitted(v) && vendorBalance(v) > 0).map((v) => ({ name: v.name || v.category || 'Vendor', amount: vendorBalance(v) })),
     solemn: safe(() => isSolemnEvent(event), false),
     work: isWorkEvent(event),
+    noAllergy: safe(() => allergiesNoted(event) && !allergyKnown(event), false),
+    toldWithAsk: (Array.isArray(event.timeline) ? event.timeline : []).some(toldWithAsk),
   };
 }
 

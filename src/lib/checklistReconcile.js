@@ -37,6 +37,8 @@
 // such prefix and is passed through untouched, in place. The engine may never
 // edit or retire a row a person wrote.
 
+import { toldWithAsk } from './playbooks/hostSteps';
+
 /** Fields the generator owns and may refresh on an existing row. `task` is in
  *  the list deliberately: `copyByAnswer` and the arrival-mode wording mean the
  *  same task id can legitimately change its label when an answer lands. */
@@ -103,7 +105,7 @@ export function reconcileChecklist(stored, derived, opts) {
       revived += 1; touched = true;
     }
     // A FINISHED STEP IS NEVER REWORDED for, or back from, the too-late words.
-    const keepWords = row.done && !!((row.provenance && row.provenance.tooLate) || (d.provenance && d.provenance.tooLate));
+    const keepWords = (row.done && !!((row.provenance && row.provenance.tooLate) || (d.provenance && d.provenance.tooLate))) || toldWithAsk(row);
     for (const f of DERIVED_FIELDS) {
       if (d[f] === undefined) continue;
       if (keepWords && (f === 'task' || f === 'provenance')) continue;

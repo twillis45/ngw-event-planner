@@ -4,12 +4,19 @@
 
 // Where each step's work is done (lib/stepTarget vocabulary). A saved row keeps only its id, so the table is what finds it again.
 export const HOST_STEP_TARGETS = Object.freeze({
-  'hs-allergy': 'allergy', 'hs-kids-food': 'spread', 'hs-kids-activity': 'day', 'hs-kids-watch': 'assign',
+  'hs-allergy': 'allergy', 'hs-tell-cook': 'allergy-list', 'hs-kids-food': 'spread', 'hs-kids-activity': 'day', 'hs-kids-watch': 'assign',
   'hs-cold-plan': 'day', 'hs-cold-guests': 'updates', 'hs-size-tables': 'space', 'hs-size-security': 'place-rules',
   'hs-size-restrooms': 'place-rules', 'hs-after-followup': 'updates', 'hs-after-expenses': 'money', 'hs-after-pay': 'vendors',
   'hs-after-borrowed': 'borrowed', 'hs-after-helpers': 'assign', 'hs-after-thanks': 'updates', 'hs-after-rentals': 'vendors-tab',
   'hs-after-photos': 'album',
 });
+
+// The facts that finish a step by themselves: only where the record is everything the step asks (owner, 12/27/2026).
+export const HOST_STEP_FACTS = Object.freeze({ 'hs-allergy': ['allergies-noted'] });
+
+// A row saved before the allergy step was split (owner, 1/2/2027) and ticked: her tick covered telling the cook, so it keeps
+// its words and no second step is asked.
+export const toldWithAsk = (t) => !!(t && t.done) && String(t.id || '').endsWith('-hs-allergy') && /tell whoever is cooking/i.test(String(t.task || ''));
 
 const money = (n) => '$' + Math.round(n).toLocaleString('en-US');
 
@@ -20,8 +27,9 @@ export function hostStepsFor(f) {
     if (o.has && ((lead > 0 ? f.shownAfter : f.shown) || []).some((t) => o.has.test(t))) return;
     out.push({ key, lead, title, under, target: HOST_STEP_TARGETS[`hs-${key}`], phase: o.phase || 'planning', sources: o.sources || null });
   };
-  // J5: ask about allergies, before shopping.
-  if (f.food) add('allergy', -14, 'Ask about food allergies', 'Ask before you shop, and tell whoever is cooking. The most common are milk, eggs, fish, shellfish, tree nuts, peanuts, wheat, soy and sesame.', { has: /allerg/i, phase: 'food', sources: ['usda-big-9'] });
+  // J5: ask about allergies, before shopping; then tell the cook, unless nobody has one (split: owner, 1/2/2027).
+  if (f.food) add('allergy', -14, 'Ask about food allergies', 'Ask before you shop. The most common are milk, eggs, fish, shellfish, tree nuts, peanuts, wheat, soy and sesame.', { has: /allerg/i, phase: 'food', sources: ['usda-big-9'] });
+  if (f.food && !f.noAllergy && !f.toldWithAsk) add('tell-cook', -14, 'Tell whoever is cooking', '', { has: /allerg/i, phase: 'food' });
   // 4.11: kids on the count.
   if (f.kids > 0) {
     add('kids-food', -14, 'Plan food the kids will eat', `${f.kids} ${f.kids === 1 ? 'kid is' : 'kids are'} on your count.`, { has: /\b(kid|child)[^.]{0,30}\b(food|menu|plate|meal|snack)|\b(food|menu|meal|snack)[^.]{0,30}\b(kids?|children)\b/i, phase: 'food' });

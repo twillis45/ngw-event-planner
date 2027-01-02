@@ -101,6 +101,7 @@
     {"key": "Wedding:t_after_borrowed", "variant": "base", "words": "Give back what family lent you — the cake stand, the veil, the frames from the memory table, the coolers — with a note of whose is whose", "facts": ["borrowed-back"]},
     {"key": "Wedding:t_keyvendors", "variant": "base", "words": "Sign planner, photographer, caterer, band/DJ (these book a year out)", "facts": ["roles-listed"]},
     {"key": "Wedding:t_keyvendors", "variant": "noCaterer", "words": "Sign planner, photographer, band/DJ (these book a year out)", "facts": ["roles-listed"]},
-    {"key": "shared:cel-night", "variant": "base", "words": "Pick the night of the dinner", "facts": ["dinner-part"]}
+    {"key": "shared:cel-night", "variant": "base", "words": "Pick the night of the dinner", "facts": ["dinner-part"]},
+    {"key": "shared:hs-allergy", "variant": "base", "words": "Ask about food allergies: Ask before you shop. The most common are milk, eggs, fish, shellfish, tree nuts, peanuts, wheat, soy and sesame.", "facts": ["allergies-noted"]}
   ]
 }
