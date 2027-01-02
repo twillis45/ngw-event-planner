@@ -47,8 +47,7 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 900 
       const lefts = await keys.evaluateAll((els) => els.map((b) => Math.round(b.getBoundingClientRect().left)));
       expect.soft([which, Math.max(...lefts) - Math.min(...lefts)], lefts.join(' ')).toEqual([which, 0]);
     }
-    await ages.getByRole('button', { name: 'More: Elders' }).scrollIntoViewIfNeeded();
-    await page.mouse.wheel(0, 300);
+    await ages.evaluate((el) => el.scrollIntoView({ block: 'center' }));
     await page.waitForTimeout(500);
     await page.screenshot({ path: test.info().outputPath('ages.png') });
   });
