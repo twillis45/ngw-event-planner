@@ -28,7 +28,10 @@ import {
   DEFAULT_DECISION_TYPE, DECISION_TYPES,
 } from '../decisionType';
 import { settleChoicePatch, choiceStateFor } from '../choiceProvenance';
-import { getPlaybook, ALL_PLAYBOOKS, choiceShown } from '../playbooks';
+import {
+  getPlaybook, ALL_PLAYBOOKS, choiceShown,
+  playbookDecisionOptions, playbookMilestones, playbookRisks,
+} from '../playbooks';
 
 const decisionOf = (type, id) =>
   ((getPlaybook(type) || {}).decisions || []).find((d) => d && d.id === id);
@@ -265,3 +268,20 @@ describe('every diets and allergies call holds more than one answer', () => {
     expect(lost.map(([type, d]) => `${type}::${d.id}`)).toEqual([]);
   });
 });
+
+// Baby Shower's list has no default: a pre-picked "Pregnancy-safe" read as the host's answer. The pregnancy guidance never came
+// from that default, so it has to stand on an event where nobody has answered, and beside a diet.
+it.each([['nothing answered', {}], ['a vegetarian noted', { dietary: ['Vegetarian'] }]])(
+  'Baby Shower keeps its pregnancy-safe guidance with %s',
+  (_name, foodChoices) => {
+    const event = { id: 'e', type: 'Baby Shower', date: '2027-01-20', guestMode: 'count', guestCount: 12, foodChoices };
+    const risk = playbookRisks(event).items.find((r) => r.trigger === 'Menu not screened for pregnancy-safe foods');
+    expect(risk.severity).toBe('critical');
+    expect(risk.mitigation).toMatch(/raw fish.*unpasteurized cheese.*deli meats.*high-mercury/i);
+    expect(playbookMilestones(event, new Date('2027-01-02T12:00:00')).some((m) => /pregnancy-safe/.test(m.name))).toBe(true);
+    const opts = playbookDecisionOptions(event, 'dietary');
+    expect(opts.why).toMatch(/guest of honor is pregnant/);
+    expect(opts.options).toContain('Pregnancy-safe (no raw/soft cheese/high-mercury/cold deli meat or smoked fish)');
+    expect(opts.chosen).toEqual(foodChoices.dietary || null);
+  },
+);

@@ -51,7 +51,7 @@ describe('no restriction is assumed', () => {
   test('(premise) the restriction lists are really here', () => {
     // Every assertion below is vacuous over an empty sweep.
     const all = dietaryDecisions();
-    expect(all.map((x) => `${x.type}/${x.d.id}`).sort()).toEqual(['Birthday/allergies', 'Bridal Shower/allergies', 'Bridal Shower/dietary', 'Brunch/allergies', 'Brunch/dietary', 'Crab Feast/allergies', 'Crab Feast/dietary', 'Dinner Party/allergies', 'Dinner Party/dietary', 'Baby Shower/allergies'].sort()); // split into allergies + diets 12/13/2026 (Baby Shower's diets stays pick-one: its authored pregnancy-safe pick)
+    expect(all.map((x) => `${x.type}/${x.d.id}`).sort()).toEqual(['Birthday/allergies', 'Bridal Shower/allergies', 'Bridal Shower/dietary', 'Brunch/allergies', 'Brunch/dietary', 'Crab Feast/allergies', 'Crab Feast/dietary', 'Dinner Party/allergies', 'Dinner Party/dietary', 'Baby Shower/allergies', 'Baby Shower/dietary'].sort()); // split into allergies + diets 12/13/2026; Baby Shower's diets a list 1/2/2027
   });
 
   test('THE FIX: no restriction list authors a default', () => {
