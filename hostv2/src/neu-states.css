@@ -36,7 +36,15 @@
   /* the app's own tokens, re-pointed: link words are ink; a selection's mark is the blue light */
   --steel-soft: var(--neu-c-ink);
   --sel-line: var(--neu-status-now);
+  --heart-tint: transparent;   /* the heart card's tint is --steel-soft, which is ink here: a grey card */
 }
+
+/* ── landed here: a brief blue light that fades. The flat ring is --steel-soft, which is ink here: a black outline on a grey halo ── */
+[data-neu][data-neu] .rowfocus{ box-shadow:none; }
+[data-neu][data-neu] .rowfocus{ animation-name:neurowfade !important; }
+@keyframes neurowfade{ 0%,40%{ box-shadow:0 0 var(--neu-led-glow-max) var(--neu-led-glow-min) var(--neu-c-accent-70); } 100%{ box-shadow:0 0 0 0 transparent; } }
+/* Reduced motion: no fade, but the glow still leaves. It holds for the same time and is then gone (step-end: one change, nothing moves). */
+@media(prefers-reduced-motion:reduce){ [data-neu][data-neu] .rowfocus{ animation:neurowfade var(--ms-land) step-end 1 forwards !important; } }
 
 /* ── words: links are ink, underlined on the line; back keys are ink ── */
 [data-neu][data-neu] .link, [data-neu][data-neu] .backbtn, [data-neu][data-neu] .sheet-back, [data-neu][data-neu] .pp-wc, [data-neu][data-neu] .lc-link{ color:var(--neu-c-ink); }

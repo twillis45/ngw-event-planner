@@ -732,7 +732,7 @@
    "where": "The engine's next money action lights its step and is the button",
    "anchor": {
     "file": "src/HostShellV2.jsx",
-    "contains": "GO_SPEND"
+    "contains": "const moneyRowGo"
    },
    "reach": {
     "file": "src/partPathFor.js",
@@ -1366,7 +1366,7 @@
    },
    "reach": {
     "file": "src/HostShellV2.jsx",
-    "contains": "openCall: (id, extra) => legacy('decisions'"
+    "contains": "legacy('decisions', { focus: id, ...(extra || {}) })()"
    }
   },
   {

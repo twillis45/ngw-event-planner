@@ -195,7 +195,7 @@ import { proposeReplyBy } from '@app/lib/replyBy';
 import { taskLeadDays, taskDueLabel, taskIsOverdue, taskWindowClosed, planningStepAfterTheDay } from '@app/lib/taskLead';
 // playbookDayOfChecklist was a finished engine with ZERO hostv2 imports — the
 // frozen CRA rendered it and the shipping shell never did (audit 2026-08-21).
-import { playbookDayOfChecklist, foodOwnerMap, isNamedBringer, openFoodChoices, dietaryNotedReceipt, isAllergyDecision, allergiesNoted, menuChoicesTally, menuBoardRowSub, ALL_PLAYBOOKS, getPlaybook, withheldPlaybookBeats, rosSuggestions, hostRosRows, playbookDuringCues, playbookFoodPlan, effectiveRos, classifyRos, hostIsCooking, foodApproach, guestCountResolved, attendanceBand, sizingRange, playbookDecisionBoard, playbookDecisionOptions, playbookCapacity, playbookRisks, playbookHeartMoments, playbookChecklist, playbookContingencyForWeather, crabPriceLadder, playbookOpenDecisionAffects, playbookGuestBand, allergyKeyFor, normalizeAlternative, computeMomentum, dietaryNoted, playbookPacing, injectedDecisionsFor, isPairEvent, dietaryCountsToAsk } from '@app/lib/playbooks';
+import { decisionTitle, playbookDayOfChecklist, foodOwnerMap, isNamedBringer, openFoodChoices, dietaryNotedReceipt, isAllergyDecision, allergiesNoted, menuChoicesTally, menuBoardRowSub, ALL_PLAYBOOKS, getPlaybook, withheldPlaybookBeats, rosSuggestions, hostRosRows, playbookDuringCues, playbookFoodPlan, effectiveRos, classifyRos, hostIsCooking, foodApproach, guestCountResolved, attendanceBand, sizingRange, playbookDecisionBoard, playbookDecisionOptions, playbookCapacity, playbookRisks, playbookHeartMoments, playbookChecklist, playbookContingencyForWeather, crabPriceLadder, playbookOpenDecisionAffects, playbookGuestBand, allergyKeyFor, normalizeAlternative, computeMomentum, dietaryNoted, playbookPacing, injectedDecisionsFor, isPairEvent, dietaryCountsToAsk } from '@app/lib/playbooks';
 import { settleChoicePatch, choiceStateFor, choiceAttribution } from '@app/lib/choiceProvenance';
 import { reconcileChecklist, reconcileSummary } from '@app/lib/checklistReconcile';
 import { measureRows, playReorder } from '@app/lib/flipReorder';
@@ -489,7 +489,7 @@ import { tripDays, celebrationNight, celebrationTitle, celebrationPlace, aroundM
 import { celebrationApplies, tripFoodMoney, tripFoodReading, aroundSummary, dinnerParts, RESTAURANT_DINNER, mealsOutPayerLine } from '@app/lib/tripFood';
 import { mayExhale, calmVetoFor } from '@app/lib/exhaleGate';
 import { checklistRouteFor, actionRoute, upNextRoute } from '@app/lib/taskRoute';
-import { editorKindFor, isBalanceDueAction, isNudgeAsk, stepRowIdOf } from '@app/lib/heroEditor';
+import { editorKindFor, isBalanceDueAction, isNudgeAsk, landingFor, menuCallOf, stepRowIdOf } from '@app/lib/heroEditor';
 import { riskTargetFor, stepTargetFor } from '@app/lib/stepTarget';
 import { withSettled, withoutSettled, unsettledActions } from '@app/lib/settledAsks';
 import { urgencyOf } from '@app/lib/urgency';
@@ -540,6 +540,7 @@ import ShellMenuSheet from './ShellMenuSheet.jsx';
 // 'calendar' (whose own copy is "nothing to do yet, I'm watching it for you"), and
 // 'heart' ("Nothing's urgent right now — so use the calm"). All three were being
 // counted as "1 thing needs you" while their own body text said the opposite.
+const CARDS_FOLDED = 'none-open';   // Calls to make, after she taps the open card's heading: not even the first card is open
 const CALM_CATEGORIES = new Set(['neutral', 'calendar', 'heart']);
 
 // Ids the host has deleted whose cloud row may not be gone yet. A delete queues
@@ -4192,7 +4193,7 @@ export default function HostShellV2() {
     if (u.kind === 'lodging') { goToLodgingCockpit(u.focus); return; }   // the row's own focus ("Plan who sleeps where" → rooms)
     if (u.kind === 'ground') { setSheet({ kind: 'ground', focus: 'riders' }); return; } // land on the rows that still need a ride
     if (u.kind === 'air') { setSheet({ kind: 'air', focus: u.guestId != null ? u.guestId : null }); return; } // land on the exact conflicted row
-    if (u.kind === 'call') { setSheet({ kind: 'decisions', focus: u.id || null }); return; }
+    if (u.kind === 'call') { if (!(u.id && routeSheet({ tab: 'Decisions', decisionId: u.id }))) setSheet({ kind: 'decisions', focus: null }); return; }
     const st = u.taskId ? stepTargetFor(event, { id: u.taskId }) : null;
     if (st && st.route && routeSheet(st.route)) return;
     setSheet({ kind: 'tasks', focus: u.taskId || null });
@@ -7782,6 +7783,33 @@ export default function HostShellV2() {
     if (meaningFormOpen && !meaningEdits) setMeaningEdits({});
     else if (!meaningFormOpen && meaningEdits) setMeaningEdits(null);
   }, [meaningFormOpen, meaningEdits]);
+  // BACK TO YOUR MONEY AT THE SAME SPOT (owner 1/1/2027): the page unmounts under the sheet a row opens, so the tapped row and its
+  // height on screen are kept, and it is put back there when the page returns.
+  const moneySpot = useRef(null);
+  useEffect(() => {
+    if (partsKitPage !== 'money') return undefined;
+    const keep = (e) => {
+      const row = e.target.closest && e.target.closest('.view[data-view="money"] :is([data-row], [data-notin-row])');
+      if (!row) return;
+      const k = row.hasAttribute('data-row') ? 'data-row' : 'data-notin-row';
+      moneySpot.current = { sel: '.view[data-view="money"] [' + k + '="' + row.getAttribute(k) + '"]', y: row.getBoundingClientRect().top };
+    };
+    document.addEventListener('click', keep, true);
+    return () => document.removeEventListener('click', keep, true);
+  }, [partsKitPage]);
+  useLayoutEffect(() => {
+    if (!sheet) { moneySpot.current = null; return; }
+    const spot = moneySpot.current;
+    if (!spot || partsKitPage !== 'money') return;
+    moneySpot.current = null;
+    // Again as the page settles: its height still moves for a beat after it comes back.
+    [30, 200, 500].forEach((ms) => setTimeout(() => {
+      const el = document.querySelector(spot.sel);
+      let box = el && el.parentElement;
+      while (box && !(box.scrollHeight > box.clientHeight && /auto|scroll/.test(getComputedStyle(box).overflowY))) box = box.parentElement;
+      if (box) box.scrollTop += el.getBoundingClientRect().top - spot.y;
+    }, ms));
+  }, [sheet, partsKitPage]);
   // THREE COLUMNS (owner, 11/30/2026): from 1194 with the sidebar up, a card
   // that People you're hiring or Calls to make opens one tap down docks beside
   // the page, which stays up as the list. The card is the same old sheet, and
@@ -8973,13 +9001,14 @@ export default function HostShellV2() {
   // named once in landingTargets.js. A route with no single field (a whole sheet) keeps the screen it opened as the landing.
   // `over` (optional): { legacy, from } for a door opened from a part page, so the card opens OVER that page and Back returns to it
   // (the part page's engine rows). Only the generic sheet landing below uses it; every other landing keeps its own way in.
+  const openMenuLock = (over) => setSheet({ kind: 'food', focus: 'menu-lock', ...(over || {}) });
   const routeSheet = (route, over) => {
     const ok = routeSheetRun(route, over);
-    if (ok) { try { const sel = landingSelectors(resolveRoute(route)); if (sel) focusLanding(sel); } catch { /* the screen that opened is still the landing */ } }
+    if (ok) { try { const sel = landingSelectors(landingFor(route, event)); if (sel) focusLanding(sel); } catch { /* the screen that opened is still the landing */ } }
     return ok;
   };
   const routeSheetRun = (route, over) => {
-    const r = resolveRoute(route);
+    const r = landingFor(route, event);
     if (!r) {
       if (route) reportFailure('route', { where: 'hostv2.route', reason: 'unresolved', eventId });
       return false;
@@ -9050,6 +9079,8 @@ export default function HostShellV2() {
     // The spread with no row named lands on the tab the work is on (Plan while
     // the menu is open; see openSpread). A row or a section keeps its landing.
     if (r.kind === 'food' && r.focus == null) { openSpread(); return true; }
+    // The menu call's key lands on the menu page, at its lock key (owner, 1/1/2027). A focus keeps the page at its top.
+    if (r.kind === 'menu-lock') { openMenuLock(over); return true; }
     if (r.kind === 'space' && r.focus === 'bring') { openWhatToBring(sheet); return true; }   // a supplies or rentals route opens the list
     // Sheet landings: open the named sheet on its row/section. vendorSection is
     // carried through only for vendor routes (money/insurance sub-sections).
@@ -9827,6 +9858,29 @@ export default function HostShellV2() {
       onClick={openSpread}>Open the menu ({COUNT_LABELS.listItems(foodPlan.shoppingCount || 0)}) ›</button>
   ) : null);
 
+  // THE MENU IS LOCKED HERE (owner, 1/1/2027: "yes, open the menu with a lock button"). The call's own question and authored words; the lock is
+  // one field (`menuLocked`) the board reads, so the step clears, the toast carries Undo, and Change opens it again.
+  const menuCall = menuCallOf(event);
+  const menuLock = () => (menuCall ? (
+    <div className="menu-lock" data-menu-lock>
+      {event.menuLocked ? (
+        <div className="menu-lock-done">
+          <span className="f-main"><span className="f-name">{decisionTitle(menuCall.label)}</span><span className="v-meta">Settled</span></span>
+          <button type="button" className="mini" onClick={() => patchEvent({ menuLocked: false })}>Change</button>
+        </div>
+      ) : (
+        <>
+          <p className="f-name">{menuCall.ask}</p>
+          <button type="button" className={neuMode ? 'neu-af-cta' : 'cta'} onClick={() => {
+            patchEvent({ menuLocked: true }, decisionTitle(menuCall.label) + ' — settled.');
+            // The receipt's line takes height and the page follows it: keep "Settled" in sight.
+            setTimeout(() => { if (sheetBodyRef.current) sheetBodyRef.current.scrollTop = 0; }, 250);
+          }}>{neuMode && <i className="neu-led" aria-hidden="true" />}{decisionTitle(menuCall.label)}</button>
+        </>
+      )}
+    </div>
+  ) : null);
+
   // ── ONE PLACE ANSWERS "IS THERE ANYWHERE TO PUT THE SHOPPING" ────────────
   // `foodSpanNote` owns it. The first cut of the kitchen gate read it inside
   // the list renderer alone, so the list was correctly withheld while the
@@ -10219,19 +10273,6 @@ export default function HostShellV2() {
   // rows as inert, cursor:default divs). Every allocation row lands on the
   // surface that actually prices it, in EITHER place these rows render.
   const supplGroupName = ((foodPlan && foodPlan.groups) || []).find(g => /suppl|paper|setup|gear/i.test(String(g)));
-  // Food and Drinks name the spread, not a tab, so they ask the tab rule
-  // (openSpread). Supplies opens its own shelf, which only Shop has.
-  const GO_SPEND = {
-    food: () => openSpread(),
-    drinks: () => openSpread(),
-    supplies: () => { if (supplGroupName) setFoodGroupsOpen(m => ({ ...m, [supplGroupName]: true })); setSheet({ kind: 'food' }); },
-    // Money's "space" part is the rentals: it opens their list, not the shut sheet (owner 12/31/2026).
-    space: () => openWhatToBring(sheet),
-    crabs: () => setSheet({ kind: 'crabs' }),
-    vendors: () => setSheet({ kind: 'vendors' }),
-    budget: () => setSheet({ kind: 'budget' }),
-    lodging: () => goToLodgingCockpit(),
-  };
   // ── THE SHOPPING LIST'S ONE DOOR FROM THE MONEY (owner, 12/4/2026) ──────────
   // openShopping({ trim: true }) is the over-budget panel's "Trim the shopping
   // list": it opens the list (the food page's list section) with `sheet.trim`
@@ -10273,13 +10314,7 @@ export default function HostShellV2() {
   const goMoneyPart = (pt) => {
     if (!pt) return;
     if (pt.onList) { openShopping(); return; }
-    if (pt.kind === 'vendors') { setSheet({ kind: 'vendors', focus: pt.vendorIds.length === 1 ? pt.vendorIds[0] : null }); return; }
-    if (pt.kind === 'budget') {
-      setPaymentEntry({ eventId: event.id, rowId: pt.budgetRowIds[0], category: '', amount: '', error: '' });
-      setSheet({ kind: 'budget' }); return;
-    }
-    const go = GO_SPEND[pt.kind];
-    if (go) go(); else setSheet({ kind: 'budget' });
+    moneyRowGo(pt)();
   };
   // ── WHERE THE OVER-BUDGET PANEL SITS (owner-approved renders, 12/4/2026) ──
   // iPad landscape and up, where Where you stand is the column beside the hero
@@ -10342,10 +10377,34 @@ export default function HostShellV2() {
       </div>
     );
   };
-  const hostRowsGo = () => hostSpendRows().map(r => ({ ...r, go: r.kind === 'budget' ? () => {
-    setPaymentEntry({ eventId: event.id, rowId: r.budgetRowIds[0], category: '', amount: '', error: '' });
-    setSheet({ kind: 'budget' });
-  } : r.kind === 'vendors' ? () => setSheet({ kind: 'vendors', focus: r.vendorIds.length === 1 ? r.vendorIds[0] : null }) : GO_SPEND[r.kind] }));
+  // ── THE ONE LANDING MAP FOR A MONEY ROW (owner, 1/1/2027) ──
+  // A row lands on its own content: the list's parts open the shopping list, unfolded on a line of their group, never Your money again.
+  // Your money's rows, its plate, How we got this, After and the over-budget panel all read this. `door` opens a sheet; a page with its own
+  // way back passes one, and every other caller comes back to the sheet it left.
+  const moneyRowGo = (r, { from = sheet, door = null } = {}) => () => {
+    const open = door || ((kind, extra) => setSheet({ kind, legacy: !!partsNew, ...(extra || {}), from }));
+    const shop = (groups) => {
+      const lines = ((foodPlan && foodPlan.list) || []).filter((x) => x && !x.skipped && groups.includes(x.group));
+      const first = lines.find((x) => !(x.locked != null && (event.foodReal || {})[x.id])) || lines[0];
+      setShopTrim(false); setShopStore(null); setFoodTune(null);
+      setFoodGroupsOpen((m) => ({ ...m, ...Object.fromEntries(groups.map((g) => [g, true])) }));
+      open('food', first ? { focus: first.id } : null);
+      if (first && openListLine(first.id)) focusLanding([priceLinksSel(first.id), foodOpenSel(first.id) + ' button']);
+    };
+    if (r.kind === 'food') shop(['Food', 'Dessert']);
+    else if (r.kind === 'drinks') shop(['Drinks']);
+    else if (r.kind === 'supplies') shop(supplGroupName ? [supplGroupName] : []);
+    else if (r.kind === 'vendors') open('vendors', { focus: r.vendorIds.length === 1 ? r.vendorIds[0] : null });
+    // Money's "space" part is the rentals: it opens their list, not the shut sheet (owner 12/31/2026).
+    else if (r.kind === 'space') openWhatToBring(from);
+    else if (r.kind === 'crabs') open('crabs');
+    else if (r.kind === 'lodging') goToLodgingCockpit();
+    else {
+      if (r.kind === 'budget') setPaymentEntry({ eventId: event.id, rowId: r.budgetRowIds[0], category: '', amount: '', error: '' });
+      if (!(sheet && sheet.kind === 'budget' && sheet.legacy)) open('budget');
+    }
+  };
+  const hostRowsGo = (how) => hostSpendRows().map((r) => ({ ...r, go: moneyRowGo(r, how) }));
 
   // The 5 readiness signals — Basics (foundations) + the four pillars the
   // production readiness engine computes: decisions, people, checklist, paperwork.
@@ -12049,6 +12108,8 @@ export default function HostShellV2() {
   // routing below and lands on the surface that owns the field — which is the
   // right behaviour off the hero anyway, and is honest when it can't.
   const onCta = (a, key, opts) => {
+    // The step that leads with the menu call is answered on the menu, not on the calls list.
+    if (menuCall && !event.menuLocked && (() => { try { const idn = decisionIdentityFor(a); return !!idn && idn.decisionId === menuCall.id; } catch { return false; } })()) { openMenuLock(); return; }
     const kind = wiredKind(a);
     if (kind && opts && opts.canSettle) {
       // Propose-don't-ask: the venue editor opens pre-filled with the host's
@@ -18775,7 +18836,7 @@ export default function HostShellV2() {
             status={toastMsg && !partsUnder ? { msg: toastMsg, ok: toastTone === 'ok', action: toastAction ? (toastAction.label || 'Undo') : null, onAction: runToastAction, dismiss: toastMeta.dismiss ? dismissReplyNotice : null } : null}
             foodPlan={foodPlan} noKitchen={noKitchen} capacity={capacity} spend={spend} shop={{ plan: shopPlan, storeTotals: shopStoreTotals }}
             engine={engineFor(partPage)}
-            costRows={hostRows.map(r => ({ ...r, go: r.kind === 'budget' ? pay(r.budgetRowIds[0]) : r.kind === 'vendors' ? legacy('vendors', { focus: r.vendorIds.length === 1 ? r.vendorIds[0] : null }) : r.kind === 'space' ? () => openWhatToBring(here) : legacy('budget') }))}
+            costRows={hostRowsGo({ from: here, door: (kind, extra) => legacy(kind, extra)() })}
             calls={{ board: decisionBoard, ordered: callsOrdered, ndFor: playbookDecisionND }}
             risks={{ rows: riskRows.map(x => ({ ...x, mitigation: x.r.mitigation, route: riskRouteFor(x.r) })) }}
             dinnerIds={partDinnerIds()}
@@ -18816,6 +18877,8 @@ export default function HostShellV2() {
             actions={{
               // Food, drinks & supplies
               list: legacy('food'),
+              // "Not in this total": each row lands on its own section of How we got this.
+              moneySection: (k) => { legacy('budget', { focus: 'money-' + k })(); focusLanding(['[data-money-section="' + k + '"]', '[data-money-section="real"]']); },
               shop: () => shopFirstLine(legacy('food')),
               estimate: () => { setEstOpen(true); legacy('food')(); },
               // Lands ON the open calls: the sheet opens at its end otherwise, past the question.
@@ -18947,7 +19010,8 @@ export default function HostShellV2() {
               writeVendor, replyEventName: event && event.name, replyNeedsSignIn: isSupabaseConfigured() && !session, signIn: () => setSheet({ kind: 'settings' }),
               openDay: () => { try { closeSheet(); goShellTab('day'); } catch { /* the tab bar is not here */ } },
               // Calls to make: a call's own card; the whole sheet; settle in place.
-              openCall: (id, extra) => legacy('decisions', { focus: id, ...(extra || {}) })(),
+              // "Make the call" on the menu call opens the menu and its lock key; the wide page's own auto-opened lead still shows the card.
+              openCall: (id, extra) => (menuCall && menuCall.id === id && !event.menuLocked && !(extra && extra.lead) ? openMenuLock({ legacy: true, from: here }) : legacy('decisions', { focus: id, ...(extra || {}) })()),
               calls: legacy('decisions'),
               decide: (nd, v) => decide(nd, v),
               // The lit key of a call with no pick (lib/litPick): the plan for now, or Not sure yet. A hold, never an answer.
@@ -19422,9 +19486,10 @@ export default function HostShellV2() {
                     }
                     return null;
                   })();
-                  const openCardId = (sheet.focus && ordered.some(row => row.id === sheet.focus)) ? sheet.focus
-                    : (decOpenCard && ordered.some(row => row.id === decOpenCard)) ? decOpenCard
-                      : firstOptionedId;
+                  const openCardId = decOpenCard === CARDS_FOLDED && !sheet.focus ? null
+                    : (sheet.focus && ordered.some(row => row.id === sheet.focus)) ? sheet.focus
+                      : (decOpenCard && ordered.some(row => row.id === decOpenCard)) ? decOpenCard
+                        : firstOptionedId;
                   return (<>
                   {/* ── FLIP HERE TOO (motion audit finding 2) ────────────────
                       "Calls to make" is the app's other genuinely ranked list,
@@ -19480,7 +19545,7 @@ export default function HostShellV2() {
                   const rankWhy = rankReasonForV2(r);
                   const approach = r.difmCapable ? decisionApproach(r, opts) : null;
                   const pinned = Array.isArray(event.decisionPins) && event.decisionPins.includes(r.id);
-                  const heartStyle = r.deliversHeartMoment ? { background: 'color-mix(in srgb, var(--steel-soft) 10%, transparent)', borderRadius: '8px', paddingLeft: 11 } : null;
+                  const heartStyle = r.deliversHeartMoment && !(menuCall && menuCall.id === r.id) ? { background: 'var(--heart-tint, color-mix(in srgb, var(--steel-soft) 10%, transparent))', borderRadius: 'var(--r-sm)', paddingLeft: 11 } : null;
                   // THE COPY STACK WORE ONE UNIFORM (host, 2026-08-18: "jumbled").
                   // A decision card stacks three different VOICES — the mechanics
                   // paragraph (opts.why), the stakes line (rankWhy), and the
@@ -19546,6 +19611,45 @@ export default function HostShellV2() {
                          the accept now clearly outweighs the bookmark. */
                       style={{ flex: '0 0 auto', alignSelf: 'flex-start', color: 'var(--ink)', fontWeight: 700 }}>Sounds good</button>
                   ) : null;
+                  // A CARD'S CLOSED ROW, AND ITS HEADING WHEN OPEN: tap the row to open it, the heading to fold it back (owner, 1/1/2027).
+                  const closedRow = (
+                    <button key={r.id || i} data-flip={String(r.id || i)} type="button" className="frow" style={{ animation: rowEnter(i), ...heartStyle }}
+                      onClick={() => { setDecOpenCard(r.id); setDecExplain(null); }}
+                      aria-expanded={false}>
+                      <span className="f-main">
+                        <span className="f-name">{r.title || r.label}
+                          {lateChip}
+                          {urgencyOf(r).timeSensitive && <span className="tag plan" style={{ color: 'var(--warn)', background: 'var(--warn-tint)' }}>time-sensitive</span>}
+                        </span>
+                        {lateLine && <span className="v-meta">{lateLine}</span>}
+                      </span>
+                    </button>
+                  );
+                  const HeadTag = besideOne ? 'span' : 'button';
+                  const openHead = (
+                    <HeadTag className={besideOne ? 'f-name' : 'f-name frow-fold'} {...(besideOne ? {} : { type: 'button', 'aria-expanded': true, onClick: () => { setDecOpenCard(CARDS_FOLDED); setSheet((cur) => (cur ? { ...cur, focus: null } : cur)); } })}>{r.title || r.label}
+                      {lateChip}
+                      {/* Wave-2b short-runway escalation: a subtle time-sensitive cue in
+                          the existing tag vocabulary (warn), only when not already overdue. */}
+                      {urgencyOf(r).timeSensitive && <span className="tag plan" style={{ color: 'var(--warn)', background: 'var(--warn-tint)' }}>time-sensitive</span>}
+                    </HeadTag>
+                  );
+                  // THE MENU CALL ASKS ITS OWN QUESTION AND OPENS THE MENU, where it is locked; never the help call's answers.
+                  if (menuCall && menuCall.id === r.id) {
+                    if (r.id !== openCardId) return closedRow;
+                    return (
+                      <div key={r.id || i} data-flip={String(r.id || i)} data-menu-call className={'frow frow-decision' + (focused ? ' rowfocus' : '')} style={{ animation: rowEnter(i), cursor: 'default', ...heartStyle }}
+                        ref={scrollIntoViewOnOpen(focused)}>
+                        <span className="f-main">
+                          {openHead}
+                          {lateLine && <span className="v-meta">{lateLine}</span>}
+                          <span className="v-meta">{menuCall.ask}</span>
+                          {spreadLink()}
+                        </span>
+                        <div style={{ flex: '1 0 100%', display: 'flex', flexWrap: 'wrap' }}>{meta}{pinBtn}</div>
+                      </div>
+                    );
+                  }
                   if (opts && opts.options.length) {
                     // The unified renderer's propose-mode pick row IS the accept — a
                     // separate "Sounds good" beside it would be the same act twice.
@@ -19553,31 +19657,12 @@ export default function HostShellV2() {
                     // Every optioned call except THE one expands to a single tappable
                     // row — label, status tags, the honest one-liner — that opens on
                     // tap. The chips, buttons and why-stack live only on the open card.
-                    if (r.id !== openCardId) {
-                      return (
-                        <button key={r.id || i} data-flip={String(r.id || i)} type="button" className="frow" style={{ animation: rowEnter(i), ...heartStyle }}
-                          onClick={() => { setDecOpenCard(r.id); setDecExplain(null); }}
-                          aria-expanded={false}>
-                          <span className="f-main">
-                            <span className="f-name">{r.title || r.label}
-                              {lateChip}
-                              {urgencyOf(r).timeSensitive && <span className="tag plan" style={{ color: 'var(--warn)', background: 'var(--warn-tint)' }}>time-sensitive</span>}
-                            </span>
-                            {lateLine && <span className="v-meta">{lateLine}</span>}
-                          </span>
-                        </button>
-                      );
-                    }
+                    if (r.id !== openCardId) return closedRow;
                     return (
                       <div key={r.id || i} data-flip={String(r.id || i)} className={'frow frow-decision' + (focused ? ' rowfocus' : '')} style={{ animation: rowEnter(i), cursor: 'default', ...heartStyle }}
                         ref={scrollIntoViewOnOpen(focused)}>
                         <span className="f-main">
-                          <span className="f-name">{r.title || r.label}
-                            {lateChip}
-                            {/* Wave-2b short-runway escalation: a subtle time-sensitive cue in
-                                the existing tag vocabulary (warn), only when not already overdue. */}
-                            {urgencyOf(r).timeSensitive && <span className="tag plan" style={{ color: 'var(--warn)', background: 'var(--warn-tint)' }}>time-sensitive</span>}
-                          </span>
+                          {openHead}
                           {lateLine && <span className="v-meta">{lateLine}</span>}
                           {isHeld(event, r.id) && <span className="v-meta">{NOT_ANSWERED_YET}</span>}
                         </span>
@@ -19819,6 +19904,7 @@ export default function HostShellV2() {
                               {!canChange && editorKind && (
                                 <div style={{ margin: '10px 0 0' }}>{renderEditor(r)}</div>
                               )}
+                              {menuCall && menuCall.id === r.id && <div style={{ margin: 'var(--sp-3) 0 0' }}>{spreadLink()}</div>}
                               {/* ATTRIBUTION FOLLOWS PROVENANCE (audit, 2026-09-18).
                                   This said `Your call: "…"` whatever had happened — so a
                                   decision the APP proposed, that the host merely accepted,
@@ -26190,6 +26276,7 @@ export default function HostShellV2() {
                     "Open the food plan" would link to the page it sits on, so it
                     goes; Dismiss stays. */}
                 {(() => { const tip = nudgeFor('food', { route: false }); return tip ? <Panel on={panels}>{tip}</Panel> : null; })()}
+                {menuCall && <Panel on={panels}>{menuLock()}</Panel>}
                 {/* PRINCIPLES REDESIGN: summary before detail — the bought count
                     leads (the host's real question: "how much is left to do?"),
                     one grounding line carries the rest of the engine's math. */}
@@ -26628,7 +26715,8 @@ export default function HostShellV2() {
                                       closer to the date, as on Calls to make. */}
                                   {openN > 0
                                     ? (choicesTally.openNow.length > 0
-                                      ? choicesTally.openNow.length + ' open' + (choicesTally.later > 0 ? ' · ' + choicesTally.later + ' later' : '')
+                                      // One call open is named by its own title (owner, 1/1/2027); more than one is counted.
+                                      ? (choicesTally.openNow.length === 1 ? decisionTitle(choicesTally.openNow[0].label) : choicesTally.openNow.length + ' open') + (choicesTally.later > 0 ? ' · ' + choicesTally.later + ' later' : '')
                                       : choicesTally.later + ' later')
                                     : 'all set'}
                                 </RowValue>
@@ -30417,6 +30505,57 @@ export default function HostShellV2() {
             })()}
             {sheet.kind === 'budget' && (() => {
               const hostRows = hostRowsGo();
+              // WHAT THE FOOD PLAN SAYS ABOUT ITS PRICES: under the estimated Food row, and on its own when a booking or her own Food line has
+              // replaced that row, so "Not in this total" has its sentence to land on (owner, 1/1/2027). Never where food is left out on
+              // purpose (no kitchen): there is no plan total to speak of.
+              const foodFacts = () => (foodPlan && foodPlan.itemCount > 0 ? (
+                              <div className="v-meta" style={{ padding: '0 0 var(--sp-3)' }}>
+                                {/* NO MULTIPLY SIGN. This read "a head x N guests" beside
+                                    a single printed figure, and the invitation was false:
+                                    at 10 guests the row prints ~$280 while $17 x 10 = $170
+                                    and $39 x 10 = $390, so a host who accepts the
+                                    instruction lands on neither number. It is the same
+                                    defect C2 fixed in the budget hero, one screen over, and
+                                    a review bench found it cited in C2's own comment as a
+                                    reason not to widen the field.
+                                    "Across" was chosen over printing the implied band
+                                    because the relationship is NOT reliable arithmetic:
+                                    foodLow/High round to the nearest 5 while perGuest
+                                    divides the unrounded sum, and once items carry real
+                                    prices the printed figure is partly actual rather than a
+                                    midpoint of anything. A rate across a headcount is true
+                                    in every one of those states; a multiplication is not. */}
+                                {(() => {
+                                  // ONE PER-HEAD LINE (live check of v2026.12.05.17): this
+                                  // divided by the plan's buy-to count ("across 16 guests")
+                                  // beside a food sheet that said 15. It names the count the
+                                  // food page and food sheet name (lib/planCosts perHeadLine).
+                                  const ph = foodPlan.foodHigh > 0 ? perHeadLine(foodPlan.foodLow, foodPlan.foodHigh, event, fmt) : '';
+                                  return ph ? <span data-money-section="head" tabIndex={-1}>Full food and drink plan: ≈ {ph}. </span> : null;
+                                })()}
+                                <span data-money-section="real" tabIndex={-1}>{foodPlan.realCount > 0
+                                  ? <>{foodPlan.realCount} of {foodPlan.itemCount} priced, the rest estimated.</>
+                                  : <>All {COUNT_LABELS.foodItems(foodPlan.itemCount)} {MONEY_LABELS.estimated} — add a real price anytime (bought or not).</>}</span>
+                                {/* SILENCE READS AS "THESE ARE YOUR PRICES" (2026-09-18).
+                                    priceContext is set only when the regional factor is
+                                    NOT 1 (~:1460), and rendered only when truthy — so a
+                                    host on national baseline prices, which is EVERY host
+                                    in an unconfigured build and every host whose state
+                                    cannot be resolved, got no pricing source line at all.
+                                    National figures presented with no qualifier.
+                                    The frozen shell had this right with an always-set
+                                    national note; this shell dropped it in the rebuild.
+                                    Both branches now say where the number came from. */}
+                                {/* ONE OWNER, 2026-09-23. This branch was right and the
+                                    shopping sheet's was not: it read the applied context
+                                    and said "Prices adjusted for the South region" while
+                                    the sheet read the STATE alone and said "not yet
+                                    adjusted for the South" — about the same numbers, on
+                                    the same event, where one host can see both.
+                                    Both now ask geoPlanNote, so they cannot drift again. */}
+                                {' '}<span data-money-section="from" tabIndex={-1}>{priceNote()}</span>
+                              </div>
+              ) : null);
               const manualRows = (event.budget || []).filter(r => hostRows.some(c => c.source === 'budget' && c.budgetRowIds.includes(r.id)));
               const payment = paymentEntry && paymentEntry.eventId === event.id ? paymentEntry : null;
               let heroCopy = null; try { heroCopy = budgetHeroCopy(event, foodPP.priceFactor, foodPP.itemFactors); } catch { heroCopy = null; }
@@ -30706,54 +30845,7 @@ export default function HostShellV2() {
                                 note — the same facts the legacy Food & Drink card
                                 (App.js HostSpendingPlan) surfaces, read from the SAME
                                 already-computed foodPlan/foodPP, no new math. */}
-                            {r.kind === 'food' && foodPlan && foodPlan.itemCount > 0 && (
-                              <div className="v-meta" style={{ padding: '0 0 10px' }}>
-                                {/* NO MULTIPLY SIGN. This read "a head x N guests" beside
-                                    a single printed figure, and the invitation was false:
-                                    at 10 guests the row prints ~$280 while $17 x 10 = $170
-                                    and $39 x 10 = $390, so a host who accepts the
-                                    instruction lands on neither number. It is the same
-                                    defect C2 fixed in the budget hero, one screen over, and
-                                    a review bench found it cited in C2's own comment as a
-                                    reason not to widen the field.
-                                    "Across" was chosen over printing the implied band
-                                    because the relationship is NOT reliable arithmetic:
-                                    foodLow/High round to the nearest 5 while perGuest
-                                    divides the unrounded sum, and once items carry real
-                                    prices the printed figure is partly actual rather than a
-                                    midpoint of anything. A rate across a headcount is true
-                                    in every one of those states; a multiplication is not. */}
-                                {(() => {
-                                  // ONE PER-HEAD LINE (live check of v2026.12.05.17): this
-                                  // divided by the plan's buy-to count ("across 16 guests")
-                                  // beside a food sheet that said 15. It names the count the
-                                  // food page and food sheet name (lib/planCosts perHeadLine).
-                                  const ph = foodPlan.foodHigh > 0 ? perHeadLine(foodPlan.foodLow, foodPlan.foodHigh, event, fmt) : '';
-                                  return ph ? <>Full food and drink plan: ≈ {ph}. </> : null;
-                                })()}
-                                {foodPlan.realCount > 0
-                                  ? <>{foodPlan.realCount} of {foodPlan.itemCount} priced, the rest estimated.</>
-                                  : <>All {COUNT_LABELS.foodItems(foodPlan.itemCount)} {MONEY_LABELS.estimated} — add a real price anytime (bought or not).</>}
-                                {/* SILENCE READS AS "THESE ARE YOUR PRICES" (2026-09-18).
-                                    priceContext is set only when the regional factor is
-                                    NOT 1 (~:1460), and rendered only when truthy — so a
-                                    host on national baseline prices, which is EVERY host
-                                    in an unconfigured build and every host whose state
-                                    cannot be resolved, got no pricing source line at all.
-                                    National figures presented with no qualifier.
-                                    The frozen shell had this right with an always-set
-                                    national note; this shell dropped it in the rebuild.
-                                    Both branches now say where the number came from. */}
-                                {/* ONE OWNER, 2026-09-23. This branch was right and the
-                                    shopping sheet's was not: it read the applied context
-                                    and said "Prices adjusted for the South region" while
-                                    the sheet read the STATE alone and said "not yet
-                                    adjusted for the South" — about the same numbers, on
-                                    the same event, where one host can see both.
-                                    Both now ask geoPlanNote, so they cannot drift again. */}
-                                {' '}{priceNote()}
-                              </div>
-                            )}
+                            {r.kind === 'food' && foodFacts()}
                             {/* #39 POST-HOC PRICE NUDGE — only when the budget is
                                 actually tight (heroCopy 'over'/'near') AND lines the
                                 host already BOUGHT have no price she paid (lib/shoppingSpent
@@ -30789,6 +30881,8 @@ export default function HostShellV2() {
                         </button>
                       )}
                       {neuMode && payForm}
+                      {spend.foodListApplies !== false && !hostRows.some((r) => r.kind === 'food')
+                        && (spend.categories || []).some((c) => c.source !== 'estimate' && normalizeCategory(c.label) === 'catering') && foodFacts()}
                       {/* ── THE FOOD ROW THAT IS MISSING ON PURPOSE ──────────────
                           With no kitchen, hostSpending withdraws the grocery food
                           and supplies estimates (they priced a shop the app has
@@ -30835,7 +30929,7 @@ export default function HostShellV2() {
                           this, and telling a host they have committed to favors
                           they may never buy is the invention this refuses. */}
                       {spend.optionalLines > 0 && spend.optionalHigh > 0 ? (
-                        <div data-money-nice style={{ borderTop: '1px solid var(--line-soft)', paddingTop: 'var(--sp-2)', marginTop: 'var(--sp-2)' }}>
+                        <div data-money-nice data-money-section="nice" tabIndex={-1} style={{ borderTop: '1px solid var(--line-soft)', paddingTop: 'var(--sp-2)', marginTop: 'var(--sp-2)' }}>
                           <div className="line" style={{ padding: 0 }}>
                             <span>Nice-to-haves, if you buy them</span>
                             <span className="amt">~{fmt(spend.optionalLow)}–{fmt(spend.optionalHigh)}</span>
@@ -30845,6 +30939,7 @@ export default function HostShellV2() {
                             shopping list — decorations and extras nobody needs to pull the day off. Not counted above,
                             because you haven’t said you want {spend.optionalLines === 1 ? 'it' : 'them'}.
                           </p>
+                          <ul className="grounding" data-money-nice-names>{(spend.optionalNames || []).map((n) => <li key={n}>{n}</li>)}</ul>
                         </div>
                       ) : null}
                     </>
