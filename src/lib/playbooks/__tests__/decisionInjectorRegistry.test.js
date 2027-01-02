@@ -82,7 +82,7 @@ describe('the board and the food plan draw from the same well', () => {
     const e = ev(type);
     const board = playbookDecisionBoard(e) || {};
     const known = new Set();
-    for (const bucket of ['open', 'locked', 'deferred']) {
+    for (const bucket of ['open', 'locked', 'deferred', 'notes']) {
       for (const row of (board[bucket] || [])) {
         const id = row && (row.id || (row.decision && row.decision.id));
         if (id) known.add(id);

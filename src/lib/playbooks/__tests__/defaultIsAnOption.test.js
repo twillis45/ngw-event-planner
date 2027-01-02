@@ -77,22 +77,10 @@ describe('every authored default is a real option', () => {
 
 describe('the funeral repast does not guess its own headcount', () => {
   const repast = ALL_PLAYBOOKS.find((p) => /repast/i.test(String(p.type || '')));
-  const headcount = decisionsOf(repast).find((d) => d.id === 'headcount');
 
-  test('(premise) the decision still exists', () => {
+  // The count question was removed (owner 1/2/2027), so there is nothing left to guess it with.
+  test('no question on the repast proposes a number', () => {
     expect(repast).toBeTruthy();
-    expect(headcount).toBeTruthy();
-  });
-
-  test('it asks rather than proposing a number nobody gave', () => {
-    // `can-derive` derives nothing — it reprints the authored literal. On this
-    // playbook that meant proposing "(~50)" out loud while the engine's own
-    // sizingGuests held the real figure.
-    expect(headcount.difmCapable).toBe('needs-host');
-    expect(headcount.default == null).toBe(true);
-  });
-
-  test('and nothing costed depends on it', () => {
-    expect(headcount.noCostEffect).toBe(true);
+    expect(decisionsOf(repast).find((d) => d.id === 'headcount')).toBeUndefined();
   });
 });

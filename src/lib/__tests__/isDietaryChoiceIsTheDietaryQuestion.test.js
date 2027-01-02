@@ -38,11 +38,8 @@ const DIETARY = [
   ['Friendsgiving', 'dietary_table'],
 ];
 const NOT_DIETARY = [
-  ['Engagement Party', 'invite'],
-  ['Retirement Party', 'invite'],
   ['Anniversary', 'guestlist'],
   ['Vow Renewal', 'guestlist'],
-  ['Bachelorette Party', 'drinkers'],
 ];
 
 test.each(DIETARY)('%s %s is the dietary question', (type, id) => {
@@ -65,11 +62,12 @@ test('across every playbook, exactly the dietary questions above match', () => {
   expect(hits.sort()).toEqual(DIETARY.map(([t, id]) => `${t}:${id}`).sort());
 });
 
-test('Bachelorette: noting dietary needs does not answer the drinking mix', () => {
+// The drinking-mix call was removed (owner 1/2/2027); the drinks call is the one that still asks.
+test('Bachelorette: noting dietary needs does not answer the drinks call', () => {
   const ev = {
     id: 'bach-diet', type: 'Bachelorette Party', date: daysFromNow(20),
     guestMode: 'count', guestEstimate: 12, guestCountSource: 'host', guests: [],
     foodChoices: {}, dietaryNoted: true,
   };
-  expect((openFoodChoices(ev) || []).map((c) => c.id)).toContain('drinkers');
+  expect((openFoodChoices(ev) || []).map((c) => c.id)).toContain('drinks');
 });

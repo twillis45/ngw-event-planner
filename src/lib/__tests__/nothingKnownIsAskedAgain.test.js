@@ -21,41 +21,24 @@ const base = (over) => ({
   guests: [], vendors: [], budget: [], foodChoices: {}, ...over,
 });
 
+// The wedding's budget and guest-count calls were removed (owner 1/2/2027): her event fields are the only place each is said.
 describe('1 — the wedding’s budget and count are hers', () => {
   const wedding = base({ type: 'Wedding', name: 'Maya and Theo’s Wedding', guestEstimate: 150, guestCountSource: 'host', totalBudget: 40000 });
-  test('the guest-count call is settled from her 150', () => {
-    const s = decisionSettledByData(wedding, dec('Wedding', 'guestcount'));
-    expect(s).toEqual(expect.objectContaining({ pick: 'Large (120–250)', because: 'From your plan: 150 guests' }));
-    expect(lockedRow(wedding, 'guestcount').because).toBe('From your plan: 150 guests');
-  });
-  test('the budget call asks only who pays, and runs on her $40,000', () => {
-    const r = openRow(wedding, 'budget');
-    expect(r.label).toBe('Who pays?');
-    expect(r.ask).toBe('Who pays?');
-    expect(r.because).toBe('From your plan: $40,000. Only this part is left.');
-    expect(choicePickFor(wedding, 'budget')).toBe('$25k–$50k');
-    expect(playbookDecisionOptions(wedding, 'budget').options).toEqual(['The couple', 'Family is helping', 'Split between the families']);
+  test('neither is asked again', () => {
+    for (const id of ['budget', 'guestcount']) {
+      expect(dec('Wedding', id)).toBeUndefined();
+      expect([openRow(wedding, id), lockedRow(wedding, id)]).toEqual([undefined, undefined]);
+    }
   });
   test('nothing waits on the budget she already set', () => {
     const waits = [...board(wedding).open, ...(board(wedding).deferred || [])]
       .filter((r) => /total budget/i.test(r.because || ''));
     expect(waits).toEqual([]);
   });
-  test('the step names only who pays, and a pick answers it', () => {
+  test('the step still asks who pays, so only her tick closes it', () => {
     const step = playbookChecklist(wedding).find((r) => r.id === 'pbt-k1-t_budget');
-    expect(step.task).toBe('Agree who pays');
-    const paid = { ...wedding, foodChoices: { budget: 'The couple' } };
-    expect(stepCallsAnswered(paid, step)).toBe(true);
-    expect(lockedRow(paid, 'budget').because).toBe('$40,000 · The couple');
-    // Her answer to the rest is not a band: the plan still runs on $25k–$50k.
-    expect(choicePickFor(paid, 'budget')).toBe('$25k–$50k');
-  });
-  test('control: a playbook-typical count settles nothing', () => {
-    const typical = { ...wedding, guestCountSource: 'playbook-typical' };
-    expect(decisionSettledByData(typical, dec('Wedding', 'guestcount'))).toBeNull();
-  });
-  test('control: no budget, the whole call asks', () => {
-    expect(openRow({ ...wedding, totalBudget: '' }, 'budget').label).not.toBe('Who pays?');
+    expect(step.task).toBe('Agree total budget, who pays, and the guest-count target');
+    expect(stepCallsAnswered(wedding, step)).toBe(false);
   });
 });
 
@@ -95,16 +78,12 @@ describe('2 — a named venue answers where; only an unknown kind is asked', () 
   });
 });
 
+// Sweet 16's, Low Country Boil's and the Repast's count calls were removed (owner 1/2/2027).
 describe('3 — headcount calls read her count', () => {
-  test('Sweet 16 asks only how many are adults', () => {
-    const ev = base({ type: 'Sweet 16', guestEstimate: 60, guestCountSource: 'host' });
-    const r = openRow(ev, 'guest_count');
-    expect(r.label).toBe('How many of the 60 are adults?');
-    expect(choicePickFor(ev, 'guest_count')).toBe('~60 (big bash)');
-  });
-  test('Low Country Boil and Repast settle from the count', () => {
-    expect(decisionSettledByData(base({ type: 'Low Country Boil', guestEstimate: 30, guestCountSource: 'host' }), dec('Low Country Boil', 'headcount')).pick).toBe('30 (full table)');
-    expect(decisionSettledByData(base({ type: 'Repast', guestEstimate: 50, guestCountSource: 'host' }), dec('Repast', 'headcount')).pick).toBe('Family, friends, congregation (~50)');
+  test('none of them asks for the count again', () => {
+    for (const [type, id] of [['Sweet 16', 'guest_count'], ['Low Country Boil', 'headcount'], ['Repast', 'headcount']]) {
+      expect(openRow(base({ type, guestEstimate: 30, guestCountSource: 'host' }), id)).toBeUndefined();
+    }
   });
   test('a fly-in trip is travelers, not "a mix"', () => {
     const ev = base({ type: 'Group Trip', isDestination: true, travelMode: 'fly', guestsStayOvernight: true, guestEstimate: 8, guestCountSource: 'host' });
@@ -133,13 +112,10 @@ describe('6 — a booked DJ answers the music call', () => {
 });
 
 describe('7 — her clock answers serve time', () => {
-  test('dinner at 4pm is "Late afternoon, around 4 or 5"', () => {
+  // The serve-time calls were removed (owner 1/2/2027): the time she typed is not asked again.
+  test('Thanksgiving does not ask when dinner is', () => {
     const ev = base({ type: 'Thanksgiving Hosting', startTime: '4:00 PM', startTimeSource: 'host' });
-    expect(decisionSettledByData(ev, dec('Thanksgiving Hosting', 'serve_time'))).toEqual(expect.objectContaining({ pick: 'Late afternoon, around 4 or 5', because: 'From your plan: 4 PM' }));
-  });
-  test('control: a derived start time settles nothing', () => {
-    const ev = base({ type: 'Thanksgiving Hosting', startTime: '16:00', startTimeSource: 'derived' });
-    expect(decisionSettledByData(ev, dec('Thanksgiving Hosting', 'serve_time'))).toBeNull();
+    expect(openRow(ev, 'serve_time')).toBeUndefined();
   });
   test('Housewarming asks only open house or a fixed start', () => {
     const ev = base({ type: 'Housewarming', startTime: '14:00', startTimeSource: 'host' });

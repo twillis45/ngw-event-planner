@@ -103,9 +103,10 @@ describe('blocks is not a destination', () => {
   test('NEGATIVE CONTROL: an OPTIONED decision keeps whatever route it had', () => {
     // The branch is gated on having no options precisely so nothing that
     // settles inline or on the food card can be stolen by a word match.
-    // Repast's `headcount` has band options and must not acquire a Guests route.
-    const repast = boardRows().find(({ type, r }) => type === 'Repast' && r.id === 'headcount');
-    expect(repast).toBeTruthy();
-    expect(repast.r.route == null || repast.r.route.tab !== 'Guests').toBe(true);
+    // Thanksgiving's `overnight_guests` asks about guests, has options, and must not acquire a Guests route.
+    // (Repast's `headcount`, the row this read before, was removed by the owner on 1/2/2027.)
+    const overnight = boardRows().find(({ type, r }) => type === 'Thanksgiving Hosting' && r.id === 'overnight_guests');
+    expect(overnight).toBeTruthy();
+    expect(overnight.r.route == null || overnight.r.route.tab !== 'Guests').toBe(true);
   });
 });

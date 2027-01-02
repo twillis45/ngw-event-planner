@@ -155,7 +155,7 @@ describe('what is STILL unreached — recorded, not hidden', () => {
     const all = uses();
     const norm = ALL_PLAYBOOKS.flatMap((pb) => (pb.decisions || [])
       .flatMap((d) => normalizeBlocks(d.blocks))).filter((b) => k.includes(b)).length;
-    expect(Math.round((100 * norm) / all.length)).toBe(27); // 26 -> 27 on 12/10/2026: Couples Trip's budget blocks resolve to a consumer (Birthday's two logistics blocks keep it at 27)
+    expect(Math.round((100 * norm) / all.length)).toBe(26); // 27 -> 26 on 1/2/2027 (removed questions). 26 -> 27 on 12/10/2026: Couples Trip's budget blocks resolve to a consumer (Birthday's two logistics blocks keep it at 27)
     expect(keyed().length).toBe(8);
   });
 });

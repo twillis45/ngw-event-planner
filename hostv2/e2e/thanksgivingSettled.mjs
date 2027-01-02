@@ -8,7 +8,6 @@ export const THANKSGIVING_SETTLED = {
   diets_table: 'Nobody — the traditional menu works for everyone', // asked since 12/13/2026
   drinks: 'Wine with dinner, sparkling cider for everyone', // asked since 11/26/2026
   service_style: 'Sit-down — everyone at the table',
-  serve_time: 'Late afternoon, around 4 or 5',
   overnight_guests: 'No — everyone is local',
 };
 export const thanksgivingSettled = (leaveOpen = []) =>

@@ -139,7 +139,7 @@ const sundayDinner = {
       why: 'Wrapping a plate at the door is as much a part of Sunday dinner as the meal. Decide now so you cook enough extra and have containers ready; don\'t promise a plate and run out of foil.',
     },
     {
-      id: 'grace',
+      id: 'grace', noteOnly: true,
       label: 'Who says grace before the first plate?',
       options: [
         'The elder of the house',

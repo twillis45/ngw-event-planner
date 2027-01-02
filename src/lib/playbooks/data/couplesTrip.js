@@ -172,7 +172,7 @@ const couplesTrip = {
       why: 'AvantStay: start with an honest conversation about what you can comfortably spend. A survey of couples in the UK, Spain and Italy (not the United States) found managing the travel budget is one of the main sources of tension on holiday (Tui Musement).',
     },
     {
-      id: 'travel_booking',
+      id: 'travel_booking', noteOnly: true,
       label: 'Who books the travel?',
       options: [DECIDE_TOGETHER, ONE_BOOKS, EACH_BOOKS],
       default: DECIDE_TOGETHER,

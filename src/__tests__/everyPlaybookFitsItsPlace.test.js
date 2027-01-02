@@ -431,7 +431,7 @@ const CEILING = {
   'plan: claims only what it holds': 11,
   'plan: day times make sense': 6,
   'plan: US spelling': 6,
-  'plan: a choice changes something': 120,
+  'plan: a choice changes something': 101,
   'plan: a no at the door changes something': 98,
   'occasion: grief never gets a party invite': 2,
   'occasion: a holiday weekend is not a mourning day': 0,

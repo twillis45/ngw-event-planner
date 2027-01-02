@@ -66,7 +66,7 @@ const allRows = () => {
       for (const foodChoices of variants) {
         const ev = foodChoices ? { ...EV(pb.type, d), foodChoices } : EV(pb.type, d);
         const b = playbookDecisionBoard(ev);
-        for (const r of [...b.open, ...b.locked, ...b.deferred]) out.push({ type: pb.type, row: r });
+        for (const r of [...b.open, ...b.locked, ...b.deferred, ...b.notes]) out.push({ type: pb.type, row: r });
       }
     }
   }

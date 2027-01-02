@@ -38,8 +38,11 @@ const plan = (ev) => eventPlan(ev, buildExperienceContext(ev, null, 1)) || {};
 // pick no longer closes them and her tick does (supersedes the 11/21 "the pick is the fact" for these six only).
 const ASKS_MORE = ['Bachelor Party:t_split', 'Bachelorette Party:t_costsplit', 'Friendsgiving:t_diet_route',
   'Holiday Party:t_menu_lock', 'Thanksgiving Hosting:t_diet_route', 'Wedding:t_budget'];
+// OWNER 1/2/2027 ("Note or remove"): the calls behind Bachelor, Bachelorette, Wedding and Elopement steps below were removed, so
+// those steps are plain ones: only her tick closes them.
+const BY_HAND = [...ASKS_MORE, 'Elopement:t_research_license'];
 const afterThePick = (type, ev, t) => {
-  const more = ASKS_MORE.includes(`${type}:${t.id.slice(`pbt-${ev.id}-`.length)}`);
+  const more = BY_HAND.includes(`${type}:${t.id.slice(`pbt-${ev.id}-`.length)}`);
   expect(timelineStepResolved(ev, t)).toBe(!more);
   if (more) expect(timelineStepResolved(ev, { ...t, done: true })).toBe(true);
 };
@@ -81,15 +84,14 @@ describe('every step that names a call', () => {
 
   test('the decide steps are linked', () => {
     expect(linked.map(([type, id]) => `${type}:${id}`).sort()).toEqual([
-      'Bachelor Party:t_split', 'Bachelorette Party:t_costsplit',
       'Friendsgiving:t_money', 'Friendsgiving:t_model',
       // c2407271b (12/13) split diets from allergies; fb7316eaf made the diets call a linked step.
       'Friendsgiving:t_diet_route', 'Thanksgiving Hosting:t_diet_route', "New Year's Eve Party:t_model",
       'Reunion:t-decide-food',
-      'Sunday Dinner:t-pick-main', 'Thanksgiving Hosting:t_model', 'Wedding:t_budget',
+      'Sunday Dinner:t-pick-main', 'Thanksgiving Hosting:t_model',
       // 11/21/2026, later: seven checklist calls the audit found, and fifteen
       // decision steps linked or split (Halloween's and Vow Renewal's are in both).
-      'Card Party:t_rules', 'Client Dinner:t_objective', 'Day Party:t_food', 'Elopement:t_research_license',
+      'Card Party:t_rules', 'Client Dinner:t_objective', 'Day Party:t_food',
       'Fundraiser / Gala:t_target', 'Game Night:t_pick_games', 'Gender Reveal:t_reveal_safety',
       'Halloween Party:t_contest_plan', 'Holiday Party:t_menu_lock', 'Kwanzaa Gathering:t_program_plan',
       'PTA / Booster Fundraiser:t_goal', 'Quinceañera:t_budget', 'Quinceañera:t_vals_song',
@@ -179,20 +181,18 @@ const splitCase = (type, picks, callId, callLabel, doId, doLabel) => {
     expect(out.rows.find((r) => r.id === `pbt-${ev.id}-${doId}`)).toEqual(expect.objectContaining({ task: doLabel, done: false }));
   });
 };
-const first = (type, id) => getPlaybook(type).decisions.find((d) => d.id === id).options[0];
-
 describe('Bachelorette: the money call and putting it in writing are two steps', () => {
-  splitCase('Bachelorette Party', { costsplit: first('Bachelorette Party', 'costsplit') },
+  splitCase('Bachelorette Party', {},
     't_costsplit', "Agree the per-person number and the 'we cover the bride' rule",
     't_costsplit_write', 'Put the money rule in writing for the group');
 });
 
-describe('Wedding: the budget calls and the vision brief are two steps', () => {
-  splitCase('Wedding', { budget: first('Wedding', 'budget'), guestcount: first('Wedding', 'guestcount') },
+describe('Wedding: the budget step and the vision brief are two steps', () => {
+  splitCase('Wedding', {},
     't_budget', 'Agree total budget, who pays, and the guest-count target',
     't_vision_brief', 'Write the vision brief');
-  test('both calls must be answered: the budget alone does not clear it', () => {
-    const ev = seed('Wedding', { budget: first('Wedding', 'budget') }, { ...NO_BUDGET, guestCountSource: 'playbook-typical' });
+  test('a set budget and a given count do not clear it: it also asks who pays', () => {
+    const ev = seed('Wedding', {});
     expect(timelineStepResolved(ev, step(ev, 't_budget'))).toBe(false);
   });
 });
@@ -202,8 +202,8 @@ describe('Bachelor: the step is the call, so it is linked and not split', () => 
     const ev = seed('Bachelor Party', {}, NO_BUDGET);
     expect(timelineStepResolved(ev, step(ev, 't_split'))).toBe(false);
   });
-  test('agreeing the cap and the split does not finish the step, since the groom line is more than the pick', () => {
-    const ev = seed('Bachelor Party', { costsplit: first('Bachelor Party', 'costsplit') }, NO_BUDGET);
+  test('a set budget does not finish the step: her tick does', () => {
+    const ev = seed('Bachelor Party', {});
     const t = step(ev, 't_split');
     expect(t.task).toBe('Agree the budget cap + cost-split method; groom is comped');
     afterThePick('Bachelor Party', ev, t);
@@ -239,8 +239,6 @@ describe.each([
     't_pick_games_list', 'Pick 3-4 games spanning quick fillers to one longer headliner; add a 5-10 min filler for lulls'],
   ['Vow Renewal', 'ceremony', 0, 't_rings', 'Decide the ceremony moment: vows, readings, and the ring or keepsake exchange',
     't_rings_secure', 'Secure the rings/keepsake (new bands, upgraded ring, renewed-vows certificate) and decide the exchange wording'],
-  ['Elopement', 'license_jurisdiction', 0, 't_research_license', 'Decide which county or state issues your marriage license',
-    't_research_clerk', 'Look up the county clerk: waiting period, validity window, witness count, ID + fee, whether online-ordained officiants are accepted'],
   ['PTA / Booster Fundraiser', 'fundraising_goal', 0, 't_goal', 'Set the fundraising goal and what it funds',
     't_goal_budget', 'Set the expense budget the night can spend against the goal, and write the one sentence that says what the money funds'],
   ['Card Party', 'game_format', 0, 't_rules', 'Pick the game: Spades, Bid Whist, both, or a bracket',
@@ -264,6 +262,12 @@ describe.each([
     't_budget_set', 'Set the budget with the family, and line up the padrinos who may cover the cake, gown, flowers, or music'],
 ])('%s: the %s call and its work are two steps', (type, callDec, nth, callId, callLabel, doId, doLabel) => {
   splitCase(type, { [callDec]: pick(type, callDec, nth) }, callId, callLabel, doId, doLabel);
+});
+
+describe('Elopement: the license step and the clerk step are two steps', () => {
+  splitCase('Elopement', {},
+    't_research_license', 'Decide which county or state issues your marriage license',
+    't_research_clerk', 'Look up the county clerk: waiting period, validity window, witness count, ID + fee, whether online-ordained officiants are accepted');
 });
 
 describe('Quinceañera: with no padrinos, the work is the budget alone', () => {

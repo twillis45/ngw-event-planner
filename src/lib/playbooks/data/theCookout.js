@@ -109,7 +109,7 @@ const theCookout = {
       why: 'Music is half of what makes it a cookout: old-school R&B and soul (Frankie Beverly & Maze is practically required), line dances (Electric Slide, Cupid Shuffle, Cha Cha Slide), and grown-folks slow jams. In the DMV (DC/Maryland/Virginia), a Go-Go set or live band (Chuck Brown, "the pocket," call-and-response) is the homegrown heartbeat; decide now on a DJ or band versus a real playlist, and protect the aux.',
     },
     {
-      id: 'game_day',
+      id: 'game_day', noteOnly: true,
       weight: 'low', reversibility: 'reversible', emotionalWeight: 'med', difmCapable: 'can-derive', priorityBasis: { rationale: 'A cookout on a game day is a watch party too: the screen and sound need a plan like the grill, but it\'s a cheap, reversible call.', tier: 'reasoned' },
       label: 'Is this cookout also a watch party?',
       options: ['No — cookout only', 'Yes — TV/screen for the game', 'Yes — TV inside + speaker outside so nobody misses either'],

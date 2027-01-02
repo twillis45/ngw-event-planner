@@ -1266,7 +1266,7 @@ export function openFoodChoices(event, plan) {
   const dietaryDone = !!p.dietaryResolved;
   const allergiesDone = !!p.allergiesResolved;
   return (p.choices || []).filter((c) => c && !(isAllergyDecision(c) ? allergiesDone : (dietaryDone && isDietaryChoice(c)))
-    && picks[c.id] == null && !decisionSettledByData(event, c));
+    && picks[c.id] == null && !c.noteOnly && !decisionSettledByData(event, c));
 }
 export { isDietaryChoice };
 /** THE MENU CALLS among the open ones: not how the food happens, not diets or allergies. The food reason said "5 menu choices left"
@@ -4873,7 +4873,7 @@ export function playbookHostDifficulty(event) {
 export function playbookDecisionBoard(event, asOf, profile) {
   // heartAtRisk/hostDifficulty added to the empty shape too so the board's return
   // is one consistent shape whether or not there's an event (2026-07-15).
-  const empty = { open: [], locked: [], deferred: [], headcount: null, hostDifficulty: null, heartAtRisk: false };
+  const empty = { open: [], locked: [], deferred: [], notes: [], headcount: null, hostDifficulty: null, heartAtRisk: false };
   if (!event) return empty;
 
   // LEARNING-1 (roadmap #2) — the board reads host MEMORY. `profile` is optional and
@@ -4893,6 +4893,9 @@ export function playbookDecisionBoard(event, asOf, profile) {
 
   const dte = daysToEvent(event.date, asOf); // null when no date
   const open = [];
+  // A NOTE (`noteOnly`, owner 1/2/2027): her own choice that nothing else holds. Unanswered it is listed here: never late,
+  // never open work, and nothing waits on it.
+  const notes = [];
   const locked = [];
   // A CALL IS A PLANNING CALL (audit 2 lane C P0-5): the day after the wedding,
   // Calls to make still read "7 open" under "Nothing needs you now". Once the
@@ -5020,7 +5023,7 @@ export function playbookDecisionBoard(event, asOf, profile) {
   // or the headcount resolved. Anything else is treated as still-pending (honest: we
   // only claim "met" from observable state).
   const depMet = (depId) => {
-    if (lockedIds.has(depId)) return true;
+    if (lockedIds.has(depId) || decisions.some((d) => d && d.id === depId && d.noteOnly)) return true;
     if (knownParts.has(depId) && knownParts.get(depId).metDependents) return true;
     if (depId === 'dietary' && di.resolved) return true;
     if (depId === 'allergies' && allergiesSettled(event)) return true;
@@ -5257,6 +5260,10 @@ export function playbookDecisionBoard(event, asOf, profile) {
       locked.push({ id: d.id, label: decisionShortLabel(d.label), title: decisionTitle(d.label), ask: d.ask || authoredQuestion(d.label), status: 'locked', because: answerText(val) || String(val), dueDate, daysOut, ...priority, ...derived, route });
       continue;
     }
+    if (d.noteOnly) {
+      notes.push({ id: d.id, label: decisionShortLabel(d.label), title: decisionTitle(d.label), ask: d.ask || authoredQuestion(d.label), status: 'note', because: '', dueDate: null, daysOut: null, ...priority, ...derived, route });
+      continue;
+    }
 
     const deps = Array.isArray(d.dependsOn) ? d.dependsOn : [];
     const unmet = deps.filter((x) => !depMet(x));
@@ -5472,6 +5479,13 @@ export function playbookDecisionBoard(event, asOf, profile) {
   // `deferred`; at 3 days out the same decision is overdue and leads `open`.
   const deferred = afterTheDay ? [] : open.filter((r) => r.horizon === 'later');
   const active = afterTheDay ? [] : open.filter((r) => r.horizon !== 'later');
+  // `follows` (data): a call that never ranks ahead of the one it names while both are open. Order only, nothing waits.
+  // Birthday's cake follows the allergy call (owner, 1/2/2027: allergies lead).
+  for (const r of open) {
+    const named = (decisions.find((d) => d && d.id === r.id) || {}).follows;
+    const ahead = named && open.find((x) => x.id === named);
+    if (ahead && r.priorityScore >= ahead.priorityScore) r.priorityScore = ahead.priorityScore - 0.01;
+  }
   const byScore = (a, b) => (b.priorityScore - a.priorityScore)
     || ((a.daysOut == null ? 9999 : a.daysOut) - (b.daysOut == null ? 9999 : b.daysOut));
   active.sort(byScore);
@@ -5480,7 +5494,7 @@ export function playbookDecisionBoard(event, asOf, profile) {
   // heartAtRisk — any UNSETTLED decision that delivers a heart moment, whether it's active
   // or merely deferred (a shell protecting the moment cares either way). Board-scoped by
   // design; CommandCenter's heart nudge is a deliberate follow-up (not wired here).
-  const heartAtRisk = active.concat(deferred).some((r) => r.deliversHeartMoment === true);
+  const heartAtRisk = active.concat(deferred, notes).some((r) => r.deliversHeartMoment === true);
 
   // Wave-2c GROUNDING: the horizon partition above is derived from the event's
   // compression level, which reads STANDARD_LEAD_DAYS. Surface the runway's provenance
@@ -5544,7 +5558,7 @@ export function playbookDecisionBoard(event, asOf, profile) {
   const focus = active.slice(0, hostAdaptation.focusCount).map((r) => r.id);
 
   return {
-    open: active, locked, deferred, headcount,
+    open: active, locked, deferred, notes, headcount,
     hostDifficulty: playbookHostDifficulty(event),
     heartAtRisk, leadProvenance, leadGrounded,
     hostExperience: event.hostExperience || (profile && profile.hostExperience) || null,
@@ -6374,7 +6388,7 @@ export function playbookFoodPlan(event, opts = {}) {
     .filter(isMenuDecision)
     .filter((d) => !DESTINATION_DECISION_IDS.has(d.id))
     .filter((d) => choiceShown(event, d.whenChoice))
-    .map((d) => ({ id: d.id, label: d.label, options: gatedOptionsFor(event, d), default: asStarted(event, d).default, why: d.why || '', chosen: picks[d.id] || asStarted(event, d).default, ...(d.fromSourcing ? { fromSourcing: d.fromSourcing } : null) }));
+    .map((d) => ({ id: d.id, label: d.label, options: gatedOptionsFor(event, d), default: asStarted(event, d).default, why: d.why || '', chosen: picks[d.id] || asStarted(event, d).default, ...(d.fromSourcing ? { fromSourcing: d.fromSourcing } : null), ...(d.noteOnly ? { noteOnly: true } : null) }));
 
   // Sprint 60F — make the spread REACT to the menu/sourcing choices. A purchase
   // tagged whenChoice:{id,in:[...]} appears only when the effective pick for that

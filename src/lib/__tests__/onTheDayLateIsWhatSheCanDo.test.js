@@ -18,10 +18,12 @@ test('it keeps what can be done today and says what it hides', () => {
   const { rows, hidden } = run();
   const kept = rows.map((r) => r.name);
   expect(kept).toEqual(expect.arrayContaining(['Press the tablecloths', 'Decor, balloons, drinks, paper goods, favors run', 'Food + pick up the cake']));
-  for (const gone of [/^Send invites/, /^Chase non-responders/, /pick a theme/i, /renting a room/]) {
+  for (const gone of [/^Send invites/, /^Chase non-responders/, /renting a room/]) {
     expect(kept.filter((n) => gone.test(n))).toEqual([]);
     expect(hidden.filter((h) => gone.test(h.label))).toHaveLength(1);
   }
+  // The theme is a note (owner 1/2/2027): never late, so it is in neither list.
+  expect([...kept, ...hidden.map((h) => h.label)].filter((n) => /pick a theme/i.test(n))).toEqual([]);
   expect(DAY_LATE_REACH).toBe(7);
 });
 

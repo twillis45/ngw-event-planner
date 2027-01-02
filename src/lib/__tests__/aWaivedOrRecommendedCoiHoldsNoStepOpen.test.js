@@ -41,7 +41,8 @@ test('a waived certificate is not where a vendor call sends her', () => {
   const other = { id: 'v2', name: 'Zed', category: 'DJ', status: 'Confirmed' };
   const routes = (v) => {
     const b = playbookDecisionBoard({ ...event(v), vendors: [other, v] }) || {};
-    return [...(b.open || []), ...(b.deferred || [])].map((r) => r.route && r.route.vendorId).filter(Boolean);
+    // Wedding's style call, the one that routes to a vendor here, is a note since 1/2/2027.
+    return [...(b.open || []), ...(b.deferred || []), ...(b.notes || [])].map((r) => r.route && r.route.vendorId).filter(Boolean);
   };
   expect(routes(asked)).toContain('v1');
   expect(routes(waived)).not.toContain('v1');

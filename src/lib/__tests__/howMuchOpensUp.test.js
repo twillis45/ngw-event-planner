@@ -41,7 +41,7 @@ describe('(premise) the corpus can actually support this', () => {
         }
       }
     }
-    expect(entries).toBe(67);
+    expect(entries).toBe(57); // 67 until 1/2/2027: ten edges pointed at removed questions
     expect(dangling).toEqual([]);
   });
 

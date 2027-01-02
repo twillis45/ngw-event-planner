@@ -19105,7 +19105,7 @@ export default function HostShellV2() {
                     ‹ Sections
                   </button>
                 )}
-              <strong id="sheet-title" role="heading" aria-level={2} data-title-step={besideTask || besideRisk ? '' : undefined}>{sheet.kind === 'nav' ? 'Menu' : sheet.kind === 'shop-share' ? 'Share the list' : sheet.kind === 'shop-prices' ? 'Prices' : sheet.kind === 'invite-check' ? 'Before you invite' : sheet.kind === 'invite-design' ? 'Invite page' : sheet.kind === 'invite-sent' ? 'What went out' : sheet.kind === 'date' ? 'Date & time' : sheet.kind === 'venue' ? voiced('venue', 'Venue') : sheet.kind === 'sections' ? 'All sections' : sheet.kind === 'pass' ? 'The One-Event Pass' : sheet.kind === 'help' ? 'Feeling stuck?' : sheet.kind === 'ask' ? ASK_LABEL : sheet.kind === 'vendors' ? (besideVendor ? String(besideVendor.name || besideVendor.category || 'Vendor').trim() : voiced('vendors', 'People you’re hiring')) : sheet.kind === 'budget' ? 'Your money' : sheet.kind === 'food' ? voiced('food', FOOD_LABEL) : sheet.kind === 'bringing' ? voiced('food', FOOD_LABEL) : sheet.kind === 'foodplan' ? voiced('food', FOOD_LABEL) : sheet.kind === 'tasks' ? (besideTask ? (splitTask(besideTask.task || besideTask.title || 'This step').lead || 'This step') : 'Your checklist') : sheet.kind === 'draft' ? (sheet.heading || sheet.title || 'Written for you') : sheet.kind === 'decisions' ? ((besideOne && ([...(decisionBoard.open || []), ...(decisionBoard.locked || []), ...(decisionBoard.deferred || [])].find(r => r && String(r.id) === besideOne) || {}).label) || 'Calls to make') : sheet.kind === 'space' ? 'Gear' : sheet.kind === 'about-place' ? 'About the place' : sheet.kind === 'helpers' ? 'Helpers' : sheet.kind === 'seating' ? 'Who sits where' : sheet.kind === 'lodging' ? LODGING_LABEL : sheet.kind === 'air' ? 'Getting here' : sheet.kind === 'ground' ? 'Getting around' : sheet.kind === 'costshare' ? 'Who pays for what' : sheet.kind === 'celebration' ? ((trip && trip.title) || 'The dinner') : sheet.kind === 'days' ? 'Your days' : sheet.kind === 'split' ? 'Split the costs' : sheet.kind === 'family' ? 'Share with family' : sheet.kind === 'calendar' ? 'Calendar' : sheet.kind === 'remind' ? REMINDERS_LABEL : sheet.kind === 'cohosts' ? 'Co-hosts' : sheet.kind === 'messages' ? 'Messages' : sheet.kind === 'risks' ? (besideRisk ? String(besideRisk.title || 'This risk').trim() : 'What could go wrong') : sheet.kind === 'rain' ? 'If it rains' : sheet.kind === 'calmer' ? 'A calmer order' : sheet.kind === 'shop-run' ? 'Send a run to a helper' : sheet.kind === 'crabs' ? 'The crab order' : sheet.kind === 'events' ? 'Your plans' : sheet.kind === 'meaning' ? 'Make it yours' : sheet.kind === 'qr' ? (sheet.vendorQr ? 'Scan for the details' : 'Scan to RSVP') : sheet.kind === 'sweep' ? (sheet.focus === 'bookings' ? 'Confirm every booking' : 'Reconfirm your vendors') : sheet.kind === 'thanks' ? 'The thank-you run' : sheet.kind === 'settings' ? ((neuMode && NEU_SET_TITLE[sheet.section || (sheet.account || sheet.keep ? 'account' : '')]) || 'You & settings') : voiced('guests', peopleMode ? 'People' : 'Guest list')}</strong>
+              <strong id="sheet-title" role="heading" aria-level={2} data-title-step={besideTask || besideRisk ? '' : undefined}>{sheet.kind === 'nav' ? 'Menu' : sheet.kind === 'shop-share' ? 'Share the list' : sheet.kind === 'shop-prices' ? 'Prices' : sheet.kind === 'invite-check' ? 'Before you invite' : sheet.kind === 'invite-design' ? 'Invite page' : sheet.kind === 'invite-sent' ? 'What went out' : sheet.kind === 'date' ? 'Date & time' : sheet.kind === 'venue' ? voiced('venue', 'Venue') : sheet.kind === 'sections' ? 'All sections' : sheet.kind === 'pass' ? 'The One-Event Pass' : sheet.kind === 'help' ? 'Feeling stuck?' : sheet.kind === 'ask' ? ASK_LABEL : sheet.kind === 'vendors' ? (besideVendor ? String(besideVendor.name || besideVendor.category || 'Vendor').trim() : voiced('vendors', 'People you’re hiring')) : sheet.kind === 'budget' ? 'Your money' : sheet.kind === 'food' ? voiced('food', FOOD_LABEL) : sheet.kind === 'bringing' ? voiced('food', FOOD_LABEL) : sheet.kind === 'foodplan' ? voiced('food', FOOD_LABEL) : sheet.kind === 'tasks' ? (besideTask ? (splitTask(besideTask.task || besideTask.title || 'This step').lead || 'This step') : 'Your checklist') : sheet.kind === 'draft' ? (sheet.heading || sheet.title || 'Written for you') : sheet.kind === 'decisions' ? ((besideOne && ([...(decisionBoard.open || []), ...(decisionBoard.locked || []), ...(decisionBoard.deferred || []), ...(decisionBoard.notes || [])].find(r => r && String(r.id) === besideOne) || {}).label) || 'Calls to make') : sheet.kind === 'space' ? 'Gear' : sheet.kind === 'about-place' ? 'About the place' : sheet.kind === 'helpers' ? 'Helpers' : sheet.kind === 'seating' ? 'Who sits where' : sheet.kind === 'lodging' ? LODGING_LABEL : sheet.kind === 'air' ? 'Getting here' : sheet.kind === 'ground' ? 'Getting around' : sheet.kind === 'costshare' ? 'Who pays for what' : sheet.kind === 'celebration' ? ((trip && trip.title) || 'The dinner') : sheet.kind === 'days' ? 'Your days' : sheet.kind === 'split' ? 'Split the costs' : sheet.kind === 'family' ? 'Share with family' : sheet.kind === 'calendar' ? 'Calendar' : sheet.kind === 'remind' ? REMINDERS_LABEL : sheet.kind === 'cohosts' ? 'Co-hosts' : sheet.kind === 'messages' ? 'Messages' : sheet.kind === 'risks' ? (besideRisk ? String(besideRisk.title || 'This risk').trim() : 'What could go wrong') : sheet.kind === 'rain' ? 'If it rains' : sheet.kind === 'calmer' ? 'A calmer order' : sheet.kind === 'shop-run' ? 'Send a run to a helper' : sheet.kind === 'crabs' ? 'The crab order' : sheet.kind === 'events' ? 'Your plans' : sheet.kind === 'meaning' ? 'Make it yours' : sheet.kind === 'qr' ? (sheet.vendorQr ? 'Scan for the details' : 'Scan to RSVP') : sheet.kind === 'sweep' ? (sheet.focus === 'bookings' ? 'Confirm every booking' : 'Reconfirm your vendors') : sheet.kind === 'thanks' ? 'The thank-you run' : sheet.kind === 'settings' ? ((neuMode && NEU_SET_TITLE[sheet.section || (sheet.account || sheet.keep ? 'account' : '')]) || 'You & settings') : voiced('guests', peopleMode ? 'People' : 'Guest list')}</strong>
               </div>
               {(() => {
                 // ── CLOSE EARNS ITS WEIGHT AS THE WORK LANDS (2026-09-17) ────────
@@ -19700,6 +19700,40 @@ export default function HostShellV2() {
                   </button>
                 )}
                 </>);
+                })()}
+                {/* NICE TO NOTE (owner, 1/2/2027; the heading is the owner's words): her own choices that nothing else holds. Never late or
+                    open work, so they sit under the open calls; tapping one shows its options, and an answer moves it to Settled. */}
+                {(() => {
+                  const notes = (decisionBoard.notes || []).filter(r => !besideOne || String(r.id) === besideOne);
+                  if (!notes.length) return null;
+                  return (
+                    <div data-notes style={{ marginTop: 'var(--sp-3)' }}>
+                      <div className="shelf-label" style={{ margin: '10px 0 var(--sp-1)' }}>Nice to note</div>
+                      {notes.map(r => {
+                        const opts = (() => { try { return playbookDecisionOptions(event, r.id); } catch { return null; } })();
+                        const focused = !!(sheet.focus && sheet.focus === r.id);
+                        const open = choiceOpen === 'dec-' + r.id || focused;
+                        const sub = r.ask && r.ask !== r.label ? r.ask : null;
+                        return (
+                          <div key={r.id} data-note={r.id} className={focused ? 'rowfocus' : undefined} ref={scrollIntoViewOnOpen(focused)}>
+                            {!open ? (
+                              <SettledCard title={r.label} sub={sub} onOpen={() => setChoiceOpen('dec-' + r.id)} />
+                            ) : (
+                              <div style={{ border: '1px solid var(--line)', borderRadius: 'var(--r-md)', background: 'var(--card)', padding: '14px 16px', margin: '0 0 var(--sp-2)' }}>
+                                <span style={{ display: 'block', fontSize: 'var(--t-row)', fontWeight: 650 }}>{r.label}</span>
+                                {sub && <span style={{ display: 'block', fontSize: 'var(--t-row-sub)', color: 'var(--muted)', lineHeight: 1.36 }}>{sub}</span>}
+                                <div className="chips-compact" style={{ marginTop: 'var(--sp-2)' }}>
+                                  {((opts && opts.options) || []).map(opt => (
+                                    <button key={opt} className="chip" onClick={() => settleDecision(r, opt)}>{opt}</button>
+                                  ))}
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  );
                 })()}
                 {/* Wave-2b horizon shelf — the decisions the engine parked ("comes up
                     closer to the date"). Subordinate to the active list: when calls are

@@ -4040,6 +4040,8 @@ export function _selectEventNextActionInner(event, prices = null) {
         // route intentionally lands on the settle board, not the single row.
         decisionId: _over[0].id,
         settleCount: _over.length,
+        // The authored question, as `decisionRaise` carries it, so the headline never reads the quoted title.
+        ask: _over[0].ask || null,
         consequence: _over.length === 1
           ? 'It’s past its easy window — the menu and shopping list size from it.'
           : `${_over.length} decisions are past their easy window — this one first. The menu and shopping list size from them.`,

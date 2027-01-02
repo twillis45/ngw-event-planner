@@ -10,7 +10,6 @@ const { timeAnchorOf, timeAnchorFields } = require('../eventAnchor');
 const { eventClock, eventStartLabel, clockLabel12, parseStartMinutes } = require('../eventWhen');
 const { rosWhenOffset } = require('../playbooks');
 const { timePhrase } = require('../doItForMe');
-const { decisionKnownPart, decisionSettledByData } = require('../playbooks');
 
 const created = (pb, startTime = '3:00 PM') => {
   const ev = { id: 'ev-t', type: pb.type, name: 'T', date: '2027-11-25', startTime, startTimeSource: 'host', guestMode: 'count', guestCount: 14, guests: [], vendors: [], timeline: [] };
@@ -57,16 +56,15 @@ describe('every playbook declares what the time she types means', () => {
     expect(bad).toEqual([]);
   });
 
-  test('Thanksgiving at "3pm": dinner 3:00 PM, arrivals 2:00 PM, and the serve-time call reads 3 PM', () => {
+  test('Thanksgiving at "3pm": dinner 3:00 PM, arrivals 2:00 PM', () => {
     const pb = pbm.ALL_PLAYBOOKS.find((p) => p.type === 'Thanksgiving Hosting');
     const ev = created(pb);
     const rows = (pbm.playbookRunOfShow(ev).rows) || pbm.playbookRunOfShow(ev);
     expect(rowAt(rows, 14 * 60).segment).toMatch(/Arrivals/i);
     expect(JSON.stringify(rowAt(rows, 15 * 60))).toMatch(/Dinner/);
     expect(eventStartLabel(ev)).toEqual({ kind: 'exact', label: '2:00 PM', serveLabel: '3:00 PM' });
-    const d = pb.decisions.find((x) => x.id === 'serve_time');
-    const st = decisionSettledByData(ev, d) || decisionKnownPart(ev, d);
-    expect(JSON.stringify(st)).toMatch(/3 PM/);
+    // The serve-time question was removed (owner 1/2/2027): the typed time is the only place it is said.
+    expect(pb.decisions.some((x) => x.id === 'serve_time')).toBe(false);
   });
 
   test('our own default start stays the arrival on a meal event; a time she gave is never moved', () => {

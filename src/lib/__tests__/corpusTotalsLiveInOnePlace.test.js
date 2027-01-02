@@ -45,8 +45,11 @@ const FOUR = ['howMuchOpensUp', 'researchCanAddACostFactor', 'whatElseThisChange
 // census, and the four, are watched in full.
 const BIG = 100;
 
-// repo-relative file -> [[literal, reason]]. Empty on purpose: nothing restates a total today.
-const EXCEPTIONS = {};
+// repo-relative file -> [[literal, reason]].
+const EXCEPTIONS = {
+  // A floor on boards sampled; it shares its number with WITH_DOWNSTREAM since 1/2/2027 only by chance.
+  'src/lib/playbooks/__tests__/blocksIsNotAScore.test.js': [[40, 'a floor on the boards sampled, not a corpus total']],
+};
 
 // ── numeric tokens in CODE, from the real JavaScript tokenizer ──
 // @babel/parser is already in node_modules (react-scripts' own toolchain, the one that

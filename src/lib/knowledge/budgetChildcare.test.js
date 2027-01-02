@@ -30,7 +30,8 @@ describe('budget + childcare axes', () => {
     let g = 0;
     for (const pb of ALL_PLAYBOOKS) g += detectGapsInPlaybook(pb).filter((x) => /budget-ungrounded|childcare-ungrounded/.test(String(x.type))).length;
     expect(g).toBe(0);
-    const b = playbookDecisionBoard({ id: 'e', type: 'Wedding', date: '2027-06-01', guests: [], guestEstimate: 100 });
+    // Couples Trip: Wedding's budget call, read here before, was removed (owner 1/2/2027).
+    const b = playbookDecisionBoard({ id: 'e', type: 'Couples Trip', date: '2027-06-01', guests: [], guestEstimate: 2 });
     const rows = [...b.open, ...b.locked, ...(b.deferred || [])];
     expect(rows.some((r) => r.budgetGrounded === true)).toBe(true);
   });

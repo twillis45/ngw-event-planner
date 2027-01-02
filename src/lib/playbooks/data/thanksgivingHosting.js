@@ -122,18 +122,6 @@ const thanksgivingHosting = {
       why: 'This is an oven decision: a roasted bird owns the oven for three to four hours, exactly when the sides want it. Frying or smoking moves the turkey outdoors, but a fryer carries real fire risk (thawed, dry bird only, away from the house, never left alone); a bought cooked bird is the honest answer for a first-time host.',
     },
     {
-      id: 'serve_time',
-      label: 'What time does dinner hit the table?',
-      options: ['Early afternoon, around 1 or 2', 'Late afternoon, around 4 or 5', 'Evening, 6 or later'],
-      default: 'Late afternoon, around 4 or 5',
-      defaultWhy: 'Late afternoon is the default: it gives a morning cook runway on one oven and lets out-of-town family arrive in time. Change it to early afternoon if guests are driving home the same night.',
-      when: 'T-14d',
-      blocks: ['run_of_show', 'oven_plan'],
-      weight: 'high', reversibility: 'reversible', emotionalWeight: 'low', difmCapable: 'can-derive',
-      priorityBasis: { rationale: 'Every oven slot and the turkey\'s start time back-solve from this; the schedule can\'t be written until it\'s set, but it\'s free to change early.', tier: 'reasoned' },
-      why: 'The whole day back-plans from this hour: when the turkey goes in and comes out to rest, which sides get the freed oven, when the potatoes go on. Early suits guests driving home that night; later gives a morning cook more runway and out-of-town family time to arrive.',
-    },
-    {
       id: 'overnight_guests',
       label: 'Is anyone staying overnight?',
       options: ['No — everyone is local', 'One or two guests overnight', 'A full house for the weekend'],

@@ -52,7 +52,8 @@ const CTX = ['cultural', 'military', 'destination', 'accessibility', 'legal', 'v
   'weather', 'human', 'dietary', 'budget', 'childcare', 'timing', 'cost'];
 
 const derive = (d, board) => {
-  const rows = board ? [...(board.locked || []), ...(board.open || [])] : [];
+  // Notes (owner 1/2/2027) are rows on Calls to make too, so their labels are read.
+  const rows = board ? [...(board.locked || []), ...(board.open || []), ...(board.notes || [])] : [];
   const row = rows.find((r) => r && r.id === d.id);
   const cat = detectTimingCategory(d);
   return {
@@ -122,7 +123,6 @@ const PINNED = {
   'Anniversary/guestlist': ["knowledge-context","route"],
   'Anniversary/menu': ["knowledge-context","timing-category","timing-grounding"],
   'Bachelorette Party/dinner': ["knowledge-context","route"],
-  'Bachelorette Party/drinkers': ["knowledge-context"],
   'Birthday/surprise': ['knowledge-context'], // 12/10/2026: its timing claim is authored copy
   'Conference/sponsor_model': ["knowledge-context"],
   'Couples Trip/access': ["knowledge-context"],
@@ -130,12 +130,9 @@ const PINNED = {
   'Dinner Party/menu': ["knowledge-context","timing-category","timing-grounding"],
   'Dinner Party/seating': ["knowledge-context"],
   'Elopement/photography': ["knowledge-context","timing-category","timing-grounding"],
-  'Engagement Party/invite': ["knowledge-context","route"],
   'Ethiopian Coffee Ceremony/fasting_spread': ["knowledge-context"],
   'Gender Reveal/venue': ["knowledge-context"],
-  // 11/19/2026 (G61): "How is the place to stay split?" names the stay, so a
-  // knowledge context reads it. Pinned deliberately.
-  'Group Trip/split_rule': ["knowledge-context"],
+  // 1/2/2027: six entries left with the questions the owner removed.
   'Get-Together/shade': ["knowledge-context"],
   'Halloween Party/drinks': ["knowledge-context"],
   'Holiday Party/alcohol_service': ["knowledge-context"],
@@ -146,7 +143,6 @@ const PINNED = {
   'Quinceañera/court_size': ["knowledge-context"],
   'Quinceañera/dress': ["knowledge-context","timing-category","timing-grounding"],
   'Quinceañera/vals_song': ["knowledge-context"],
-  'Retirement Party/invite': ["knowledge-context","route"],
   'Retirement Party/surprise': ["knowledge-context"],
   'Reunion/kids-plan': ["knowledge-context"],
   'Reunion/venue-setting': ["knowledge-context"],
@@ -156,9 +152,7 @@ const PINNED = {
   'The Cookout/shade_seating': ["knowledge-context"],
   'Vow Renewal/beverage': ["knowledge-context"],
   'Vow Renewal/guestlist': ["knowledge-context","route"],
-  'Vow Renewal/menu': ["knowledge-context","timing-category","timing-grounding"],
   'Watch Party/screen': ["knowledge-context"],
-  'Wedding/guestcount': ["knowledge-context"],
   'Wedding/music': ["knowledge-context","timing-category","timing-grounding"],
   'Wedding/vendor_team': ["knowledge-context"],
   'Wedding/venue': ["knowledge-context","timing-category","timing-grounding"],

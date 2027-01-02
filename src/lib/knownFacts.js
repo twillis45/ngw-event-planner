@@ -234,29 +234,6 @@ const clockLabel = (min) => {
   const h = Math.floor(min / 60); const m = min % 60;
   return `${((h + 11) % 12) + 1}${m ? ':' + String(m).padStart(2, '0') : ''} ${h < 12 ? 'AM' : 'PM'}`;
 };
-// "Early afternoon, around 1 or 2" → its hours (13, 14); "Evening, 6 or later" → 18+.
-function hoursOf(option) {
-  const s = String(option);
-  const nums = (s.match(/\d+/g) || []).map(Number);
-  if (!nums.length) return null;
-  const pm = !/\bam\b|morning|brunch/i.test(s);
-  const hrs = nums.map((n) => (pm && n < 12 ? n + 12 : n));
-  return /or later|\+/.test(s) ? [hrs[0], 24] : [Math.min(...hrs), Math.max(...hrs)];
-}
-function serveTimeCall(event, d) {
-  const min = hostServeMinutes(event);
-  if (min == null) return null;
-  const options = opts(d);
-  const bands = options.map(hoursOf);
-  if (bands.some((b) => !b)) return null;
-  const h = min / 60;
-  let best = null; let bestGap = Infinity;
-  bands.forEach(([lo, hi], i) => {
-    const gap = h < lo ? lo - h : h > hi + 0.99 ? h - hi : 0;
-    if (gap < bestGap) { best = options[i]; bestGap = gap; }
-  });
-  return best && bestGap <= 1 ? { settled: { pick: best, because: fromPlan(clockLabel(min)) } } : null;
-}
 // Housewarming: a clock says when, not whether people drop in all afternoon.
 function windowCall(event, d) {
   const min = hostArrivalMinutes(event);
@@ -334,36 +311,7 @@ function countCall(event, d) {
   if (!n) return null;
   const pick = bandFor(opts(d), n);
   if (!pick) return null;
-  // Sweet 16's count also asks how many are adults (its `guest_count` is the
-  // only one in the corpus), so her count answers half of it.
-  if (d.id === 'guest_count') {
-    return { partial: {
-      pick, known: `${n} guests`, metDependents: true,
-      ask: `How many of the ${n} are adults?`,
-      options: ['A few (under 5)', '5 to 10', 'More than 10'],
-      step: `Count the adults among the ${n}`,
-    } };
-  }
   return { settled: { pick, because: fromPlan(`${n} guests`) } };
-}
-function budgetCall(event, d) {
-  const total = Number(event.totalBudget) || 0;
-  if (!(total > 0)) return null;
-  // "$25k–$50k" reads as 25000–50000.
-  const numeric = opts(d).map((o) => o.replace(/(\d+)k\b/gi, (_m, k) => String(Number(k) * 1000)).replace(/\$/g, ''));
-  const hit = bandFor(numeric, total);
-  const band = hit ? opts(d)[numeric.indexOf(hit)] : null;
-  if (!band) return null;
-  // Wedding's budget (the only `budget` call in the corpus) also asks who pays.
-  if (d.id === 'budget') {
-    return { partial: {
-      pick: band, known: money(total), metDependents: true,
-      ask: 'Who pays?',
-      options: ['The couple', 'Family is helping', 'Split between the families'],
-      step: 'Agree who pays',
-    } };
-  }
-  return { settled: { pick: band, because: fromPlan(money(total)) } };
 }
 
 // ── Group travel ────────────────────────────────────────────────────────────
@@ -413,10 +361,8 @@ function readCall(event, d) {
   const id = String(d.id);
   if (!opts(d).length) return null;
   if (id === CEREMONY_TIMING_CALL.id) return ceremonyCall(event);
-  if (id === 'budget') return budgetCall(event, d);
   if (COUNT_CALLS.has(id)) return countCall(event, d);
   if (PLACE_CALLS.has(id)) return placeCall(event, d);
-  if (id === 'serve_time') return serveTimeCall(event, d);
   if (id === 'window') return windowCall(event, d);
   if (id === 'music' || id === 'music_source') return musicCall(event, d);
   if (id === 'dest_lodging') return lodgingCall(event, d);

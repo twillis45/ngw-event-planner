@@ -26,8 +26,8 @@ for (const raw of ALL_PLAYBOOKS) {
 }
 
 describe('a call and the checklist step that answers it are one date', () => {
-  test('the corpus has the pairs this guard reads (31 today)', () => {
-    expect(pairs.length).toBeGreaterThanOrEqual(31);
+  test('the corpus has the pairs this guard reads (26 today)', () => {
+    expect(pairs.length).toBeGreaterThanOrEqual(26); // 31 until 1/2/2027: five pairs went with the removed calls
   });
 
   test('Day Party food: the call is the step\'s date (T-28, not T-21)', () => {

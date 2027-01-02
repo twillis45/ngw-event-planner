@@ -39,7 +39,8 @@ const nextIds = (ev) => {
 
 const wedding = base('Wedding', { guestCount: 150, venue: 'The Hall', totalBudget: 40000 });
 
-describe('the six census cases each light exactly one key', () => {
+// Three of the six census cases were calls the owner removed on 1/2/2027 (who pays, adults, the repast count).
+describe('the census cases each light exactly one key', () => {
   test('wedding hall: the safe plan, not a question to a stranger', () => {
     const lit = litPickFor(ndOf(wedding, 'venue'));
     expect(lit.kind).toBe('meanwhile');
@@ -50,13 +51,6 @@ describe('the six census cases each light exactly one key', () => {
     const ev = base('Engagement Party', { venue: 'Magnolia' });
     expect(litPickFor(ndOf(ev, 'venue'))).toMatchObject({ kind: 'hold', label: NOT_SURE_YET });
   });
-  test('who pays: Not sure yet', () => {
-    expect(litPickFor(ndOf(wedding, 'budget'))).toMatchObject({ kind: 'hold', label: NOT_SURE_YET });
-  });
-  test('adults: Not sure yet', () => {
-    const ev = base('Sweet 16', { venue: 'Magnolia', guestCount: 30 });
-    expect(litPickFor(ndOf(ev, 'guest_count'))).toMatchObject({ kind: 'hold', label: NOT_SURE_YET });
-  });
   test('ceremony timing: Not sure yet', () => {
     const nd = blockerDecisionND({ fieldKey: 'ceremonyTiming', options: [{ value: 'before', label: 'Before' }, { value: 'during', label: 'During' }, { value: 'after', label: 'After' }] });
     expect(litPickFor(nd)).toMatchObject({ kind: 'hold', label: NOT_SURE_YET });
@@ -65,9 +59,6 @@ describe('the six census cases each light exactly one key', () => {
     const nd = foodDecisionND(base('Get-Together', { guestCount: 20 }), 20, [], null);
     expect(nd.proposed).toBeNull();
     expect(litPickFor(nd)).toMatchObject({ kind: 'hold', label: NOT_SURE_YET });
-  });
-  test('Repast headcount: Not sure yet', () => {
-    expect(litPickFor(ndOf(base('Repast', { venue: 'Magnolia' }), 'headcount'))).toMatchObject({ kind: 'hold', label: NOT_SURE_YET });
   });
 });
 

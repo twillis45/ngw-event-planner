@@ -146,7 +146,7 @@ describe('a deadline that contradicts its source is now visible', () => {
     // anything. Separating the two directions is the point of the field.
     const early = conflicts().filter((x) => x.c.direction === 'early')
       .map((x) => `${x.pb}/${x.id}`).sort();
-    expect(early).toEqual(['Vow Renewal/guestlist', 'Wedding/guestcount']);
+    expect(early).toEqual(['Vow Renewal/guestlist']); // Wedding's guest-count call was removed (owner 1/2/2027)
   });
 });
 

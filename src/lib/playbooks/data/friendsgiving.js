@@ -147,18 +147,6 @@ const friendsgiving = {
       why: 'Some guests will drink and some will drive, so own the ice, water, and a good alcohol-free option on the table, not in the back of the fridge. If someone is driving home late, that\'s your business too.',
     },
     {
-      id: 'serve_time',
-      label: 'What time do you eat?',
-      options: ['Afternoon, around 3 or 4', 'Evening, around 6 or 7'],
-      default: 'Evening, around 6 or 7',
-      defaultWhy: 'Evening is the default: no one is driving home from a family visit, and a weekend day gives each cook time. Change it to afternoon if guests have kids, long drives, or a second gathering.',
-      when: 'T-14d',
-      blocks: ['run_of_show'],
-      weight: 'med', reversibility: 'reversible', emotionalWeight: 'low', difmCapable: 'can-derive',
-      priorityBasis: { rationale: 'The turkey start, the arrival window, and when hot dishes leave home all back-solve from this; it\'s free to change early.', tier: 'reasoned' },
-      why: 'Everything plans backward from this hour: when the bird goes in, when friends arrive with dishes, and when the oven frees up for reheating. Tell guests when to arrive and when you eat.',
-    },
-    {
       // SIT-DOWN OR BUFFET (owner, 11/18/2026). Decides whether the seating line
       // counts tables for everyone or seats for everyone; this playbook's own run
       // of show already serves from a buffet.

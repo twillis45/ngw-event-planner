@@ -73,10 +73,16 @@ export default function CallsPartPage({ event, board, ordered, ndFor, engine, a,
   // this one well (NeuStartToFinish: Money, Food, the desk plates); Calls hid it, so the page was the only one with no way to read its whole
   // path. Same component, same words, the same counts partPathFor gives the sidebar. It stands under the list of open calls (option C).
   const finish = neu ? <NeuStartToFinish steps={path.steps} tap={tap} heading="Your calls, start to finish" /> : null;
+  // NICE TO NOTE (owner, 1/2/2027; the heading is the owner's words): her own choices that nothing else holds. Never late or open work,
+  // so they sit under the calls and are not counted; a row opens its options on the sheet.
+  const notes = (board && board.notes) || [];
+  const noteRows = notes.length > 0 && <><h2 className="psh">Nice to note</h2>
+    <PartRows data="notes" rows={notes.map((r) => ({ key: 'note-' + r.id, label: r.label, sub: '', go: openCall(r.id) }))} /></>;
   const neuCard = neu ? <NeuCalls list={list} settled={locked} leadRow={leadRow} selRow={selRow} onSel={setSel} finish={finish} engineLead={engine && !leadRow && !selRow && engine.lead && (engine.lead.pick || engine.lead.reason) ? engine.lead : null} ndFor={ndFor} a={a} openCall={openCall}
     then={<EngineBlock engine={engine ? { ...engine, lead: null } : engine} />} /> : null;
   const after = neu ? (<>
     {neuCard}
+    {noteRows}
     {/* "Comes up closer to the date" and its count are a step of the well above (same words, same count, same door), so the old row for it
         stands down here: one list (12/17/2026). The plain look still draws it. */}
   </>) : (<>
@@ -84,6 +90,7 @@ export default function CallsPartPage({ event, board, ordered, ndFor, engine, a,
     <EngineBlock engine={engineRest} path={path} />
     {rest.length > 0 && <><h2 className="psh">Also open</h2>
       <PartRows data="open" rows={rest.map((r) => ({ key: 'call-' + r.id, label: r.label, sub: r.because || '', go: openCall(r.id) }))} /></>}
+    {noteRows}
     <PartRows data="later" rows={[
       deferred.length ? { key: 'soon', label: 'Comes up closer to the date', val: String(deferred.length), go: a.calls } : null,
       locked.length ? { key: 'settled', label: 'Settled', sub: 'Change a call or note why you chose it', val: String(locked.length), go: a.calls } : null,

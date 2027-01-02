@@ -120,8 +120,8 @@ describe('the same act grounds however the label words it', () => {
     // "Drinking mix + dietary/no-alcohol needs" is about the bar, not about
     // collecting restrictions. Catching it would be a false positive, which
     // this registry's header says is the one unacceptable error.
-    const d = decisionOf('Bachelorette Party', 'drinkers');
-    expect(d.label).toMatch(/drinking mix/i);
+    // The call left the corpus on 1/2/2027 (owner); its label still guards the registry.
+    const d = { id: 'drinkers', label: 'Drinking mix + dietary/no-alcohol needs' };
     expect(detectTimingCategory(d)).toBe(null);
   });
 

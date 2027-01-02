@@ -29,7 +29,6 @@
     {"key": "Day Party:t_invite", "variant": "base", "words": "Send the invite — dress code, start and end time, address, \"21+ / grown folks\" if applicable", "facts": ["invites-out"]},
     {"key": "Dinner Party:t_invite", "variant": "base", "words": "Text/email invite with date, time, address, dietary-ask, and a soft RSVP-by date", "facts": ["invites-out"]},
     {"key": "Dinner Party:t_rsvp_chase", "variant": "base", "words": "Chase non-responders; lock the seated count", "facts": ["replies-chased"]},
-    {"key": "Elopement:t_research_license", "variant": "base", "words": "Decide which county or state issues your marriage license", "facts": ["calls-answered"]},
     {"key": "Engagement Party:t_invite", "variant": "base", "words": "Send invite: date, time, address, dress, \"no gifts / cards welcome\", dietary-ask, RSVP-by", "facts": ["invites-out"]},
     {"key": "Engagement Party:t_rsvp_chase", "variant": "base", "words": "Chase non-responders; lock the final headcount", "facts": ["replies-chased"]},
     {"key": "Ethiopian Coffee Ceremony:t_invite", "variant": "base", "words": "Invite guests; gently note the ceremony is unhurried and runs across three rounds — plan to stay for Baraka", "facts": ["invites-out"]},

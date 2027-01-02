@@ -90,29 +90,23 @@ describe('Wave-2b derived importance — Birthday no longer collapses to a due-d
   // consequential facts a planner settles first.
   const bd = playbookDecisionBoard({ id: 'e', type: 'Birthday', date: dateNDaysOut(30), guestMode: 'count', guestCount: 30 }, ASOF);
 
-  test('"Confirm guest count" and the allergy/dietary row rank ABOVE "Pick a theme/vibe"', () => {
+  // The theme is a note since 1/2/2027 (owner): it is not ranked at all, so it can never sit above either row.
+  test('"Confirm guest count" and the allergy/dietary row are ranked; "Pick a theme/vibe" is a note', () => {
     expect(idxOf(bd.open, 'headcount')).toBeGreaterThanOrEqual(0);
     expect(idxOf(bd.open, 'allergies')).toBeGreaterThanOrEqual(0);
-    expect(idxOf(bd.open, 'theme')).toBeGreaterThanOrEqual(0);
-    // A due-date sort ranks theme first (it is soonest-due) — derived importance must not.
-    expect(idxOf(bd.open, 'headcount')).toBeLessThan(idxOf(bd.open, 'theme'));
-    expect(idxOf(bd.open, 'allergies')).toBeLessThan(idxOf(bd.open, 'theme'));
+    expect(idxOf(bd.open, 'theme')).toBe(-1);
+    expect(idxOf(bd.notes, 'theme')).toBeGreaterThanOrEqual(0);
     // The dietary/allergy safety row leads the whole board.
     expect(bd.open[0].id).toBe('allergies');
   });
 
-  // NOTE (fleet-wide priority-axis authoring): every one of the 39 playbooks now carries an
-  // authored `weight` + `priorityBasis`, so Birthday's rows are 'authored', not 'derived' —
-  // theme still sinks below dietary/headcount, now via authored weight (asserted above). The
-  // DERIVED fallback heuristic remains as a safety net for any un-authored decision, so it is
-  // verified DIRECTLY here with synthetic decisions, decoupled from any playbook's authoring.
-  test('Birthday rows are now AUTHORED (theme still sinks, via authored weight not derived)', () => {
-    const theme = bd.open.find((r) => r.id === 'theme');
+  test('Birthday rows are AUTHORED, via authored weight not derived', () => {
+    const theme = bd.notes.find((r) => r.id === 'theme');
     const dietary = bd.open.find((r) => r.id === 'allergies');
     expect(theme.importanceBasis).toBe('authored');
     expect(dietary.importanceBasis).toBe('authored');
     // authored rationale surfaces as the rankReason (the show-your-work honesty path).
-    expect(theme.rankReason).toBe(theme.priorityBasis.rationale.trim());
+    expect(dietary.rankReason).toBe(dietary.priorityBasis.rationale.trim());
   });
 
   test('the DERIVED importance fallback still works for an un-authored decision (unit)', () => {

@@ -78,7 +78,8 @@ describe('the two copies are now one accessor', () => {
     // Four targets, not five: `food-model` is a Reunion gate spelled `whenChoice`,
     // which resolves through `choiceShown` and is not this accessor's business.
     // `drinks`: New Year's toast call stands down on "No alcohol" (12/31/2026).
-    expect([...targets].sort()).toEqual(['cookmethod', 'drinks', 'food_style', 'make_vs_order', 'venue']);
+    // `cookmethod` left on 1/2/2027 with Crawfish Boil's `potsize`, removed by the owner.
+    expect([...targets].sort()).toEqual(['drinks', 'food_style', 'make_vs_order', 'venue']);
     for (const t of targets) expect(multiIds.has(t)).toBe(false);
   });
 });

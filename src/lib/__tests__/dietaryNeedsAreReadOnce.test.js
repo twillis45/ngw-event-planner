@@ -99,7 +99,8 @@ describe('the invite call is not the dietary question (P1-3)', () => {
   test('noting the needs does not file "Invite + RSVP + dietary/allergy…" as Collected', () => {
     const board = playbookDecisionBoard(wanda({ dietaryNoted: true }));
     const rows = [...(board.locked || []), ...(board.open || []), ...(board.deferred || [])];
-    expect(rows.some((r) => r && r.id === 'invite')).toBe(true);
+    // Retirement's invite call was removed (owner 1/2/2027): nothing of it may come back, least of all filed as Collected.
+    expect(rows.some((r) => r && r.id === 'invite')).toBe(false);
     expect((board.locked || []).filter((r) => r.because === 'Collected').map((r) => r.id)).toEqual([]);
     expect((board.locked || []).some((r) => r && r.id === 'invite')).toBe(false);
   });

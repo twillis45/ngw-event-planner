@@ -231,7 +231,7 @@ describe('the group-trip steps that are not steps for two people are absent', ()
     'gt_commit', 'gt_details', 'gt_balance', 'gt_norms', 'gt_golf',
     't_dates', 't_commit', 't_money', 't_deposit', 't_send_travel', 't_tee_times', 't_first_round',
     't_details', 't_rooms', 't_dinners', 't_balance', 't_tee_sheet', 't_norms',
-    'money_plan', 'split_rule', 'golf', 'r_soft_yes', 'r_party', 'r_slow_round', 'r_extras',
+    'money_plan', 'golf', 'r_soft_yes', 'r_party', 'r_slow_round', 'r_extras',
   ];
   const ids = () => [
     ...couplesTrip.milestones, ...couplesTrip.tasks, ...couplesTrip.decisions, ...couplesTrip.risks,

@@ -114,7 +114,7 @@ const quinceanera = {
       why: 'The ballgown is the centerpiece and the longest-lead item: custom gowns take months, and every gown needs fittings and alterations. Order ~6-8 months out to leave room for a final fitting, and order the court\'s dresses and chambelanes\' suits in the same window, coordinated to the gown\'s colors.',
     },
     {
-      id: 'theme_colors',
+      id: 'theme_colors', noteOnly: true,
       label: 'Pick the theme and color story',
       ask: 'Which colors does she want everything built around?',
       options: ['Classic / fairytale', 'Single signature color', 'Cultural / regional motif', 'Modern / aesthetic'],
@@ -129,7 +129,7 @@ const quinceanera = {
       why: 'The color story ties together the gown, court attire, flowers, linens, cake, and invitations. Let the quinceañera own it (it is her celebration and the choice she\'ll care about most), and decide before ordering attire or booking the florist.',
     },
     {
-      id: 'vals_song',
+      id: 'vals_song', noteOnly: true,
       label: 'Choose the vals (waltz) song and music plan', ask: 'Which song for the vals, and who plays it?',
       options: ['Classical Spanish-language waltz', 'Modern song, waltz-choreographed', 'Surprise dance (baile sorpresa) + vals', 'Live banda for the vals'],
       default: 'Classical Spanish-language waltz',

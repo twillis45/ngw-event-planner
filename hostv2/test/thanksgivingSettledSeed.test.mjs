@@ -32,7 +32,7 @@ describe('every Thanksgiving call has one settled answer, in one place', () => {
   });
   it('no spec keeps a hand copy of the settled answers', () => {
     // A copy matches all but the few calls it leaves open (the 13 copies found left out at most two). The specs that pick a different
-    // hosting_model, turkey_method or dietary_table on purpose still share the 4 plain calls (service_style, serve_time, overnight_guests, drinks).
+    // hosting_model, turkey_method or dietary_table on purpose still share the 3 plain calls (service_style, overnight_guests, drinks).
     const MOST = Object.keys(THANKSGIVING_SETTLED).length - 2;
     const esc = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const copies = specs.filter((f) => {
