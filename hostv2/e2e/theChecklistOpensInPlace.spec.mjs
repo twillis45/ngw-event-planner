@@ -85,7 +85,7 @@ test(`the checklist has one next step, groups by when and opens in place — ${w
   expect(box.height).toBeGreaterThanOrEqual(44);
   const checkedOff = async () => ((await sheet.innerText()).match(/\b(\d+) of (\d+)\b/) || [''])[0];
   const heroBefore = await checkedOff();
-  expect(heroBefore, 'premise: the hero counts checked-off steps').toMatch(/of 49$/); // 43, the four hall steps (W7, 12/31/2026): includes, getting in, final count, balance; and batch 6's allergy and rentals steps
+  expect(heroBefore, 'premise: the hero counts checked-off steps').toMatch(/of 50$/); // 43, the four hall steps (W7, 12/31/2026): includes, getting in, final count, balance; batch 6's allergy and rentals steps; and the allergy step split in two (owner 1/2/2027)
   // The rows' staggered entrance (cardin, rowEnter) must end before the row is
   // measured: the frozen clock above holds rowEnter's 900ms gate open, so a row
   // can still sit 10px low when step 4 reads it (flip triage, timing door).
