@@ -26786,8 +26786,8 @@ export default function HostShellV2() {
                                       closer to the date, as on Calls to make. */}
                                   {openN > 0
                                     ? (choicesTally.openNow.length > 0
-                                      // One call open is named by its own title (owner, 1/1/2027); more than one is counted.
-                                      ? (choicesTally.openNow.length === 1 ? decisionTitle(choicesTally.openNow[0].label) : choicesTally.openNow.length + ' open') + (choicesTally.later > 0 ? ' · ' + choicesTally.later + ' later' : '')
+                                      // Where the menu is locked above this row, one open call is named, so "1 open" does not read as the menu's own (owner 1/1/2027, the lock button). Else a count.
+                                      ? (menuCall && choicesTally.openNow.length === 1 ? decisionTitle(choicesTally.openNow[0].label) : choicesTally.openNow.length + ' open') + (choicesTally.later > 0 ? ' · ' + choicesTally.later + ' later' : '')
                                       : choicesTally.later + ' later')
                                     : menuOpen ? decisionTitle(menuCall.label) : 'all set'}
                                 </RowValue>

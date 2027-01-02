@@ -533,7 +533,7 @@
 [data-neu][data-neu][data-neu] .pulse-rw > .pulse-ends > span:first-child, [data-neu][data-neu][data-neu] .pulse-rw > .pulse-ends > span:last-child{ display:inline; }
 [data-neu][data-neu] .pulse-mk.is-soon{ background:var(--neu-c-ink2); }
 [data-neu][data-neu] .pulse-mk.is-later{ background:var(--neu-c-muted); }
-[data-neu][data-neu] .pulse-rw:has(.pulse-mk.is-late) > .pulse-line::before{ content:''; display:inline-block; width:var(--neu-dot-mark-size); height:var(--neu-dot-mark-size); margin-right:var(--neu-sp-gapTight); vertical-align:middle; border-radius:50%; }
+[data-neu][data-neu] .pulse-rw:has(.pulse-mk.is-late) > .pulse-line::before{ content:''; display:inline-block; width:var(--neu-dot-mark-size); height:var(--neu-dot-mark-size); margin:calc(-1 * var(--dot-base)) var(--neu-sp-gapTight) calc(-1 * var(--dot-base)) 0; vertical-align:middle; border-radius:50%; }   /* pulled in top and foot: the mark is taller than the words and must not make their line taller */
 /* A SHEET ROW'S STATUS VALUE (RowValue, one reader): words are ink, the state
    is a light before them. Late is amber, settled is green; open stays faint. */
 [data-neu][data-neu] .fstat-v[data-status="overdue"],

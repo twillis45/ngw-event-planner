@@ -347,6 +347,8 @@
 .stagewrap[data-neu][data-neu]:not([data-rail="1"]) .gk .gk-app{ padding-top:0; }
 /* a page's one lit key at tablet width stands on the way-back line, ending at the plate's edge */
 .stagewrap[data-neu][data-neu]:not([data-rail="1"]):not([data-parts-beside]) .gk .tablet .gk-app > .action{ top:var(--neu-col-back-top); right:var(--neu-col-x); }
+/* there the dot stands closer to the words, so a long key ("Draft my checklist from the playbook") stays one line and off the page's name at 601 (e2e/theUprightIpadIsQuiet.spec) */
+.stagewrap[data-neu][data-neu]:not([data-rail="1"]):not([data-parts-beside]) .gk.gk-v2 .tablet .gk-app > .action .primary:not(.soft):not(:disabled)::before{ margin-right:var(--neu-sp-gapRow); }
 /* the part's progress row, inside the plate now, keeps a gap from the card under it */
 .stagewrap[data-neu][data-neu]:not([data-rail="1"]) .gk-part .view > .neu-dt-kick{ margin-bottom:var(--neu-sp-gap); }
 .stagewrap[data-neu][data-neu][data-neu][data-neu]:not([data-rail="1"]) :is(.gk .view, .sheet > .sheet-body) > .navbar{ position:absolute !important; top:var(--neu-col-back-top); left:var(--neu-col-x); right:var(--neu-col-x); margin:0 !important; padding:0 !important; min-height:var(--neu-sz-tap); }
