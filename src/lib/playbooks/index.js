@@ -28,7 +28,7 @@ import { attendanceAdjustment } from '../hostIntel';
 import { geoItemForPurchase } from '../knowledge/geoItemMap';
 // The one display form for an answer that may be a string OR a list. `decisionType`
 // is a leaf (no imports of its own), so this cannot create a cycle.
-import { answerText, answerList } from '../decisionType';
+import { answerText, answerList, isMultiDecision } from '../decisionType';
 import { marketFor } from '../marketFor';
 // A real price keeps its cents ($42.50, not $43): round to the cent, not the dollar.
 import { roundCurrency } from '../currency';
@@ -4687,7 +4687,7 @@ export function playbookDecisionBoard(event, asOf, profile) {
     const budgetGrounded = isGroundedBudget(budgetContext);
     const childcareContext = effectiveChildcare(d);
     const childcareGrounded = isGroundedChildcare(childcareContext);
-    const derived = { importanceBasis, _derivedWeight, _derivedReason, timingProvenance, timingGrounded, timingDisagreement, _dependedOnCount, culturalContext, culturalGrounded, militaryContext, militaryGrounded, destinationContext, destinationGrounded, accessibilityContext, accessibilityGrounded, costGrounded, legalContext, legalGrounded, venueContext, venueGrounded, weatherContext, weatherGrounded, humanContext, humanGrounded, dietaryContext, dietaryGrounded, budgetContext, budgetGrounded, childcareContext, childcareGrounded, ...(_affects ? { affects: _affects } : {}) };
+    const derived = { importanceBasis, _derivedWeight, _derivedReason, timingProvenance, timingGrounded, timingDisagreement, _dependedOnCount, culturalContext, culturalGrounded, militaryContext, militaryGrounded, destinationContext, destinationGrounded, accessibilityContext, accessibilityGrounded, costGrounded, legalContext, legalGrounded, venueContext, venueGrounded, weatherContext, weatherGrounded, humanContext, humanGrounded, dietaryContext, dietaryGrounded, budgetContext, budgetGrounded, childcareContext, childcareGrounded, ...(_affects ? { affects: _affects } : {}), ...(isMultiDecision(d) ? { decisionType: 'multi' } : {}) };
     if (isLocked(d)) {
       const settled = !picks[d.id] && !(isDietaryDecision(d) && di.resolved) ? decisionSettledByData(event, d) : null;
       // The venue's settled row would only restate the f-venue foundation fact
