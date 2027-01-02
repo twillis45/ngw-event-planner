@@ -622,7 +622,7 @@ html[data-kb] .board:not(#_) .escreen.on [data-kb-block]:has(> [data-lookup-row]
 }
 .chip:hover{border-color:var(--steel)}
 /* The guest answers' keys (GuestAnswers.jsx) are full tap targets. */
-[data-age-groups] button, [data-adults-only-conflict] button{ min-height:var(--tap-min); min-width:var(--tap-min); }
+[data-age-groups] button, [data-adults-only-conflict] button, [data-note-opts] button{ min-height:var(--tap-min); min-width:var(--tap-min); }
 /* One column for the words and one for each key, so − and + line up; rows and the question stand apart (1/2/2027). */
 [data-age-groups]{ display:flex; flex-direction:column; align-items:flex-start; gap:var(--sp-2); margin-top:var(--sp-3); }
 [data-age-groups] [role="group"]{ display:grid; grid-template-columns:9ch auto 3ch auto; align-items:center; }

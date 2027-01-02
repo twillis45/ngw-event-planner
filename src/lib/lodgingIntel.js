@@ -1798,7 +1798,7 @@ export function bedroomsNeeded(event) {
   // SHE SAID EVERYONE GETS THEIR OWN ROOM (owner, 1/2/2027): the call declares which answer that is (`ownRoomPick`).
   const own = ev.type === teamRetreat.type && teamRetreat.decisions.find((d) => d.ownRoomPick);
   if (own && (ev.foodChoices || {})[own.id] === own.ownRoomPick) {
-    return { rooms: guests, basis: 'own-room', couples: 0, singles: guests, kids: 0, why: `${own.ownRoomPick} — ${guests} bedrooms.` };
+    return { rooms: guests, basis: 'own-room', couples: 0, singles: guests, kids: 0, why: `${own.ownRoomPick} — ${guests} ${guests === 1 ? 'bedroom' : 'bedrooms'}.` };
   }
 
   // ── READ THE PAIRING THE APP ACTUALLY WRITES, IN BOTH ITS FORMS ─────────

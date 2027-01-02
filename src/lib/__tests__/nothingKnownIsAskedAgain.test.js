@@ -35,9 +35,9 @@ describe('1 — the wedding’s budget and count are hers', () => {
       .filter((r) => /total budget/i.test(r.because || ''));
     expect(waits).toEqual([]);
   });
-  test('the step still asks who pays, so only her tick closes it', () => {
+  test('the step names only who pays, and only her tick closes it', () => {
     const step = playbookChecklist(wedding).find((r) => r.id === 'pbt-k1-t_budget');
-    expect(step.task).toBe('Agree total budget, who pays, and the guest-count target');
+    expect(step.task).toBe('Agree who pays');
     expect(stepCallsAnswered(wedding, step)).toBe(false);
   });
 });

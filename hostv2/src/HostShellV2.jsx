@@ -19707,7 +19707,7 @@ export default function HostShellV2() {
                   if (!notes.length) return null;
                   return (
                     <div data-notes style={{ marginTop: 'var(--sp-3)' }}>
-                      <div className="shelf-label" style={{ margin: '10px 0 var(--sp-1)' }}>Nice to note</div>
+                      <div className="shelf-label" style={{ margin: 'var(--sp-3) 0 var(--sp-1)' }}>Nice to note</div>
                       {notes.map(r => {
                         const opts = (() => { try { return playbookDecisionOptions(event, r.id); } catch { return null; } })();
                         const focused = !!(sheet.focus && sheet.focus === r.id);
@@ -19718,10 +19718,11 @@ export default function HostShellV2() {
                             {!open ? (
                               <SettledCard title={r.label} sub={sub} onOpen={() => setChoiceOpen('dec-' + r.id)} />
                             ) : (
-                              <div style={{ border: '1px solid var(--line)', borderRadius: 'var(--r-md)', background: 'var(--card)', padding: '14px 16px', margin: '0 0 var(--sp-2)' }}>
+                              <div style={{ border: '1px solid var(--line)', borderRadius: 'var(--r-md)', background: 'var(--card)', padding: 'var(--sp-3) var(--sp-4)', margin: '0 0 var(--sp-2)' }}>
                                 <span style={{ display: 'block', fontSize: 'var(--t-row)', fontWeight: 650 }}>{r.label}</span>
                                 {sub && <span style={{ display: 'block', fontSize: 'var(--t-row-sub)', color: 'var(--muted)', lineHeight: 1.36 }}>{sub}</span>}
-                                <div className="chips-compact" style={{ marginTop: 'var(--sp-2)' }}>
+                                {/* Full-size choices: drawn compact they touched, and each tap area covered its neighbor (review of 36384bc73). */}
+                                <div className="chips" data-note-opts style={{ marginTop: 'var(--sp-2)' }}>
                                   {((opts && opts.options) || []).map(opt => (
                                     <button key={opt} className="chip" onClick={() => settleDecision(r, opt)}>{opt}</button>
                                   ))}

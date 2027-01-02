@@ -97,7 +97,7 @@ const wedding = {
   tasks: [
     // Split in two (owner, 11/21/2026), like Reunion's food step: the two calls
     // clear it once both are picked, and the brief is its own step, due the same day.
-    { id: 't_budget', target: 'money', facts: [], milestoneId: 'w_budget', phase: 'planning', label: 'Agree total budget, who pays, and the guest-count target', when: 'T-365d' },
+    { id: 't_budget', target: 'money', facts: [], milestoneId: 'w_budget', phase: 'planning', label: 'Agree total budget, who pays, and the guest-count target', whenBudgetAndCountSet: 'Agree who pays', when: 'T-365d' },
     { id: 't_vision_brief', target: 'call:vision', facts: [], milestoneId: 'w_budget', phase: 'planning', label: 'Write the vision brief', when: 'T-365d' },
     { id: 't_venue', target: 'vendors', facts: [], milestoneId: 'w_venue', phase: 'venue', label: 'Tour, compare, sign venue contract + deposit; lock the date', when: 'T-365d' },
     // `books` names the roles the label lists, in its words: the step says only

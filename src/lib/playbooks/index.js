@@ -2383,6 +2383,8 @@ export function playbookChecklist(event, asOf) {
     // Choice gate — a task tagged whenChoice appears only for the matching pick.
     if (!rowShown(event, t) || stepStandsDownAtPlace(event, t)) continue;
     if (t.smallLabel && isSmallTrip(event)) t = { ...t, label: t.smallLabel };
+    // Her budget and her count are already on the event: the step asks only what is left (owner, 1/2/2027). She ticks it.
+    if (t.whenBudgetAndCountSet && Number(event.totalBudget) > 0 && hostHeadcount(event)) t = { ...t, label: t.whenBudgetAndCountSet };
     if (stepHunts(event, t, playbook.tasks) && !stepFinished(event, `pbt-${event.id}-${t.id}`)) continue;
     // A finished step keeps its words; an open tour of a saved place asks when it has to end.
     const _endAsk = !stepFinished(event, `pbt-${event.id}-${t.id}`) && endTimeAsk(event, t, playbook.tasks);
@@ -5572,7 +5574,7 @@ export function playbookDecisionBoard(event, asOf, profile) {
   const focus = active.slice(0, hostAdaptation.focusCount).map((r) => r.id);
 
   return {
-    open: active, locked, deferred, notes, headcount,
+    open: active, locked, deferred, notes: afterTheDay ? [] : notes, headcount,
     hostDifficulty: playbookHostDifficulty(event),
     heartAtRisk, leadProvenance, leadGrounded,
     hostExperience: event.hostExperience || (profile && profile.hostExperience) || null,

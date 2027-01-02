@@ -11,15 +11,15 @@ const asOf = new Date('2026-07-16T12:00:00');
 
 describe('Wave-2e structural tiebreak', () => {
   test('a structurally-distinguishable same-weight pair no longer ties on score', () => {
-    // Wedding budget vs guestcount were both authored high and previously tied at 311.00,
-    // resolving only by due-date. The tiebreak (budget drives cost/affects) now separates them.
+    // Wedding's bar and catering style are authored alike (med, reversible, low), so on the profile alone they tie; the
+    // structural tiebreak separates them. (This read budget vs guest count until both were removed, owner 1/2/2027.)
     const w = playbookDecisionBoard({ id: 'e', type: 'Wedding', date: dateN(120), guests: [], guestEstimate: 80 }, asOf);
     const rows = [...w.open, ...(w.deferred || [])];
-    const budget = rows.find((r) => r.id === 'budget');
-    const guest = rows.find((r) => r.id === 'guestcount');
-    if (budget && guest) {
-      expect(budget.priorityScore).not.toBe(guest.priorityScore);
-    }
+    const bar = rows.find((r) => r.id === 'bar');
+    const catering = rows.find((r) => r.id === 'catering_style');
+    expect([bar, catering].map(Boolean)).toEqual([true, true]);
+    expect(Math.floor(bar.priorityScore)).toBe(Math.floor(catering.priorityScore));
+    expect(bar.priorityScore).not.toBe(catering.priorityScore);
   });
 
   test('the tiebreak is bounded — it cannot flip importance-distinct rows (authored orderings hold)', () => {

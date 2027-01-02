@@ -29,7 +29,6 @@ import { parseStartMinutes, eventClock } from './eventWhen';
 import { dietTagsFor, ALLERGY_TAGS } from './dietRows';
 
 const opts = (d) => (d && Array.isArray(d.options) ? d.options.map(String) : []);
-const money = (n) => '$' + Math.round(n).toLocaleString('en-US');
 const fromPlan = (s) => `From your plan: ${s}`;
 
 // ── The host's own headcount ────────────────────────────────────────────────

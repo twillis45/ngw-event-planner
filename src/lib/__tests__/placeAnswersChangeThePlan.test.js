@@ -151,6 +151,11 @@ test('private rooms for all counts a bedroom a person; sharing and no answer kee
   expect(rooms(answered('Team Retreat', 'lodging', 'Shared rooms (cuts cost)'))).toBe(20);
 });
 
+test('one traveler is one bedroom, not "1 bedrooms"', () => {
+  const need = bedroomsNeeded({ ...answered('Team Retreat', 'lodging', 'Private rooms for all'), guestCount: 1 });
+  expect(need.why).toBe('Private rooms for all — 1 bedroom.');
+});
+
 // THE CLASS: a standsDownWhen naming a question or an answer that does not exist does nothing, silently.
 test('every standsDownWhen names an answer its playbook offers', () => {
   const bad = [];

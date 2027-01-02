@@ -108,3 +108,21 @@ test.each(REMOVED)('%s with a saved %s answer loads', (type, id) => {
   expect([...ids(b.open), ...ids(b.deferred), ...ids(b.locked), ...ids(b.notes)]).not.toContain(id);
   expect(() => { steps(e); pb.playbookFoodPlan(e); pb.playbookCapacity(e); pb.effectiveRos(e); raiseAll(e); }).not.toThrow();
 });
+
+// A note leaves with the calls once the day has passed: there is nothing left to choose.
+test.each(NOTES)('%s: %s is gone from the list after the day', (type, id) => {
+  expect(ids(board(at(type, 0)).notes)).toContain(id);
+  expect(board(at(type, -1)).notes).toEqual([]);
+  expect(board(at(type, -5)).notes).toEqual([]);
+});
+
+// Wedding's step reads as it did once the budget and count are hers; she still ticks it.
+test('the wedding step asks only who pays when the budget and count are set', () => {
+  const step = (more) => pb.playbookChecklist(at('Wedding', 300, more)).find((r) => r.id === 'pbt-e-t_budget');
+  const set = { totalBudget: 40000, guestCount: 150 };
+  expect(step(set).task).toBe('Agree who pays');
+  expect(pb.stepCallsAnswered(at('Wedding', 300, set), step(set))).toBe(false);
+  const full = 'Agree total budget, who pays, and the guest-count target';
+  expect(step({ guestCount: 150 }).task).toBe(full);
+  expect(step({ totalBudget: 40000, guestCount: undefined, guestCountSource: undefined }).task).toBe(full);
+});
