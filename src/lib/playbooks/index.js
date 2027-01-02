@@ -41,7 +41,7 @@ import { marketFor } from '../marketFor';
 // A real price keeps its cents ($42.50, not $43): round to the cent, not the dollar.
 import { roundCurrency } from '../currency';
 import { guestDietCounts, dietCountsFor, unnotedGuestNeeds, personNeeds, mealTagFor, allergyChoicesOf, hostAllergyNames, guestNeedCounts, isAllergyTag, isAccessOnlyTag, accessReplies, ACCESS_NEEDS_LABEL, NOBODY_ALLERGY_LABEL, ALL_ALLERGIES_LABEL, notedAllergiesPatch, notedRepliesPatch } from '../dietRows';
-import { guestsWhoSkip, anyProteinRule, meatlessMainGuests, meatlessMainNote, fishMainNote, forGuestsLabel, dietAlternatives, isProteinLine, isMeatLine, veganSentence, EXCLUDES } from '../dietAlternatives';
+import { guestsWhoSkip, anyProteinRule, meatlessMainGuests, meatlessMainNote, fishMainNote, forGuestsLabel, dietAlternatives, isProteinLine, isMeatLine, isPorkLine, veganSentence, EXCLUDES } from '../dietAlternatives';
 // No cycle: lodgingIntel reads destLodgingOptions, never this module — that
 // split exists precisely so the two can refer to one option list safely.
 import { lodgingKitchen, isHostBookedRental } from '../lodgingIntel';
@@ -6723,6 +6723,7 @@ export function playbookFoodPlan(event, opts = {}) {
   const allowedFor = (alts) => alts.filter((a) => !ruledOut(_tableRules, normalizeAlternative(a).name));
 
   // The grounded shopping list, scaled by guest count, grouped + costed.
+  let _porkRemoved = false; // a pork dish she picked was set aside: the menu card says so
   const list = playbook.purchases
     .filter((p) => (p.category === 'food' || p.category === 'beverage') && (_paidByHer(p.id) || (purchaseShown(p) && regionShown(p) && hostBuysIt(p) && hostCooksIt(p))))
     .map((p0) => {
@@ -6737,6 +6738,7 @@ export function playbookFoodPlan(event, opts = {}) {
       const picked = (p.id in swapMap && String(swapMap[p.id] || '').trim()) ? String(swapMap[p.id]).trim() : null;
       // A swap picked before the table went Halal or Kosher is set aside: untick it before she locks again and her pick is back.
       const swappedName = picked && !setAside(_tableRules, p.item, picked) ? picked : null;
+      if (picked && !swappedName && isPorkLine(picked)) _porkRemoved = true;
       // If the chosen alternative carries its OWN price/qty data, the line RE-PRICES to it
       // (BLS-adjusted via pf below). A plain string alternative keeps the original cost.
       const swapAlt = (swappedName && Array.isArray(p.alternatives))
@@ -7612,6 +7614,7 @@ export function playbookFoodPlan(event, opts = {}) {
     dietaryResolved: di.resolved,
     allergiesResolved: allergiesSettled(event),
     specialDiets, // [{diet, count}] — drives the plant-based line + the host-facing note
+    porkOffFor: _porkRemoved ? _tableRules : [], // the diets that took a picked pork dish off
     priceFactor: pf,
     priceContext: pf !== 1 ? (opts.priceContext || null) : null,
   };

@@ -135,12 +135,16 @@ for (const [look, query] of [['flat', ''], ['depth', '?neu=1']]) {
         await open(page, { ...saved, foodChoices: { ...saved.foodChoices, dietary: ['Halal'] } }, query);
         const card = await toMenu(page);
         await expect(card).toContainText('Main: Beef short rib');
-        await expect(card).not.toContainText('Pork');
+        // The one line that says why; its words are pinned in src/lib/__tests__/theDinnerMenuStep.test.js.
+        const why = card.locator('[data-pork-off]');
+        await expect(why).toContainText('halal guests');
+        expect((await card.innerText()).replace(await why.innerText(), '')).not.toMatch(/pork/i);
         await expect(card).not.toContainText('Menu locked');
         await shot(page, `menu-pork-then-halal-${tag}`);
         await card.getByRole('button', { name: 'Lock the menu' }).click();
         await expect(card).toContainText('Menu locked');
         await expect(card).toContainText('Main: Beef short rib');
+        await expect(card.locator('[data-pork-off]')).toHaveCount(0);
         const after = await stored(page);
         expect([after.menuLocked, after.foodSwap]).toEqual([true, {}]);
       });

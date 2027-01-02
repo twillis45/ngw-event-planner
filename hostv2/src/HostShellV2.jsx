@@ -9910,6 +9910,7 @@ export default function HostShellV2() {
         <p className="f-name">{locked ? 'Menu locked' : 'Here’s your menu'}</p>
         <div className="menu-lock-lines" data-menu-lines>
           {m.mains.length > 0 && <p>Main: {m.mains.join(', ')}</p>}
+          {m.porkOff && <p className="v-meta" data-pork-off>{m.porkOff}</p>}
           {m.forLines.map((f) => <p key={f.who}>For {f.who}: {f.dishes.join(', ')}</p>)}
           {m.vegan && <p className="v-meta">{m.vegan}</p>}
           {m.sides.length > 0 && <p>Sides: {m.sides.join(', ')}</p>}

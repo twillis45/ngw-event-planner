@@ -144,3 +144,24 @@ test.each([['Halal', 'halal'], ['Kosher', 'kosher']])('the card says "2 %s guest
   expect(menuOnCard(ev(), plan).forLines[0].who).toBe(`2 ${word} guests`);
   expect(menuOnCard(ev(), { list: [{ ...plan.list[0], forN: 1 }] }).forLines[0].who).toBe(`1 ${word} guest`);
 });
+
+// Owner 1/2/2027: where the rule removes a pork dish the host picked, the card says so, naming the diets ticked.
+const pork = (over) => card(ev({ foodSwap: { p_protein: 'Pork tenderloin' }, ...over })).porkOff;
+test.each([
+  ['halal ticked', { foodChoices: { dietary: ['Halal'] } }, 'Pork is off the menu for your halal guests.'],
+  ['kosher counted', { dietCounts: { Kosher: 1 } }, 'Pork is off the menu for your kosher guests.'],
+  ['both', { foodChoices: { dietary: ['Kosher', 'Halal'] } }, 'Pork is off the menu for your halal and kosher guests.'],
+])('a picked pork dish removed, %s: the card says so', (_name, over, line) => {
+  expect(pork(over)).toBe(line);
+});
+
+test('no pork line where no pork pick was removed', () => {
+  expect(pork({})).toBe('');
+  expect(card(ev({ dietCounts: { Halal: 1 } })).porkOff).toBe('');
+  expect(card(ev({ foodSwap: { p_protein: 'Roast chicken thighs' }, dietCounts: { Halal: 1 } })).porkOff).toBe('');
+  // Kosher removes a shellfish pick too, and that one is not pork
+  const shrimp = card(ev({ foodSwap: { p_protein: 'Shrimp scampi' }, dietCounts: { Kosher: 1 } }));
+  expect([shrimp.mains, shrimp.porkOff]).toEqual([['Beef short rib'], '']);
+  const e = ev({ foodSwap: { p_protein: 'Pork tenderloin' }, dietCounts: { Halal: 1 } });
+  expect(card({ ...e, ...lockMenuPatch(e) }).porkOff).toBe('');
+});

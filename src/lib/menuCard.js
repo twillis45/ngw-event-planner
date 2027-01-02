@@ -21,7 +21,10 @@ export function menuOnCard(event, plan) {
   const mainLine = list.find((l) => mainIds.has(l.id)) || null;
   const veg = live.find((l) => l.id === 'diet-veg');
   const swapped = mainLine && mainLine.swappedFrom ? short(mainLine.swappedFrom) : null;
+  // Owner 1/2/2027: where the rule removed a pork dish she picked, the card says so.
+  const off = (plan && plan.porkOffFor) || [];
   return {
+    porkOff: off.length ? `Pork is off the menu for your ${off.join(' and ').toLowerCase()} guests.` : '',
     mains: live.filter((l) => mainIds.has(l.id) || (l.added && l.main)).map((l) => (l.added ? l.item : short(l.item))),
     forLines: live.filter((l) => l.forN).map((l) => ({ who: whoFor(l), dishes: l.dishes })),
     vegan: (veg && veg.veganWords) || '',

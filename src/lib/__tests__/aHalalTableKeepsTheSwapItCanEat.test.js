@@ -1,7 +1,7 @@
 // THE NO-PORK RULES OVER EVERY PLAYBOOK'S SWAPS (1/2/2027). They set aside a turkey sausage the host chose (any "sausage" read as pork)
 // and put the pork sausage back; and they set aside snow crab for blue crab, which Kosher rules out just the same.
 import { ALL_PLAYBOOKS, normalizeAlternative, playbookFoodPlan } from '../playbooks';
-import { EXCLUDES } from '../dietAlternatives';
+import { EXCLUDES, isPorkLine } from '../dietAlternatives';
 
 const ev = (type, over = {}) => ({ id: 'e', type, date: '2099-01-10', guestMode: 'count', guestCount: 20, guestCountSource: 'host', guestCountLocked: true, foodChoices: {}, ...over });
 const linesOf = (e) => ((playbookFoodPlan(e) || {}).list || []).filter((l) => l && !l.added);
@@ -40,4 +40,13 @@ test('a pick is set aside only for a line the table can eat', () => {
 test.each(DIETS)('%s: sausage named for a bird or beef is not pork, other sausage still is', (diet) => {
   for (const n of ['Turkey sausage', 'Chicken sausage', 'Beef sausage links', 'Beef hot dogs', 'Turkey bacon', 'Turkey smoked sausage']) expect([n, EXCLUDES[diet](n)]).toEqual([n, false]);
   for (const n of ['Sausage links', 'Smoked sausage / andouille', 'Hot dogs', 'Bacon or breakfast sausage', 'Smoked turkey, ham hocks, or neck bones', 'Carved turkey or ham', 'Turkey and pork sausage']) expect([n, EXCLUDES[diet](n)]).toEqual([n, true]);
+});
+
+test('the plan says pork is off exactly where a pork pick was set aside, on every swap', () => {
+  const wrong = swaps.filter((s) => {
+    const plan = playbookFoodPlan(ev(s.type, { ...table(s.diet), foodSwap: { [s.id]: s.alt } }));
+    const aside = (plan.list.find((l) => l.id === s.id) || {}).item !== s.alt;
+    return JSON.stringify(plan.porkOffFor) !== JSON.stringify(aside && isPorkLine(s.alt) ? [s.diet] : []);
+  });
+  expect(wrong.map(where)).toEqual([]);
 });

@@ -34,6 +34,7 @@ const MEATLESS = /\b(?:portobello|veggie|vegetable|plant-based|black bean|bean|t
 const clean = (name) => String(name || '').replace(MEATLESS, ' ');
 
 export const isMeatLine = (name) => MEAT.test(clean(name));
+export const isPorkLine = (name) => isPork(clean(name));
 export const isFishLine = (name) => { const n = clean(name); return FISH.test(n) && !MEAT.test(n); };
 export const isShellfishLine = (name) => { const n = clean(name); return SHELLFISH.test(n) && !MEAT.test(n) && !FISH.test(n); };
 const hasShellfish = (name) => SHELLFISH.test(clean(name));
@@ -75,8 +76,8 @@ export const EXCLUDES = Object.freeze({
   Shellfish: (n) => hasShellfish(n),
   'Shellfish allergy': (n) => hasShellfish(n),
   'Fish allergy': (n) => hasFish(n),
-  Halal: (n) => isPork(clean(n)),
-  Kosher: (n) => isPork(clean(n)) || hasShellfish(n),
+  Halal: (n) => isPorkLine(n),
+  Kosher: (n) => isPorkLine(n) || hasShellfish(n),
 });
 
 const count = (counts, tag) => Math.max(0, Math.round(Number((counts || {})[tag]) || 0));
