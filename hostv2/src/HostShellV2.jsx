@@ -10393,8 +10393,8 @@ export default function HostShellV2() {
     else if (r.kind === 'space') openWhatToBring(from);
     else if (r.kind === 'crabs') open('crabs');
     else if (r.kind === 'lodging') goToLodgingCockpit();
-    // A restaurant meal with no price yet: its row opens where the food is.
-    else if (r.kind === 'meal') open(foodDoorKind(event, foodPlan, { noKitchen }));
+    // A restaurant meal with no price yet: its row lands on the meal's own line (owner, 1/1/2027).
+    else if (r.kind === 'meal') shop(['Food']);
     else {
       if (r.kind === 'budget') setPaymentEntry({ eventId: event.id, rowId: r.budgetRowIds[0], category: '', amount: '', error: '' });
       if (!(sheet && sheet.kind === 'budget' && sheet.legacy)) open('budget');
@@ -18834,6 +18834,7 @@ export default function HostShellV2() {
             foodPlan={foodPlan} noKitchen={noKitchen} capacity={capacity} spend={spend} shop={{ plan: shopPlan, storeTotals: shopStoreTotals }}
             engine={engineFor(partPage)}
             costRows={hostRowsGo({ from: here, door: (kind, extra) => legacy(kind, extra)() })}
+            mealGo={moneyRowGo({ kind: 'meal' }, { from: here, door: (kind, extra) => legacy(kind, extra)() })}
             calls={{ board: decisionBoard, ordered: callsOrdered, ndFor: playbookDecisionND }}
             risks={{ rows: riskRows.map(x => ({ ...x, mitigation: x.r.mitigation, route: riskRouteFor(x.r) })) }}
             dinnerIds={partDinnerIds()}

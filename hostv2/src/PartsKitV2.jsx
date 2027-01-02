@@ -516,7 +516,7 @@ export function NeuMoneyPlateBody({ event, spend, costRows, a }) {
 }
 
 // ── YOUR MONEY ───────────────────────────────────────────────────────────────
-function MoneyPage({ event, spend, costRows, engine, a, common, hero, onBack = null }) {
+function MoneyPage({ event, spend, costRows, mealGo, engine, a, common, hero, onBack = null }) {
   const layout = useLayout();
   const { s, path } = partPathFor('money', { event, spend, engine });
   const mDone = neuIsOn() && !s.qs.length && pathStatus(path) === 'done' ? moneyDoneCopy({ s, lead: engine && (engine.lead || engine.planNext) }) : null;
@@ -569,7 +569,7 @@ function MoneyPage({ event, spend, costRows, engine, a, common, hero, onBack = n
             <span className="neu-row-end"><span className="neu-cr-v">{formatMoney(r.est)}</span>{chevron}</span>
           </button>);
         })}
-        {meal && <button className="neu-costrow" data-row="meal" onClick={a.list || a.budget}><span className="neu-cr-t">{meal.title}<small>{meal.sub}</small></span><span className="neu-row-end">{chevron}</span></button>}
+        {meal && <button className="neu-costrow" data-row="meal" onClick={mealGo}><span className="neu-cr-t">{meal.title}<small>{meal.sub}</small></span><span className="neu-row-end">{chevron}</span></button>}
       </div>
       {mf.expected > 0 && <div className="neu-costtotal" data-money-total><span>{expectedLabel(mf, 'What it should cost')}</span><b>{moneyText(mf, 'expected')}</b></div>}
       {mf.expected > 0 && spend && spend.areaPrices === false && <p className="neu-niceline" data-national>{NATIONAL_NOTE}</p>}
@@ -582,7 +582,7 @@ function MoneyPage({ event, spend, costRows, engine, a, common, hero, onBack = n
     {disagreeEl}
     {costsEl}
     {!neu && anyCost && <><h2 className="psh">Expected costs</h2>
-      <PartRows data="costs" rows={(costRows || []).map((r, i) => ({ key: 'cost-' + i, label: cap(r.label), sub: unpricedRowWords(r, formatMoney) || paidRowWords(r) || (r.fromList ? 'From your shopping list' : SOURCE[r.source] || ''), val: formatMoney(r.est, { estimate: costRowIsEstimate(r) }) + (costRowIsEstimate(r) ? ' est.' : ''), go: r.go || a.budget })).concat(meal ? [{ key: 'meal', label: meal.title, sub: meal.sub, go: a.list || a.budget }] : [])} /></>}
+      <PartRows data="costs" rows={(costRows || []).map((r, i) => ({ key: 'cost-' + i, label: cap(r.label), sub: unpricedRowWords(r, formatMoney) || paidRowWords(r) || (r.fromList ? 'From your shopping list' : SOURCE[r.source] || ''), val: formatMoney(r.est, { estimate: costRowIsEstimate(r) }) + (costRowIsEstimate(r) ? ' est.' : ''), go: r.go || a.budget })).concat(meal ? [{ key: 'meal', label: meal.title, sub: meal.sub, go: mealGo }] : [])} /></>}
     {sponsorsEl}
   </>);
   const tap = { budget: a.budget, cost: a.budget, spent: a.pay, owed: a.vendors };
@@ -637,7 +637,7 @@ function MoneyPage({ event, spend, costRows, engine, a, common, hero, onBack = n
  * @param {object} p.status    the shell's saved line ({ msg, ok, action, onAction })
  * @param {object} p.actions   the shell's own sheets and closures for each step
  */
-export default function PartsKitV2({ event, page, tapRef = null, backTo, onBack, save, status = null, foodPlan, noKitchen, capacity, shop, spend, costRows, calls = null, heroes = null, foodReading = null, engine = null, beside = false, under = false, auto = false, dinnerIds = null, risks = null, cardOwnsAction = false, actions }) {
+export default function PartsKitV2({ event, page, tapRef = null, backTo, onBack, save, status = null, foodPlan, noKitchen, capacity, shop, spend, costRows, mealGo, calls = null, heroes = null, foodReading = null, engine = null, beside = false, under = false, auto = false, dinnerIds = null, risks = null, cardOwnsAction = false, actions }) {
   const layout = useLayout();
   const box = useKitBox();
   const [wide1440, setWide1440] = useState(() => { try { return window.matchMedia('(min-width: 1440px)').matches; } catch { return false; } });
@@ -742,7 +742,7 @@ export default function PartsKitV2({ event, page, tapRef = null, backTo, onBack,
     <div className="gk-app pushed" key={page}>
       {page === 'food' && <FoodPage key={event.id} event={event} save={save} foodPlan={foodPlan} noKitchen={noKitchen} capacity={capacity} shop={shop} engine={engine} a={a} common={common} hero={heroes && heroes.food} foodReading={foodReading} onBack={onBack} />}
       {page === 'venue' && <VenuePage key={event.id} event={event} save={save} engine={engine} a={a} common={common} onBack={onBack} risks={risks} />}
-      {page === 'money' && <MoneyPage key={event.id} event={event} spend={spend} costRows={costRows} engine={engine} a={a} common={common} hero={heroes && heroes.money} onBack={onBack} />}
+      {page === 'money' && <MoneyPage key={event.id} event={event} spend={spend} costRows={costRows} mealGo={mealGo} engine={engine} a={a} common={common} hero={heroes && heroes.money} onBack={onBack} />}
       {page === 'vendors' && neuIsOn() && isTripType(event) && <TripBookings key={event.id} event={event} a={a} common={common} save={save} />}
       {page === 'vendors' && !(neuIsOn() && isTripType(event)) && <VendorsPartPage key={event.id} event={event} engine={engine} a={a} common={common} auto={auto} onBack={onBack} setInnerBack={setInner} />}
       {page === 'date' && <DatePartPage key={event.id} event={event} engine={engine} a={a} common={common} onBack={onBack} />}
