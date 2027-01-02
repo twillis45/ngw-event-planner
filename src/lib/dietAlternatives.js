@@ -20,6 +20,8 @@
 // Allergy wording is "check the label", never "safe": names are all a shopping
 // list knows.
 
+import { porkTagOf } from './dishPorkTags';
+
 // ── What a line is, by its name ───────────────────────────────────────────────
 const FISH = /\b(fish|salmon|tuna|tilapia|catfish|cod|trout|whiting|anchovy|sardines?|mahi|porgies|porgy|snapper|bass)\b/i;
 const SHELLFISH = /\b(shrimp|crabs?|lobsters?|clams?|oysters?|mussels?|scallops?|crawfish|crayfish|shellfish|prawns?)\b/i;
@@ -34,7 +36,8 @@ const MEATLESS = /\b(?:portobello|veggie|vegetable|plant-based|black bean|bean|t
 const clean = (name) => String(name || '').replace(MEATLESS, ' ');
 
 export const isMeatLine = (name) => MEAT.test(clean(name));
-export const isPorkLine = (name) => isPork(clean(name));
+// A dish the data lists answers by its tag (lib/dishPorkTags); the words are read only for a name the data does not hold (her own dish).
+export const isPorkLine = (name) => { const tag = porkTagOf(name); return tag ? tag === 'pork' || tag === 'unstatedHeld' : isPork(clean(name)); };
 export const isFishLine = (name) => { const n = clean(name); return FISH.test(n) && !MEAT.test(n); };
 export const isShellfishLine = (name) => { const n = clean(name); return SHELLFISH.test(n) && !MEAT.test(n) && !FISH.test(n); };
 const hasShellfish = (name) => SHELLFISH.test(clean(name));

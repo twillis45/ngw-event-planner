@@ -325,6 +325,7 @@ const SUBS = [
   { re: /\b(cake|cobbler|dessert|pie)\b/i,     subs: ['Grocery sheet cake — cheaper', 'Store-made — if no time to bake'] },
   { re: /\b(soda|tea|lemonade|punch|drink)\b/i, subs: ['Store-brand / from concentrate — cheaper', 'Make from scratch — lowest cost'] },
 ];
+export const ALL_SUBSTITUTES = Object.freeze(SUBS.flatMap((s) => s.subs));
 export function canonicalSubstitutes(name) {
   const m = SUBS.find((s) => s.re.test(String(name || '')));
   return m ? m.subs : [];
