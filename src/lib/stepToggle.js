@@ -13,7 +13,7 @@
 //     it returns { open } and no patch, and the caller opens it there.
 // The message counts what is still open the way the checklist counts it.
 import { factsATickRecords, timelineStepResolved, stepIsDone, recordToOpen } from './taskEngine';
-import { itemsBoughtByTask } from './shopTaskItems';
+import { itemsBoughtByTask, buysFor } from './shopTaskItems';
 import { shoppingLineIsFirm, pricedInItsDish } from './shoppingSpent';
 import { stepIsASend } from './stepTarget';
 import { openSteps } from './openSteps';
@@ -31,7 +31,7 @@ export function stepToggleEdit(event, i, foodList) {
   let extra = {};
   let boughtNote = '';
   const list = Array.isArray(foodList) ? foodList : [];
-  const buys = tl[i].done ? itemsBoughtByTask(tl[i].task, list) : { scope: 'none', ids: [] };
+  const buys = tl[i].done ? itemsBoughtByTask(tl[i].task, list, buysFor(ev, tl[i])) : { scope: 'none', ids: [] };
   if (buys.scope !== 'none') {
     // Ungated: a line with no price is still marked bought, and the message asks
     // for what she paid (the one "spent" test, lib/shoppingSpent; words 12/26).

@@ -122,6 +122,9 @@ const COOK_TARGETS = {
   t_ft_charcoal_buy: 'list', t_ft_gas: 'none', t_ft_charcoal: 'day', t_ft_smoker: 'day', t_ft_both: 'day',
 };
 
+// What a method step's tick buys, by line id (lib/shopTaskItems). Declared once, never read off the label.
+const COOK_BUYS = { t_ft_charcoal_buy: ['p_fuel'] };
+
 /** The method tasks, already milestone-bound to this playbook's own late milestones. */
 export function cookTasksFor(pb) {
   const L = cookLeverOf(pb);
@@ -138,7 +141,7 @@ export function cookTasksFor(pb) {
   const id = L.kind === 'grill' ? 'fire_type' : 'cook_method';
   return rows.map(([tid, answer, when, slot, label]) => ({
     // No stored fact proves a cooking act; the host's tick does (lib/stepFacts).
-    id: tid, target: COOK_TARGETS[tid], facts: [], milestoneId: slot === 't0' ? t0 : t1, phase, label, when,
+    id: tid, target: COOK_TARGETS[tid], facts: [], ...(COOK_BUYS[tid] ? { buys: COOK_BUYS[tid] } : null), milestoneId: slot === 't0' ? t0 : t1, phase, label, when,
     whenChoice: [{ id: L.decision, in: L.hostCooks }, { id, in: [answer] }],
   }));
 }

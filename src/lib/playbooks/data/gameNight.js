@@ -72,7 +72,7 @@ const gameNight = {
     { id: 't_menu', target: 'spread', facts: [], milestoneId: 'gn_menu', phase: 'food', label: 'Lock low-mess, one-hand finger foods that will not grease up the cards', when: 'T-3d' },
     // Split 12/3/2026 (owner OK, Guests audit): the potluck half is its own step, shown only when guests bring something.
     { id: 't_bring_categories', target: 'bringing', facts: [], milestoneId: 'gn_menu', phase: 'food', label: 'Ask who’s bringing what, by category', when: 'T-3d', whenChoice: { id: 'food_model', in: ['Potluck (guests bring a dish)'] } },
-    { id: 't_shop', target: 'list', facts: ['then:food-bought'], shopClock: true, milestoneId: 'gn_shop', phase: 'shopping', label: 'Main shop: snacks, drinks, ice, napkins/hand wipes, cups/plates, trash bags', when: 'T-1d' },
+    { id: 't_shop', buys: [], target: 'list', facts: ['then:food-bought'], shopClock: true, milestoneId: 'gn_shop', phase: 'shopping', label: 'Main shop: snacks, drinks, ice, napkins/hand wipes, cups/plates, trash bags', when: 'T-1d' },
     { id: 't_prep', target: 'list', facts: [], milestoneId: 'gn_shop', phase: 'food', label: 'Pre-portion dips, assemble the snack/charcuterie board, start chilling all drinks', when: 'T-1d evening' },
     { id: 't_space', target: 'day', facts: [], milestoneId: 'gn_space', phase: 'setup', label: 'Clear + wipe the main table; a seat per guest; bright over-table lighting; queue a low playlist', when: 'T0 -1:00' },
     { id: 't_station', target: 'day', facts: [], milestoneId: 'gn_space', phase: 'setup', label: 'Set the snack + drink station (and a food tray) away from the game table; ice out; napkins/hand wipes + scorepad + pen on the table; trash + recycling spot visible', when: 'T0 -0:30' },
