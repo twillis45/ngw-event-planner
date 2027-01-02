@@ -8198,7 +8198,7 @@ html[data-kb] .create-submitbar{ bottom:calc(env(safe-area-inset-bottom, 0px) - 
    the first screen of an event that needs the pass, above the ask. Steel, not warn: it is
    information with a door, not an alarm. */
 .pass-status{margin:0 0 var(--sp-3)}
-.pass-status-needed{min-height:var(--tap-min);display:inline-flex;align-self:flex-start;align-items:center;gap:4px;max-width:100%;cursor:pointer;padding:4px 12px;border-radius:999px;border:1px solid var(--line);background:var(--steel-tint);color:var(--ink-soft);font:inherit;font-size:var(--t-pill);font-weight:600;text-align:left}
+.pass-status-needed{min-height:var(--tap-min);display:inline-flex;align-self:flex-start;align-items:center;gap:var(--sp-1);max-width:100%;cursor:pointer;padding:var(--sp-1) var(--sp-3);border-radius:var(--r-pill);border:1px solid var(--line);background:var(--steel-tint);color:var(--ink-soft);font:inherit;font-size:var(--t-pill);font-weight:600;text-align:left}
 .pass-status-needed:hover{border-color:var(--steel)}
 .pass-status-needed:focus-visible{outline:2px solid var(--steel);outline-offset:2px}
 /* The Jump to row: its note ("$39 · this event needs it") stays on one line. */
