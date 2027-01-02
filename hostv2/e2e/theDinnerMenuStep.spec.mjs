@@ -150,9 +150,8 @@ for (const [look, query] of [['flat', ''], ['depth', '?neu=1']]) {
       });
 
       // Owner 1/2/2027: charcuterie is set aside at a halal table, and Bring back holds. The rule is pinned in src/lib/__tests__.
-      test('a halal table: the board waits on the list, and Bring back keeps it', async ({ page }) => {
-        const saved = ev(ANSWERED);
-        await open(page, { ...saved, foodChoices: { ...saved.foodChoices, dietary: ['Halal'] } }, query);
+      const toList = async (page, e) => {
+        await open(page, e, query);
         await openSectionByName(page, /Food & supplies|Food/);
         await settled(page);
         await page.getByRole('button', { name: 'Shop the list', exact: true }).filter({ visible: true }).first().click();
@@ -161,11 +160,31 @@ for (const [look, query] of [['flat', ''], ['depth', '?neu=1']]) {
         const item = page.locator('.neu-item-sheet');
         if (query) await item.getByRole('button', { name: 'Done', exact: true }).click();
         await expect(item).toHaveCount(0);
-        const rows = (label) => page.locator(`button[aria-label${label}]`).filter({ visible: true }).last();
-        await rows('="Bring back Charcuterie board"').click();
-        await expect(page.locator('button[aria-label="Bring back Charcuterie board"]').filter({ visible: true })).toHaveCount(0);
-        await expect(rows('="Mark Charcuterie board bought"')).toBeVisible();
+        return {
+          row: (label) => page.locator(`button[aria-label="${label}"]`).filter({ visible: true }).last(),
+          none: (label) => expect(page.locator(`button[aria-label="${label}"]`).filter({ visible: true })).toHaveCount(0),
+        };
+      };
+
+      test('a halal table: the board waits on the list, its cheese stays, and Bring back keeps the board', async ({ page }) => {
+        const saved = ev(ANSWERED);
+        const list = await toList(page, { ...saved, foodChoices: { ...saved.foodChoices, dietary: ['Halal'] } });
+        await expect(list.row('Mark Cheese for the board bought')).toBeVisible();
+        await list.none('Bring back Cheese for the board');
+        await list.row('Bring back Charcuterie board').click();
+        await list.none('Bring back Charcuterie board');
+        await expect(list.row('Mark Charcuterie board bought')).toBeVisible();
         expect((await stored(page)).foodSkip.p_appetizer).toBe(false);
+      });
+
+      // Review 2: a part of a skipped dish comes back only with the dish, so its Bring back brings both.
+      test('a board she skipped comes back from its cheese', async ({ page }) => {
+        const list = await toList(page, ev({ ...ANSWERED, foodSkip: { p_appetizer: true } }));
+        await list.row('Bring back Cheese for the board').click();
+        await list.none('Bring back Cheese for the board');
+        await expect(list.row('Mark Cheese for the board bought')).toBeVisible();
+        await expect(list.row('Mark Charcuterie board bought')).toBeVisible();
+        expect((await stored(page)).foodSkip).toEqual({});
       });
 
       test('with allergies open the card asks about them in place of the lock', async ({ page }) => {

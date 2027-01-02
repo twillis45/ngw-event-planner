@@ -6725,6 +6725,7 @@ export function playbookFoodPlan(event, opts = {}) {
   // The grounded shopping list, scaled by guest count, grouped + costed.
   let _porkRemoved = false; // a pork dish she picked was set aside: the menu card says so
   const _addBack = new Set(); // charcuterie at these tables: skipped until she says foodSkip false (owner 1/2/2027)
+  const _ruleAside = new Set(); // of those, the ones the rule skipped, not her own skip
   const list = playbook.purchases
     .filter((p) => (p.category === 'food' || p.category === 'beverage') && (_paidByHer(p.id) || (purchaseShown(p) && regionShown(p) && hostBuysIt(p) && hostCooksIt(p))))
     .map((p0) => {
@@ -6740,7 +6741,7 @@ export function playbookFoodPlan(event, opts = {}) {
       // A swap picked before the table went Halal or Kosher is set aside: untick it before she locks again and her pick is back.
       const swappedName = picked && !setAside(_tableRules, p.item, picked) ? picked : null;
       if (picked && !swappedName && isPorkLine(picked)) _porkRemoved = true;
-      if (_tableRules.length && isCharcuterieLine(swappedName || p.item) && !(event.foodGot && event.foodGot[p.id])) { _addBack.add(p.id); if (!(p.id in skip)) skip[p.id] = true; } // a row she bought stays hers
+      if (_tableRules.length && isCharcuterieLine(swappedName || p.item) && !(event.foodGot && event.foodGot[p.id])) { _addBack.add(p.id); if (!(p.id in skip)) { skip[p.id] = true; _ruleAside.add(p.id); } } // a row she bought stays hers
       // If the chosen alternative carries its OWN price/qty data, the line RE-PRICES to it
       // (BLS-adjusted via pf below). A plain string alternative keeps the original cost.
       const swapAlt = (swappedName && Array.isArray(p.alternatives))
@@ -7369,6 +7370,9 @@ export function playbookFoodPlan(event, opts = {}) {
       const dish = p && p.partOf ? _lineById.get(p.partOf) : null;
       if (!dish) continue;
       it.partOf = p.partOf;
+      // THE PORK RULE SETS THE DISH ASIDE, NOT WHAT COMES WITH IT (review 2, 1/2/2027): its pork-free parts stay, so the cheese does. Each is its own
+      // line until the dish is back: no friend's answer and no price of a dish that is off the list.
+      if (_ruleAside.has(dish.id) && !isPorkLine(it.item)) continue;
       if (dish.skipped) it.skipped = true;
       if (dish.broughtByCommunity && !_paidByHer(it.id)) {
         it.broughtByCommunity = true;
