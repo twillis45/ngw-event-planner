@@ -1177,6 +1177,8 @@ function settledByParts(event, decision) {
 /** The table's no-pork rules, from the diets ticked and the replies counted. */
 const tableRulesOf = (event, counts) => ['Halal', 'Kosher'].filter((t) => Number(counts[t]) > 0 || answerList((event.foodChoices || {}).dietary).includes(t));
 const ruledOut = (rules, name) => rules.some((t) => EXCLUDES[t](name));
+/** A picked swap is set aside only when the line it falls back to is one the table can eat; otherwise nothing is gained and her pick is lost. */
+const setAside = (rules, item, picked) => ruledOut(rules, picked) && !ruledOut(rules, item);
 /** Her menu lock, unless a dish she swapped in has since been ruled out: then the menu is asked again (1/2/2027). */
 export function menuLockHolds(event) {
   return !!(event && event.menuLocked) && Object.keys(lockMenuPatch(event).foodSwap).length === Object.keys(event.foodSwap || {}).length;
@@ -1184,7 +1186,8 @@ export function menuLockHolds(event) {
 /** What the lock key writes: the lock, and only the swaps the table can eat, so the menu locked is the menu shown. */
 export function lockMenuPatch(event) {
   const rules = tableRulesOf(event, dietCountsFor(event));
-  return { menuLocked: true, foodSwap: Object.fromEntries(Object.entries(event.foodSwap || {}).filter(([, name]) => !ruledOut(rules, String(name || '')))) };
+  const items = Object.fromEntries(((getPlaybook(event.type) || {}).purchases || []).map((p) => [p.id, p.item]));
+  return { menuLocked: true, foodSwap: Object.fromEntries(Object.entries(event.foodSwap || {}).filter(([id, name]) => !(id in items) || !setAside(rules, items[id], String(name || '')))) };
 }
 export function decisionSettledByData(event, decision) {
   // THE MENU IS LOCKED BY HER OWN KEY (owner, 1/1/2027: "open the menu with a lock button"): the call has no options, so nothing else answers it.
@@ -6733,7 +6736,7 @@ export function playbookFoodPlan(event, opts = {}) {
       // In-place swap chosen for this line (event.foodSwap[id] = the alternative's name).
       const picked = (p.id in swapMap && String(swapMap[p.id] || '').trim()) ? String(swapMap[p.id]).trim() : null;
       // A swap picked before the table went Halal or Kosher is set aside: untick it before she locks again and her pick is back.
-      const swappedName = picked && !ruledOut(_tableRules, picked) ? picked : null;
+      const swappedName = picked && !setAside(_tableRules, p.item, picked) ? picked : null;
       // If the chosen alternative carries its OWN price/qty data, the line RE-PRICES to it
       // (BLS-adjusted via pf below). A plain string alternative keeps the original cost.
       const swapAlt = (swappedName && Array.isArray(p.alternatives))

@@ -25,8 +25,10 @@ const FISH = /\b(fish|salmon|tuna|tilapia|catfish|cod|trout|whiting|anchovy|sard
 const SHELLFISH = /\b(shrimp|crabs?|lobsters?|clams?|oysters?|mussels?|scallops?|crawfish|crayfish|shellfish|prawns?)\b/i;
 const MEAT = /\b(burgers?|patt(?:y|ies)|hot ?dogs?|beef|pork|chicken|ribs?|brisket|sausages?|bacon|ham|hocks?|turkey|wings?|oxtails?|half-?smokes?|hot links?|lamb|goat|meatballs?|steaks?|charcuterie|cured meats?|salami|prosciutto|pepperoni|chicharr[oó]n|jerk|drumsticks?|thighs?|carne|chorizo|kielbasa|andouille|neck bones?|chitterlings|wieners?)\b/i;
 const PORK = /\b(pork|bacon|ham|hocks?|sausages?|hot ?dogs?|hot links?|half-?smokes?|chicharr[oó]n|chitterlings|kielbasa|andouille|chorizo|prosciutto|salami|pepperoni|spare ?ribs|baby back|neck bones?)\b/i;
+// A sausage named for a bird or beef is not pork (turkey sausage, chicken andouille, beef hot dogs).
+const NOT_PORK = /\b(?:turkey|chicken|beef)(?:\s+(?:smoked|breakfast|italian))?\s+(?:sausages?|hot ?dogs?|hot links?|half-?smokes?|kielbasa|andouille|chorizo|salami|pepperoni|bacon)\b/gi;
 // A rib with no beef in the name is a pork rib (the cookout's racks).
-const isPork = (n) => PORK.test(n) || (/\bribs?\b/i.test(n) && !/\bbeef\b/i.test(n));
+const isPork = (n) => PORK.test(n.replace(NOT_PORK, ' ')) || (/\bribs?\b/i.test(n) && !/\bbeef\b/i.test(n));
 // A veggie burger and a bun line name meat words without being meat.
 const MEATLESS = /\b(?:portobello|veggie|vegetable|plant-based|black bean|bean|tofu|impossible|beyond|meatless|mushroom)\s+(?:burgers?|patt(?:y|ies)|dogs?|hot ?dogs?)\b|\b(?:burger|hot ?dog|slider)s?(?:\s*(?:\+|and|&|\/)\s*(?:burger|hot ?dog|slider)s?)?\s+buns?\b/gi;
 const clean = (name) => String(name || '').replace(MEATLESS, ' ');
