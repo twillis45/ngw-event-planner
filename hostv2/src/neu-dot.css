@@ -11,7 +11,7 @@
    Test: e2e/everyStatusMarkIsCarved.spec.mjs.
    Owner 1/1/2027 ("approve the inlaid lighter-blue dots"; replaces the 12/27 darker blue and the 12/15 pulsing key dot): in light the blue
    floor is `accent` under an `accentInk` rim (neuTokens.dot.carve.ringOwn); every key's dot is this one dot and is still. */
-[data-neu][data-neu][data-neu][data-neu] .neu-light.is-now{ background-color:var(--neu-dot-now) !important; background-image:var(--neu-dot-bead) !important; box-shadow:var(--neu-dot-now-shadow) !important; }
+[data-neu][data-neu][data-neu][data-neu] .neu-light.is-now{ background-color:var(--neu-dot-now) !important; background-image:var(--neu-dot-bead) !important; box-shadow:var(--neu-dot-now-shadow) !important; flex:none; }
 
 /* THE DRAWN DONE CHECK (owner 12/15/2026 19:28, the carve since 12/29): where a mark is a glyph's own <svg>, the svg is the well floor and its
    path is the check, in the plate's page tone. A mark with a well around it (.neu-vp-mark, .neu-af-donemark) keeps it.
@@ -20,7 +20,7 @@
 [data-neu][data-neu][data-neu][data-neu] .neu-af-donemark > svg,
 [data-neu][data-neu][data-neu][data-neu] .neu-af-tick > svg,
 [data-neu][data-neu][data-neu][data-neu] .neu-vpd-row.is-done > svg[data-glyph="tick"],
-[data-neu][data-neu][data-neu][data-neu] .done-fold .done-ck{ box-sizing:border-box; flex:none; width:var(--neu-dot-check-size) !important; height:var(--neu-dot-check-size) !important; border-radius:50%; color:var(--neu-dot-check-ink) !important; stroke-width:var(--neu-dot-check-stroke) !important; background-color:var(--neu-dot-done) !important; background-image:var(--neu-dot-bead) !important; box-shadow:var(--neu-dot-done-shadow) !important; }
+[data-neu][data-neu][data-neu][data-neu] .done-fold .done-ck{ box-sizing:border-box; width:var(--neu-dot-check-size) !important; height:var(--neu-dot-check-size) !important; border-radius:50%; color:var(--neu-dot-check-ink) !important; stroke-width:var(--neu-dot-check-stroke) !important; background-color:var(--neu-dot-done) !important; background-image:var(--neu-dot-bead) !important; box-shadow:var(--neu-dot-done-shadow) !important; flex:none; }
 
 /* THE SHOPPING LIST'S DONE MARK (owner 12/29/2026: a small check inside the round green mark, no square box).
    The done mark is the done check's size and carries the family's tick (--neu-gl-tick), so done is told by shape and not by color alone. */
@@ -60,7 +60,7 @@
 [data-neu][data-neu][data-neu][data-neu] .food-row[data-light="needs"] .fcheck::before,
 [data-neu][data-neu][data-neu][data-neu] .gk.gk-v2 .row.guest .tok.r-maybe::after,
 [data-neu][data-neu][data-neu][data-neu] .gk.gk-v2 .acts .a.rm::before,
-[data-neu][data-neu][data-neu][data-neu] .shell-menu-dot{ background-color:var(--neu-dot-needs) !important; background-image:var(--neu-dot-bead) !important; box-shadow:var(--neu-dot-needs-shadow) !important; }
+[data-neu][data-neu][data-neu][data-neu] .shell-menu-dot{ background-color:var(--neu-dot-needs) !important; background-image:var(--neu-dot-bead) !important; box-shadow:var(--neu-dot-needs-shadow) !important; flex:none; }
 [data-neu][data-neu][data-neu][data-neu] .neu-iv-here,
 [data-neu][data-neu][data-neu][data-neu] .neu-mh-led,
 [data-neu][data-neu][data-neu][data-neu] .neu-fl-chipdot.is-done,
@@ -77,10 +77,10 @@
 [data-neu][data-neu][data-neu][data-neu] .gk.gk-v2 .tq-tok.sent::after,
 [data-neu][data-neu][data-neu][data-neu] .neu-cut.is-safe::before,
 [data-neu][data-neu][data-neu][data-neu] .vcard.open .vc-statuspick button.vc-pill[aria-pressed="true"]:last-child::before,
-[data-neu][data-neu][data-neu][data-neu] .neu-sent-led{ background-color:var(--neu-dot-done) !important; background-image:var(--neu-dot-bead) !important; box-shadow:var(--neu-dot-done-shadow) !important; }
+[data-neu][data-neu][data-neu][data-neu] .neu-sent-led{ background-color:var(--neu-dot-done) !important; background-image:var(--neu-dot-bead) !important; box-shadow:var(--neu-dot-done-shadow) !important; flex:none; }
 /* The stages before the chosen one. ITS OWN RULE: inside a selector list, the build's minifier reads `:has(~ x)` as nesting and drops the neighbors
    (test: e2e/everySelectorSurvivesTheBuild.spec.mjs). */
-[data-neu][data-neu][data-neu][data-neu] .vcard.open .vc-statuspick button.vc-pill:has(~ button.vc-pill[aria-pressed="true"])::before{ background-color:var(--neu-dot-done) !important; background-image:var(--neu-dot-bead) !important; box-shadow:var(--neu-dot-done-shadow) !important; }
+[data-neu][data-neu][data-neu][data-neu] .vcard.open .vc-statuspick button.vc-pill:has(~ button.vc-pill[aria-pressed="true"])::before{ background-color:var(--neu-dot-done) !important; background-image:var(--neu-dot-bead) !important; box-shadow:var(--neu-dot-done-shadow) !important; flex:none; }
 /* The main keys' dot (the six lit keys), and The day's and today's marks on the timelines. */
 [data-neu][data-neu][data-neu][data-neu] .hero.elegant .card.hero-card .cta:not(.soft):not(:disabled)::before,
 [data-neu][data-neu][data-neu][data-neu] .shell-cta .cta:first-of-type:not(.soft):not(:disabled)::before,
@@ -122,8 +122,8 @@
 [data-neu][data-neu][data-neu][data-neu] .vd-reply-apply:not(:disabled)::before,
 [data-neu][data-neu][data-neu][data-neu] .neu-vn-cap > div:first-child > button.cta:not(:disabled)::before,
 [data-neu][data-neu][data-neu][data-neu] .neu-vn-ask .neu-key.is-lit:not(:disabled)::before,
-[data-neu][data-neu][data-neu][data-neu] .neu-set-key[data-lit]::after{ background-color:var(--neu-dot-now) !important; background-image:var(--neu-dot-bead) !important; box-shadow:var(--neu-dot-now-shadow) !important; }
-[data-neu][data-neu][data-neu][data-neu] .neu-led{ background-color:var(--neu-dot-now) !important; background-image:var(--neu-dot-bead) !important; box-shadow:var(--neu-dot-now-shadow) !important; }   /* the calendar rail's scrub handle and the hold key's light: the blue bead (was a flat accent, dE 20 in light) */
+[data-neu][data-neu][data-neu][data-neu] .neu-set-key[data-lit]::after{ background-color:var(--neu-dot-now) !important; background-image:var(--neu-dot-bead) !important; box-shadow:var(--neu-dot-now-shadow) !important; flex:none; }
+[data-neu][data-neu][data-neu][data-neu] .neu-led{ background-color:var(--neu-dot-now) !important; background-image:var(--neu-dot-bead) !important; box-shadow:var(--neu-dot-now-shadow) !important; flex:none; }   /* the calendar rail's scrub handle and the hold key's light: the blue bead (was a flat accent, dE 20 in light) */
 /* ─── STATUS TILES WEAR THEIR STATUS (owner 12/15/2026 18:58 and 19:00; docs/audits/2026-12-15_AMBER_INK.md) ───
    A tile's ICON and COPY read the status ink (statusLegend STATUS.<state>.ink, neuTokens.status.ink) the way its dot and lip read the status token.
    Which states are on, and whether the ink clears 3:1 (icon) and 4.5:1 (copy: if not, it stays the tile's own ink) on the plate, is theme.js's: it writes html[data-status-ink-icon] and
@@ -168,7 +168,7 @@ html[data-status-ink-text~="next"] [data-neu][data-neu][data-neu][data-neu] .boa
 [data-neu][data-neu][data-neu][data-neu] .neu-rail-b.is-done .neu-rail-dot::before,
 [data-neu][data-neu][data-neu][data-neu] .neu-day-tail [data-dayof-collapsed] .fcheck,
 [data-neu][data-neu][data-neu][data-neu] .nsp-state[data-state="set"]::before{ background-color:var(--neu-dot-done) !important; background-image:var(--neu-dot-done-face) !important; box-shadow:var(--neu-dot-done-shadow) !important;
-  width:var(--neu-dot-mark-size) !important; height:var(--neu-dot-mark-size) !important; min-width:var(--neu-dot-mark-size) !important; box-sizing:border-box; border-radius:50% !important; }
+  width:var(--neu-dot-mark-size) !important; height:var(--neu-dot-mark-size) !important; min-width:var(--neu-dot-mark-size) !important; box-sizing:border-box; border-radius:50% !important; flex:none; }
 /* needs */
 [data-neu][data-neu][data-neu][data-neu] .yp-legend [data-yp-legend-dot="needs"],
 [data-neu][data-neu][data-neu][data-neu] .nsp-state[data-state="open"]::before,
@@ -199,7 +199,7 @@ html[data-status-ink-text~="next"] [data-neu][data-neu][data-neu][data-neu] .boa
 [data-neu][data-neu][data-neu][data-neu] .gk .partpage[data-part="money"] .parthero .fig.warn::before,
 [data-neu][data-neu][data-neu][data-neu] .hero.elegant .ef-row .ef-why[data-reason="time"]::before,
 [data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] .board[data-shell-view="next"] .then-fold .ef-list .ef-row:has(.ef-why)::before{ background-color:var(--neu-dot-needs) !important; background-image:var(--neu-dot-needs-face) !important; box-shadow:var(--neu-dot-needs-shadow) !important;
-  width:var(--neu-dot-mark-size) !important; height:var(--neu-dot-mark-size) !important; min-width:var(--neu-dot-mark-size) !important; box-sizing:border-box; border-radius:50% !important; }
+  width:var(--neu-dot-mark-size) !important; height:var(--neu-dot-mark-size) !important; min-width:var(--neu-dot-mark-size) !important; box-sizing:border-box; border-radius:50% !important; flex:none; }
 /* late */
 [data-neu][data-neu][data-neu][data-neu] .neu-light.is-late,
 [data-neu][data-neu][data-neu][data-neu] .row.step[data-late] .mark,
@@ -215,7 +215,7 @@ html[data-status-ink-text~="next"] [data-neu][data-neu][data-neu][data-neu] .boa
 [data-neu][data-neu][data-neu][data-neu] [data-overdue-here] > div:first-child::before,
 [data-neu][data-neu][data-neu][data-neu] .hero.elegant .ef-row .ef-why[data-late]::before,
 [data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] .board[data-shell-view="next"] .then-fold .ef-list .ef-row:has(.ef-why[data-late])::before{ background-color:var(--neu-dot-needs) !important; background-image:var(--neu-dot-late-face) !important; box-shadow:var(--neu-dot-needs-shadow) !important;
-  width:var(--neu-dot-mark-size) !important; height:var(--neu-dot-mark-size) !important; min-width:var(--neu-dot-mark-size) !important; box-sizing:border-box; border-radius:50% !important; }
+  width:var(--neu-dot-mark-size) !important; height:var(--neu-dot-mark-size) !important; min-width:var(--neu-dot-mark-size) !important; box-sizing:border-box; border-radius:50% !important; flex:none; }
 /* now */
 [data-neu][data-neu][data-neu][data-neu] .yp-legend [data-yp-legend-dot="next"],
 [data-neu][data-neu][data-neu][data-neu] .neu-light.is-now:not(:is(.neu-af-cta, .neu-key.is-lit) > *),
@@ -225,7 +225,7 @@ html[data-status-ink-text~="next"] [data-neu][data-neu][data-neu][data-neu] .boa
 [data-neu][data-neu][data-neu][data-neu] .neu-hr-light.is-now,
 [data-neu][data-neu][data-neu][data-neu] .neu-hr-light.is-next,
 [data-neu][data-neu][data-neu][data-neu] .gk .val.next::before{ background-color:var(--neu-dot-now) !important; background-image:var(--neu-dot-now-face) !important; box-shadow:var(--neu-dot-now-shadow) !important;
-  width:var(--neu-dot-mark-size) !important; height:var(--neu-dot-mark-size) !important; min-width:var(--neu-dot-mark-size) !important; box-sizing:border-box; border-radius:50% !important; }
+  width:var(--neu-dot-mark-size) !important; height:var(--neu-dot-mark-size) !important; min-width:var(--neu-dot-mark-size) !important; box-sizing:border-box; border-radius:50% !important; flex:none; }
 /* open */
 [data-neu][data-neu][data-neu][data-neu] .yp-legend [data-yp-legend-dot="open"],
 [data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row:has(.yp-st.is-open):not([data-before-day])::after,
@@ -237,7 +237,7 @@ html[data-status-ink-text~="next"] [data-neu][data-neu][data-neu][data-neu] .boa
 [data-neu][data-neu][data-neu][data-neu] .srail-lg.is-open .srail-lgdot,
 [data-neu][data-neu][data-neu][data-neu][data-shell="side"][data-rail="1"] .board[data-shell-view="next"] .then-fold .ef-list .ef-row::before,
 [data-neu][data-neu][data-neu][data-neu] .neu-more-row:not(.is-now, .is-late, .neu-more-door) .neu-more-led{ background-color:var(--neu-dot-open) !important; background-image:var(--neu-dot-open-face) !important; box-shadow:var(--neu-dot-open-shadow) !important;
-  width:var(--neu-dot-mark-size) !important; height:var(--neu-dot-mark-size) !important; min-width:var(--neu-dot-mark-size) !important; box-sizing:border-box; border-radius:50% !important; }
+  width:var(--neu-dot-mark-size) !important; height:var(--neu-dot-mark-size) !important; min-width:var(--neu-dot-mark-size) !important; box-sizing:border-box; border-radius:50% !important; flex:none; }
 /* A tile's mark sits in its corner, clear of the icon at the narrowest tile (360). */
 [data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu][data-neu] .board[data-shell-view="plan"] .yp-row::after{ top:calc(var(--neu-sp-gapTight) / 2 + var(--neu-dot-mark-inset)) !important; right:calc(var(--neu-sp-gapTight) / 2 + var(--neu-dot-mark-inset)) !important; }
 /* the sidebar's keys, the same step in from their own spacing (neu-vp-shell.css places them at gapRow / gapTight) */

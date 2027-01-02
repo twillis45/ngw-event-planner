@@ -45,7 +45,7 @@
   "src/lib/lodgingIntel.js": "External links (Open Vrbo), a title sentence, a copy line, and an `act` with no reader outside lodgingIntel.",
   "src/lib/planHeroCopy.js": "Imported only by src/App.js (the frozen legacy app), not by hostv2.",
   "src/lib/procurement.js": "\"Go one size down\" is a verb phrase naming the work.",
-  "src/lib/stepTarget.js": "Row-button labels (checklistActionFor .mini). The hero no longer reads them: CommandCenter's urgent-step tier takes the step's own words (workWords).",
+  "src/lib/stepTarget.js": "Row-button labels (checklistActionFor .mini). The hero no longer reads them: CommandCenter's urgent-step tier takes the step's own words (stepKey).",
   "src/lib/vendorIntelligence.js": "Vendor card links (.vd-link) and copilot copy; not lit keys.",
   "hostv2/src/CallsPartPage.jsx": "A hero status label (\"Open now\" of N calls), not a key.",
   "hostv2/src/HostShellV2.jsx": "Toast action button (\"Open the contract\"), not a lit key.",

@@ -180,7 +180,7 @@ import NeuRoundTwo, { NeuRoundTwoNote } from './NeuRoundTwo.jsx'; // round 2: th
 import { roundTwoFacts, comesWithYou, roundTwoLine, roundTwoTitle, roundTwoOf, roundTwoWelcomeOpen, roundTwoNoteOpen } from '@app/lib/roundTwo';
 import { partPathFor, litKeyFor, pathStatus, statusTally, pageAsks, SECTION_PARTS, SECTION_PAGE, sectionOfPart, sectionRowStatus, outdoorsForDoors } from './partPathFor.js';
 import { engineStepFor, ENGINE_STEP_PARTS, goWithLabel, foodDoorKind, NOTHING_PRICED } from '@app/lib/partPaths';
-import { isContainerLabel, workWords } from '@app/lib/partPath';
+import { isContainerLabel, workWords, stepKey } from '@app/lib/partPath';
 import { DAY_COMPLETE_COPY } from '@app/lib/dayOfCopy';
 import { identityStatement } from '@app/lib/eventIdentity';
 import { getToday, daysUntil, daysUntilEnd, eventDateStatus, rsvpDeadlineFor, taskTimeStatus, isDuringEvent, dayIndexOf, spanNights, spanEnd, targetMonthLabel, saturdaysOfMonth, localISO, usShortDate, isoDatesInWords } from '@app/lib/dates';
@@ -7203,7 +7203,7 @@ export default function HostShellV2() {
     // The reply raise's TITLE is a status ("8 haven't replied"), so its key would read as a count, not a key; its ASK is the act
     // ("Nudge the 8 who haven't replied."), the same words as the heading (dead ends F-R3-1, the key regressed when lit key zero renamed it).
     if (isContainerLabel(words) && isNudgeAsk(a)) return workWords(a.ask) || workWords(a.title);
-    return isContainerLabel(words) ? workWords(a.title) : null;
+    return isContainerLabel(words) ? stepKey(a.title) : null;
   };
   const pageStatus = (page, needsYou) => { const r = shellPagePath(page); return r ? pathStatus(r.path, needsYou, r.asking) : null; };
   // THE SIDEBAR FOLLOWS THE PLAN PART (owner, 12/5/2026): a row that is a

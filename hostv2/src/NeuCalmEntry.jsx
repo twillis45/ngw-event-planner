@@ -5,6 +5,7 @@
 // the two can never say different things. Tap the key (or Escape) and the plan is there. Reduced motion: the
 // number just sits.
 import { useEffect, useRef } from 'react';
+import { titleUnderHeadline } from '@app/lib/partPath';
 import './neu.css';
 import { Glyph } from './glyphs';
 import './neu-photo.css';
@@ -86,7 +87,7 @@ export default function NeuCalmEntry({ name, dateLabel, days, ask, onOpen, onOpe
           {lead && (<>
             <p className="neu-calm-sl">When you’re ready</p>
             <button type="button" className="neu-calm-lead" data-calm-item="0" onClick={() => (lead.go && onOpenItem ? onOpenItem(lead) : onOpen())}>
-              <span className="neu-calm-lt">{lead.title}</span>{lead.sub && <small>{lead.sub}</small>}
+              <span className="neu-calm-lt">{titleUnderHeadline(lead.title, ask)}</span>{lead.sub && <small>{lead.sub}</small>}
             </button>
           </>)}
           {then && then.length > 0 && (<>

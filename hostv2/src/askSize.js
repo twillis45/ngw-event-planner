@@ -9,6 +9,7 @@
 // rules that set the ask's size with !important (neu-dn.css, neu-ip.css); no stylesheet carries a number.
 import { createElement, Fragment } from 'react';
 import TOK from './neuTokens.json';
+import { HERO_HEAD_MAX } from '@app/lib/heroAsk';
 import { ASK_MAX_LINES } from './askLimits.js';   // the cap's one home: a leaf module, so the e2e specs can import it too (this file pulls in a .json)
 export { ASK_MAX_LINES };
 
@@ -68,8 +69,10 @@ export const fitAsk = (el) => {
   const lineMin = ASK_FLOOR * LINE * 3;
   const hMax = Math.max(lineMin, avail);
   const lh = parseFloat(getComputedStyle(el).lineHeight) / ceil || LINE;
-  // the budget (4 lines or 30 percent), but never more than the room above the bar, and never more than three lines (ASK_MAX_LINES)
-  const budget = (px) => Math.min(Math.max(ASK_LINES * px * lh, ASK_SHARE * vh), hMax, ASK_MAX_LINES * px * lh);
+  // the budget (4 lines or 30 percent), but never more than the room above the bar, and never more than three lines (ASK_MAX_LINES).
+  // A headline past HERO_HEAD_MAX is a step said whole (owner 1/2/2027): it has the four lines of the budget.
+  const cap = n > HERO_HEAD_MAX ? ASK_LINES : ASK_MAX_LINES;
+  const budget = (px) => Math.min(Math.max(ASK_LINES * px * lh, ASK_SHARE * vh), hMax, cap * px * lh);
   const height = () => el.getBoundingClientRect().height;
   // a label that already fits at the size the screen gave it is left exactly as it was
   if (height() <= budget(ceil) + 1) return;

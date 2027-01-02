@@ -6,14 +6,17 @@
 //
 // THE CENSUS CALLS THE REAL BUILDERS, not a list: every playbook step through heroAskFor's step branch (937 today), every authored decision ask
 // and every wording the ask table owns. A longer string fails here naming the string and its file.
-// RATCHET: a step with no clause that fits has its words cut at a word and ends in an ellipsis; the number of those can only fall
-// (heroHeadlineBaseline.json: author the step's act in its first clause, then lower the baseline by hand).
+// A STEP IS SAID ONCE (owner 1/2/2027): a step with no clause that fits is headlined whole, its first sentence up to HERO_WHOLE_MAX (120), where it
+// was cut at a word before; only a sentence past 120 is still cut (at a clause, else at a word). Every other headline keeps the 60.
+// RATCHET: the number of steps with no clause inside HERO_HEAD_MAX can only fall (the same 183 steps that were cut at a word on 12/16;
+// heroHeadlineBaseline.json: author the step's act in its first clause, then lower the baseline by hand).
 import { test, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ALL_PLAYBOOKS, playbookDecisionBoard } from '@app/lib/playbooks';
-import { heroAskFor, ASK_KINDS, VENDOR_ASK_VERBS, HERO_HEAD_MAX } from '@app/lib/heroAsk';
+import { heroAskFor, ASK_KINDS, VENDOR_ASK_VERBS, HERO_HEAD_MAX, HERO_WHOLE_MAX } from '@app/lib/heroAsk';
+import { firstSentence } from '@app/lib/askVoice';
 import { questionFrom, normalizeAsk } from '@app/lib/askVoice';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -46,8 +49,11 @@ test('(premise) the census reaches every producer', () => {
   expect(all.filter((e) => e.kind === 'decision').length).toBeGreaterThan(400);
   expect(all.every((e) => typeof e.text === 'string' && e.text.length > 0)).toBe(true);
 });
-test('every headline is at most HERO_HEAD_MAX characters', () => {
-  const over = all.filter((e) => e.text.length > HERO_HEAD_MAX).map((e) => `${e.who} (${e.text.length}): "${e.text}" in ${fileOf(e.src)}`);
+const bare = (x) => String(x || '').replace(/[.?!…]+$/, '').trim().toLowerCase();
+test('every headline is at most HERO_HEAD_MAX characters, save a step said whole (at most HERO_WHOLE_MAX and its closing mark)', () => {
+  expect([HERO_HEAD_MAX, HERO_WHOLE_MAX]).toEqual([60, 120]);
+  const saidWhole = (e) => e.kind === 'step' && e.text.length <= HERO_WHOLE_MAX + 1 && (bare(e.text) === bare(firstSentence(e.src)) || (firstSentence(e.src).length > HERO_WHOLE_MAX && bare(firstSentence(e.src)).startsWith(bare(e.text))));
+  const over = all.filter((e) => e.text.length > HERO_HEAD_MAX && !saidWhole(e)).map((e) => `${e.who} (${e.text.length}): "${e.text}" in ${fileOf(e.src)}`);
   expect(over).toEqual([]);
 });
 test('the Cancun budget step reads as its act, and the rest of its words stay in its label', () => {
@@ -55,9 +61,9 @@ test('the Cancun budget step reads as its act, and the rest of its words stay in
   expect(s.text).toBe('Decide the budget together first.');
   expect(s.src).toContain('a number you both agree to');
 });
-test('RATCHET: steps whose first clause did not fit and were cut at a word can only fall', () => {
+test('RATCHET: steps with no clause inside HERO_HEAD_MAX can only fall', () => {
   const base = JSON.parse(fs.readFileSync(path.join(here, 'heroHeadlineBaseline.json'), 'utf8')).cutAtAWord;
-  const cut = all.filter((e) => e.kind === 'step' && /…$/.test(e.text));
-  expect(cut.length, 'steps cut at a word: ' + cut.slice(0, 5).map((e) => e.who).join(', ') + ' …; author the act in the first clause, then lower the baseline').toBeLessThanOrEqual(base);
+  const cut = all.filter((e) => e.kind === 'step' && e.text.length > HERO_HEAD_MAX);
+  expect(cut.length, 'steps with no clause that fits: ' + cut.slice(0, 5).map((e) => e.who).join(', ') + ' …; author the act in the first clause, then lower the baseline').toBeLessThanOrEqual(base);
   expect(base - cut.length, 'the baseline is above today (' + cut.length + '): lower heroHeadlineBaseline.json to it').toBeLessThan(1);
 });

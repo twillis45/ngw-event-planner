@@ -62,6 +62,30 @@ export const workWords = (text, max = WORK_KEY_MAX) => {
   return t && t.length <= max && !isContainerLabel(t) ? t : null;
 };
 
+// A STEP IS SAID ONCE (owner 1/2/2027): the headline says the step, its key says only the act. The one reader of a step's words for a key: the
+// step's own words, whole when they fit STEP_KEY_MAX, else up to its first "about", "for" or "with". Never an ellipsis, never new words; null when
+// no such cut reads as an act (the caller keeps its "Open …" label).
+export const STEP_KEY_MAX = 32;
+const STEP_DETAIL = /\s+(?:about|for|with)\b/;   // lowercase only: "Cancel For Any Reason" is a name
+const NOT_A_CUT = /^(?:if|when|before|after|unless|once|while|until|do not|don['’]t|never|skip|no)\b/i;   // a cut here would change the meaning
+export const stepKey = (words) => {
+  const t = workWords(words, Infinity);
+  if (!t || t.length <= STEP_KEY_MAX) return t;
+  const m = !NOT_A_CUT.test(t) && STEP_DETAIL.exec(t);
+  if (!m) return null;
+  const p = t.slice(0, m.index).replace(/[\s,;]+$/, '');
+  // one word ("Ask"), a dangling word ("Find the one") or an open bracket or quote is no act
+  const reads = p.split(/\s+/).length >= 2 && !/\b(?:the|a|an|ones?|what|only|any|and|or)$/i.test(p) && (p.match(/[(]/g) || []).length === (p.match(/[)]/g) || []).length && (p.match(/["“”]/g) || []).length % 2 === 0;
+  return reads && p.length <= STEP_KEY_MAX ? p : null;
+};
+/** A list row under a headline: when the headline already says the row's title (whole, or cut with … past its cap), the row takes the step's key. */
+export const titleUnderHeadline = (title, headline) => {
+  const bare = (x) => String(x || '').replace(/[.?!]+$/, '').trim().toLowerCase();
+  const h = bare(headline);
+  const said = title && (bare(title) === h || (h.endsWith('…') && bare(title).startsWith(h.slice(0, -1))));
+  return said ? stepKey(title) || title : title;
+};
+
 /** The questions still to ask, in the part's order. */
 export function partQuestions(part, ev) {
   const out = [];
