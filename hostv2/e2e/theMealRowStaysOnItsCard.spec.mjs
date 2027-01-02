@@ -30,5 +30,9 @@ for (const [name, look] of [['flat', '?elegant=1&parts=old'], ['depth', '?elegan
     expect(got.past, JSON.stringify(got)).toBeLessThanOrEqual(0);
     expect(got.under, JSON.stringify(got)).toBe(true);
     expect(got.title, JSON.stringify(got)).toBeGreaterThan(got.row / 2);
+    // Its tap opens where the food is, and the screen holds (a merge left it pointing at a map that was gone).
+    await row.click();
+    await expect(page.getByText('This screen stopped working.')).toHaveCount(0);
+    await expect(row).toHaveCount(0);
   });
 }

@@ -10393,6 +10393,8 @@ export default function HostShellV2() {
     else if (r.kind === 'space') openWhatToBring(from);
     else if (r.kind === 'crabs') open('crabs');
     else if (r.kind === 'lodging') goToLodgingCockpit();
+    // A restaurant meal with no price yet: its row opens where the food is.
+    else if (r.kind === 'meal') open(foodDoorKind(event, foodPlan, { noKitchen }));
     else {
       if (r.kind === 'budget') setPaymentEntry({ eventId: event.id, rowId: r.budgetRowIds[0], category: '', amount: '', error: '' });
       if (!(sheet && sheet.kind === 'budget' && sheet.legacy)) open('budget');
@@ -30907,7 +30909,7 @@ export default function HostShellV2() {
                       })}
                       {spend.mealToPrice && (
                         <div className={neuMode ? 'neu-ml-item' : undefined}>
-                          <button className={neuMode ? 'brow neu-ml-row' : 'brow'} data-row="meal" onClick={GO_SPEND.food}
+                          <button className={neuMode ? 'brow neu-ml-row' : 'brow'} data-row="meal" onClick={moneyRowGo({ kind: 'meal' })}
                             style={neuMode ? undefined : { display: 'block', width: '100%', textAlign: 'left', background: 'none', border: 'none', borderTop: '1px solid var(--line-soft)', font: 'inherit', color: 'inherit', cursor: 'pointer' }}>
                             <div className="line" style={{ padding: '0 0 var(--sp-1)' }}>
                               <span>{spend.mealToPrice.title} <Glyph name="chevron" size={12} className="chev" style={{ position: 'static', color: 'var(--faint)' }} /></span>
