@@ -238,7 +238,9 @@ const OUTDOOR_WORD_RE = new RegExp(
 );
 // WORDS THAT NAME NO PLACE SHE WILL BE (review w3-b6 rounds 3 and 4), taken out before any outdoor word is read.
 const NOT_A_PLACE = [
-  /\bcourtyard by marriott\b/gi,
+  // A hotel's NAME is not a courtyard she will be in (1/2/2027).
+  /\bcourtyard( by)? marriott\b/gi,
+  /\bcourtyard (hotel|inn|suites)\b/gi,
   /\byard (signs?|games?|sales?)\b/gi,
   // Fabric is measured in yards: "3 yards of tulle".
   /(\b\d+(\.\d+)?|\b(a|one|two|three|four|five|six|few)) ?yards\b|\byards of\b/gi,
