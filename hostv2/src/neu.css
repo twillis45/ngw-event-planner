@@ -382,7 +382,7 @@
 [data-neu] .cta.big:not(.soft):not(:disabled)::before,
 [data-neu] .neu-handoff-go:not(.soft):not(:disabled)::before,
 [data-neu] .neu-live-done:not(.soft):not(:disabled)::before{
-  content:''; display:inline-block; width:var(--neu-dot-mark-size); height:var(--neu-dot-mark-size); margin:0 12px 2px 0; vertical-align:middle; border-radius:50%;
+  content:''; display:inline-block; width:var(--neu-dot-mark-size); height:var(--neu-dot-mark-size); margin:0 var(--sp-3) var(--dot-base) 0; vertical-align:middle; border-radius:50%;
 }
 @keyframes neu-led-fade{ 0%,100%{ opacity:var(--neu-rm-op-min, .35); } 50%{ opacity:var(--neu-rm-op-max, 1); } }
 @media (prefers-reduced-motion:reduce){
@@ -621,7 +621,7 @@
    amber LED (amber text reads brown in light); the bar is a carved well with an ink fill, not a green slab. */
 [data-neu] .pulse-rw > .pulse-ends > span:first-child{ display:none; }   /* "Today" sat under the far end, which is the day itself; with "3 days" already off (9:33 ruling) the end says nothing */
 [data-neu] .pulse-track{ margin-right:28px; }
-[data-neu] .pulse-day{ right:-24px; width:var(--neu-dot-mark-size); height:var(--neu-dot-mark-size); border-radius:50%; }   /* clear of a last-due mark (owner screenshot 12/9 13:16: the two still touched) */
+[data-neu] .pulse-day{ right:calc(-1 * var(--sp-6)); width:var(--neu-dot-mark-size); height:var(--neu-dot-mark-size); border-radius:50%; }   /* clear of a last-due mark (owner screenshot 12/9 13:16: the two still touched) */
 [data-neu] .pulse-mk{ background:var(--neu-c-ink2); box-shadow:none; }
 [data-neu] .pulse-mk.is-soon{ background:var(--neu-c-ink); }
 [data-neu] .pulse-mk.is-late{ width:var(--neu-dot-mark-size); height:var(--neu-dot-mark-size); margin-left:calc(var(--neu-dot-mark-size) / -2); }   /* the inlaid dot, centered on its day (neu-dot.css) */

@@ -317,7 +317,7 @@
 [data-neu][data-neu] .neu-bd .neu-bd-lit{ stroke:var(--bd-light); filter:drop-shadow(0 0 4px color-mix(in srgb, var(--bd-light) 60%, transparent)); transition:stroke var(--ms-base) ease; }
 [data-neu] .neu-bd-mark{ position:absolute; width:2px; height:12px; border-radius:1px; background:var(--neu-c-ink2); pointer-events:none; }
 [data-neu] .neu-bd-state{ margin-top:4px; font-size:13px; font-weight:600; color:var(--neu-c-ink2); font-variant-numeric:tabular-nums; }
-[data-neu] .neu-bd-state::before{ content:''; display:inline-block; width:var(--neu-dot-mark-size); height:var(--neu-dot-mark-size); margin-right:6px; border-radius:50%; vertical-align:middle; }
+[data-neu] .neu-bd-state::before{ content:''; display:inline-block; width:var(--neu-dot-mark-size); height:var(--neu-dot-mark-size); margin-right:var(--neu-sp-gapRow); border-radius:50%; vertical-align:middle; }
 @media (prefers-reduced-motion:reduce){ [data-neu][data-neu] .neu-bd .neu-bd-lit{ transition:none; } }
 
 /* ─── OVER BUDGET, THE WAY BACK (canvas MN11): the part past the line is hatched amber; each way is a key you

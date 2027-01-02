@@ -127,6 +127,11 @@
   --r-sm:8px;
   --r-md:12px;
   --r-row:14px; /* the compact row/pill radius — focus rows, workstream chips, sweep rows */
+  /* The depth look's values that are off the --sp grid, named for the rule each holds. */
+  --money-head-pad-x:18px;      /* the money head's sides */
+  --money-head-pad-foot:14px;   /* the money head's room under its last row */
+  --money-head-radius:30px;     /* the money head's corner */
+  --dot-base:2px;               /* lifts an inline dot off the foot of its line, to center on the words beside it */
   --r-lg:16px;
   --r-xl:20px;
   --r-pill:999px;
