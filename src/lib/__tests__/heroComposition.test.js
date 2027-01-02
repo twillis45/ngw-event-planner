@@ -351,7 +351,9 @@ describe('re-sit — the sheet rows use the hero’s theory', () => {
     const hardCoded = (src.match(/background: 'var\(--danger-tint\)' \}\}>\{PAST_WINDOW\}<\/span>/g) || []).length;
     expect(hardCoded).toBe(1); // the single definition inside lateChip, nowhere else
     expect((src.match(/\{lateChip\}/g) || []).length).toBe(4);
-    expect((src.match(/\{lateLine && <span className="v-meta">/g) || []).length).toBe(4);
+    // 2027-01-02: a FIFTH late line, the open menu card (owner 1/1/2027, the menu opens
+    // with its lock key). Its heading and chip are the shared ones, so the chip count stays 4.
+    expect((src.match(/\{lateLine && <span className="v-meta">/g) || []).length).toBe(5);
   });
 
   it('danger is reserved for a call nothing is holding', () => {
