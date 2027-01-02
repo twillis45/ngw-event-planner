@@ -34,7 +34,7 @@ import { cashBarDecisionsFor, cashBarKeeps, aliasedChoices } from './cashBarCove
 import { cateredCourseDecisionsFor, cateredCourseCovers, cateredCoursePendingWhy } from './cateredCourse';
 import { serviceStyleDecisionsFor } from './serviceStyles';
 import { stayFoodDecisionsFor } from './stayFood';
-import { buildFacts, proposedPickFor, resolveCopy, defaultIsOffered } from './recommendedPick';
+import { buildFacts, proposedPickFor, evaluateRecommendation, resolveCopy, defaultIsOffered } from './recommendedPick';
 import { matchGuestIndexByName } from '../guestMerge';
 import { ANCHOR_HOUR, parseStartMinutes, eventArrivalMinutes } from '../eventWhen';
 import { spanNights, spanEnd, daysUntil, SHORT_NOTICE_DAYS } from '../dates';
@@ -130,7 +130,7 @@ import { vendorDisplayName } from '../vendorDisplayName';
 import { destinationContextFor, isGroundedDestination } from '../knowledge/destinationContext';
 import { venueFor, isHomeVenueName } from '../venueFor';
 import { isSmallTrip } from '../cvbIntel';
-import { withPlaceRule, placeAllows, placeStepsFor, stepHunts, houseRunsRoom, eveningRows, stepStandsDownAtPlace } from '../placeRule';
+import { withPlaceRule, placeAllows, placeStepsFor, stepHunts, endTimeAsk, restaurantMeal, houseRunsRoom, eveningRows, stepStandsDownAtPlace } from '../placeRule';
 import { settledFromFacts, knownPartOf, allergyAsk, confirmAskFor, hostHeadcount, isCountCall } from '../knownFacts';
 import { placeIsOutdoors, mayBeOutdoors, mayBeHeldOutside, isSaidOutside } from '../placeIntelligence';
 import { effectiveAccessibility, isGroundedAccessibility } from '../knowledge/accessibilityContext';
@@ -1674,6 +1674,9 @@ export function taskLabelFor(event, t) {
   return (m && t.modeLabel[m]) || t.label;
 }
 
+// A row's note as her answers word it (`copyByAnswer.note`): one reader for the gear list, the food list and the nudge.
+const noteFor = (row, event) => resolveAnsweredCopy(row.note || '', row.copyByAnswer && row.copyByAnswer.note, event);
+
 // ── Decision-ANSWERED copy override (never assume an unconfirmed default) ─────
 // A schedule/task/vendor entry's instructional text (`what` / `label` / `altToDIY`)
 // may carry `copyByAnswer: { [decisionId]: { [answeredValue]: overrideText } }` so
@@ -2370,6 +2373,9 @@ export function playbookChecklist(event, asOf) {
     if (!rowShown(event, t) || stepStandsDownAtPlace(event, t)) continue;
     if (t.smallLabel && isSmallTrip(event)) t = { ...t, label: t.smallLabel };
     if (stepHunts(event, t, playbook.tasks) && !stepFinished(event, `pbt-${event.id}-${t.id}`)) continue;
+    // A finished step keeps its words; an open tour of a saved place asks when it has to end.
+    const _endAsk = !stepFinished(event, `pbt-${event.id}-${t.id}`) && endTimeAsk(event, t, playbook.tasks);
+    if (_endAsk) t = { ...t, label: _endAsk, copyByAnswer: undefined, detailFromLabel: true };
     // Stand-down gate — a task tagged standsDownWhen retires once the host has
     // ANSWERED one of those ways (never on a default; see standsDown). The same
     // vocabulary decisions use. First use: the wedding's license steps after a
@@ -2464,7 +2470,7 @@ export function playbookChecklist(event, asOf) {
       owner: '', // a solo host owns everything — no owner chip clutter
       dueInDays,
       // A place step's sentence sits under its title (words approved 12/31/2026).
-      ...(t.placeStep ? { detail: t.label.split(' — ').slice(1).join(' — '), facts: t.facts } : null),
+      ...(t.placeStep ? { detail: t.label.split(' — ').slice(1).join(' — '), facts: t.facts } : t.detailFromLabel ? { detail: t.label.split(' — ').slice(1).join(' — ') } : null),
       provenance: { source: `${playbook.type} playbook`, taskId: t.id, ...(tooLate ? { tooLate: true } : null), ...(celebration && t.phase === 'food' ? { group: DINNER_GROUP } : null) },
       // ── AND THE REASON TRAVELS WITH THE DATE (2026-10-06) ────────────────
       // The hop this sweep missed. The milestone has carried `airFloorBecause`
@@ -2808,7 +2814,7 @@ export function playbookTasks(event, asOf) {
       essential: !!p.essential,
       level: p.essential && dueInDays <= 1 ? 'attention' : 'neutral',
       consequence:
-        p.note ||
+        noteFor(p, event) ||
         `${p.qtyPerGuest != null ? `~${p.qtyPerGuest}/guest × ${guests} guests. ` : ''}A small buy now keeps the day-of calm.`,
       // NAME THE ACT, NOT THE TRIP (host ruling 2026-07-28: CTAs are the action
       // needed). "Take me to it" described the host moving; the list is the object
@@ -3894,7 +3900,7 @@ export function playbookCapacity(event) {
     const isOwned = !!owned[short];
     const c = costOf(r.item, qty, isOwned);
     const swaps = capacitySwaps(c.label, c.kind, capacityGroupFor(short, c.label));
-    items.push(offTotal({ key: short, item: r.item, short: name, name, qty, note: r.note || '', factor, factorType, added: false, owned: isOwned, skipped: !!skip[short], locked: lockOf(short, isOwned), group: capacityGroupFor(short, c.label), verb: capacityVerbFor(c.kind, isOwned), ...c, ...(swaps.length ? { alternatives: swaps } : {}) }));
+    items.push(offTotal({ key: short, item: r.item, short: name, name, qty, note: noteFor(r, event), factor, factorType, added: false, owned: isOwned, skipped: !!skip[short], locked: lockOf(short, isOwned), group: capacityGroupFor(short, c.label), verb: capacityVerbFor(c.kind, isOwned), ...c, ...(swaps.length ? { alternatives: swaps } : {}) }));
   }
   // Host-added supplies — SAME costing path (single source: supplyIntel). An optional
   // host-entered cost overrides the table (collapses the line to one number).
@@ -5833,10 +5839,12 @@ export function playbookDecisionOptions(event, id) {
   // down when the app genuinely knows otherwise (hostCapacity:'has_help', or
   // people the host has named as helping). No rules, or facts the app does not
   // know ⇒ the authored literal, unchanged.
-  const copy = resolveCopy(d, (() => {
-    try { return decisionFactsFor(event, pb); } catch (_e) { return {}; }
-  })());
+  const facts = (() => { try { return decisionFactsFor(event, pb); } catch (_e) { return {}; } })();
+  const copy = resolveCopy(d, facts);
+  // A rule whose reason is said beside its pick (`say`, words approved 1/2/2027). The others' reasons stay unsaid.
+  const rec = evaluateRecommendation(d, facts);
   return {
+    ...(rec && rec.rule.say ? { recommended: rec.pick, recommendedWhy: rec.because } : null),
     id: d.id,
     label: d.label,
     options: gatedOptions,
@@ -7009,7 +7017,7 @@ export function playbookFoodPlan(event, opts = {}) {
         geoBasis: _geo.basis,
         skipped: !!skip[p.id],
         locked: (p.id in lockedMap) ? Math.max(0, roundCurrency(Number(lockedMap[p.id]) || 0)) : null,
-        note: p.note || '', forgotten: /commonly forgotten/i.test(p.note || ''),
+        note: noteFor(p, event), forgotten: /commonly forgotten/i.test(p.note || ''),
         // alternatives: playbook-authored swap suggestions (cheaper/unavailable/dietary).
         // Only present when the purchase carries them; undefined otherwise (no empty array noise).
         // Authored alternatives win; else fall back to the shared canonical substitutes
@@ -7288,14 +7296,17 @@ export function playbookFoodPlan(event, opts = {}) {
   // WHAT SHE PAID FOR CATERING STAYS SPENT (review 2, 12/31/2026): a paid line
   // stays on the list, at what she paid, after the food answer stops using a caterer.
   const _catered = _usesCaterer && !!(_cateringRate || _quote);
-  if (_catered || _paidByHer(CATERING_LINE_ID)) {
-    const _paid = _catered ? null : Math.max(0, roundCurrency(Number(lockedMap[CATERING_LINE_ID]) || 0));
+  // AT A RESTAURANT the meal is the place's: no band of ours, until she has its price.
+  const _meal = restaurantMeal(event, playbook);
+  if (_catered || _paidByHer(CATERING_LINE_ID) || (_meal && _usesCaterer)) {
+    const _asking = _meal && !_quote;
+    const _paid = _catered && !_asking ? null : Math.max(0, roundCurrency(Number(lockedMap[CATERING_LINE_ID]) || 0));
     const _planned = guestCountFor(event).count || 0;
     const [cgLow, cgHigh] = (_catered && _cateringRate) || [0, 0];
     const _qName = _quote ? (vendorDisplayName(_quote.vendor) || String(_quote.vendor.name || 'Your caterer')) : '';
     list.unshift({
-      id: CATERING_LINE_ID, group: 'Food', short: _quote ? `Catering (the food) · ${_qName} ${_quote.booked ? 'booked' : 'quote'}` : 'Catering (the food)',
-      item: _quote ? `Catering — ${_qName}${_quote.booked ? ', booked' : '’s quote'}` : _catered ? 'Catering — the caterer provides the food' : 'Catering (the food)', owner: '', qty: guests,
+      id: CATERING_LINE_ID, group: 'Food', short: _quote ? `Catering (the food) · ${_qName} ${_quote.booked ? 'booked' : 'quote'}` : _asking ? _meal.title : 'Catering (the food)',
+      item: _quote ? `Catering — ${_qName}${_quote.booked ? ', booked' : '’s quote'}` : _asking ? _meal.title : _catered ? 'Catering — the caterer provides the food' : 'Catering (the food)', owner: '', qty: guests,
       // The price buys for the turnout; where that is past the planned number, the line says both ("21 guests (20 planned, 1 extra)").
       unit: shortUnit('guest', guests) + (_planned > 0 && guests > _planned ? ` (${_planned} planned, ${guests - _planned} extra)` : ''),
       essential: true, where: ['Caterer'], qtyOverridden: false, baseQty: guests,
@@ -7305,14 +7316,15 @@ export function playbookFoodPlan(event, opts = {}) {
       // the catering vendor's `costRange`; where that vendor is cited
       // (Thanksgiving's prepared dinner), the line carries the same block. A
       // quote is hers, so it carries none, and takes no regional factor.
-      costProvenance: (_catered && !_quote && _cateringProv) || null,
-      geoBasis: _quote || !_catered ? null : basketBasis,
+      costProvenance: (_catered && !_quote && !_asking && _cateringProv) || null,
+      geoBasis: _quote || !_catered || _asking ? null : basketBasis,
       units: guests, unitBase: '',
       // Was missing skipped/locked entirely (found in the 2026-07-11 food-plan
       // audit) — the caterer line couldn't be skipped OR have a real price
       // locked in, unlike every other row in this list.
       skipped: !!skip[CATERING_LINE_ID],
       locked: (CATERING_LINE_ID in lockedMap) ? Math.max(0, roundCurrency(Number(lockedMap[CATERING_LINE_ID]) || 0)) : null,
+      ...(_asking && !(CATERING_LINE_ID in lockedMap) ? { note: _meal.ask, unpricedMeal: { title: _meal.title, sub: _meal.sub } } : null),
     });
   }
 
@@ -7396,7 +7408,7 @@ export function playbookFoodPlan(event, opts = {}) {
       low: Math.round(units * uLow * pf), high: Math.round(units * uHigh * pf),
       units, unitBase: p.unit || '', perUnitLow: Math.round(uLow * pf * 100) / 100, perUnitHigh: Math.round(uHigh * pf * 100) / 100,
       skipped: !!skip[p.id], locked: (p.id in lockedMap) ? Math.max(0, roundCurrency(Number(lockedMap[p.id]) || 0)) : null,
-      note: p.note || '', forgotten: /commonly forgotten/i.test(p.note || ''), supply: true,
+      note: noteFor(p, event), forgotten: /commonly forgotten/i.test(p.note || ''), supply: true,
       ...(Array.isArray(p.alternatives) && p.alternatives.length > 0 ? { alternatives: p.alternatives } : {}),
       // Same three governance fields the food rows carry, for the same reason: a
       // host reading a sourced supply quantity should be told it is sourced, and a

@@ -229,6 +229,8 @@ export function creationDisclosure(verdict, cents = PASS_PRICE_CENTS) {
   const pass = (formatPassPrice(cents) ? formatPassPrice(cents) + ' ' : '') + 'One-Event Pass';
   const r = lockingReasons(verdict);
   if (r.length > 0) {
+    // THE IPHONE APP sells nothing and names no price, link or website (words approved 1/2/2027; App Review 3.1.1(a)).
+    if (typeof window !== 'undefined' && window.Capacitor && window.Capacitor.isNativePlatform()) return 'The trip tools, like finding places to stay, are not included in this app.';
     return 'This is a ' + (r.includes('destination') ? 'destination' : 'multi-day') + ' event. Planning it is free. Its trip tools and sending vendors the details take the ' + pass + '.';
   }
   return 'Planning this event is free, including sending one vendor the details (that takes a free account). Sending them to more than one vendor, or a destination or multi-day event, takes the ' + pass + '.';

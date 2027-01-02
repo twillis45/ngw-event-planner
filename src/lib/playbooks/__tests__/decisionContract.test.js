@@ -88,6 +88,9 @@ describe('a decision that proposes out loud can say why', () => {
       .filter(({ d }) => {
         const dw = String(d.defaultWhy || '').trim();
         if (!dw) return false;
+        // A valve the app works itself (1/2/2027, the cake): a `say` rule that moves our pick off this default, with its
+        // own reason. The approved line for the default has no "change it if" of its own.
+        if ((d.recommendedWhen || []).some((r) => r.say && r.pick !== d.default && r.because)) return false;
         // THE VALVE, not one phrasing of it (widened 2026-09-18 after the
         // authoring pass). The first version accepted only imperative forms and
         // pushed CULTURAL copy toward "Change it if…" — a Juneteenth red table

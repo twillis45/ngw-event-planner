@@ -555,7 +555,10 @@ function MoneyPage({ event, spend, costRows, engine, a, common, hero, onBack = n
   const wide = neu && layout !== 'phone' && !q && !mDone && !!mb && well;
   const engineEl = <EngineBlock engine={engine} path={path} />;
   const disagreeEl = disagree && <p className="fine warn" data-money-disagree>Your payment records disagree. <button className="link" onClick={a.vendors}>Review vendor payments</button></p>;
-  const costsEl = neu && (costRows || []).length > 0 && (<>{wide
+  // The meal at a restaurant she has not priced: a row with no amount (words approved 1/2/2027).
+  const meal = (spend && spend.mealToPrice) || null;
+  const anyCost = (costRows || []).length > 0 || !!meal;
+  const costsEl = neu && anyCost && (<>{wide
     ? <div className="neu-vp-chead"><h2 className="psh">Expected costs</h2><p className="neu-vp-sub" data-vp-sub>{costsSubline(mf)}</p></div>
     : <h2 className="psh">Expected costs</h2>}
       <div className="neu-costcard" data-part-rows="costs">
@@ -566,6 +569,7 @@ function MoneyPage({ event, spend, costRows, engine, a, common, hero, onBack = n
             <span className="neu-row-end"><span className="neu-cr-v">{formatMoney(r.est)}</span>{chevron}</span>
           </button>);
         })}
+        {meal && <button className="neu-costrow" data-row="meal" onClick={a.list || a.budget}><span className="neu-cr-t">{meal.title}<small>{meal.sub}</small></span><span className="neu-row-end">{chevron}</span></button>}
       </div>
       {mf.expected > 0 && <div className="neu-costtotal" data-money-total><span>{expectedLabel(mf, 'What it should cost')}</span><b>{moneyText(mf, 'expected')}</b></div>}
       {mf.expected > 0 && spend && spend.areaPrices === false && <p className="neu-niceline" data-national>{NATIONAL_NOTE}</p>}
@@ -577,8 +581,8 @@ function MoneyPage({ event, spend, costRows, engine, a, common, hero, onBack = n
     {engineEl}
     {disagreeEl}
     {costsEl}
-    {!neu && (costRows || []).length > 0 && <><h2 className="psh">Expected costs</h2>
-      <PartRows data="costs" rows={costRows.map((r, i) => ({ key: 'cost-' + i, label: cap(r.label), sub: unpricedRowWords(r, formatMoney) || paidRowWords(r) || (r.fromList ? 'From your shopping list' : SOURCE[r.source] || ''), val: formatMoney(r.est, { estimate: costRowIsEstimate(r) }) + (costRowIsEstimate(r) ? ' est.' : ''), go: r.go || a.budget }))} /></>}
+    {!neu && anyCost && <><h2 className="psh">Expected costs</h2>
+      <PartRows data="costs" rows={(costRows || []).map((r, i) => ({ key: 'cost-' + i, label: cap(r.label), sub: unpricedRowWords(r, formatMoney) || paidRowWords(r) || (r.fromList ? 'From your shopping list' : SOURCE[r.source] || ''), val: formatMoney(r.est, { estimate: costRowIsEstimate(r) }) + (costRowIsEstimate(r) ? ' est.' : ''), go: r.go || a.budget })).concat(meal ? [{ key: 'meal', label: meal.title, sub: meal.sub, go: a.list || a.budget }] : [])} /></>}
     {sponsorsEl}
   </>);
   const tap = { budget: a.budget, cost: a.budget, spent: a.pay, owed: a.vendors };

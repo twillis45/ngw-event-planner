@@ -117,7 +117,10 @@ test('the reason under “our pick” is only said of the pick it was written fo
       const nd = boardDecisionND(ev, r);
       if (!nd || !nd.proposed || !nd.proposed.why) continue;
       said += 1;
-      if (nd.proposed.value !== playbookDecisionOptions(ev, r.id).default) bad.push((ev.id || ev.type) + ' · ' + r.id + ' → ' + nd.proposed.value);
+      // Or a rule's own reason, beside the pick that rule makes (`say`, 1/2/2027: the cake under five days out).
+      const o = playbookDecisionOptions(ev, r.id);
+      const written = nd.proposed.value === o.recommended && nd.proposed.why === o.recommendedWhy ? o.recommended : o.default;
+      if (nd.proposed.value !== written) bad.push((ev.id || ev.type) + ' · ' + r.id + ' → ' + nd.proposed.value);
     }
   }
   expect(said).toBeGreaterThan(0);

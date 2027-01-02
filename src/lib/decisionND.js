@@ -49,7 +49,7 @@ export function boardDecisionND(event, dec) {
     // standing in as the reason for the PROPOSAL.
     // defaultWhy argues for the DEFAULT; said under another pick it contradicted the pick (12/29/2026: "Host-cooked is
     // the default" under a lit "Drop-off catering"). No reason is the honest line then.
-    proposed: proposed ? { value: proposed, why: proposed === dopts.default ? dopts.defaultWhy || null : null } : null,
+    proposed: proposed ? { value: proposed, why: proposed === dopts.recommended ? dopts.recommendedWhy : proposed === dopts.default ? dopts.defaultWhy || null : null } : null,
     why: dopts.why || null,
     // A plan for now when only the host knows the fact (lib/litPick), else absent.
     meanwhile: dopts.meanwhile || null,

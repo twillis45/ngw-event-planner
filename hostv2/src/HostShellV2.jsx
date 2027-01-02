@@ -2907,7 +2907,7 @@ export default function HostShellV2() {
     // lib/contactFormat (owner, 12/2/2026: "Format verification everywhere.").
     // A blank asks for one; a typo is named under the field, as she leaves it.
     const em = cleanEmail(authEmail);
-    if (!em) { setAuthErr('A real email address — the sign-in link goes there.'); return; }
+    if (!em) { setAuthErr('A real email address — the sign-in code goes there.'); return; }
     if (emailProblem(em)) { setAuthErr(''); return; }
     const gate = signInSendDecision({ checkOn: signInCheckOn(), token: captchaToken, failed: captchaFailed });
     if (!gate.send) { setAuthErr(gate.message); return; }
@@ -2954,7 +2954,7 @@ export default function HostShellV2() {
                     </>
                   ) : (
                     <>
-                      <ContactInput kind="email" label="Email for sign-in link" className="field" style={{ maxWidth: 'none' }} placeholder="you@example.com"
+                      <ContactInput kind="email" label="Email for sign-in code" className="field" style={{ maxWidth: 'none' }} placeholder="you@example.com"
                         value={authEmail} onWrite={(v) => { setAuthEmail(v); setAuthErr(''); }} problemClassName="grounding warn-note" />
                       {/* The row is the target, at least 44px tall; the box is 24px (W7 a11y, owner OK 12/3/2026). */}
                       <label className="grounding" data-offers-opt-in style={{ display: 'flex', gap: 'var(--sp-2)', alignItems: 'center', minHeight: 44, margin: 'var(--sp-2) 0 0', cursor: 'pointer' }}>
@@ -2963,7 +2963,7 @@ export default function HostShellV2() {
                       </label>
                       <SignInCheck onToken={takeCaptchaToken} onError={() => setCaptchaFailed(true)} resetKey={'form-' + captchaRound} />
                       <div className="actions-row" style={{ marginTop: 'var(--sp-2)' }}>
-                        <button className="cta" disabled={authBusy} onClick={sendMagicLink}>{authBusy ? 'Sending…' : 'Email me a sign-in link'}</button>
+                        <button className="cta" disabled={authBusy} onClick={sendMagicLink}>{authBusy ? 'Sending…' : 'Email me a sign-in code'}</button>
                       </div>
                       {authErr && <p className="grounding" role="alert" data-auth-err style={{ margin: 'var(--sp-2) 0 0', color: 'var(--danger)', fontWeight: 600 }}>{authErr}</p>}
                       <p className="grounding" style={{ margin: 'var(--sp-2) 0 0' }}>No password — the email has a code to type here. One sign-in for your phone and your computer.</p>
@@ -13633,7 +13633,7 @@ export default function HostShellV2() {
       try {
         const el = document.getElementById('your-account');
         if (el) el.scrollIntoView({ block: 'start' });
-        const f = document.querySelector('input[aria-label="Email for sign-in link"]');
+        const f = document.querySelector('input[aria-label="Email for sign-in code"]');
         if (f) f.focus({ preventScroll: true });
       } catch { /* scrolling is a courtesy */ }
     }, 350);
@@ -24676,7 +24676,7 @@ export default function HostShellV2() {
                       </div>
                     </>
                   ) : (
-                    <p className="grounding" style={{ margin: 0 }}>Nothing yet. After an event, note how it went and future plans learn from it.</p>
+                    <p className="grounding" style={{ margin: 0 }}>Nothing remembered from past events yet. After an event, note how it went and future plans learn from it.</p>
                   )}
                   </>)}
 
@@ -30667,7 +30667,7 @@ export default function HostShellV2() {
                     );
                   })()}
                   <Panel on={panels}>
-                  {hostRows.length > 0 && (
+                  {(hostRows.length > 0 || spend.mealToPrice) && (
                     <>
                       {/* BUDGET-CONTRADICTION FIX: "priced by your plan" reads as a
                           budget breakdown — a direct clash with heroCopy's "Set a
@@ -30781,6 +30781,17 @@ export default function HostShellV2() {
                           </div>
                         );
                       })}
+                      {spend.mealToPrice && (
+                        <div className={neuMode ? 'neu-ml-item' : undefined}>
+                          <button className={neuMode ? 'brow neu-ml-row' : 'brow'} data-row="meal" onClick={GO_SPEND.food}
+                            style={neuMode ? undefined : { display: 'block', width: '100%', textAlign: 'left', background: 'none', border: 'none', borderTop: '1px solid var(--line-soft)', font: 'inherit', color: 'inherit', cursor: 'pointer' }}>
+                            <div className="line" style={{ padding: '0 0 var(--sp-1)' }}>
+                              <span>{spend.mealToPrice.title} <Glyph name="chevron" size={12} className="chev" style={{ position: 'static', color: 'var(--faint)' }} /></span>
+                              <span className="amt"><span className="of">{spend.mealToPrice.sub}</span></span>
+                            </div>
+                          </button>
+                        </div>
+                      )}
                       </div>
                       {neuMode && !payment && (
                         <button type="button" className="neu-ml-pay" data-neu-log-pay onClick={startPay}>

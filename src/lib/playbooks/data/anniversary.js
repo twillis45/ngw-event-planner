@@ -37,7 +37,7 @@ const anniversary = {
   heartMoments: [
     'The slideshow starts and someone in the back quietly reaches for their spouse\'s hand.',
     'The toast from the couple\'s kids — the one that makes the room cry.',
-    { base: 'The champagne is poured, the room goes quiet, and everyone looks at them.', copyByAnswer: { '@noBar': 'The room goes quiet, and everyone looks at them.' } },
+    { base: 'The champagne is poured, the room goes quiet, and everyone looks at them.', copyByAnswer: { '@noBar': 'The glasses are filled, the room goes quiet, and everyone looks at them.' } },
     'The song from the wedding plays and they dance like it\'s that day again.',
     'An old photo appears on the screen and the couple sees it for the first time in years.',
   ],

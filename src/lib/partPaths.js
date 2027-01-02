@@ -69,7 +69,7 @@ export const FOOD_PART = {
     { k: 'approach', label: 'Cooking or potluck', when: (s) => !!s.approachCall, done: (s) => s.approachPicked,
       value: (s) => shortPick(s.approach.pick) || 'Not decided' },
     { k: 'menu', label: (s) => (s.stayCalls ? 'Meal questions' : 'The menu'), done: (s) => s.menuOpen.length === 0,
-      value: (s) => (s.menuOpen.length ? s.menuOpen.length + ' to decide' : 'All set') },
+      value: (s) => (s.menuOpen.length ? s.menuOpen.length + ' to decide' : s.menuAsked ? 'All set' : 'Nothing to decide here') },
     // SAFETY FACTS SIT ON THE PAGE (flip triage, 12/2/2026): what the host
     // recorded (Vegetarian, Nut allergy) and what guests reported read here,
     // word for word; "Noted" alone only when there is nothing more to say.
@@ -126,6 +126,8 @@ export function foodPathState(ev, plan, { noKitchen = false } = {}) {
     approachId, approachCall, approach,
     approachPicked: !!approachId && picks[approachId] != null,
     menuOpen,
+    // Was any menu question asked? A headcount is not one (words approved 1/2/2027: "All set" only where there was a choice).
+    menuAsked: menuCallsIn((plan && plan.choices) || [], approachId).some((c) => c.id !== 'headcount'),
     // A need a guest reported and the host has not seen reopens the step, as it always did (an allergy too: the step asks to see it).
     dietNoted: safe(() => dietaryNoted(ev) && !unnotedGuestNeeds(ev).length, false),
     dietNew: safe(() => unnotedGuestNeeds(ev), []),
@@ -177,6 +179,10 @@ export function foodDoorKind(ev, plan, opts) {
 export { isVenueVendor };
 const venueBooked = (ev) => ((ev && ev.vendors) || []).some((x) => isVenueVendor(x) && isVendorBooked(x));
 
+// "All set" is for a space she told us something about; with nothing to check it says that (words approved 1/2/2027).
+const SPACE_CHECKS = ['parking', 'rain', 'loadIn', 'contact', 'rules'];
+const nothingMissing = (s) => (s.place.noted ? 'All set' : 'Nothing to check here');
+
 export const VENUE_PART = {
   key: 'venue',
   questions: [
@@ -195,7 +201,7 @@ export const VENUE_PART = {
       value: (s) => (s.vf.display ? s.vf.townLine || (s.vf.needsCityForWeather ? 'Add the town' : '') : ''),
       sub: (s) => s.vf.address || '' },
     { k: 'space', label: 'The space and access', done: (s) => s.place.status === 'handled', now: (s) => !!s.vf.display && s.place.status !== 'handled',
-      value: (s) => (s.place.missing ? s.place.missing + ' to check' : 'All set') },
+      value: (s) => (s.place.missing ? s.place.missing + ' to check' : nothingMissing(s)) },
     // A public place has no one to book (venueFor.isPublic): the step is not on its path.
     { k: 'booked', when: (s) => !s.vf.isPublic, label: (s) => (s.vf.isHome ? 'Confirmed' : 'Booked'), done: (s) => (s.vf.isHome ? !!s.vf.confirmed : s.booked),
       now: (s) => !!s.vf.display && !(s.vf.isHome ? s.vf.confirmed : s.booked),
@@ -222,20 +228,21 @@ export function placeRowValue(s) {
   if (!vf.display) return 'Parked';
   if (vf.needsCityForWeather) return 'Add the town';
   if (!vf.findable) return 'Add the address';
-  if (!s.place.missing) return 'All set';
+  if (!s.place.missing) return nothingMissing(s);
   return vf.isHome && !trip ? 'To check' : s.place.missing + ' to check';
 }
 
 export function venuePathState(ev) {
   const vf = venueFor(ev);
-  const pi = safe(() => derivePlaceIntelligence(ev), { status: 'attention', missingItems: [] });
+  const pi = safe(() => derivePlaceIntelligence(ev), { status: 'attention', missingItems: [], sections: [] });
   return {
     qs: partQuestions(VENUE_PART, ev),
     trip: isTripEvent(ev),
     vf,
     parked: venueParked(ev),
     booked: venueBooked(ev),
-    place: { status: pi.status, missing: (pi.missingItems || []).length, items: pi.missingItems || [], keys: pi.missingKeys || [] },
+    place: { status: pi.status, missing: (pi.missingItems || []).length, items: pi.missingItems || [], keys: pi.missingKeys || [],
+      noted: (pi.sections || []).some((x) => SPACE_CHECKS.includes(x.key) && x.state === 'handled') },
   };
 }
 

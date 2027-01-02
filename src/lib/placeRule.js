@@ -179,15 +179,36 @@ export function placeStepsFor(event, playbook) {
     .map((s) => ({ id: s.id, phase: 'logistics', target: PLACE_STEP_TARGETS[s.id], facts: s.facts || [], when: whenFor(s, tasks), placeStep: true, label: said(s.label) })));
 }
 
+const ENDS = /\bcurfew\b|hard.?out/i;
+const placeSaved = (event) => { const v = venueFor(event); return !isTripEvent(event) && !v.isHome && v.isSet; };
+// A tour step that is the plan's only ask of when it ends is reworded, not taken off (`endTimeAsk`).
+const onlyAsksTheEnd = (task, tasks) => ENDS.test(String(task.label || ''))
+  && !tasks.some((o) => o !== task && !HUNTS.test(String(o.label || '')) && ENDS.test(String(o.label || '')));
+
 /** A step that looks for a venue is off once she has one saved (SP4). The caller keeps a finished one. */
 export function stepHunts(event, task, tasks = []) {
-  const text = String((task && task.label) || '');
-  if (!HUNTS.test(text)) return false;
-  // A tour step that is the plan's only ask of when it ends stays until its reworded version is approved (owner/wave3/WORDING-batch5b.md).
-  const ENDS = /\bcurfew\b|hard.?out/i;
-  if (ENDS.test(text) && !tasks.some((o) => o !== task && !HUNTS.test(String(o.label || '')) && ENDS.test(String(o.label || '')))) return false;
-  const v = venueFor(event);
-  return !isTripEvent(event) && !v.isHome && v.isSet;
+  if (!task) return false;
+  // A step that reserves a hall "(or restaurant)" is done by "Reserve the table" once she has a restaurant.
+  if (task.restaurantCovers) return placeSetting(event) === 'restaurant' && venueFor(event).isSet;
+  if (!HUNTS.test(String(task.label || '')) || onlyAsksTheEnd(task, tasks)) return false;
+  return placeSaved(event);
+}
+
+/** What that tour step says once the place is saved (words approved 1/2/2027), or null. */
+export function endTimeAsk(event, task, tasks = []) {
+  if (!task || !HUNTS.test(String(task.label || '')) || !onlyAsksTheEnd(task, tasks) || !placeSaved(event)) return null;
+  return `Ask ${venueFor(event).name || 'the venue'} what time the party has to end — Get the time in writing, with what is included and the cancellation terms.`;
+}
+
+/** The meal at a restaurant she runs (words approved 1/2/2027): no figure of ours, she asks the price. Else null. */
+export function restaurantMeal(event, playbook) {
+  if (placeSetting(event) !== 'restaurant' || !HOSTED.test(String((playbook && playbook.family) || ''))) return null;
+  const name = venueFor(event).name || 'the restaurant';
+  return {
+    title: `The meal at ${name}`,
+    ask: `Ask ${name} for a price per person and any minimum. Tax, tip and drinks may be extra.`,
+    sub: 'Add the price per person when you have it.',
+  };
 }
 
 /** The playbook with each row stamped by where it belongs. Home and unknown places read as authored. */

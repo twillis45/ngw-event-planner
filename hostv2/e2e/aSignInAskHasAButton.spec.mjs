@@ -56,7 +56,7 @@ for (const [section, ask] of SHEETS) {
     // It opens sign-in: the keep-this-plan sign-in, with its email field.
     await expect(page.locator('#sheet-title')).toHaveText('You & settings', { timeout: 8000 });
     await expect(page.locator('[data-keep-signin]')).toBeVisible();
-    await expect(page.locator('input[aria-label="Email for sign-in link"]')).toBeVisible();
+    await expect(page.locator('input[aria-label="Email for sign-in code"]')).toBeVisible();
     // And the way out of sign-in goes back to the sheet that asked.
     await page.locator('.sheet .sheet-head .sheet-done').click();
     await expect(page.locator('#sheet-title')).toHaveText(section, { timeout: 8000 });

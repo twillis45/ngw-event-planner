@@ -121,8 +121,8 @@ test('the code from the email signs in this browser, and the plan stays', async 
   const calls = await install(page, { signedIn: false, locals: [ev('ev-mine', 'My Game Night')] });
   await boot(page);
   await openSettings(page);
-  await page.getByLabel('Email for sign-in link').fill('harness@example.invalid');
-  await page.getByRole('button', { name: 'Email me a sign-in link' }).click();
+  await page.getByLabel('Email for sign-in code').fill('harness@example.invalid');
+  await page.getByRole('button', { name: 'Email me a sign-in code' }).click();
   const code = page.getByLabel('Sign-in code from the email');
   await expect(code).toBeVisible();
   await code.fill('482 913');
@@ -130,6 +130,16 @@ test('the code from the email signs in this browser, and the plan stays', async 
   await expect(page.getByText('Signed in as', { exact: false })).toBeVisible({ timeout: 8000 });
   expect(calls.verify[0]).toMatchObject({ email: 'harness@example.invalid', token: '482913', type: 'email' });
   expect(await localIds(page)).toContain('ev-mine');
+});
+
+// Words approved 1/2/2027: the email carries a code, so the ask says code.
+test('a blank email is asked for in the words of a code, and memory says what it holds', async ({ page }) => {
+  await install(page, { signedIn: false, locals: [ev('ev-mine', 'My Game Night')] });
+  await boot(page);
+  await openSettings(page);
+  await page.getByRole('button', { name: 'Email me a sign-in code' }).click();
+  await expect(page.locator('[data-auth-err]')).toHaveText('A real email address — the sign-in code goes there.');
+  await expect(page.getByText('Nothing remembered from past events yet. After an event, note how it went and future plans learn from it.')).toHaveCount(1);
 });
 
 test('deleting the account takes its events off this device, and keeps device-only plans', async ({ page }) => {
@@ -194,8 +204,8 @@ test('a code that does not work says so under the code field, and stays until it
     body: JSON.stringify({ code: 403, error_code: 'otp_expired', msg: 'Token has expired or is invalid' }) }));
   await boot(page);
   await openSettings(page);
-  await page.getByLabel('Email for sign-in link').fill('harness@example.invalid');
-  await page.getByRole('button', { name: 'Email me a sign-in link' }).click();
+  await page.getByLabel('Email for sign-in code').fill('harness@example.invalid');
+  await page.getByRole('button', { name: 'Email me a sign-in code' }).click();
   const code = page.getByLabel('Sign-in code from the email');
   await code.fill('111 111');
   await page.getByRole('button', { name: 'Sign in with the code' }).click();
@@ -217,15 +227,15 @@ test('offers and news start unticked, and only a tick asks for them', async ({ p
   const box = page.locator('[data-offers-opt-in] input[type=checkbox]');
   await expect(box).not.toBeChecked();
   await expect(page.locator('[data-offers-opt-in]')).toContainText('Email me offers and news from No Guesswork');
-  await page.getByLabel('Email for sign-in link').fill('harness@example.invalid');
-  await page.getByRole('button', { name: 'Email me a sign-in link' }).click();
+  await page.getByLabel('Email for sign-in code').fill('harness@example.invalid');
+  await page.getByRole('button', { name: 'Email me a sign-in code' }).click();
   await expect.poll(() => calls.otp.length).toBe(1);
   expect(calls.otp[0].data || {}).not.toHaveProperty('marketing_opt_in');
   await page.getByRole('button', { name: 'Use a different email' }).click();
-  await page.getByLabel('Email for sign-in link').fill('harness@example.invalid');
+  await page.getByLabel('Email for sign-in code').fill('harness@example.invalid');
   await page.locator('[data-offers-opt-in]').click();
   await expect(box).toBeChecked();
-  await page.getByRole('button', { name: 'Email me a sign-in link' }).click();
+  await page.getByRole('button', { name: 'Email me a sign-in code' }).click();
   await expect.poll(() => calls.otp.length).toBe(2);
   expect(calls.otp[1].data.marketing_opt_in).toMatchObject({ version: 'v1-2026-11-19', text: expect.stringContaining('offers and news') });
   expect(Date.parse(calls.otp[1].data.marketing_opt_in.at)).toBeGreaterThan(0);

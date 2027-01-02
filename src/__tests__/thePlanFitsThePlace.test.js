@@ -152,7 +152,9 @@ describe('review 1: guests hear of a place only for a backup she picked (3.9)', 
     expect(told('Home', 'Carport / garage')).toMatch(/Head to the covered area/);
     // No backup place: the approved no-backup line.
     expect(told('Home', 'Rain or shine')).not.toMatch(/Head /);
-    expect(told('Home', 'Rain or shine')).toMatch(/send the plan before you leave/);
+    // Changed 1/2/2027 (words approved): there is no plan to send a rain-or-shine guest.
+    expect(told('Home', 'Rain or shine')).toContain('We’re on, rain or shine. Please dress for the weather.');
+    expect(told('Home', 'Rain or shine')).not.toMatch(/send the plan/);
   });
 });
 
