@@ -2470,7 +2470,8 @@ export function playbookChecklist(event, asOf) {
       owner: '', // a solo host owns everything — no owner chip clutter
       dueInDays,
       // A place step's sentence sits under its title (words approved 12/31/2026).
-      ...(t.placeStep ? { detail: t.label.split(' — ').slice(1).join(' — '), facts: t.facts } : t.detailFromLabel ? { detail: t.label.split(' — ').slice(1).join(' — ') } : null),
+      ...(t.placeStep || t.detailFromLabel ? { detail: t.label.split(' — ').slice(1).join(' — ') } : null),
+      ...(t.placeStep ? { facts: t.facts } : null),
       provenance: { source: `${playbook.type} playbook`, taskId: t.id, ...(tooLate ? { tooLate: true } : null), ...(celebration && t.phase === 'food' ? { group: DINNER_GROUP } : null) },
       // ── AND THE REASON TRAVELS WITH THE DATE (2026-10-06) ────────────────
       // The hop this sweep missed. The milestone has carried `airFloorBecause`

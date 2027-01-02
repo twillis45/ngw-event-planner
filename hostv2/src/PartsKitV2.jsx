@@ -34,7 +34,7 @@ import { notedRepliesPatch } from '@app/lib/dietRows';
 import { repliesNotedReceipt } from '@app/lib/playbooks';
 import { contactHref } from './ContactLink.jsx';
 import NeuMenuCalls, { menuCallsOf, menuCallsKeyLabel, settleAllPatch, pickedCalls, tidyPick } from './NeuMenuCalls.jsx';
-import { moneyFigures, moneyBar, moneyText, headroomLabel, MONEY_LABELS, expectedLabel, expectedPhrase, costsSubline, wellFillsText, shareOfText } from '@app/lib/moneyFigures';
+import { moneyFigures, moneyBar, moneyText, headroomLabel, MONEY_LABELS, expectedLabel, expectedPhrase, costsSubline, wellFillsText, shareOfText, beforeMealText } from '@app/lib/moneyFigures';
 import { sliceExtents } from '@app/lib/sliceFloor';
 import { sourcingTier } from '@app/lib/sourcing';
 import { settleChoicePatch } from '@app/lib/choiceProvenance';
@@ -497,7 +497,7 @@ function MoneyWell({ mf, rows, owed, a, foot = null, sized = null, event = null,
 // function by the shell (it holds no hooks of its own), so that null reaches the plate as nothing rather than as an empty element.
 export function NeuMoneyPlateBody({ event, spend, costRows, a }) {
   const { s } = partPathFor('money', { event, spend, engine: null });
-  const mf = moneyFigures({ planned: s.budget, expected: s.expected, committed: s.committed, spent: s.spent, booked: s.booked, notBooked: s.notBooked, leftOut: s.leftOut, listOnly: s.listOnly });
+  const mf = moneyFigures({ planned: s.budget, expected: s.expected, committed: s.committed, spent: s.spent, booked: s.booked, notBooked: s.notBooked, leftOut: s.leftOut, listOnly: s.listOnly, mealToPrice: s.mealToPrice });
   const mb = moneyBar(mf);
   if (!(mb && (costRows || []).some((r) => Number(r.est) > 0))) return null;
   const sized = (() => { try { const r = sizingRange(event); return r && (r.spread || r.plannedOverRoster) ? r.label : null; } catch { return null; } })();
@@ -506,8 +506,8 @@ export function NeuMoneyPlateBody({ event, spend, costRows, a }) {
     <div className="neu-vp-cols neu-dp-cols" data-dp-money>
       <div className="neu-vp-col">
         {left == null && !mf.notPriced ? null : (
-          <div className="neu-vp-head"><span className="neu-vp-head-l">{headroomLabel(mf) + (spend && spend.expectedEstimated > 0 ? ' (est.)' : '')}</span>
-            <b className="neu-vp-fig" data-dp-fig role="heading" aria-level={3}>{moneyText(mf, 'headroom')}</b></div>
+          <div className="neu-vp-head">{mf.beforeMeal ? null : <span className="neu-vp-head-l">{headroomLabel(mf) + (spend && spend.expectedEstimated > 0 ? ' (est.)' : '')}</span>}
+            <b className="neu-vp-fig" data-dp-fig role="heading" aria-level={3}>{mf.beforeMeal ? beforeMealText(mf) : moneyText(mf, 'headroom')}</b></div>
         )}
         <MoneyWell national={!!spend && spend.areaPrices === false} event={event} mf={mf} rows={costRows} owed={s.owed} a={a} sized={s.isSet ? sized : null} />
       </div>
@@ -529,7 +529,7 @@ function MoneyPage({ event, spend, costRows, engine, a, common, hero, onBack = n
   // the sheet's bar, from moneyFigures. Its room was budget − committed, a left
   // of its own beside a headline of budget − expected, and its lead ("$142 spent
   // · $150 booked, not paid · of $600") added up to nothing on the page.
-  const mf = moneyFigures({ planned: s.budget, expected: s.expected, committed: s.committed, spent: s.spent, booked: s.booked, notBooked: s.notBooked, leftOut: s.leftOut, listOnly: s.listOnly });
+  const mf = moneyFigures({ planned: s.budget, expected: s.expected, committed: s.committed, spent: s.spent, booked: s.booked, notBooked: s.notBooked, leftOut: s.leftOut, listOnly: s.listOnly, mealToPrice: s.mealToPrice });
   const mb = moneyBar(mf);
   const bar = mb ? [...mb.segments.map((g) => [g.key, g.amount]), ['room', Math.max(0, mf.headroom)]].filter(([, n]) => n > 0) : [];
   // THE GUEST COUNT IT IS SIZED FOR (coordinator ruling 12/2/2026): the old

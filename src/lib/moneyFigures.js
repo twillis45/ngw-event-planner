@@ -40,6 +40,7 @@ const dol = (c) => c / 100;
  *   estimated   — our guess: what is left of expected
  *   leftToSpend — expected − spent (what she still has to pay out), ≥ 0
  *   headroom    — budget − expected (null without a budget); < 0 is over
+ *   beforeMeal  — true while that room does not yet hold the restaurant meal (money.mealToPrice)
  *   estimate    — { key: true } for each figure that is an estimate
  */
 export function moneyFigures(money) {
@@ -60,8 +61,11 @@ export function moneyFigures(money) {
   // With a booking unpriced, "under" is not known (owner ruling 12/29/2026): no room is stated. Over still is.
   const notPriced = Array.isArray(m.leftOut) ? m.leftOut.length : 0;
   const room = planned > 0 && !(notPriced && planned >= expected) ? dol(planned - expected) : null;
+  // A restaurant meal with no price yet (words approved 1/2/2027): the room left is room before it. Over still says over.
+  const beforeMeal = !!m.mealToPrice && room != null && room >= 0;
   return {
     ...(notPriced ? { notPriced, listOnly: !!m.listOnly } : {}),
+    ...(beforeMeal ? { beforeMeal } : {}),
     planned: dol(planned), expected: dol(expected), committed: dol(committed), spent: dol(spent),
     booked: dol(booked),
     notBooked: dol(notBooked),
@@ -94,6 +98,7 @@ export const MONEY_LABELS = Object.freeze({
   estimated: 'still estimated',
   estimatedAll: 'estimated',   // when none of it is paid
   left: 'left',
+  leftBeforeMeal: 'left before the meal',
   notPriced: 'Not priced yet',
   listsOnly: 'Food, drinks, rentals and supplies',
   pricedSoFar: 'Priced so far',
@@ -138,6 +143,11 @@ export function headroomLabel(figures) {
   return figures && figures.headroom != null && figures.headroom < 0 ? MONEY_LABELS.headroomOver : MONEY_LABELS.headroomUnder;
 }
 
+/** The words after the room-left figure: "left", or "left before the meal" while the meal has no price. Every surface reads these. */
+export const leftWords = (mf) => (mf && mf.beforeMeal ? MONEY_LABELS.leftBeforeMeal : MONEY_LABELS.left);
+/** "$795 left before the meal" */
+export const beforeMealText = (mf) => `${moneyText(mf, 'headroom')} ${MONEY_LABELS.leftBeforeMeal}`;
+
 /** "Booked …, Estimated …" — the note under every money bar. */
 export const MONEY_BAR_NOTE = 'Booked means you agreed a price and haven’t paid all of it. Estimated means we don’t have a price you paid or agreed yet, so it can still change.';
 
@@ -161,7 +171,7 @@ export function moneyBar(mf, opts = {}) {
     ? [{ key: 'expected', text: `${moneyText(mf, 'expected')} ${expectedPhrase(mf)}${opts.estimated ? ' (est.)' : ''}` }, { key: 'spent', text: `${moneyText(mf, 'spent')} ${MONEY_LABELS.spent}` }]
     : segments.filter((s) => s.amount > 0 || s.key === 'spent').map((s) => ({ key: s.key, text: `${moneyText(mf, s.key)} ${MONEY_LABELS[s.key]}` }));
   const cap = over ? `your budget ${moneyText(mf, 'planned')} is the line`
-    : mf.headroom == null ? notPricedText(mf.notPriced) : `${moneyText(mf, 'headroom')} ${MONEY_LABELS.left}`;
+    : mf.headroom == null ? notPricedText(mf.notPriced) : `${moneyText(mf, 'headroom')} ${leftWords(mf)}`;
   return { over, scale, left: mf.headroom, linePct: pct(mf.planned), segments, parts, cap, key: [...parts.map((p) => p.text), cap].join(' · ') };
 }
 

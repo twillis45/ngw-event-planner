@@ -510,7 +510,7 @@ import { calmerOrder, applyOrder, onTrackLine, tightLine } from '@app/lib/calmer
 import { shopRunFor, restoreTicks } from '@app/lib/shopTaskItems';
 import { linesLeftToBuy } from '@app/lib/itemCounts';
 import { isVenueVendor } from '@app/lib/partPaths';
-import { moneyFigures, moneyText, headroomLabel, moneyBar, moneyPartsLine, MONEY_BAR_NOTE, MONEY_LABELS, estNote, expectedLabel, notPricedText, expectedPhrase, costsSubline, overBasis } from '@app/lib/moneyFigures';
+import { moneyFigures, moneyText, headroomLabel, moneyBar, moneyPartsLine, MONEY_BAR_NOTE, MONEY_LABELS, estNote, expectedLabel, notPricedText, expectedPhrase, costsSubline, overBasis, leftWords, beforeMealText } from '@app/lib/moneyFigures';
 import { NATIONAL_NOTE, NATIONAL_AREA_ROW, usesAreaPrices } from '@app/lib/nationalNote';
 import { outwardGaps, outwardPrompt, isPlaceholderName } from '@app/lib/outwardReady';
 import EventNameField from './EventNameField.jsx';
@@ -5878,7 +5878,7 @@ export default function HostShellV2() {
     // resolved async after mount, this stale figure and the recovery panel's
     // fresh one could show two different "how far over" dollar amounts on
     // the same sheet (found in the per-screen audit).
-  const money = { planned: spend.total, expected: spend.expected || 0, expectedEstimated: spend.expectedEstimated || 0, spokenFor: spend.spokenFor || 0, committed: spend.committed, spent: spend.spent, booked: spend.booked || 0, notBooked: spend.notBooked || 0, unpricedItems: spend.unpricedItems || 0, unpricedPlanned: spend.unpricedPlanned || 0, lines: Array.isArray(event.budget) ? event.budget.length : 0, leftOut: spend.leftOut || [], listOnly: !!spend.listOnly };
+  const money = { planned: spend.total, expected: spend.expected || 0, expectedEstimated: spend.expectedEstimated || 0, spokenFor: spend.spokenFor || 0, committed: spend.committed, spent: spend.spent, booked: spend.booked || 0, notBooked: spend.notBooked || 0, unpricedItems: spend.unpricedItems || 0, unpricedPlanned: spend.unpricedPlanned || 0, lines: Array.isArray(event.budget) ? event.budget.length : 0, leftOut: spend.leftOut || [], listOnly: !!spend.listOnly, mealToPrice: spend.mealToPrice || null };
   // THE OVER-BUDGET PANEL (owner-approved renders, 12/4/2026): its one reader,
   // lib/budgetOverPanel. Null unless the plan is expected over a set budget.
   const overPanel = useMemo(() => { try { return budgetOverPanel({ planned: money.planned, spend }); } catch (_e) { return null; } },
@@ -13288,7 +13288,7 @@ export default function HostShellV2() {
         {/* THE DIAL IS THE SCREEN (?neu=1, canvas "Set your budget"): first in the view, and the view scrolls to it.
             "What it should cost" is the money page's own expected total (moneyFigures), the figure beside "expected
             against your budget"; the estimator's typical only stands in when the plan has no expected cost yet. */}
-        {neuMode && <NeuBudgetDial costLabel={expectedLabel(moneyFigures(money), 'What it should cost')} part={!!moneyFigures(money).notPriced} cost={(() => { try { const e = moneyFigures(money).expected; return e > 0 ? e : typical; } catch (_e) { return typical; } })()} tiers={_bc ? _bc.tiers : []} current={isSet ? bf.total : 0} fmt={fmt} onSave={setB} takeFocus={budgetGrip} sizedFor={_bc && _bc.guestsLabel ? _bc.guestsLabel + ' guests' : null} choices={_bc ? _bc.choices : null} how={_bc && _bc.ask ? _bc.ask.grounding : null} onCancel={() => { setBudgetChanging(false); }} />}
+        {neuMode && <NeuBudgetDial mealToPrice={!!money.mealToPrice} costLabel={expectedLabel(moneyFigures(money), 'What it should cost')} part={!!moneyFigures(money).notPriced} cost={(() => { try { const e = moneyFigures(money).expected; return e > 0 ? e : typical; } catch (_e) { return typical; } })()} tiers={_bc ? _bc.tiers : []} current={isSet ? bf.total : 0} fmt={fmt} onSave={setB} takeFocus={budgetGrip} sizedFor={_bc && _bc.guestsLabel ? _bc.guestsLabel + ' guests' : null} choices={_bc ? _bc.choices : null} how={_bc && _bc.ask ? _bc.ask.grounding : null} onCancel={() => { setBudgetChanging(false); }} />}
         {!neuMode && <Eyebrow>Change your budget</Eyebrow>}
         {/* Guide voice (Newsreader italic). Honest: the engine sizes food/vendors/shopping off
             the number but does NOT re-split into named categories — so no "I'll re-split the
@@ -17586,7 +17586,7 @@ export default function HostShellV2() {
                           owner-approved 12/5/2026): what is left of the budget
                           after what the plan is expected to cost, then expected
                           and spent, all from moneyFigures, each printed by its kind. */}
-                      {money.planned ? (() => { const mf = moneyFigures(money); return <>{mf.headroom >= 0 && mf.headroom != null ? <><b>{moneyText(mf, 'headroom')}</b> left · </> : null}<b>{moneyText(mf, 'expected')}</b> {mf.notPriced ? expectedLabel(mf).toLowerCase() : 'expected'}{estNote(mf.expected, money.expectedEstimated)}{mf.notPriced ? ' · ' + notPricedText(mf.notPriced) : ''} · <b>{moneyText(mf, 'spent')}</b> {MONEY_LABELS.spent}{mf.headroom < 0 ? <>{' · '}<span className="over-seg">{moneyText(mf, 'headroom') + ' over'}</span></> : ''}{spend.moneyDiscrepancies && spend.moneyDiscrepancies.length > 0 ? ' · payment records differ' : ''}</>; })()
+                      {money.planned ? (() => { const mf = moneyFigures(money); return <>{mf.headroom >= 0 && mf.headroom != null ? <><b>{moneyText(mf, 'headroom')}</b> {leftWords(mf)} · </> : null}<b>{moneyText(mf, 'expected')}</b> {mf.notPriced ? expectedLabel(mf).toLowerCase() : 'expected'}{estNote(mf.expected, money.expectedEstimated)}{mf.notPriced ? ' · ' + notPricedText(mf.notPriced) : ''} · <b>{moneyText(mf, 'spent')}</b> {MONEY_LABELS.spent}{mf.headroom < 0 ? <>{' · '}<span className="over-seg">{moneyText(mf, 'headroom') + ' over'}</span></> : ''}{spend.moneyDiscrepancies && spend.moneyDiscrepancies.length > 0 ? ' · payment records differ' : ''}</>; })()
                         : (suggestedTotal
                           /* NO POPULATION. This read "mid-range for an event
                              this size", and the comment here claimed it shared
@@ -18799,6 +18799,7 @@ export default function HostShellV2() {
                 // owner ruling on cents, 12/5/2026).
                 const mf = moneyFigures(money);
                 const left = mf.headroom;
+                if (mf.beforeMeal && mf.expected > 0) return { label: '', figure: moneyText(mf, 'headroom'), note: leftWords(mf), basis: overBasis(mf) };
                 // Nothing priced: nothing is "left" of anything yet, and no list is named for an empty total, so the figure is the budget itself (owner 12/25/2026).
                 if (mf.planned > 0 && !(mf.expected > 0) && (mf.notPriced || neuOn(window.location.search))) return { label: '', figure: moneyText(mf, 'planned'), note: 'your budget', basis: (mf.notPriced ? notPricedText(mf.notPriced) + '. ' : '') + NOTHING_PRICED };
                 if (left == null && mf.notPriced) return { label: '', figure: moneyText(mf, 'headroom'), note: 'not priced yet', basis: expectedLabel(mf) + ': ' + moneyText(mf, 'expected') + ' of your ' + moneyText(mf, 'planned') + ' budget.' };
@@ -30523,8 +30524,8 @@ export default function HostShellV2() {
                       onBudget={() => { setBudgetFoldOpen(true); setTimeout(() => { try { const el = document.querySelector('[data-neu-budget-dial]'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch { /* the editor is open either way */ } }, 120); }} />;
                     return (
                     <SheetHero
-                      eyebrow={headroomLabel(mf) + (money.expectedEstimated > 0 ? ' (est.)' : '')}
-                      star={moneyText(mf, 'headroom')}
+                      eyebrow={mf.beforeMeal ? null : headroomLabel(mf) + (money.expectedEstimated > 0 ? ' (est.)' : '')}
+                      star={mf.beforeMeal ? beforeMealText(mf) : moneyText(mf, 'headroom')}
                       tone={over ? 'danger' : hcState === 'near' || mf.notPriced ? 'warn' : 'ok'}
                       sub={warmSub}
                       grounding={<>

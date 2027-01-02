@@ -4,9 +4,13 @@ import { PLAN_PANEL_COPY } from '../planProgress';
 import { guestRainMessage } from '../weather';
 import { VENUE_KINDS } from '../venueFor';
 import { hostSpending } from '../hostSpending';
-import { venuePathState, placeRowValue, foodPathState, FOOD_PART, VENUE_PART } from '../partPaths';
+import { venuePathState, placeRowValue, foodPathState, FOOD_PART, VENUE_PART, moneyPathState, MONEY_PART } from '../partPaths';
 import { creationDisclosure } from '../passGate';
 import { boardDecisionND } from '../decisionND';
+
+import { moneyFigures, moneyBar, moneyText, leftWords } from '../moneyFigures';
+import { budgetHeroCopy, planHeadroomLine } from '../budgetCopy';
+import { answerPlanQuestion } from '../askPlan';
 
 const ev = (type, extra = {}) => ({ id: 'e', type, date: '2027-06-12', guestCount: 20, guestMode: 'count', guestCountLocked: true, guests: [], vendors: [], foodChoices: {}, ...extra });
 const optionsOf = (d) => (d.options || []).map((o) => String((o && (o.value || o.label)) || o));
@@ -41,10 +45,8 @@ test('Q4: a plan with no alcohol keeps no alcohol word on a gear or supply note'
     }
   }
   expect(dry).toBeGreaterThan(50);
-  // Found on types outside the approved list (1/2/2027): not cut until the owner says. A new one fails here.
-  const OUTSIDE = /^(Holiday Party p_ice|Reunion gear|Bachelorette Party (gear|p_ice)|Fundraiser \/ Gala p_firstaid): /;
-  expect([...bad].filter((x) => !OUTSIDE.test(x))).toEqual([]);
-  expect([...bad].filter((x) => OUTSIDE.test(x))).toHaveLength(5);
+  // The five found outside the first list were approved for cutting on 1/2/2027.
+  expect([...bad]).toEqual([]);
 });
 
 test('Q4: the two toast moments and the two saved notes read as approved', () => {
@@ -92,6 +94,38 @@ describe('Q11: the meal at a restaurant', () => {
     expect(line.item).toBe('Catering — the caterer provides the food');
     expect(line.high).toBeGreaterThan(0);
     expect(hostSpending(ev('Birthday', { venueKind: 'home' })).mealToPrice).toBe(null);
+  });
+});
+
+describe('Room left while the meal has no price (approved 1/2/2027)', () => {
+  const base = { ...ev('Birthday', AT), totalBudget: 2000 };
+  const paid = { ...base, foodLocked: { 'fa-catering': 600 } };
+  const figuresOf = (e) => { const s = hostSpending(e); return { s, mf: moneyFigures({ ...s, planned: e.totalBudget }) }; };
+  test('every money reader says "left before the meal", from the one flag', () => {
+    const { s, mf } = figuresOf(base);
+    const money = { ...s, planned: 2000 };
+    const fig = moneyText(mf, 'headroom');
+    expect(mf.headroom).toBeGreaterThan(0);
+    expect(leftWords(mf)).toBe('left before the meal');
+    expect(moneyBar(mf).cap).toBe(`${fig} left before the meal`);
+    expect(budgetHeroCopy(base).title).toBe(`${fig} left before the meal.`);
+    expect(planHeadroomLine(money, false)).toBe(`${fig} left before the meal.`);
+    const step = MONEY_PART.steps.find((x) => x.k === 'cost');
+    expect(step.sub(moneyPathState(base, s))).toBe(`${fig} left before the meal`);
+    expect(answerPlanQuestion('what is left?', { event: base, money }).answer).toBe(`${fig} left before the meal.`);
+  });
+  test('once her price is in, the words are as they were', () => {
+    const { mf } = figuresOf(paid);
+    expect(leftWords(mf)).toBe('left');
+    expect(moneyBar(mf).cap).toBe(`${moneyText(mf, 'headroom')} left`);
+    expect(budgetHeroCopy(paid).title).not.toMatch(/before the meal/);
+  });
+  test('over budget still says over', () => {
+    const over = { ...base, totalBudget: 1 };
+    const { mf } = figuresOf(over);
+    expect(mf.headroom).toBeLessThan(0);
+    expect(mf.beforeMeal).toBeFalsy();
+    expect(budgetHeroCopy(over).title).not.toMatch(/before the meal/);
   });
 });
 

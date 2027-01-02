@@ -21,7 +21,7 @@ import { parseSmartEventText } from './smartParseEvent';
 // The caller passes a route the UI can deep-link to for each answer type.
 
 import { unpricedText } from './shoppingSpent';
-import { MONEY_LABELS, noPriceText, NOTHING_PRICED } from './moneyFigures';
+import { MONEY_LABELS, noPriceText, NOTHING_PRICED, moneyFigures, beforeMealText } from './moneyFigures';
 const money$ = (n) => '$' + Math.round(Number(n) || 0).toLocaleString('en-US');
 // How much of the plan's figure is still our guess, and apart from it how many ticked things have no price she paid
 // (owner ruling 1, 12/16/2026; words 12/29/2026).
@@ -202,6 +202,8 @@ export function answerPlanQuestion(questionRaw, ctx = {}) {
     const unpriced = (money.leftOut || []).length;
     const answer = left >= 0 && unpriced
       ? `I can’t say yet. ${noPriceText(unpriced)}: ${money.leftOut.join(', ')}.`
+      : left >= 0 && money.mealToPrice
+      ? `${beforeMealText(moneyFigures(money))}.`
       : left >= 0
       ? `About ${money$(left)} left after what the plan is expected to cost.`
       : `Your plan is expected to cost ${money$(expected)}, ${money$(-left)} over your ${money$(money.planned)} budget.`;
