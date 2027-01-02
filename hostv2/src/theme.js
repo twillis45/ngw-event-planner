@@ -608,6 +608,8 @@ export function applyStudioMatte(override) {
   const LIT = NEU_TOKENS.lit;
   set('--neu-lit-breath', NEU_TOKENS.motion.dur.litBreath + 'ms');
   set('--neu-led-size', LIT.led.size + 'px');
+  set('--neu-led-glow-min', LIT.led.glowMin + 'px');
+  set('--neu-led-glow-max', LIT.led.glowMax + 'px');
   set('--neu-glow-op-min', String(LIT.glow.opacityMin[isLight ? 'light' : 'dark']));
   set('--neu-glow-op-max', String(LIT.glow.opacityMax));
   set('--neu-glow-blur', LIT.glow.blur + 'px');
