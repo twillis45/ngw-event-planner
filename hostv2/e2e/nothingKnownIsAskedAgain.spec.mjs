@@ -59,28 +59,24 @@ const checklist = async (page) => {
   return page.locator('.sheet').last().innerText();
 };
 
-test('the wedding’s $40,000 and 150 guests: only “who pays?” is asked', async ({ page }) => {
+// Owner, 1/2/2027: the budget and guest-count questions are removed. With both numbers given, what is left is the
+// checklist step "Agree who pays", which she ticks herself.
+test('the wedding’s $40,000 and 150 guests: no call asks them again; “Agree who pays” is hers to tick', async ({ page }) => {
   test.setTimeout(120000);
   await create(page, 'Maya and Theo’s wedding on Saturday September 18, 2027 for 150 guests with a $40,000 budget');
   expect(await hero(page)).not.toMatch(/agree total budget/i);
   const c = await calls(page);
-  expect(c.asks).toContain('Who pays?');
-  expect(c.asks).toContain('From your plan: $40,000. Only this part is left.');
-  expect(c.asks).not.toMatch(/Total budget \+ who pays|Guest-count target/);
+  expect(c.asks).not.toMatch(/Who pays\?|Total budget|Guest-count target/);
   expect(c.asks).not.toMatch(/Waiting on total budget/i);
-  expect(c.settled).toContain('From your plan: 150 guests');
-  // The step asks the same one thing.
+  expect(c.settled).toContain('150 guests');
+  expect(c.settled).not.toMatch(/Total budget|Guest-count target/);
   const list = await checklist(page);
   expect(list).toContain('Agree who pays');
   expect(list).not.toMatch(/Agree total budget, who pays, and the guest-count target/);
-  await toCalls(page);
-  // The missing part answers in one tap, and reads beside the part she gave.
-  const sheet = partSurface(page);
-  await sheet.getByText('Who pays?', { exact: true }).first().click();
-  await sheet.getByRole('button', { name: 'The couple', exact: true }).first().click();
-  await page.waitForTimeout(500);
-  expect((await stored(page)).foodChoices.budget).toBe('The couple');
-  await expect(sheet.getByText('$40,000 · The couple').first()).toBeVisible();
+  expect(list).toMatch(/Checked off\s*0 of \d/);
+  // Her tick is what closes it.
+  await page.locator('.sheet').last().getByRole('button', { name: 'Check it off' }).first().click();
+  await expect(page.locator('.sheet').last()).toContainText(/Checked off\s*1 of \d/);
 });
 
 test('Sweet 16 at The Loft for 60 with 8 kids and a neon glow theme', async ({ page }) => {
@@ -90,9 +86,9 @@ test('Sweet 16 at The Loft for 60 with 8 kids and a neon glow theme', async ({ p
   expect([e.theme, e.kidsCount]).toEqual(['neon glow', 8]);
   expect(await page.locator('body').innerText()).not.toMatch(/kids with a neon glow/i);
   const c = await calls(page);
-  // The venue's kind and the adults are the only parts left of two calls.
+  // The venue's kind is the only part left of that call; the adults question is removed (owner, 1/2/2027).
   expect(c.asks).toContain('What kind of place is The Loft?');
-  expect(c.asks).toContain('How many of the 60 are adults?');
+  expect(c.asks).not.toMatch(/are adults\?/);
   expect(c.asks).not.toMatch(/Where is the party\?|How many guests\?|Pick a theme/);
   expect(c.settled).toContain('From your plan: neon glow');
 });
@@ -136,7 +132,9 @@ test('potluck Thanksgiving at 4pm, a nut allergy, 3 staying over', async ({ page
   expect(body).not.toMatch(/Who has a food allergy\?/);
   const c = await calls(page);
   expect(c.asks).not.toMatch(/What time does dinner hit the table|How are guests staying|Is anyone staying overnight|cooking the whole meal, or is it a potluck/i);
-  expect(c.settled).toContain('From your plan: 4 PM');
+  // The serve-time call is removed (owner, 1/2/2027): her 4pm is on the event (above) and no call holds or asks it.
+  expect(c.asks + c.settled).not.toMatch(/What time does dinner|serve time/i);
+  expect(c.settled).toContain('From your plan: 3 staying overnight');
 });
 
 test('a group trip, everyone flying in, staying at an Airbnb', async ({ page }) => {

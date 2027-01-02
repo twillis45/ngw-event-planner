@@ -16,12 +16,12 @@ fs.mkdirSync(SHOTS, { recursive: true });
 const g = (n, rsvp) => ({ id: 'g' + n, name: 'Guest Number' + n, rsvp, email: 'g' + n + '@example.com' });
 // THE CLOCK IS PINNED TO A DAY WITHOUT A PRICE PREMIUM, AND THE LATE COUNT IS EXACT (12/22/2026). The plan was made 10/01 and has no timeline rows.
 // Since 71c9e5bbb (12/18, owner) the Calendar counts an unanswered call as late, and taskWasReachable (src/lib/taskLead.js) calls a step late
-// when the plan existed when its window closed: all 6 of the cookout's calls are late 4 days out. The old "1 late" premise predates 71c9e5bbb.
+// when the plan existed when its window closed: all of the cookout's calls are late 4 days out (5 since 1/2/2027, owner: "Game on?" is a note, and a note is never late). The old "1 late" premise predates 71c9e5bbb.
 // The pin is NOT a fix for the plate: on the real clock dateIn(4) lands in Christmas week (12/22-26, +25% price factor, src/lib/estimatorFactors.js:122),
 // the budget ask moves ($400 to $500) and carries an extra "Christmas week prices" line, and the plate overflows the column by 10px (801 vs 791 at
 // 1180, 877 vs 867 at 1440). That is a separate product finding, not covered by a cell here.
 const TODAY = '2026-12-14';
-const LATE = 6;
+const LATE = 5;
 const BASE = { id: 'e2e-desk-next', name: 'Todd’s Winter Cookout', type: 'Cookout', createdAt: '2026-10-01', date: dateIn(4, TODAY), startTime: '15:00', startTimeSource: 'host',
   venue: 'Elm Court Hall', venueAddress: '42 Elm Ct, Springfield, VA 22150', guestMode: 'list', guestEstimate: 12, guestCountSource: 'host',
   guests: Array.from({ length: 12 }, (_, i) => g(i, i < 7 ? 'Yes' : 'Pending')), vendors: [], budget: [], timeline: [] };

@@ -29,6 +29,9 @@ const EV = {
   ],
   budget: [{ id: 'food', category: 'Food', budgeted: 2500, actual: 0 }, { id: 'music', category: 'Music', budgeted: 1000, actual: 300 }],
   timeline: [{ id: 't1', task: 'Confirm final headcount with caterer', week: 'This week' }],
+  // The food is picked (1/2/2027): with the theme now a note, food became the hero's question, and its reason
+  // ("day-of cooking") wrapped at the hyphen on CI. The board measured here asks the next call, the surprise one.
+  foodChoices: { food_style: 'Cook/grill yourself' },
 };
 
 // 1024x1366 left this list on 11/22/2026: the owner's tall-iPad package

@@ -34,7 +34,9 @@ const isoIn = (d) => dateIn(d);
 // days out it is 245 days past its window: 120 + 245 = 365, the engine applying
 // its own number exactly.
 //
-// So the hero now leads with the money instead of the ceremony, and that is the
+// (1/2/2027, owner: the budget and who-pays question is removed, so the wedding asks its bar question and the
+// birthday its surprise question; the theme is a note now.)
+// So the hero then led with the money instead of the ceremony, and that was the
 // better answer — for a wedding four months out with no budget agreed, the
 // budget is the decision every other decision waits on. What this test has
 // always guarded is that the hero asks something REAL and specific rather than
@@ -44,14 +46,7 @@ const CASES = [
   // and is now settled by the data (decisionSettledByData, 11/21/2026). The head
   // is the wedding's own authored question, as heroAskNeverPlaceholder asserts.
   //
-  // 11/30/2026 (owner, live: "This question and cta or response don't match";
-  // PR #378): the decisions bundle now has ONE lead, the child whose priority
-  // put the bundle first (the same child its `ask` already named,
-  // bundleCarriesConsequence). Here that is "Who pays?", so the hero asks it,
-  // with its own options. Before, the hero asked items[0] (the ceremony) while
-  // the bundle's ask said "Who pays?": the card named a different call from
-  // the one that ranked it. Still a real, specific question, as this file guards.
-  ['a wedding four months out', { type: 'Wedding', date: isoIn(120) }, /who pays/i],
+  ['a wedding four months out', { type: 'Wedding', date: isoIn(120) }, /open bar, beer and wine with a signature, cash bar, or dry\?/i],
   // 11/16/2026 (owner's live hunt, item 4): this fixture books a venue, and a
   // booked venue now SETTLES the venue call — asking "at home, a restaurant, or
   // the workplace?" over a booked venue was a decision that could never
@@ -69,7 +64,7 @@ const CASES = [
   // status): h2.ask is a non-empty ask, a question or an imperative, about
   // the venue call. It no longer has to be the authored wording.
   ['a retirement party a month out', { type: 'Retirement Party', date: isoIn(30), vendors: [], venue: '', venueKind: '' }, { venueAsk: true }],
-  ['a birthday two weeks out', { type: 'Birthday Party', date: isoIn(14) }, /is there a theme/i],
+  ['a birthday two weeks out', { type: 'Birthday Party', date: isoIn(14) }, /will the guest of honor know about the party ahead of time\?/i],
 ];
 
 const boot = async (page, patch) => {

@@ -220,6 +220,10 @@ test(`the board shows at most one lit primary, and only in the hero — ${state.
   // A hero that proposes a pick (our pick, not yet settled) carries the
   // board's one lit act (owner F1, 11/24/2026: "Go with drop-off catering").
   const heroPick = await page.locator('.hero .decopts .decopt.pick:not([aria-pressed])').count();
+  // A pick that is itself an act ("Order pizza/trays", the birthday's food since the theme became a note, owner
+  // 1/2/2027) is the button's words as they stand (goWithLabel, partPaths.js); any other pick reads "Go with …".
+  const pickName = heroPick ? (await page.locator('.hero .decopts .decopt.pick:not([aria-pressed]) .decopt-name').first().innerText()).trim() : '';
+  const pickButton = /^Order /.test(pickName) ? pickName : expect.stringMatching(/^Go with /);
   const { lit, together, echoed, misnamed, barSeen } = await walkBoard(page);
   test.info().annotations.push({ type: 'lit', description: JSON.stringify(lit) });
   test.info().annotations.push({ type: 'next-bar seen', description: String(barSeen) });
@@ -240,7 +244,7 @@ test(`the board shows at most one lit primary, and only in the hero — ${state.
   // TIGHTENED TO ONE (cohesion F1, owner 11/24/2026; UX_11 rule 1). The choice
   // card used to show 0 lit at every width ("Tap one to settle it"), so the
   // board had no lit act at all. In light, our pick is said as the one button.
-  if ((theme === 'light' || elegant === '1') && heroPick) expect(heroLit, 'the pick is the board’s one lit button').toEqual([expect.stringMatching(/^Go with /)]);
+  if ((theme === 'light' || elegant === '1') && heroPick) expect(heroLit, 'the pick is the board’s one lit button').toEqual([pickButton]);
 });
 
 // F1: the lit button settles our pick, the same write as tapping its row.

@@ -145,10 +145,12 @@ test.describe('Watch Party — a named event genuinely reshapes the plan', () =>
     expect(risks).not.toMatch(/two schools/i);
   });
 
-  test('UFC / Boxing: the cost-coverage decision appears, halftime does not', async ({ page }) => {
+  // The stream-payment call is removed (owner, 1/2/2027). What is left to check: the sheet holds the fight as the event, asks nothing about paying for it, and there is no halftime step.
+  test('UFC / Boxing: no stream-payment call, and no halftime step', async ({ page }) => {
     await bootWatchParty(page, { major_event: 'UFC / Boxing' });
     const decisions = await readSheet(page, 'Calls to make', /calls to make/i);
-    expect(decisions).toMatch(/covering the cost/i);
+    expect(decisions).toMatch(/UFC \/ Boxing/);
+    expect(decisions).not.toMatch(/covering the cost|pays for the stream/i);
 
     const tasks = await readChecklist(page);
     expect(tasks).not.toMatch(/halftime refresh/i);

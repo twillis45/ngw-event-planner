@@ -146,7 +146,8 @@ for (const [qty, verdict, kind] of [[12, 'plenty, and leftovers likely', 'plenty
 }
 // W3 · The menu calls: with how-it-is-cooked answered, two or three open menu calls sit on one plate (our pick lit in each,
 // its reason under it) and one key takes them all. At 390 the key is the page's lit key; past 600 (no board: ASSUMPTION, the phone design on the plate layout of FD-D/FD-IL) the calls sit above the path and the step card's key is the one.
-const W3_PLAN = { ...PLAN, id: 'menu-calls', name: 'Cookout', type: 'The Cookout', foodChoices: { grill_master: 'Host grills', cooking_model: 'Host cooks everything' }, guestEstimate: 12 };
+// The game-on question is a note now (owner, 1/2/2027): the cooking model is left open instead, so three calls still sit on the plate (two with a pick of ours, the fire without).
+const W3_PLAN = { ...PLAN, id: 'menu-calls', name: 'Cookout', type: 'The Cookout', foodChoices: { grill_master: 'Host grills' }, guestEstimate: 12 };
 const savedEvent = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('ngw-hostv2-custom-events') || '[]').at(-1));
 test('W3: every open menu call is on the plate (three open, two with a pick): our pick lit in two, the third answerable, copy without a dangling bracket', async ({ page }) => {
   await boot(page, '&neu=1', W3_PLAN, false);
@@ -178,10 +179,11 @@ test('W3: the one key settles EVERY picked call to its own lit pick, and leaves 
   expect(lit).toHaveLength(2);
   const key = page.locator('[data-parts-kit="food"] [data-part-action="menu-all"], [data-parts-kit="food"] [data-vp-key]').first();
   await key.click();
-  await expect.poll(async () => Object.keys((await savedEvent(page)).foodChoices).length).toBeGreaterThanOrEqual(4);
+  await expect.poll(async () => Object.keys((await savedEvent(page)).foodChoices).length).toBeGreaterThanOrEqual(3);
   const saved = (await savedEvent(page)).foodChoices;
-  expect(saved.drinks.startsWith(lit[0])).toBe(true);
-  expect(saved.game_day.startsWith(lit[1])).toBe(true);
+  expect(saved.cooking_model.startsWith(lit[0])).toBe(true);
+  expect(saved.drinks.startsWith(lit[1])).toBe(true);
+  expect(saved.game_day, 'a note is not one of the picks the key takes').toBeUndefined();
   expect(saved.fire_type).toBeUndefined();
   // the call we had no pick for is now the one question, still answerable
   await expect(q).toHaveCount(0);
@@ -196,12 +198,12 @@ test('W3 offline: "Go with our picks" while offline is written to the device, an
   await expect(q).toBeVisible();
   await context.setOffline(true);
   await page.locator('[data-parts-kit="food"] [data-part-action="menu-all"], [data-parts-kit="food"] [data-vp-key]').first().click();
-  await expect.poll(async () => Object.keys((await savedEvent(page)).foodChoices).length).toBeGreaterThanOrEqual(4);
+  await expect.poll(async () => Object.keys((await savedEvent(page)).foodChoices).length).toBeGreaterThanOrEqual(3);
   await context.setOffline(false);
   await page.reload();
   await settled(page);
   const saved = (await savedEvent(page)).foodChoices;
-  expect(saved.drinks).toBeTruthy(); expect(saved.game_day).toBeTruthy();
+  expect(saved.drinks).toBeTruthy(); expect(saved.cooking_model).toBeTruthy();
 });
 test('W3: the call with no pick of ours can be answered from the plate, and it writes that answer', async ({ page }) => {
   await boot(page, '&neu=1', W3_PLAN, false);

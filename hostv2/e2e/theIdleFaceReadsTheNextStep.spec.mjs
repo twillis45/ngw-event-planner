@@ -86,15 +86,16 @@ for (const vp of [...VPS, { name: '390x844', width: 390, height: 844 }]) {
 }
 
 // A plan whose ask and late count both move at this midnight, and whose Calendar holds no late row (so "past due" is the plan's own late asks).
-const WEDDING = { ...EVENT, id: 'e2e-idle-wed', name: 'Lee Wedding', type: 'Wedding', date: '2026-12-31', timeline: [], ros: EVENT.ros };
+// A cookout since 1/2/2027: the wedding that stood here moved on its budget question, which the owner removed.
+const MOVER = { ...EVENT, id: 'e2e-idle-mover', name: 'Lee Cookout', type: 'The Cookout', date: '2027-01-08', timeline: [], ros: EVENT.ros };
 test('after midnight the face reads the plan again, the same as a fresh morning', async ({ page, browser }) => {
   const fresh = await browser.newContext({ timezoneId: 'America/New_York', baseURL: test.info().project.use.baseURL });
   const morning = await fresh.newPage();
-  await bootDay(morning, VPS[0], { at: '2026-12-26T00:01:00-05:00', event: WEDDING });
+  await bootDay(morning, VPS[0], { at: '2026-12-26T00:01:00-05:00', event: MOVER });
   const want = await nextStep(morning);
   await fresh.close();
   await page.clock.install();
-  await bootDay(page, VPS[0], { at: '2026-12-25T23:59:00-05:00', event: WEDDING });
+  await bootDay(page, VPS[0], { at: '2026-12-25T23:59:00-05:00', event: MOVER });
   const was = await nextStep(page);
   expect({ ask: was.ask, late: was.late }, 'the case must move at this midnight').not.toEqual({ ask: want.ask, late: want.late });
   const off = await idle(page);
