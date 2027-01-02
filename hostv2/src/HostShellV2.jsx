@@ -91,6 +91,7 @@ import { showsReplyTracking } from '@app/lib/guestMode';
 import { rsvpHasResponded, notRepliedYet } from '@app/lib/rsvp';
 import { suggestRainPlan, guestRainMessage, weatherImpactByEventPhase, rainAwareSummary, weatherAlertWords, rainPlanStatus, rainPlanOptions, weatherLogistics, isWeatherConfigured, geocodeVenue, getEventWeatherSpan, forecastLine, skyKind, guestTravelMessage, arrivalWeather, dayWeather } from '@app/lib/weather';
 import { THUNDER_NOT_TENT } from '@app/lib/playbooks/sharedSafety';
+import { stepHead } from '@app/lib/playbooks/hostSteps';
 import { weatherGlyph } from './weatherGlyphs';
 import WeatherAlert from './WeatherAlert.jsx';
 import { playMessageChime, notifyMessageArrival, setMessageSoundMuted, primeMessageSound } from '@app/lib/notificationSound';
@@ -15687,7 +15688,7 @@ export default function HostShellV2() {
                   // one lit key (NeuWrapped). What is owed leads and is lit; "Save what worked" is lit only when nothing is owed.
                   if (neuMode) {
                     const spendV = money.planned ? afterSpendVerdict(money) : null;
-                    const firstOwed = String((owed.ledger[0] && owed.ledger[0].cueLabel) || (owed.due[0] && owed.due[0].task) || '').replace(/\.$/, '');
+                    const firstOwed = String((owed.ledger[0] && owed.ledger[0].cueLabel) || (owed.due[0] && stepHead(owed.due[0]).head) || '').replace(/\.$/, '');
                     return (
                       <NeuWrapped title={doneTitle}
                         owed={{ count: owed.owedCount, text: firstOwed, act: owed.ledger.length ? 'Settle up' : 'See what’s due' }}

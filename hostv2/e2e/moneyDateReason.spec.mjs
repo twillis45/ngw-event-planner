@@ -36,7 +36,11 @@ const BOUGHT = Object.fromEntries(pb.playbookFoodPlan({ id: EV, type: 'Dinner Pa
   .list.map((i) => [i.id, true]));
 
 // A refund window 4 days out — inside the raiser's 14-day window.
-const MONEY_PATCH = { foodGot: BOUGHT, frontedAmount: 1800, moneyDates: { refundDeadline: isoIn(4) } };
+// The sample leaves "Ask about food allergies" open now (J5, owner/wave3/WORDING.md, approved 12/31/2026), and it would take the same
+// place. Here the allergies are answered, so the sample's own ticks (the first half of its steps) all stand.
+const STEPS = pb.playbookChecklist({ id: EV, type: 'Dinner Party', date: isoIn(1), guestEstimate: pb.playbookTypicalGuests('Dinner Party') });
+const TICKED = STEPS.map((r, i) => ({ id: r.id, week: r.week || '', leadDays: r.leadDays, task: r.task, done: i < Math.ceil(STEPS.length / 2), owner: '', category: r.category || '' }));
+const MONEY_PATCH = { foodGot: BOUGHT, allergiesNoted: true, timeline: TICKED, frontedAmount: 1800, moneyDates: { refundDeadline: isoIn(4) } };
 
 const boot = async (page, patch) => {
   await page.addInitScript(([id, p]) => {

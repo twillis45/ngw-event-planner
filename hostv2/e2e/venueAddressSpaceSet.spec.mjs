@@ -45,7 +45,8 @@ test('VN3 the space: Check the space. with the parking / path / step-free line, 
   const ask = page.locator(KIT + ' [data-vn-ask]').first();
   await expect(ask.getByText('The space and access', { exact: true })).toBeVisible();
   await expect(ask.getByText('Check the space.')).toBeVisible();
-  await expect(ask.getByText('Parking, the path to the yard, the step-free way in for the elders.')).toBeVisible();
+  // No elders on this plan, so none are named (W19, owner/wave3/WORDING.md, approved 12/31/2026).
+  await expect(ask.getByText('Parking, the path to the yard, the step-free way in.', { exact: true })).toBeVisible();
   await expect(ask.getByRole('button', { name: 'Check the space', exact: true })).toBeVisible();
   expect(await kicker(page)).toMatch(/The space and access\s*2 of 3/);
   // the board draws the ask and nothing under it: no second list of the same checks
@@ -61,7 +62,8 @@ test('VN4 all set: the three steps as rows, then the place notes, 3 of 3', async
   await expect(kit.locator('[data-dt-row="where"] small')).toHaveText('A private home');
   await expect(kit.getByText('Our place', { exact: true })).toHaveCount(1);
   await expect(kit.getByText('Weather and prices read from it')).toBeVisible();
-  await expect(kit.getByText('Parking, the path to the yard, the step-free way in', { exact: true })).toBeVisible();
+  // A finished page says only what she answered, and "not checked" for the way in she never did (W19, approved 12/31/2026).
+  await expect(kit.getByText('Parking, Step-free way in: not checked.', { exact: true })).toBeVisible();
   await expect(kit.getByText('The place notes', { exact: true })).toBeVisible();
   const notes = kit.locator('[data-vn-notes]');
   await expect(notes.getByText('Parking', { exact: true })).toBeVisible();

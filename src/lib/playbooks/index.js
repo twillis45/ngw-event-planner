@@ -9,7 +9,8 @@
 // ESM-only (per the prod-bundle lesson — no CJS module.exports in src/).
 
 import { seasonShown } from '../season';
-import { isWorkEvent, isSolemnEvent } from '../solemn';
+import { isSolemnEvent } from '../solemn';
+import { isWorkEvent } from '../workEvent';
 import { rsvpState, rsvpIsSettled, notRepliedYet } from '../rsvp';
 import { guestCountFor, guestCountIsConfirmed, lockedHeadcount, listOverTyped } from '../guestCountFor';
 import { coiHoldsStep } from '../vendorIntelligence';

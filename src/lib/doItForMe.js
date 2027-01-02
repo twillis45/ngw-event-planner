@@ -7,7 +7,8 @@
 
 import { vendorKind, vendorSearchWord, rideFrom } from './vendorKinds';
 import { eventClock, eventTimeLine } from './eventWhen';
-import { isSolemnEvent, isWorkEvent } from './solemn';
+import { isSolemnEvent } from './solemn';
+import { isWorkEvent } from './workEvent';
 import { personNeeds, hostAllergyNames, hostDietNames, CELIAC_TAG, allergyChoicesOf, briefAllergyExtras, hostFoodNotes, BRIEF_ASK } from './dietRows';
 import { isCeliacWord } from './dietOptions';
 import { isVendorBooked } from './workstreams';

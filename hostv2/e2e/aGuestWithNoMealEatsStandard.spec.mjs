@@ -34,7 +34,8 @@ test('the guest sheet reads Standard for no pick, offers no "not answered", and 
   for (const [id, name, want] of [['g0', 'Rosa Lane', 'Standard'], ['g1', 'Theo Park', 'Standard'], ['g2', 'Ida Moss', 'Vegan']]) {
     // a group may be folded: open every group once so the row is on screen
     if (!(await kit.locator('[data-guest="' + id + '"]').count())) {
-      for (const b of await kit.locator('button[aria-expanded="false"]').all()) await b.click().catch(() => {});
+      // the groups only: "Any ages to plan for?" under the list folds open too (wave 3 batch 6), and it holds no guest
+      for (const b of await kit.locator('button[aria-expanded="false"]:not([data-age-groups] button)').all()) await b.click().catch(() => {});
     }
     const sel = await pickFor(id, name);
     await expect(sel, name + ' reads ' + want).toHaveValue(want);

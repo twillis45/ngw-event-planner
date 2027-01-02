@@ -86,7 +86,7 @@ function bookingsNotPriced(ev, unpricedBooked, stay) {
   const covers = (cat, r) => vendorFitsRole(cat, r.category, names);
   const fits = (v, r) => covers(v.category, r);
   const unpriced = unpricedBooked.filter((u) => !vendors.some((v) => v.id === u.id && inTotal(v)));
-  const every = rows.some((r) => r.required) || unpriced.length > 0;
+  const every = rows.some((r) => r.required || r.notPricedForTwo) || unpriced.length > 0;
   const trip = !!ev.isDestination || isTripEvent(ev) || !!tripKind(ev);
   if (!every && !trip) return [];
   const leg = (r) => STAY_ROLE.test(r.category) || TRAVEL_ROLE.test(r.category);

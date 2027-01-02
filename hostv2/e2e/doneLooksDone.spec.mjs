@@ -54,7 +54,7 @@ for (const size of [PHONE, IPAD]) {
     // PREMISE: the reported state, "All settled" over "2 of 2 done".
     await expect(k.locator('[data-part-hero]')).toContainText('All settled');
     const fold = k.locator('[data-path-fold] > button');
-    await expect(fold).toContainText(/(\d+) of \1 done/);
+    await expect(fold).toContainText(/(\d+) of \1 settled/);   // a call is settled, not done (W15 Calls wording, CHECKS-batch9 "Settled")
     // The fold row is a done row: the ✓ mark, the done state.
     await expect(fold.locator('.mark')).toHaveText('✓');
     await expect(fold).toHaveAttribute('data-state', 'done');

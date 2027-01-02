@@ -6,7 +6,9 @@ import { test, expect, settled, openSectionByName } from './fixtures.mjs';
 import { readFileSync } from 'node:fs';
 
 const EV = JSON.parse(readFileSync(new URL('./deadControlsCouples.json', import.meta.url), 'utf8'));
-const allDone = { ...EV, timeline: EV.timeline.map((t) => ({ ...t, done: true })) };
+// "Share the photos" joined every plan with guests after this seed was saved (W23, owner/wave3/WORDING.md, approved 12/31/2026), so every step done includes it.
+const PHOTOS = { id: `pbt-${EV.id}-hs-after-photos`, task: 'Share the photos: One link for everyone.', leadDays: 3, done: true };
+const allDone = { ...EV, timeline: [...EV.timeline.map((t) => ({ ...t, done: true })), PHOTOS] };
 const oneOpen = { ...EV, timeline: EV.timeline.map((t, i) => ({ ...t, done: i !== 0 })) };
 
 const boot = async (page, plan, look) => {

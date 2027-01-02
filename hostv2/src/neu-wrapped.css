@@ -8,7 +8,7 @@
 [data-neu] .neu-wr-title{ margin:0; font-size:var(--neu-ty-title); font-weight:800; letter-spacing:-.025em; line-height:1.1; }
 [data-neu] .neu-wr-owed{
   display:flex; align-items:center; gap:var(--neu-sp-gap); width:100%; box-sizing:border-box; text-align:left;
-  min-height:var(--neu-sz-tap); padding:var(--neu-sp-gapTight) var(--neu-sp-gap); border:0; border-radius:var(--neu-r-row);
+  min-height:var(--neu-sz-tap); padding:var(--neu-sp-gap); border:0; border-radius:var(--neu-r-row);
   font:inherit; font-size:var(--neu-ty-sub); color:var(--neu-c-ink2); background:var(--neu-c-well); box-shadow:var(--neu-carve);
 }
 [data-neu] .neu-wr-owed-t{ flex:1 1 0; min-width:0; line-height:1.35; }

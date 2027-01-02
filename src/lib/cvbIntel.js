@@ -73,7 +73,6 @@ export function cvbIntelFor(event) {
   const finder = { label: 'Find the visitors bureau', href: search(`${cityQ} convention visitors bureau`) };
   const contactFinder = { label: 'Find their contact page', href: search(`${cityQ} visitors bureau contact phone`) };
 
-  const guests = guestCountFor(ev).count;
   const rentalChosen = Array.isArray(ev.lodgingOptions) && ev.lodgingOptions.some((o) => o && o.status === 'chosen');
   const roomBlockFits = !rentalChosen;
 

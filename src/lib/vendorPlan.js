@@ -257,8 +257,9 @@ export function buildVendorPlan(event, opts = {}) {
   return {
     relevant: true,
     // FOR TWO (J1): nothing on the hire list is a must. Words: the owner's, 12/31/2026.
+    // The money still says what is left out of the total (hostSpending bookingsNotPriced): a role that is no must is not free.
     ...(guests > 0 && guests <= 2 ? { pairNote: 'For two, you may not need most of these. Pick only what you want.' } : null),
-    categories: guests > 0 && guests <= 2 ? rows.map((r) => ({ ...r, required: false })) : rows,
+    categories: guests > 0 && guests <= 2 ? rows.map((r) => ({ ...r, required: false, notPricedForTwo: !!r.required })) : rows,
     metroFactor,
     metroLabel,
     national,

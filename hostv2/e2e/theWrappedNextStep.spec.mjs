@@ -74,7 +74,9 @@ test('the lit key does what it says: owed goes to it, otherwise Save what worked
   const owed = await w.locator('[data-wrapped-owed]').count();
   await w.locator('.neu-af-cta').click({ timeout: 8000 });
   await page.waitForTimeout(600);
-  const seen = await page.evaluate(() => ({ sheets: [...document.querySelectorAll('[role=\"dialog\"], .sheet, [data-sheet], .sheetwrap')].map((e) => e.className.toString().slice(0, 30) + '|' + (e.getAttribute('role') || '') + '|' + Math.round(e.getBoundingClientRect().height)), after: !!document.querySelector('[data-after-page]'), owedRow: !!document.querySelector('[data-wrapped-owed]'), title: (document.querySelector('#sheet-title') || {}).textContent }));
+  const seen = await page.evaluate(() => ({ sheets: [...document.querySelectorAll('[role=\"dialog\"], .sheet, [data-sheet], .sheetwrap')].map((e) => e.className.toString().slice(0, 30) + '|' + (e.getAttribute('role') || '') + '|' + Math.round(e.getBoundingClientRect().height)), after: !!document.querySelector('[data-after-page]'), owedRow: !!document.querySelector('[data-wrapped-owed]'), title: (document.querySelector('#sheet-title') || {}).textContent
+    // On a phone "See what's due" opens the checklist as its own page, a dialog named by its label (an after step is owed here since W23, approved 12/31/2026).
+    || (document.querySelector('.gk-part[role="dialog"]:not([aria-hidden="true"])') || document.body).getAttribute('aria-label') }));
   console.log('LITKEY ' + JSON.stringify({ owed, seen }));
   if (owed) expect(seen.title, 'the owed action opens its sheet').toBeTruthy();
   else expect(seen.after, 'Save what worked goes to After').toBe(true);

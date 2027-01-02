@@ -621,6 +621,8 @@ html[data-kb] .board:not(#_) .escreen.on [data-kb-block]:has(> [data-lookup-row]
   transition:all var(--ms-press) var(--ease-out);
 }
 .chip:hover{border-color:var(--steel)}
+/* The guest answers' keys (GuestAnswers.jsx) are full tap targets. */
+[data-age-groups] button, [data-adults-only-conflict] button{ min-height:var(--tap-min); min-width:var(--tap-min); }
 /* Selected state matches BOTH aria-pressed (toggle chips) AND aria-checked
    (radiogroup chips, e.g. the invite's Yes/Maybe/No) — without the aria-checked
    half, radio chips render identically selected vs unselected. */

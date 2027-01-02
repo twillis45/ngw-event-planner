@@ -20,8 +20,11 @@ const seedStep = (page, { type, days, step, label, steps, snoozed, extra }) => {
     localStorage.setItem('ngw-v2-welcomed', '1');
   }, {
     id: 'ev-hero', name: 'The party', type, date: away, startTime: '15:00', startTimeSource: 'host', venue: 'My house', venueKind: 'home', city: 'Baltimore',
-    totalBudget: 3000, guestMode: 'count', guestCount: 20, guestEstimate: 20, guestCountSource: 'host', createdAt: dateIn(-200), ...extra,
-    timeline: steps.map((id) => ({ id: `pbt-ev-hero-${id}`, task: id === step ? label : id, when: 'T-3d', done: id !== step })),
+    totalBudget: 3000, guestMode: 'count', guestCount: 20, guestEstimate: 20, guestCountSource: 'host', createdAt: dateIn(-200),
+    allergiesNoted: true,
+    ...extra,
+    // hs-allergy: every plan that serves food has this step (J5, owner/wave3/WORDING.md, approved 12/31/2026); done here, or it leads.
+    timeline: ['hs-allergy', ...steps].map((id) => ({ id: `pbt-ev-hero-${id}`, task: id === step ? label : id, when: 'T-3d', done: id !== step })),
     snoozed: Object.fromEntries(snoozed.map((id) => [id, away])),
   });
 };
@@ -76,7 +79,8 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 412, height: 870 }
     // step also collects each share, so the lock leaves it open (owner, 12/26/2026).
     test('a count step on a locked plan still has its key', async ({ page }) => {
       await seedStep(page, { type: 'Bachelor Party', days: 4, step: 't_collect', label: 'Lock headcount; collect each person’s share',
-        steps: ['t_groomcheck', 't_split', 't_book', 't_rides', 't_buddy', 't_collect', 't_nonperish_shop', 't_fresh_shop', 't_prep_protein', 't_setup', 't_reset'],
+        // hs-size-tables: 20 guests ask for more tables than the plan lists (J1, owner/wave3/WORDING.md, approved 12/31/2026); done here.
+        steps: ['hs-size-tables', 't_groomcheck', 't_split', 't_book', 't_rides', 't_buddy', 't_collect', 't_nonperish_shop', 't_fresh_shop', 't_prep_protein', 't_setup', 't_reset'],
         snoozed: ['bundle:decisions', 'surface:vendor-unbooked:vendor-unbooked:Transport (party bus / van / pre-booked rideshare)', 'food', 'phase:shopping'], extra: { guestCountLocked: true } });
       await page.goto(`${BASE}?neu=1`);
       await page.getByRole('button', { name: 'Open the plan' }).tap();

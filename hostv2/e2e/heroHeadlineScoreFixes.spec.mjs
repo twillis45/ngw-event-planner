@@ -14,7 +14,8 @@ import { ASK_MAX_LINES } from '../src/askLimits.js';   // the headline's line ca
 
 const LABEL_ = 'Buy the turkey: about a pound and a quarter per guest, in a size that fits your oven. A frozen bird now; a fresh one reserved now and picked up a day or two before. Over about 20 pounds, roast two smaller birds or a bird and a breast instead';
 // Every Friendsgiving step ahead of the turkey (T-21d to T-14d), done, and every call answered: the turkey (T-7d) is the Next step, and late.
-const DONE = ['t_model', 't_money', 't_invite', 't_assign', 't_assign_main', 't_assign_light', 't_order', 't_order_prepared', 't_kitchen', 't_allergy_route', 't_diet_route'];
+const DONE = ['t_model', 't_money', 't_invite', 't_assign', 't_assign_main', 't_assign_light', 't_order', 't_order_prepared', 't_kitchen', 't_allergy_route', 't_diet_route',
+  'pl_includes'];   // "Ask what the hall includes", added to every plan at a hall (owner/wave3/WORDING.md "At a hall", approved 12/31/2026)
 const ID = 'e2e-hero-size';
 const EVENT = {
   id: ID, name: 'Vida’s Friendsgiving', type: 'Friendsgiving', createdAt: '2026-10-01', date: dateIn(3), startTime: '16:00', startTimeSource: 'host',

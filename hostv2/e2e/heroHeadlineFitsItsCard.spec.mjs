@@ -19,7 +19,8 @@ import fs from 'node:fs';
 const HERO_HEAD_MAX = +/export const HERO_HEAD_MAX = (\d+)/.exec(fs.readFileSync(new URL('../../src/lib/heroAsk.js', import.meta.url), 'utf8'))[1];
 const LABEL = 'Ask a relative or a sitter to help during the party, and line up trusted adults to walk the younger children to the bathroom, since they can wander. If parents are dropping off, confirm each pick-up time and keep a contact number for emergencies';
 // Every Birthday step ahead of the helpers ask, done, for a child's party 3 days out: that step (T-7d) is the Next step, and late.
-const DONE = ['t_kid_length', 't_invite', 't_kid_allergy', 't_kid_count', 't_rsvp', 't_water_watcher'];
+const DONE = ['t_kid_length', 't_invite', 't_kid_allergy', 't_kid_count', 't_rsvp', 't_water_watcher',
+  'pl_includes'];   // "Ask what the hall includes", added to every plan at a hall (owner/wave3/WORDING.md "At a hall", approved 12/31/2026)
 const ID = 'e2e-hero-size';
 const EVENT = {
   id: ID, name: 'Vida’s Birthday', type: 'Birthday', createdAt: '2026-10-01', date: dateIn(3), startTime: '16:00', startTimeSource: 'host',

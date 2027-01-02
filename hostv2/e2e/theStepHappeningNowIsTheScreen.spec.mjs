@@ -139,12 +139,14 @@ for (const theme of ['light', 'dark']) {
       // Only what can still be done today (owner 12/30/2026, "trim late list"), each name at most two lines, except that a
       // safety step keeps its cutoff and safe-ride words and is drawn whole (owner 12/31/2026).
       const safe = late.filter({ hasText: 'stop serving alcohol' });
-      await expect(safe).toContainText('line up safe rides home');
-      await expect(safe).toContainText('That is Washington State guidance; other states differ');
+      await expect(safe).toContainText('Line up safe rides home');
+      // This plan names no state, so the line for anywhere else (W14, owner/wave3/WORDING.md "State rules", approved 12/31/2026).
+      await expect(safe).toContainText('Stop serving alcohol at least an hour before the end. Check your state');
+      await expect(safe).not.toContainText('Washington');
       expect(await safe.evaluate((e) => e.scrollHeight - e.clientHeight), 'no safety word is clipped').toBeLessThanOrEqual(1);
       for (const gone of [/Send invites/, /Chase non-responders/, /pick a theme/i, /renting a room/]) await expect(late.filter({ hasText: gone })).toHaveCount(0);
       await expect(late.filter({ hasText: 'Food + pick up the cake' })).toHaveCount(1);
-      const tall = await late.evaluateAll((els) => els.filter((e) => !e.textContent.includes('stop serving alcohol') && e.getBoundingClientRect().height > 3 * parseFloat(getComputedStyle(e).fontSize)).map((e) => e.textContent));
+      const tall = await late.evaluateAll((els) => els.filter((e) => !/stop serving alcohol/i.test(e.textContent) && e.getBoundingClientRect().height > 3 * parseFloat(getComputedStyle(e).fontSize)).map((e) => e.textContent));
       expect(tall, 'no paragraph in the list').toEqual([]);
       // One list and one count: the middle's late card is gone, and the count beside its list is the cards listed.
       await expect(board(page).getByText('past their window')).toHaveCount(0);

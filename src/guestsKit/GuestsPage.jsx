@@ -590,7 +590,7 @@ function GuestSheet({ ev, g, i, save, onDone, onNudge, ids, onGo }) {
   );
 }
 
-export default function GuestsPage({ ev, save, sample, nav, status, onInvite, onInviteLate, onUpdates, layout = 'phone', openSheet = null, handoff = null, answersCheck = null }) {
+export default function GuestsPage({ ev, save, sample, nav, status, onInvite, onInviteLate, onUpdates, layout = 'phone', openSheet = null, handoff = null, answersCheck = null, agesAsk = null }) {
   const host = useKitHost();
   const qs = guestQuestions(ev);
   const [count, setCount] = useState(() => Number(ev.guestEstimate) || Number(guestCountFor(ev).count) || 20);
@@ -1120,6 +1120,9 @@ export default function GuestsPage({ ev, save, sample, nav, status, onInvite, on
         <p className="fine">Add who’s coming. Email or phone is how the invite reaches them.</p>
         {addBox}
       </>)}
+
+      {/* An optional question comes after the list: first in the page it sat under the top bar's keys, and pushed the count down a phone. */}
+      {!qs.length && !selecting && agesAsk}
 
       {!pairShows && sheetsEl}
     </section>

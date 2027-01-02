@@ -34,6 +34,10 @@ const COOKOUT = { id: 'ht-cookout', name: 'Todd’s Winter Cookout', type: 'Cook
 // every plan at "ask" (the budget is next), four days out; the typed plans' dates are the seed's
 const PLAN = { cookout: { ev: COOKOUT, today: '2026-12-14' } };
 for (const k of Object.keys(PLANS)) PLAN[k] = { ev: PLANS[k], today: addDays(PLANS[k].date, -4) };
+// The elopement was saved before every plan that serves food asked about allergies (J5, owner/wave3/WORDING.md, approved 12/31/2026): answered here, so its own steps are the late ones.
+// It was saved before the plan asked about the drinks too (wave 3 batch 6): a late call is counted beside the steps, so it is answered.
+PLAN.elopement.ev = { ...PLANS.elopement, allergiesNoted: true, foodChoices: { drinks: 'No alcohol' },
+  timeline: [...PLANS.elopement.timeline, { id: `pbt-${PLANS.elopement.id}-hs-allergy`, task: 'Ask about food allergies', leadDays: -14, done: true, category: 'planning' }] };
 // the seed says which plans carry something late on the day: a timeline step whose lead time has passed, or (cookout) the engine's own decision
 const seedHasLate = (k) => k === 'cookout' || PLAN[k].ev.timeline.some((t) => !t.done && Number.isFinite(t.leadDays) && addDays(PLAN[k].ev.date, t.leadDays) < PLAN[k].today);
 
@@ -179,7 +183,9 @@ test('R1 a late LEAD with nothing late after it drops "Everything else can wait.
 // the rest are late. (The cookout has no timeline; its one late row is the engine's decision.)
 // (a step the plan itself proves handled is not open: the group's "Offer two or three date ranges" is settled by the date the plan already holds)
 const seedPast = (k) => PLAN[k].ev.timeline.filter((t) => !t.done && Number.isFinite(t.leadDays) && addDays(PLAN[k].ev.date, t.leadDays) < PLAN[k].today
-  && !(PLAN[k].ev.date && /^Offer two or three date ranges/.test(t.task)));
+  && !(PLAN[k].ev.date && /^Offer two or three date ranges/.test(t.task))
+  // Under 8 people the visitors bureau step goes away (W21, owner/wave3/WORDING.md "Small trips", approved 12/31/2026).
+  && !(PLAN[k].ev.guestEstimate < 8 && /-dest_t_cvb$/.test(t.id)));
 // Which plans the app says apart today: the wedding. The couples, elopement and group trips' rails still call every past step late ("31 late" on the couples trip, where
 // the split would say 11), so they keep the whole-past count they were held to: found 12/26/2026, not ruled, not changed here. Moving a plan into this set only tightens it.
 const SAYS_DUE_NOW = new Set(['wedding']);

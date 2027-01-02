@@ -1,6 +1,6 @@
 // ─── THE NEXT STEP ASKS THE KIND OF PLACE BEFORE THE PLACE (?neu=1; owner ruling 12/20/2026) ─────────────────────────────────────────
 // A local birthday that knows only its town ("Anaheim") used to lead with "Pick the place in Anaheim." and a name field: the board asked
-// for a place before it asked what KIND of place. Now the hero asks "Where is it?" with the Venue page's own three keys (one VENUE_KINDS
+// for a place before it asked what KIND of place. Now the hero asks "Where is it?" with the Venue page's own keys (one VENUE_KINDS
 // list), and the name field comes only after a kind is chosen. Made-up event; nothing is sent (the API is the e2e fake host).
 // With HERO_KIND_SHOTS=<dir> and HERO_KIND_LABEL=<before|after> it also writes full-size PNGs (not a gate).
 import { test, expect, settled, quietDateIn } from './fixtures.mjs';
@@ -20,11 +20,11 @@ const boot = async (page, vp = { width: 390, height: 844 }, theme = 'dark') => {
   await expect(page.locator('h2.ask').first()).toBeVisible({ timeout: 15_000 });
 };
 
-test('a town and no kind: the hero asks the kind first, with the three keys, and no name field yet', async ({ page }) => {
+test('a town and no kind: the hero asks the kind first, with the four keys, and no name field yet', async ({ page }) => {
   test.setTimeout(60000);
   await boot(page);
   await expect(page.locator('h2.ask').first()).toHaveText('Where is it?');
-  await expect(page.locator('.editor-slot [data-vn-key]')).toHaveCount(3);
+  await expect(page.locator('.editor-slot [data-vn-key]')).toHaveCount(4);   // home, venue, public place, and "A restaurant" (owner 12/29/2026)
   await expect(page.locator('.editor-slot [data-venue-field]')).toHaveCount(0);
   expect((await stored(page)).venueKind || '').toBe('');   // asked, never assumed
 });

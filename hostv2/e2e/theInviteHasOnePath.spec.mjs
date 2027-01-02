@@ -32,7 +32,9 @@ const GUESTS = [
 ];
 const INVITED = () => {
   const at = new Date(Date.now() - 3 * 864e5).toISOString();
-  return EV(GUESTS.map((g) => ({ ...g, invitedAt: at, invitedVia: g.email ? 'email' : 'text' })), { invitesSentAt: at, invitesSentVia: 'email' });
+  return EV(GUESTS.map((g) => ({ ...g, invitedAt: at, invitedVia: g.email ? 'email' : 'text' })), { invitesSentAt: at, invitesSentVia: 'email',
+    // asked, so the chase step leads (every plan that serves food has this step: J5, owner/wave3/WORDING.md, approved 12/31/2026)
+    allergiesNoted: true, timeline: [{ id: 'pbt-one-path-hs-allergy', task: 'Ask about food allergies', leadDays: -14, done: true, category: 'planning' }] });
 };
 
 // The owner's phone (12/3/2026, 12:01 AM EST, live): the board's hero read

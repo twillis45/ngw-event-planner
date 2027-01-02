@@ -51,13 +51,14 @@ export function heroStatusLine({ heroIsLateStep, heroSpeaksThisOverdue, heroIsBu
   }
   if (compressed) slips.push('the date is close');
   const over = Number(overBy) || 0;
+  const overHeld = over > 0 && !heroIsBudget && !!heroHasStep;
   if (over > 0 && !heroIsBudget && !heroHasStep) slips.push(expectedOverClause(fmt ? fmt(over) : `$${Math.round(over)}`));
   // Withheld, not empty: a late step must not get the calm "All quiet" line either.
   if (heroIsLateStep) return { text: null };
   // The assurance takes the line's place only where there was a line: with
   // nothing else to say, the card speaks it in its own slot, as before.
-  if (heroSpeaksThisOverdue && assurance) return slips.length ? { text: String(assurance), joinedAssurance: true } : null;
+  if (heroSpeaksThisOverdue && assurance) return slips.length || overHeld ? { text: String(assurance), joinedAssurance: true } : null;
   // Withheld, not empty, when the overspend was all there was to say: "On track" would be false over budget.
-  if (!slips.length) return heroHasStep && over > 0 && !heroIsBudget ? { text: null } : null;
+  if (!slips.length) return overHeld ? { text: null } : null;
   return { text: `${cap(slips.slice(0, 2).join(', and '))}.`, joinedAssurance: false };
 }
