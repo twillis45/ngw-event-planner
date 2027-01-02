@@ -1,7 +1,7 @@
 // A second diet or allergy must not replace the first. The Calls to make row is
 // what the host shell writes through, so the row itself has to read as multi:
 // it carries no `options` for decisionType.js to derive that from.
-import { playbookDecisionBoard, playbookDecisionOptions, playbookMilestones, playbookRisks } from '..';
+import { playbookDecisionBoard, playbookDecisionOptions, playbookFoodPlan, playbookMilestones, playbookRisks } from '..';
 import { settleChoicePatch } from '../../choiceProvenance';
 import { answerList, isMultiDecision } from '../../decisionType';
 
@@ -37,3 +37,17 @@ it.each([['nothing answered', {}], ['a nut allergy noted', { dietary: ['Nut alle
     expect(opts.chosen).toEqual(foodChoices.dietary || null);
   },
 );
+
+// The Food page writes through the food plan's own rows, built apart from the
+// Calls rows. A saved answer is a string on older events and a list on newer.
+it.each(['Dinner Party', 'Crab Feast', 'Bridal Shower', 'Baby Shower'].flatMap((type) => [
+  [type, 'a saved string', 'Vegetarian', ['Vegetarian', 'Nut allergy']],
+  [type, 'a saved list', ['Vegetarian', 'Gluten-free'], ['Vegetarian', 'Gluten-free', 'Nut allergy']],
+]))('%s: the food plan row adds to %s', (type, _name, dietary, after) => {
+  const event = { id: 'e', type, date: '2027-01-20', guestMode: 'count', guestCount: 12, foodChoices: { dietary } };
+  const row = playbookFoodPlan(event).choices.find((c) => c.id === 'dietary');
+  expect(row).toBeDefined();
+  expect(isMultiDecision(row)).toBe(true);
+  const patch = settleChoicePatch(event, row.id, 'Nut allergy', 'host', row);
+  expect(answerList(patch.foodChoices.dietary)).toEqual(after);
+});
