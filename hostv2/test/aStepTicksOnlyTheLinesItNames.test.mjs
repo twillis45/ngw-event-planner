@@ -21,7 +21,7 @@ const planOf = (type, foodChoices = {}) => {
 };
 // Each call answered each way, one at a time, plus no answer at all.
 const choicesFor = (pb) => [{}, ...(pb.decisions || []).flatMap((d) => (d.options || []).map((o) => ({ [d.id]: typeof o === 'string' ? o : o.label || o.id })))];
-const markedBy = (ev, i) => Object.keys((stepToggleEdit(ev, i, playbookFoodPlan(ev).list).patch || {}).foodGot || {}).sort();
+const markedBy = (ev, i, list = playbookFoodPlan(ev).list) => Object.keys((stepToggleEdit(ev, i, list).patch || {}).foodGot || {}).sort();
 
 describe('a step ticks only the lines it names', () => {
   it('the Watch Party repeatable list is a list to set up: ticking it buys nothing', () => {
@@ -62,27 +62,31 @@ describe('a step ticks only the lines it names', () => {
     expect(bad).toEqual([]);
   });
 
-  it('across every playbook and every answer, a tick marks no line its step did not declare', () => {
-    const bad = []; let ticks = 0;
-    for (const { type } of ALL_PLAYBOOKS) {
-      const pb = getPlaybook(type);
-      const steps = new Map(everyDeclaredStep(pb).map((t) => [t.id, t]));
-      for (const choice of choicesFor(pb)) {
-        const ev = planOf(type, choice);
-        ev.timeline.forEach((row, i) => {
-          const t = steps.get(row.provenance && row.provenance.taskId);
-          if (!t || !BUY_WORD.test(String(row.task).split(/[:.;—]/)[0])) return;
-          const got = markedBy(ev, i);
-          if (!got.length) return;
-          ticks += 1;
-          const names = buysFor(ev, row); // what the step declares for THIS answer
-          if (names === 'all') return;
-          const extra = got.filter((id) => !(names || []).includes(id));
-          if (extra.length) bad.push(`${type}:${t.id} ${JSON.stringify(choice)} ticked ${extra.join(' ')}`);
-        });
-      }
+  // One case per playbook, so no case outgrows the time limit; the floor is counted over all of them.
+  let ticks = 0;
+  it.each(ALL_PLAYBOOKS.map((p) => p.type))('%s: on every answer, a tick marks no line its step did not declare', (type) => {
+    const bad = [];
+    const pb = getPlaybook(type);
+    const steps = new Set(everyDeclaredStep(pb).map((t) => t.id));
+    for (const choice of choicesFor(pb)) {
+      const ev = planOf(type, choice);
+      let list; // the plan's list, built once and only when a step on it could tick
+      ev.timeline.forEach((row, i) => {
+        const id = row.provenance && row.provenance.taskId;
+        if (!steps.has(id) || !BUY_WORD.test(String(row.task).split(/[:.;—]/)[0])) return;
+        list = list || playbookFoodPlan(ev).list;
+        const got = markedBy(ev, i, list);
+        if (!got.length) return;
+        ticks += 1;
+        const names = buysFor(ev, row); // what the step declares for THIS answer
+        if (names === 'all') return;
+        const extra = got.filter((line) => !(names || []).includes(line));
+        if (extra.length) bad.push(`${type}:${id} ${JSON.stringify(choice)} ticked ${extra.join(' ')}`);
+      });
     }
     expect(bad.slice(0, 20)).toEqual([]);
+  });
+  it('the sweep above saw the ticks it is there to judge', () => {
     expect(ticks).toBeGreaterThan(100);
   });
 
