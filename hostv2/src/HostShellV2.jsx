@@ -7086,6 +7086,20 @@ export default function HostShellV2() {
     const price = passPriceLabel();
     return st && st.state === 'held' ? 'this event has it' : (price ? price + ' · ' : '') + (st && st.state === 'needed' ? 'this event needs it' : 'one event');
   };
+  // THE PASS TILE'S STATE, for every renderer of the one list: needed wears "Needs you", held wears the check, a free event wears nothing.
+  // It is not a part of the plan, so shellRowState (the counts, the next section) never sees it (owner 1/2/2027).
+  const passTile = (() => {
+    let p = null;
+    try { p = passStatus(event); } catch { p = null; }
+    if (p && p.state === 'held') return { state: 'done' };
+    return p && p.state === 'needed' && !isPastEvent(event) ? { state: 'now', price: passPriceLabel(), covers: p.covers, short: p.coversShort } : { state: null };
+  })();
+  const passNeeded = passTile.state === 'now';
+  // The wide tile's own words; the key's name comes from the row's small line and state word, so these are hidden from the reader.
+  const passWide = (label) => (<><b className="neu-pass-t" aria-hidden="true">{label.replace(/^The /, '')}</b><span className="neu-pass-m" aria-hidden="true">{passTile.price && <span>{passTile.price + ' · '}</span>}<span className="neu-yp-word">{SHELL_STATE.now}</span></span><span className="neu-pass-c" aria-hidden="true">{passTile.covers}</span><span className="neu-pass-s" aria-hidden="true">{passTile.short}</span></>);
+  // Its span in each grid: the columns the other doors leave on its last row. Worked out here, not with CSS mod(), which older browsers lack.
+  const passSpan = (others) => Object.fromEntries([['phone', 'planColsPhone'], ['side', 'planColsSide'], ['il', 'planColsIL'], ['d', 'planColsD'], ['rail', 'planColsRail']]
+    .map(([at, token]) => { const n = Number(NEU_TOKENS.size[token]); return ['--yp-span-' + at, n - (others % n)]; }));
   // BACK TO THE QUESTION: the NEXT bar's scroll, in one place. The hero zone
   // when something is asked (or a calm veto stands), else the action list.
   const backToHero = () => {
@@ -14611,13 +14625,14 @@ export default function HostShellV2() {
             // ONE LIST (src/planDoors.js): in the depth look the tiles are the Your plan page's own list, every group, same order, same keys; More opens
             // the page's More. Anywhere else the rail keeps its groups as they were.
             const railTiles = neuMode && shellOn && !!shellRibbon && !dayHero && !isPast;
-            const tileGroups = railTiles ? planDoorGroups({ groups: shellDoors(), loose: shellLooseParts(), labelOf: (id) => partTitle(event, id), keyLabelOf: (id) => partTitle(event, id) }) : [];
+            const tileGroups = railTiles ? planDoorGroups({ groups: shellDoors(), loose: shellLooseParts(), labelOf: (id) => partTitle(event, id), keyLabelOf: (id) => partTitle(event, id), besideSidebar: true, passNeeded }) : [];
             const railNextK = railTiles ? heroTileK(tileGroups.flatMap((g) => g.doors.map((d) => d.k))) : null;
-            const railRow = (r, key) => {
+            const railRow = (r, key, others) => {
                 // The spread is one door whichever tab it opened on.
                 const here = sheet && (sheet.kind === 'bringing' || sheet.kind === 'foodplan' ? 'food' : sheet.kind) === r.k;
                 return (
                   <button key={r.k} className={'srail-row' + (here ? ' on' : '') + (r.k === PASS_DOOR ? ' srail-pass' : '')}
+                    data-pass-wide={others === undefined ? undefined : ''} style={others === undefined ? undefined : passSpan(others)}
                     data-side-section={shellOn ? r.k : undefined} data-shell-row={shellOn ? '' : undefined}
                     data-before-day={beforeDayNeeds.has(r.k) ? '' : undefined}
                     aria-current={here ? 'page' : undefined}
@@ -14625,7 +14640,7 @@ export default function HostShellV2() {
                        that span is display:none and leaves the a11y tree with it,
                        so a row named only by its text would go nameless exactly
                        when its icon is all the user has. */
-                    aria-labelledby={shellOn ? 'side-l-' + r.k + (shellRowState(r.k) ? ' side-comma side-st-' + r.k : '') : undefined}
+                    aria-labelledby={shellOn ? 'side-l-' + r.k + (shellRowState(r.k) || (r.k === PASS_DOOR && passTile.state) ? ' side-comma side-st-' + r.k : '') : undefined}
                     aria-label={shellOn ? undefined : (r.k === PASS_DOOR ? r.label + ' · ' + passNote() : r.label)} title={r.label}
                     onClick={() => { setShellMenu(false); goToSection(r.k); }}>
                     {sectionIcon(r.k)}
@@ -14637,9 +14652,9 @@ export default function HostShellV2() {
                           its pass row says it on every rail. */}
                       {r.k === PASS_DOOR && <span className="srail-note" data-pass-note>{' · ' + passNote()}</span>}
                     </span>
-                    {neuMode && shellOn && <span className="neu-yp-key" aria-hidden="true">{key || keyWord(r.label)}</span>}
+                    {neuMode && shellOn && (others === undefined ? <span className="neu-yp-key" aria-hidden="true">{key || keyWord(r.label)}</span> : passWide(r.label))}
                     {PLAN_NEXT_MARK && railNextK === r.k && <span className="yp-nx" data-yp-nx>Next</span>}
-                    {shellOn && shellStateTag(tileState(shellRowState(r.k), beforeDayNeeds.has(r.k)), 'side-st-' + r.k, railTiles)}
+                    {shellOn && shellStateTag(r.k === PASS_DOOR ? passTile.state : tileState(shellRowState(r.k), beforeDayNeeds.has(r.k)), 'side-st-' + r.k, railTiles)}
                   </button>
                 );
             };
@@ -14661,10 +14676,11 @@ export default function HostShellV2() {
             };
             const tileDoor = (d) => {
               if (d.kind === 'part') return railPart(d.part, d.key);
-              return railRow(d.row, d.key);
+              return railRow(d.row, d.key, d.wide ? d.others : undefined);
             };
             const present = new Set(railTiles ? [...shellLooseParts().map(shellLooseState), ...shellDoors().flatMap((g) => g.rows).map((r) => shellRowState(r.k))].filter(Boolean) : []);
             if (railTiles && PLAN_NEXT_MARK && railNextK) present.add('next');
+            if (railTiles && passTile.state) present.add(passTile.state);
             if (railTiles && sheet && (dateHere && shellLooseParts().some((p) => p.id === 'datetime' || p.id === 'date') || shellDoors().some((g) => g.rows.some((r) => (sheet.kind === 'bringing' || sheet.kind === 'foodplan' ? 'food' : sheet.kind) === r.k)))) present.add('here');
             return shellDoors().map((g, gi) => { const noHead = railTiles && gi === 0 && !quietPane; return (
               (railTiles && gi > 0) ? null : (
@@ -15135,7 +15151,7 @@ export default function HostShellV2() {
                 const deskKeys = neuMode ? [
                   ...loose.map((p) => ({ k: 'part:' + p.id, label: partTitle(event, p.id), sub: '', state: shellLooseState(p), page: p.id === 'datetime' || p.id === 'date' ? 'date' : null, open: () => openPart(p) })),
                   ...planGroups(groups).flatMap((g) => g.rows)
-                    .map((r) => ({ k: r.k, label: r.label, sub: r.k === PASS_DOOR ? passNote() : r.sub, state: r.k === PASS_DOOR ? null : shellRowState(r.k), page: SECTION_PAGE[r.k] || null, open: () => goToSection(r.k) })),
+                    .map((r) => ({ k: r.k, label: r.label, sub: r.k === PASS_DOOR ? passNote() : r.sub, state: r.k === PASS_DOOR ? null : shellRowState(r.k), mark: r.k === PASS_DOOR ? passTile.state : null, page: SECTION_PAGE[r.k] || null, open: () => goToSection(r.k) })),
                 ].filter((x) => !(deskSel && SIDEBAR_DOORS.includes(x.k)) && !(shellTabs && x.k === 'settings')) : [];
                 // THE NEXT STEP DECIDES (owner 12/15/2026): the tile that is next is the one the hero's ask lands on (src/planDoors.js heroDoorId); an ask
                 // that lands on no tile marks none.
@@ -15182,18 +15198,19 @@ export default function HostShellV2() {
                   // The plate's key does what its words say: "Shop the list" lands on the item; the plate's rows still open the page.
                   const onLit = row.k === 'food' && shopWords() && litKeyFor(pp) === shopWords() ? () => shopFirstLine(openShopping) : undefined;
                   return (
-                    <NeuDeskPlate key={row.k} openK={row.k} title={row.label} kicker={row.state ? SHELL_STATE[tileState(row.state, beforeDayNeeds.has(row.k))] : null} lede={lede}
+                    <NeuDeskPlate key={row.k} openK={row.k} title={row.label} kicker={row.state || row.mark ? SHELL_STATE[tileState(row.state || row.mark, beforeDayNeeds.has(row.k))] : null} lede={lede}
                       steps={steps} sections={sections} keyLabel={'Open ' + row.label} litLabel={litKeyFor(pp)} onKey={row.open} onLit={onLit}>{body}</NeuDeskPlate>
                   );
                 })();
-                // ONE Pass key: the More group's last door beside the sidebar (owner 12/26/2026), its own row everywhere else.
-                const passKey = groups.some((g) => g.rows.some((r) => r.k === PASS_DOOR)) ? (
-                  <button key="pass" type="button" className="yp-row" data-yp-section="pass" data-yp-open={deskSel && deskK === 'pass' ? '' : undefined} data-yp-sel={selK === 'pass' ? '' : undefined} aria-current={selK === 'pass' ? 'true' : undefined} aria-pressed={deskSel ? deskK === 'pass' : undefined} onClick={deskTap('pass', () => goToSection('pass'))}>
+                // ONE Pass key, a door of the More group on every layout; wide when this event needs it (planDoors `wide`).
+                const passKey = (d) => (
+                  <button key="pass" type="button" className="yp-row" data-yp-section="pass" data-pass-wide={d.wide ? '' : undefined} style={d.wide ? passSpan(d.others) : undefined} data-yp-open={deskSel && deskK === 'pass' ? '' : undefined} data-yp-sel={selK === 'pass' ? '' : undefined} aria-current={selK === 'pass' ? 'true' : undefined} aria-pressed={deskSel ? deskK === 'pass' : undefined} onClick={deskTap('pass', () => goToSection('pass'))}>
                     {sectionIcon('pass')}
-                    <span className="yp-name">{groups.flatMap((g) => g.rows).find((r) => r.k === PASS_DOOR).label}<small>{passNote()}</small></span><span className="neu-yp-key" aria-hidden="true">Pass</span>
+                    <span className="yp-name">{d.label}<small>{d.wide ? (passTile.price ? passTile.price + '. ' : '') + passTile.covers : passNote()}</small></span>{d.wide ? passWide(d.label) : <span className="neu-yp-key" aria-hidden="true">{d.key}</span>}
+                    {st(passTile.state)}
                     <Glyph name="chevron" size={12} className="chev" />
                   </button>
-                ) : null;
+                );
                 return (
                   <div className="yp" data-your-plan onKeyDown={(e) => { if (e.key === 'Escape' && deskMore && !deskSel) { setDeskMore(false); setTimeout(() => { try { const b = document.querySelector('[data-yp-more]'); if (b) focusKeepScroll(b); } catch { /* courtesy */ } }, 0); } }}>
                     <div className="yp-head" data-yp-head>
@@ -15214,18 +15231,23 @@ export default function HostShellV2() {
                     {neuMode && roundTwoNoteOpen(event) && (
                       <NeuRoundTwoNote lesson={roundTwoOf(event).lesson} onPutAway={() => patchEvent({ roundTwo: { ...roundTwoOf(event), lessonSeen: true } })} />
                     )}
-                    {planDoorGroups({ groups, loose, labelOf: (id) => partTitle(event, id), keyLabelOf: (id) => partTitle(event, id), collapseExtras: !deskSel, extrasOpen: deskMore, besideSidebar: deskSel, headerSettings: shellTabs }).map((dg) => {
+                    {planDoorGroups({ groups, loose, labelOf: (id) => partTitle(event, id), keyLabelOf: (id) => partTitle(event, id), collapseExtras: !deskSel, extrasOpen: deskMore, besideSidebar: deskSel, headerSettings: shellTabs, passNeeded }).map((dg) => {
                       const moreOpen = deskMore;
                       // THE ONE LIST (src/planDoors.js): the order, the headings and the one-word keys are decided there, and the rail's tiles read the same list.
                       // FEELING STUCK? rides right after Ask (12/1/2026): the phone's four tabs had no other way in.
+                      // More and Fewer are a quiet text link under the list, not a tile (owner 1/2/2027; depth look only).
+                      const toggleMore = () => { setDeskMore(!moreOpen); setTimeout(() => { try { const b = document.querySelector('[data-yp-more]'); if (b) focusKeepScroll(b); } catch { /* focus is a courtesy */ } }, 0); };
+                      if (dg.tail && neuMode) return (
+                        <button key="more" type="button" className="neu-yp-fold" data-yp-more aria-expanded={moreOpen} onClick={toggleMore}>{dg.doors[0].label}</button>
+                      );
                       return (
-                        <section key={dg.title} className={'yp-g' + (dg.tail ? ' neu-am-moreg' : '')} data-yp-group aria-label={dg.heading || 'More'}>
-                          {dg.tail ? null : <h3 className="yp-gt">{dg.heading}</h3>}
+                        <section key={dg.title} className={'yp-g' + (dg.tail ? ' neu-am-moreg' : '')} data-yp-group aria-label={dg.heading || (dg.tail ? 'More' : 'The One-Event Pass')}>
+                          {dg.heading && <h3 className="yp-gt">{dg.heading}</h3>}
                           <div className="yp-panel">
                             {dg.doors.map((d) => {
-                              if (d.k === PASS_DOOR) return passKey;
+                              if (d.k === PASS_DOOR) return passKey(d);
                               if (d.kind === 'more') return (
-                                <button key="more" type="button" className="yp-row" data-yp-more aria-expanded={moreOpen} onClick={() => { setDeskMore(!moreOpen); setTimeout(() => { try { const b = document.querySelector('[data-yp-more]'); if (b) focusKeepScroll(b); } catch { /* focus is a courtesy */ } }, 0); }}>
+                                <button key="more" type="button" className="yp-row" data-yp-more aria-expanded={moreOpen} onClick={toggleMore}>
                                   {sectionIcon('sections')}
                                   <span className="yp-name">{d.label}<small>{moreOpen ? 'Put the rest away' : 'The rest of the plan'}</small></span><span className="neu-yp-key" aria-hidden="true">{d.key}</span>
                                 </button>
@@ -15259,13 +15281,6 @@ export default function HostShellV2() {
                         </section>
                       );
                     })}
-                    {passKey && !deskSel && deskMore && (
-                      <section className="yp-g" data-yp-group aria-label="The One-Event Pass">
-                        <div className="yp-panel">
-                          {passKey}
-                        </div>
-                      </section>
-                    )}
                     {deskPlate}
                   </div>
                 );

@@ -362,7 +362,7 @@
     "planColsIL": "4",
     "$planColsSide": "Your plan's keys across on a phone held sideways (the sidebar below 1024), and on the phone and upright iPad.",
     "planColsSide": "3",
-    "planColsPhone": "4",
+    "planColsPhone": "4", "planColsRail": "3",
     "dockMaxWide": 560,
     "dockHWide": 72,
     "stageMax": 1680,

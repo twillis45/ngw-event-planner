@@ -46,21 +46,26 @@ export const planGroups = (groups) => groups.map((g) => ({ ...g, rows: g.rows.fl
  *                        "More" closed and "Fewer" open. False where every door fits (the sidebar layouts, 1180 and up): all doors, no More tile.
  * @param extrasOpen      the narrow layout's More is open
  * @param besideSidebar   the Your plan page beside the sidebar (1024 and up): a door the sidebar already has is not drawn, and the Pass is the
- *                        More group's own door (owner 12/26/2026, "Build the compact grid"). The rail's tiles and narrow layouts leave it off.
+ *                        More group's own door. The rail's tiles set it too (the rail is the sidebar); narrow layouts leave it off.
+ * @param passNeeded      this event needs the One-Event Pass (owner 1/2/2027): its door is `wide`, the More group's last, closes its row
+ *                        (`others` = the doors beside it), and stays in view while More is closed, as a row of its own.
  * @param headerSettings  the page's own header carries the Settings gear (the phone's tabs), so Settings is not a door too (owner 12/28/2026)
  * @returns [{ title, heading, extra, doors }] where a door is { id, kind: 'part'|'section'|'help'|'pass'|'more', k, label, key, part?, row? }
  */
-export function planDoorGroups({ groups, loose = [], labelOf, keyLabelOf, collapseExtras = false, extrasOpen = false, besideSidebar = false, headerSettings = false }) {
+export function planDoorGroups({ groups, loose = [], labelOf, keyLabelOf, collapseExtras = false, extrasOpen = false, besideSidebar = false, headerSettings = false, passNeeded = false }) {
   const out = planGroups(groups).map((g, gi) => {
-    // Without the sidebar beside it the page draws the Pass itself, on its own row, after these groups.
-    const rows = g.rows.filter((r) => (besideSidebar ? !SIDEBAR_DOORS.includes(r.k) : r.k !== PASS_DOOR) && !(headerSettings && r.k === 'settings'));
-    const sectionDoors = rows.map((r) => ({ id: r.k, kind: r._help ? 'help' : r.k === PASS_DOOR ? 'pass' : 'section', k: r.k, label: r.label, key: keyWord(r.label), row: r }));
+    // The Pass is a door of the More group on every layout (owner 1/2/2027; it replaces the 12/26 row of its own on narrow layouts).
+    const rows = g.rows.filter((r) => !(besideSidebar && SIDEBAR_DOORS.includes(r.k)) && !(headerSettings && r.k === 'settings'));
+    const sectionDoors = rows.map((r) => ({ id: r.k, kind: r._help ? 'help' : r.k === PASS_DOOR ? 'pass' : 'section', k: r.k, label: r.label, key: keyWord(r.label), row: r, ...(r.k === PASS_DOOR && passNeeded ? { wide: true, others: rows.length - 1 } : {}) }));
+    sectionDoors.sort((a, b) => !!a.wide - !!b.wide);   // stable: only the wide Pass moves, to the end
     const partDoors = gi === 0 ? loose.map((p) => ({ id: 'part:' + p.id, kind: 'part', k: 'part:' + p.id, label: labelOf(p.id), key: keyWord(keyLabelOf(p.id)), part: p })) : [];
     return { title: g.title, heading: g.title === 'Your plan' ? 'Sections' : g.title, extra: g.title === 'More', doors: [...partDoors, ...sectionDoors] };
   }).filter((g) => g.doors.length);
   if (!collapseExtras) return out;
   const hasExtras = out.some((g) => g.extra);
   const kept = out.filter((g) => !g.extra || extrasOpen);
+  const pass = extrasOpen ? null : out.flatMap((g) => g.doors).find((d) => d.wide);
+  if (pass) kept.push({ title: '__pass', heading: null, doors: [{ ...pass, others: 0 }] });
   return hasExtras ? [...kept, { title: '__more', heading: null, tail: true, doors: [{ id: 'more', kind: 'more', k: 'more', label: extrasOpen ? 'Fewer' : 'More', key: extrasOpen ? 'Fewer' : 'More' }] }] : kept;
 }
 

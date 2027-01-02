@@ -211,6 +211,7 @@ export function passStatus(ev) {
   return {
     state: 'needed',
     covers: 'It covers ' + (isPairEvent(ev) ? 'where you are staying' : 'where everyone stays') + ', getting here, getting around, and every vendor brief.',
+    coversShort: 'Stays, travel, and every vendor brief.',   // the narrow Pass tile's line (owner 1/2/2027)
   };
 }
 

@@ -102,6 +102,9 @@ function Svg({ size = 16, label, tone, className, children, ...rest }) {
 // artwork that identifies an event and must be the same image at every size).
 // These are UI affordances for navigation, a different job entirely.
 
+// The map pin, drawn once: the `map` mark and "Feeling stuck?".
+const PIN = <><path d="M8 14.5s4.5-3.9 4.5-7.5a4.5 4.5 0 0 0-9 0c0 3.6 4.5 7.5 4.5 7.5z" /><circle cx="8" cy="7" r="1.6" /></>;
+
 const SECTION = {
   // Your plan
   guests:    <><circle cx="6" cy="6.5" r="2.5" /><path d="M1.5 14c0-2.5 2-4 4.5-4s4.5 1.5 4.5 4" /><path d="M11 4.6a2.4 2.4 0 0 1 0 4.3" /><path d="M12.4 13.9c0-2 .6-3.2-.6-4.2" /></>,
@@ -115,7 +118,8 @@ const SECTION = {
   // events, search, help. Marks, not the dot fallback — ICON_KINDS pins that.
   events:    <><rect x="2" y="3.2" width="12" height="9.6" rx="1.4" /><path d="M2 6.4h12" /><path d="M5.6 9.4h4.8" /></>,
   search:    <><circle cx="7.2" cy="7.2" r="4.2" /><path d="M10.4 10.4l3.1 3.1" /></>,
-  help:      <><circle cx="8" cy="8" r="6.2" /><path d="M6.3 6.2a1.8 1.8 0 1 1 2.4 1.7c-.5.2-.8.6-.8 1.1v.4" /><path d="M8 12.1h.01" /></>,
+  // "Feeling stuck?" opens where you stand, so it wears the pin (the `map` mark), not a second question mark beside Ask (owner 1/2/2027).
+  help:      PIN,
   // "Your days" (span-gated door, 2026-08-21): calendar with day ticks —
   // distinct from `space`'s floor-plan grid at 16px.
   days:      <><rect x="1.8" y="3" width="12.4" height="10.6" rx="1.3" /><path d="M1.8 6.2h12.4" /><path d="M4.6 1.6v2.6" /><path d="M11.4 1.6v2.6" /><path d="M4.4 9h2" /><path d="M9.6 9h2" /><path d="M4.4 11.4h2" /></>,
@@ -194,7 +198,8 @@ const MARKS = {
   text:      <path d="M3.5 2.5h9a1.5 1.5 0 0 1 1.5 1.5v5.5a1.5 1.5 0 0 1-1.5 1.5H7l-3.5 3v-3a1.5 1.5 0 0 1-1.5-1.5V4a1.5 1.5 0 0 1 1.5-1.5z" />,
   email:     <><rect x="2" y="3.5" width="12" height="9" rx="1.5" /><path d="m2.6 5 5.4 4 5.4-4" /></>,
   web:       <><circle cx="8" cy="8" r="6" /><path d="M2 8h12" /><path d="M8 2c1.8 1.7 2.7 3.7 2.7 6S9.8 12.3 8 14c-1.8-1.7-2.7-3.7-2.7-6S6.2 3.7 8 2z" /></>,
-  map:       <><path d="M8 14.5s4.5-3.9 4.5-7.5a4.5 4.5 0 0 0-9 0c0 3.6 4.5 7.5 4.5 7.5z" /><circle cx="8" cy="7" r="1.6" /></>,  // After (canvas AF2): a gift on a guest's token. The canvas drew it as an emoji, which is not one of the family, so it is a mark here.
+  map:       PIN,
+  // After (canvas AF2): a gift on a guest's token. The canvas drew it as an emoji, which is not one of the family, so it is a mark here.
   // Helping (12/19/2026): a wrench, the mark on a guest who has a job on the plan (Guests: token, row, the Helping key).
   helping:   <path d="M10.4 2a3.4 3.4 0 0 0-3.1 4.6L2.7 11.2a1.5 1.5 0 0 0 2.1 2.1l4.6-4.6A3.4 3.4 0 0 0 14 5.6l-2.1 2.1-1.8-.4-.4-1.8 2.1-2.1A3.4 3.4 0 0 0 10.4 2z" />,
   gift:      <><rect x="2.2" y="6.2" width="11.6" height="7.4" rx="1.2" /><path d="M1.8 6.2h12.4M8 6.2v7.4" /><path d="M8 6.2C6.6 6.2 5.2 5.5 5.2 4.4S6.3 2.9 8 6.2zM8 6.2c1.4 0 2.8-.7 2.8-1.8S9.7 2.9 8 6.2z" /></>,

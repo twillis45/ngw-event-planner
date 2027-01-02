@@ -32,9 +32,10 @@ const boot = async (browser, ev, vp, theme) => {
   return { ctx, page };
 };
 
-// Owner 12/26/2026, "Build the compact grid": beside the sidebar the page draws no key for a door the sidebar already has (SIDEBAR_DOORS), and the
-// Pass is the More group's last door there (it was its own row). The rail's tiles are unchanged; the Pass is still not one of them.
-const PAGE_BTN = '.board[data-shell-view="plan"] [data-yp-group]:not([aria-label="The One-Event Pass"]) .yp-row:not([data-yp-section="' + PASS_DOOR + '"])';
+// Owner 12/26/2026, "Build the compact grid": beside the sidebar the page draws no key for a door the sidebar already has (SIDEBAR_DOORS).
+// Owner 1/2/2027, the Pass mockup: the Pass is a door of the one list in every drawing, the rail's too, so it is compared like the rest; More / Fewer
+// is a text link under the keys, not a key.
+const PAGE_BTN = '.board[data-shell-view="plan"] [data-yp-group] .yp-row';
 const RAIL_SCOPE = '.srail .srail-g:has(.srail-prog)';
 const RAIL_BTN = RAIL_SCOPE + ' > .srail-row';
 
@@ -134,9 +135,14 @@ test('a trip: the same list, including its own doors', async ({ browser }, ti) =
   await ctx.close();
 });
 
+const underEveryKey = (page) => page.locator('.board[data-shell-view="plan"] [data-yp-more]').evaluate((m) => {
+  const keys = [...m.closest('.board').querySelectorAll('[data-yp-group] .yp-row')].filter((k) => k.getClientRects().length);
+  return keys.length > 0 && keys.every((k) => k.getBoundingClientRect().bottom <= m.getBoundingClientRect().top + 0.5);
+});
+
 // WIDE (1180 and up, where the sidebar is up and every door fits): every door from the start, and NO More tile. NARROW (the phone, the upright
-// iPad): the extras sit behind ONE tile at the END of the list; open, the same tile reads Fewer, still last; Escape or Fewer puts them away and
-// the focus stays on it. The list is the same list either way: narrow-open minus the tile is the wide list.
+// iPad): the extras sit behind ONE text link UNDER the list (owner 1/2/2027; it was the last tile); open, the same link reads Fewer, still under
+// every key; Escape or Fewer puts them away and the focus stays on it. The list is the same list either way: narrow-open is the wide list.
 const EXTRAS = ['meaning', 'family', 'cohosts', 'ask', 'help', 'settings'];
 for (const vp of VPS) test(`${vp.width}x${vp.height}: every extra door is there and there is no More tile`, async ({ browser }, ti) => {
   test.skip(ti.project.name !== 'desktop');
@@ -160,7 +166,7 @@ for (const vp of VPS) test(`${vp.width}x${vp.height}: every extra door is there 
   await ctx.close();
 });
 for (const vp of [{ width: 390, height: 844 }, { width: 820, height: 1180 }]) {
-  test(`${vp.width}x${vp.height}: More puts the extras before a Fewer tile that stays last, and Escape puts them away`, async ({ browser }, ti) => {
+  test(`${vp.width}x${vp.height}: More puts the extras above a Fewer link that stays under them, and Escape puts them away`, async ({ browser }, ti) => {
     test.skip(ti.project.name !== 'desktop');
     const small = await boot(browser, COOKOUT, vp, 'dark');
     const pg = small.page;
@@ -169,16 +175,18 @@ for (const vp of [{ width: 390, height: 844 }, { width: 820, height: 1180 }]) {
     await expect(pg.locator(PAGE_BTN).first()).toBeVisible({ timeout: 10_000 });
     await pg.waitForTimeout(500);
     const closed = (await read(pg, 'page')).doors;
-    expect(closed.at(-1).id, 'More is the last tile').toBe('more');
+    expect(closed.map((d) => d.id), 'More is not a key').not.toContain('more');
+    expect(await underEveryKey(pg), 'More is under every key').toBe(true);
     expect(closed.map((d) => d.id).filter((i) => EXTRAS.includes(i)), 'the extras are behind it').toEqual([]);
     const more = pg.locator('[data-yp-more]');
     await expect(more).toHaveAttribute('aria-expanded', 'false');
+    await expect(more).toHaveText('More');
     await more.click();
     await expect(more).toHaveAttribute('aria-expanded', 'true');
     const open = (await read(pg, 'page')).doors;
-    expect(open.at(-1).id, 'the same tile is still last').toBe('more');
-    expect(open.at(-1).label).toBe('Fewer');
-    expect(open.slice(0, closed.length - 1).map((d) => d.id), 'order is stable').toEqual(closed.slice(0, -1).map((d) => d.id));
+    expect(await underEveryKey(pg), 'the same link is still under every key').toBe(true);
+    await expect(more).toHaveText('Fewer');
+    expect(open.slice(0, closed.length).map((d) => d.id), 'order is stable').toEqual(closed.map((d) => d.id));
     // the phone's header carries the Settings gear, so Settings is not a tile there too (owner 12/28/2026, "remove the repeats"); 820 keeps the tile
     const phone = vp.width < 600;
     expect(open.map((d) => d.id).filter((i) => EXTRAS.includes(i)), 'every extra, in order').toEqual(phone ? EXTRAS.filter((x) => x !== 'settings') : EXTRAS);
@@ -188,7 +196,7 @@ for (const vp of [{ width: 390, height: 844 }, { width: 820, height: 1180 }]) {
     await expect(wide.page.locator(PAGE_BTN).first()).toBeVisible({ timeout: 10_000 });
     await wide.page.waitForTimeout(400);
     const w = (await read(wide.page, 'page')).doors.map((d) => d.key);
-    expect(open.slice(0, -1).filter((d) => !SIDEBAR_DOORS.includes(d.id)).map((d) => d.key), 'open, it is the wide list').toEqual(w);
+    expect(open.filter((d) => !SIDEBAR_DOORS.includes(d.id)).map((d) => d.key), 'open, it is the wide list').toEqual(w);
     await pg.keyboard.press('Escape');
     await expect(more).toHaveAttribute('aria-expanded', 'false');
     await expect(more).toBeFocused();
@@ -386,8 +394,8 @@ test('every event type: the sidebar tiles and the Your plan page list the same d
       await page.locator('[data-shell-tab="plan"]').click();
       await expect(page.locator(PAGE_BTN).first()).toBeVisible({ timeout: 10_000 });
       const ph = (await read(page, 'page')).doors;
-      expect(ph.at(-1).id, type + ' phone: More is last').toBe('more');
-      expect(ph.slice(0, -1).map((d) => d.id), type + ' phone: the closed list is the wide list without the extras').toEqual(wideIds.filter((x) => !EXTRAS.includes(x)));
+      expect(await underEveryKey(page), type + ' phone: More is under every key').toBe(true);
+      expect(ph.map((d) => d.id), type + ' phone: the closed list is the wide list without the extras').toEqual(wideIds.filter((x) => !EXTRAS.includes(x) && x !== PASS_DOOR));
       if (/trip/i.test(type) && /couple/i.test(type)) {
         const l = table[type];
         expect(l, 'a couples trip has its own doors').toEqual(expect.arrayContaining(['Where you\u2019re going', 'Who\u2019s going', 'Meals & groceries', 'Bookings', 'Your days']));

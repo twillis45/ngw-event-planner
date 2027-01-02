@@ -97,10 +97,10 @@ for (const [name, ev] of [['Brunch', BRUNCH], ['Couples Trip', TRIP]]) for (cons
   });
 }
 
-// ─── F2: ONE TILE SIZE IN EVERY GROUP, MORE IS ONE TILE AT THE END ────────────────────────────────────────────────────────────
+// ─── F2: ONE TILE SIZE IN EVERY GROUP, MORE IS ONE TEXT LINK UNDER THEM (owner 1/2/2027, the Pass mockup; it was a tile) ───────
 const F2 = [[VP(390, 844), BRUNCH], [VP(360, 740), BRUNCH], [VP(820, 1180), BRUNCH], [VP(1180, 820), BRUNCH], [VP(390, 844), TRIP]];
 for (const [vp, ev] of F2) for (const theme of ['dark', 'light']) {
-  test(`F2 the tile grid: equal tiles, More is one normal tile at the end: ${ev.type}, ${vp.width}x${vp.height}, ${theme}`, async ({ browser }, ti) => {
+  test(`F2 the tile grid: equal tiles, More is one text link under them: ${ev.type}, ${vp.width}x${vp.height}, ${theme}`, async ({ browser }, ti) => {
     test.skip(ti.project.name !== 'desktop');
     const { ctx, page } = await boot(browser, ev, vp, theme);
     const read = () => page.evaluate((tile) => {
@@ -116,12 +116,13 @@ for (const [vp, ev] of F2) for (const theme of ['dark', 'light']) {
       for (const p of f.panels) { for (const c of p.cols) expect(c, when + ': no collapsed or empty grid column: ' + p.cols.join(' ')).toBeGreaterThan(20); expect(p.sw, when + ': a panel does not overflow').toBeLessThanOrEqual(p.cw + 1); }
       for (const t of f.tiles) { expect(t.l, t.id + ' inside the screen').toBeGreaterThanOrEqual(-0.5); expect(t.r, t.id + ' inside the screen').toBeLessThanOrEqual(f.vw + 0.5); }
       expect(f.doc, when + ': the page does not scroll sideways').toBeLessThanOrEqual(f.vw);
-      const normal = f.tiles.filter((t) => t.id !== 'more');
-      const more = f.tiles.find((t) => t.id === 'more');
-      if (more) {
-        const maxH = Math.max(...normal.map((t) => t.h));
-        expect(more.h, when + ': More is one normal tile high (' + more.h + ' vs ' + maxH + ')').toBeLessThanOrEqual(maxH * 1.2);
-        expect(f.tiles[f.tiles.length - 1].id, when + ': More is the LAST tile').toBe('more');
+      expect(f.tiles.some((t) => t.id === 'more'), when + ': More is not a tile').toBe(false);
+      const more = page.locator('[data-yp-more]');
+      if (await more.count()) {
+        await expect(more, when + ': one More link').toHaveCount(1);
+        const b = await more.boundingBox();
+        expect(Math.min(b.width, b.height), when + ': the link holds the tap floor').toBeGreaterThanOrEqual(44);
+        expect(b.y, when + ': the link is under every tile').toBeGreaterThanOrEqual(Math.max(...f.tiles.map((t) => t.t + t.h)) - 0.5);
       }
       return f;
     };
@@ -129,12 +130,12 @@ for (const [vp, ev] of F2) for (const theme of ['dark', 'light']) {
     const narrow = vp.width < 1100;
     // owner ruling: where everything fits there is no More tile; narrow, More then Fewer, at the end
     if (narrow) {
-      expect(f.tiles.some((t) => t.id === 'more'), 'a narrow screen ends in a More tile').toBe(true);
+      await expect(page.locator('[data-yp-more]'), 'a narrow screen ends in a More link').toHaveText('More');
       await page.locator('[data-yp-more]').click(); await page.waitForTimeout(400);
       const o = await check('open');
-      expect(o.tiles[o.tiles.length - 1].label, 'open, the last tile says Fewer').toBe('Fewer');
+      await expect(page.locator('[data-yp-more]'), 'open, the link says Fewer').toHaveText('Fewer');
       expect(o.tiles.length, 'More opened more tiles').toBeGreaterThan(f.tiles.length);
-    } else expect(f.tiles.some((t) => t.id === 'more'), 'a wide screen shows every door, no More tile').toBe(false);
+    } else await expect(page.locator('[data-yp-more]'), 'a wide screen shows every door, no More').toHaveCount(0);
     await ctx.close();
   });
 }
