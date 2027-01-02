@@ -53,7 +53,7 @@ const elopement = {
     { id: 'elope_decide', name: 'Choose location, date, and who comes', facts: ['venue-set'], offsetDays: 90, owner: 'couple', category: 'planning', risk: { ifDelayed: 'Permit/photographer windows close', severity: 'med' } },
     { id: 'elope_license_research', name: 'Research marriage-license rules for the jurisdiction', offsetDays: 75, owner: 'couple', dependsOn: ['elope_decide'], category: 'legal', risk: { ifDelayed: 'Discover a waiting period or witness requirement too late', severity: 'high' } },
     { id: 'elope_book_photographer', name: 'Book photographer + officiant', offsetDays: 75, owner: 'couple', dependsOn: ['elope_decide'], category: 'vendor', risk: { ifDelayed: 'First-choice photographer booked; no keepsake of the day', severity: 'high' } },
-    { id: 'elope_permit', name: 'Apply for park/location permit', offsetDays: 60, owner: 'couple', dependsOn: ['elope_decide'], category: 'legal', risk: { ifDelayed: 'Permit denied or unavailable; ceremony is not allowed on site', severity: 'high' } },
+    { standsDownWhen: { id: 'location', in: ['Courthouse', 'Private property / Airbnb'] }, id: 'elope_permit', name: 'Apply for park/location permit', offsetDays: 60, owner: 'couple', dependsOn: ['elope_decide'], category: 'legal', risk: { ifDelayed: 'Permit denied or unavailable; ceremony is not allowed on site', severity: 'high' } },
     { id: 'elope_travel', name: 'Book travel + lodging', offsetDays: 60, owner: 'couple', dependsOn: ['elope_decide'], category: 'logistics', risk: { ifDelayed: 'Lodging near the site sells out; prices spike', severity: 'med' } },
     { id: 'elope_attire', name: 'Choose + fit attire; write vows', offsetDays: 30, owner: 'couple', dependsOn: ['elope_decide'], category: 'planning', risk: { ifDelayed: 'No time for alterations; rushed vows', severity: 'low' } },
     { id: 'elope_get_license', name: 'Obtain marriage license in person', offsetDays: 7, owner: 'couple', dependsOn: ['elope_license_research'], category: 'legal', risk: { ifDelayed: 'License waiting period not satisfied; cannot legally marry on the day', severity: 'high' } },
@@ -85,7 +85,7 @@ const elopement = {
     // date and because an elopement is usually travelled to — the rings have to
     // be in hand before the trip, not before the ceremony.
     { id: 't_rings', target: 'none', facts: [], milestoneId: 'elope_book_photographer', phase: 'planning', label: 'Order and size the rings — allow 6–8 weeks for making, engraving and any resize', when: 'T-56d' },
-    { id: 't_permit', target: 'place-rules', facts: [], milestoneId: 'elope_permit', phase: 'legal', label: 'Submit special-use permit for the park/site; note any monitor fee and per-vehicle entrance fee', when: 'T-60d' },
+    { standsDownWhen: { id: 'location', in: ['Courthouse', 'Private property / Airbnb'] }, id: 't_permit', target: 'place-rules', facts: [], milestoneId: 'elope_permit', phase: 'legal', label: 'Submit special-use permit for the park/site; note any monitor fee and per-vehicle entrance fee', when: 'T-60d' },
     { id: 't_travel', target: 'airports', facts: [], milestoneId: 'elope_travel', phase: 'logistics', label: 'Book flights/drive plan + lodging near the site; build buffer days for weather', when: 'T-60d' },
     { id: 't_attire_vows', target: 'vendors-tab', facts: [], milestoneId: 'elope_attire', phase: 'planning', label: 'Choose attire + any alterations; write and practice vows', when: 'T-30d' },
     { id: 't_get_license', target: 'none', facts: [], milestoneId: 'elope_get_license', phase: 'legal', label: 'Appear in person at the clerk\'s office for the license (both parties, valid ID); confirm it covers the ceremony date', when: 'T-7d' },
@@ -116,7 +116,7 @@ const elopement = {
   vendors: [
     { category: 'Elopement photographer', required: false, altToDIY: 'Friend with a camera or tripod + timer', when: 'T-75d', costRange: [1500, 6000], costUnit: 'flat' },
     { category: 'Officiant', required: false, altToDIY: 'Friend ordained online, or self-solemnize where legal', when: 'T-60d', costRange: [150, 600], costUnit: 'flat' },
-    { category: 'Permit (park/site special-use)', required: false, altToDIY: 'Choose a courthouse or private property that needs no permit', when: 'T-60d', costRange: [50, 500], costUnit: 'flat' },
+    { standsDownWhen: { id: 'location', in: ['Courthouse', 'Private property / Airbnb'] }, category: 'Permit (park/site special-use)', required: false, altToDIY: 'Choose a courthouse or private property that needs no permit', when: 'T-60d', costRange: [50, 500], costUnit: 'flat' },
     { category: 'Hair / makeup', required: false, altToDIY: 'DIY at the lodging', when: 'T-30d', costRange: [150, 500], costUnit: 'flat' },
     { category: 'Florist', required: false, altToDIY: 'Grocery / farmers-market stems, self-arranged', when: 'T-14d', costRange: [40, 300], costUnit: 'flat' },
     { category: 'Adventure guide / driver (remote sites)', required: false, altToDIY: 'Self-drive + hike; photographer often guides', when: 'T-30d', costRange: [100, 500], costUnit: 'flat' },
@@ -124,9 +124,9 @@ const elopement = {
 
   risks: [
     { id: 'r_license', target: 'none', trigger: 'Marriage license waiting period, witness requirement, or validity window not satisfied', severity: 'high', mitigation: 'Research the issuing county at 75 days out; appear in person at a week out (inside the validity window, past any waiting period); confirm witness count and that your officiant type is accepted.' },
-    { id: 'r_permit', target: 'none', trigger: 'No permit (or denied) for a park/site that requires one', severity: 'high', mitigation: 'Apply at 2 months out; many parks cap permits and need 3–4+ weeks lead. Keep a no-permit fallback location (courthouse, private property) ready.' },
+    { standsDownWhen: { id: 'location', in: ['Courthouse', 'Private property / Airbnb'] }, id: 'r_permit', target: 'none', trigger: 'No permit (or denied) for a park/site that requires one', severity: 'high', mitigation: 'Apply at 2 months out; many parks cap permits and need 3–4+ weeks lead. Keep a no-permit fallback location (courthouse, private property) ready.' },
     { id: 'r_photographer', target: 'vendors-tab', trigger: 'Photographer unavailable or books out', severity: 'high', mitigation: 'Book at 75 days out — top elopement photographers fill months ahead. Hold a backup, and a tripod+timer plan as last resort.' },
-    { id: 'r_weather', topic: 'weather', target: 'rain', trigger: 'Storm, road/trail closure, or wildfire smoke at an outdoor site', severity: 'med', mitigation: 'Build buffer days into travel; pick a flexible date; pre-scout an indoor/lower-elevation alternate; check forecast + park alerts the day before.' },
+    { standsDownWhen: { id: 'location', in: ['Courthouse'] }, id: 'r_weather', topic: 'weather', target: 'rain', trigger: 'Storm, road/trail closure, or wildfire smoke at an outdoor site', severity: 'med', mitigation: 'Build buffer days into travel; pick a flexible date; pre-scout an indoor/lower-elevation alternate; check forecast + park alerts the day before.' },
     { id: 'r_witness', target: 'vendors-tab', trigger: 'State requires witnesses and the couple is eloping alone', severity: 'med', mitigation: 'Confirm the witness rule early; arrange the officiant, photographer, guide, or a willing stranger to sign — or choose a self-solemnize state.' },
     { id: 'r_family', target: 'none', trigger: 'Family hurt by being excluded or surprised', severity: 'med', mitigation: 'Decide the tell-plan intentionally at 2 months out; consider a heartfelt note, a video call into the moment, or a small gathering after.' },
   ],

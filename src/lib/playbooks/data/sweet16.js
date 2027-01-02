@@ -478,7 +478,7 @@ const sweet16 = {
     { category: 'Catering / pizza order', required: false, altToDIY: true, when: 'T-14d', costRange: [10, 25], costUnit: 'guest', costProvenance: { tier: 'researched', confidence: 'medium', verificationStatus: 'cited', sources: ['pizzamains-papajohns-2026', 'pizzamains-costco-2026', 'catering-chefry-2026'], lastVerified: '2026-11-23', claim: 'A pizza order runs about $4.50-5.50 a person (Papa John\'s large $17.99 feeds 3-4) and Costco deli platters $1.67-3.75 a serving; drop-off catering is $15-30 a person (Chefry). This $10-25 a guest band sits between a pizza order and drop-off catering.', sufficientWhen: 'A local caterer quote for this menu at this headcount.' } },
     { category: 'Cake / bakery', required: true, altToDIY: true, when: 'T-14d', costRange: [60, 250], costUnit: 'event' },
     { category: 'Decorator / balloon artist', required: false, altToDIY: true, when: 'T-30d', costRange: [150, 600], costUnit: 'event' },
-    { category: 'Venue / hall rental', required: false, altToDIY: true, when: 'T-90d', costRange: [300, 1500], costUnit: 'event' },
+    { standsDownWhen: { id: 'venue_type', in: ['At home'] }, category: 'Venue / hall rental', required: false, altToDIY: true, when: 'T-90d', costRange: [300, 1500], costUnit: 'event' },
     { category: 'Security / hired chaperone (large/venue)', required: false, altToDIY: true, when: 'T-30d', costRange: [150, 500], costUnit: 'event' },
   ],
 

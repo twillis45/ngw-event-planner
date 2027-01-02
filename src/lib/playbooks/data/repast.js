@@ -99,7 +99,7 @@ const repast = {
     { id: 't_memory', target: 'space', facts: [], milestoneId: 'rp_memory', phase: 'planning', label: 'Set out a guest book and a few photographs; ready a quiet corner for anyone who needs a moment', when: 'T-2d' },
     { id: 't_supplies', target: 'list', facts: [], shopClock: true, milestoneId: 'rp_supplies', phase: 'shopping', label: 'Pick up serving ware, drinks, ice, and to-go containers for the family and elders', when: 'T-1d' },
     { id: 't_setup', target: 'day', facts: [], milestoneId: 'rp_setup', phase: 'setup', label: 'Arrive early; set tables, warming, drinks, and seating so the room is ready and calm', when: 'T0 -1:30' },
-    { id: 't_plates', target: 'day', facts: [], milestoneId: 'event', phase: 'food', label: 'Make up to-go plates for the immediate family and the elders before the food goes', when: 'T0 +1:30' },
+    { id: 't_plates', keptAnywhere: true, target: 'day', facts: [], milestoneId: 'event', phase: 'food', label: 'Make up to-go plates for the immediate family and the elders before the food goes', when: 'T0 +1:30' },
     putAwayStep('T0 +2:15'),
     { id: 't_reset', target: 'day', facts: [], milestoneId: 'event', phase: 'cleanup', label: 'Quietly wash and return dishes, leave the hall as you found it', when: 'T0 +3:00' },
 

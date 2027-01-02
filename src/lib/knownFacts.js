@@ -119,7 +119,7 @@ export function indoorOutdoorOfOption(option) {
   const o = String(option || '');
   if (/outdoor with indoor|indoor backup|both/i.test(o)) return 'both';
   if (/\bindoor/i.test(o)) return 'indoor';
-  if (/back\s?yard|\boutdoor|\bpark\b|beach|tent/i.test(o)) return 'outdoor';
+  if (/back\s?yard|\boutdoor|\bpark\b|beach|tent|\bmountain\b|\bpatio\b|^rooftop$/i.test(o)) return 'outdoor';
   return null;
 }
 export function indoorOutdoorPatch(decisionId, option) {

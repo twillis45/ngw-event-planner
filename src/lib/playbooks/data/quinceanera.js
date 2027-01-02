@@ -450,8 +450,8 @@ const quinceanera = {
   ],
 
   rentalsGap: [
-    { item: 'Tables, chairs, and linens', qtyPerGuest: 1, note: 'One seat per guest at a seated dinner; usually included by the salón — rent only the gap if the venue is bare.' },
-    { item: 'Dance floor', qtyFlat: 1, note: 'A hard floor for the vals, surprise dance, and open dancing; most halls include one — confirm size for the court.' },
+    { standsDownWhen: { id: 'venue', in: ['Banquet hall / salón de fiestas'] }, item: 'Tables, chairs, and linens', qtyPerGuest: 1, note: 'One seat per guest at a seated dinner; usually included by the salón — rent only the gap if the venue is bare.' },
+    { standsDownWhen: { id: 'venue', in: ['Banquet hall / salón de fiestas'] }, item: 'Dance floor', qtyFlat: 1, note: 'A hard floor for the vals, surprise dance, and open dancing; most halls include one — confirm size for the court.' },
     { item: 'Sound + lighting / uplighting', qtyFlat: 1, note: 'Often supplied by the DJ or banda; rent uplighting and a follow spot for the grand entrance and vals if not.' },
     { item: 'Stage / riser for the court', qtyFlat: 1, note: 'For the ceremonial moments (crowning, shoes, doll) so the room can see; needed for large guest counts.' },
     { item: 'Chair covers / sashes', qtyPerGuest: 1, note: 'To the color story if the venue chairs do not match the theme.' },

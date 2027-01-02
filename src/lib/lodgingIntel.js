@@ -32,6 +32,8 @@ import { keepCarried } from './formPatch';
 import { spanNights, spanEnd, localISO } from './dates';
 import { BOOKING_RISK_SOURCES } from './knowledge/bookingRiskContext';
 import { venueFor } from './venueFor';
+// The data file, not the engine: playbooks/index imports this module.
+import teamRetreat from './playbooks/data/teamRetreat';
 import { guestCountFor } from './guestCountFor';
 import { perHeadOf } from './perHead';
 import { accessNeedsFor } from './accessNeeds';
@@ -1793,6 +1795,12 @@ export function bedroomsNeeded(event) {
   const guests = guestsOf(ev);
   if (!guests) return null;
 
+  // SHE SAID EVERYONE GETS THEIR OWN ROOM (owner, 1/2/2027): the call declares which answer that is (`ownRoomPick`).
+  const own = ev.type === teamRetreat.type && teamRetreat.decisions.find((d) => d.ownRoomPick);
+  if (own && (ev.foodChoices || {})[own.id] === own.ownRoomPick) {
+    return { rooms: guests, basis: 'own-room', couples: 0, singles: guests, kids: 0, why: `${own.ownRoomPick} — ${guests} bedrooms.` };
+  }
+
   // ── READ THE PAIRING THE APP ACTUALLY WRITES, IN BOTH ITS FORMS ─────────
   // The first cut counted only `plusOne` and would have been near-useless on
   // a real roster. The add-names path SPLITS "Denise & Ray" into two separate
@@ -2037,7 +2045,7 @@ export function suggestedMustHaves(event) {
     // says plainly that it assumed they pair up — because a host who
     // disagrees needs to see WHICH assumption to overrule.
     const bn = bedroomsNeeded(ev);
-    if (bn) add('bedrooms', bn.why, bn.basis === 'roster' ? null : 'multigen-rental-fit');
+    if (bn) add('bedrooms', bn.why, ['roster', 'own-room'].includes(bn.basis) ? null : 'multigen-rental-fit');
   }
   // WHO IS ACTUALLY COMING — the roster decides these, not the event type.
   // Step-free access and kid-readiness are real regardless of house or hotel.

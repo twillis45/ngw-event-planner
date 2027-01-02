@@ -161,6 +161,6 @@ export function couplesHint(event) {
   if (!said) return '';
   let basis = null;
   try { basis = (bedroomsNeeded(event) || {}).basis; } catch { basis = null; }
-  if (basis === 'roster') return '';
+  if (basis === 'roster' || basis === 'own-room') return '';
   return 'You said ' + said + ' ' + (said === 1 ? 'couple' : 'couples') + '. Type each pair on one line — “Denise & Ray” — and they are counted as two people sharing a room, which is what sizes the bedrooms.';
 }

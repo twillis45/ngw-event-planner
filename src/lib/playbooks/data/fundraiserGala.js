@@ -105,7 +105,7 @@ const fundraiserGala = {
 
   milestones: [
     { id: 'g_target', name: 'Set the target, the budget, and the committee', facts: ['budget-set'], offsetDays: 270, owner: 'host', category: 'planning', risk: { ifDelayed: 'No number to sell against; sponsorship and procurement cannot start', severity: 'high' } },
-    { id: 'g_venue', name: 'Book venue and lock the date', offsetDays: 270, owner: 'host', dependsOn: ['g_target'], category: 'venue', risk: { ifDelayed: 'Ballroom gone for the season; forced into a worse room or a worse date', severity: 'high' } },
+    { standsDownWhen: { id: 'venue', in: ['Own facility'] }, id: 'g_venue', name: 'Book venue and lock the date', offsetDays: 270, owner: 'host', dependsOn: ['g_target'], category: 'venue', risk: { ifDelayed: 'Ballroom gone for the season; forced into a worse room or a worse date', severity: 'high' } },
     { id: 'g_sponsors', name: 'Open sponsorship and table sales', offsetDays: 240, owner: 'committee', dependsOn: ['g_target', 'g_venue'], category: 'revenue', risk: { ifDelayed: 'Corporate giving budgets are already committed; the largest line comes in short', severity: 'high' } },
     { id: 'g_procurement', name: 'Open auction procurement', offsetDays: 210, owner: 'committee', dependsOn: ['g_target'], category: 'revenue', risk: { ifDelayed: 'A thin auction with nothing anyone wants to bid on', severity: 'high' } },
     { id: 'g_licensing', name: 'Secure alcohol license, raffle or gaming permit, and insurance', offsetDays: 180, owner: 'host', dependsOn: ['g_venue'], category: 'compliance', risk: { ifDelayed: 'A revenue line becomes illegal on the night, or the bar cannot open', severity: 'high' } },
@@ -129,7 +129,7 @@ const fundraiserGala = {
     { id: 't_target', target: 'call:target', facts: ['calls-answered'], answeredBy: ['target'], milestoneId: 'g_target', phase: 'planning', label: 'Set the fundraising target and what it funds', when: 'T-270d' },
     { id: 't_case', target: 'none', facts: [], milestoneId: 'g_target', phase: 'planning', label: 'Write the case for support that every ask this year will use', when: 'T-270d' },
     { id: 't_budget', target: 'money', facts: [], milestoneId: 'g_target', phase: 'planning', label: 'Build the expense budget against the target, and agree with the board what ratio of cost to raise is acceptable', when: 'T-270d' },
-    { id: 't_venue', target: 'vendors', facts: [], milestoneId: 'g_venue', phase: 'venue', label: 'Tour and compare venues, then sign the contract and deposit; read the food-and-beverage minimum and the hard-out time before you sign', when: 'T-270d' },
+    { standsDownWhen: { id: 'venue', in: ['Own facility'] }, id: 't_venue', target: 'vendors', facts: [], milestoneId: 'g_venue', phase: 'venue', label: 'Tour and compare venues, then sign the contract and deposit; read the food-and-beverage minimum and the hard-out time before you sign', when: 'T-270d' },
     { id: 't_committee', target: 'assign', facts: [], milestoneId: 'g_target', phase: 'planning', label: 'Recruit the host committee and name who owns table sales, sponsorship, and auction procurement', when: 'T-260d' },
     { id: 't_prospectus', target: 'sponsors', facts: [], milestoneId: 'g_sponsors', phase: 'sponsorship', label: 'Write the sponsorship prospectus stating exactly what each tier receives, and open sponsor sales', when: 'T-240d' },
     { id: 't_tables', target: 'none', facts: [], milestoneId: 'g_sponsors', phase: 'revenue', label: 'Open table and ticket sales with a named close date, and set a weekly pacing check against the target', when: 'T-240d' },
@@ -209,11 +209,11 @@ const fundraiserGala = {
     { item: 'Auction display tables, risers and lighting', qtyFlat: 1, note: 'Items nobody can see are items nobody bids on. Size to the item count, not the guest count.' },
     { item: 'Registration and checkout counters', qtyFlat: 1, note: 'Plan roughly one check-in line per 100 guests, and a separate checkout desk so the two queues never merge.' },
     { item: 'Accessible seating positions and a ramp to the stage', qtyFlat: 1, note: 'A wheelchair space at a real table, not at the back — and an honoree who uses a chair still has to reach the lectern.' },
-    { item: 'Power distribution and lighting for a tented site', qtyFlat: 1, note: 'A tent means you are also buying power, flooring and restrooms. Not needed in a ballroom.' },
+    { standsDownWhen: { id: 'venue', in: ['Hotel ballroom', 'Museum or cultural venue', 'Own facility'] }, item: 'Power distribution and lighting for a tented site', qtyFlat: 1, note: 'A tent means you are also buying power, flooring and restrooms. Not needed in a ballroom.' },
   ],
 
   vendors: [
-    { category: 'Venue / ballroom', required: true, altToDIY: 'Your own facility, if it seats the room and can be licensed', when: 'T-270d', proofRequired: ['signed contract', 'food-and-beverage minimum', 'hard-out time', 'load-in window'], costRange: [5000, 100000], costUnit: 'flat' },
+    { standsDownWhen: { id: 'venue', in: ['Own facility'] }, category: 'Venue / ballroom', required: true, altToDIY: 'Your own facility, if it seats the room and can be licensed', when: 'T-270d', proofRequired: ['signed contract', 'food-and-beverage minimum', 'hard-out time', 'load-in window'], costRange: [5000, 100000], costUnit: 'flat' },
     { category: 'Caterer (usually the venue’s exclusive)', required: true, altToDIY: 'Outside catering is contractually barred at most ballrooms and museums', when: 'T-180d', proofRequired: ['headcount guarantee terms', 'dietary handling'], costRange: [75, 250], costUnit: 'per guest' },
     { category: 'AV / production (stage, screens, audio, show-calling)', required: true, altToDIY: 'House AV for a small room only — the ask cannot fail on a bad microphone', when: 'T-180d', costRange: [5000, 75000], costUnit: 'flat' },
     { category: 'Auctioneer / benefit auctioneer', required: false, altToDIY: 'A board member with a personality — reliably raises less than a professional', when: 'T-180d', costRange: [2000, 15000], costUnit: 'flat' },

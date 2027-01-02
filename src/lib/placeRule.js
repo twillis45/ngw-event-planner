@@ -7,6 +7,17 @@ import { isSmallTrip } from './cvbIntel';
 import { guestNeedsFor, guestAccessText } from './accessNeeds';
 import { isSolemnEvent } from './solemn';
 
+// Answers that say what kind of place it is, before any place is named (owner, 1/2/2027).
+const PICK_KINDS = Object.freeze({
+  Repast: { id: 'place', kinds: { 'Church fellowship hall': 'hall', 'A family home': 'home', 'A restaurant or banquet room': 'restaurant' } },
+  'Get-Together': { id: 'shade', kinds: { 'Park shelter': 'park' } },
+  'The Cookout': { id: 'shade_seating', kinds: { 'Reserve a park shelter': 'park' } },
+  'Gender Reveal': { id: 'venue', kinds: { 'Park / open space': 'park' } },
+});
+// Answers that mean a space that is not hers, with no kind to name: ask when she can get in (owner, 1/2/2027).
+const ASKS_ACCESS = Object.freeze({ 'Fish Fry': ['cooklocation', 'Church lot / pavilion'], 'Day Party': ['venue', 'Rented outdoor space'] });
+const saidRentedSpace = (ev) => { const a = ASKS_ACCESS[ev.type]; return !!a && (ev.foodChoices || {})[a[0]] === a[1]; };
+
 /** 'home' | 'restaurant' | 'bar' | 'hotel' | 'hall' | 'park' (a public one) | null when not known, or on a trip. */
 export function placeSetting(event) {
   if (!event || isTripEvent(event)) return null;
@@ -17,6 +28,9 @@ export function placeSetting(event) {
   const said = String((event.foodChoices || {}).venue || '');
   if (!v.placeKind && said === 'Restaurant private room') return 'restaurant';
   if (!v.placeKind && said === 'Hotel event room') return 'hotel';
+  const named = PICK_KINDS[event.type];
+  const kind = !v.isSet && named && named.kinds[(event.foodChoices || {})[named.id]];
+  if (kind) return kind;
   return ['restaurant', 'bar', 'hotel', 'hall'].includes(v.placeKind) ? v.placeKind : null;
 }
 
@@ -54,7 +68,8 @@ const HOUSE_HIRE = /cater|\bfood\b|\bbar\b|bartend|rental|server|clean/i;
 const ROOM_HIRE = /^(venue|restaurant)\b/i;
 
 function tag(row, atPlace) {
-  if (!atPlace) return row;
+  // `keptAnywhere`: a row the owner keeps at every kind of place (the repast's to-go plates, 1/2/2027).
+  if (!atPlace || row.keptAnywhere) return row;
   return { ...row, atPlace };
 }
 
@@ -116,7 +131,7 @@ export const PLACE_STEPS = Object.freeze([
   { id: 'pl_decor', at: AT_TABLE, when: 'T-2d', party: true, label: 'Bring your decorations — Ask first what you can put up, and when you can get in.' },
   { id: 'pl_includes', at: ['hall'], when: 'T-21d', label: 'Ask what the hall includes — Tables, chairs, linens, kitchen, trash and cleanup.' },
   // (A meal of mourning brings no decorations, whose row asks this at a table; it is asked in the hall's words.)
-  { id: 'pl_access', at: ['hall', ...AT_TABLE], when: 'T-7d', asks: (ev) => placeSetting(ev) === 'hall' || isSolemnEvent(ev), label: 'Ask when you can get in — And when everything has to be out.' },
+  { id: 'pl_access', at: ['hall', ...AT_TABLE, null], when: 'T-7d', asks: (ev) => { const at = placeSetting(ev); return at === null ? saidRentedSpace(ev) : at === 'hall' || isSolemnEvent(ev); }, label: 'Ask when you can get in — And when everything has to be out.' },
   { id: 'pl_bill', at: AT_TABLE, when: 'T0 +3h', label: 'Settle the bill and the tip — Ask if a service charge is already on it.' },
   { id: 'pl_balance', at: ['hall'], when: 'T0 +3h', label: 'Settle the balance and the tip — Ask if a service charge is already on it.' },
   { id: 'pl_permit_ask', at: ['park'], when: 'T-30d', own: OWN.permitAsked, anyPlan: true, asks: (ev) => ev.permitChecked == null, label: 'Ask if you need a permit — Call the parks office. Each city sets its own rule.' },

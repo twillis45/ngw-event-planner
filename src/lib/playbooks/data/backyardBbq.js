@@ -121,12 +121,12 @@ const backyardBbq = {
   rentalsGap: [
     { item: 'Coolers', qtyPerGuest: 0.15, note: 'roughly one large cooler per ~7 guests for drinks + ice' },
     { item: 'Folding chairs', qtyPerGuest: 0.8, note: 'outdoor seating — borrow if short' },
-    { item: 'Pop-up canopy (10x10)', qtyFlat: 1, note: 'shade/rain — the difference between a 2h and a 5h cookout' },
+    { standsDownWhen: { id: 'shade', in: ['Existing patio/shade', 'Rent tent + tables', 'Park shelter'] }, item: 'Pop-up canopy (10x10)', qtyFlat: 1, note: 'shade/rain — the difference between a 2h and a 5h cookout' },
     { item: 'Folding tables', qtyFlat: 2, note: 'food + drinks station' },
   ],
 
   vendors: [
-    { category: 'Tent / canopy rental', required: false, altToDIY: 'Own/borrow a pop-up canopy', when: 'T-7d', costRange: [50, 150], costUnit: 'flat' },
+    { standsDownWhen: { id: 'shade', in: ['Existing patio/shade', 'Pop-up canopy', 'Park shelter'] }, category: 'Tent / canopy rental', required: false, altToDIY: 'Own/borrow a pop-up canopy', when: 'T-7d', costRange: [50, 150], costUnit: 'flat' },
     { category: 'Chair / table rental', required: false, altToDIY: 'Borrow folding chairs from friends', when: 'T-7d', costRange: [40, 120], costUnit: 'flat' },
     { category: 'Caterer / BBQ pitmaster', required: false, altToDIY: 'Host grills it', when: 'T-10d', costRange: [15, 25], costUnit: 'per guest', costProvenance: { tier: 'researched', confidence: 'medium', verificationStatus: 'cited', sources: ['foodtruck-roaminghunger-2024', 'paperlust-wedding-catering-2026'], lastVerified: '2026-11-23', claim: 'BBQ catered per person, food only: pizza, BBQ or burger food truck $15-25 (Roaming Hunger); gourmet or BBQ food truck $15-28 (Paperlust 2026). Both put BBQ at $15 a head and up, so the band was corrected from $12-25 to $15-25 a guest (11/23/2026). A truck minimum ($1,500 at Roaming Hunger) can set the price at a small party.', sufficientWhen: 'A local caterer quote for this menu at this headcount.' } },
   ],

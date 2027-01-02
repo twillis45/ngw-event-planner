@@ -24,6 +24,8 @@ import { clausesNotUsed } from '../lib/heardClauses';
 import { eventFromSentence } from '../lib/eventFromSentence';
 import { venueFor } from '../lib/venueFor';
 import { isSolemnEvent } from '../lib/solemn';
+import { settleChoicePatch } from '../lib/choiceProvenance';
+import { bedroomsNeeded } from '../lib/lodgingIntel';
 
 const NOW = new Date('2026-12-30T12:00:00');
 jest.setTimeout(300000);
@@ -42,8 +44,11 @@ const PLACES = {
   hall: { venue: 'Elks Banquet Hall', venueKind: 'venue', ...inTown },
   hotel: { venue: 'Grand Hotel', venueKind: 'venue', ...inTown },
   park: { venue: 'Cheesman Park', venueKind: 'venue', venuePublic: true, ...inTown },
+  unset: {},
   trip: { venue: 'Rental house', venueKind: 'venue', venueCity: 'Santa Fe', venueState: 'NM', venueConfirmed: true, isDestination: true, guestsStayOvernight: true, endDate: '2027-06-14', guestCount: 8 },
 };
+// The place-by-place checks read named places only; `unset` is for the choice check.
+const NAMED = Object.keys(PLACES).filter((p) => p !== 'unset');
 const eventAt = (type, place, more = {}) => ({
   id: 'e', type, name: type, recordKind: 'host_event', guestCount: 40, guestCountSource: 'host', guestMode: 'count',
   date: '2027-06-12', startTime: '15:00', foodChoices: {}, guests: [], vendors: [], tasks: [], drinksStartDry: true, ...PLACES[place], ...more,
@@ -69,7 +74,7 @@ const plans = () => {
     PLANS = {};
     TYPES.forEach((type) => {
       PLANS[type] = {};
-      Object.keys(PLACES).forEach((place) => { PLANS[type][place] = rowsOf(eventAt(type, place)); });
+      NAMED.forEach((place) => { PLANS[type][place] = rowsOf(eventAt(type, place)); });
     });
   }
   return PLANS;
@@ -194,21 +199,27 @@ const NOT_US = /\b(favours?|colours?|flavours?|neighbours?|honours?|licences?|ce
 // ── a choice that moves nothing ─────────────────────────────────────────────
 const DRAFTS = ['draftInvite', 'draftGuestBrief', 'draftHelperBrief', 'draftVenueInquiry', 'draftDayBeforeDetails', 'draftShoppingList', 'draftDietaryNote', 'draftParkingInstructions'];
 const attempt = (fn) => { try { return fn(); } catch (e) { return `threw ${e.message}`; } };
-// Everything the pick could move, minus the call's own row (which echoes the pick).
+// Everything the pick could move, minus the call's own row (which echoes the pick). By id, whole: 'venue' is not 't_venue_walk'.
 function outcome(event, callId) {
-  const plan = rowsOf(event).filter((r) => !r.id.includes(callId)).map((r) => [r.on, r.text, r.time, r.days]);
+  const plan = rowsOf(event).filter((r) => r.id !== callId).map((r) => [r.on, r.text, r.time, r.days]);
   const list = items(pb.playbookFoodPlan(event), 'list').map((l) => [l.item, l.qty, l.low, l.high]);
   const rent = items(pb.playbookCapacity(event)).map((r) => [r.item, r.qty]);
   const hires = items(buildVendorPlan(event), 'categories').map((c) => [c.category, c.estimateLow, c.estimateHigh]);
   const b = pb.playbookDecisionBoard(event, NOW);
   const calls = [...b.open, ...b.deferred, ...b.locked].map((c) => c.id).filter((id) => id !== callId).sort();
   const money = attempt(() => { const h = hostSpending(event); return [h.total, h.low, h.high, h.expected, h.foodEst]; });
-  return JSON.stringify([plan, list, rent, hires, calls, money, DRAFTS.map((d) => attempt(() => drafts[d](event, { name: 'Sam' })))]);
+  const beds = (bedroomsNeeded(event) || {}).rooms;
+  return JSON.stringify([plan, list, rent, hires, calls, money, beds, DRAFTS.map((d) => attempt(() => drafts[d](event, { name: 'Sam' })))]);
 }
 const optionsOf = (d) => (d.options || []).map((o) => (typeof o === 'string' ? o : (o.value || o.label)));
-const moves = (type, d, place, decide = outcome) => new Set(optionsOf(d).map((o) => decide(eventAt(type, place, { foodChoices: { ...(d.whenChoice && d.whenChoice.id && d.whenChoice.in ? { [d.whenChoice.id]: d.whenChoice.in[0] } : {}), [d.id]: o } }), d.id))).size > 1;
+// A pick is written as a tap writes it (it may also say indoors or outside).
+const picked = (type, d, place, o) => {
+  const before = eventAt(type, place, { foodChoices: d.whenChoice && d.whenChoice.id && d.whenChoice.in ? { [d.whenChoice.id]: d.whenChoice.in[0] } : {} });
+  return { ...before, ...settleChoicePatch(before, d.id, o, 'host') };
+};
+const moves = (type, d, place, decide = outcome) => new Set(optionsOf(d).map((o) => decide(picked(type, d, place, o), d.id))).size > 1;
 const deadChoices = (decide) => perType((type) => (pb.getPlaybook(type).decisions || [])
-  .filter((d) => optionsOf(d).length > 1 && !['home', 'hall', 'park'].some((place) => moves(type, d, place, decide)))
+  .filter((d) => optionsOf(d).length > 1 && !['home', 'hall', 'park', 'unset'].some((place) => moves(type, d, place, decide)))
   .map((d) => d.id));
 
 // ── the occasions a host types that are not on the list of types ─────────────
@@ -331,12 +342,12 @@ const CHECKS = {
     ['dinner the night before', 'rehearsal dinner June 11'].filter((s) => h[t][s].event.startTime !== h[t].plain.event.startTime).map((s) => `${s}: moved the start time`),
     /"(19:00|7:00 PM)"/.test(JSON.stringify(h[t]['3pm to 7pm'].event)) || h[t]['3pm to 7pm'].unused.some((u) => /7/.test(u)) ? [] : ['3pm to 7pm: end time dropped, not listed'],
   ].flat()),
-  'plan: rows fit the place': (h, p) => perPlace(p, Object.keys(PLACES), misfits),
+  'plan: rows fit the place': (h, p) => perPlace(p, NAMED, misfits),
   'plan: the place changes the plan': (h, p) => perType((t) => ['restaurant', 'hall', 'hotel', 'park'].filter((place) => {
     const text = (rows) => JSON.stringify(rows.filter((r) => ['step', 'day', 'buy', 'rent'].includes(r.on)).map((r) => [r.on, r.text]));
     return text(p[t][place]) === text(p[t].home);
   })),
-  'plan: the steps this place needs': (h, p) => perPlace(p, Object.keys(PLACES), missingSteps),
+  'plan: the steps this place needs': (h, p) => perPlace(p, NAMED, missingSteps),
   'plan: no hunting for a venue she has': (h, p) => perPlace(p, ['restaurant', 'hall', 'hotel', 'park'], (rows) => rows.filter((r) => r.on === 'step' && /\btour (and compare|venues?)|\btour, compare|\/shortlist|venue RFP/i.test(r.text)).map((r) => r.id)),
   'plan: step titles of 60 or fewer, or a detail': (h, p) => collect(TYPES.flatMap((t) => Object.values(p[t]).flat().filter((r) => r.on === 'step' && r.text.length > 60 && !r.detail).map((r) => [t, r.id]))),
   'plan: no one region speaks for all': (h, p) => collect(TYPES.flatMap((t) => regional(['home', 'restaurant', 'hall', 'hotel', 'park'].flatMap((place) => p[t][place])).map((id) => [t, id]))),
@@ -420,7 +431,7 @@ const CEILING = {
   'plan: claims only what it holds': 11,
   'plan: day times make sense': 6,
   'plan: US spelling': 6,
-  'plan: a choice changes something': 140,
+  'plan: a choice changes something': 120,
   'plan: a no at the door changes something': 98,
   'occasion: grief never gets a party invite': 2,
   'occasion: a holiday weekend is not a mourning day': 0,
@@ -446,7 +457,7 @@ const CEILING = {
 describe('every playbook, at every kind of place', () => {
   test('the sweep covers every playbook', () => {
     expect(TYPES.length).toBeGreaterThanOrEqual(49);
-    TYPES.forEach((t) => Object.keys(PLACES).forEach((place) => {
+    TYPES.forEach((t) => NAMED.forEach((place) => {
       expect([t, place, plans()[t][place].some((r) => r.on === 'step')]).toEqual([t, place, true]);
     }));
     expect(Object.keys(KNOWN).sort()).toEqual(Object.keys(CHECKS).sort());

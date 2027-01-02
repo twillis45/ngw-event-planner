@@ -1502,8 +1502,19 @@ export function choicePickFor(event, id) {
   const prop = proposedPickFor(dd, decisionFactsFor(event, pb));
   return (prop && prop.pick) || null;
 }
-/** A playbook row is on the plan when her picks show it AND the place calls for it. */
-export const rowShown = (event, row) => placeAllows(event, row && row.atPlace) && choiceShown(event, row && row.whenChoice);
+/** A playbook row is on the plan when her picks show it, the place calls for it, and no answer takes it off. */
+export const rowShown = (event, row) => placeAllows(event, row && row.atPlace) && choiceShown(event, row && row.whenChoice) && !rowStandsDown(event, row && row.standsDownWhen);
+
+// A row comes off on her answer, or on a fact that settles the call (a place she named). Never on the default.
+function rowStandsDown(event, cond) {
+  if (!cond || !cond.id) return false;
+  const d = ((getPlaybook(event && event.type) || {}).decisions || []).find((x) => x && x.id === cond.id);
+  if (d && d.whenChoice && !choiceShown(event, d.whenChoice)) return false;
+  if (standsDown(event, cond)) return true;
+  if (((event && event.foodChoices) || {})[cond.id] != null || !d) return false;
+  const st = decisionSettledByData(event, d);
+  return !!(st && st.pick && (cond.in || []).includes(st.pick));
+}
 
 // NOBODY IS POURED A DRINK (batch 6: 4.5 and 2.4), one reader for every row:
 // her drinks answer is a dry one, the call is not asked (a minor's birthday), or
@@ -2368,11 +2379,6 @@ export function playbookChecklist(event, asOf) {
     if (!rowShown(event, t) || stepStandsDownAtPlace(event, t)) continue;
     if (t.smallLabel && isSmallTrip(event)) t = { ...t, label: t.smallLabel };
     if (stepHunts(event, t, playbook.tasks) && !stepFinished(event, `pbt-${event.id}-${t.id}`)) continue;
-    // Stand-down gate — a task tagged standsDownWhen retires once the host has
-    // ANSWERED one of those ways (never on a default; see standsDown). The same
-    // vocabulary decisions use. First use: the wedding's license steps after a
-    // symbolic ceremony (audit 2 lane A P2-8, 11/22/2026).
-    if (t.standsDownWhen && standsDown(event, t.standsDownWhen)) continue;
     // Arrival-mode gate — a task tagged whenMode appears only for matching modes.
     // Needed alongside the choice gate: when a destination DECISION is dropped
     // for a mode, choiceShown sees no pick and treats it as unanswered, so the
@@ -4421,7 +4427,7 @@ export function playbookMilestones(event, asOf) {
   return pb.milestones
     // whenChoice (11/15/2026), the gate tasks, purchases and the day-of list
     // use: "Start thawing the turkey" is not a milestone when a friend brings it.
-    .filter((m) => m && m.category !== 'event' && typeof m.offsetDays === 'number' && choiceShown(event, m.whenChoice))
+    .filter((m) => m && m.category !== 'event' && typeof m.offsetDays === 'number' && choiceShown(event, m.whenChoice) && !rowStandsDown(event, m.standsDownWhen))
     .map((m0) => {
       const m = (_airFloor && _isInviteish(m0) && m0.offsetDays < _airFloor.floorDays)
         ? { ...m0, offsetDays: _airFloor.floorDays, _airFloorApplied: true }
