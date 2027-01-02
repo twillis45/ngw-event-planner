@@ -6,7 +6,7 @@
 // left. The word meanings fold under a quiet "What these mean". Every figure is moneyFigures /
 // moneyBar, the same model the flat sheet reads; nothing here computes a number of its own.
 import { useState } from 'react';
-import { moneyText, moneyBar, MONEY_BAR_NOTE, MONEY_LABELS, headroomLabel, expectedLabel } from '@app/lib/moneyFigures';
+import { moneyText, moneyBar, MONEY_BAR_NOTE, MONEY_LABELS, headroomLabel, expectedLabel, beforeMealText } from '@app/lib/moneyFigures';
 import './neu-money-head.css';
 
 const TONE = { spent: 88, booked: 56, notBooked: 38, estimated: 22 };   // % of the muted ink, deep to light, like the well's bands
@@ -19,11 +19,13 @@ export default function NeuMoneyHead({ mf, lean, say, estimated, onBudget }) {
   const over = bar.over;
   return (
     <section className="neu-mh" data-neu-money-head data-lean={lean}>
-      <div className="neu-mh-eyebrow">
-        <i className="neu-mh-led" aria-hidden="true" />
-        {headroomLabel(mf)}{estimated ? ' · est.' : ''}
-      </div>
-      <b className="neu-mh-star">{moneyText(mf, 'headroom')}</b>
+      {mf.beforeMeal ? null : (
+        <div className="neu-mh-eyebrow">
+          <i className="neu-mh-led" aria-hidden="true" />
+          {headroomLabel(mf)}{estimated ? ' · est.' : ''}
+        </div>
+      )}
+      <b className="neu-mh-star">{mf.beforeMeal ? beforeMealText(mf) : moneyText(mf, 'headroom')}</b>
       {say ? <p className="neu-mh-say">{say}</p> : null}
 
       <div className="neu-mh-track" role="img" aria-label={bar.key}>
@@ -48,7 +50,7 @@ export default function NeuMoneyHead({ mf, lean, say, estimated, onBudget }) {
           ? <button type="button" className="neu-mh-cell neu-mh-cell-key" data-mh-budget aria-label="Change the budget" onClick={onBudget}><small><i className="neu-mh-k-line" aria-hidden="true" />Budget</small><b>{moneyText(mf, 'planned')}</b></button>
           : <span className="neu-mh-cell"><small><i className="neu-mh-k-line" aria-hidden="true" />Budget</small><b>{moneyText(mf, 'planned')}</b></span>}
         <span className="neu-mh-cell"><small>{expectedLabel(mf, 'Expected')}</small><b>{moneyText(mf, 'expected')}</b></span>
-        <span className="neu-mh-cell"><small>{over ? 'Over by' : mf.headroom == null ? MONEY_LABELS.notPriced : 'Left'}</small><b>{moneyText(mf, 'headroom')}</b></span>
+        <span className="neu-mh-cell"><small>{over ? 'Over by' : mf.headroom == null ? MONEY_LABELS.notPriced : mf.beforeMeal ? 'Left before the meal' : 'Left'}</small><b>{moneyText(mf, 'headroom')}</b></span>
       </div>
       {mf.leftToSpend > 0 && !mf.notPriced ? <p className="neu-mh-topay">{moneyText(mf, 'leftToSpend')} still to pay</p> : null}
 

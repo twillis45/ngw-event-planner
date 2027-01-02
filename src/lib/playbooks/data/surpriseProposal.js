@@ -37,7 +37,7 @@ const surpriseProposal = {
     'They say yes — everything before and after that is setup and celebration.',
     'The photographer captures the real face, the real tears, the real thing.',
     'The ring goes on and nobody says anything for a few seconds.',
-    'The celebration after — calling family, the champagne, the first dinner as engaged.',
+    { base: 'The celebration after — calling family, the champagne, the first dinner as engaged.', copyByAnswer: { '@noBar': 'The celebration after — calling family, the first dinner as engaged.' } },
   ],
 
   decisions: [

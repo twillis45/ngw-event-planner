@@ -11,6 +11,6 @@ describe('the plan is counted once, in its parts', () => {
   it('no line counts sections beside the parts', () => {
     expect(SHELL).not.toMatch(/sections? done/);
     expect(SHELL).not.toContain('shellHandledLine');
-    expect(PLAN_PANEL_COPY.foot).toBe('Parts are what your plan has to settle.');
+    expect(PLAN_PANEL_COPY.foot).toBe('Basics are what your plan has to settle.');
   });
 });

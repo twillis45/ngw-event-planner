@@ -9,6 +9,8 @@
 export function worryLabel(title, { wide = false } = {}) {
   const raw = String(title || '');
   const isTrigger = /^have a plan for:\s*/i.test(raw);
+  // A trigger written as a whole sentence is shown as written: never "If if…", never cut to "If shivering — and more…".
+  if (isTrigger && /\.$/.test(raw)) return raw.replace(/^have a plan for:\s*/i, '');
   let full = raw.replace(/^have a plan for:\s*/i, '').replace(/\bby T-(\d+)d\b/i, 'by $1 days out');
   if (isTrigger && full) {
     // Lowercase the first letter unless the first word is an acronym ("DJ", "AV").

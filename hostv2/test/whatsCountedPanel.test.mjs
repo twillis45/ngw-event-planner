@@ -27,7 +27,7 @@ describe('every part has a mark, from one table', () => {
 describe('the panel says its words once', () => {
   it('the headline, state words and footer are not typed in the shell or the component', () => {
     for (const [name, text] of [['HostShellV2.jsx', SHELL], ['WhatsCountedParts.jsx', PARTS]]) {
-      for (const phrase of ['still open.', 'is still open', 'Everything is set', 'Nothing is set yet', 'Parts are what your plan has to settle', 'Needs you']) {
+      for (const phrase of ['still open.', 'is still open', 'Everything is set', 'Nothing is set yet', 'Basics are what your plan has to settle', 'Needs you']) {
         const hits = text.split('\n').filter((l) => l.includes(phrase) && !/^\s*(\/\/|\/\*|\*)/.test(l) && !/SHELL_STATE|title=|aria-label|Needs you now|Needs you'|'Needs you/.test(l));
         expect([name, phrase, hits.length]).toEqual([name, phrase, 0]);
       }

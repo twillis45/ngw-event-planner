@@ -108,7 +108,7 @@ export const PLAN_PANEL_COPY = Object.freeze({
   setLabel: 'Already set',
   handledLabel: 'Handled',
   ownLabel: 'Counted on their own',
-  foot: 'Parts are what your plan has to settle.',
+  foot: 'Basics are what your plan has to settle.',
   states: Object.freeze({ open: 'Open', needs: 'Needs you', late: 'Late' }),
 });
 

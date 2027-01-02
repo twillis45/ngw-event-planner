@@ -26,3 +26,14 @@ test('the phone keeps only the first clause, as before', () => {
 test('lead-time shorthand still reads in days', () => {
   expect(worryLabel('Have a plan for: Rentals not confirmed by T-14d', { wide: true })).toBe('If rentals not confirmed by 14 days out');
 });
+
+// A trigger written as a whole sentence is shown as written: "If if you hear thunder" and "If shivering — and more…" (1/2/2027).
+test('a trigger that is a whole sentence is neither prefixed nor cut', () => {
+  const { SHARED_SAFETY_RISKS } = require('../playbooks/sharedSafety');
+  const said = SHARED_SAFETY_RISKS.map((r) => r.trigger).filter((t) => t.endsWith('.'));
+  expect(said).toEqual(['If you hear thunder, get everyone inside.', 'Shivering, confusion or slurred speech can mean someone is too cold.']);
+  for (const t of said) {
+    expect(worryLabel(`Have a plan for: ${t}`, { wide: true })).toBe(t);
+    expect(worryLabel(`Have a plan for: ${t}`, { wide: false })).toBe(t);
+  }
+});

@@ -519,10 +519,12 @@ export function guestRainMessage(event, wx) {
 
   // GUEST-RAIN-3 formatting: one restrained glyph (☂) carries the subject;
   // arrows carry structure. Reads clean in SMS, WhatsApp, and email alike.
+  // Where she picked "Rain or shine" there is no plan to send (words approved 1/2/2027).
+  const rainOrShine = /^rain or shine\.?$/i.test(plan);
   return [
     `☂ Weather note — ${name || 'our event'}`,
     '',
-    "We're still on.",
+    rainOrShine ? 'We\u2019re on, rain or shine. Please dress for the weather.' : "We're still on.",
     '',
     ...(where ? [
       windowLabel
@@ -531,7 +533,7 @@ export function guestRainMessage(event, wx) {
       `→ ${where}`,
       `→ ${parking}`,
       '→ Follow signs or staff direction',
-    ] : ['If rain comes through, I\u2019ll send the plan before you leave.', `→ ${parking}`]),
+    ] : [...(rainOrShine ? [] : ['If rain comes through, I\u2019ll send the plan before you leave.']), `→ ${parking}`]),
     '',
     'Another update will follow if anything changes.',
   ].join('\n');

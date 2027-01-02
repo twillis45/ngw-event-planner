@@ -169,7 +169,7 @@ const HOUSE_STAFF = '(venue|restaurant|caterer|hall|hotel|manager)';
 const COUNT = '(final count|final number|head ?count|guarantee|the count)';
 const NEEDS = {
   'final count to the venue': { at: ['restaurant', 'hall', 'hotel'], re: new RegExp(`${COUNT}[^.;]{0,60}\\b${HOUSE_STAFF}|\\b${HOUSE_STAFF}\\b[^.;]{0,60}${COUNT}`, 'i') },
-  'when the party ends': { at: ['home', 'restaurant', 'hall', 'hotel', 'park'], re: /end time|start and end|when (it|the party|the room) ends|hard.?out|curfew|until what time/i },
+  'when the party ends': { at: ['home', 'restaurant', 'hall', 'hotel', 'park'], re: /end time|start and end|when (it|the party|the room) ends|hard.?out|curfew|until what time|what time the party has to end/i },
   'when she can get in': { at: ['restaurant', 'hall', 'hotel'], re: /load.?in|get in(to)? (the|early)|access time|set.?up (time|window|access)|when (you|we) can (get in|set up)|doors open to you/i },
   'tips': { at: ['restaurant', 'hall', 'hotel'], re: /\btips?\b(?! table)|gratuit/i },
   'restrooms': { at: ['park'], re: /restroom|bathroom|toilet|portable unit|porta/i },

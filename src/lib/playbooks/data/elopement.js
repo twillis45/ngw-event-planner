@@ -109,7 +109,7 @@ const elopement = {
   rentalsGap: [
     { item: 'Officiant (if not a hired vendor)', qtyFlat: 1, note: 'someone legally empowered to solemnize + sign — confirm the jurisdiction accepts them' },
     { item: 'Witness(es)', qtyFlat: 2, note: 'only if your state requires 1–2 signatures; a hired vendor or guide can often serve' },
-    { item: 'Cooler / insulated tote', qtyFlat: 1, note: 'keeps the champagne and picnic cold on a hike or drive to the site' },
+    { item: 'Cooler / insulated tote', qtyFlat: 1, copyByAnswer: { note: { '@noBar': 'keeps the picnic cold on a hike or drive to the site' } }, note: 'keeps the champagne and picnic cold on a hike or drive to the site' },
   ],
 
   vendors: [

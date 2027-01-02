@@ -71,6 +71,8 @@ export const STEP_TARGETS = Object.freeze({
   diet: { label: 'Open the allergy counts', route: { tab: 'Planning', focusField: 'fp-diet' }, editor: 'diet' },
   // The allergies are their own question (12/22/2026): the in-place editor is the Allergies call's chips, never the diets' counts.
   allergy: { label: 'Open the allergies', route: { tab: 'Planning', focusField: 'fp-allergy' }, editor: 'allergy' },
+  // The same page with no editor: telling the cook is her act, not an answer to record (owner, 1/2/2027).
+  'allergy-list': { label: 'Open the allergies', route: { tab: 'Planning', focusField: 'fp-allergy' }, editor: null },
   // Names the page it opens (People you're hiring), as 'Open guests' and 'Open the day plan' do (UX_06; click audit 12/18/2026).
   vendors: { label: 'Open hiring', route: firstUndoneVendorRoute },
   'vendor-docs': { label: 'Open the paperwork', route: (e) => ({ ...firstUndoneVendorRoute(e), vendorSection: 'documents' }) },

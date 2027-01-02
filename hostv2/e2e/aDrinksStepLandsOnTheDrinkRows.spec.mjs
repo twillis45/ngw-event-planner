@@ -39,8 +39,7 @@ const boot = async (page, c, query = '') => {
     guests: [{ id: 'g1', name: 'Ana Reyes', rsvp: 'yes' }], foodChoices: { ...CALLS[c.type], potluck: c.potluck },
     allergiesNoted: true,
     timeline: [{ id: `pbt-${id}-${c.step}`, task: c.label, leadDays: -7, week: '1 week out', done: false, owner: '', category: 'guest', phase: 'guest' },
-      // Two steps added 12/31/2026 (J5 allergies, J1 tables for 20; owner/wave3/WORDING.md, approved); done, so the drinks step leads.
-      { id: `pbt-${id}-hs-allergy`, task: 'Ask about food allergies', leadDays: -14, done: true, category: 'planning', phase: 'food' },
+      // A step added 12/31/2026 (J1 tables for 20; owner/wave3/WORDING.md, approved); done, so the drinks step leads.
       { id: `pbt-${id}-hs-size-tables`, task: 'Count the tables and chairs', leadDays: -14, done: true, category: 'planning', phase: 'planning' }],
   });
   await page.goto(`?elegant=1${query}`);

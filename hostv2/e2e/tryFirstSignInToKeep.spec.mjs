@@ -110,8 +110,8 @@ const openSettings = async (page) => {
 };
 
 const signInWithCode = async (page) => {
-  await page.getByLabel('Email for sign-in link').fill('harness@example.invalid');
-  await page.getByRole('button', { name: 'Email me a sign-in link' }).click();
+  await page.getByLabel('Email for sign-in code').fill('harness@example.invalid');
+  await page.getByRole('button', { name: 'Email me a sign-in code' }).click();
   await page.getByLabel('Sign-in code from the email').fill('482913');
   await page.getByRole('button', { name: 'Sign in with the code' }).click();
 };
@@ -241,7 +241,7 @@ test.describe('try first, sign in to keep', () => {
     await page.locator('[data-keep-ask]').getByRole('button', { name: 'Sign in' }).click();
     await expect(partTitle(page)).toHaveText('You & settings', { timeout: 8000 });
     await expect(page.locator('[data-keep-signin]')).toHaveText(LINE);
-    await expect(page.getByLabel('Email for sign-in link')).toBeVisible();
+    await expect(page.getByLabel('Email for sign-in code')).toBeVisible();
     expect(await page.evaluate(() => (window.__NGW_TRACK__ || []).filter((t) => t.event === 'keep_prompt_shown')))
       .toEqual([{ event: 'keep_prompt_shown', intent: 'device_plan' }]);
   });

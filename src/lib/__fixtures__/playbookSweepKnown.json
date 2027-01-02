@@ -318,11 +318,9 @@
  },
  "plan: the place changes the plan": {
   "Elopement": ["hall","hotel","restaurant"],
-  "Quinceañera": ["hall","hotel","restaurant"],
   "Board Meeting": ["hall","hotel","restaurant"],
   "Conference": ["hall","hotel","restaurant"],
   "Client Dinner": ["hall","hotel","restaurant"],
-  "Fundraiser / Gala": ["hall","restaurant"],
   "Group Trip": ["hall","hotel","park","restaurant"],
   "Couples Trip": ["hall","hotel","park","restaurant"]
  },
@@ -560,22 +558,10 @@
   "Couples Trip @ park": ["rain date","rain plan","restrooms","when the party ends"]
  },
  "plan: no hunting for a venue she has": {
-  "Sweet 16 @ restaurant": ["t_venue_walk"],
-  "Sweet 16 @ hall": ["t_venue_walk"],
-  "Sweet 16 @ hotel": ["t_venue_walk"],
-  "Sweet 16 @ park": ["t_venue_walk"],
-  "Quinceañera @ restaurant": ["t_venue_walk"],
-  "Quinceañera @ hall": ["t_venue_walk"],
-  "Quinceañera @ hotel": ["t_venue_walk"],
-  "Quinceañera @ park": ["t_venue_walk"],
   "Conference @ restaurant": ["t_rfp"],
   "Conference @ hall": ["t_rfp"],
   "Conference @ hotel": ["t_rfp"],
-  "Conference @ park": ["t_rfp"],
-  "Fundraiser / Gala @ restaurant": ["t_venue"],
-  "Fundraiser / Gala @ hall": ["t_venue"],
-  "Fundraiser / Gala @ hotel": ["t_venue"],
-  "Fundraiser / Gala @ park": ["t_venue"]
+  "Conference @ park": ["t_rfp"]
  },
  "plan: step titles of 60 or fewer, or a detail": {
   "Dinner Party": ["dest_t_access","dest_t_cvb","dest_t_info","dest_t_lodging","dest_t_transport","t_braise","t_chill","t_clean_pre","t_fresh_shop","t_invite","t_pantry_shop","t_reset","t_table"],

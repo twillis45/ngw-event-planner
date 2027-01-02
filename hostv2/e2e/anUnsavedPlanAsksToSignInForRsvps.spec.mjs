@@ -60,7 +60,7 @@ test('signed out and unsaved: the RSVP check asks her to sign in and save, and i
   // The same sign-in the "Not saved yet" row opens: keep this plan, by email.
   await expect(page.locator('#sheet-title')).toHaveText('You & settings', { timeout: 8000 });
   await expect(page.locator('[data-keep-signin]')).toBeVisible();
-  await expect(page.locator('input[aria-label="Email for sign-in link"]')).toBeVisible();
+  await expect(page.locator('input[aria-label="Email for sign-in code"]')).toBeVisible();
 });
 
 test('the "Not saved yet" row opens that same sign-in', async ({ page }) => {

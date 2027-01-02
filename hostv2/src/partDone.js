@@ -12,7 +12,7 @@
 // said that the plan does not hold (no "everyone's fed": that is the day's to
 // say, not the plan's).
 import { rsvpState } from '@app/lib/rsvp';
-import { moneyText } from '@app/lib/moneyFigures';
+import { moneyText, MONEY_LABELS } from '@app/lib/moneyFigures';
 import { EAT_OUT } from '@app/lib/stayTypes';
 
 /** The names and dishes friends are bringing, at most `max`, and how many more. */
@@ -54,7 +54,7 @@ export function moneyDoneCopy({ s, lead }) {
   const mf = st.mf || null;
   const fig = (k) => (mf ? moneyText(mf, k) : null);
   const parts = [];
-  if (mf && st.isSet && st.expected > 0 && !mf.notPriced) parts.push('Your ' + fig('planned') + ' budget covers what it should cost (' + fig('expected') + '), with ' + fig('headroom') + ' to spare.');
+  if (mf && st.isSet && st.expected > 0 && !mf.notPriced) parts.push('Your ' + fig('planned') + ' budget covers what it should cost (' + fig('expected') + '), with ' + fig('headroom') + (mf.beforeMeal ? ' ' + MONEY_LABELS.leftBeforeMeal : ' to spare') + '.');
   if (mf && st.spent > 0) parts.push(fig('spent') + ' spent so far.');
   parts.push(Number(st.owed) > 0 ? '' : 'Nothing is owed to a vendor.');
   const line = parts.filter(Boolean).join(' ') || 'Every step is done.';

@@ -512,7 +512,7 @@ const reunion = {
     { item: 'Pop-up shade canopy / tent', qtyFlat: 2, note: 'For sun and as a rain hedge; one over food, one over seating. Scale up past ~60 guests.' },
     { item: 'Folding tables', qtyPerGuest: 0.12, note: 'Beyond what the pavilion provides; roughly one 8-ft table per 8 guests.' },
     { item: 'Folding chairs', qtyPerGuest: 0.6, note: 'Not everyone sits at once, but provide for ~60% of the crowd.' },
-    { item: 'Coolers / drink tubs', qtyFlat: 3, note: 'Separate tubs for water, soda, and alcohol keeps lines short.' },
+    { item: 'Coolers / drink tubs', qtyFlat: 3, copyByAnswer: { note: { '@noBar': 'Separate tubs for water and soda keeps lines short.' } }, note: 'Separate tubs for water, soda, and alcohol keeps lines short.' },
     { item: 'Portable restroom unit', qtyFlat: 1, note: 'Only for a remote site without park facilities; 1 unit per ~50 guests for a few hours.' },
   ],
 

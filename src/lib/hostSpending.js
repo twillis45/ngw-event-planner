@@ -187,6 +187,8 @@ export function hostSpending(event, priceFactor, itemFactors, { foodRegional } =
   // Answering "room block" after a shop does not un-spend it: only the forward
   // estimate is withdrawn. lib/shoppingSpent is the one sum: the list's bar reads it too.
   const shop = plan ? shoppingSpent(ev, plan) : null;
+  // The meal at a restaurant she has not priced yet: a row with no amount, not a category (words approved 1/2/2027).
+  const mealToPrice = ((plan && plan.list) || []).map((l) => (!l.skipped && l.unpricedMeal) || null).find(Boolean) || null;
   const foodBought = shop ? shop.food.total : 0;
 
   // SUPPLIES WIRING (2026-07-07, "seating & supplies is not wiring into budget"):
@@ -428,7 +430,7 @@ export function hostSpending(event, priceFactor, itemFactors, { foodRegional } =
   // The total is only the lists' rows: it is then named for them. An empty total holds nothing, so it is not.
   const listOnly = categories.length > 0 && categories.every(c => LIST_ROWS.includes(c.label));
 
-  return { areaPrices: usesAreaPrices({ priceFactor, itemFactors, foodRegional }), leftOut, listOnly, priceSources, expected, expectedEstimated, booked, notBooked, spokenFor, listFloor, categories, moneyDiscrepancies, optionalLow, optionalHigh, optionalEstimate, optionalLines, priceBasis, total: roundCurrency(total), spent, unpricedItems, unpricedPlanned, committed, uncommitted, vendorOwed, unpricedBooked, lodgingCommitted: lodgingCommitted_, foodEstimate, foodBought, hasFood, foodListApplies, foodUnpriced, mealsOut: { ...mealsOutPlan, estimate: mealsOutEstimate }, mealsUnpriced: num(mealsOutPlan.unpricedMeals), suppliesEstimate, suppliesBought, capacityEstimate, capacityBought, hasCapacity: !!(cap && hasRealCount && cap.hasCost), crabEstimate, crabBought };
+  return { mealToPrice, areaPrices: usesAreaPrices({ priceFactor, itemFactors, foodRegional }), leftOut, listOnly, priceSources, expected, expectedEstimated, booked, notBooked, spokenFor, listFloor, categories, moneyDiscrepancies, optionalLow, optionalHigh, optionalEstimate, optionalLines, priceBasis, total: roundCurrency(total), spent, unpricedItems, unpricedPlanned, committed, uncommitted, vendorOwed, unpricedBooked, lodgingCommitted: lodgingCommitted_, foodEstimate, foodBought, hasFood, foodListApplies, foodUnpriced, mealsOut: { ...mealsOutPlan, estimate: mealsOutEstimate }, mealsUnpriced: num(mealsOutPlan.unpricedMeals), suppliesEstimate, suppliesBought, capacityEstimate, capacityBought, hasCapacity: !!(cap && hasRealCount && cap.hasCost), crabEstimate, crabBought };
 }
 
 export default hostSpending;

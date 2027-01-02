@@ -45,7 +45,7 @@ const STATES = [
   // because silence was being scored as a pass.
   { id: 'test-two-days', label: 'Game Night DAY-OF (elegant ask)', weather: false, future: true, patch: DAY_OF_PATCH, stateKey: 'day-of' },
   { id: 'test-two-days',           label: 'Game Night T-2 (outdoor, weather)', weather: true,  future: true,
-    patch: { ...VENUE, allergiesNoted: true, snoozed: { 'pbt-test-two-days-hs-allergy': dateIn(1) } } },   // answered and set aside: the sample leaves that step open now (J5, owner/wave3/WORDING.md, approved 12/31/2026)
+    patch: { ...VENUE, allergiesNoted: true } },   // answered: the sample leaves that question open, and the answer finishes its step (owner, 1/2/2027)
   { id: 'test-day-before-vendors', label: 'Dinner T-1 (vendors, COI unverified)', weather: false, future: true, patch: COI_PATCH },
   // T-3 MEANS T-3. The seeded date was hardcoded to Jul 25 and had drifted 39
   // days into the PAST, so this state rendered no ask, no all-clear and no

@@ -4,15 +4,18 @@
 // someone read them again when a step gains facts or an approved step's words or facts change. Named exceptions: the eight
 // reply-chasing steps (owner rulings 11/20/2026 and 12/26/2026).
 import { ALL_PLAYBOOKS, DERIVED_STEP_FACTS, playbookChecklist } from '../playbooks';
+import { hostStepsFor } from '../playbooks/hostSteps';
 import { everyDeclaredStep, stepFactsFor } from '../stepTarget';
 import { effectiveDone, factsATickRecords } from '../taskEngine';
 import { DINNER_OWN_STEPS } from '../tripMeals';
 import APPROVED from '../__fixtures__/stepsTheAppMayFinish.json';
 
-const shared = /^(dest_|intl_|cel-|fa-|tm-)/;
+const shared = /^(dest_|intl_|cel-|fa-|tm-|hs-)/;
+// The host-answer steps have no playbook row: their words are the generator's own.
+const HOST_WORDS = Object.fromEntries(hostStepsFor({ food: true, owed: [], guests: 2 }).map((s) => [`hs-${s.key}`, s.under ? `${s.title}: ${s.under}` : s.title]));
 const declared = (s) => {
   const own = DINNER_OWN_STEPS.find((d) => `cel-${d.key}` === s.id);
-  return own ? { ...own, id: s.id } : { ...s, facts: s.facts || DERIVED_STEP_FACTS[s.id] || [] };
+  return own ? { ...own, id: s.id } : { ...s, facts: s.facts || DERIVED_STEP_FACTS[s.id] || [], ...(HOST_WORDS[s.id] ? { label: HOST_WORDS[s.id] } : null) };
 };
 const variants = (s) => {
   const facts = s.facts || [];

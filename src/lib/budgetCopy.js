@@ -16,7 +16,7 @@ import { aOccasion } from './occasionWords';
 import { perHeadRange, perHeadText } from './perHead';
 import { formatCurrency, roundCurrency } from './currency';
 import { isOwnEvidence } from './knowledge/lodgingBasisLadder';
-import { moneyFigures, moneyPartsLine, moneyText, expectedLabel, notPricedText, noPriceText, NOTHING_PRICED } from './moneyFigures';
+import { moneyFigures, moneyPartsLine, moneyText, expectedLabel, notPricedText, noPriceText, NOTHING_PRICED, beforeMealText } from './moneyFigures';
 
 export const NEAR_BUDGET_HEADROOM = 0.15; // <15% left = "getting close"
 
@@ -50,7 +50,7 @@ export function budgetHeroCopy(event, priceFactor, itemFactors) {
   // Every figure below is moneyFigures' (budget audit, 12/5/2026, classes D
   // and E): rounded once, to the cent, and its parts add up to expected,
   // so this copy and the bar under it print the same numbers.
-  const mf = moneyFigures({ planned: total, expected: sp.expected, committed, spent, booked: sp.booked, notBooked: sp.notBooked, leftOut: sp.leftOut, listOnly: sp.listOnly });
+  const mf = moneyFigures({ planned: total, expected: sp.expected, committed, spent, booked: sp.booked, notBooked: sp.notBooked, leftOut: sp.leftOut, listOnly: sp.listOnly, mealToPrice: sp.mealToPrice });
 
   // 1. No budget set. With a priced plan it says what the plan costs (class L:
   // "Once food and vendors have prices, you'll see what's left" sat above the
@@ -109,7 +109,7 @@ export function budgetHeroCopy(event, priceFactor, itemFactors) {
     return {
       state: 'near',
       title: "You're getting close to your budget.",
-      line: `Expected costs leave about ${moneyText(mf, 'headroom')}. ${parts}`,
+      line: mf.beforeMeal ? `${beforeMealText(mf)}. ${parts}` : `Expected costs leave about ${moneyText(mf, 'headroom')}. ${parts}`,
       caveat, numbers: sp,
     };
   }
@@ -117,7 +117,7 @@ export function budgetHeroCopy(event, priceFactor, itemFactors) {
   // 3. Comfortably under — the exhale.
   return {
     state: 'under',
-    title: `You've got about ${moneyText(mf, 'headroom')} left.`,
+    title: mf.beforeMeal ? `${beforeMealText(mf)}.` : `You've got about ${moneyText(mf, 'headroom')} left.`,
     line: parts,
     caveat, numbers: sp,
   };
@@ -410,6 +410,7 @@ export function planHeadroomLine(money, isPast) {
   }
   const g = isPast ? gap : mf.headroom;
   const gt = isPast ? fmt(g) : moneyText(mf, 'headroom'); const b = moneyText(mf, 'planned');
+  if (!isPast && mf.beforeMeal) return `${beforeMealText(mf)}.`;
   if (g >= 0) {
     return isPast
       ? `${gt} under your ${b} budget, ${word}.`

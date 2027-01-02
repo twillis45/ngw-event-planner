@@ -197,7 +197,7 @@ import { proposeReplyBy } from '@app/lib/replyBy';
 import { taskLeadDays, taskDueLabel, taskIsOverdue, taskWindowClosed, planningStepAfterTheDay } from '@app/lib/taskLead';
 // playbookDayOfChecklist was a finished engine with ZERO hostv2 imports — the
 // frozen CRA rendered it and the shipping shell never did (audit 2026-08-21).
-import { playbookDayOfChecklist, foodOwnerMap, isNamedBringer, openFoodChoices, dietaryNotedReceipt, isAllergyDecision, allergiesNoted, menuChoicesTally, menuBoardRowSub, ALL_PLAYBOOKS, getPlaybook, withheldPlaybookBeats, rosSuggestions, hostRosRows, playbookDuringCues, playbookFoodPlan, effectiveRos, classifyRos, hostIsCooking, foodApproach, guestCountResolved, attendanceBand, sizingRange, playbookDecisionBoard, playbookDecisionOptions, playbookCapacity, playbookRisks, playbookHeartMoments, playbookChecklist, playbookContingencyForWeather, crabPriceLadder, playbookOpenDecisionAffects, playbookGuestBand, allergyKeyFor, normalizeAlternative, computeMomentum, dietaryNoted, playbookPacing, injectedDecisionsFor, isPairEvent, dietaryCountsToAsk } from '@app/lib/playbooks';
+import { playbookDayOfChecklist, foodOwnerMap, isNamedBringer, openFoodChoices, dietaryNotedReceipt, isAllergyDecision, allergiesNoted, allergyKnown, menuChoicesTally, menuBoardRowSub, ALL_PLAYBOOKS, getPlaybook, withheldPlaybookBeats, rosSuggestions, hostRosRows, playbookDuringCues, playbookFoodPlan, effectiveRos, classifyRos, hostIsCooking, foodApproach, guestCountResolved, attendanceBand, sizingRange, playbookDecisionBoard, playbookDecisionOptions, playbookCapacity, playbookRisks, playbookHeartMoments, playbookChecklist, playbookContingencyForWeather, crabPriceLadder, playbookOpenDecisionAffects, playbookGuestBand, allergyKeyFor, normalizeAlternative, computeMomentum, dietaryNoted, playbookPacing, injectedDecisionsFor, isPairEvent, dietaryCountsToAsk } from '@app/lib/playbooks';
 import { settleChoicePatch, choiceStateFor, choiceAttribution } from '@app/lib/choiceProvenance';
 import { reconcileChecklist, reconcileSummary } from '@app/lib/checklistReconcile';
 import { measureRows, playReorder } from '@app/lib/flipReorder';
@@ -242,7 +242,7 @@ import { setLesson, getLesson, vendorMemoryFor, summarizeVendorMemory } from '@a
 import { purgeStaleOutbox, readEventRsvps, isRsvpApiConfigured, checkRsvpCapability } from '@app/lib/api/rsvp';
 import { deleteAccount, isAccountDeletionAvailable } from '@app/lib/api/account';
 import { sendRecipients } from '@app/lib/invitesOut';
-import { invitesOut, timelineStepResolved, checklistProgress, withDerivedDone, TRIP_DETAILS_DRAFT } from '@app/lib/taskEngine';
+import { invitesOut, timelineStepResolved, stepShoppedOut, checklistProgress, withDerivedDone, TRIP_DETAILS_DRAFT } from '@app/lib/taskEngine';
 import Papa from 'papaparse';
 import QRCode from 'qrcode';
 import { PLATFORMS, toCSV, COLUMNS, exportFileSlug } from '@app/lib/csvParsers';
@@ -510,7 +510,7 @@ import { calmerOrder, applyOrder, onTrackLine, tightLine } from '@app/lib/calmer
 import { shopRunFor, restoreTicks } from '@app/lib/shopTaskItems';
 import { linesLeftToBuy } from '@app/lib/itemCounts';
 import { isVenueVendor } from '@app/lib/partPaths';
-import { moneyFigures, moneyText, headroomLabel, moneyBar, moneyPartsLine, MONEY_BAR_NOTE, MONEY_LABELS, estNote, expectedLabel, notPricedText, expectedPhrase, costsSubline, overBasis } from '@app/lib/moneyFigures';
+import { moneyFigures, moneyText, headroomLabel, moneyBar, moneyPartsLine, MONEY_BAR_NOTE, MONEY_LABELS, estNote, expectedLabel, notPricedText, expectedPhrase, costsSubline, overBasis, leftWords, beforeMealText } from '@app/lib/moneyFigures';
 import { NATIONAL_NOTE, NATIONAL_AREA_ROW, usesAreaPrices } from '@app/lib/nationalNote';
 import { outwardGaps, outwardPrompt, isPlaceholderName } from '@app/lib/outwardReady';
 import EventNameField from './EventNameField.jsx';
@@ -2907,7 +2907,7 @@ export default function HostShellV2() {
     // lib/contactFormat (owner, 12/2/2026: "Format verification everywhere.").
     // A blank asks for one; a typo is named under the field, as she leaves it.
     const em = cleanEmail(authEmail);
-    if (!em) { setAuthErr('A real email address — the sign-in link goes there.'); return; }
+    if (!em) { setAuthErr('A real email address — the sign-in code goes there.'); return; }
     if (emailProblem(em)) { setAuthErr(''); return; }
     const gate = signInSendDecision({ checkOn: signInCheckOn(), token: captchaToken, failed: captchaFailed });
     if (!gate.send) { setAuthErr(gate.message); return; }
@@ -2954,7 +2954,7 @@ export default function HostShellV2() {
                     </>
                   ) : (
                     <>
-                      <ContactInput kind="email" label="Email for sign-in link" className="field" style={{ maxWidth: 'none' }} placeholder="you@example.com"
+                      <ContactInput kind="email" label="Email for sign-in code" className="field" style={{ maxWidth: 'none' }} placeholder="you@example.com"
                         value={authEmail} onWrite={(v) => { setAuthEmail(v); setAuthErr(''); }} problemClassName="grounding warn-note" />
                       {/* The row is the target, at least 44px tall; the box is 24px (W7 a11y, owner OK 12/3/2026). */}
                       <label className="grounding" data-offers-opt-in style={{ display: 'flex', gap: 'var(--sp-2)', alignItems: 'center', minHeight: 44, margin: 'var(--sp-2) 0 0', cursor: 'pointer' }}>
@@ -2963,7 +2963,7 @@ export default function HostShellV2() {
                       </label>
                       <SignInCheck onToken={takeCaptchaToken} onError={() => setCaptchaFailed(true)} resetKey={'form-' + captchaRound} />
                       <div className="actions-row" style={{ marginTop: 'var(--sp-2)' }}>
-                        <button className="cta" disabled={authBusy} onClick={sendMagicLink}>{authBusy ? 'Sending…' : 'Email me a sign-in link'}</button>
+                        <button className="cta" disabled={authBusy} onClick={sendMagicLink}>{authBusy ? 'Sending…' : 'Email me a sign-in code'}</button>
                       </div>
                       {authErr && <p className="grounding" role="alert" data-auth-err style={{ margin: 'var(--sp-2) 0 0', color: 'var(--danger)', fontWeight: 600 }}>{authErr}</p>}
                       <p className="grounding" style={{ margin: 'var(--sp-2) 0 0' }}>No password — the email has a code to type here. One sign-in for your phone and your computer.</p>
@@ -5878,7 +5878,7 @@ export default function HostShellV2() {
     // resolved async after mount, this stale figure and the recovery panel's
     // fresh one could show two different "how far over" dollar amounts on
     // the same sheet (found in the per-screen audit).
-  const money = { planned: spend.total, expected: spend.expected || 0, expectedEstimated: spend.expectedEstimated || 0, spokenFor: spend.spokenFor || 0, committed: spend.committed, spent: spend.spent, booked: spend.booked || 0, notBooked: spend.notBooked || 0, unpricedItems: spend.unpricedItems || 0, unpricedPlanned: spend.unpricedPlanned || 0, lines: Array.isArray(event.budget) ? event.budget.length : 0, leftOut: spend.leftOut || [], listOnly: !!spend.listOnly };
+  const money = { planned: spend.total, expected: spend.expected || 0, expectedEstimated: spend.expectedEstimated || 0, spokenFor: spend.spokenFor || 0, committed: spend.committed, spent: spend.spent, booked: spend.booked || 0, notBooked: spend.notBooked || 0, unpricedItems: spend.unpricedItems || 0, unpricedPlanned: spend.unpricedPlanned || 0, lines: Array.isArray(event.budget) ? event.budget.length : 0, mealToPrice: spend.mealToPrice || null, leftOut: spend.leftOut || [], listOnly: !!spend.listOnly };
   // THE OVER-BUDGET PANEL (owner-approved renders, 12/4/2026): its one reader,
   // lib/budgetOverPanel. Null unless the plan is expected over a set budget.
   const overPanel = useMemo(() => { try { return budgetOverPanel({ planned: money.planned, spend }); } catch (_e) { return null; } },
@@ -11073,7 +11073,8 @@ export default function HostShellV2() {
   // DERIVED COMPLETION (domino doctrine): a checklist step whose real-world
   // condition is satisfied completes ITSELF — the host never re-checks what
   // the plan already knows. Conservative matching: only the unambiguous case
-  // (shopping steps, once every spread item is bought). Writes timeline.done
+  // (shopping steps, once every spread item is bought; lib/taskEngine
+  // stepShoppedOut: by what the step declares, never its words). Writes timeline.done
   // for real, so every reader (engine readiness, counts, sheets) agrees.
   // C4 — THE PERSISTED WRITE MUST USE THE STRICTER PREDICATE, NOT THE LOOSER ONE.
   //
@@ -11085,11 +11086,8 @@ export default function HostShellV2() {
   // reader agreed with it and the step vanished from the checklist for good. The
   // host never buys the ice.
   //
-  // The honest predicate was already right here in this file:
-  // isTimelineStepResolved() (line ~992) requires EVERY non-skipped item — Supplies
-  // included — and explicitly refuses an empty list. The display used it; the write
-  // did not. Two predicates for one concept, and the looser one was the one that
-  // persisted. Now the write asks the same question the screen asks.
+  // The write asks the declared fact (`food-bought`: every line the host buys,
+  // an empty list refused), the same one the screen's reader asks.
   //
   // Note this stays a real write (not an inference): every item was ticked by the
   // HOST, so the step genuinely is done — we are deriving from their actions, not
@@ -11098,9 +11096,7 @@ export default function HostShellV2() {
     try {
       const tl = event.timeline || [];
       const idx = tl
-        .map((t, i) => (t && !t.done
-          && /\b(buy|shop)\b|shopping/i.test(String(t.task || ''))
-          && isTimelineStepResolved(t) ? i : -1))
+        .map((t, i) => (stepShoppedOut(event, t) ? i : -1))
         .filter(i => i >= 0);
       if (!idx.length) return;
       patchEvent({ timeline: tl.map((t, i) => idx.includes(i) ? { ...t, done: true } : t) },
@@ -11477,7 +11473,9 @@ export default function HostShellV2() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [event && event.id, event && JSON.stringify(event.foodChoices || null), event && JSON.stringify(event.tripMeals || null), event && JSON.stringify(event.celebration || null),
       event && event.travelMode, event && event.isDestination, event && event.foodFocus,
-      event && event.caterer, event && event.date]);
+      event && event.caterer, event && event.date,
+      // The allergy answer drops or brings back "Tell whoever is cooking" (owner, 1/2/2027).
+      !!(event && allergiesNoted(event) && !allergyKnown(event))]);
 
   // ── HER CHECKLIST'S "N OF M" TRAVELS WITH THE EVENT (rule 12, audit #35) ──
   // Owner ruling 11/24/2026, option a: the family page printed "1 of 41" while
@@ -13286,7 +13284,7 @@ export default function HostShellV2() {
         {/* THE DIAL IS THE SCREEN (?neu=1, canvas "Set your budget"): first in the view, and the view scrolls to it.
             "What it should cost" is the money page's own expected total (moneyFigures), the figure beside "expected
             against your budget"; the estimator's typical only stands in when the plan has no expected cost yet. */}
-        {neuMode && <NeuBudgetDial costLabel={expectedLabel(moneyFigures(money), 'What it should cost')} part={!!moneyFigures(money).notPriced} cost={(() => { try { const e = moneyFigures(money).expected; return e > 0 ? e : typical; } catch (_e) { return typical; } })()} tiers={_bc ? _bc.tiers : []} current={isSet ? bf.total : 0} fmt={fmt} onSave={setB} takeFocus={budgetGrip} sizedFor={_bc && _bc.guestsLabel ? _bc.guestsLabel + ' guests' : null} choices={_bc ? _bc.choices : null} how={_bc && _bc.ask ? _bc.ask.grounding : null} onCancel={() => { setBudgetChanging(false); }} />}
+        {neuMode && <NeuBudgetDial mealToPrice={!!money.mealToPrice} costLabel={expectedLabel(moneyFigures(money), 'What it should cost')} part={!!moneyFigures(money).notPriced} cost={(() => { try { const e = moneyFigures(money).expected; return e > 0 ? e : typical; } catch (_e) { return typical; } })()} tiers={_bc ? _bc.tiers : []} current={isSet ? bf.total : 0} fmt={fmt} onSave={setB} takeFocus={budgetGrip} sizedFor={_bc && _bc.guestsLabel ? _bc.guestsLabel + ' guests' : null} choices={_bc ? _bc.choices : null} how={_bc && _bc.ask ? _bc.ask.grounding : null} onCancel={() => { setBudgetChanging(false); }} />}
         {!neuMode && <Eyebrow>Change your budget</Eyebrow>}
         {/* Guide voice (Newsreader italic). Honest: the engine sizes food/vendors/shopping off
             the number but does NOT re-split into named categories — so no "I'll re-split the
@@ -13631,7 +13629,7 @@ export default function HostShellV2() {
       try {
         const el = document.getElementById('your-account');
         if (el) el.scrollIntoView({ block: 'start' });
-        const f = document.querySelector('input[aria-label="Email for sign-in link"]');
+        const f = document.querySelector('input[aria-label="Email for sign-in code"]');
         if (f) f.focus({ preventScroll: true });
       } catch { /* scrolling is a courtesy */ }
     }, 350);
@@ -17584,7 +17582,7 @@ export default function HostShellV2() {
                           owner-approved 12/5/2026): what is left of the budget
                           after what the plan is expected to cost, then expected
                           and spent, all from moneyFigures, each printed by its kind. */}
-                      {money.planned ? (() => { const mf = moneyFigures(money); return <>{mf.headroom >= 0 && mf.headroom != null ? <><b>{moneyText(mf, 'headroom')}</b> left · </> : null}<b>{moneyText(mf, 'expected')}</b> {mf.notPriced ? expectedLabel(mf).toLowerCase() : 'expected'}{estNote(mf.expected, money.expectedEstimated)}{mf.notPriced ? ' · ' + notPricedText(mf.notPriced) : ''} · <b>{moneyText(mf, 'spent')}</b> {MONEY_LABELS.spent}{mf.headroom < 0 ? <>{' · '}<span className="over-seg">{moneyText(mf, 'headroom') + ' over'}</span></> : ''}{spend.moneyDiscrepancies && spend.moneyDiscrepancies.length > 0 ? ' · payment records differ' : ''}</>; })()
+                      {money.planned ? (() => { const mf = moneyFigures(money); return <>{mf.headroom >= 0 && mf.headroom != null ? <><b>{moneyText(mf, 'headroom')}</b> {leftWords(mf)} · </> : null}<b>{moneyText(mf, 'expected')}</b> {mf.notPriced ? expectedLabel(mf).toLowerCase() : 'expected'}{estNote(mf.expected, money.expectedEstimated)}{mf.notPriced ? ' · ' + notPricedText(mf.notPriced) : ''} · <b>{moneyText(mf, 'spent')}</b> {MONEY_LABELS.spent}{mf.headroom < 0 ? <>{' · '}<span className="over-seg">{moneyText(mf, 'headroom') + ' over'}</span></> : ''}{spend.moneyDiscrepancies && spend.moneyDiscrepancies.length > 0 ? ' · payment records differ' : ''}</>; })()
                         : (suggestedTotal
                           /* NO POPULATION. This read "mid-range for an event
                              this size", and the comment here claimed it shared
@@ -18797,6 +18795,7 @@ export default function HostShellV2() {
                 // owner ruling on cents, 12/5/2026).
                 const mf = moneyFigures(money);
                 const left = mf.headroom;
+                if (mf.beforeMeal && mf.expected > 0) return { label: '', figure: moneyText(mf, 'headroom'), note: leftWords(mf), basis: overBasis(mf) };
                 // Nothing priced: nothing is "left" of anything yet, and no list is named for an empty total, so the figure is the budget itself (owner 12/25/2026).
                 if (mf.planned > 0 && !(mf.expected > 0) && (mf.notPriced || neuOn(window.location.search))) return { label: '', figure: moneyText(mf, 'planned'), note: 'your budget', basis: (mf.notPriced ? notPricedText(mf.notPriced) + '. ' : '') + NOTHING_PRICED };
                 if (left == null && mf.notPriced) return { label: '', figure: moneyText(mf, 'headroom'), note: 'not priced yet', basis: expectedLabel(mf) + ': ' + moneyText(mf, 'expected') + ' of your ' + moneyText(mf, 'planned') + ' budget.' };
@@ -24708,7 +24707,7 @@ export default function HostShellV2() {
                       </div>
                     </>
                   ) : (
-                    <p className="grounding" style={{ margin: 0 }}>Nothing yet. After an event, note how it went and future plans learn from it.</p>
+                    <p className="grounding" style={{ margin: 0 }}>Nothing remembered from past events yet. After an event, note how it went and future plans learn from it.</p>
                   )}
                   </>)}
 
@@ -30555,8 +30554,8 @@ export default function HostShellV2() {
                       onBudget={() => { setBudgetFoldOpen(true); setTimeout(() => { try { const el = document.querySelector('[data-neu-budget-dial]'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch { /* the editor is open either way */ } }, 120); }} />;
                     return (
                     <SheetHero
-                      eyebrow={headroomLabel(mf) + (money.expectedEstimated > 0 ? ' (est.)' : '')}
-                      star={moneyText(mf, 'headroom')}
+                      eyebrow={mf.beforeMeal ? null : headroomLabel(mf) + (money.expectedEstimated > 0 ? ' (est.)' : '')}
+                      star={mf.beforeMeal ? beforeMealText(mf) : moneyText(mf, 'headroom')}
                       tone={over ? 'danger' : hcState === 'near' || mf.notPriced ? 'warn' : 'ok'}
                       sub={warmSub}
                       grounding={<>
@@ -30699,7 +30698,7 @@ export default function HostShellV2() {
                     );
                   })()}
                   <Panel on={panels}>
-                  {hostRows.length > 0 && (
+                  {(hostRows.length > 0 || spend.mealToPrice) && (
                     <>
                       {/* BUDGET-CONTRADICTION FIX: "priced by your plan" reads as a
                           budget breakdown — a direct clash with heroCopy's "Set a
@@ -30813,6 +30812,17 @@ export default function HostShellV2() {
                           </div>
                         );
                       })}
+                      {spend.mealToPrice && (
+                        <div className={neuMode ? 'neu-ml-item' : undefined}>
+                          <button className={neuMode ? 'brow neu-ml-row' : 'brow'} data-row="meal" onClick={GO_SPEND.food}
+                            style={neuMode ? undefined : { display: 'block', width: '100%', textAlign: 'left', background: 'none', border: 'none', borderTop: '1px solid var(--line-soft)', font: 'inherit', color: 'inherit', cursor: 'pointer' }}>
+                            <div className="line" style={{ padding: '0 0 var(--sp-1)' }}>
+                              <span>{spend.mealToPrice.title} <Glyph name="chevron" size={12} className="chev" style={{ position: 'static', color: 'var(--faint)' }} /></span>
+                              <span className="amt"><span className="of">{spend.mealToPrice.sub}</span></span>
+                            </div>
+                          </button>
+                        </div>
+                      )}
                       </div>
                       {neuMode && !payment && (
                         <button type="button" className="neu-ml-pay" data-neu-log-pay onClick={startPay}>

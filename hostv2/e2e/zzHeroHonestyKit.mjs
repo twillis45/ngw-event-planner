@@ -230,7 +230,7 @@ export const countedParts = (lines) => {
   for (let j = hi + 1; j < lines.length; j++) {
     const l = lines[j];
     if (/^(Already set|Handled)$/.test(l)) { inSet = true; continue; }
-    if (/^(Counted on their own|Protect the moment|Worth a look|Parts are what your plan)/i.test(l)) break;
+    if (/^(Counted on their own|Protect the moment|Worth a look|Basics are what your plan)/i.test(l)) break;
     if (/^(Open|Needs you|Late)$/.test(l) && parts.length && !inSet) continue;
     if (/^(Set|Handled)$/.test(l) && parts.length) { continue; }
     // a set part is its name and then its state word (Set / Handled). The lines between "Already set" and "Counted on their own" that

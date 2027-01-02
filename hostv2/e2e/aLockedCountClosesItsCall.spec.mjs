@@ -23,8 +23,7 @@ const seedStep = (page, { type, days, step, label, steps, snoozed, extra }) => {
     totalBudget: 3000, guestMode: 'count', guestCount: 20, guestEstimate: 20, guestCountSource: 'host', createdAt: dateIn(-200),
     allergiesNoted: true,
     ...extra,
-    // hs-allergy: every plan that serves food has this step (J5, owner/wave3/WORDING.md, approved 12/31/2026); done here, or it leads.
-    timeline: ['hs-allergy', ...steps].map((id) => ({ id: `pbt-ev-hero-${id}`, task: id === step ? label : id, when: 'T-3d', done: id !== step })),
+    timeline: steps.map((id) => ({ id: `pbt-ev-hero-${id}`, task: id === step ? label : id, when: 'T-3d', done: id !== step })),
     snoozed: Object.fromEntries(snoozed.map((id) => [id, away])),
   });
 };

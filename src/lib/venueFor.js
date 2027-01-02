@@ -34,7 +34,7 @@ export const VENUE_KINDS = Object.freeze([
   Object.freeze({ value: 'home', label: 'A private home', sub: 'Nothing to book', tripLabel: 'Staying with people', sheetLabel: 'It’s a private home', msg: 'Confirmed: the party is at a private home.', tripMsg: 'Confirmed: you are staying with people.', sheetMsg: 'Confirmed — the party is at a private home.' }),
   Object.freeze({ value: 'venue', label: 'A venue', sub: 'You may book it and pay a deposit', tripLabel: 'A hotel or rental', sheetLabel: 'It’s a venue', msg: 'Confirmed: the party is at a venue.', tripMsg: 'Confirmed: you are staying at a hotel or rental.', sheetMsg: 'Confirmed — the party is at a venue.' }),
   // She says it is a restaurant (owner 12/29/2026): stored as a venue with `venueType`, which outranks the name.
-  Object.freeze({ value: 'restaurant', stores: 'venue', venueType: 'restaurant', label: 'A restaurant', sub: 'They cook, serve and clean up.', sheetLabel: 'A restaurant', msg: 'Confirmed: the party is at a venue.', sheetMsg: 'Confirmed — the party is at a venue.' }),
+  Object.freeze({ value: 'restaurant', stores: 'venue', venueType: 'restaurant', label: 'A restaurant', sub: 'They cook, serve and clean up.', sheetLabel: 'A restaurant', msg: 'Confirmed: the party is at a restaurant.', sheetMsg: 'Confirmed — the party is at a restaurant.' }),
   Object.freeze({ value: 'public', stores: 'venue', placeKinds: Object.freeze(['park', 'beach']), label: 'A public place', sub: 'A park or a beach. There may be no one to book; check whether a permit is needed.', sheetLabel: 'It’s a public place', msg: 'Confirmed: the party is at a public place.', sheetMsg: 'Confirmed — the party is at a public place.' }),
 ]);
 // The STORED kinds (venueKind on the record): every answer that is not a type of venue.
@@ -238,7 +238,9 @@ const OUTDOOR_WORD_RE = new RegExp(
 );
 // WORDS THAT NAME NO PLACE SHE WILL BE (review w3-b6 rounds 3 and 4), taken out before any outdoor word is read.
 const NOT_A_PLACE = [
-  /\bcourtyard by marriott\b/gi,
+  // A hotel's NAME is not a courtyard she will be in (1/2/2027).
+  /\bcourtyard( by)? marriott\b/gi,
+  /\bcourtyard (hotel|inn|suites)\b/gi,
   /\byard (signs?|games?|sales?)\b/gi,
   // Fabric is measured in yards: "3 yards of tulle".
   /(\b\d+(\.\d+)?|\b(a|one|two|three|four|five|six|few)) ?yards\b|\byards of\b/gi,

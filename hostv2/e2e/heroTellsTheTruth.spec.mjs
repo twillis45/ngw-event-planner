@@ -36,8 +36,7 @@ const PLAN = { cookout: { ev: COOKOUT, today: '2026-12-14' } };
 for (const k of Object.keys(PLANS)) PLAN[k] = { ev: PLANS[k], today: addDays(PLANS[k].date, -4) };
 // The elopement was saved before every plan that serves food asked about allergies (J5, owner/wave3/WORDING.md, approved 12/31/2026): answered here, so its own steps are the late ones.
 // It was saved before the plan asked about the drinks too (wave 3 batch 6): a late call is counted beside the steps, so it is answered.
-PLAN.elopement.ev = { ...PLANS.elopement, allergiesNoted: true, foodChoices: { drinks: 'No alcohol' },
-  timeline: [...PLANS.elopement.timeline, { id: `pbt-${PLANS.elopement.id}-hs-allergy`, task: 'Ask about food allergies', leadDays: -14, done: true, category: 'planning' }] };
+PLAN.elopement.ev = { ...PLANS.elopement, allergiesNoted: true, foodChoices: { drinks: 'No alcohol' } };
 // the seed says which plans carry something late on the day: a timeline step whose lead time has passed, or (cookout) the engine's own decision
 const seedHasLate = (k) => k === 'cookout' || PLAN[k].ev.timeline.some((t) => !t.done && Number.isFinite(t.leadDays) && addDays(PLAN[k].ev.date, t.leadDays) < PLAN[k].today);
 
