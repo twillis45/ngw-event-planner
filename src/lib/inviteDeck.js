@@ -4,18 +4,11 @@
 // line as the page: one owner, no copy to drift. Unchanged otherwise.
 import { resolveEventIdentity } from './eventIdentityEngine';
 import { hostNameFor } from './hostNameFor';
+import { occasionHit } from './inviteOccasions';
 
-// Deck line — the celebration copy under the event name (the original's
-// DECK_BY_VOICE concept, scoped to what V2 can honestly claim). Ordered
-// [signal, line] pairs; copy strings unchanged since the remake shipped.
-const DECK_LINES = [
-  [/crab|crawfish|low.?country|fish\s*fry|cook.?out|bbq|barbecue/i, 'Good food, good people'],
-  [/retire/i, 'A career worth celebrating'],
-  [/birthday/i, 'Another year, celebrated right'],
-  [/graduat/i, 'They did the work — come cheer'],
-  [/baby|shower/i, 'Something wonderful is coming'],
-  [/wedding|anniversary/i, 'Two names, one day'],
-];
+// Deck line — the celebration copy under the event name. The ordered
+// [signal, line] rows now live in lib/inviteOccasions (the one table "Match my
+// event" reads too); copy strings unchanged except the new bridal-shower line.
 const DECK_DEFAULT = 'It wouldn’t be the same without you';
 
 // HQ-3 re-audit NEW-1: this page used to classify the celebration with its own
@@ -61,14 +54,23 @@ export function inviteMessage(event, { somber = false, past = false } = {}) {
   // it; "A day worth remembering" fills in only when she wrote nothing.
   // Memorials keep their own handling below.
   const explicit = String(event.deckLine || '').trim().slice(0, INVITE_MESSAGE_MAX);
-  const hers = !!explicit && explicit !== suggested(event);
+  const hers = !!explicit && !isSuggestion(event, explicit);
   if (past && !somber && !hers) return { text: 'A day worth remembering', signedBy: '' };
   if (explicit) {
     const first = String(hostNameFor(event) || '').trim().split(/\s+/)[0] || '';
-    return { text: explicit, signedBy: explicit === suggested(event) ? '' : first };
+    return { text: explicit, signedBy: isSuggestion(event, explicit) ? '' : first };
   }
   if (somber) return { text: 'In loving memory', signedBy: '' };
   return { text: suggested(event), signedBy: '' };
+}
+
+// The line we suggest now, or one we used to suggest for this occasion: a host
+// who was shown and saved it still has the suggestion, not "her words", so a
+// changed suggestion never turns her saved line into a signed message.
+function isSuggestion(event, text) {
+  if (text === suggested(event)) return true;
+  const hit = occasionHit(String(event.type || '') + ' ' + String(event.name || ''), 'line');
+  return !!(hit && hit.retired && hit.retired.includes(text));
 }
 
 function suggested(event) {
@@ -85,12 +87,12 @@ function suggested(event) {
     if (id) {
       const labels = [id.primaryEventType, ...(id.secondaryEventTypes || [])].filter(Boolean);
       for (const label of labels) {
-        const hit = DECK_LINES.find(([re]) => re.test(String(label)));
-        if (hit) return hit[1];
+        const hit = occasionHit(label, 'line');
+        if (hit) return hit.line;
       }
     }
   } catch { /* guest page: fall through to the regex below */ }
   const t = String(event.type || '') + ' ' + String(event.name || '');
-  const hit = DECK_LINES.find(([re]) => re.test(t));
-  return hit ? hit[1] : DECK_DEFAULT;
+  const hit = occasionHit(t, 'line');
+  return hit ? hit.line : DECK_DEFAULT;
 }
