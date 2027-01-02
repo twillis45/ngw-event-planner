@@ -12,8 +12,12 @@
 // --allow: [{"rule","file","line","what":["..."],"reason"}]. `what` is the text printed for the line, without
 // "(in the base too)". An entry clears only those; anything else on the line fails. One that matches nothing fails.
 // An entry is only a request: it clears nothing until the OWNER'S APPROVAL is recorded for it in scripts/preflightApprovals.json as it
-// stands on origin/neu-preview: [{"rule","file","line","what":["..."],"date","words"}] (words: what the owner said). The copy in the work
-// being checked is never read, so a builder cannot approve their own waiver. No record, or no preview ref: the entry is refused.
+// stands on origin/neu-preview: [{"rule","file","line","what":["..."],"change","date","words"}] (words: what the owner said). The copy in
+// the work being checked is never read, so a builder cannot approve their own waiver. No record, or no preview ref: the entry is refused.
+// `change` is the hash of what the work changed in that file (its added and removed lines since <sha>), as the REFUSED line prints it: an
+// approval fits that one edit, and any other edit to the file is refused.
+//   approvals  any edit to scripts/preflightApprovals.json: printed as FLAG when it is the only file changed (the coordinator landing a
+//              record; check it against the owner's words), a failure beside any other work. No allow entry clears it.
 // Not checked here (SOP review template; by hand): a deleted assertion or spec file; ms, ch, em and vh values; a literal
 // inside calc(), a ternary, a style object declared outside `style`, a style property set in code or an @media condition;
 // an aliased .only or it.todo; fixed waits, pinned numbers, repeated strings, new selectors and helpers, stray files,
@@ -21,6 +25,7 @@
 // Needs hostv2's installed packages (@babel/parser, the one tokenGate uses); adds none.
 import fs from 'node:fs';
 import path from 'node:path';
+import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { parseArgs } from 'node:util';
 
@@ -49,19 +54,30 @@ let cur = null, old = null;
 for (const l of git('diff', '-U0', '--no-renames', '--no-color', '--no-ext-diff', base).split('\n')) {
   if (l.startsWith('diff --git ')) {
     const m = l.match(/^diff --git a\/(.*) b\/\1$/);
-    cur = m ? { added: new Set(), first: 0 } : null;
+    cur = m ? { added: new Set(), first: 0, body: [], hunk: false } : null;
     if (m) changed.set(m[1], cur);
     old = null; continue;
   }
   const h = cur && l.match(/^@@ -\S+ \+(\d+)(?:,(\d+))? @@/);
+  if (cur && cur.hunk && /^[-+\\]/.test(l)) cur.body.push(l);
   if (!h) continue;
+  cur.hunk = true;
   const from = Number(h[1]), n = h[2] === undefined ? 1 : Number(h[2]);
   cur.first = cur.first || Math.max(from, 1);
   for (let i = 0; i < n; i++) cur.added.add(from + i);
 }
 for (const f of git('ls-files', '--others', '--exclude-standard').split('\n').filter(Boolean)) {
-  changed.set(f, { added: new Set((read(f) || '').split('\n').map((_, i) => i + 1)), first: 1 });
+  const text = read(f) || '';
+  const body = text ? text.replace(/\n$/, '').split('\n').map((l) => '+' + l).concat(text.endsWith('\n') ? [] : ['\\ No newline at end of file']) : [];
+  changed.set(f, { added: new Set(text.split('\n').map((_, i) => i + 1)), first: 1, body });
 }
+// What the work changed in a file, as one hash. A diff with no lines (a binary file, an empty one) hashes the file itself.
+const changeHash = (file) => {
+  const { body = [] } = changed.get(file) || {};
+  const full = path.join(root, file);
+  const what = body.length ? body.join('\n') : fs.existsSync(full) ? fs.readFileSync(full) : 'deleted';
+  return createHash('sha256').update(what).digest('hex');
+};
 
 if (!changed.size) die(`nothing changed since ${base.slice(0, 9)}`);
 
@@ -277,6 +293,13 @@ for (const [file, info] of [...changed].sort()) {
   if (JS.test(file) && (TEST.test(file) || CONFIG.test(file))) timeouts(file, src, added);
 }
 
+// ── the approval record ──
+const RECORD = 'scripts/preflightApprovals.json';
+if (changed.has(RECORD)) {
+  if (changed.size === 1) console.log(`FLAG approvals ${RECORD}: the approval record changed; check each record against the owner's words`);
+  else report('approvals', RECORD, 1, 'approval record edited');
+}
+
 // ── allow list, then the verdict ──
 let allow = [];
 if (opts.allow) {
@@ -284,7 +307,7 @@ if (opts.allow) {
   if (!Array.isArray(allow) || !allow.every((a) => a.rule && a.file && a.line && Array.isArray(a.what) && a.what.length && String(a.reason || '').trim())) die('--allow: a list of {rule, file, line, what: [text], reason}, each with a reason');
 }
 // The owner's approvals, from the preview's copy only (never this work's): no preview or no file means none.
-const APPROVALS = 'origin/neu-preview:scripts/preflightApprovals.json';
+const APPROVALS = `origin/neu-preview:${RECORD}`;
 let approvals = [];
 if (allow.length) {
   let text = null;
@@ -296,9 +319,9 @@ if (allow.length) {
 }
 const said = (v) => typeof v === 'string' && v.trim() !== '';
 const approved = (a) => approvals.some((p) => p && p.rule === a.rule && p.file === a.file && Number(p.line) === Number(a.line)
-  && Array.isArray(p.what) && a.what.every((w) => p.what.includes(w)) && said(p.date) && said(p.words));
+  && Array.isArray(p.what) && a.what.every((w) => p.what.includes(w)) && p.change === changeHash(a.file) && said(p.date) && said(p.words));
 const refused = allow.filter((a) => !approved(a));
-refused.forEach((a) => console.log(`REFUSED allow entry with no recorded owner approval: ${a.rule} ${a.file}:${a.line} ${a.what.join(', ')} (${a.reason})`));
+refused.forEach((a) => console.log(`REFUSED allow entry with no recorded owner approval: ${a.rule} ${a.file}:${a.line} ${a.what.join(', ')} (${a.reason}); the change is ${changeHash(a.file)}`));
 allow = allow.filter(approved);
 const used = new Set();
 const bare = (w) => w.replace(' (in the base too)', '');
@@ -309,7 +332,7 @@ for (const f of findings.values()) {
   const cleared = new Map(); // allow entry -> the texts it cleared here
   for (const [w, n] of f.what) {
     const text = n > 1 ? `${w} x${n}` : w;
-    const i = allow.findIndex((a) => a.rule === f.rule && a.file === f.file && Number(a.line) === f.line && a.what.includes(bare(text)));
+    const i = f.rule === 'approvals' ? -1 : allow.findIndex((a) => a.rule === f.rule && a.file === f.file && Number(a.line) === f.line && a.what.includes(bare(text)));
     if (i < 0) { rest.push(text); continue; }
     used.add(`${i} ${bare(text)}`);
     cleared.set(i, [...(cleared.get(i) || []), text]);
