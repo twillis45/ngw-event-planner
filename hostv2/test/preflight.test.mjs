@@ -130,9 +130,18 @@ describe('preflight: each mechanical rule, on added lines only', () => {
   });
 });
 
+// The owner's approvals are read from origin/neu-preview, never from the work being checked.
+const APPROVALS = 'scripts/preflightApprovals.json';
+const record = { rule: 'literal', file: 'hostv2/src/styles.css', line: 3, what: ['z-index 56'], date: '1/1/2027', words: 'keep that z-index' };
+const approved = (change, records = [record]) => {
+  const r = repo(change, { [APPROVALS]: JSON.stringify(records) });
+  r.git('update-ref', 'refs/remotes/origin/neu-preview', r.base);
+  return r;
+};
+
 describe('preflight: the allow list', () => {
   let fx;
-  beforeAll(() => { fx = repo(add('hostv2/src/styles.css', '.n{ z-index:56; }\n')); });
+  beforeAll(() => { fx = approved(add('hostv2/src/styles.css', '.n{ z-index:56; }\n'), [record, { ...record, line: 2 }]); });
   const allow = (list) => { const f = path.join(fx.dir, '.git', 'allow.json'); fs.writeFileSync(f, JSON.stringify(list)); return f; };
   const entry = { rule: 'literal', file: 'hostv2/src/styles.css', line: 3, what: ['z-index 56'], reason: 'owner 1/1/2027' };
   it('an allowed finding passes and is printed with its reason', () => {
@@ -148,7 +157,7 @@ describe('preflight: the allow list', () => {
     expect(r.out).toContain('UNUSED');
   });
   it('an entry clears only the texts it names; anything else on the line fails', () => {
-    const more = repo(add('hostv2/src/styles.css', '.n{ z-index:56; margin-left:37px; color:#f0f; }\n'));
+    const more = approved(add('hostv2/src/styles.css', '.n{ z-index:56; margin-left:37px; color:#f0f; }\n'));
     const f = path.join(more.dir, '.git', 'allow.json'); fs.writeFileSync(f, JSON.stringify([entry]));
     const r = run(more, '--allow', f);
     expect(r.status, r.out).toBe(1);
@@ -159,11 +168,42 @@ describe('preflight: the allow list', () => {
     expect(r.out).toContain('ALLOWED literal hostv2/src/styles.css:3 z-index 56');
   });
   it('a second copy of an allowed text on the line fails', () => {
-    const twice = repo(add('hostv2/src/styles.css', '.n{ z-index:56; } .m{ z-index:56; }\n'));
+    const twice = approved(add('hostv2/src/styles.css', '.n{ z-index:56; } .m{ z-index:56; }\n'));
     const f = path.join(twice.dir, '.git', 'allow.json'); fs.writeFileSync(f, JSON.stringify([entry]));
     const r = run(twice, '--allow', f);
     expect(r.status, r.out).toBe(1);
     expect(r.out).toMatch(/FAIL .*z-index 56 x2/);
+  });
+  it('an entry the owner never approved is refused, whatever reason it gives', () => {
+    const change = add('hostv2/src/styles.css', '.n{ z-index:56; }\n');
+    const refused = (r, why) => {
+      const f = path.join(r.dir, '.git', 'allow.json'); fs.writeFileSync(f, JSON.stringify([entry]));
+      const out = run(r, '--allow', f);
+      expect(out.status, why + '\n' + out.out).toBe(1);
+      expect(out.out, why).toContain('REFUSED');
+      expect(out.found, why).toEqual(['literal hostv2/src/styles.css:3']);
+      expect(out.out, why).not.toContain('ALLOWED');
+    };
+    refused(repo(change), 'no preview and no record');
+    refused(approved(change, []), 'an empty record');
+    refused(approved(change, [{ ...record, line: 4 }]), 'approved for another line');
+    refused(approved(change, [{ ...record, file: 'hostv2/src/other.css' }]), 'approved for another file');
+    refused(approved(change, [{ ...record, rule: 'skip' }]), 'approved for another rule');
+    refused(approved(change, [{ ...record, what: ['z-index 57'] }]), 'approved for another text');
+    refused(approved(change, [{ ...record, words: ' ' }]), 'no owner words');
+    refused(approved(change, [{ ...record, date: undefined }]), 'no date');
+    // A builder writing the record into their own work does not approve it: committed or not, only the preview's copy counts.
+    const own = approved(change, []);
+    fs.writeFileSync(path.join(own.dir, APPROVALS), JSON.stringify([record]));
+    refused(own, 'a record in the working tree');
+    own.git('add', '-A'); own.git('commit', '-qm', 'my own approval');
+    refused(own, 'a record in my own commit');
+  });
+  it('a record that cannot be read is an error, not a pass', () => {
+    const bad = repo(add('hostv2/src/styles.css', '.n{ z-index:56; }\n'), { [APPROVALS]: '{' });
+    bad.git('update-ref', 'refs/remotes/origin/neu-preview', bad.base);
+    const f = path.join(bad.dir, '.git', 'allow.json'); fs.writeFileSync(f, JSON.stringify([entry]));
+    expect(run(bad, '--allow', f).status).toBe(2);
   });
   it('a base that is HEAD, a sibling, or has nothing after it is an error, not a pass', () => {
     const r = repo(add('hostv2/src/styles.css', '.n{ z-index:56; }\n'));

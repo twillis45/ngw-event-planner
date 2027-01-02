@@ -11,6 +11,9 @@
 // <sha> must be an earlier commit of HEAD (not HEAD itself), and the diff must not be empty: else exit 2.
 // --allow: [{"rule","file","line","what":["..."],"reason"}]. `what` is the text printed for the line, without
 // "(in the base too)". An entry clears only those; anything else on the line fails. One that matches nothing fails.
+// An entry is only a request: it clears nothing until the OWNER'S APPROVAL is recorded for it in scripts/preflightApprovals.json as it
+// stands on origin/neu-preview: [{"rule","file","line","what":["..."],"date","words"}] (words: what the owner said). The copy in the work
+// being checked is never read, so a builder cannot approve their own waiver. No record, or no preview ref: the entry is refused.
 // Not checked here (SOP review template; by hand): a deleted assertion or spec file; ms, ch, em and vh values; a literal
 // inside calc(), a ternary, a style object declared outside `style`, a style property set in code or an @media condition;
 // an aliased .only or it.todo; fixed waits, pinned numbers, repeated strings, new selectors and helpers, stray files,
@@ -280,6 +283,23 @@ if (opts.allow) {
   try { allow = JSON.parse(fs.readFileSync(opts.allow, 'utf8')); } catch (e) { die(`--allow ${opts.allow}: ${e.message}`); }
   if (!Array.isArray(allow) || !allow.every((a) => a.rule && a.file && a.line && Array.isArray(a.what) && a.what.length && String(a.reason || '').trim())) die('--allow: a list of {rule, file, line, what: [text], reason}, each with a reason');
 }
+// The owner's approvals, from the preview's copy only (never this work's): no preview or no file means none.
+const APPROVALS = 'origin/neu-preview:scripts/preflightApprovals.json';
+let approvals = [];
+if (allow.length) {
+  let text = null;
+  try { text = git('show', APPROVALS); } catch { text = null; }
+  if (text !== null) {
+    try { approvals = JSON.parse(text); } catch (e) { die(`${APPROVALS}: ${e.message}`); }
+    if (!Array.isArray(approvals)) die(`${APPROVALS}: not a list`);
+  }
+}
+const said = (v) => typeof v === 'string' && v.trim() !== '';
+const approved = (a) => approvals.some((p) => p && p.rule === a.rule && p.file === a.file && Number(p.line) === Number(a.line)
+  && Array.isArray(p.what) && a.what.every((w) => p.what.includes(w)) && said(p.date) && said(p.words));
+const refused = allow.filter((a) => !approved(a));
+refused.forEach((a) => console.log(`REFUSED allow entry with no recorded owner approval: ${a.rule} ${a.file}:${a.line} ${a.what.join(', ')} (${a.reason})`));
+allow = allow.filter(approved);
 const used = new Set();
 const bare = (w) => w.replace(' (in the base too)', '');
 let failed = 0, allowed = 0;
@@ -299,5 +319,5 @@ for (const f of findings.values()) {
 }
 const unused = allow.flatMap((a, i) => a.what.filter((w) => !used.has(`${i} ${w}`)).map((w) => `${a.rule} ${a.file}:${a.line} ${w} (${a.reason})`));
 unused.forEach((u) => console.log(`UNUSED allow entry matches nothing: ${u}`));
-console.log(`preflight: ${changed.size} files changed since ${base.slice(0, 9)}; ${failed} failing, ${allowed} allowed, ${unused.length} unused allow entries`);
-process.exitCode = failed || unused.length ? 1 : 0;
+console.log(`preflight: ${changed.size} files changed since ${base.slice(0, 9)}; ${failed} failing, ${allowed} allowed, ${unused.length} unused allow entries, ${refused.length} refused`);
+process.exitCode = failed || unused.length || refused.length ? 1 : 0;
