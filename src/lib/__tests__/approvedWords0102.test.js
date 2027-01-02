@@ -4,6 +4,7 @@ import { PLAN_PANEL_COPY } from '../planProgress';
 import { guestRainMessage } from '../weather';
 import { VENUE_KINDS } from '../venueFor';
 import { hostSpending } from '../hostSpending';
+import { TOOLS } from '../orchestratorTools';
 import { venuePathState, placeRowValue, foodPathState, FOOD_PART, VENUE_PART, moneyPathState, MONEY_PART } from '../partPaths';
 import { creationDisclosure } from '../passGate';
 import { boardDecisionND } from '../decisionND';
@@ -88,6 +89,12 @@ describe('Q11: the meal at a restaurant', () => {
     const paid = { ...at, foodLocked: { 'fa-catering': 600 } };
     expect(pb.playbookFoodPlan(paid).list.find((l) => l.id === 'fa-catering').locked).toBe(600);
     expect(hostSpending(paid).mealToPrice).toBe(null);
+  });
+  test('the assistant is told to say it the same way', () => {
+    // It reads the raw figures, where what is left is still the whole budget (review, 1/2/2027).
+    const { description } = TOOLS.find((x) => x.name === 'get_money');
+    expect(description).toContain('When `mealToPrice` is not null');
+    expect(description).toContain('"left before the meal"');
   });
   test('at home the catering line is as it was', () => {
     const line = pb.playbookFoodPlan(ev('Birthday', { venue: 'Home', venueKind: 'home' })).list.find((l) => l.id === 'fa-catering');
@@ -188,6 +195,14 @@ describe('Q14: the cake', () => {
 });
 
 // Q16's words are read on the screen: hostv2/e2e/theSignInTrapsAreClosed.spec.mjs.
+
+test('a birthday with no date is not told its cake is too late', () => {
+  // No date is not "today" (review, 1/2/2027): the pick stays the usual one and the short-notice words stay off.
+  const row = pb.playbookDecisionBoard(ev('Birthday', { date: '' })).open.concat(pb.playbookDecisionBoard(ev('Birthday', { date: '' })).deferred).find((r) => r.id === 'cake');
+  expect(row).toBeTruthy();
+  expect(JSON.stringify(row)).not.toMatch(/may not be ready in time/);
+  expect(pb.decisionFactsFor(ev('Birthday', { date: '' })).daysOut.known).toBe(false);
+});
 
 test('Q17: the iPhone app says the trip tools are not in it, and names no price', () => {
   const trip = { passRequired: true, passReasons: ['destination'] };

@@ -84,7 +84,8 @@ export const FACT_KEYS = Object.freeze([
 /** The two values hostCapacity may take. Anything else is "not told". */
 const HOST_CAPACITY = Object.freeze(['solo', 'has_help']);
 
-const num = (v) => { const n = Number(v); return Number.isFinite(n) ? n : null; };
+// A MISSING VALUE IS UNKNOWN, never 0: `Number(null)` is 0, which read a plan with no date as the party's own day.
+const num = (v) => { if (v == null || v === '') return null; const n = Number(v); return Number.isFinite(n) ? n : null; };
 
 /**
  * The fact bag, read from the REAL engines rather than from raw event fields.

@@ -2046,6 +2046,9 @@ button.later-row .chev{ position:static; color:var(--faint); flex-shrink:0; marg
 /* ── After stage ── */
 .line{display:flex; justify-content:space-between; align-items:baseline; gap:var(--sp-3); font-size:var(--t-body); padding:7px 0; color:var(--ink-soft)}
 .line .amt{font-variant-numeric:tabular-nums; color:var(--ink); font-weight:700; white-space:nowrap}
+/* THE UNPRICED MEAL'S SECOND HALF IS A SENTENCE, not an amount: it wraps under the title (390, both looks; 1/2/2027). */
+[data-row="meal"] .line{flex-wrap:wrap; row-gap:var(--sp-1)}
+[data-row="meal"] .line .amt{white-space:normal}
 .line .amt.under{color:var(--ok)}
 .line.total{border-top:1px solid var(--line-soft); margin-top:6px; padding-top:var(--sp-3)}
 .of{font-weight:550; color:var(--muted); font-size:var(--t-row-sub); font-variant-numeric:tabular-nums}/* tabular so +/- steppers reusing .of don't shift digit width (parity audit 2026-07-19) */
