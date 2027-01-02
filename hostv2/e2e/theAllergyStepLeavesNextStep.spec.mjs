@@ -20,7 +20,7 @@ const rows = (page) => page.evaluate((id) => {
   const patch = JSON.parse(localStorage.getItem('ngw-hostv2-patch-' + id) || '{}');
   const own = JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'))[0];
   const e = { ...own, ...patch };
-  return { noted: !!e.allergiesNoted, tell: (e.timeline || []).find((r) => /-hs-tell-cook$/.test(r.id)) || null };
+  return { noted: !!e.allergiesNoted, ask: (e.timeline || []).find((r) => /-hs-allergy$/.test(r.id)) || null, tell: (e.timeline || []).find((r) => /-hs-tell-cook$/.test(r.id)) || null };
 }, EV.id);
 
 for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
@@ -48,10 +48,25 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 900 
     await open.click();
     await page.getByRole('button', { name: /^Nobody has an allergy/ }).first().click();
     await expect.poll(async () => (await rows(page)).noted).toBe(true);
+    // Her own receipt, and no claim about shopping: "Ask before you shop" is not a shopping step, and she ticked nothing.
+    await expect(page.locator('body')).toContainText('Allergies noted');
+    await page.waitForTimeout(1500);
+    await expect(page.locator('body')).not.toContainText(/shopping steps? completed/);
+    expect((await rows(page)).ask.done).toBeFalsy();
     await expect.poll(async () => { const t = (await rows(page)).tell; return !t || t.retired === true; }).toBe(true);
     await page.goto('');
     await settled(page);
     // The plan had the allergy open and every other step ticked: nothing about it is left to ask.
     await expect(next).not.toContainText(/food allerg|Tell whoever is cooking/i);
+    expect((await rows(page)).ask.done).toBeFalsy();
+    // A guest names an allergy later: the ask is open again.
+    await page.evaluate(() => {
+      const all = JSON.parse(localStorage.getItem('ngw-hostv2-custom-events'));
+      all[0] = { ...all[0], guestMode: 'list', guests: [{ id: 'g', name: 'Ada Lee', rsvp: 'Yes', needs: 'peanut allergy' }] };
+      localStorage.setItem('ngw-hostv2-custom-events', JSON.stringify(all));
+    });
+    await page.goto('');
+    await settled(page);
+    await expect(next).toContainText(/food allerg/i);
   });
 }

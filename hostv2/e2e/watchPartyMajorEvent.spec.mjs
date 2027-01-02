@@ -16,7 +16,7 @@
 // data) fails here instead of silently reaching nobody, the exact failure
 // mode `checklistFollowsDecisions.spec.mjs` and `dayOfChecklist.spec.mjs` were
 // each written to catch for other engines.
-import { test, expect, settled, openSectionByName, partSurface, partTitle, openPartMore, quietDateIn, pinToday } from './fixtures.mjs';
+import { test, expect, settled, openSectionByName, partSurface, partTitle, openPartMore, openAllPhases, quietDateIn, pinToday } from './fixtures.mjs';
 
 const WP_EVENT = {
   id: 'wp-e2e', name: 'Watch Party E2E', type: 'watch party', createdAt: '2026-09-01',
@@ -107,6 +107,8 @@ const readChecklist = async (page) => {
     await draftBtn.click();
     await settled(page);
   }
+  // Later groups are folded: open every one, so a step is read whichever group holds it (1/2/2027).
+  await openAllPhases(page);
   return partSurface(page).innerText();
 };
 
