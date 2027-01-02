@@ -12,7 +12,7 @@
 //
 // HONEST LIMIT: the census reads HostShellV2.jsx as text; the e2e
 // (e2e/theDateEditorSaysWhatItDoes.spec.mjs) drives the real editor.
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi, beforeAll, afterAll } from 'vitest';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -22,6 +22,10 @@ const src = readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url
 const editor = src.slice(src.indexOf("if (kind === 'date') {"), src.indexOf('AN EVENT SHOULD START WITH A GROUNDED TIME'));
 
 describe('dateEditorSays', () => {
+  // PINNED DAY (12/26/2026): a date is written without its year only while that year is the current one, so from 1/1/2027 "Dec 13" read
+  // "Dec 13, 2026" and three of these went red with no code change. The day is the owner's screenshot day (12/8/2026).
+  beforeAll(() => { vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date('2026-12-08T12:00:00')); });
+  afterAll(() => { vi.useRealTimers(); });
   it('To only: a lone date IS the one day (owner, 12/8/2026), written with no end date', () => {
     const s = dateEditorSays({ dateShown: '', endShown: '2026-12-13', datesToConfirm: false, dirty: true });
     expect(s.line).toBe('One day · Dec 13. Set “From” if it starts earlier.');
