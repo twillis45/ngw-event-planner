@@ -42,6 +42,9 @@ for (const [width, height] of SIZES) {
       await openSectionByName(page, 'Who pays for what'); await settled(page);
       const says = page.locator('[data-cost-says]');
       await expect(says).toHaveText('Your invite says this: $50 a person, monthly.');
+      // Owner, 1/2/2027: she is told guests read her reason, and no line adds the groups up.
+      await expect(page.locator('[data-reason-seen]')).toHaveText('Guests will see this on your invite.');
+      await expect(page.getByText(/One of each group/)).toHaveCount(0);
       await says.scrollIntoViewIfNeeded(); await noSideScroll(page); await shot(page, `whopays-one-${tag}`);
 
       await page.goto(home); await settled(page);

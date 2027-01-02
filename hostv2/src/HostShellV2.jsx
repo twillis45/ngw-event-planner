@@ -20297,15 +20297,6 @@ export default function HostShellV2() {
               return (
                 <>
                   <p className="v-meta" style={{ padding: '2px 2px 10px' }}>{cs.headline}</p>
-                  {/* "One of each group" per-cycle subtotal — doctrine-safe: it's
-                      exactly one contributor per named tier (zero headcount
-                      assumption), so it's honest to total, unlike the pool itself
-                      which we refuse to sum. Only shows once every tier is priced. */}
-                  {cs.oneOfEachTotal != null && (
-                    <p className="grounding" style={{ margin: '0 0 10px' }}>
-                      One of each group = <b>{fmt(cs.oneOfEachTotal)}</b>{cs.cadence ? ' ' + cs.cadence : ''} — the pool per round if a single person covers each tier. Headcounts are the family’s call, so it’s never multiplied out.
-                    </p>
-                  )}
                   <div className="shelf-label">How the money works</div>
                   <OptionList ariaLabel="How the money works" style={{ marginBottom: 'var(--sp-2)' }}
                     options={[{ label: 'Everyone covers their own', value: 'self-pay' }, { label: 'Ongoing pool', value: 'pooled-dues' }]}
@@ -20314,7 +20305,8 @@ export default function HostShellV2() {
                     <>
                       <div className="lodge-form">
                         <label className="lodge-f full"><span className="of">Why the pool exists</span>
-                          <input className="field" style={fld} placeholder="e.g. so Grandma can come" value={f.reason} onChange={setF('reason')} aria-label="Why the pool exists" /></label>
+                          <input className="field" style={fld} placeholder="e.g. so Grandma can come" value={f.reason} onChange={setF('reason')} aria-label="Why the pool exists" />
+                          <span className="v-meta" data-reason-seen>{SHARE_WORDS.reasonSeen}</span></label>
                         <label className="lodge-f full"><span className="of">How often people chip in</span>
                           <input className="field" style={fld} placeholder="e.g. monthly, per paycheck" value={f.cadence} onChange={setF('cadence')} aria-label="How often people contribute" /></label>
                       </div>

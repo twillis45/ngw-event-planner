@@ -1082,8 +1082,7 @@ export const SURFACES = [
       let cs = null;
       try { cs = costSharingSummary(event); } catch (_e) { return []; }
       if (!cs || !cs.pooled) return [];                    // self-pay owes nobody a number
-      // Fully priced is finished setup. Partially priced still understates —
-      // the engine withholds oneOfEachTotal for exactly that reason.
+      // Fully priced is finished setup; partly priced is not.
       const incomplete = cs.tierCount === 0 || cs.pricedTierCount < cs.tierCount;
       if (!incomplete) return [];
 

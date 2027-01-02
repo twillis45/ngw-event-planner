@@ -80,6 +80,7 @@ describe('what she sees', () => {
     expect(shareListLine(EV(POOL([ADULT, STUDENT, ELDER], { cadence: 'monthly' })))).toBe('Shares: Working adults $50, Students $20, monthly');
     expect(shareSaysLine(EV(POOL([ADULT])))).toBe('Your invite says this: $50 a person.');
     expect(SHARE_WORDS.typeAmount).toBe('Type an amount to put it on your invite.');
+    expect(SHARE_WORDS.reasonSeen).toBe('Guests will see this on your invite.');
   });
   test('the checklist step, its line, and no invented due date', () => {
     const ev = EV(POOL([ADULT], { cadence: 'monthly' }));

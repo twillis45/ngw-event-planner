@@ -91,16 +91,11 @@ describe('costSharingSummary — pooled dues (susu / reunion-dues pattern)', () 
     expect(s.cadence).toBe('monthly');
   });
 
-  test('oneOfEachTotal sums exactly one contributor per named tier (zero headcount assumption)', () => {
-    const s = costSharingSummary(pooled);
-    expect(s.oneOfEachTotal).toBe(80); // 50 + 20 + 10 — one of each tier, NOT a pool total
-  });
-
-  test('oneOfEachTotal stays null until every tier is priced (a missing amount would understate)', () => {
-    const partial = { costSharing: { mode: 'pooled-dues', tiers: [
-      { label: 'Working adults', amount: 50 }, { label: 'Students' },
-    ] } };
-    expect(costSharingSummary(partial).oneOfEachTotal).toBeNull();
+  // Owner, 1/2/2027 ("Take both"): "One of each group = $X" is removed. Nothing adds her groups together.
+  test('no figure adds one group to another', () => {
+    const s = costSharingSummary(pooled); // 50 + 20 + 10 = 80
+    expect(Object.values(s)).not.toContain(80);
+    expect(s).not.toHaveProperty('oneOfEachTotal');
   });
 
   test('NO pool total is ever computed — per-tier headcounts are unknown', () => {
