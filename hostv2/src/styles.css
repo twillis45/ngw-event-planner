@@ -1913,11 +1913,20 @@ button.later-row .chev{ position:static; color:var(--faint); flex-shrink:0; marg
 .whats-new-link{ text-decoration:underline; margin-left:var(--sp-1); }
 .whats-new{ margin-top:var(--sp-3); text-align:left; }
 .whats-new-entry{ padding:var(--sp-3) 0; }
-.whats-new-entry + .whats-new-entry{ border-top:1px solid var(--line); }
+.whats-new-entry ~ .whats-new-entry{ border-top:1px solid var(--line); }
 .whats-new-entry .grounding{ margin:0; }
 .whats-new-entry h3{ margin:var(--sp-1) 0; font-size:var(--t-body); font-weight:700; color:var(--ink); }
 .whats-new-entry ul{ margin:0; padding-left:var(--sp-4); color:var(--ink); font-size:var(--t-meta); line-height:var(--lh-body); }
 .whats-new-entry li{ margin:var(--sp-1) 0; }
+/* Older entries fold to date and headline, under their month (owner, 12/30/2026 and 1/2/2027). */
+.whats-new-month{ margin:var(--sp-4) 0 var(--sp-1); font-size:var(--t-label); font-weight:600; color:var(--muted); }
+.whats-new-entry.is-older{ padding:var(--sp-1) 0; }
+.whats-new-entry h4{ margin:0; font:inherit; }
+.whats-new-fold{ display:flex; align-items:center; justify-content:space-between; gap:var(--sp-3); width:100%; min-height:var(--tap-min); padding:var(--sp-2) 0; background:none; border:none; font:inherit; color:inherit; text-align:left; cursor:pointer; }
+.whats-new-fold:focus-visible{ outline-offset:var(--sp-1); }
+.whats-new-fold-words{ display:flex; flex-direction:column; gap:var(--sp-1); min-width:0; }
+.whats-new-fold .gl{ flex:none; }
+.whats-new-head{ font-size:var(--t-body); font-weight:700; color:var(--ink); }
 /* Published policy links (PolicyLinks.jsx): quiet, inherit the line's color. */
 .policy-links a{color:inherit}
 /* A sheet's policy links are real targets on a pointer device too (One-Event Pass

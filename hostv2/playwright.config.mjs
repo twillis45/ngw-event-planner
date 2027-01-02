@@ -58,6 +58,7 @@ const SELF_PINNED = [
   '**/aTickIsRoundWithNoBox.spec.mjs', // its own viewports, 390x844 and 1194x834 (a tick is not a chosen key; 12/29/2026)
   '**/aRowOfKeysKeepsItsMarksLevel.spec.mjs', // its own viewports, 188 to 3440 (keys in a row keep their marks level; 12/28/2026)
   // Its own viewports, 390x844 to 1440x900, flat and depth (one title, one Settings and help, no ☰ beside the sidebar; owner 12/28/2026).
+  '**/whatsNewOlderEntriesFold.spec.mjs', // its own viewports, 360 to 2560, both looks (older entries fold; 12/30/2026)
   '**/noRepeats.spec.mjs',
   // Its own viewports, 390x844 and 1440x900 (Gear's refusals are read where they are said, and Who sits where states a size before anyone is named; 12/29/2026).
   '**/gearAndSeatsBrowserCheck.spec.mjs',

@@ -5,14 +5,20 @@
 // no new sheet; it opens in place under the version line.
 // test/whatsNewIsCurrent.test.mjs pins the list, the guard (whatsNewIsBehind in
 // scripts/calver.mjs, never imported here: it is Node-only) and the markup.
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import ENTRIES from './whatsNew.json';
+import { Glyph } from './glyphs.jsx';
 import { BUILD, buildLabel } from './BuildLine.jsx';
 
 const fmtDate = (iso) => {
   const [y, m, d] = String(iso).split('-').map(Number);
   // Noon UTC: the same calendar day in every zone a host can be in.
   return new Date(Date.UTC(y, m - 1, d, 12)).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+};
+
+const monthOf = (iso) => {
+  const [y, m] = String(iso).split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1, 15)).toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
 };
 
 // When each release went out, baked by vite.config.js from the release tags
@@ -44,18 +50,46 @@ const fmtWhen = (e, releaseTimes, timeZone) => {
   return day + ' · ' + time;
 };
 
+// The newest entry is shown in full; each older one folds to its date and
+// headline and opens in place (owner, 12/30/2026), under a month heading taken
+// from the entry's own date (owner, 1/2/2027).
 export function WhatsNewList({ entries = ENTRIES, releaseTimes = RELEASE_TIMES, timeZone }) {
-  return (
-    <div className="whats-new" data-whats-new-list>
-      {entries.map((e, i) => (
+  const [opened, setOpened] = useState({});
+  const id = useId();
+  const bullets = (e) => e.bullets.map((b, j) => <li key={j}>{b}</li>);
+  const rows = [];
+  entries.forEach((e, i) => {
+    const when = fmtWhen(e, releaseTimes, timeZone);
+    if (i === 0) {
+      rows.push(
         <section key={i} className="whats-new-entry">
-          <div className="grounding">{fmtWhen(e, releaseTimes, timeZone)}</div>
+          <div className="grounding">{when}</div>
           <h3>{e.headline}</h3>
-          <ul>{e.bullets.map((b, j) => <li key={j}>{b}</li>)}</ul>
-        </section>
-      ))}
-    </div>
-  );
+          <ul>{bullets(e)}</ul>
+        </section>,
+      );
+      return;
+    }
+    const month = monthOf(e.date);
+    if (i === 1 || month !== monthOf(entries[i - 1].date)) rows.push(<h3 key={'m' + i} className="whats-new-month">{month}</h3>);
+    const open = !!opened[i];
+    rows.push(
+      <section key={i} className="whats-new-entry is-older">
+        <h4>
+          <button type="button" className="whats-new-fold" aria-expanded={open} aria-controls={open ? id + i : undefined}
+            onClick={() => setOpened((o) => ({ ...o, [i]: !open }))}>
+            <span className="whats-new-fold-words">
+              <span className="grounding">{when}</span>
+              <span className="whats-new-head">{e.headline}</span>
+            </span>
+            <Glyph name="caret" tone="muted" open={open} />
+          </button>
+        </h4>
+        {open && <ul id={id + i}>{bullets(e)}</ul>}
+      </section>,
+    );
+  });
+  return <div className="whats-new" data-whats-new-list>{rows}</div>;
 }
 
 export function VersionAndWhatsNew({ build = BUILD, entries = ENTRIES }) {
