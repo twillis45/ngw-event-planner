@@ -149,6 +149,25 @@ for (const [look, query] of [['flat', ''], ['depth', '?neu=1']]) {
         expect([after.menuLocked, after.foodSwap]).toEqual([true, {}]);
       });
 
+      // Owner 1/2/2027: charcuterie is set aside at a halal table, and Bring back holds. The rule is pinned in src/lib/__tests__.
+      test('a halal table: the board waits on the list, and Bring back keeps it', async ({ page }) => {
+        const saved = ev(ANSWERED);
+        await open(page, { ...saved, foodChoices: { ...saved.foodChoices, dietary: ['Halal'] } }, query);
+        await openSectionByName(page, /Food & supplies|Food/);
+        await settled(page);
+        await page.getByRole('button', { name: 'Shop the list', exact: true }).filter({ visible: true }).first().click();
+        await settled(page);
+        // In depth the key opens the first item over the list: close it, as she would.
+        const item = page.locator('.neu-item-sheet');
+        if (query) await item.getByRole('button', { name: 'Done', exact: true }).click();
+        await expect(item).toHaveCount(0);
+        const rows = (label) => page.locator(`button[aria-label${label}]`).filter({ visible: true }).last();
+        await rows('="Bring back Charcuterie board"').click();
+        await expect(page.locator('button[aria-label="Bring back Charcuterie board"]').filter({ visible: true })).toHaveCount(0);
+        await expect(rows('="Mark Charcuterie board bought"')).toBeVisible();
+        expect((await stored(page)).foodSkip.p_appetizer).toBe(false);
+      });
+
       test('with allergies open the card asks about them in place of the lock', async ({ page }) => {
         await open(page, ev({ dietaryNoted: true }), query);
         // With allergies open the menu waits in Calls, so it is reached from Food.

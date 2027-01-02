@@ -28,16 +28,19 @@ export const PORK_TAGS = Object.freeze({
     'Half-smokes (the DC sausage — split & griddled)', 'Smoked sausage / andouille', 'Smoked sausage (kielbasa / andouille)',
     'Stuffing or dressing (bread cubes or a boxed mix, stock, aromatics; sausage or none)',
     'Ballpark-brand hot dogs only, skip the peanuts/Cracker Jack', 'Hot dogs only', 'Kielbasa',
+    // Charcuterie (owner, 1/2/2027): set aside for these tables; the host can add it back.
+    'Charcuterie board (dips, crackers)', 'Charcuterie / cured meats', 'Fruit cups (mini sandwiches, charcuterie)',
+    'Charcuterie for the grazing station', 'Charcuterie', 'Charcuterie (shrimp, dips)',
+    'Cured meats (charcuterie)', 'Charcuterie (skewers, fruit)', 'Grocery charcuterie pack',
+    'Costco charcuterie kit', 'Charcuterie / pre-cut finger foods (cheese, cured meats, olives, veggie cups)',
+    'Charcuterie / finger foods (cheese, cured meats, crackers, veggie cups, dips)',
   ]),
   // Does not say. OFFERED to a halal or kosher table, as before.
   unstatedOpen: Object.freeze([
-    'Charcuterie board (dips, crackers)', 'Burger patties', 'Charcuterie / cured meats', 'Fruit cups (mini sandwiches, charcuterie)',
-    'Charcuterie for the grazing station', 'Charcuterie', 'Meatballs (mini quiche)', 'Charcuterie (shrimp, dips)', 'Cured meats (charcuterie)',
-    'Wings', 'Wings (the warm protein)', 'Meatballs', 'Charcuterie (skewers, fruit)', 'Smoked brisket (whole packer)',
+    'Burger patties', 'Meatballs (mini quiche)', 'Wings', 'Wings (the warm protein)', 'Meatballs', 'Smoked brisket (whole packer)',
     'Seated Latino dinner (caterer per-plate, e.g. mole, carne asada, arroz, frijoles, tortillas)', 'Oxtail', 'Frozen wings',
-    'Grocery charcuterie pack', 'Grocery deli meatball tray', 'Costco charcuterie kit', 'Costco/Sam\'s jumbo wing tray', 'Costco frozen meatballs',
-    'Drumsticks', 'Charcuterie / pre-cut finger foods (cheese, cured meats, olives, veggie cups)', 'Grilled proteins (chicken, or a pizza order)',
-    'Charcuterie / finger foods (cheese, cured meats, crackers, veggie cups, dips)', 'Jerk chicken (or fish, gumbo, jambalaya)',
+    'Grocery deli meatball tray', 'Costco/Sam\'s jumbo wing tray', 'Costco frozen meatballs', 'Drumsticks',
+    'Grilled proteins (chicken, or a pizza order)', 'Jerk chicken (or fish, gumbo, jambalaya)',
   ]),
 });
 

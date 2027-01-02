@@ -41,7 +41,7 @@ import { marketFor } from '../marketFor';
 // A real price keeps its cents ($42.50, not $43): round to the cent, not the dollar.
 import { roundCurrency } from '../currency';
 import { guestDietCounts, dietCountsFor, unnotedGuestNeeds, personNeeds, mealTagFor, allergyChoicesOf, hostAllergyNames, guestNeedCounts, isAllergyTag, isAccessOnlyTag, accessReplies, ACCESS_NEEDS_LABEL, NOBODY_ALLERGY_LABEL, ALL_ALLERGIES_LABEL, notedAllergiesPatch, notedRepliesPatch } from '../dietRows';
-import { guestsWhoSkip, anyProteinRule, meatlessMainGuests, meatlessMainNote, fishMainNote, forGuestsLabel, dietAlternatives, isProteinLine, isMeatLine, isPorkLine, veganSentence, EXCLUDES } from '../dietAlternatives';
+import { guestsWhoSkip, anyProteinRule, meatlessMainGuests, meatlessMainNote, fishMainNote, forGuestsLabel, dietAlternatives, isProteinLine, isMeatLine, isPorkLine, isCharcuterieLine, veganSentence, EXCLUDES } from '../dietAlternatives';
 // No cycle: lodgingIntel reads destLodgingOptions, never this module — that
 // split exists precisely so the two can refer to one option list safely.
 import { lodgingKitchen, isHostBookedRental } from '../lodgingIntel';
@@ -6599,7 +6599,7 @@ export function playbookFoodPlan(event, opts = {}) {
   // 60I — items the host swapped out / won't buy. Kept in the list (struck-through,
   // reversible) but MARKED skipped so they leave every total — the plan honestly
   // reflects what they're actually getting, without losing the line.
-  const skip = (event.foodSkip && typeof event.foodSkip === 'object') ? event.foodSkip : {};
+  const skip = { ...((event.foodSkip && typeof event.foodSkip === 'object') ? event.foodSkip : {}) };
   // WHO BRINGS EACH DISH, ONE RECORD (owner's iPad, 11/21/2026). See foodOwnerOf.
   const _ownerMap = foodOwnerMap(event);
   // A ROW SHE HAS PAID FOR IS HERS (release review of push2, 12/31/2026): no
@@ -6724,6 +6724,7 @@ export function playbookFoodPlan(event, opts = {}) {
 
   // The grounded shopping list, scaled by guest count, grouped + costed.
   let _porkRemoved = false; // a pork dish she picked was set aside: the menu card says so
+  const _addBack = new Set(); // charcuterie at these tables: skipped until she says foodSkip false (owner 1/2/2027)
   const list = playbook.purchases
     .filter((p) => (p.category === 'food' || p.category === 'beverage') && (_paidByHer(p.id) || (purchaseShown(p) && regionShown(p) && hostBuysIt(p) && hostCooksIt(p))))
     .map((p0) => {
@@ -6739,6 +6740,7 @@ export function playbookFoodPlan(event, opts = {}) {
       // A swap picked before the table went Halal or Kosher is set aside: untick it before she locks again and her pick is back.
       const swappedName = picked && !setAside(_tableRules, p.item, picked) ? picked : null;
       if (picked && !swappedName && isPorkLine(picked)) _porkRemoved = true;
+      if (_tableRules.length && isCharcuterieLine(swappedName || p.item) && !(event.foodGot && event.foodGot[p.id])) { _addBack.add(p.id); if (!(p.id in skip)) skip[p.id] = true; } // a row she bought stays hers
       // If the chosen alternative carries its OWN price/qty data, the line RE-PRICES to it
       // (BLS-adjusted via pf below). A plain string alternative keeps the original cost.
       const swapAlt = (swappedName && Array.isArray(p.alternatives))
@@ -7458,6 +7460,7 @@ export function playbookFoodPlan(event, opts = {}) {
   // contribution here so the food total never double-counts it, while the
   // line's own low/high fields stay real for its own row's display.
   const eff = (i, k) => (i.excludeFromFoodTotal ? 0 : (i.locked != null ? i.locked : i[k]));
+  list.forEach((i) => { if (_addBack.has(i.id)) i.addBack = true; }); // Bring back writes false, not a delete
   const isFood = (i) => i.group !== 'Supplies';   // supplies are a separate $ line
   // Skipped (swapped-out) items leave every total. Food totals exclude Supplies.
   const sum = (k) => list.filter((i) => !i.skipped && isFood(i)).reduce((s, i) => s + eff(i, k), 0);

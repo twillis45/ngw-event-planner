@@ -29,8 +29,11 @@ const MEAT = /\b(burgers?|patt(?:y|ies)|hot ?dogs?|beef|pork|chicken|ribs?|brisk
 const PORK = /\b(pork|bacon|ham|hocks?|sausages?|hot ?dogs?|hot links?|half-?smokes?|chicharr[oó]n|chitterlings|kielbasa|andouille|chorizo|prosciutto|salami|pepperoni|spare ?ribs|baby back|neck bones?)\b/i;
 // A sausage named for a bird or beef is not pork (turkey sausage, chicken andouille, beef hot dogs).
 const NOT_PORK = /\b(?:turkey|chicken|beef)(?:\s+(?:smoked|breakfast|italian))?\s+(?:sausages?|hot ?dogs?|hot links?|half-?smokes?|kielbasa|andouille|chorizo|salami|pepperoni|bacon)\b/gi;
+// Charcuterie is held like pork (owner, 1/2/2027): a halal or kosher table's list sets it aside until the host adds it back.
+const CHARCUTERIE = /\b(charcuterie|cured meats?)\b/i;
+export const isCharcuterieLine = (name) => CHARCUTERIE.test(String(name || ''));
 // A rib with no beef in the name is a pork rib (the cookout's racks).
-const isPork = (n) => PORK.test(n.replace(NOT_PORK, ' ')) || (/\bribs?\b/i.test(n) && !/\bbeef\b/i.test(n));
+const isPork = (n) => isCharcuterieLine(n) || PORK.test(n.replace(NOT_PORK, ' ')) || (/\bribs?\b/i.test(n) && !/\bbeef\b/i.test(n));
 // A veggie burger and a bun line name meat words without being meat.
 const MEATLESS = /\b(?:portobello|veggie|vegetable|plant-based|black bean|bean|tofu|impossible|beyond|meatless|mushroom)\s+(?:burgers?|patt(?:y|ies)|dogs?|hot ?dogs?)\b|\b(?:burger|hot ?dog|slider)s?(?:\s*(?:\+|and|&|\/)\s*(?:burger|hot ?dog|slider)s?)?\s+buns?\b/gi;
 const clean = (name) => String(name || '').replace(MEATLESS, ' ');

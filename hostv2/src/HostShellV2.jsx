@@ -10185,6 +10185,7 @@ export default function HostShellV2() {
   const skipFoodLine = (it) => patchEvent({ foodSkip: { ...(event.foodSkip || {}), [it.id]: true } }, shopTrim ? trimSkipNote(it, shopStoreTotals) : (it.short || it.item) + ' skipped and out of the total.');
   const restoreFoodLine = (it) => {
     const m = { ...(event.foodSkip || {}) }; delete m[it.id];
+    if (it.addBack) m[it.id] = false; // set aside by the table's diet: her yes is recorded, or the rule sets it aside again
     patchEvent({ foodSkip: m }, (it.short || it.item) + ' is back in the total.');
   };
   // SUPPLIES AND RENTALS, the same way (owner approved 12/31/2026): one writer each for the row, the swipe, the part page and
