@@ -3,7 +3,10 @@
 // Ticking a checklist step that says buy/shop writes the shopping list's
 // "bought" marks, so the list, totals and the day-before brief agree. It used to
 // mark the WHOLE list for any such step, so "Buy the turkey" bought the ice and
-// the dish labels too (50-host run, round 2). Now:
+// the dish labels too (50-host run, round 2).
+// A PLAYBOOK STEP SAYS WHAT IT BUYS BY LINE ID (`buys`, 'all' for a whole shop; `buysByAnswer` beside `copyByAnswer`). Its words are never
+// matched to lines: "Set up a repeatable shopping list" bought the whole list off one word (1/2/2027). Words are read only for a step the
+// host wrote, which declares nothing:
 //   · a step that names list items buys those items;
 //   · a general step ("Do the shopping", "Buy everything") buys the whole list;
 //   · anything else buys nothing.
@@ -12,7 +15,7 @@
 // Only lines she buys (hostBuysLine, the rule "Still to get" counts by): a
 // dish a friend or the guests bring is never marked bought by her tick
 // (live check, 11/26/2026: Still to get 28, the tick said 40).
-import { hostBuysLine, playbookFoodPlan } from './playbooks';
+import { hostBuysLine, playbookFoodPlan, resolveAnsweredCopy } from './playbooks';
 import { shoppingLineCost } from './shoppingSpent';
 import { declaredStepFor } from './stepTarget';
 
@@ -25,11 +28,21 @@ const leadOf = (task) => String(task || '').split(/[:.;—]/)[0];
 const words = (s) => String(s || '').toLowerCase().match(/[a-z]+/g) || [];
 const singular = (w) => w.replace(/(?:es|s)$/, '');
 
-/** @returns {{ scope: 'items'|'all'|'none', ids: string[] }} */
-export function itemsBoughtByTask(task, list) {
+/** buysFor(event, row) → the declared step's `buys` for this event ([] when it names none), or undefined for a step the host wrote. */
+export function buysFor(event, row) {
+  const st = declaredStepFor(event, row);
+  return st ? resolveAnsweredCopy(st.buys || [], st.buysByAnswer, event) : undefined;
+}
+
+/** @returns {{ scope: 'items'|'all'|'none', ids: string[] }} `buys` is buysFor's answer; undefined reads the words. */
+export function itemsBoughtByTask(task, list, buys) {
   const lead = leadOf(task);
   const items = (Array.isArray(list) ? list : []).filter((it) => it && it.id && !it.skipped && hostBuysLine(it));
   if (!IS_BUY.test(lead)) return { scope: 'none', ids: [] };
+  if (buys !== undefined) {
+    const ids = items.filter((it) => buys === 'all' || buys.includes(it.id)).map((it) => it.id);
+    return { scope: !ids.length ? 'none' : buys === 'all' ? 'all' : 'items', ids };
+  }
   const said = new Set(words(lead).map(singular));
   // A general step ("the list", "groceries", ...) covers the whole current list unless it names a line the PLAYBOOK wrote (Cookout "Grill master
   // buys ribs, chicken ... + the spread groceries"): that is the base's reading and it is kept. A line the HOST added later ("Soft drinks") that
@@ -58,7 +71,7 @@ export function shopRunFor(event, task, plan, { max = 3 } = {}) {
   const isShop = (task.target === 'list' && task.shopClock === true) || (st && st.target === 'list' && st.shopClock === true);
   if (!isShop) return null;
   const got = (event && event.foodGot && typeof event.foodGot === 'object') ? event.foodGot : {};
-  const covers = itemsBoughtByTask(task.task || task.label, plan.list);
+  const covers = itemsBoughtByTask(task.task || task.label, plan.list, buysFor(event, task));
   if (covers.scope === 'none') return null;
   const byId = new Map(plan.list.map((it) => [it && it.id, it]));
   const lines = covers.ids.map((id) => byId.get(id)).filter((it) => it && !got[it.id]);
@@ -92,7 +105,7 @@ export function shopTickContradicted(event, task) {
   if (!IS_BUY.test(leadOf(task.task || task.label))) return false;
   const list = _listOf(event);
   if (!list || !list.length) return false;
-  const covers = itemsBoughtByTask(task.task || task.label, list);
+  const covers = itemsBoughtByTask(task.task || task.label, list, buysFor(event, task));
   if (covers.scope === 'none') return false;
   const got = (event.foodGot && typeof event.foodGot === 'object') ? event.foodGot : {};
   return covers.ids.some((id) => !got[id]);

@@ -2147,7 +2147,7 @@ export const DESTINATION_TASKS = [
   { id: 'intl_t_step', whenIntl: true, target: 'none', facts: [], label: 'Enroll the trip in STEP (free State Department alerts from the nearest U.S. embassy) and save the embassy’s phone number in your phone', when: 'T-30d' },
   { id: 'intl_t_mexico', whenIntl: true, whenCountry: ['Mexico'], target: 'stay', facts: [], label: 'Keep your hotel booking and return ticket where you can show them — Mexican immigration can ask for both — and check how you will complete the entry form (the FMM)', when: 'T-14d' },
   { id: 'intl_t_copies', whenIntl: true, target: 'none', facts: [], label: 'Keep copies of passports, bookings and insurance where you can reach them without your phone — one on paper, one in the cloud', when: 'T-14d' },
-  { id: 'intl_t_customs', whenIntl: true, target: 'none', facts: [], label: 'Before you shop, read CBP’s “Know Before You Go” — what you may bring home duty-free and what you must declare', when: 'T-14d' },
+  { id: 'intl_t_customs', buys: [], whenIntl: true, target: 'none', facts: [], label: 'Before you shop, read CBP’s “Know Before You Go” — what you may bring home duty-free and what you must declare', when: 'T-14d' },
   // DESTINATION-4: kids get a real role in the adult event — not the center of
   // it, not parked away from it (Priya Parker's framing). Gated on kids actually
   // coming (whenKids → eventHasKids), never on event type.
