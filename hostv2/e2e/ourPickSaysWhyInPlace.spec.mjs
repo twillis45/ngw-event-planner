@@ -19,6 +19,12 @@ test('the reason for "our pick" is in the page and overlaps nothing', async ({ p
   await openSectionByName(page, 'Calls to make');
   await openPartMore(page, 'calls', 'Every call on one page');   // the calls' sheet is the Calls page's ⋯ since the flip (#417)
   await settled(page);
+  // The first call here, "Lock the menu", has no options: the pick under it was another call's answer (owner, 1/1/2027: "yes, open the menu with a
+  // lock button"). So no pick stands under it, and the reason is read on the first call that does have one.
+  const sheet = page.locator('.sheet').last();
+  await expect(sheet.getByRole('button', { name: /^Lock the menu/ })).toHaveAttribute('aria-expanded', 'false');
+  await sheet.getByRole('button', { name: /^Seated dinner or buffet/ }).click();
+  await settled(page);
   const why = page.locator('.decopt.pick:visible').first().locator('.decopt-why');
   await expect(why).toBeVisible();                       // no hover, no tap needed
   // A short landscape screen puts it below the fold; the point check needs it on screen.
