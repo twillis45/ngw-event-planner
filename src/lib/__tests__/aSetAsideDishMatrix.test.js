@@ -67,11 +67,16 @@ test.each(fixtures)('%s: %s with %s, every cell', (type, dish, part) => {
       const plan = playbookFoodPlan(base);
       const row = plan.list.find((l) => l.id === id);
       if (!row.skipped) return; // no Bring back on a row that is not skipped
-      e = { ...base, ...restoreLine(base, plan, row).patch };
+      const restored = restoreLine(base, plan, row);
+      e = { ...base, ...restored.patch };
       const ruleNeedsYes = s.halal && !boughtName.startsWith('dish');
       const back = (key, needsYes) => { delete want[key]; if (needsYes) want[key] = false; };
       if (tap === 'dish') back(dish, ruleNeedsYes);
-      else { back(part, false); if (base.foodSkip[dish]) back(dish, ruleNeedsYes); }
+      // Only the row she tapped is her yes (review 4): from the part, her skip on the dish is cleared and the table's rule still holds the dish.
+      else { back(part, false); if (base.foodSkip[dish]) back(dish, false); }
+      // The message names what is back: never a dish the rule sets aside again.
+      const named = tap === 'dish' || (base.foodSkip[dish] && !ruleNeedsYes) ? dish : part;
+      if (restored.line.id !== named) wrong.push(`${skipName} · ${boughtName} · ${bringer} · tap ${tap}: the message names ${restored.line.id}, not ${named}`);
     }
     cells += 1;
     const say = (what, got, exp) => { if (JSON.stringify(got) !== JSON.stringify(exp)) wrong.push(`${skipName} · ${boughtName} · ${bringer} · tap ${tap}: ${what} is ${JSON.stringify(got)}, not ${JSON.stringify(exp)}`); };

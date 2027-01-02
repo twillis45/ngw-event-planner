@@ -27,17 +27,17 @@ export function bringingRows(plan) {
 }
 
 /** Bring back a skipped row. A part follows its dish, so a part of a dish SHE
- *  skipped comes back with the dish; a dish the table's diet set aside stays
- *  aside. A line the diet set aside records her yes (false), or the rule sets
- *  it aside again. Returns the patch and the row the message names. */
+ *  skipped clears her skip on the dish too. Only the row she tapped records her
+ *  yes (false) where the table's diet would set it aside again: her cheese is
+ *  never a yes to the charcuterie, so that dish stays aside. Returns the patch
+ *  and the row the message names: one that is back. */
 export function restoreLine(event, plan, row) {
   const foodSkip = { ...((event && event.foodSkip) || {}) };
   const dish = row.partOf && foodSkip[row.partOf] ? ((plan && plan.list) || []).find((x) => x && x.id === row.partOf) : null;
-  for (const line of dish ? [row, dish] : [row]) {
-    delete foodSkip[line.id];
-    if (line.addBack) foodSkip[line.id] = false;
-  }
-  return { patch: { foodSkip }, line: dish || row };
+  if (dish) delete foodSkip[dish.id];
+  delete foodSkip[row.id];
+  if (row.addBack) foodSkip[row.id] = false;
+  return { patch: { foodSkip }, line: dish && !dish.addBack ? dish : row };
 }
 
 /** The rows nobody is named for because each guest brings their own, in one line. */
