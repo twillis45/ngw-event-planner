@@ -60,7 +60,7 @@ for (const [look, query] of [['flat', ''], ['depth', '?neu=1']]) {
       test('the diets call asks how many, and stays while she counts', async ({ page }) => {
         await open(page, ev(), query);
         await toCall(page, /Diets and preferences/);
-        await page.getByRole('button', { name: /^Vegetarian/ }).or(page.getByRole('radio', { name: /^Vegetarian/ })).filter({ visible: true }).first().click();
+        await page.getByRole('button', { name: /^Vegetarian/ }).or(page.getByRole('checkbox', { name: /^Vegetarian/ })).filter({ visible: true }).first().click();
         const go = page.locator('[data-calls-go]').filter({ visible: true }).filter({ hasText: /Go with/ });
         if (await go.count()) await go.first().click();
         await settled(page);
@@ -68,6 +68,17 @@ for (const [look, query] of [['flat', ''], ['depth', '?neu=1']]) {
         await expect(ask).toContainText('How many vegetarian guests?');
         expect((await stored(page)).dietCounts?.Vegetarian).toBeUndefined();
         await ask.scrollIntoViewIfNeeded();
+        const answer = (name) => page.getByRole('checkbox', { name }).or(page.locator('button[aria-pressed]', { hasText: name })).filter({ visible: true }).last();
+        await expect(answer(/^Vegetarian/)).toBeVisible();
+        expect(await answer(/^Vegetarian/).evaluate((el) => el.getAttribute('aria-checked') || el.getAttribute('aria-pressed'))).toBe('true');
+        await expect(page.locator('[data-calls-go]').filter({ visible: true, hasText: 'Not sure yet' })).toHaveCount(0);
+        if (query) {
+          // The question on its own line, the stepper under it, both inside the row.
+          const [row, q, step] = await ask.evaluate((el) => [el, el.querySelector('.dm-q'), el.querySelector('.dm-step')].map((n) => n.getBoundingClientRect().toJSON()));
+          expect(step.top).toBeGreaterThanOrEqual(q.bottom);
+          expect(step.right).toBeLessThanOrEqual(row.right);
+          await expect(page.locator('[data-calls-go]').filter({ visible: true, hasText: 'Done' }).last()).toBeDisabled();
+        }
         await shot(page, `diets-how-many-${tag}`);
         const plus = ask.getByRole('button', { name: 'More vegetarian guests' });
         await plus.click();
@@ -76,16 +87,25 @@ for (const [look, query] of [['flat', ''], ['depth', '?neu=1']]) {
         await settled(page);
         await expect(ask.locator('output')).toHaveText('2');
         expect((await stored(page)).dietCounts.Vegetarian).toBe(2);
+        await page.getByRole(query ? 'checkbox' : 'button', { name: /^Halal/ }).filter({ visible: true }).last().click();
+        if (query) await page.locator('[data-calls-go]').filter({ visible: true, hasText: /Go with/ }).last().click();
+        await expect.poll(async () => (await stored(page)).foodChoices.dietary).toEqual(['Vegetarian', 'Halal']);
+        await settled(page);
+        await answer(/^Vegetarian/).evaluate((el) => el.scrollIntoView({ block: 'center' }));
+        await shot(page, `diets-two-ticked-${tag}`);
       });
 
       test('the menu card says the list, changes the main, and locks', async ({ page }) => {
         await open(page, ev({ ...ANSWERED, dietCounts: { Vegetarian: 2 } }), query);
+        await expect(page.getByRole('heading', { name: 'Is this your menu?' }).filter({ visible: true }).first()).toBeVisible();
+        await shot(page, `next-step-${tag}`);
         const card = await toMenu(page);
         await expect(card).toContainText('Here’s your menu');
         await expect(card).toContainText('Main: Beef short rib');
         await expect(card).toContainText('For 2 vegetarians: Mushroom & lentil wellington');
         await expect(card).toContainText('Sides: Roast potatoes, Roasted vegetables, Salad greens');
         await expect(card.locator('input, textarea')).toHaveCount(0);
+        await expect(page.locator('[data-food-section="choices"]').filter({ visible: true }).last().locator('.fstat', { hasText: 'Menu' })).not.toContainText('all set');
         await shot(page, `menu-open-${tag}`);
         await card.getByRole('button', { name: 'Change the main' }).click();
         await shot(page, `menu-change-${tag}`);

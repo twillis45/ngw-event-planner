@@ -33,6 +33,8 @@ export const checkBeforeBooking = (name) => `Check with ${name} before you book.
 /** The lit key of a NormalizedDecision, or null when it has none (answered, or no options). */
 export function litPickFor(nd) {
   if (!nd || !Array.isArray(nd.options) || !nd.options.length || nd.selected != null) return null;
+  // A diets list with something on it is not "Not sure yet" (1/2/2027): she has said.
+  if (nd.id === 'dietary' && nd.picked && nd.picked.length) return null;
   const proposed = nd.proposed ? nd.options.find((o) => o && o.value === nd.proposed.value) : null;
   if (proposed) return { kind: 'pick', value: proposed.value, label: proposed.label, why: nd.proposed.why || null };
   const m = nd.meanwhile;

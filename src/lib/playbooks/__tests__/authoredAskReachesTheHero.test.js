@@ -188,7 +188,9 @@ describe('an ask is a question, not the card title with a mark on it', () => {
     const circular = authoredDecisions()
       .filter(({ d }) => d.ask !== questionFrom(d.label) && isCircularAsk(d.ask, d.label))
       .map(({ type, d }) => `${type}::${d.id} :: ${d.ask}`);
-    expect(circular).toEqual([]);
+    // THE ONE EXCEPTION, the owner's own words (1/2/2027): the menu card under it says the menu, so the question only asks if it is right.
+    // Matched exactly: any other ask that restates its label fails, and so does this line once it no longer applies.
+    expect(circular).toEqual(['Dinner Party::menu :: Is this your menu?']);
   });
 
   test('every authored ask is a real question, already normalized, hero-sized', () => {

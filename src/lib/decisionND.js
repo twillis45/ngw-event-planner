@@ -17,6 +17,7 @@
 import { daysUntil } from './dates';
 import { playbookDecisionOptions, foodApproach, openFoodChoices, getPlaybook, decisionSettledByData, playbookDecisionBoard, isDietaryChoice } from './playbooks';
 import { venueKindOf } from './knownFacts';
+import { answerList, isMultiDecision } from './decisionType';
 import { normalizeAsk, questionFrom } from './askVoice';
 import { decisionApproach } from './doItForMe';
 import { isHeld } from './litPick';
@@ -51,6 +52,9 @@ export function boardDecisionND(event, dec) {
     // the default" under a lit "Drop-off catering"). No reason is the honest line then.
     proposed: proposed ? { value: proposed, why: proposed === dopts.default ? dopts.defaultWhy || null : null } : null,
     why: dopts.why || null,
+    // Several answers at once (a diets or allergy list): what is ticked, for the screen to mark.
+    multi: isMultiDecision(dec),
+    picked: isMultiDecision(dec) ? answerList((event.foodChoices || {})[dec.id]) : [],
     // A plan for now when only the host knows the fact (lib/litPick), else absent.
     meanwhile: dopts.meanwhile || null,
   };

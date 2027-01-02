@@ -3,6 +3,9 @@
 import { playbookDecisionBoard, playbookFoodPlan, dietaryCountsToAsk } from '../playbooks';
 import { menuCallOf } from '../heroEditor';
 import { menuOnCard } from '../menuCard';
+import { settleChoicePatch } from '../choiceProvenance';
+import { boardDecisionND } from '../decisionND';
+import { litPickFor } from '../litPick';
 
 const ev = (over = {}) => ({ id: 'ev', type: 'Dinner Party', date: '2099-01-10', createdAt: '2098-10-01', guestMode: 'count', guestCount: 8, guestEstimate: 8, guestCountSource: 'host', guestCountLocked: true, guests: [], vendors: [], foodChoices: { help: 'Fully DIY', format: 'Family-style' }, ...over });
 const ids = (rows) => (rows || []).map((r) => r.id);
@@ -74,4 +77,29 @@ test('a swap, and "something else", are read back from the list’s own fields',
   expect(own.mains).toEqual(['Lasagna']);
   expect(own.also).toEqual(['Olives']);
   expect(own.canChange).toBe(true);
+});
+
+// Owner 1/2/2027: the headline, and the faults seen in the first pictures.
+const callRow = (e, id) => { const b = playbookDecisionBoard(e, undefined, undefined, { holdOpen: ['dietary'] }); return [...b.open, ...b.locked, ...(b.deferred || [])].find((r) => r.id === id); };
+
+test('the menu call asks "Is this your menu?", with or without a vegetarian', () => {
+  expect(menuCallOf(ev()).ask).toBe('Is this your menu?');
+  expect(menuCallOf(ev({ dietCounts: { Vegetarian: 2 } })).ask).toBe('Is this your menu?');
+});
+
+test('a second tick from the board’s own row adds to the list; it does not replace the first', () => {
+  for (const [id, first, second] of [['dietary', 'Vegetarian', 'Halal'], ['allergies', 'Nut allergy', 'Shellfish']]) {
+    const e = ev({ foodChoices: { [id]: [first] } });
+    expect(settleChoicePatch(e, id, second, 'host', callRow(e, id)).foodChoices[id]).toEqual([first, second]);
+  }
+});
+
+test('the diets call says what is ticked, and offers no "Not sure yet" once something is', () => {
+  const none = ev();
+  expect(boardDecisionND(none, callRow(none, 'dietary')).picked).toEqual([]);
+  expect(litPickFor(boardDecisionND(none, callRow(none, 'dietary')))).not.toBeNull();
+  const e = ev({ foodChoices: { dietary: ['Vegetarian'] } });
+  expect(boardDecisionND(e, callRow(e, 'dietary')).picked).toEqual(['Vegetarian']);
+  expect(boardDecisionND(e, callRow(e, 'dietary')).multi).toBe(true);
+  expect(litPickFor(boardDecisionND(e, callRow(e, 'dietary')))).toBeNull();
 });

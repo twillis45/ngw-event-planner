@@ -14,6 +14,7 @@ import { CALLS_PART } from '@app/lib/partPaths';
 import { questionFrom } from '@app/lib/askVoice';
 import { engineGo } from './partsEngine.js';
 import NeuCalls from './NeuCalls.jsx';
+import { PICK_ALL } from './pickAll.js';
 import { neuIsOn } from './DoneCard.jsx';
 import { NeuStartToFinish } from './NeuVpParts.jsx';
 import { partPathFor } from './partPathFor.js';
@@ -40,7 +41,8 @@ export default function CallsPartPage({ event, board, ordered, ndFor, engine, a,
     <div className="gk-card" data-next-call={leadRow.id}>
       {nd && (nd.options || []).length ? (
         <ChoiceQuestion q={askOf(leadRow)} why={nd.proposed ? nd.proposed.why : null}
-          options={nd.options.map((o) => ({ label: o.label, sub: o.note || '', on: false, pick: !!(pick && o.value === pick.value), onPick: () => a.decide(nd, o.value) }))} />
+          multi={nd.multi} fine={nd.multi ? PICK_ALL : null}
+          options={nd.options.map((o) => ({ label: o.label, sub: o.note || '', on: nd.picked.includes(o.value), pick: !!(pick && o.value === pick.value), onPick: () => a.decide(nd, o.value) }))} />
       ) : (<>
         <h2 className="gk-q">{askOf(leadRow)}</h2>
         <button className="link" onClick={openCall(leadRow.id)}>Make the call</button>

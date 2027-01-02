@@ -4,6 +4,7 @@ import { questionFrom } from '@app/lib/askVoice';
 import { isCall } from '@app/lib/partPaths';
 import { lateWords } from '@app/lib/taskLead';
 import { litPickFor, NOT_ANSWERED_YET } from '@app/lib/litPick';
+import { PICK_ALL } from './pickAll.js';
 
 // CALLS TO MAKE IN THE DEPTH LOOK (?neu=1; owner 12/17/2026, "Build option C"). The call in front of you is a card: its question large, its
 // answers as keys with our pick already chosen, and the page's ONE lit key under them. Under it, every open call as a row with its whole
@@ -41,6 +42,11 @@ function CallCard({ row, ndFor, a, openCall, mark, chosen, onChoose, onGo }) {
   const ask = String(row.ask || questionFrom(row.label) || row.label);
   const has = chosen !== null && options.some((o) => o.value === chosen);
   const ours = !!(pick && has && chosen === pick.value);
+  // A list (diets, allergies) shows every ticked answer; tapping a ticked one takes it back off.
+  const multi = !!(nd && nd.multi);
+  const picked = (nd && nd.picked) || [];
+  const done = row.id === 'dietary' && picked.length > 0 && !has;
+  const removing = has && picked.includes(chosen);
   // A call with no pick still has ONE lit key (lib/litPick): the plan for now, or "Not sure yet", until an answer is chosen.
   const lit = !pick && !has ? litPickFor(nd) : null;
   return (
@@ -48,12 +54,14 @@ function CallCard({ row, ndFor, a, openCall, mark, chosen, onChoose, onGo }) {
       <h2 className="neu-calls-q">{ask}</h2>
       {options.length ? (
         <>
-          <div className="neu-calls-answers" role="radiogroup" aria-label={ask}>
+          {multi && <p className="neu-calls-why" data-pick-all>{PICK_ALL}</p>}
+          <div className="neu-calls-answers" role={multi ? 'group' : 'radiogroup'} aria-label={ask}>
             {options.map((o) => {
-              const on = has && o.value === chosen;
+              const ticked = picked.includes(o.value);
+              const on = ticked || (has && o.value === chosen);
               const isPick = !!(pick && o.value === pick.value);
               return (
-                <button key={o.label} type="button" role="radio" aria-checked={on} className="neu-key neu-calls-ans"
+                <button key={o.label} type="button" role={multi ? 'checkbox' : 'radio'} aria-checked={on} data-pick-many={multi ? '' : undefined} className="neu-key neu-calls-ans"
                   data-choice={o.label} data-our-pick={isPick || undefined} onClick={() => onChoose(o.value)}>
                   <i className={'neu-light ' + (on ? 'is-now' : 'is-open')} aria-hidden="true" />
                   <span className="neu-calls-an"><b>{o.label}</b>{o.note && <small>{o.note}</small>}</span>
@@ -70,8 +78,9 @@ function CallCard({ row, ndFor, a, openCall, mark, chosen, onChoose, onGo }) {
               <i className="neu-light is-now" aria-hidden="true" />{lit.label}
             </button>
           ) : (
-          <button type="button" className="neu-af-cta neu-calls-go" data-calls-go disabled={!has} onClick={() => onGo(nd, chosen)}>
-            <i className="neu-light is-now" aria-hidden="true" />{ours ? 'Go with our pick' : 'Go with this one'}
+          /* A list with ticks and nothing newly chosen closes on "Done", once every ticked meal type has its count. */
+          <button type="button" className="neu-af-cta neu-calls-go" data-calls-go disabled={done ? a.countsOpen : !has} onClick={done ? a.doneCounting : () => onGo(nd, chosen)}>
+            <i className="neu-light is-now" aria-hidden="true" />{done ? 'Done' : removing ? 'Remove this one' : ours ? 'Go with our pick' : 'Go with this one'}
           </button>
           )}
         </>

@@ -261,6 +261,9 @@ html[data-kb]{ --ni-top:0px; --ni-r:0px; }
 /* The Dietary answer's "How many?" (owner 12/12/2026): the stepper's keys are raised plates, the number sits in a carved well. */
 [data-neu] .dm-count{ min-height:var(--neu-sz-tap); padding:0 var(--neu-sp-gapTight); border-radius:var(--neu-r-row); background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); }
 [data-neu] .dm-count.dm-ask{ box-shadow:var(--neu-lit); }
+/* In the calls card the question takes its own line and the stepper stands under it: beside each other they wrapped and crowded at 390. */
+[data-neu] .neu-calls-card .dm-count{ flex-wrap:wrap; justify-content:flex-end; padding:var(--sp-2) var(--sp-3); }
+[data-neu] .neu-calls-card .dm-count .dm-q{ flex:1 1 100%; }
 [data-neu] .dm-count .dm-q{ color:var(--neu-c-ink); font-size:var(--neu-ty-body); }
 [data-neu] .dm-step .dm-key{ min-width:var(--neu-sz-tap); min-height:var(--neu-sz-tap); border:0; border-radius:var(--neu-r-key); background:var(--neu-c-page); box-shadow:var(--neu-raise-sm); color:var(--neu-c-ink); }
 [data-neu] .dm-step .dm-key:active{ box-shadow:var(--neu-press); }

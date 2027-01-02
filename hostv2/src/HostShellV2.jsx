@@ -3573,8 +3573,11 @@ export default function HostShellV2() {
     const disc = alts.length > 0 && !showAll ? (open
       ? <button className="decopt-disc" onClick={() => setDecDiscloseId(null)}>Other ways  ▾</button>
       : <button className="decopt-disc" onClick={() => setDecDiscloseId(nd.id)}>Other ways  ▸</button>) : null;
-    const optRow = (o, isPick) => (
-      <button key={o.value} className={'decopt' + (isPick ? ' pick' : '')} onClick={() => decide(nd, o.value)}>
+    const optRow = (o, isPick) => {
+      // A list holds several answers: each ticked one reads as chosen, in the settled rows' own recipe.
+      const ticked = !!(nd.picked && nd.picked.includes(o.value));
+      return (
+      <button key={o.value} className={'decopt' + (isPick || ticked ? ' pick' : '')} data-pick-many={nd.multi ? '' : undefined} aria-pressed={nd.multi ? ticked : undefined} onClick={() => decide(nd, o.value)}>
         <span className="decopt-main">
           <span className="decopt-name">{o.label}</span>
           {o.note && <span className="decopt-note">{o.note}</span>}
@@ -3591,9 +3594,11 @@ export default function HostShellV2() {
               {nd.proposed.why && <span className="decopt-why" role="tooltip">{nd.proposed.why}</span>}
             </span>
           )}
+          {ticked && <span className="decopt-badge">chosen</span>}
         </span>
       </button>
-    );
+      );
+    };
     // WHERE "GO WITH …" SHOWS, OUR PICK IS TOLD, NOT TAPPED (owner 12/28/2026, "Are they both buttons?"): the button is
     // the one control for that act, so the card is a flat note: name, "our pick", its reason once.
     const toldPick = () => {
@@ -3678,9 +3683,10 @@ export default function HostShellV2() {
             bring?" (owner, 11/23/2026): its answer leaves the shopping list. */}
         {/* With a lit pick (F1) the lead says which row is ours and what the
             others do; without one it names the act as before. */}
-        <p className="decopts-lead">{litPick ? 'Our pick is first. Tap another to choose it instead — ' : <>Tap one to settle it — </>}{String(nd.id || '').endsWith(BAR_COVER_ID)
+        {/* A list takes several taps, so it says that, not "Tap one to settle it". */}
+        {nd.multi ? <p className="decopts-lead" data-pick-all>{PICK_ALL}</p> : <p className="decopts-lead">{litPick ? 'Our pick is first. Tap another to choose it instead — ' : <>Tap one to settle it — </>}{String(nd.id || '').endsWith(BAR_COVER_ID)
           ? 'the drinks line in your budget moves to match.'
-          : String(nd.id || '').endsWith(CATERED_COURSE_ID) ? 'that course comes off your shopping list.' : 'nothing else changes.'}</p>
+          : String(nd.id || '').endsWith(CATERED_COURSE_ID) ? 'that course comes off your shopping list.' : 'nothing else changes.'}</p>}
         {proposedOpt ? (
           <>
             {litPick ? toldPick() : optRow(proposedOpt, true)}
@@ -19074,7 +19080,7 @@ export default function HostShellV2() {
               openCall: (id, extra) => (menuCall && menuCall.id === id && !event.menuLocked && !(extra && extra.lead) ? openMenuLock({ legacy: true, from: here }) : legacy('decisions', { focus: id, ...(extra || {}) })()),
               calls: legacy('decisions'),
               decide: (nd, v) => decide(nd, v),
-              counting: countingCall, mealCounts,
+              counting: countingCall, mealCounts, countsOpen: dietaryCountsToAsk(event).length > 0, doneCounting: () => { setCountingCall(null); },
               // The lit key of a call with no pick (lib/litPick): the plan for now, or Not sure yet. A hold, never an answer.
               hold: (nd, lit) => patchEvent(holdPatch(event, nd.id, true, nd.leadDays), lit.done),
               isHeld: (id) => isHeld(event, id),
@@ -26752,7 +26758,8 @@ export default function HostShellV2() {
                   // is not settled, so "Choices set" does not fold it away.
                   const mealsOpen = mealTally(event).unanswered;
                   const dietSet = (anyDiet || dietaryNoted(event)) && mealsOpen === 0;
-                  const allSet = (!hasChoices || openN === 0) && dietSet && (!hasSourcing || sourcingSettled(event));
+                  const menuOpen = !!menuCall && !event.menuLocked; // the menu call has no options, so the tally above never counts it
+                  const allSet = (!hasChoices || openN === 0) && !menuOpen && dietSet && (!hasSourcing || sourcingSettled(event));
                   const dietText = anyDiet ? dietRowsFor(event).flaggedCount + ' dietary noted' : 'dietary noted';
                   // Settled, it is the bare two-line row of render 9b, not a card.
                   if (!reopened.isOpen('choices', allSet) && allSet) {
@@ -26774,7 +26781,7 @@ export default function HostShellV2() {
                             {hasChoices && (
                               <button className="fstat" onClick={() => setFoodSect(m => ({ ...m, choices: true }))}>
                                 <span className="fstat-l">Menu</span>
-                                <RowValue status={rowStatus({ settled: openN === 0 })} chev>
+                                <RowValue status={rowStatus({ settled: openN === 0 && !menuOpen })} chev>
                                   {/* Open now is the hero's count; the rest come up
                                       closer to the date, as on Calls to make. */}
                                   {openN > 0
@@ -26782,7 +26789,7 @@ export default function HostShellV2() {
                                       // One call open is named by its own title (owner, 1/1/2027); more than one is counted.
                                       ? (choicesTally.openNow.length === 1 ? decisionTitle(choicesTally.openNow[0].label) : choicesTally.openNow.length + ' open') + (choicesTally.later > 0 ? ' · ' + choicesTally.later + ' later' : '')
                                       : choicesTally.later + ' later')
-                                    : 'all set'}
+                                    : menuOpen ? decisionTitle(menuCall.label) : 'all set'}
                                 </RowValue>
                               </button>
                             )}

@@ -120,7 +120,6 @@ Object.assign(NOT_A_SET, {
 Object.assign(NOT_A_SET, {
   'FlightsCockpit.jsx <button> isChosen = o.status === \'chosen\'': 'the one fare already chosen',
   'TripFlights.jsx <button> o.status === \'chosen\'': 'the one fare already chosen',
-  'HostShellV2.jsx <button> isPick': 'the recommended answer, before anything is chosen',
   'HostShellV2.jsx <button> bi === 0': 'the recommended answer, before anything is chosen',
   'HostShellV2.jsx <button> here = shellView === id && !sheet': PLACE,
   'HostShellV2.jsx <button> here = sheet && (sheet.kind === \'bringing\' || sheet.kind === \'foodplan\' ? \'food\' : sheet.kind) === r.k': PLACE,
@@ -182,7 +181,9 @@ const TOGGLES = {
 // apply" would be untrue there; MONEY_CUTS are drawn in NeuMoneySheets and handed their picks by HostShellV2. Money's two layouts draw one key (PartsKitV2 wayKey)
 // and each says it; its picks are the plan's skipped lines (owner 12/29), so no add-or-drop handler of their own.
 const SETS = {
-  'CompactOptions.jsx': [1, 0], 'PairTravelers.jsx': [0, 1], 'HostShellV2.jsx': [4, 4], 'FlightsCockpit.jsx': [5, 4],
+  'CompactOptions.jsx': [1, 0], 'PairTravelers.jsx': [0, 1], 'HostShellV2.jsx': [5, 5], 'FlightsCockpit.jsx': [5, 4],
+  // 1/2/2027: the diets and allergy answers in Calls and on Next step are lists too. The kit's question takes its line from CallsPartPage.
+  'NeuCalls.jsx': [1, 1], 'guestsKit/PartPage.jsx': [1, 0],
   'LodgingCockpit.jsx': [5, 2], 'MustHaves.jsx': [2, 1], 'PartsKitV2.jsx': [1, 2], 'NeuMoneySheets.jsx': [1, 1], 'InviteV2.jsx': [1, 1],
   // a guest's Allergies and Diet lists (one component, drawn for both)
   'guestsKit/GuestsPage.jsx': [1, 1],

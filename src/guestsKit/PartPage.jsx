@@ -39,12 +39,12 @@ export function PartRows({ rows, data }) {
 }
 
 /** A question answered by picking one row (UX_12 §6: rows with a radio). */
-export function ChoiceQuestion({ q, options, why, fine }) {
+export function ChoiceQuestion({ q, options, why, fine, multi = false }) {
   return (<>
     <h2 className="gk-q">{q}</h2>
-    <div className="grp" role="radiogroup" aria-label={q}>
+    <div className="grp" role={multi ? 'group' : 'radiogroup'} aria-label={q}>
       {options.map((o) => (
-        <button key={o.label} className={'row choice' + (o.pick ? ' pick' : '')} role="radio" aria-checked={!!o.on} data-choice={o.label} data-our-pick={o.pick || undefined} onClick={o.onPick}>
+        <button key={o.label} className={'row choice' + (o.pick ? ' pick' : '')} role={multi ? 'checkbox' : 'radio'} aria-checked={!!o.on} data-choice={o.label} data-our-pick={o.pick || undefined} data-pick-many={multi ? '' : undefined} onClick={o.onPick}>
           <span className="radio" aria-hidden="true" /><span className="nm">{o.label}{o.sub && <small>{o.sub}</small>}</span>
           {o.pick && <span className="ourpick">Our pick</span>}
         </button>
