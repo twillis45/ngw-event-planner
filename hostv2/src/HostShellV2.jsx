@@ -242,7 +242,7 @@ import { setLesson, getLesson, vendorMemoryFor, summarizeVendorMemory } from '@a
 import { purgeStaleOutbox, readEventRsvps, isRsvpApiConfigured, checkRsvpCapability } from '@app/lib/api/rsvp';
 import { deleteAccount, isAccountDeletionAvailable } from '@app/lib/api/account';
 import { sendRecipients } from '@app/lib/invitesOut';
-import { invitesOut, timelineStepResolved, checklistProgress, withDerivedDone, TRIP_DETAILS_DRAFT } from '@app/lib/taskEngine';
+import { invitesOut, timelineStepResolved, stepShoppedOut, checklistProgress, withDerivedDone, TRIP_DETAILS_DRAFT } from '@app/lib/taskEngine';
 import Papa from 'papaparse';
 import QRCode from 'qrcode';
 import { PLATFORMS, toCSV, COLUMNS, exportFileSlug } from '@app/lib/csvParsers';
@@ -11073,7 +11073,8 @@ export default function HostShellV2() {
   // DERIVED COMPLETION (domino doctrine): a checklist step whose real-world
   // condition is satisfied completes ITSELF — the host never re-checks what
   // the plan already knows. Conservative matching: only the unambiguous case
-  // (shopping steps, once every spread item is bought). Writes timeline.done
+  // (shopping steps, once every spread item is bought; lib/taskEngine
+  // stepShoppedOut: by what the step declares, never its words). Writes timeline.done
   // for real, so every reader (engine readiness, counts, sheets) agrees.
   // C4 — THE PERSISTED WRITE MUST USE THE STRICTER PREDICATE, NOT THE LOOSER ONE.
   //
@@ -11085,11 +11086,8 @@ export default function HostShellV2() {
   // reader agreed with it and the step vanished from the checklist for good. The
   // host never buys the ice.
   //
-  // The honest predicate was already right here in this file:
-  // isTimelineStepResolved() (line ~992) requires EVERY non-skipped item — Supplies
-  // included — and explicitly refuses an empty list. The display used it; the write
-  // did not. Two predicates for one concept, and the looser one was the one that
-  // persisted. Now the write asks the same question the screen asks.
+  // The write asks the declared fact (`food-bought`: every line the host buys,
+  // an empty list refused), the same one the screen's reader asks.
   //
   // Note this stays a real write (not an inference): every item was ticked by the
   // HOST, so the step genuinely is done — we are deriving from their actions, not
@@ -11098,9 +11096,7 @@ export default function HostShellV2() {
     try {
       const tl = event.timeline || [];
       const idx = tl
-        .map((t, i) => (t && !t.done
-          && /\b(buy|shop)\b|shopping/i.test(String(t.task || ''))
-          && isTimelineStepResolved(t) ? i : -1))
+        .map((t, i) => (stepShoppedOut(event, t) ? i : -1))
         .filter(i => i >= 0);
       if (!idx.length) return;
       patchEvent({ timeline: tl.map((t, i) => idx.includes(i) ? { ...t, done: true } : t) },

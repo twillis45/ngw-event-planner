@@ -336,6 +336,11 @@ export function timelineStepResolved(event, task) {
   return facts.some((f) => String(f).startsWith('then:') && factHolds(event, f, step, task));
 }
 
+// THE ONE "THE BOUGHT LIST HAS FINISHED THIS OPEN STEP": the step declares it (`then:food-bought`) and the fact holds. Never its
+// words: "Ask before you shop" is not a shopping step (release review, 1/1/2027). The shell stores a tick only on this answer.
+export const stepShoppedOut = (event, task) => !!task && !task.done && !task.retired
+  && (stepFactsFor(event, task) || []).includes('then:food-bought') && factHolds(event, 'then:food-bought', declaredStepFor(event, task), task);
+
 // ─── THE CHECKLIST'S "N OF M": ONE READER (UX_11 rule 12; audit #35) ────────
 // What the host's checklist prints ("Checked off 2 of 41"): a step counts as
 // done when it is ticked or proven handled (timelineStepResolved); retired steps
